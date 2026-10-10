@@ -1,0 +1,39 @@
+overture:
+  name: Overture Maps Places v2
+  adapter: verdantrock_leads.multi_source.overture.OvertureSource
+  enabled: true
+  countries: [MY]
+  regions: [Kuala Lumpur]
+  priority: 1
+  attribution: Overture Maps Foundation and underlying datasets (per-record evidence)
+  license_url: https://docs.overturemaps.org/attribution/
+  persistence: central_per_record_license
+  options: {max_read_mb: 16, batch_size: 250}
+google_places:
+  name: Google Places API New
+  adapter: verdantrock_leads.multi_source.google_places.GooglePlaces
+  enabled: false
+  countries: [MY]
+  regions: [Kuala Lumpur]
+  priority: 2
+  attribution: Google Maps (logo and third party attributions required for live display)
+  license_url: https://developers.google.com/maps/documentation/places/web-service/policies
+  persistence: place_ids_only_no_crm_content
+  capabilities: [search, details, connection_test]
+  options: {api_key_env: GOOGLE_MAPS_API_KEY, default_profile: ids}
+osm:
+  name: OpenStreetMap small-area Overpass
+  adapter: verdantrock_leads.multi_source.osm.OSMSource
+  enabled: true
+  countries: [MY]
+  regions: [Kuala Lumpur]
+  priority: 3
+  attribution: © OpenStreetMap contributors (ODbL 1.0)
+  license_url: https://www.openstreetmap.org/copyright
+  persistence: isolated_odbl_database
+  options:
+    # private.coffee returned Apache HTTP 500 during 2026-10-09 acceptance.
+    # Alternate listed on the OSM wiki as usable in any project; retain strict local caps.
+    endpoint: https://maps.mail.ru/osm/tools/overpass/api/interpreter
+    database: data/osm_leads.sqlite3
+    max_bbox_degrees2: 0.10

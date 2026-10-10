@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verdantrock-leads"
+version = "0.3.0"
+description = "Modular B2B discovery engine with source-specific persistence policies"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.8,<3", "PyYAML>=6,<7", "SQLAlchemy>=2.0,<3",
+  "alembic>=1.13,<2", "rapidfuzz>=3.9,<4", "requests>=2.32,<3",
+  "pyarrow>=18,<24", "shapely>=2.0,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+verdantrock-leads = "verdantrock_leads.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

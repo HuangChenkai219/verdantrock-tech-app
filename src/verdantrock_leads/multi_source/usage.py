@@ -1,0 +1,82 @@
+"""Process-safe quota reservation. Attempt costs are upper estimates, not invoices."""
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+import sqlite3
+import time
+from .config import Limits
+from .types import ProviderError
+
+
+def timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class UsageLedger:
+    def __init__(self, path: Path, initialize: bool = True):
+        self.path = Path(path)
+        if initialize:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.connect() as con:
+                con.execute("CREATE TABLE IF NOT EXISTS provider_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            "provider TEXT NOT NULL, run_id TEXT NOT NULL, created_at TEXT NOT NULL, "
+                            "operation TEXT NOT NULL, sku TEXT NOT NULL, cost_microusd INTEGER NOT NULL, status TEXT NOT NULL, "
+                            "scheduled_at REAL NOT NULL DEFAULT 0)")
+
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=30)
+
+    def reserve(self, provider: str, run_id: str, operation: str, sku: str,
+                cost: int, limits: Limits) -> int:
+        """Reserve before sending even retries. SQLite immediate transaction avoids race overspend."""
+        if cost < 0:
+            raise ProviderError("invalid_price")
+        now = timestamp()
+        with self.connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            count = con.execute("SELECT count(*) FROM provider_usage WHERE provider=? AND run_id=?",
+                                (provider, run_id)).fetchone()[0]
+            daily = con.execute("SELECT count(*) FROM provider_usage WHERE provider=? AND substr(created_at,1,10)=?",
+                                (provider, now[:10])).fetchone()[0]
+            monthly = con.execute("SELECT coalesce(sum(cost_microusd),0) FROM provider_usage WHERE provider=? AND substr(created_at,1,7)=?",
+                                  (provider, now[:7])).fetchone()[0]
+            if count >= limits.max_requests_per_run:
+                raise ProviderError("run_quota")
+            if daily >= limits.max_requests_per_day:
+                raise ProviderError("daily_quota")
+            if Decimal(monthly + cost) > Decimal(str(limits.monthly_budget_usd)) * 1000000:
+                raise ProviderError("monthly_budget")
+            previous_slot = con.execute("SELECT coalesce(max(scheduled_at),0) FROM provider_usage WHERE provider=?",(provider,)).fetchone()[0]
+            scheduled = max(time.time(),previous_slot + limits.min_interval_seconds)
+            if scheduled-time.time() > 60:
+                raise ProviderError("rate_limit_busy")
+            cursor = con.execute("INSERT INTO provider_usage(provider,run_id,created_at,operation,sku,cost_microusd,status,scheduled_at) VALUES (?,?,?,?,?,?,?,?)",
+                                 (provider, run_id, now, operation, sku, cost, "reserved",scheduled))
+            return cursor.lastrowid
+
+    def wait_seconds(self, reservation: int) -> float:
+        with self.connect() as con:
+            slot = con.execute("SELECT scheduled_at FROM provider_usage WHERE id=?",(reservation,)).fetchone()[0]
+        return max(0,slot-time.time())
+
+    def finish(self, reservation: int, status: str) -> None:
+        if status not in {"ok", "http_error", "network_error", "format_error", "response_limit"}:
+            raise ProviderError("invalid_usage_status")
+        with self.connect() as con:
+            con.execute("UPDATE provider_usage SET status=? WHERE id=?", (status, reservation))
+
+    def summary(self, provider: str | None = None, run_id: str | None = None) -> dict:
+        clauses, args = [], []
+        for key, value in (("provider", provider), ("run_id", run_id)):
+            if value:
+                clauses.append(f"{key}=?")
+                args.append(value)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self.connect() as con:
+            requests, cost = con.execute("SELECT count(*),coalesce(sum(cost_microusd),0) FROM provider_usage" + where, args).fetchone()
+            rows = con.execute("SELECT provider,sku,status,count(*),sum(cost_microusd) FROM provider_usage" + where +
+                               " GROUP BY provider,sku,status", args).fetchall()
+        return {"requests": requests, "estimated_usd": float(Decimal(cost) / 1000000),
+                "cost_basis": "paid_tier_snapshot_2026-10-09_no_free_credit_assumed_all_attempts",
+                "by_sku": [{"provider":p,"sku":s,"status":t,"attempts":n,"estimated_usd":c/1000000}
+                           for p,s,t,n,c in rows]}

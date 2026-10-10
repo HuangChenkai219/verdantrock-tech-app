@@ -1,0 +1,29 @@
+# Task 3 implementation plan
+
+Authority: user Task 3 attachment; continue the existing project in place.
+
+1. Add validated optional provider configuration, transient candidate interface and non-overridable storage policies. Test compatibility and Google/OSM isolation before implementation.
+2. Add safe source run/identifier/request tables through Alembic 0003. Back up the existing SQLite using SQLite backup before migration. Add atomic request reservation, conservative USD estimates, timeouts, response limits and sanitized errors.
+3. Implement Google New Text Search/Details, OSM Overpass and Overture bridge under a configurable registry. Test pagination, billing masks, quotas, malformed records and adaptation.
+4. Add service layer, isolated ODbL store, lawful conservative overlap evaluation, CLI source commands and keyword extensions. Do not create Google-derived CRM assessments or perform Google point-in-polygon tests.
+5. Run the original 16 tests plus new tests. Run bounded real Overture and OSM queries; Google real tests only with environment key. Verify original rows, integrity and idempotence. Publish acceptance report and PowerShell examples.
+
+Interfaces: SearchRequest -> Provider.search -> SearchBatch[Candidate]; policies decide persistence BEFORE classification/storage. Transport owns all HTTP requests and reservations. Overture uses existing field evidence unchanged. OSM record IDs are element type/ID and remain in a separate ODbL database. Google ID table contains only provider/ID and timestamps, no company associations.
+
+Review focus: configurable policies cannot loosen hard ceilings; exceptions must not leak keys/content; request retries consume quota; billing never underestimates selected masks; counters cannot imply complete coverage; no unknown identity merges; existing database and configuration remain compatible.
+
+Rulings: this workspace has no Git repository, so implement in place and keep this ledger instead of Git worktree/commit scripts. User explicitly authorized implementation, so no additional design approval. Google standard terms do not authorize CRM/directory enrichment or derivative entity scoring; connector defaults to IDs-only and skips Google industry/overlap analysis. Contract-specific permissions require a separate reviewed implementation, not a YAML bypass. Cost if wrong: reduced Google comparison capability until permissions are established.
+
+Progress: preflight inspected existing adapters, storage, rules, migrations, reports, data and official policies; GOOGLE_MAPS_API_KEY absent. Existing database integrity ok, 5 companies / 5 sources / 6 reviews / 0 human actions.
+
+Tasks 1–4: implemented configuration, policy, 0003 central migration, independent osm0001 migration, atomic usage ledger, HTTP transport, three adapters, service, source CLI and keyword extensions. Tests first failed on missing modules, then on record-cap truncation, partial pagination, secrets, legacy runner policy; fixed, full suite 46/46 passes (original 16 included).
+
+Real verification: backup task3_pre_0003_20261009_200552.sqlite3; automatic migration backup also created. 9 old core tables compare byte-value identical, integrity ok. Live bounded Overture read 1000 records, all outside polygon; report limited, not complete. Google no key, zero requests. OSM first sandbox attempt network error; 3 private.coffee HTTP500 requests (including one bounded diagnostic), alternative maps.mail.ru HTTP504. All 5 attempts reserved against daily cap; stop further OSM attempts today. Ruling: network failures cannot establish OSM candidate/overlap counts or source recall — report unknown, not zero successful hits. Cost if wrong: retry must wait for available quota/service.
+
+Correction: of the initial three Private.coffee HTTP failures, two have confirmed HTTP500 and one has only generic http_error recorded; do not claim an exact status for the latter.
+
+Final review: partial fresh reviewer found field policy bypass; reviewer then stopped at model usage limit. Author completed remaining self-review. Findings fixed in one ongoing pass: all-field denial at write boundary including nested evidence, legacy storage/log/CSV policy gates, shared cross-process rate slots (0004 after backup), refusal of unrelated OSM databases, unavailable comparison means null, record-cap truncation, partial page quota stop, sanitized fixed error codes and credentials in config rejected. Each material fix had a failing regression then passed. Final suite 54/54 includes original16, command task3-final-suite-3, 9.69s. No Critical/Important finding remains from the completed checks; a full independent review remains unavailable.
+
+2026-10-10 real trials: OSM restored at alternate endpoint,74 returned/27 inside/1 industry target (Macro Dimension Concrete)/26 industry unknown. True repeat74 returned/27 duplicateIDs/0new, isolated store27. OSM8 attempts over2 UTC days (2ok,5http_error,1network_error),Google0,Overture1logical extraction,estimatedUSD0. Offline final rules replay27realOSM still1candidate. Verify script compares ALL11 pre-existing tables exact same and integrityok, formalrevision0004. Internal Overture CSV5, salesCSV0. License report, quality and acceptance artifacts complete.
+
+Ruling: partial field policies reject the whole record instead of redacting arbitrary nested evidence — deny leakage and preserve traceability — cost: custom selective storage needs a separately tested projection. Ruling: fresh review quota failure cannot be treated as a completed independent audit — finish self-review and disclose limitation — cost: residual author-review blind spots. Final: no deferred minor findings reported; live Google authentication/billing remains unverified because Key is absent. All requested work possible without credentials completed; stop at Task3.

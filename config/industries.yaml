@@ -1,0 +1,70 @@
+- id: ready_mix_concrete
+  priority: P1
+  group: concrete
+  keywords:
+    en: [ready mix concrete, ready mixed concrete, ready-mixed concrete, readymix concrete, rmc plant, concrete batching, concrete batch plant, batching plant, concrete plant, concrete batching plant]
+    ms: [konkrit siap bancuh, konkrit bancuh siap, loji bancuhan konkrit, kilang konkrit]
+    zh: [商品混凝土, 预拌混凝土, 混凝土搅拌站, 商砼]
+  weak_keywords: {en: [concrete], ms: [konkrit], zh: [混凝土]}
+  exclude:
+    en: [restaurant, cafe, concrete repair, concrete imprint, decorative concrete, stamped concrete, concrete polishing, concrete cutting, equipment manufacturer, batching equipment, batching plant equipment, concrete machinery]
+    ms: [pembaikan konkrit, pengilang peralatan, peralatan konkrit]
+    zh: [混凝土维修, 混凝土切割, 搅拌设备, 设备制造, 机械厂]
+  taxonomy: [ready_mix_concrete_supplier, concrete_manufacturer]
+- id: precast_concrete
+  priority: P1
+  group: concrete
+  keywords:
+    en: [precast concrete, precast products, concrete pipe, concrete pipes, spun pile, spun piles, concrete pile, concrete piles]
+    ms: [konkrit pratuang, konkrit pracetak, cerucuk konkrit, paip konkrit]
+    zh: [预制混凝土, 混凝土预制, 混凝土管, 管桩, 预制构件]
+  weak_keywords: {en: [precast], ms: [pratuang, pracetak], zh: [预制]}
+  exclude: {en: [repair, installation, contractor, equipment manufacturer], ms: [pembaikan, pengilang peralatan], zh: [维修, 安装, 设备制造, 机械厂]}
+  taxonomy: [concrete_manufacturer, concrete_products_manufacturer]
+- id: slag_and_admixtures
+  priority: P1
+  group: mineral
+  keywords:
+    en: [ggbfs, ggbs, ground granulated blast furnace slag, slag powder, mineral admixture, mineral admixtures, supplementary cementitious, cementitious materials, cementitious material, slag grinding]
+    ms: [serbuk sanga, bahan tambah mineral, pengisaran sanga, bahan bersimen]
+    zh: [矿渣粉, 矿粉, 矿物掺合料, 复合掺合料, 矿渣粉磨]
+  exclude: {en: [metal scrap dealer, equipment manufacturer], ms: [pengilang peralatan], zh: [设备制造, 机械厂]}
+  taxonomy: [cement_manufacturer]
+- id: cement
+  priority: P2
+  group: cement
+  keywords:
+    en: [cement manufacturer, cement grinding, cement plant, cement factory, cement works, cement mill]
+    ms: [kilang simen, pengisaran simen, loji simen]
+    zh: [水泥厂, 水泥生产, 水泥粉磨]
+  weak_keywords: {en: [cement], ms: [simen], zh: [水泥]}
+  exclude: {en: [cement tiles, dental cement, cementary, cemetery, cement repair, equipment manufacturer], ms: [pengilang peralatan], zh: [水泥装修, 设备制造, 机械厂]}
+  taxonomy: [cement_manufacturer]
+- id: dry_mix_mortar
+  priority: P2
+  group: mortar
+  keywords:
+    en: [dry mix mortar, drymix mortar, dry mixed mortar, mortar manufacturer, mortar plant]
+    ms: [mortar kering, kilang mortar]
+    zh: [干混砂浆, 干粉砂浆, 砂浆厂]
+  exclude: {en: [mortar repair, equipment manufacturer], ms: [pengilang peralatan], zh: [设备制造, 机械厂]}
+  taxonomy: [mortar_manufacturer]
+- id: concrete_products
+  priority: P2
+  group: concrete
+  keywords:
+    en: [concrete products, concrete product manufacturer, concrete block, concrete blocks, concrete paver, concrete pavers, cement products]
+    ms: [produk konkrit, blok konkrit, produk simen]
+    zh: [混凝土制品, 水泥制品, 混凝土砌块]
+  exclude: {en: [decorative, repair, imprint, equipment manufacturer], ms: [pengilang peralatan], zh: [装饰, 维修, 设备制造, 机械厂]}
+  taxonomy: [concrete_products_manufacturer]
+- id: construction_materials
+  priority: P3
+  group: building_materials
+  keywords:
+    en: [construction materials manufacturer, building materials manufacturer, building material manufacturer, building materials supplier, construction materials distributor, building material wholesaler]
+    ms: [pembekal bahan binaan, pengilang bahan binaan, pengedar bahan binaan]
+    zh: [建筑材料制造, 建材供应商, 建材经销商, 建筑材料批发]
+  weak_keywords: {en: [building materials, construction materials], ms: [bahan binaan], zh: [建筑材料, 建材]}
+  exclude: {en: [hardware store, interior design, furniture, renovation, equipment manufacturer], ms: [kedai perkakasan, pengilang peralatan], zh: [家具, 室内设计, 设备制造, 机械厂]}
+  taxonomy: [building_materials_supplier, construction_materials_supplier]
