@@ -14,7 +14,8 @@ class OvertureSource:
 
     def search(self, request: SearchRequest) -> SearchBatch:
         source = OvertureAdapter(timeout=self.transport.limits.timeout_seconds,
-                                 user_agent=self.transport.user_agent, release=self.options.get("release"))
+                                 user_agent=self.transport.user_agent, release=self.options.get("release"),
+                                 profile=self.options.get('projection_profile','legacy'))
         # One logical extraction reservation; Arrow S3 internal GET count is unavailable.
         ticket = self.transport.ledger.reserve("overture", self.transport.run_id, "extract", "arrow_extraction", 0, self.transport.limits)
         self.transport.sleeper(self.transport.ledger.wait_seconds(ticket))
@@ -24,6 +25,7 @@ class OvertureSource:
                 request.region, request.max_records, self.options.get("batch_size", 250), self.options.get("max_read_mb", 16))]
             batch.returned, batch.invalid = source.scanned_records, source.invalid_records
             batch.source_version, batch.exhaustive = source.version(), source.exhausted
+            batch.decoded_bytes = source.decoded_bytes
             batch.truncated, batch.queries = not source.exhausted, 1
             self.transport.ledger.finish(ticket, "ok")
             return batch

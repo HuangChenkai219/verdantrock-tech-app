@@ -18,10 +18,20 @@ def _linked_company(session: Session, item: ReviewItem) -> Company | None:
     source = session.scalar(select(SourceRecord).where(
         SourceRecord.source_provider == item.source_provider,
         SourceRecord.source_record_id == item.source_record_id))
-    return session.get(Company, source.company_id) if source else None
+    if source:return session.get(Company, source.company_id)
+    if item.source_provider=='sg_acra' and item.candidate_company_id:
+        from .b2b_sources.acra.service import approved_link
+        registration=approved_link(session,item.candidate_company_id)
+        if registration and registration.uen==item.source_record_id:
+            return session.get(Company,item.candidate_company_id)
+    return None
 
 
 def _snapshot(session: Session, item: ReviewItem) -> dict[str, str]:
+    linked = _linked_company(session, item)
+    verification = session.get(CompanyVerification, linked.internal_id) if linked else None
+    if verification:
+        return {key: getattr(verification, key) for key in DIMENSIONS}
     latest = session.scalar(select(ReviewAction).where(ReviewAction.review_id == item.id)
                             .order_by(ReviewAction.created_at.desc(), ReviewAction.id.desc()))
     return json.loads(latest.new_verification_json) if latest else dict(UNKNOWN)
@@ -121,6 +131,8 @@ def apply_action(session: Session, review_id: str, action: str, actor: str, reas
             raise ValueError("No reversible latest action")
         if target_action_id and last.id != target_action_id:
             raise ValueError("Target action is no longer latest")
+        if prior != json.loads(last.new_verification_json):
+            raise ValueError("Verification changed since this action; cannot undo across later decisions")
         item.status = last.prior_status
         next_state = json.loads(last.prior_verification_json)
         reverses = last.id
@@ -135,6 +147,10 @@ def apply_action(session: Session, review_id: str, action: str, actor: str, reas
         for key, item_value in next_state.items():
             setattr(verification, key, item_value)
         verification.updated_at = utcnow()
+        if item.source_provider=='sg_acra':
+            from .b2b_sources.acra.service import approved_link
+            registration=approved_link(session,linked.internal_id)
+            if registration:registration.industry_confirmation=next_state['industry_relevance']
     event = ReviewAction(operation_id=operation_id, review_id=review_id, action=action,
                          actor=actor.strip(), reason=reason.strip(), evidence_url=evidence_url,
                          evidence_note=evidence_note, prior_status=prior_status,

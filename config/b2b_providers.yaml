@@ -1,0 +1,487 @@
+weights:
+  industry: 0.3
+  identity: 0.2
+  rights: 0.2
+  countries: 0.15
+  api: 0.1
+  cost: 0.05
+providers:
+- id: sg_acra
+  name: ACRA corporate entities / data.gov.sg
+  website: https://data.gov.sg/
+  api_docs: https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+  countries: SG only
+  data_types: Legal entity, UEN, registration status, registered office, SSIC
+  manufacturers: SSIC activity may include manufacturers; actual production requires
+    independent evidence
+  facilities: No physical factory guarantee
+  industry_filter: SSIC and activity descriptions; map local classification first
+  websites: Not in verified 53-column entity dataset
+  public_business_phone: Not in verified dataset
+  generic_business_email: Not in verified dataset
+  bulk_query: Monthly CSV; bounded datastore search API
+  commercial_internal: permitted
+  b2b_prospecting: permitted
+  crm_storage: permitted
+  csv_export: permitted
+  retention: 'Eligible nonpersonal licensed fields: perpetual licence, attribution/date
+    required; personal data and unlicensed third-party rights excluded'
+  pricing: Open data free
+  trial: Public API testing possible without key; production key recommended
+  freshness: Monthly collection; verified dataset September 2026
+  license_status: research_only_disabled
+  questions:
+  - Confirm each field is covered; exclude personal data
+  - Validate concrete/precast SSIC mapping and registry-to-facility links
+  - No contact acquisition permission inferred
+  evidence_urls:
+  - https://data.gov.sg/collections/2/view
+  - https://data.gov.sg/open-data-licence
+  - https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+  - https://data.gov.sg/datasets/d_300ddc8da4e8f7bdc1bfc62d0d99e2e7/view
+  scores:
+    industry:
+      value: 2
+      rationale: Activity classification useful; registration does not prove production
+      evidence_url: https://data.gov.sg/collections/2/view
+    identity:
+      value: 4
+      rationale: Official UEN/name/status/address, no contacts
+      evidence_url: https://data.gov.sg/collections/2/view
+    rights:
+      value: 4
+      rationale: Perpetual commercial reuse for licensed nonpersonal information only
+      evidence_url: https://data.gov.sg/open-data-licence
+    countries:
+      value: 3
+      rationale: SG strong; MY absent
+      evidence_url: https://data.gov.sg/collections/2/view
+    api:
+      value: 5
+      rationale: Official REST search/filter API
+      evidence_url: https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+    cost:
+      value: 5
+      rationale: Free open data
+      evidence_url: https://data.gov.sg/open-data-licence
+  enabled: false
+  recommend_investigation: true
+  checked_at: '2026-10-12'
+- id: kompass
+  name: Kompass EasyBusiness / contracted data API
+  website: https://www.kompass.com/
+  api_docs: https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/crms-apps/
+  countries: Global product; exact MY/SG subscribed coverage unknown
+  data_types: B2B companies, activities, products, professional contacts
+  manufacturers: Yes, manufacturing directory
+  facilities: Some industrial company data; facility granularity contract dependent
+  industry_filter: Detailed activity/product classification
+  websites: Product claims company websites
+  public_business_phone: Business phones advertised; quality unverified
+  generic_business_email: Emails advertised; generic inbox vs named-person unknown
+  bulk_query: Licensed export credits and CRM options; automated site robots prohibited
+  commercial_internal: contract_required
+  b2b_prospecting: contract_required
+  crm_storage: contract_required
+  csv_export: contract_required
+  retention: Export and internal use bounded by subscription; post-termination CRM
+    retention unknown; enriched mobiles have bulk-export restriction
+  pricing: Subscription/export credits, quote
+  trial: Site advertises 14-day trial; current eligibility and dataset scope require
+    confirmation
+  freshness: Regular updates advertised; per-record SLA unknown
+  license_status: research_only_disabled
+  questions:
+  - Written B2B prospecting + API + internal CRM + CSV rights for MY/SG
+  - Retention after cancellation, deletion and derived evidence rights
+  - Generic business email filter and manufacturer/factory distinction
+  - Trial/export costs and overage disabled
+  evidence_urls:
+  - https://us.kompass.com/l/terms-of-use
+  - https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/
+  - https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/crms-apps/
+  scores:
+    industry:
+      value: 4
+      rationale: Manufacturing/product filters align with demand
+      evidence_url: https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/
+    identity:
+      value: 4
+      rationale: Company and professional contact product
+      evidence_url: https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/
+    rights:
+      value: null
+      rationale: CRM/export offered; exact contract and retention unverified
+      evidence_url: https://us.kompass.com/l/terms-of-use
+    countries:
+      value: null
+      rationale: MY/SG coverage not independently measured
+      evidence_url: https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/
+    api:
+      value: 3
+      rationale: Official custom CRM/API offering, detailed schema gated
+      evidence_url: https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/crms-apps/
+    cost:
+      value: null
+      rationale: Quote and credits unknown
+      evidence_url: https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/
+  enabled: false
+  recommend_investigation: true
+  checked_at: '2026-10-12'
+- id: opencorporates
+  name: OpenCorporates paid corporate API
+  website: https://opencorporates.com/
+  api_docs: https://api.opencorporates.com/documentation/API-Reference
+  countries: Many jurisdictions; MY/SG current fields and freshness must be checked
+  data_types: Legal company, registration number, jurisdiction, address, industry
+    codes, links and provenance
+  manufacturers: Industry codes may include manufacturers
+  facilities: Registry address is not factory evidence
+  industry_filter: Industry code filter where covered
+  websites: Not a guaranteed field
+  public_business_phone: Not guaranteed
+  generic_business_email: Not guaranteed
+  bulk_query: API quotas by plan; max 5 queries/sec in terms
+  commercial_internal: contract_required
+  b2b_prospecting: contract_required
+  crm_storage: contract_required
+  csv_export: contract_required
+  retention: Fixed-term internal licence; restricted_for_marketing records prohibited
+    for marketing; post-term retention needs written confirmation
+  pricing: Essentials GBP225/month or GBP2250/year; 500 calls/month and 200/day (public
+    page)
+  trial: Free API intended for qualifying open/public-benefit reuse; not assumed valid
+    for proprietary corporate CRM
+  freshness: Registry/jurisdiction dependent timestamps
+  license_status: research_only_disabled
+  questions:
+  - MY/SG coverage and industry code completeness
+  - Exclude restricted_for_marketing records
+  - Explicit prospecting, CRM export/retention/derived data grant; disable surge charges
+  evidence_urls:
+  - https://opencorporates.com/legal-information/self-service-api-terms-of-service/
+  - https://api.opencorporates.com/documentation/API-Reference
+  - https://opencorporates.com/pricing/
+  - https://opencorporates.com/legal/licence/
+  scores:
+    industry:
+      value: 2
+      rationale: Registry codes weak physical manufacturing evidence
+      evidence_url: https://api.opencorporates.com/documentation/API-Reference
+    identity:
+      value: 4
+      rationale: Registration identity/provenance rich
+      evidence_url: https://api.opencorporates.com/documentation/API-Reference
+    rights:
+      value: null
+      rationale: Subscription and marketing restriction govern use
+      evidence_url: https://opencorporates.com/legal-information/self-service-api-terms-of-service/
+    countries:
+      value: null
+      rationale: MY/SG coverage unknown
+      evidence_url: https://api.opencorporates.com/documentation/API-Reference
+    api:
+      value: 5
+      rationale: Official documented REST API
+      evidence_url: https://api.opencorporates.com/documentation/API-Reference
+    cost:
+      value: 1
+      rationale: GBP225 entry subscription exceeds existing experimental budget
+      evidence_url: https://opencorporates.com/pricing/
+  enabled: false
+  recommend_investigation: false
+  checked_at: '2026-10-12'
+- id: foursquare_api
+  name: Foursquare ordinary Places API PAYG
+  website: https://foursquare.com/
+  api_docs: https://docs.foursquare.com/fsq-developers-places/reference/place-search
+  countries: Global POI; target manufacturing coverage unverified
+  data_types: Place/POI, categories, location; no legal entity identity guarantee
+  manufacturers: May contain manufacturers; unverified
+  facilities: POI is not verified facility
+  industry_filter: Category/query search, no guaranteed concrete precision
+  websites: website response field
+  public_business_phone: tel response field
+  generic_business_email: No generic email field verified
+  bulk_query: Per-query limit 50, batch services separate
+  commercial_internal: contract_required
+  b2b_prospecting: denied
+  crm_storage: denied
+  csv_export: unknown
+  retention: Ordinary API clause 2.5.4 prohibits contacting businesses as prospective
+    customers; no B2B CRM authorization inferred
+  pricing: 'Official June 2026 rate change: 500 free Pro calls; next tier USD15/1000;
+    field/product eligibility to check'
+  trial: Free calls do not override purpose restrictions
+  freshness: API current POI; per-field freshness/accuracy unverified
+  license_status: research_only_disabled
+  questions:
+  - Confirm contract applicable to new API product; ordinary prospecting denied
+  - Alternative enterprise authorization must explicitly allow lead generation
+  evidence_urls:
+  - https://foursquare.com/legal/terms/apilicenseagreement/
+  - https://docs.foursquare.com/fsq-developers-places/reference/place-search
+  - https://docs.foursquare.com/developer/reference/upcoming-changes
+  scores:
+    industry:
+      value: 1
+      rationale: POI fields weak production evidence
+      evidence_url: https://docs.foursquare.com/fsq-developers-places/reference/place-search
+    identity:
+      value: 2
+      rationale: Place fields lack registry identity
+      evidence_url: https://docs.foursquare.com/fsq-developers-places/reference/place-search
+    rights:
+      value: 0
+      rationale: Explicit ordinary prospecting prohibition
+      evidence_url: https://foursquare.com/legal/terms/apilicenseagreement/
+    countries:
+      value: null
+      rationale: MY/SG target coverage untested
+      evidence_url: https://docs.foursquare.com/fsq-developers-places/reference/place-search
+    api:
+      value: 5
+      rationale: Official REST parameters documented
+      evidence_url: https://docs.foursquare.com/fsq-developers-places/reference/place-search
+    cost:
+      value: 4
+      rationale: Public low-volume rates; product caveats
+      evidence_url: https://docs.foursquare.com/developer/reference/upcoming-changes
+  enabled: false
+  recommend_investigation: false
+  checked_at: '2026-10-12'
+- id: foursquare_enterprise
+  name: Foursquare enterprise Places data authorization
+  website: https://foursquare.com/
+  api_docs: null
+  countries: Contract dependent
+  data_types: Enterprise licensed POI dataset
+  manufacturers: Unknown exact target coverage
+  facilities: Unknown facility granularity
+  industry_filter: Contract dependent
+  websites: Contract dependent
+  public_business_phone: Contract dependent
+  generic_business_email: Unknown
+  bulk_query: Contract dependent API or data delivery
+  commercial_internal: contract_required
+  b2b_prospecting: contract_required
+  crm_storage: contract_required
+  csv_export: contract_required
+  retention: Enterprise EULA requires express subscription lead-generation grant;
+    continued use after term prohibited unless authorized
+  pricing: Contact sales
+  trial: Unknown
+  freshness: Contract dependent
+  license_status: research_only_disabled
+  questions:
+  - Written lead-generation authorization, retention, CRM and CSV
+  - MY/SG industrial facility sample, generic contacts and source provenance
+  evidence_urls:
+  - https://foursquare.com/legal/terms/eula/
+  scores:
+    industry:
+      value: null
+      rationale: No authorized target sample
+      evidence_url: null
+    identity:
+      value: null
+      rationale: Product fields contract dependent
+      evidence_url: null
+    rights:
+      value: null
+      rationale: Express authorization required
+      evidence_url: https://foursquare.com/legal/terms/eula/
+    countries:
+      value: null
+      rationale: Contract scope unknown
+      evidence_url: null
+    api:
+      value: null
+      rationale: Exact delivery API unknown
+      evidence_url: null
+    cost:
+      value: null
+      rationale: Quote unknown
+      evidence_url: null
+  enabled: false
+  recommend_investigation: false
+  checked_at: '2026-10-12'
+- id: dnb
+  name: D&B Hoovers / Direct+ (separate product contracts)
+  website: https://www.dnb.com/
+  api_docs: https://developer.dnb.com/
+  countries: Global product advertised; MY/SG coverage and entitlements unknown
+  data_types: B2B company/contact, company identifiers; Direct+ distinct from Hoovers
+  manufacturers: Industry filtering advertised
+  facilities: Factory identity not guaranteed
+  industry_filter: Industry filters advertised; exact taxonomy unknown
+  websites: Company data product; scope needs sample
+  public_business_phone: Direct business phones advertised
+  generic_business_email: Emails advertised; role inbox vs personal unknown
+  bulk_query: CRM integrations/API product separate subscriptions
+  commercial_internal: contract_required
+  b2b_prospecting: contract_required
+  crm_storage: contract_required
+  csv_export: contract_required
+  retention: 'Do not conflate products: Hoovers Everywhere terms require copies/extracts
+    destroyed on termination; Direct+ or Essentials retention unknown'
+  pricing: Subscription/credits, quote; no reliable current price extracted
+  trial: Product/region dependent; not activated
+  freshness: Commercial updates advertised; individual fields unknown
+  license_status: research_only_disabled
+  questions:
+  - 'Specify product: Direct+ vs Essentials vs Everywhere'
+  - B2B + CRM + CSV + post-term retention written grant
+  - MY/SG manufacturing sample, generic contacts; no personal enrichment unless separately
+    authorized
+  evidence_urls:
+  - https://www.dnb.com/content/dnb-marketing-website/language-masters/en_gb/home/products/hoovers-essentials.html
+  - https://hoovers-everywhere.dnb.com/Terms.html
+  - https://developer.dnb.com/
+  scores:
+    industry:
+      value: 3
+      rationale: B2B industry search product
+      evidence_url: https://www.dnb.com/content/dnb-marketing-website/language-masters/en_gb/home/products/hoovers-essentials.html
+    identity:
+      value: 4
+      rationale: Company/contact information advertised, not verified
+      evidence_url: https://www.dnb.com/content/dnb-marketing-website/language-masters/en_gb/home/products/hoovers-essentials.html
+    rights:
+      value: null
+      rationale: Product-specific contracts and deletion restrictions
+      evidence_url: https://hoovers-everywhere.dnb.com/Terms.html
+    countries:
+      value: null
+      rationale: MY/SG measured coverage unavailable
+      evidence_url: https://www.dnb.com/content/dnb-marketing-website/language-masters/en_gb/home/products/hoovers-essentials.html
+    api:
+      value: null
+      rationale: Developer page requires JS; exact endpoint/schema unverified
+      evidence_url: null
+    cost:
+      value: null
+      rationale: Quote unknown
+      evidence_url: null
+  enabled: false
+  recommend_investigation: false
+  checked_at: '2026-10-12'
+- id: uk_companies_house
+  name: UK Companies House company data / API
+  website: https://www.gov.uk/government/organisations/companies-house
+  api_docs: https://developer.company-information.service.gov.uk/
+  countries: UK only; not current MY/SG pilot
+  data_types: Company number, registered office, SIC, status, accounts metadata
+  manufacturers: SIC registered activity only
+  facilities: No factory proof
+  industry_filter: SIC can filter, physical manufacturing unconfirmed
+  websites: Not guaranteed in company profile
+  public_business_phone: Not provided in reviewed basic product
+  generic_business_email: Not provided in reviewed basic product
+  bulk_query: Free monthly CSV snapshot; API key, 600 requests/5min
+  commercial_internal: unknown
+  b2b_prospecting: unknown
+  crm_storage: unknown
+  csv_export: unknown
+  retention: Crown/open data context; verify dataset-specific reuse notice before
+    granting field permissions; personal data exclusion remains
+  pricing: Basic product and API free
+  trial: Free developer registration
+  freshness: API live registry; bulk monthly
+  license_status: research_only_disabled
+  questions:
+  - Verify applicable exact dataset licence, attribution and personal-field exclusions
+  - UK outside current pilot and configured seed countries
+  evidence_urls:
+  - https://www.gov.uk/guidance/companies-house-data-products
+  - https://developer.company-information.service.gov.uk/
+  - https://developer.company-information.service.gov.uk/developer-guidelines/
+  scores:
+    industry:
+      value: 2
+      rationale: SIC classification indirect
+      evidence_url: https://www.gov.uk/guidance/companies-house-data-products
+    identity:
+      value: 4
+      rationale: Official registry identity, no contacts
+      evidence_url: https://www.gov.uk/guidance/companies-house-data-products
+    rights:
+      value: null
+      rationale: Exact dataset licence not verified this pass
+      evidence_url: null
+    countries:
+      value: 0
+      rationale: No MY/SG domestic coverage
+      evidence_url: https://www.gov.uk/guidance/companies-house-data-products
+    api:
+      value: 5
+      rationale: Documented official REST API
+      evidence_url: https://developer.company-information.service.gov.uk/
+    cost:
+      value: 5
+      rationale: Free basic company product
+      evidence_url: https://www.gov.uk/guidance/companies-house-data-products
+  enabled: false
+  recommend_investigation: false
+  checked_at: '2026-10-12'
+- id: my_cidb
+  name: Malaysia CIDB IBS / Orange e-Book official industrial directory
+  website: https://www.cidb.gov.my/
+  api_docs: null
+  countries: MY only
+  data_types: Certified IBS manufacturer and supplier/distributor/agent categories;
+    precast product groups
+  manufacturers: Explicit certified manufacturer category
+  facilities: IBS production certification useful; verify specific plant/location
+  industry_filter: Precast Concrete and Blockwork groups; not all six target industries
+  websites: Unknown as structured field
+  public_business_phone: Public directory displays business phones; bulk rights unknown
+  generic_business_email: Displayed emails can be named-person; generic inbox unverified
+  bulk_query: No public licensed bulk/API specification verified
+  commercial_internal: unknown
+  b2b_prospecting: unknown
+  crm_storage: unknown
+  csv_export: unknown
+  retention: Official publication is not an open-data licence; permission for systematic
+    reuse/CRM/export and update/retention unknown
+  pricing: Public viewing; licensed data access price unknown
+  trial: Public directory; no API trial verified
+  freshness: IBS page references October 2022 lists; current directory per-record
+    updates unknown
+  license_status: research_only_disabled
+  questions:
+  - Ask CIDB for licensed small structured manufacturer extract and CRM/CSV rights
+  - Current certification expiry, manufacturer vs supplier flag and plant address
+  - Company-owned role contacts only; retention and updates
+  evidence_urls:
+  - https://www.cidb.gov.my/eng/ibs/
+  - https://smart.cidb.gov.my/en-GB/orange-e-book
+  - https://www.cidb.gov.my/eng/
+  scores:
+    industry:
+      value: 4
+      rationale: Official precast manufacturer certification aligns with target
+      evidence_url: https://www.cidb.gov.my/eng/ibs/
+    identity:
+      value: 3
+      rationale: Manufacturer/supplier distinction; no legal/factory crosswalk
+      evidence_url: https://www.cidb.gov.my/eng/ibs/
+    rights:
+      value: null
+      rationale: No verified commercial CRM reuse grant
+      evidence_url: null
+    countries:
+      value: 3
+      rationale: MY coverage; no SG
+      evidence_url: https://www.cidb.gov.my/eng/ibs/
+    api:
+      value: 0
+      rationale: No licensed public API verified
+      evidence_url: https://smart.cidb.gov.my/en-GB/orange-e-book
+    cost:
+      value: null
+      rationale: Price of permitted reuse unknown
+      evidence_url: null
+  enabled: false
+  recommend_investigation: true
+  checked_at: '2026-10-12'

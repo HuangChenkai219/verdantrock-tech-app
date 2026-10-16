@@ -2,6 +2,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 from verdantrock_leads.models import Base
+from verdantrock_leads.enrichment import models as enrichment_models
+from verdantrock_leads.b2b_sources.acra import db as acra_models
 
 config = context.config
 target_metadata = Base.metadata

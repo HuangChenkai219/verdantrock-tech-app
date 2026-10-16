@@ -1,0 +1,133 @@
+"""Single-attempt HTTP entity reader; no native S3 or remote URI execution.
+
+Limits cover application-observed HTTP entity bytes, not kernel/TLS/header traffic.
+Maximum response credit is durably held BEFORE sending, including uncertain calls.
+"""
+import hashlib
+import re
+import time
+from urllib.parse import urlsplit,urlencode
+from http.cookiejar import DefaultCookiePolicy
+
+import requests
+from requests.adapters import HTTPAdapter
+from requests.auth import AuthBase
+from urllib3.util.retry import Retry
+
+from ...b2b_sources.acra.network_errors import classify_network_error
+from ...b2b_sources.acra.network_environment import network_permission
+from . import TrialError
+
+DOC_URLS=(
+    'https://docs.overturemaps.org/guides/places/',
+    'https://docs.overturemaps.org/attribution/',
+    'https://cdla.dev/permissive-2-0/',
+)
+STAC='https://stac.overturemaps.org/catalog.json'
+ORIGIN='https://overturemaps-us-west-2.s3.amazonaws.com'
+
+
+class NoAuth(AuthBase):
+    def __call__(self,request):return request
+
+
+class NoCookies(DefaultCookiePolicy):
+    def set_ok(self,*args,**kwargs):return False
+
+
+def live_session():
+    session=requests.Session()
+    session.adapters.clear()
+    session.mount('https://',HTTPAdapter(max_retries=Retry(total=0,connect=0,read=0,redirect=0,status=0)))
+    session.cookies.set_policy(NoCookies())
+    return session
+
+
+def list_url(release):
+    if not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',release):raise TrialError('response_format')
+    return ORIGIN+'/?'+urlencode({'list-type':'2','prefix':f'release/{release}/theme=places/type=place/',
+        'max-keys':'1000'})
+
+
+def asset_valid(asset,release):
+    if not isinstance(asset,dict) or set(asset)!={'url','size','etag'}:return False
+    p=urlsplit(asset['url'])
+    return (p.scheme=='https' and p.netloc==urlsplit(ORIGIN).netloc and not p.query and not p.fragment
+        and '..' not in p.path and '%' not in p.path and p.path.startswith(f'/release/{release}/theme=places/type=place/')
+        and p.path.endswith('.parquet') and type(asset['size']) is int and 12<=asset['size']<=2**40
+        and isinstance(asset['etag'],str) and bool(re.fullmatch(r'"[A-Za-z0-9-]{1,100}"',asset['etag'])))
+
+
+class ControlledHTTP:
+    def __init__(self,campaign,*,sender=None,network_confirmed=False):
+        if sender is not None and not campaign.approval.synthetic:raise TrialError('configuration_error')
+        self.campaign=campaign;self.sender=sender or live_session()
+        self.network_confirmed=network_confirmed
+
+    def get(self,operation,url,*,byte_range=None,asset=None,max_bytes=None):
+        if not self.campaign.approval.synthetic and network_permission(explicitly_authorized=self.network_confirmed)!='explicitly_authorized':
+            raise TrialError('network_prohibited')
+        state=self.campaign.snapshot()['state']
+        allowed=(operation=='stac' and url==STAC or operation=='licence' and url in DOC_URLS
+            or operation=='directory' and state.get('release') and url==list_url(state['release']))
+        if operation=='range':
+            allowed=(asset_valid(asset,state.get('release')) and asset in state.get('assets',[])
+                and url==asset['url'] and byte_range is not None)
+            if allowed:
+                start,end=byte_range
+                allowed=type(start) is int and type(end) is int and 0<=start<=end<asset['size']
+                if end-start+1>self.campaign.caps.max_response_bytes:raise TrialError('byte_limit')
+        if not allowed:raise TrialError('url_denied')
+        request_id,ticket=self.campaign.reserve(operation,url_key=hashlib.sha256(url.encode()).hexdigest(),
+            requested_range=list(byte_range) if byte_range else None)
+        if not self.campaign.approval.synthetic:
+            time.sleep(self.campaign.ledger.wait_seconds(ticket))
+        credit=self.campaign.snapshot()['state']['calls'][-1]['credit']
+        ceiling=min(credit,max_bytes or credit)
+        headers={'User-Agent':'VerdantRockLeads/controlled-trial','Accept-Encoding':'identity'}
+        if byte_range:
+            headers.update(Range=f'bytes={byte_range[0]}-{byte_range[1]}',**{'If-Match':asset['etag']})
+        response=None;completed=False
+        try:
+            response=self.sender.request('GET',url,headers=headers,stream=True,allow_redirects=False,
+                verify=True,timeout=(5,10),auth=NoAuth())
+            status=int(response.status_code)
+            self.campaign.record(request_id,http_status=status)
+            if status!=(206 if byte_range else 200):raise TrialError('http_error')
+            if response.headers.get('Content-Encoding','identity').lower() not in {'','identity'}:
+                raise TrialError('response_format')
+            length=response.headers.get('Content-Length')
+            if length is not None and (not str(length).isdigit() or len(str(length))>12):
+                raise TrialError('response_format')
+            length=int(length) if length is not None else None
+            if length is not None and length>ceiling:raise TrialError('byte_limit')
+            if byte_range:
+                expected=f'bytes {byte_range[0]}-{byte_range[1]}/{asset["size"]}'
+                if (response.headers.get('Content-Range')!=expected
+                    or length!=byte_range[1]-byte_range[0]+1):raise TrialError('range_invalid')
+                if response.headers.get('ETag')!=asset['etag']:raise TrialError('asset_changed')
+            body=bytearray();deadline=time.monotonic()+30
+            response.raw.decode_content=False
+            while length is None or len(body)<length:
+                remaining=ceiling-len(body)
+                if remaining<=0:raise TrialError('byte_limit')
+                if time.monotonic()>=deadline:raise requests.ReadTimeout()
+                data=response.raw.read(min(65536,remaining,(length-len(body)) if length is not None else remaining))
+                if not data:
+                    if length is not None and len(body)!=length:raise TrialError('response_format')
+                    break
+                self.campaign.record(request_id,received=len(data));body.extend(data)
+                if time.monotonic()>=deadline:raise requests.ReadTimeout()
+            self.campaign.record(request_id,complete=True);completed=True
+            return bytes(body)
+        except TrialError as error:
+            if not completed:self.campaign.record(request_id,error=error.code)
+            raise
+        except Exception as error:
+            diagnostic=classify_network_error(error,http_status=int(response.status_code) if response is not None else None)
+            self.campaign.record(request_id,error='needs_reconciliation',uncertain=True)
+            # Fixed diagnostics only, never exception text, URL, headers or response.
+            self.campaign.change(lambda con,status,state:state.update(network_diagnostic=diagnostic) and None)
+            raise TrialError('needs_reconciliation') from None
+        finally:
+            if response is not None:response.close()

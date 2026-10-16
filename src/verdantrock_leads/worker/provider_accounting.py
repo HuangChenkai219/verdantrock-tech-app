@@ -1,0 +1,143 @@
+"""Single spend authority with fail-closed, non-atomic ACRA audit replication.
+
+Reserve Worker usage FIRST. An orphaned reservation is never released or retried.
+ACRA calls are mirrors, not extra tokens; durable semantic checkpoints are required
+before clearing external_pending. No cross-file atomicity is claimed.
+"""
+import copy
+import json
+
+from .contracts import CODES,WorkerError
+from .management import _TransactionView
+
+
+def status(service,identity):
+    with service.store.connect() as con:
+        run=con.execute('SELECT status,external_pending FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        if not run:raise WorkerError('not_found')
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE name='worker_provider_runs'").fetchone():return None
+        binding=con.execute('SELECT * FROM worker_provider_runs WHERE run_id=?',(identity,)).fetchone()
+        if not binding:return None
+        rows=con.execute('SELECT * FROM worker_provider_calls WHERE run_id=?',(identity,)).fetchall()
+        used=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(identity,)).fetchone()[0]
+    return dict(execution_mode='isolated_acra_protocol',synthetic=True,real_network_enabled=False,
+        budget_authority='worker_usage_ledger',child_authorization_id=binding['child_authorization_id'],
+        canonical_reservations=used,mapped_calls=len(rows),mirrored_calls=sum(r['status']!='reserved' for r in rows),
+        settled_calls=sum(bool(r['acknowledged']) for r in rows),
+        response_bytes=sum(r['response_bytes'] for r in rows),
+        reconciliation_required=bool(run['external_pending']) or run['status']=='needs_reconciliation'
+            or used!=len(rows),last_error=binding['last_error'])
+
+
+class RequestAuthority:
+    """Trusted per-execution delegate. The HTTP layer cannot construct or invoke it."""
+    def __init__(self,context,store,child_id):
+        self.context,self.service,self.store,self.child_id=context,context.service,store,child_id
+
+    def error(self,code):
+        code=code if code in CODES else 'provider_error'
+        with self.service.store.connect(True) as con:
+            con.execute('UPDATE worker_provider_runs SET last_error=? WHERE run_id=?',(code,self.context.execution_id))
+
+    def _pending(self):
+        with self.service.store.connect() as con:
+            return con.execute('SELECT * FROM worker_provider_calls WHERE run_id=? AND acknowledged=0 ORDER BY usage_id',
+                (self.context.execution_id,)).fetchall()
+
+    def _durable(self,row,terminal=False):
+        with self.store.connect() as con:
+            call=con.execute('SELECT * FROM calls WHERE id=? AND grant_id=?',
+                (row['acra_call_id'],self.child_id)).fetchone()
+            if not call or call['status']=='reserved' or call['http_status'] is None:return False
+            job=con.execute('SELECT * FROM jobs WHERE id=?',(call['job_id'],)).fetchone() if call['job_id'] else None
+            if call['operation']=='initiate_download' and (not job or not job['initiated_at']):
+                return False  # An HTTP status alone cannot prove whether initiation took effect.
+            if call['operation']=='download_file' and job and job['error_code']=='local_processing_error':
+                return False  # Business DB and ACRA sidecar may have committed different portions.
+            if call['status']!='ok':return terminal
+            if terminal:
+                batch=con.execute('SELECT phase FROM version_batches WHERE authorization_id=?',(self.child_id,)).fetchone()
+                return batch and batch[0] in {'completed','failed','waiting'}
+            operation=call['operation']
+            if operation=='metadata':
+                initial=con.execute('SELECT initial_schema_json FROM version_selections WHERE initial_call_id=?',
+                    (call['id'],)).fetchone()
+                if initial:return bool(initial[0])
+                recheck=con.execute('SELECT recheck_schema_json FROM version_selections WHERE authorization_id=? AND job_id=?',
+                    (self.child_id,call['job_id'])).fetchone()
+                return recheck and bool(recheck[0])
+            if operation=='initiate_download':return job and bool(job['initiated_at'])
+            if operation=='poll_download':return job and job['generation_status'] in {'pending','ready_link_issued'}
+            return False  # CSV content must be processed and journaled before settlement.
+
+    def settle(self,*,terminal=False,connection=None):
+        rows=self._pending()
+        if any(not self._durable(r,terminal) for r in rows):raise WorkerError('unsafe_resume')
+        def apply(con):
+            run=self.service._checked(con,self.context.execution_id,self.context.token)
+            for row in rows:
+                con.execute('UPDATE worker_provider_calls SET acknowledged=1 WHERE usage_id=?',(row['usage_id'],))
+            if rows:
+                con.execute('UPDATE worker_runs SET external_pending=0 WHERE id=?',(run['id'],))
+                self.service._event(con,run['id'],'provider_checkpoint')
+        if connection is not None:apply(connection)
+        else:
+            with self.service.store.connect(True) as con:apply(con)
+
+    def reserve(self,identity,ticket,operation):
+        try:
+            if identity!=self.child_id:raise WorkerError('authorization_scope')
+            self.context.check()
+            # Previous response must have a durable ACRA protocol checkpoint.
+            self.settle()
+            if operation=='initiate_download':
+                with self.store.connect() as con:
+                    snapshot=con.execute('SELECT initial_schema_json FROM version_selections WHERE authorization_id=?',
+                        (identity,)).fetchone()
+                if not snapshot or not snapshot[0]:raise WorkerError('unsafe_resume')
+                self.context.lock_version(json.loads(snapshot[0])['source_version'])
+            ledger=self.service.ledger(self.context.execution_id,self.context.token)
+            usage=ledger.reserve('sg_acra',self.context.execution_id,'acra_'+operation,'acra_free_api',0,
+                self.service.request_limits(self.context.execution_id))
+            with self.service.store.connect(True) as con:
+                self.service._checked(con,self.context.execution_id,self.context.token)
+                con.execute('INSERT INTO worker_provider_calls(usage_id,run_id,acra_call_id,child_authorization_id,operation) VALUES(?,?,?,?,?)',
+                    (usage,self.context.execution_id,ticket,identity,operation))
+                self.service._event(con,self.context.execution_id,'provider_request_mapped')
+        except WorkerError as error:
+            self.error(error.code)
+            raise
+
+    def finish(self,ticket,values):
+        # Accounting can record a late response, but cannot clear a lease or
+        # checkpoint. The fenced authorization check below prevents processing.
+        with self.service.store.connect(True) as con:
+            row=con.execute('SELECT * FROM worker_provider_calls WHERE acra_call_id=? AND run_id=?',
+                (ticket,self.context.execution_id)).fetchone()
+            if not row:raise WorkerError('unsafe_resume')
+            state=('ok' if values['status']=='ok' else 'network_error' if values['http_status'] is None else 'http_error')
+            con.execute('UPDATE provider_usage SET status=? WHERE id=?',(state,row['usage_id']))
+            con.execute('UPDATE worker_provider_calls SET status=?,http_status=?,response_bytes=? WHERE usage_id=?',
+                (state,values['http_status'],values['response_bytes'],row['usage_id']))
+        try:self.context.check()
+        except WorkerError as error:
+            self.error(error.code);raise
+
+    def registered(self,ticket):
+        """Called only after the owning ACRA reservation transaction committed."""
+        self.context.check()
+        with self.service.store.connect(True) as con:
+            self.service._checked(con,self.context.execution_id,self.context.token)
+            con.execute("UPDATE worker_provider_calls SET status='audit_reserved' WHERE acra_call_id=? AND run_id=?",
+                (ticket,self.context.execution_id))
+
+    def commit_result(self,value,count):
+        """Atomic local receipt/checkpoint/settlement, after non-atomic business ingest."""
+        with self.service.store.connect(True) as con:
+            self.settle(terminal=True,connection=con)
+            view=copy.copy(self.service);view.store=_TransactionView(self.service.store,con)
+            view.commit_step(self.context.execution_id,self.context.token,'provider-result',
+                {'step':1,'observed_count':count},count)
+            con.execute('UPDATE worker_provider_runs SET result_json=? WHERE run_id=?',
+                (json.dumps(value,sort_keys=True),self.context.execution_id))
+            self.service._event(con,self.context.execution_id,'provider_completed')

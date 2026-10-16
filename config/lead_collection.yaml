@@ -1,0 +1,31 @@
+# M1 offline planning only. This does not enable SG network access or issue a grant.
+schema_version: 1
+regions:
+  sg_west_tile8:
+    country_code: SG
+    parent_area_id: 5fc98424-0388-5a16-bba1-2b5dc04e5fb5
+    grid_size: 4
+    tile_index: 8
+    bbox: [103.72613079999996, 1.3299808999999998, 103.84691169999996, 1.40041635]
+    evidence: TASK5_1_ACCEPTANCE_REPORT.md
+    facilities_verified: false
+    industries: [ready_mix_concrete_manufacturer, concrete_products_manufacturer]
+providers:
+  sg_acra:
+    enabled: true
+    capabilities: [registry_identity]
+    mode: existing_records
+    country_priority: 10
+    region_priorities: {}
+    industry_priorities: {}
+    combined_priorities: {}
+    terms_review: permitted
+  osm:
+    enabled: true
+    capabilities: [place_discovery, facility_discovery]
+    mode: offline_preparation
+    country_priority: 20
+    region_priorities: {}
+    industry_priorities: {}
+    combined_priorities: {}
+    terms_review: unknown

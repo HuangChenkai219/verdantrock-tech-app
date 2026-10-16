@@ -10,6 +10,7 @@ from .models import PlaceRecord
 
 PLACE_COLUMNS = ["id", "version", "names", "basic_category", "taxonomy", "confidence",
                  "websites", "emails", "phones", "addresses", "sources", "bbox", "operating_status"]
+PLACE_DISCOVERY_COLUMNS = ['id','version','names','basic_category','taxonomy','addresses','sources','bbox','operating_status']
 STAC_URL = "https://stac.overturemaps.org/catalog.json"
 
 
@@ -28,7 +29,9 @@ def _first(values):
 
 class OvertureAdapter(ProviderAdapter):
     def __init__(self, timeout: int = 30, user_agent: str = "VerdantRockLeads/0.1",
-                 release: str | None = None):
+                 release: str | None = None, profile: str = 'legacy'):
+        if profile not in {'legacy','minimal_map'}:
+            raise ValueError('Unknown Overture projection profile')
         self.timeout = timeout
         self.user_agent = user_agent
         self._version: str | None = release
@@ -37,6 +40,7 @@ class OvertureAdapter(ProviderAdapter):
         self.decoded_bytes = 0
         self.exhausted = False
         self.limit_reached = False
+        self.columns = list(PLACE_DISCOVERY_COLUMNS if profile == 'minimal_map' else PLACE_COLUMNS)
 
     def version(self) -> str:
         if self._version is None:
@@ -63,12 +67,12 @@ class OvertureAdapter(ProviderAdapter):
         filesystem = fs.S3FileSystem(anonymous=True, region="us-west-2",
                                      connect_timeout=self.timeout, request_timeout=self.timeout)
         dataset = ds.dataset(path, filesystem=filesystem, format="parquet")
-        missing = set(PLACE_COLUMNS) - set(dataset.schema.names)
+        missing = set(self.columns) - set(dataset.schema.names)
         if missing:
             raise ValueError(f"Overture schema changed; missing fields: {sorted(missing)}")
         spatial_filter = ((pc.field("bbox", "xmin") <= east) & (pc.field("bbox", "xmax") >= west)
                           & (pc.field("bbox", "ymin") <= north) & (pc.field("bbox", "ymax") >= south))
-        scanner = dataset.scanner(columns=PLACE_COLUMNS, filter=spatial_filter, batch_size=batch_size)
+        scanner = dataset.scanner(columns=self.columns, filter=spatial_filter, batch_size=batch_size)
         seen = 0
         decoded_bytes = 0
         for batch in scanner.to_batches():

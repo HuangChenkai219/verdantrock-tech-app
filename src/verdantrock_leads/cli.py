@@ -28,11 +28,23 @@ def _csv_cell(value) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows redirected output may otherwise use GBK and fail on real multilingual names.
+    import sys
+    if hasattr(sys.stdout, 'reconfigure') and sys.stdout.encoding.lower().replace('-', '') != 'utf8':
+        sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(prog="verdantrock-leads")
     parser.add_argument("--config-dir", default="config")
     sub = parser.add_subparsers(dest="command", required=True)
     from .multi_source.cli import add_commands, handle
     add_commands(sub)
+    from .enrichment.cli import add_commands as add_enrichment_commands, handle as handle_enrichment
+    add_enrichment_commands(sub)
+    from .search_planning.cli import add_commands as add_global_commands, handle as handle_global
+    add_global_commands(sub)
+    from .b2b_sources.acra.cli import add_commands as add_acra_commands, handle as handle_acra
+    add_acra_commands(sub)
+    from .lead_collection.cli import add_commands as add_lead_commands, handle as handle_leads
+    add_lead_commands(sub)
     sub.add_parser("init-db", help="Apply versioned SQLite migrations")
     collect = sub.add_parser("collect", help="Run a bounded Overture collection")
     collect.add_argument("--country", required=True)
@@ -108,6 +120,14 @@ def main(argv: list[str] | None = None) -> int:
     logs.add_argument("--run-id", required=True)
     args = parser.parse_args(argv)
     config = load_config(args.config_dir)
+    if args.command == 'leads':
+        return handle_leads(args, config)
+    if args.command == 'acra':
+        return handle_acra(args,config)
+    if args.command == 'global':
+        return handle_global(args, config)
+    if args.command == 'enrich':
+        return handle_enrichment(args, config)
     if args.command == "sources":
         return handle(args, config)
     if args.command == "init-db":

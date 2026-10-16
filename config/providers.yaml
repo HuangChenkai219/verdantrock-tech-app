@@ -20,7 +20,7 @@ google_places:
   license_url: https://developers.google.com/maps/documentation/places/web-service/policies
   persistence: place_ids_only_no_crm_content
   capabilities: [search, details, connection_test]
-  options: {api_key_env: GOOGLE_MAPS_API_KEY, default_profile: ids}
+  options: {api_key_env: GOOGLE_MAPS_API_KEY, default_profile: ids, validation_profile: pro_validation}
 osm:
   name: OpenStreetMap small-area Overpass
   adapter: verdantrock_leads.multi_source.osm.OSMSource

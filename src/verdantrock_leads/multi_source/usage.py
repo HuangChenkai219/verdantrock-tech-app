@@ -13,8 +13,12 @@ def timestamp() -> str:
 
 
 class UsageLedger:
-    def __init__(self, path: Path, initialize: bool = True):
+    def __init__(self, path: Path, initialize: bool = True, reservation_guard=None, clock=None,
+                 reservation_recorder=None):
         self.path = Path(path)
+        self.reservation_guard = reservation_guard
+        self.clock = clock
+        self.reservation_recorder = reservation_recorder
         if initialize:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.connect() as con:
@@ -31,9 +35,13 @@ class UsageLedger:
         """Reserve before sending even retries. SQLite immediate transaction avoids race overspend."""
         if cost < 0:
             raise ProviderError("invalid_price")
-        now = timestamp()
+        now = self.clock().astimezone(timezone.utc).isoformat() if self.clock else timestamp()
         with self.connect() as con:
             con.execute("BEGIN IMMEDIATE")
+            # Optional owning application gate shares this reservation transaction.
+            # Legacy providers retain their existing behavior when no gate is set.
+            if self.reservation_guard is not None:
+                self.reservation_guard(con, provider, run_id, operation, cost)
             count = con.execute("SELECT count(*) FROM provider_usage WHERE provider=? AND run_id=?",
                                 (provider, run_id)).fetchone()[0]
             daily = con.execute("SELECT count(*) FROM provider_usage WHERE provider=? AND substr(created_at,1,10)=?",
@@ -52,6 +60,8 @@ class UsageLedger:
                 raise ProviderError("rate_limit_busy")
             cursor = con.execute("INSERT INTO provider_usage(provider,run_id,created_at,operation,sku,cost_microusd,status,scheduled_at) VALUES (?,?,?,?,?,?,?,?)",
                                  (provider, run_id, now, operation, sku, cost, "reserved",scheduled))
+            if self.reservation_recorder is not None:
+                self.reservation_recorder(con,cursor.lastrowid)
             return cursor.lastrowid
 
     def wait_seconds(self, reservation: int) -> float:

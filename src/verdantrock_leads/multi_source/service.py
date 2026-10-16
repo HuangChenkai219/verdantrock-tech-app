@@ -24,6 +24,7 @@ from .policy import allowed, require_fields, PolicyError
 from .registry import create_adapter
 from .types import Candidate, SearchRequest, ProviderError
 from .usage import UsageLedger, timestamp
+from .google_errors import safe_diagnostics
 
 
 def database_path(config: Config) -> Path:
@@ -92,6 +93,15 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
     path = database_path(config)
     if not path.exists():
         raise ProviderError("run_init_db_first")
+    local_osm = provider=='osm' and (spec.options.get('mode')=='local' or getattr(adapter,'mode',None)=='local')
+    local_backups=[]
+    if local_osm:
+        if boundary is None:raise ProviderError('local_boundary_required')
+        from .osm_local import backup_local_database
+        for target in (path,Path(spec.options.get('database','data/osm_leads.sqlite3'))):
+            backup=backup_local_database(target)
+            if backup:local_backups.append(backup)
+        spec.options['boundary_wkt']=boundary.geometry.wkt
     run_id, started, clock_start = str(uuid4()), timestamp(), time.monotonic()
     # Task parameters are user-defined, not text copied from provider responses.
     parameters = request.model_dump(mode="json")
@@ -101,9 +111,9 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
     stats = {"run_id":run_id,"provider":provider,"status":"running", "returned_candidates":0,
              "processed_candidates":0,"industry_candidates":None if provider=="google_places" else 0,
              "review_candidates":None if provider=="google_places" else 0,"human_confirmed":0,
-             "possible_duplicates":0,"new_records":0,"duplicate_source_records":0,"outside_boundary":0,
+             "possible_duplicates":None if provider=="google_places" else 0,"new_records":0,"duplicate_source_records":0,"outside_boundary":0,
              "invalid_records":0,"excluded":0,"unmatched":0,"query_errors":0,"queries":0,
-             "permitted_ids_saved":0,"truncated":False,"exhaustive_selected_query":False,
+             "permitted_ids_saved":0,"truncated":False,"has_next_page":False,"exhaustive_selected_query":False,
              "full_administrative_coverage":False,"source_version":None,
              "scope":None,"duration_seconds":0.0,"requests":0,"estimated_usd":0.0}
     stats["data_available"] = False
@@ -119,15 +129,20 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
             local.providers[provider].enabled = True
         else:
             local = providers
+        if local_osm:
+            local = local.model_copy(deep=True)
+            local.providers[provider].options.update(boundary_wkt=boundary.geometry.wkt)
         source = adapter or create_adapter(local,provider,transport)
         if details_id:
             from .types import SearchBatch
             batch = SearchBatch(candidates=[source.details(details_id,request)], returned=1, queries=1, scope="live_details_no_content_output")
         else:
             batch = source.search(request)
+        if any(candidate.metadata.get('synthetic') for candidate in batch.candidates):
+            raise ProviderError('synthetic_import_denied')
         stats.update(returned_candidates=batch.returned,invalid_records=batch.invalid,queries=batch.queries,
-                     truncated=batch.truncated,exhaustive_selected_query=batch.exhaustive,
-                     source_version=batch.source_version,scope=batch.scope)
+                     truncated=batch.truncated,has_next_page=batch.has_next_page,exhaustive_selected_query=batch.exhaustive,
+                     source_version=batch.source_version,scope=batch.scope,decoded_bytes=batch.decoded_bytes)
         stats["data_available"] = not batch.error_code or batch.returned > 0
         if provider == "google_places":
             # Do not classify, spatially filter, join IDs to companies, or store Google-derived data.
@@ -165,7 +180,7 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
                 if match.status == "excluded": stats["excluded"] += 1
                 if match.status == "unmatched": stats["unmatched"] += 1
                 if odbl:
-                    is_new = odbl.save(candidate,match.model_dump(),rule_hash(config))
+                    is_new = (odbl.save_local if local_osm else odbl.save)(candidate,match.model_dump(),rule_hash(config))
                     stats["new_records"] += is_new
                     stats["duplicate_source_records"] += not is_new
                 elif provider == "overture":
@@ -189,20 +204,33 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
         stats["status"] = "limited" if batch.truncated else "completed"
         if batch.error_code:
             error_code = ProviderError(batch.error_code).code
+            if provider == "google_places" and batch.error_diagnostics is not None:
+                stats["error_diagnostics"] = safe_diagnostics(batch.error_diagnostics)
             stats["status"] = "stopped"
             stats["query_errors"] += 1
     except KeyboardInterrupt:
         stats["status"],error_code = "cancelled","cancelled"
     except ProviderError as exc:
         stats["status"],error_code = "stopped",exc.code
+        if provider == "google_places" and exc.diagnostics is not None:
+            stats["error_diagnostics"] = safe_diagnostics(exc.diagnostics)
         stats["query_errors"] += 1
     except Exception:
         # No exception text or traceback: arbitrary adapter/validation errors may carry source contents.
         stats["status"],error_code = "failed","source_processing_error"
         stats["query_errors"] += 1
     stats["duration_seconds"] = round(time.monotonic()-clock_start,3)
+    if local_osm:
+        stats['local_mode_backups']=local_backups
+        stats['resources']=getattr(source,'statistics',{}) if 'source' in locals() else {}
+    if provider == 'osm' and error_code:
+        from .reliability import describe_failure
+        stats['failure'] = describe_failure(error_code)
+        stats['unfinished_bbox'] = list(request.bbox)
     usage = ledger.summary(run_id=run_id)
     stats.update(requests=usage["requests"],estimated_usd=usage["estimated_usd"])
+    stats.update(response_bytes_received=transport.response_bytes_received,http_status_codes=transport.http_status_codes,
+                 resource_measurement_scope='HTTP 200 body bytes and decoded Arrow data; error/S3 network bytes unavailable')
     if not stats["data_available"] and usage["requests"]:
         stats["queries"] = 1  # one attempted logical query/extraction, no successful result
     ended = timestamp()

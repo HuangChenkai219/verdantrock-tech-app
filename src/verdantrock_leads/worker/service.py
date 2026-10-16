@@ -1,0 +1,409 @@
+"""Durable M3 application boundary. All mutating operations are isolated-only."""
+from datetime import datetime,timedelta,timezone
+import json
+import sqlite3
+from pathlib import Path
+from uuid import uuid4
+
+from ..lead_collection.contracts import ExecutionReceipt,stable_id,fingerprint
+from ..multi_source.usage import UsageLedger
+from ..multi_source.config import Limits
+from .contracts import TaskSpec,StandingAuthorization,WorkerError,task_hash,CODES
+from .schedule import next_occurrence,latest_due
+from .store import Store
+
+UTC=timezone.utc
+
+
+def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'))
+def stamp(value):return value.astimezone(UTC).isoformat(timespec='microseconds')
+
+
+class WorkerService:
+    """No direct DB access is required by M3. Clock injection is for isolated tests."""
+    def __init__(self,path,*,clock=None,provider_registry=None):
+        self.store=Store(path);self.path=self.store.path;self.authority_id=self.store.authority_id
+        self.clock=clock or (lambda:datetime.now(UTC))
+        self.provider_registry=provider_registry
+
+    def _provider_gate(self,spec):
+        from .acra_provider import ProviderRegistry
+        if type(self.provider_registry) is not ProviderRegistry:
+            raise WorkerError('real_network_disabled')
+        self.provider_registry.validate(spec,self.path)
+
+    def provider_status(self,identity):
+        from .provider_accounting import status
+        return status(self,identity)
+
+    def management_command(self, *, operation_id, actor, command, target_id=None, payload=None, expected_revision=None):
+        """Atomic, audited M3 commands; no direct table access is required by HTTP."""
+        from .management import execute
+        return execute(self, operation_id=operation_id, actor=actor, command=command,
+            target_id=target_id, payload=payload, expected_revision=expected_revision)
+
+    def publication_gate(self,spec):
+        from .authorization_bridge import gate
+        return gate(self,spec)
+
+    def application_receipt(self,operation_id):
+        from .authorization_bridge import receipt
+        return receipt(self,operation_id)
+
+    def publication_authority_command(self,**command):
+        from .authorization_bridge import command as execute
+        return execute(self,**command)
+
+    @classmethod
+    def create(cls,path,*,clock=None,provider_registry=None):
+        store=Store.create(path)
+        return cls(store.path,clock=clock,provider_registry=provider_registry)
+
+    def _event(self,con,identity,code):
+        if code not in CODES and code not in {'queued','claimed','heartbeat','checkpoint','recovered','paused','enabled','authorized','revoked','version_locked','request_reserved','resumed'}:
+            code='handler_failed'
+        con.execute('INSERT INTO worker_events(run_id,code,created_at) VALUES(?,?,?)',(identity,code,stamp(self.clock())))
+
+    def create_plan(self,spec:TaskSpec,*,enabled=False):
+        spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
+        if enabled and spec.handler=='provider':self._provider_gate(spec)
+        identity=str(uuid4());now=self.clock()
+        with self.store.connect(True) as con:
+            if con.execute('SELECT count(*) FROM worker_plans').fetchone()[0]>=1000:raise WorkerError('resource_limit')
+            con.execute('INSERT INTO worker_plans(id,spec_json,scope_hash,revision,enabled,next_run_at) VALUES(?,?,?,?,?,?)',
+                (identity,spec.model_dump_json(),task_hash(spec),1,int(enabled),stamp(next_occurrence(spec.schedule,now,inclusive=True))))
+        return self.plan(identity)
+
+    def plan(self,identity):
+        with self.store.connect() as con:r=con.execute('SELECT * FROM worker_plans WHERE id=?',(identity,)).fetchone()
+        if not r:raise WorkerError('not_found')
+        v=dict(r);v['plan_id']=v.pop('id');v['spec']=json.loads(v.pop('spec_json'));return v
+
+    def plans(self,*,limit=100,offset=0):
+        if not 1<=limit<=100 or not 0<=offset<=100000:raise WorkerError('invalid_input')
+        with self.store.connect() as con:ids=[r[0] for r in con.execute('SELECT id FROM worker_plans ORDER BY id LIMIT ? OFFSET ?',(limit,offset))]
+        return [self.plan(i) for i in ids]
+
+    def update_plan(self,identity,spec:TaskSpec,*,expected_revision:int):
+        spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
+        with self.store.connect(True) as con:
+            r=con.execute('SELECT * FROM worker_plans WHERE id=?',(identity,)).fetchone()
+            if not r:raise WorkerError('not_found')
+            if r['revision']!=expected_revision:raise WorkerError('revision_conflict')
+            if r['enabled'] and spec.handler=='provider':self._provider_gate(spec)
+            con.execute('UPDATE worker_plans SET spec_json=?,scope_hash=?,revision=revision+1,next_run_at=? WHERE id=?',
+                (spec.model_dump_json(),task_hash(spec),stamp(next_occurrence(spec.schedule,self.clock(),inclusive=True)),identity))
+        return self.plan(identity)
+
+    def set_enabled(self,identity,enabled:bool):
+        with self.store.connect(True) as con:
+            r=con.execute('SELECT spec_json,enabled FROM worker_plans WHERE id=?',(identity,)).fetchone()
+            if not r:raise WorkerError('not_found')
+            if enabled and TaskSpec.model_validate_json(r[0]).handler=='provider':self._provider_gate(TaskSpec.model_validate_json(r[0]))
+            con.execute('UPDATE worker_plans SET enabled=?,revision=revision+? WHERE id=?',
+                (int(enabled),int(bool(r['enabled'])!=bool(enabled)),identity))
+            self._event(con,None,'enabled' if enabled else 'paused')
+        return self.plan(identity)
+
+    def install_authorization(self,grant:StandingAuthorization):
+        grant=StandingAuthorization.model_validate(grant.model_dump(mode='json'))
+        if grant.authority_id!=self.authority_id:raise WorkerError('authorization_scope')
+        with self.store.connect(True) as con:
+            old=con.execute('SELECT grant_json FROM worker_authorizations WHERE id=?',(grant.authorization_id,)).fetchone()
+            if old and json.loads(old[0])!=grant.model_dump(mode='json'):raise WorkerError('authorization_scope')
+            con.execute('INSERT OR IGNORE INTO worker_authorizations(id,grant_json) VALUES(?,?)',
+                (grant.authorization_id,grant.model_dump_json()))
+        return self.authorization(grant.authorization_id)
+
+    def authorization(self,identity):
+        with self.store.connect() as con:r=con.execute('SELECT * FROM worker_authorizations WHERE id=?',(identity,)).fetchone()
+        if not r:raise WorkerError('not_found')
+        value=json.loads(r['grant_json']);value.pop('reference');value.pop('actor')
+        return dict(**value,revoked=bool(r['revoked']))
+
+    def authorizations(self,*,limit=100,offset=0):
+        """Read-only bounded public catalogue; grants remain in this authority."""
+        if not 1<=limit<=100 or not 0<=offset<=10000:raise WorkerError('invalid_input')
+        with self.store.connect() as con:
+            identities=[r[0] for r in con.execute('SELECT id FROM worker_authorizations ORDER BY id LIMIT ? OFFSET ?',
+                (limit,offset))]
+        return [self.authorization(identity) for identity in identities]
+
+    def bind_authorization(self,plan_id,authorization_id):
+        with self.store.connect(True) as con:
+            p=con.execute('SELECT scope_hash FROM worker_plans WHERE id=?',(plan_id,)).fetchone()
+            g=con.execute('SELECT grant_json FROM worker_authorizations WHERE id=?',(authorization_id,)).fetchone()
+            if not p or not g:raise WorkerError('not_found')
+            if json.loads(g[0])['scope_hash']!=p[0]:raise WorkerError('authorization_scope')
+            con.execute('UPDATE worker_plans SET authorization_id=? WHERE id=?',(authorization_id,plan_id))
+
+    def revoke_authorization(self,identity):
+        with self.store.connect(True) as con:
+            if not con.execute('SELECT 1 FROM worker_authorizations WHERE id=?',(identity,)).fetchone():raise WorkerError('not_found')
+            con.execute('UPDATE worker_authorizations SET revoked=1 WHERE id=?',(identity,));self._event(con,None,'revoked')
+
+    def set_source_policy(self,provider,*,approved,license_version):
+        # This is a test authority; no real Provider can be enabled here.
+        if provider not in {'fixture','sg_acra'}:raise WorkerError('real_network_disabled')
+        if not license_version or len(license_version)>100:raise WorkerError('invalid_input')
+        with self.store.connect(True) as con:
+            con.execute('INSERT INTO worker_sources VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET approved=excluded.approved,license_version=excluded.license_version',
+                (provider,int(approved),license_version))
+
+    def _enqueue(self,con,p,key,kind):
+        identity=stable_id('worker_execution',self.authority_id,p['id'],key)
+        old=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        if old:
+            if kind!='schedule' and old['scope_hash']!=p['scope_hash']:raise WorkerError('operation_conflict')
+            return identity
+        con.execute('INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,authorization_id,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)',
+            (identity,p['id'],key,kind,p['spec_json'],p['scope_hash'],p['authorization_id'],'queued',stamp(self.clock())))
+        self._event(con,identity,'queued');return identity
+
+    def trigger(self,plan_id,operation_id):
+        import re
+        if not isinstance(operation_id,str) or not re.fullmatch('[a-zA-Z0-9_-]{1,100}',operation_id):raise WorkerError('invalid_input')
+        with self.store.connect(True) as con:
+            p=con.execute('SELECT * FROM worker_plans WHERE id=?',(plan_id,)).fetchone()
+            if not p:raise WorkerError('not_found')
+            if not p['enabled']:raise WorkerError('plan_paused')
+            identity=self._enqueue(con,p,'manual:'+operation_id,'manual')
+        return self.run(identity)
+
+    def tick(self):
+        now=self.clock();ids=[]
+        with self.store.connect(True) as con:
+            plans=con.execute('SELECT * FROM worker_plans WHERE enabled=1 AND next_run_at<=? ORDER BY next_run_at',(stamp(now),)).fetchall()
+            for p in plans:
+                spec=TaskSpec.model_validate_json(p['spec_json']);due=datetime.fromisoformat(p['next_run_at'])
+                if spec.schedule.missed_policy=='coalesce':due=latest_due(spec.schedule,due,now)
+                if spec.schedule.missed_policy=='coalesce' or (now-due).total_seconds()<=spec.schedule.grace_seconds:
+                    day=due.astimezone(__import__('zoneinfo').ZoneInfo(spec.schedule.timezone)).date().isoformat()
+                    ids.append(self._enqueue(con,p,'daily:'+day,'schedule'))
+                con.execute('UPDATE worker_plans SET next_run_at=? WHERE id=?',(stamp(next_occurrence(spec.schedule,now)),p['id']))
+        return ids
+
+    def _authorization(self,con,row,*,starting=False):
+        p=con.execute('SELECT * FROM worker_plans WHERE id=?',(row['plan_id'],)).fetchone()
+        if not p['enabled']:raise WorkerError('plan_paused')
+        if p['scope_hash']!=row['scope_hash']:raise WorkerError('scope_changed')
+        if con.execute("SELECT 1 FROM worker_runs WHERE scope_hash=? AND id!=? AND status='needs_reconciliation'",(row['scope_hash'],row['id'])).fetchone():
+            raise WorkerError('unsafe_resume')
+        g=con.execute('SELECT * FROM worker_authorizations WHERE id=?',(row['authorization_id'],)).fetchone()
+        if not g:raise WorkerError('authorization_missing')
+        grant=StandingAuthorization.model_validate_json(g['grant_json']);now=self.clock()
+        if g['revoked']:raise WorkerError('authorization_revoked')
+        if not grant.valid_from<=now<grant.valid_until:raise WorkerError('authorization_expired')
+        if grant.scope_hash!=row['scope_hash'] or grant.authority_id!=self.authority_id:raise WorkerError('authorization_scope')
+        spec=TaskSpec.model_validate_json(row['spec_json'])
+        if spec.handler=='provider':
+            self._provider_gate(spec)
+            if grant.license_version!=self.provider_registry.adapter.permission_version:raise WorkerError('source_rights')
+        source=con.execute('SELECT * FROM worker_sources WHERE provider=?',(spec.provider,)).fetchone()
+        if not source or not source['approved'] or source['license_version']!=grant.license_version:raise WorkerError('source_rights')
+        if starting and not row['started_at']:
+            previous=con.execute('SELECT started_at FROM worker_runs WHERE authorization_id=? AND started_at IS NOT NULL ORDER BY started_at DESC',
+                (grant.authorization_id,)).fetchall()
+            if len(previous)>=grant.maximum_runs:raise WorkerError('run_budget')
+            if previous and (now-datetime.fromisoformat(previous[0][0])).total_seconds()<grant.minimum_interval_seconds:
+                raise WorkerError('frequency_limit')
+        return grant
+
+    def _checked(self,con,identity,token):
+        r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        if not r:raise WorkerError('not_found')
+        if r['deadline'] is not None and self.clock().timestamp()>=r['deadline']:raise WorkerError('task_timeout')
+        if r['status']!='running' or r['lease_token']!=token or r['lease_until']<=self.clock().timestamp():raise WorkerError('lease_lost')
+        if r['cancel_requested']:raise WorkerError('cancelled')
+        self._authorization(con,r)
+        return r
+
+    def check(self,identity,token):
+        with self.store.connect() as con:self._checked(con,identity,token)
+
+    def claim(self,worker_id,*,lease_seconds=30):
+        if not 1<=lease_seconds<=300:raise WorkerError('invalid_input')
+        with self.store.connect(True) as con:
+            rows=con.execute('SELECT r.* FROM worker_runs r JOIN worker_plans p ON r.plan_id=p.id WHERE r.status=? AND p.enabled=1 ORDER BY r.created_at LIMIT 1000',('queued',)).fetchall()
+            for r in rows:
+                if con.execute("SELECT 1 FROM worker_runs WHERE plan_id=? AND status='running'",(r['plan_id'],)).fetchone():continue
+                try:self._authorization(con,r,starting=True)
+                except WorkerError as e:
+                    self._terminal(con,r,'blocked',e.code);continue
+                now=self.clock();spec=TaskSpec.model_validate_json(r['spec_json']);token=str(uuid4())
+                deadline=r['deadline'] or now.timestamp()+spec.timeout_seconds
+                if now.timestamp()>=deadline:self._terminal(con,r,'failed','task_timeout');continue
+                con.execute("UPDATE worker_runs SET status='running',lease_owner=?,lease_token=?,lease_until=?,deadline=?,heartbeat_at=?,started_at=coalesce(started_at,?) WHERE id=?",
+                    (worker_id,token,now.timestamp()+lease_seconds,deadline,stamp(now),stamp(now),r['id']))
+                con.execute('UPDATE worker_plans SET last_attempt_at=? WHERE id=?',(stamp(now),r['plan_id']))
+                self._event(con,r['id'],'claimed')
+                found=r['id'];break
+            else:return None
+        return self.run(found,internal=True)
+
+    def heartbeat(self,identity,token,*,lease_seconds=30):
+        with self.store.connect(True) as con:
+            self._checked(con,identity,token)
+            con.execute('UPDATE worker_runs SET heartbeat_at=?,lease_until=? WHERE id=?',(stamp(self.clock()),self.clock().timestamp()+lease_seconds,identity))
+
+    def commit_step(self,identity,token,key,checkpoint,count):
+        if not isinstance(key,str) or len(key)>100 or type(count) is not int or not 0<=count<=1000:raise WorkerError('invalid_input')
+        # Typed, content-free checkpoint: no source records, URLs or arbitrary JSON.
+        if set(checkpoint)-{'step','offset','observed_count'} or any(type(v) is not int or not 0<=v<=1000000 for v in checkpoint.values()):raise WorkerError('invalid_input')
+        raw=encoded(checkpoint)
+        with self.store.connect(True) as con:
+            r=self._checked(con,identity,token)
+            if r['external_pending']:raise WorkerError('unsafe_resume')
+            old=con.execute('SELECT checkpoint_json,result_count FROM worker_steps WHERE run_id=? AND step_key=?',(identity,key)).fetchone()
+            if old:
+                if tuple(old)!=(raw,count):raise WorkerError('step_conflict')
+                return
+            total=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(identity,)).fetchone()[0]
+            if total+count>TaskSpec.model_validate_json(r['spec_json']).limits.max_records:raise WorkerError('resource_limit')
+            con.execute('INSERT INTO worker_steps VALUES(?,?,?,?)',(identity,key,raw,count))
+            con.execute('UPDATE worker_runs SET checkpoint_json=? WHERE id=?',(raw,identity));self._event(con,identity,'checkpoint')
+
+    def effects(self,identity):
+        with self.store.connect() as con:return con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(identity,)).fetchone()[0]
+
+    def lock_version(self,identity,token,version):
+        if not isinstance(version,str) or not 1<=len(version)<=100 or any(ord(c)<32 for c in version):raise WorkerError('invalid_input')
+        with self.store.connect(True) as con:
+            r=self._checked(con,identity,token);g=self._authorization(con,r)
+            if r['source_version'] and r['source_version']!=version or g.version_policy=='pinned' and g.pinned_version!=version:
+                raise WorkerError('source_version_changed')
+            con.execute('UPDATE worker_runs SET source_version=?,locked_hash=? WHERE id=?',(version,fingerprint(dict(scope_hash=r['scope_hash'],version=version)),identity))
+            self._event(con,identity,'version_locked')
+
+    def ledger(self,identity,token):
+        def guard(con,provider,run_id,operation,cost):
+            con.row_factory=sqlite3.Row
+            r=self._checked(con,identity,token);g=self._authorization(con,r);spec=TaskSpec.model_validate_json(r['spec_json'])
+            if provider!=spec.provider or run_id!=identity:raise WorkerError('real_network_disabled')
+            if spec.handler=='provider':
+                self._provider_gate(spec)
+                if operation not in {'acra_metadata','acra_initiate_download','acra_poll_download','acra_download_file'}:
+                    raise WorkerError('invalid_input')
+            elif spec.handler!='offline_fixture' or operation!='fixture_request':raise WorkerError('real_network_disabled')
+            used=con.execute('SELECT count(*),coalesce(sum(u.cost_microusd),0) FROM provider_usage u JOIN worker_runs r ON u.run_id=r.id WHERE r.authorization_id=?',(g.authorization_id,)).fetchone()
+            per_run=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(identity,)).fetchone()[0]
+            daily=con.execute('SELECT count(*) FROM provider_usage u JOIN worker_runs r ON u.run_id=r.id WHERE r.authorization_id=? AND substr(u.created_at,1,10)=?',(g.authorization_id,self.clock().date().isoformat())).fetchone()[0]
+            if type(cost) is not int or cost<0:raise WorkerError('invalid_input')
+            if used[0]>=g.maximum_requests or per_run>=min(g.maximum_requests_per_run,spec.limits.max_requests) or daily>=g.maximum_requests_per_day:raise WorkerError('request_budget')
+            if used[1]+cost>g.maximum_cost_microusd:raise WorkerError('cost_budget')
+            if r['external_pending']:raise WorkerError('unsafe_resume')
+            con.execute('UPDATE worker_runs SET external_pending=1 WHERE id=?',(identity,));self._event(con,identity,'request_reserved')
+        return UsageLedger(self.path,initialize=False,reservation_guard=guard,clock=self.clock)
+
+    def request_limits(self,identity):
+        r=self.run(identity);spec=TaskSpec.model_validate(r['spec'])
+        # Fixture transport tests use the same legacy quota ceilings, not a new HTTP client.
+        return Limits(max_requests_per_run=max(1,spec.limits.max_requests),max_requests_per_day=1000,
+            monthly_budget_usd=spec.limits.max_cost_usd,timeout_seconds=min(60,spec.timeout_seconds),retries=0,min_interval_seconds=0,max_response_mb=1)
+
+    def acknowledge_request(self,identity,token,ticket,checkpoint,count):
+        if set(checkpoint)-{'step','offset','observed_count'} or any(type(v) is not int or not 0<=v<=1000000 for v in checkpoint.values()) or type(count) is not int or not 0<=count<=1000:
+            raise WorkerError('invalid_input')
+        with self.store.connect(True) as con:
+            run=self._checked(con,identity,token)
+            call=con.execute('SELECT status FROM provider_usage WHERE id=? AND run_id=?',(ticket,identity)).fetchone()
+            if not call or call[0]!='ok':raise WorkerError('unsafe_resume')
+            raw=encoded(checkpoint)
+            old=con.execute('SELECT checkpoint_json,result_count FROM worker_steps WHERE run_id=? AND step_key=?',(identity,'request:'+str(ticket))).fetchone()
+            if old:
+                if tuple(old)!=(raw,count):raise WorkerError('step_conflict')
+                return
+            total=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(identity,)).fetchone()[0]
+            if total+count>TaskSpec.model_validate_json(run['spec_json']).limits.max_records:raise WorkerError('resource_limit')
+            con.execute('INSERT INTO worker_steps VALUES(?,?,?,?)',(identity,'request:'+str(ticket),raw,count))
+            con.execute('UPDATE worker_runs SET external_pending=0,checkpoint_json=? WHERE id=?',(raw,identity))
+            self._event(con,identity,'checkpoint')
+
+    def _terminal(self,con,r,status,code):
+        used=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(r['id'],)).fetchone()[0]
+        count=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(r['id'],)).fetchone()[0]
+        receipt=ExecutionReceipt(execution_id=r['id'],task_id=r['plan_id'],plan_id=r['plan_id'],scope_hash=r['scope_hash'],
+            authorization_id=r['authorization_id'] or 'missing',status=status if status in {'completed','waiting','partial','skip_unchanged','failed','cancelled'} else 'blocked',
+            actual_requests=used,processed_records=count,known_total_records=None,
+            synthetic=TaskSpec.model_validate_json(r['spec_json']).handler!='local_query')
+        con.execute('UPDATE worker_runs SET status=?,error_code=?,receipt_json=?,ended_at=?,lease_token=NULL,lease_until=NULL WHERE id=?',
+            (status,code if code in CODES else 'handler_failed',receipt.model_dump_json(),stamp(self.clock()),r['id']))
+        self._event(con,r['id'],code)
+        if status in {'completed','skip_unchanged'}:con.execute('UPDATE worker_plans SET last_success_at=? WHERE id=?',(stamp(self.clock()),r['plan_id']))
+
+    def finish(self,identity,token,status,code='completed'):
+        if status not in {'completed','partial','waiting','skip_unchanged','failed','blocked','cancelled','needs_reconciliation'}:raise WorkerError('invalid_input')
+        with self.store.connect(True) as con:
+            r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+            if not r or r['lease_token']!=token or r['status']!='running' or r['lease_until']<=self.clock().timestamp():raise WorkerError('lease_lost')
+            if r['external_pending']:status='needs_reconciliation';code='unsafe_resume'
+            self._terminal(con,r,status,code)
+
+    def release(self,identity,token):
+        with self.store.connect(True) as con:
+            r=self._checked(con,identity,token)
+            if r['external_pending']:raise WorkerError('unsafe_resume')
+            con.execute("UPDATE worker_runs SET status='queued',lease_token=NULL,lease_until=NULL WHERE id=?",(identity,))
+            self._event(con,identity,'worker_stopped')
+
+    def recover(self):
+        count=0
+        with self.store.connect(True) as con:
+            rows=con.execute("SELECT * FROM worker_runs WHERE status='running' AND lease_until<=?",(self.clock().timestamp(),)).fetchall()
+            for r in rows:
+                pending=con.execute("SELECT 1 FROM provider_usage WHERE run_id=? AND status='reserved'",(r['id'],)).fetchone()
+                if r['external_pending'] or pending:self._terminal(con,r,'needs_reconciliation','unsafe_resume')
+                elif r['cancel_requested']:self._terminal(con,r,'cancelled','cancelled')
+                elif r['deadline']<=self.clock().timestamp():self._terminal(con,r,'failed','task_timeout')
+                else:
+                    con.execute("UPDATE worker_runs SET status='queued',lease_token=NULL,lease_until=NULL WHERE id=?",(r['id'],));self._event(con,r['id'],'recovered')
+                count+=1
+        return count
+
+    def cancel(self,identity):
+        with self.store.connect(True) as con:
+            r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+            if not r:raise WorkerError('not_found')
+            if r['status'] in {'queued','waiting'}:self._terminal(con,r,'cancelled','cancelled')
+            elif r['status']=='running':con.execute('UPDATE worker_runs SET cancel_requested=1 WHERE id=?',(identity,))
+
+    def resume(self,identity):
+        with self.store.connect(True) as con:
+            r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+            if not r or r['status']!='waiting' or r['external_pending']:raise WorkerError('unsafe_resume')
+            self._authorization(con,r)
+            con.execute("UPDATE worker_runs SET status='queued',ended_at=NULL WHERE id=?",(identity,));self._event(con,identity,'resumed')
+
+    def run(self,identity,*,internal=False):
+        with self.store.connect() as con:r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        if not r:raise WorkerError('not_found')
+        v=dict(r);v['execution_id']=v.pop('id')
+        for source,dest in [('spec_json','spec'),('checkpoint_json','checkpoint'),('receipt_json','receipt')]:v[dest]=json.loads(v.pop(source)) if v[source] else None
+        if not internal:v.pop('lease_token',None)
+        if v['spec']['handler']=='provider':v['provider_execution']=self.provider_status(identity)
+        return v
+
+    def prior_version(self,plan_id,scope_hash,identity):
+        with self.store.connect() as con:
+            r=con.execute("SELECT source_version FROM worker_runs WHERE plan_id=? AND scope_hash=? AND id!=? AND status IN ('completed','skip_unchanged') ORDER BY ended_at DESC LIMIT 1",(plan_id,scope_hash,identity)).fetchone()
+        return r[0] if r else None
+
+    def history(self,plan_id=None,*,limit=100,offset=0):
+        if not 1<=limit<=100 or not 0<=offset<=100000:raise WorkerError('invalid_input')
+        with self.store.connect() as con:
+            ids=[r[0] for r in con.execute('SELECT id FROM worker_runs '+('WHERE plan_id=? ' if plan_id else '')+'ORDER BY created_at DESC,id LIMIT ? OFFSET ?',
+                ((plan_id,) if plan_id else ())+(limit,offset))]
+        return [self.run(i) for i in ids]
+
+    def logs(self,identity=None,*,after_id=0,limit=100):
+        if not 0<=after_id or not 1<=limit<=100:raise WorkerError('invalid_input')
+        with self.store.connect() as con:
+            return [dict(r) for r in con.execute('SELECT * FROM worker_events WHERE id>? '+('AND run_id=? ' if identity else '')+'ORDER BY id LIMIT ?',
+                (after_id,identity,limit) if identity else (after_id,limit))]
+
+    def budget(self,authorization_id=None):
+        with self.store.connect() as con:
+            sql='SELECT count(*),coalesce(sum(u.cost_microusd),0) FROM provider_usage u'
+            if authorization_id:sql+=' JOIN worker_runs r ON u.run_id=r.id WHERE r.authorization_id=?'
+            row=con.execute(sql,(authorization_id,) if authorization_id else ()).fetchone()
+        return dict(requests=row[0],estimated_cost_microusd=row[1],authority_id=self.authority_id,synthetic=True,real_network_enabled=False)

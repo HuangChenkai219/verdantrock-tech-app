@@ -1,0 +1,63 @@
+"""One isolated authority, explicit initialization and process-safe transactions."""
+from contextlib import contextmanager
+from pathlib import Path
+import sqlite3
+from uuid import uuid4
+from alembic import command
+from alembic.config import Config
+from ..multi_source.usage import UsageLedger
+from .contracts import WorkerError
+
+ROOT=Path(__file__).resolve().parents[3]
+
+
+def protect(path:Path):
+    for name in ('leads.sqlite3','osm_leads.sqlite3','acra_tasks.sqlite3'):
+        formal=ROOT/'data'/name
+        if path.resolve()==formal.resolve() or path.exists() and formal.exists() and path.samefile(formal):
+            raise WorkerError('protected_database')
+
+
+class Store:
+    @classmethod
+    def create(cls,path):
+        path=Path(path).resolve();protect(path)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        if path.exists():raise WorkerError('already_initialized')
+        # Exclusive creation prevents two initializers racing an empty authority.
+        with path.open('xb'):pass
+        config=Config();config.set_main_option('script_location',str(ROOT/'worker_migrations'))
+        config.set_main_option('sqlalchemy.url','sqlite:///'+path.as_posix())
+        command.upgrade(config,'head')
+        UsageLedger(path)  # Reuse the owning ledger's existing schema initializer.
+        with sqlite3.connect(path) as con:
+            con.executemany('INSERT INTO worker_meta VALUES(?,?)',[
+                ('authority_id',str(uuid4())),('authority_path',str(path)),('mode','isolated_only')])
+            con.executemany('INSERT INTO worker_sources VALUES(?,?,?)',[
+                ('fixture',1,'fixture-v1'),('sg_acra',1,'local-read-v1')])
+        return cls(path)
+
+    def __init__(self,path):
+        self.path=Path(path).resolve();protect(self.path)
+        if not self.path.is_file():raise WorkerError('database_unavailable')
+        with self.connect() as con:
+            if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] not in {'worker0001','worker0002','worker0003'}:
+                raise WorkerError('schema_version')
+            meta=dict(con.execute('SELECT key,value FROM worker_meta'))
+        if meta.get('authority_path')!=str(self.path):raise WorkerError('authority_path_mismatch')
+        if meta.get('mode')!='isolated_only':raise WorkerError('real_network_disabled')
+        self.authority_id=meta['authority_id']
+
+    @contextmanager
+    def connect(self,write=False):
+        con=sqlite3.connect(self.path.as_uri()+'?mode=rw',uri=True,timeout=30)
+        con.row_factory=sqlite3.Row;con.execute('PRAGMA foreign_keys=ON');con.execute('PRAGMA busy_timeout=30000')
+        try:
+            if write:con.execute('BEGIN IMMEDIATE')
+            else:con.execute('PRAGMA query_only=ON')
+            yield con
+            if write:con.commit()
+        except BaseException:
+            if write:con.rollback()
+            raise
+        finally:con.close()

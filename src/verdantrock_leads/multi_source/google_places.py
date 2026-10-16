@@ -1,7 +1,8 @@
 """Google Places New: temporary DTOs and IDs only; no CRM/derived content storage."""
-import os
 import re
+from pathlib import Path
 from pydantic import ValidationError
+from ..environment import EnvironmentReadError, read_credential
 from .types import Candidate, SearchBatch, SearchRequest, ProviderError
 
 
@@ -10,9 +11,13 @@ from .types import Candidate, SearchBatch, SearchRequest, ProviderError
 MASKS = {
     ("search", "ids"): ("places.id,nextPageToken", "text_search_ids", 0),
     ("search", "discovery"): ("places.id,places.displayName,places.types,places.formattedAddress,places.location,places.attributions,nextPageToken", "text_search_pro", 32000),
+    ("search", "verification"): ("places.id,places.displayName,places.types,places.attributions,nextPageToken", "text_search_pro", 32000),
+    # Checked against official Text Search field/SKU list on 2026-10-11.
+    ("search", "pro_validation"): ("places.id,places.displayName,places.types,places.primaryType,places.businessStatus,places.attributions,nextPageToken", "text_search_pro", 32000),
     ("search", "contacts"): ("places.id,places.displayName,places.types,places.formattedAddress,places.location,places.websiteUri,places.internationalPhoneNumber,places.attributions,nextPageToken", "text_search_enterprise", 35000),
     ("details", "ids"): ("id,attributions", "details_ids", 0),
     ("details", "discovery"): ("id,displayName,types,formattedAddress,location,attributions", "details_pro", 17000),
+    ("details", "verification"): ("id,displayName,types,attributions", "details_pro", 17000),
     ("details", "contacts"): ("id,displayName,types,formattedAddress,location,websiteUri,internationalPhoneNumber,attributions", "details_enterprise", 20000),
 }
 
@@ -35,22 +40,35 @@ def adapt_google(raw: dict, request: SearchRequest) -> Candidate:
         latitude=location.get("latitude"), longitude=location.get("longitude"),
         website=raw.get("websiteUri"), phone=raw.get("internationalPhoneNumber"),
         taxonomy=raw.get("types") or [], attributions=raw.get("attributions") or [],
+        primary_type=raw.get("primaryType"), business_status=raw.get("businessStatus"),
         metadata={"attribution": "Google Maps", "country_is_query_hint": True,
                   "display_requires_google_logo": True, "no_persistent_content": True})
 
 
 class GooglePlaces:
-    def __init__(self, transport, options: dict | None = None):
+    def __init__(self, transport, options: dict | None = None, *, dotenv_path: str | Path | None = None):
         self.transport, self.options = transport, options or {}
+        self.dotenv_path = dotenv_path
 
     def _headers(self, operation: str, profile: str):
-        key = os.getenv(self.options.get("api_key_env", "GOOGLE_MAPS_API_KEY"))
+        try:
+            key = read_credential(self.options.get("api_key_env", "GOOGLE_MAPS_API_KEY"), self.dotenv_path)
+        except EnvironmentReadError:
+            raise ProviderError("dotenv_read_error") from None
         if not key:
             raise ProviderError("missing_api_key")
         mask, sku, cost = field_mask(operation, profile)
         return {"X-Goog-Api-Key": key, "X-Goog-FieldMask": mask}, sku, cost
 
     def search(self, request: SearchRequest) -> SearchBatch:
+        if request.profile == "pro_validation":
+            # Catch mutation of an already validated model before any HTTP attempt.
+            try:
+                request = SearchRequest.model_validate(request.model_dump())
+            except ValidationError:
+                raise ProviderError("adapter_configuration_error") from None
+            if getattr(getattr(self.transport, "limits", None), "retries", 0) != 0:
+                raise ProviderError("adapter_configuration_error")
         headers, sku, cost = self._headers("search", request.profile)
         w, s, e, n = request.bbox
         rectangle = {"low": {"latitude": s, "longitude": w}, "high": {"latitude": n, "longitude": e}}
@@ -70,6 +88,7 @@ class GooglePlaces:
                 except ProviderError as exc:
                     # Partial successful pages retain only allowed IDs; mark incomplete explicitly.
                     batch.error_code, batch.truncated = exc.code, True
+                    batch.error_diagnostics = exc.diagnostics
                     return batch
                 places = response.get("places", [])
                 if not isinstance(places, list):
@@ -92,6 +111,9 @@ class GooglePlaces:
                         else:
                             discarded_for_cap = True
                 token = response.get("nextPageToken")
+                if token is not None and not isinstance(token, str):
+                    raise ProviderError("pagination_token_invalid")
+                batch.has_next_page = bool(token)
                 if len(batch.candidates) >= request.max_records:
                     batch.truncated = bool(discarded_for_cap or token or query_index + 1 < len(request.queries) or len(places) >= request.page_size)
                     return batch

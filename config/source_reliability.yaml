@@ -1,0 +1,18 @@
+# Explicit planning inventory. Pending endpoints cannot be selected for execution.
+# Existing providers.yaml endpoint is retained; this file never triggers a probe.
+endpoints:
+  - id: legacy
+    url: https://maps.mail.ru/osm/tools/overpass/api/interpreter
+    terms_url: https://wiki.openstreetmap.org/wiki/Overpass_API
+    use_review: pending
+  - id: private_coffee
+    url: https://overpass.private.coffee/api/interpreter
+    terms_url: https://wiki.openstreetmap.org/wiki/Overpass_API
+    use_review: pending
+  - id: overpass_de
+    url: https://overpass-api.de/api/interpreter
+    terms_url: https://wiki.openstreetmap.org/wiki/Overpass_API
+    use_review: pending
+selected_endpoint: legacy
+backoff_base_seconds: 2
+max_backoff_seconds: 30

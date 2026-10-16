@@ -1,6 +1,6 @@
-# 绿磐科技企业线索采集引擎（任务 3）
+# 绿磐科技企业线索采集引擎（任务 4 企业资料补充引擎）
 
-Python CLI 核心程序。从 [Overture 官方 STAC](https://stac.overturemaps.org/catalog.json)发现版本，使用 PyArrow 对官方 Places Parquet 进行列投影和边界框过滤，再按 [geoBoundaries](https://www.geoboundaries.org/api.html) 行政区多边形过滤。行业规则、人工复核、质量评价、去重、持久化和任务执行分成独立模块。现已真实接通 Overture、OSM，并实现 Google Places New 适配器；Google 当前无 API Key，尚未真实调用。
+Python CLI 核心程序。从 [Overture 官方 STAC](https://stac.overturemaps.org/catalog.json)发现版本，使用 PyArrow 对官方 Places Parquet 进行列投影和边界框过滤，再按 [geoBoundaries](https://www.geoboundaries.org/api.html) 行政区多边形过滤。行业规则、人工复核、质量评价、去重、持久化和任务执行分成独立模块。现已真实接通 Overture、OSM；Google Places New 已通过IDs-only及任务3.3三个关键词Pro真实联网验收，现保存38个Place ID。搜索命中不是已确认客户，Google企业内容不写入CRM。
 
 ## Windows PowerShell 初始化
 
@@ -123,7 +123,16 @@ verdantrock-leads logs --run-id RUN-ID
 
 Google 默认关闭，可在 YAML 中启用，或用 `--enable-once` 显式启用单次任务。开启 Google Cloud 项目、关联计费账户、启用 **Places API (New)**、创建并限制 API Key，请按 [官方设置指南](https://developers.google.com/maps/documentation/places/web-service/get-api-key)。服务器端 Key 应限制到该 API，并在适用时限制可信服务器出口 IP；Cloud Console 配额和预算告警仍需设置。本地预算只涵盖本程序账本。
 
-只在当前 PowerShell 会话中设置 Key，输入不会写入命令历史或配置文件：
+Google 适配器会自动读取项目根目录 `.env` 的 `GOOGLE_MAPS_API_KEY`，不依赖启动时所在目录。使用 `python-dotenv` 解析，支持引号、注释及 UTF-8 BOM；不执行命令，也不展开 `${变量}`。进程环境变量优先，显式设置为空时不会回退到文件。只读取所需密钥，不把其他 `.env` 项写入进程环境，不显示或记录密钥。Python 直接调用适配器时同样生效；需要其他文件位置时可传入 `GooglePlaces(transport, dotenv_path=...)`。
+
+`.gitignore` 忽略 `.env` 与 `.env.*`，仅允许无密钥的 `.env.example`。请勿使用 `git add -f` 添加真实 `.env`。下面两条仅检查 Git 路径状态，不读取密钥，也不调用 API：
+
+```powershell
+git check-ignore -v -- .env
+git ls-files -- .env
+```
+
+也可只在当前 PowerShell 会话中设置 Key，输入不会写入命令历史。**以下 `google-test`、`search`、`details` 命令会发出真实 API 请求，仅在授权联网测试后执行：**
 
 ```powershell
 $task3KeySecure = Read-Host "Google Places API Key" -AsSecureString
@@ -152,3 +161,112 @@ Remove-Variable task3KeySecure
 `max-records` 对 OSM 限制处理记录数，网络响应另由 8 MB 上限控制；它不是服务端全世界下载。OSM 方式只覆盖所选标签；ways/relations 用包围框中心作为代表点，不能据此声称整个设施位于行政区内。Overture 的统计请求单位是一次逻辑 Arrow 提取，内部 S3 GET 次数未量测。Google 排序搜索、OSM 标签查询、Overture 完整扫描的覆盖含义不同。
 
 当前验收见 [TASK3_ACCEPTANCE_REPORT.md](TASK3_ACCEPTANCE_REPORT.md)。真实结果与 synthetic Pytest fixtures 分离；原有人工复核与销售导出操作仍保持独立的行业、存在、联系与采购需求状态。
+
+### 任务 3.1：一次真实 Google 验收
+
+`verification` profile 仅请求 `id`、`displayName`、`types`、`attributions` 和下一页标志；Text Search 为 Pro 档，首档付费估算 US$0.032/次。`has_next_page` 仅保存布尔值，不保存分页令牌。Google 行业判断和实体比较仍不绕过现有许可护栏；疑似重复数量为未知（NULL），不能当作零重复。
+
+```powershell
+# 离线预检：不调用 Google、不显示 Key
+.\.venv\Scripts\python.exe scripts\validate_google_task3_1.py
+# 查看已记录的真实验收及费用：不追加请求
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources stats --provider google_places
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources usage --provider google_places
+```
+
+任务 3.1 验收脚本设有持久化单次执行标记，防止重复调用；本次真实请求已用完，请勿删除标记来重试。后续联网必须再次授权。HTTP 错误诊断只输出允许的固定错误码（Key 无效、服务未启用、计费未启用、Key 限制），不输出 Google 错误正文、任意 metadata 或密钥。详细结果见 [TASK3_1_ACCEPTANCE_REPORT.md](TASK3_1_ACCEPTANCE_REPORT.md)。
+
+### 任务 3.2：HTTP 400 离线诊断
+
+```powershell
+# 只做本地序列化检查，使用模拟 Key，不发送请求、不写正式数据库
+.\.venv\Scripts\python.exe scripts\diagnose_google_task3_2.py
+```
+
+诊断脚本没有真实执行参数。错误链路可以安全报告 HTTP 状态、白名单 Google 标准状态、ErrorInfo reason/domain、BadRequest 已知字段路径及固定修复建议；未知值以 `unknown` 标记或省略。读取错误正文最多8 KB，只在内存中使用，不输出或保存 message、description、metadata、密钥和地点内容。服务层在写日志和运行统计前再次过滤诊断数据。HTTP 400 本身不能证明 Key 无效。
+
+本阶段不修改请求 URL、搜索参数、预算或原执行标记。新的真实复测需要用户单独明确授权，使用新的独立任务记录；见 [TASK3_2_ACCEPTANCE_REPORT.md](TASK3_2_ACCEPTANCE_REPORT.md)。
+
+## 任务3.3：Google Pro 离线预检
+
+新增 `pro_validation` profile，仅用于MY/Kuala Lumpur的三个批准关键词，单关键词、单页、最多20条，禁止Details和重试。Google仍默认禁用；本轮已按独立授权执行3次真实Pro请求，全部HTTP200，授权已消耗。历史任务及批次标记不可删除或复用，后续收费调用须有新的明确授权。
+
+```powershell
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources google-pro-preflight
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources estimate --profile pro_validation --requests 3
+.\.venv\Scripts\python.exe scripts\preflight_google_task3_3.py
+```
+
+上述命令均不发送Google HTTP请求。名称、类别、primaryType、businessStatus及署名只存在内存DTO，不进入CLI、CSV、日志或企业库；只有Place ID允许持久化。企业级Google衍生CRM评分、跨来源匹配未执行。详见 [任务3.3最终报告](TASK3_3_ACCEPTANCE_REPORT.md)。
+
+### 主动打开已存Google Place ID
+
+```powershell
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources google-ids --limit 20
+# 用列表中主动选择的一个ID替换占位符
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources google-open --place-id "已存Place-ID"
+# 仅显示官方URL，不打开浏览器
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources google-open --place-id "已存Place-ID" --url-only
+```
+
+仅通过官方Maps URL打开单个系统浏览器页面，无API Key、不请求Details、不获取或保存页面内容。Google无法解析ID时可能回退通用搜索；浏览器查看不授予将企业详情复制到永久CRM的权利。
+
+## 任务 4：企业资料补充与字段复核
+
+新增独立 enrichment 服务、受控官网解析、业务联系信息识别、字段证据、冲突处理、审批及撤销。数据库已备份并安全迁移至 0005；33 项原有字段补建来源证据，原企业及复核内容未变。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m verdantrock_leads.cli enrich list
+.\.venv\Scripts\python.exe -X utf8 -m verdantrock_leads.cli enrich quality
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli enrich --help
+```
+
+先确认网站身份、自动访问许可和长期字段使用权利，再执行 `enrich run`。默认最多4页/5次请求/512KiB每响应/2秒间隔，禁止递归、JS、私网及重定向。配置在 `config/enrichment.yaml`；默认不自动更新档案。Google受限内容不作为补充来源，OSM设施保持独立。
+
+真实5条Overture和1条OSM候选中，只有1条已有集团网站，其条款尚不支持本项目商用存储，其他记录缺少网站。本轮没有新增真实联系方式或已确认销售客户；没有新增Google请求。完整回归168项通过。实际结果、PowerShell复核步骤和局限见 [TASK4_ACCEPTANCE_REPORT.md](TASK4_ACCEPTANCE_REPORT.md)。
+
+## 任务 5：全球配置与搜索规划
+
+新增 `config/global_catalog.yaml` 和独立 `search_planning` 服务层，保留旧 YAML 的业务含义。配置包含14个国家、15个行业；有边界的可规划城市范围为新加坡、吉隆坡及雅加达。GeoNames 居住地与行政城市分别标记，不能据地名点推导行政边界。新山缺市界，胡志明市边界为旧快照，均阻止执行。
+
+```powershell
+# 以下命令只读取本地数据，不访问企业数据源、不读取 Google Key
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global countries
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global areas --country MY
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global city-search --country ID --query Jakarta
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global industries
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global keywords --country VN --include-pending
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global rules list
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global dry-run --country ID --city Jakarta --industry ready_mix_concrete_manufacturer --provider osm --max-tiles 1
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global stats --country MY --city "Kuala Lumpur"
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli global --help
+```
+
+规则的新增/修改/复制使用 UTF-8 JSON 文件；完整操作示例见 [任务5报告](TASK5_ACCEPTANCE_REPORT.md)。`global rules generate` 将规则保存到数据库，`global plan/dry-run` 本身只读。`global run --dry-run` 重新校验已存规则；去掉此参数才执行单个有界免费来源任务，Google 在此入口始终被禁止。真实执行前会重新检查当前配置、配额、频率和预算，并原子保存不可复用的执行标记。
+
+优先级数字越小越先处理；行业 P1/P2/P3 参与额度排序。每日/每周/每月只是规划资格时间，没有启动调度服务。当前上限为单任务100条、1次逻辑请求、8MiB读取、零重试、并行1；Overture内部S3请求数未测量。OSM只查询已有设施标签，无法代表所有行业/企业。
+
+本轮新加坡真实试验仅发出1次免费OSM请求，返回HTTP504，未取得企业数据；没有重试或Google调用。历史企业、人工复核和38个Google Place ID均保留。完整验收、边界许可和测试证据见任务5报告。请保留 `data/diagnostics/task5_*` 执行保护及备份；`data/geography` 边界缓存不提交Git，迁移到另一台机器时需要按来源重新获取。
+
+## 任务 5.1：来源可靠性与 B2B 数据源研究
+
+新增小型本地 `.osm.pbf` 模式、资源/许可预检、对象版本保护和历史证据保留；安装可选依赖 `.[test,osm-local]`。Overpass 故障分类及恢复建议保持历史授权不可复用，不自动轮换端点。8 个供应商产品的官方资料、权限未知状态和选型评分独立于企业评分；商业接口目前仅离线 DTO/字段权限/示例，没有真实客户端或正式入库授权。
+
+```powershell
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources health
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources vendors
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli sources quality-report
+```
+
+以上命令只读、不发企业 API 请求。PowerShell 本地文件预检、Dry Run、权限和恢复步骤见 [任务5.1操作说明](docs/TASK5_1_OPERATIONS.md)，结论见 [验收](TASK5_1_ACCEPTANCE_REPORT.md)、[供应商比较](TASK5_1_PROVIDER_COMPARISON.md)、[真实数据质量](TASK5_1_DATA_QUALITY_REPORT.md)。本轮未下载真实地区PBF、未复测新加坡、未启用商业服务；合成原生解析结果与真实库存严格分开。
+# 任务 5.2：ACRA 新加坡登记候选
+
+ACRA 适配器与 UEN 暂存、SSIC 版本映射、字段许可、人工审批和任务4补充接口已加入现有项目。当前阶段只完成离线预检，真实查询需要新的明确授权。
+
+```powershell
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli acra preflight
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli acra search-preview
+.\.venv\Scripts\python.exe -m verdantrock_leads.cli acra candidates
+```
+
+详细步骤见 [ACRA 操作说明](docs/TASK5_2_OPERATIONS.md)，阶段验收见 [任务5.2报告](TASK5_2_ACCEPTANCE_REPORT.md)。新配置为 `config/acra.yaml` 和 `config/acra_ssic.yaml`。数据库通过备份后的 Alembic 0007 添加暂存表，原有地图来源和预算保持不变；登记候选不等于已确认销售客户。

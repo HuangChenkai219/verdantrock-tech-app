@@ -1,0 +1,100 @@
+"""Small M3-facing commands. No ORM, secret handles or provider contents."""
+from datetime import date, datetime
+from typing import Literal
+from uuid import uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import Field, field_validator, model_validator
+from ..b2b_sources.models import SafeModel
+from ..lead_collection.contracts import CollectionScope, PlanLimits, fingerprint
+from ..b2b_sources.acra.version_binding import FixedSelection
+
+CODES = {'not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
+    'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
+    'authorization_missing','authorization_expired','authorization_revoked','authorization_scope',
+    'source_rights','source_version_changed','frequency_limit','run_budget','request_budget','cost_budget',
+    'lease_lost','cancelled','task_timeout','unsafe_resume','handler_failed','waiting','completed',
+    'interrupted','worker_stopped','step_conflict','operation_conflict','resource_limit','schema_version',
+    'provider_error','provider_request_mapped','provider_checkpoint','provider_completed'}
+
+
+class WorkerError(Exception):
+    def __init__(self, code):
+        self.code = code if code in CODES else 'handler_failed'
+        super().__init__(self.code)
+
+
+class DailySchedule(SafeModel):
+    timezone: str = 'UTC'
+    local_time: str = Field(default='09:00:00', pattern=r'^\d\d:\d\d:\d\d$')
+    anchor_date: date
+    every_days: int = Field(default=1, ge=1, le=365)
+    missed_policy: Literal['skip','coalesce'] = 'skip'
+    grace_seconds: int = Field(default=60, ge=0, le=86400)
+
+    @field_validator('timezone')
+    @classmethod
+    def known_zone(cls,value):
+        try: ZoneInfo(value)
+        except (ZoneInfoNotFoundError,ValueError):raise ValueError('timezone_unavailable') from None
+        return value
+
+    @field_validator('local_time')
+    @classmethod
+    def valid_time(cls,value):
+        h,m,s=map(int,value.split(':'))
+        if h>23 or m>59 or s>59:raise ValueError('invalid_time')
+        return value
+
+
+class TaskSpec(SafeModel):
+    scope: CollectionScope
+    provider: str = Field(pattern=r'^[a-z0-9_-]{1,60}$')
+    handler: Literal['offline_fixture','local_query','provider']
+    schedule: DailySchedule
+    limits: PlanLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
+    timeout_seconds: int = Field(default=60, ge=1, le=3600)
+    fixture_steps: int = Field(default=3, ge=1, le=100)
+    step_delay_seconds: float = Field(default=0, ge=0, le=20)
+    source_database: str | None = Field(default=None, max_length=1000, repr=False)
+    osm_database: str | None = Field(default=None, max_length=1000, repr=False)
+    acra_selection: FixedSelection | None = None
+
+    @model_validator(mode='after')
+    def exact_provider(self):
+        if self.scope.providers != [self.provider]:raise ValueError('explicit_single_provider_required')
+        if self.handler=='offline_fixture' and self.provider!='fixture':raise ValueError('fixture_provider_required')
+        if self.handler=='local_query' and (self.provider!='sg_acra' or not self.source_database or not self.osm_database):
+            raise ValueError('registry_read_paths_required')
+        return self
+
+
+class StandingAuthorization(SafeModel):
+    authorization_id: str = Field(default_factory=lambda:'m2_fixture_'+str(uuid4()),pattern=r'^m2_fixture_[a-f0-9-]{36}$')
+    authority_id: str
+    scope_hash: str = Field(pattern=r'^[a-f0-9]{64}$')
+    valid_from: datetime
+    valid_until: datetime
+    minimum_interval_seconds: int = Field(ge=1, le=31536000)
+    maximum_runs: int = Field(ge=1, le=100000)
+    maximum_requests: int = Field(ge=0, le=100000)
+    maximum_requests_per_run: int = Field(ge=0, le=1000)
+    maximum_requests_per_day: int = Field(ge=0, le=10000)
+    maximum_cost_microusd: int = Field(ge=0, le=1000000000)
+    license_version: str = Field(pattern=r'^[a-zA-Z0-9_.:-]{1,100}$')
+    version_policy: Literal['discover_then_lock','pinned'] = 'discover_then_lock'
+    pinned_version: str | None = Field(default=None,max_length=100)
+    synthetic: Literal[True] = True
+    actor: str = Field(min_length=1,max_length=120,repr=False)
+    reference: str = Field(min_length=10,max_length=500,repr=False)
+
+    @model_validator(mode='after')
+    def expiration(self):
+        if self.valid_until<=self.valid_from:raise ValueError('invalid_validity')
+        if self.version_policy=='pinned' and not self.pinned_version:raise ValueError('pinned_version_required')
+        return self
+
+
+def task_hash(spec:TaskSpec)->str:
+    # Preserve pre-M2.1 scope hashes when no provider selection exists.
+    return fingerprint(spec.model_dump(mode='json',exclude={'acra_selection'} if spec.acra_selection is None else set()))

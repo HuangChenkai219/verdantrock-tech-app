@@ -88,11 +88,11 @@ def test_google_cap_repeated_tokens_and_bias(monkeypatch):
     assert batch.truncated and "locationBias" in transport.calls[0][2]["json"]
 
 
-def test_google_no_key_makes_no_request(monkeypatch):
+def test_google_no_key_makes_no_request(monkeypatch, tmp_path):
     monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
     transport = FakeTransport([])
     with pytest.raises(ProviderError, match="missing_api_key"):
-        GooglePlaces(transport).search(request())
+        GooglePlaces(transport, dotenv_path=tmp_path / ".env").search(request())
     assert not transport.calls
 
 
@@ -184,6 +184,8 @@ def test_source_service_google_never_persists_content(tmp_path, monkeypatch):
     providers.providers["google_places"].enabled = True
     result = search_source(config, providers, "google_places", request_obj, adapter=Adapter())
     assert result["industry_candidates"] is None
+    assert result["possible_duplicates"] is None
+    assert result["has_next_page"] is False
     assert result["permitted_ids_saved"] == 1
     assert b"SECRET RAW" not in (tmp_path / "formal.sqlite3").read_bytes()
     assert all("SECRET RAW" not in p.read_text() for p in (tmp_path / "logs").glob("*.json"))

@@ -57,10 +57,23 @@ class OSMSource:
         self.transport, self.options = transport, options or {}
 
     def search(self, request: SearchRequest) -> SearchBatch:
+        if self.options.get('mode','online') == 'local':
+            from .osm_local import LocalOSMSource
+            source = LocalOSMSource(options=self.options)
+            result = source.search(request)
+            self.statistics = source.statistics
+            return result
+        if self.options.get('mode','online') != 'online':
+            raise ProviderError('adapter_configuration_error')
         w, s, e, n = request.bbox
         if (e - w) * (n - s) > self.options.get("max_bbox_degrees2", 0.10):
             raise ProviderError("osm_area_limit")
         endpoint = self.options.get("endpoint", "https://overpass.private.coffee/api/interpreter")
+        if self.options.get('online_policy'):
+            from .reliability import OnlinePolicy, choose_endpoint
+            policy = OnlinePolicy.model_validate(self.options['online_policy'])
+            endpoint = choose_endpoint(policy)
+            self.transport.retry_policy = policy
         if not endpoint.startswith("https://"):
             raise ProviderError("insecure_endpoint")
         mappings = load_tags(Path(self.options["tag_config"]) if self.options.get("tag_config") else None)

@@ -1,0 +1,44 @@
+schema_version: 1
+provider_id: sg_acra
+product_id: corporate_entities
+collection_id: 2
+credential_env: DATA_GOV_SG_API_KEY
+documentation_checked_at: '2026-10-12'
+documentation_url: https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+license_url: https://data.gov.sg/open-data-licence
+license_name: Singapore Open Data Licence 1.0
+ssic_version: '2025'
+ssic_version_basis_url: https://www.acra.gov.sg/news-events/event-highlights/supporting-your-business-with-regulatory-measures-and-digital-enhancements-webinar/
+datasets:
+  - dataset_id: d_c0650f23e94c42e7a20921f4c5b75c24
+    shard: C
+    page_url: https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view
+    documented_updated_on: '2026-09-16'
+  - dataset_id: d_300ddc8da4e8f7bdc1bfc62d0d99e2e7
+    shard: Others
+    page_url: https://data.gov.sg/datasets/d_300ddc8da4e8f7bdc1bfc62d0d99e2e7/view
+    documented_updated_on: '2026-09-16'
+limits:
+  maximum_requests: 3
+  maximum_records: 20
+  page_size: 10
+  timeout_seconds: 20
+  max_response_bytes: 2097152
+  min_interval_seconds: 3.5
+  max_duration_seconds: 90
+pilot:
+  shard: C
+  code: '23951'
+  sides: [primary, secondary]
+corporate_entity_types: [Local Company, Foreign Company, Limited Liability Partnership, LLP]
+active_statuses: [Live Company, Live, Live LLP, Live Foreign Company]
+rights:
+  fields: [company_name]
+  commercial_internal: permitted
+  b2b_prospecting: permitted
+  crm_storage: permitted
+  csv_export: permitted
+  retention: permitted
+  retention_note: Non-personal corporate registration fields only; attribution required; no addresses or individual records; sales approval independent.
+  reviewer: Task5.2 official documentation review
+  reviewed_at: '2026-10-12T00:00:00+00:00'
