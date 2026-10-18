@@ -1,0 +1,97 @@
+/* 主题变量：颜色 / 间距 / 圆角 / 阴影，全局统一从这里取 */
+:root {
+  /* 品牌主色（墨绿） */
+  --color-primary: #0b5a34;
+  --color-primary-hover: #0d6b3e;
+  --color-primary-active: #09492b;
+  --color-primary-light: #e6f4ec; /* 选中态浅色背景块 */
+  --color-primary-border: #b7e2c9;
+
+  /* 中性色 */
+  --color-text-primary: #1f2329;
+  --color-text-secondary: #4e5969;
+  --color-text-tertiary: #86909c;
+  --color-border: #e5e6eb;
+  --color-bg-page: #f7f8fa;
+  --color-bg-secondary: #f2f4f5;
+  --color-bg-sidebar: #f7f8fa;
+  --color-bg-white: #ffffff;
+  --color-hover-bg: #eceef0;
+
+  /* 语义色（成功/运行/警告/失败） */
+  --color-success: #12934f;
+  --color-success-bg: #e6f6ec;
+  --color-running: #3370ff;
+  --color-running-bg: #eaf0ff;
+  --color-warning: #d97706;
+  --color-warning-bg: #fdf3e3;
+  --color-danger: #d93026;
+  --color-danger-bg: #fdecea;
+  --color-neutral-bg: #f2f4f5;
+
+  /* 阴影（轻量） */
+  --shadow-card: 0 1px 2px rgba(31, 35, 41, 0.04);
+  --shadow-popup: 0 4px 16px rgba(31, 35, 41, 0.1);
+  --shadow-drawer: -4px 0 20px rgba(31, 35, 41, 0.1);
+
+  /* 间距（4px 基准） */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* 圆角（轻量 6–10px） */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  /* 尺寸 */
+  --sidebar-width: 76px;
+  --nav-icon-size: 24px;
+  --module-menu-width: 168px;
+
+  /* 字体 */
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-md: 13px;
+  --font-size-lg: 15px;
+  --font-size-xl: 18px;
+  --font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+/* ===== 深色模式 ===== */
+[data-theme="dark"] {
+  --color-primary: #2ba471;
+  --color-primary-hover: #33b57c;
+  --color-primary-active: #1e8e5f;
+  --color-primary-light: rgba(43, 164, 113, 0.16);
+  --color-primary-border: rgba(43, 164, 113, 0.4);
+
+  --color-text-primary: #e8eaed;
+  --color-text-secondary: #a9b0b8;
+  --color-text-tertiary: #7c848d;
+  --color-border: #33383f;
+  --color-bg-page: #191b1e;
+  --color-bg-secondary: #22252a;
+  --color-bg-sidebar: #1f2226;
+  --color-bg-white: #22252a;
+  --color-hover-bg: #2c3036;
+
+  --color-success: #2ba471;
+  --color-success-bg: rgba(43, 164, 113, 0.16);
+  --color-running: #5b8cff;
+  --color-running-bg: rgba(91, 140, 255, 0.16);
+  --color-warning: #e29a3c;
+  --color-warning-bg: rgba(226, 154, 60, 0.16);
+  --color-danger: #e5645c;
+  --color-danger-bg: rgba(229, 100, 92, 0.16);
+  --color-neutral-bg: #2c3036;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-drawer: -4px 0 20px rgba(0, 0, 0, 0.5);
+}

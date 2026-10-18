@@ -1,0 +1,41 @@
+import { useEffect, type ReactNode } from "react";
+import { CloseIcon } from "./icons";
+
+interface DrawerProps {
+  open: boolean;
+  title: ReactNode;
+  width?: number;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+}
+
+/**
+ * 右侧滑出详情面板：不使用遮罩层，主列表保持可见可操作。
+ * Esc 或点击右上角关闭。
+ */
+export function Drawer({ open, title, width = 520, onClose, children, footer }: DrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <aside className="drawer" style={{ width }} role="dialog" aria-modal="false">
+      <header className="drawer__header">
+        <div className="drawer__title">{title}</div>
+        <button className="btn btn--icon" onClick={onClose} aria-label="关闭">
+          <CloseIcon size={16} />
+        </button>
+      </header>
+      <div className="drawer__body">{children}</div>
+      {footer && <footer className="drawer__footer">{footer}</footer>}
+    </aside>
+  );
+}

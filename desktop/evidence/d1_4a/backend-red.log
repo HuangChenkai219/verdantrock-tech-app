@@ -1,0 +1,31 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+____ test_capabilities_follow_backend_rbac_and_latest_reversible_dimension ____
+
+api = {'app': <fastapi.applications.FastAPI object at 0x000002CCFFAF7770>, 'client': <starlette.testclient.TestClient object...t at 0x000002CCFFAF6270>, 'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000002CCFFAF70E0>, ...}
+
+    def test_capabilities_follow_backend_rbac_and_latest_reversible_dimension(api):
+        c=api['client'];candidate=api['stores']['candidate_id']
+        base='/v1/reviews/registrations/'+candidate
+        cap=c.get(base+'/capabilities',headers=headers(api,'researcher'))
+>       assert cap.status_code==200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_d14a_review.py:9: AssertionError
+_ test_receipt_lookup_never_reexecutes_or_discloses_another_actors_operation __
+
+api = {'app': <fastapi.applications.FastAPI object at 0x000002CCC7342CF0>, 'client': <starlette.testclient.TestClient object...t at 0x000002CCC74311D0>, 'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000002CCC74339D0>, ...}
+
+    def test_receipt_lookup_never_reexecutes_or_discloses_another_actors_operation(api):
+        c=api['client'];base='/v1/reviews/registrations/'+api['stores']['candidate_id']
+        key='d14a-result-query';url=base+'/operations/'+key
+>       assert c.get(url,headers=headers(api,'researcher')).json()['data']['state']=='not_found'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'data'
+
+tests\test_d14a_review.py:27: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_d14a_review.py::test_capabilities_follow_backend_rbac_and_latest_reversible_dimension
+FAILED tests/test_d14a_review.py::test_receipt_lookup_never_reexecutes_or_discloses_another_actors_operation
+2 failed in 6.71s

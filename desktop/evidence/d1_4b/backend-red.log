@@ -1,0 +1,38 @@
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+____________ test_export_operation_history_and_separate_sales_gate ____________
+
+managed = {'lead': <verdantrock_leads.lead_collection.service.LeadCollectionService object at 0x000001CF5F0F6A50>, 'worker': <ve... countries=['SG']), expires_at=datetime.datetime(2026, 10, 18, 10, 44, 9, 902966, tzinfo=datetime.timezone.utc))], ...}
+
+    def test_export_operation_history_and_separate_sales_gate(managed):
+        c=managed['client'];h=headers(managed,'researcher',key='export-b-one')
+        created=c.post('/v1/exports',json=body(),headers=h)
+        assert created.status_code==202
+        job=created.json()['data'];assert job['value']['status']=='completed'
+        lookup=c.get('/v1/exports/operations/export-b-one',headers=headers(managed,'researcher'))
+>       assert lookup.status_code==200 and lookup.json()['data']['receipt']['id']==job['id']
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_d14b_export.py:15: AssertionError
+_________ test_download_operation_is_audited_once_and_rechecks_rights _________
+
+managed = {'lead': <verdantrock_leads.lead_collection.service.LeadCollectionService object at 0x000001CF5FD06FD0>, 'worker': <ve...countries=['SG']), expires_at=datetime.datetime(2026, 10, 18, 10, 44, 13, 616570, tzinfo=datetime.timezone.utc))], ...}
+
+    def test_download_operation_is_audited_once_and_rechecks_rights(managed):
+        c=managed['client'];h=headers(managed,'researcher')
+        job=c.post('/v1/exports',json=body(),headers=headers(managed,'researcher',key='export-b-download')).json()['data']
+        url='/v1/exports/'+job['id']+'/download';download_headers=headers(managed,'researcher',key='download-b-once')
+        a=c.get(url,headers=download_headers);b=c.get(url,headers=download_headers)
+        assert a.status_code==b.status_code==200 and a.content==b.content
+        assert a.content.startswith(b'\xef\xbb\xbf')
+        rows=list(csv.DictReader(io.StringIO(a.content.decode('utf-8-sig'))))
+        assert len(rows)==1 and 'phone' not in rows[0] and 'registration' not in rows[0]
+>       assert 'attribution' in rows[0]
+E       AssertionError: assert 'attribution' in {'candidate_id': '423786d4-cc67-4287-a5c8-b9bdfd5567af', 'company_name': 'SYNTHETIC CONCRETE PTE. LTD.', 'country_code': 'SG', 'review_status': 'staged', ...}
+
+tests\test_d14b_export.py:36: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d14b_export.py::test_export_operation_history_and_separate_sales_gate
+FAILED tests/test_d14b_export.py::test_download_operation_is_audited_once_and_rechecks_rights
+2 failed, 1 passed in 11.88s

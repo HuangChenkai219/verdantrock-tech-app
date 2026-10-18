@@ -64,9 +64,8 @@ class ControlledHTTP:
         self.campaign=campaign;self.sender=sender or live_session()
         self.network_confirmed=network_confirmed
 
-    def get(self,operation,url,*,byte_range=None,asset=None,max_bytes=None):
-        if not self.campaign.approval.synthetic and network_permission(explicitly_authorized=self.network_confirmed)!='explicitly_authorized':
-            raise TrialError('network_prohibited')
+    def allowed_request(self,operation,url,byte_range,asset):
+        """Default policy unchanged; trusted subclasses may use a stricter profile."""
         state=self.campaign.snapshot()['state']
         allowed=(operation=='stac' and url==STAC or operation=='licence' and url in DOC_URLS
             or operation=='directory' and state.get('release') and url==list_url(state['release']))
@@ -77,7 +76,15 @@ class ControlledHTTP:
                 start,end=byte_range
                 allowed=type(start) is int and type(end) is int and 0<=start<=end<asset['size']
                 if end-start+1>self.campaign.caps.max_response_bytes:raise TrialError('byte_limit')
-        if not allowed:raise TrialError('url_denied')
+        return allowed
+
+    def observe_response(self,response,request_id):
+        """Optional fixed safe header evidence; no response body logging."""
+
+    def get(self,operation,url,*,byte_range=None,asset=None,max_bytes=None):
+        if not self.campaign.approval.synthetic and network_permission(explicitly_authorized=self.network_confirmed)!='explicitly_authorized':
+            raise TrialError('network_prohibited')
+        if not self.allowed_request(operation,url,byte_range,asset):raise TrialError('url_denied')
         request_id,ticket=self.campaign.reserve(operation,url_key=hashlib.sha256(url.encode()).hexdigest(),
             requested_range=list(byte_range) if byte_range else None)
         if not self.campaign.approval.synthetic:
@@ -87,13 +94,14 @@ class ControlledHTTP:
         headers={'User-Agent':'VerdantRockLeads/controlled-trial','Accept-Encoding':'identity'}
         if byte_range:
             headers.update(Range=f'bytes={byte_range[0]}-{byte_range[1]}',**{'If-Match':asset['etag']})
-        response=None;completed=False
+        response=None;completed=False;status=None
         try:
             response=self.sender.request('GET',url,headers=headers,stream=True,allow_redirects=False,
                 verify=True,timeout=(5,10),auth=NoAuth())
             status=int(response.status_code)
             self.campaign.record(request_id,http_status=status)
             if status!=(206 if byte_range else 200):raise TrialError('http_error')
+            self.observe_response(response,request_id)
             if response.headers.get('Content-Encoding','identity').lower() not in {'','identity'}:
                 raise TrialError('response_format')
             length=response.headers.get('Content-Length')
@@ -124,7 +132,7 @@ class ControlledHTTP:
             if not completed:self.campaign.record(request_id,error=error.code)
             raise
         except Exception as error:
-            diagnostic=classify_network_error(error,http_status=int(response.status_code) if response is not None else None)
+            diagnostic=classify_network_error(error,http_status=status)
             self.campaign.record(request_id,error='needs_reconciliation',uncertain=True)
             # Fixed diagnostics only, never exception text, URL, headers or response.
             self.campaign.change(lambda con,status,state:state.update(network_diagnostic=diagnostic) and None)

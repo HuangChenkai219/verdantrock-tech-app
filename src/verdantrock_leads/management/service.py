@@ -163,7 +163,12 @@ class ManagementService:
             detail={k:result[k] for k in ('revision',) if k in result}
             if action.startswith('authorization_') and action!='authorization_request':
                 detail.update(reason=payload['reason'],status=result['value']['status'])
-            self._audit(con,actor.employee_id,result.get('id',target),action,detail=detail)
+            result_code='success'
+            if action=='export_requested':
+                v=result['value'];detail.update(mode=v['request']['mode'],scope=v['request']['query'],status=v['status'],
+                    exported_records=v.get('receipt',{}).get('exported_records'),selected_records=v.get('receipt',{}).get('selected_records'))
+                result_code=v.get('error_code','success')
+            self._audit(con,actor.employee_id,result.get('id',target),action,result_code,detail=detail)
             for item in result.get('items',[]):
                 self._audit(con,actor.employee_id,item['id'],action,detail={'revision':item['revision']})
             con.execute('INSERT INTO commands VALUES(?,?,?,?)',(actor.employee_id,key,value_hash,json.dumps(result)))
@@ -195,6 +200,13 @@ class ManagementService:
                     con.execute('UPDATE sessions SET revoked=1 WHERE employee_id=?',(row['id'],))
                 return self._update(con,row,value)
             value['preferences']={}
+            if body.issuer.startswith('https://work.weixin.qq.com/corp/'):
+                from .wecom import member_id
+                canonical=member_id(dict(errcode=0,userid=body.subject))
+                for existing in con.execute("SELECT value FROM objects WHERE kind='employee'"):
+                    prior=json.loads(existing['value'])
+                    if prior['issuer']==body.issuer and prior['subject'].lower()==canonical:
+                        raise ApiError('duplicate_identity',409)
             return self._insert(con,'employee',actor.employee_id,value,fingerprint(dict(issuer=body.issuer,subject=body.subject)))
         return self._command(actor,key,revision,'employee_write',identity,body.model_dump(mode='json'),work,admin=True)
 
@@ -253,6 +265,40 @@ class ManagementService:
             row=self.get(session['employee_id'],con=con);v=row['value']
             if not v['enabled']: return None
             return Principal(employee_id=row['id'],role=v['role'],countries=v['countries'])
+
+    def wecom_identity(self,identity):
+        """Resolve official case-insensitive UserID without rewriting/merging UUIDs."""
+        from .identity import VerifiedIdentity
+        from .wecom import member_id
+        if type(identity) is not VerifiedIdentity:raise ApiError('unauthenticated',401)
+        canonical=member_id(dict(errcode=0,userid=identity.subject));matches=[]
+        with self.connect() as con:
+            for row in con.execute("SELECT value FROM objects WHERE kind='employee'"):
+                value=json.loads(row['value'])
+                if value['issuer']==identity.issuer and value['subject'].lower()==canonical:matches.append(value)
+        if len(matches)!=1:
+            with self.connect(True) as con:self._audit(con,'unknown',None,'wecom_mapping','denied')
+            raise ApiError('unauthenticated',401)
+        return VerifiedIdentity(identity.issuer,matches[0]['subject'])
+
+    def wecom_verified_session(self,identity):
+        return self.verified_session(self.wecom_identity(identity))
+
+    def identity_http_audit(self,receipt):
+        """Only trusted gateway metadata; no bodies, headers, URLs or identities."""
+        from uuid import UUID
+        from .wecom_gateway import SAFE_CATEGORIES
+        import math
+        if set(receipt)!={'request_id','operation','synthetic','elapsed_seconds','http_status','response_bytes','category','api_code'}:
+            raise ApiError('identity_audit_schema',500)
+        UUID(receipt['request_id'])
+        if (receipt['operation'] not in {'gettoken','getuserinfo','member'} or receipt['category'] not in SAFE_CATEGORIES or
+            type(receipt['synthetic']) is not bool or type(receipt['response_bytes']) is not int or not 0<=receipt['response_bytes']<=65536 or
+            type(receipt['elapsed_seconds']) not in {float,int} or not math.isfinite(receipt['elapsed_seconds']) or not 0<=receipt['elapsed_seconds']<=3600 or
+            receipt['http_status'] is not None and (type(receipt['http_status']) is not int or not 100<=receipt['http_status']<=599) or
+            receipt['api_code'] is not None and (type(receipt['api_code']) is not int or not -2147483648<=receipt['api_code']<=2147483647)):
+            raise ApiError('identity_audit_schema',500)
+        with self.connect(True) as con:self._audit(con,'identity_gateway',None,'identity_http',detail=receipt)
 
     def logout(self,actor,key,revision,token,all_sessions=False):
         def work(con,row):
@@ -326,18 +372,24 @@ class ManagementService:
 
     def export(self,actor,key,body:ExportRequest,leads):
         allowed=actor.role in ({'admin','researcher'} if body.mode=='review' else {'admin','sales'})
-        if not allowed: raise ApiError('forbidden',403)
-        if body.query.country_code not in actor.countries: raise ApiError('scope_forbidden',403)
+        denial='forbidden' if not allowed else 'scope_forbidden' if body.query.country_code not in actor.countries else None
+        if denial:
+            with self.connect(True) as con:
+                self._actor(con,actor)
+                self._audit(con,actor.employee_id,None,'export_requested',denial,dict(mode=body.mode,scope=body.query.model_dump(mode='json')))
+            raise ApiError(denial,403)
         self.artifacts.mkdir(exist_ok=True)
         if self.artifacts.resolve()!=self.artifacts: raise ApiError('artifact_path_denied',403)
         def work(con,row):
-            value=dict(request=body.model_dump(mode='json'),status='processing',
+            value=dict(request=body.model_dump(mode='json'),status='processing',operation_id=key,
                 expires_at=(datetime.now(timezone.utc)+timedelta(seconds=body.expires_in_seconds)).isoformat())
             job=self._insert(con,'export',actor.employee_id,value)
             target=self.artifacts/(job['id']+'.csv')
             try:
                 receipt=leads.export(body.query,target,mode=body.mode)
                 value.update(status='completed',receipt=receipt,sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+                if body.mode=='sales' and receipt['exported_records']==0:
+                    value.update(status='failed',error_code='sales_not_eligible')
             except Exception as exc:
                 # Only fixed safe failure codes, never source content or exception text.
                 code=getattr(exc,'code','export_failed')
@@ -350,7 +402,26 @@ class ManagementService:
             return self._update(con,job,value)
         return self._command(actor,key,None,'export_requested',None,body.model_dump(mode='json'),work)
 
-    def download(self,actor,identity,leads):
+    def export_operation(self,actor,key):
+        if not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}',key):raise ApiError('invalid_input',422)
+        with self.connect() as con:
+            self._actor(con,actor)
+            row=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',(actor.employee_id,key)).fetchone()
+            if row is None:return dict(state='not_found',operation_id=key,receipt=None)
+            receipt=json.loads(row['result'])
+            if not (receipt.get('kind')=='export' or receipt.get('operation_kind')=='export_download'):
+                raise ApiError('forbidden',403)
+            return dict(state='persisted',operation_id=key,receipt=receipt)
+
+    def export_history(self,actor,*,limit=50,offset=0):
+        if not 1<=limit<=100 or not 0<=offset<=10000:raise ApiError('invalid_input',422)
+        with self.connect() as con:
+            self._actor(con,actor)
+            rows=con.execute("SELECT * FROM audit WHERE actor=? AND action IN ('export_requested','export_download') ORDER BY id DESC LIMIT ? OFFSET ?",(actor.employee_id,limit+1,offset)).fetchall()
+            return dict(items=[dict(dict(r),detail=json.loads(r['detail'])) for r in rows[:limit]],limit=limit,offset=offset,total=None,
+                next_offset=offset+limit if len(rows)>limit else None,partial=False)
+
+    def _download_projection(self,actor,identity,leads):
         row=self.owned(actor,identity,'export');v=row['value'];body=ExportRequest.model_validate(v['request'])
         if actor.role not in ({'admin','researcher'} if body.mode=='review' else {'admin','sales'}): raise ApiError('forbidden',403)
         if body.query.country_code not in actor.countries: raise ApiError('scope_forbidden',403)
@@ -363,8 +434,27 @@ class ManagementService:
             leads.export(body.query,target,mode=body.mode)
             content=target.read_bytes()
         if hashlib.sha256(content).hexdigest()!=v['sha256']: raise ApiError('export_changed',409)
-        with self.connect(True) as con:
-            self._actor(con,actor);self._audit(con,actor.employee_id,identity,'export_download')
+        return row,v,content
+
+    def download(self,actor,identity,leads,*,operation_key=None):
+        try:
+            row,v,content=self._download_projection(actor,identity,leads)
+        except Exception as exc:
+            code=getattr(exc,'code','export_failed')
+            if code not in {'not_found','forbidden','scope_forbidden','export_expired','export_not_ready',
+                    'rights_denied','export_denied','export_changed','resource_limit'}:code='export_failed'
+            with self.connect(True) as con:
+                self._actor(con,actor)
+                self._audit(con,actor.employee_id,identity,'export_download',code)
+            raise
+        if operation_key is not None:
+            def work(con,row):
+                return dict(operation_kind='export_download',operation_id=operation_key,export_id=identity,status='download_ready',
+                    sha256=v['sha256'],bytes=len(content),exported_records=v['receipt']['exported_records'],at=stamp())
+            self._command(actor,operation_key,row['revision'],'export_download',identity,dict(sha256=v['sha256']),work)
+        else:
+            with self.connect(True) as con:
+                self._actor(con,actor);self._audit(con,actor.employee_id,identity,'export_download')
         return content
 
     def audit(self,*,target=None,limit=50,offset=0):

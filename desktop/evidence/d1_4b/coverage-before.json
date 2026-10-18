@@ -1,0 +1,491 @@
+{
+  "REVIEW-CONFIRM": {
+    "id": "REVIEW-CONFIRM",
+    "module": "人工复核",
+    "name": "确认独立维度",
+    "description": "确认独立维度",
+    "requirements": [
+      "desktop/D1_4A_IMPLEMENTATION.md",
+      "desktop/D1_4A_ACCEPTANCE.md",
+      "user:D1.4-A"
+    ],
+    "backend": [
+      "src/verdantrock_leads/lead_collection/registration_review.py"
+    ],
+    "apis": [
+      "POST /v1/reviews/registrations/{id}",
+      "GET /v1/reviews/registrations/{id}/capabilities"
+    ],
+    "backend_status": "implemented",
+    "page": "/leads/database",
+    "entry": "审核记录 → 确认独立维度 → 理由/证据/许可表单 → 提交后台复核",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/confirm_undo_audit/history_count",
+        "value": 2
+      }
+    ],
+    "issue": "",
+    "priority": "P1",
+    "task": "D1.4-A维护"
+  },
+  "REVIEW-REJECT": {
+    "id": "REVIEW-REJECT",
+    "module": "人工复核",
+    "name": "标记不符",
+    "description": "标记不符",
+    "requirements": [
+      "desktop/D1_4A_IMPLEMENTATION.md",
+      "desktop/D1_4A_ACCEPTANCE.md",
+      "user:D1.4-A"
+    ],
+    "backend": [
+      "src/verdantrock_leads/lead_collection/registration_review.py"
+    ],
+    "apis": [
+      "POST /v1/reviews/registrations/{id}",
+      "GET /v1/reviews/registrations/{id}/capabilities"
+    ],
+    "backend_status": "implemented",
+    "page": "/leads/database",
+    "entry": "审核记录 → 标记不符 → 理由/证据/许可表单 → 提交后台复核",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "evidence": [],
+    "issue": "代码已接线；缺少该动作独立Windows原生成功路径证据（reject已列B回归要求）",
+    "priority": "P1",
+    "task": "D1.4-B补充回归"
+  },
+  "REVIEW-DEFER": {
+    "id": "REVIEW-DEFER",
+    "module": "人工复核",
+    "name": "保留待核实",
+    "description": "保留待核实",
+    "requirements": [
+      "desktop/D1_4A_IMPLEMENTATION.md",
+      "desktop/D1_4A_ACCEPTANCE.md",
+      "user:D1.4-A"
+    ],
+    "backend": [
+      "src/verdantrock_leads/lead_collection/registration_review.py"
+    ],
+    "apis": [
+      "POST /v1/reviews/registrations/{id}",
+      "GET /v1/reviews/registrations/{id}/capabilities"
+    ],
+    "backend_status": "implemented",
+    "page": "/leads/database",
+    "entry": "审核记录 → 保留待核实 → 理由/证据/许可表单 → 提交后台复核",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "evidence": [],
+    "issue": "代码已接线；缺少该动作独立Windows原生成功路径证据（reject已列B回归要求）",
+    "priority": "P1",
+    "task": "D1.4-B补充回归"
+  },
+  "REVIEW-UNDO": {
+    "id": "REVIEW-UNDO",
+    "module": "人工复核",
+    "name": "撤销后端允许的最近决定",
+    "description": "撤销后端允许的最近决定",
+    "requirements": [
+      "desktop/D1_4A_IMPLEMENTATION.md",
+      "desktop/D1_4A_ACCEPTANCE.md",
+      "user:D1.4-A"
+    ],
+    "backend": [
+      "src/verdantrock_leads/lead_collection/registration_review.py"
+    ],
+    "apis": [
+      "POST /v1/reviews/registrations/{id}",
+      "GET /v1/reviews/registrations/{id}/capabilities"
+    ],
+    "backend_status": "implemented",
+    "page": "/leads/database",
+    "entry": "审核记录 → 撤销后端允许的最近决定 → 理由/证据/许可表单 → 提交后台复核",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/confirm_undo_audit/history_count",
+        "value": 2
+      }
+    ],
+    "issue": "",
+    "priority": "P1",
+    "task": "D1.4-A维护"
+  },
+  "REVIEW-RECEIPT": {
+    "id": "REVIEW-RECEIPT",
+    "module": "人工复核",
+    "name": "幂等回执、并发冲突与中断恢复",
+    "description": "幂等回执、并发冲突与中断恢复",
+    "requirements": [
+      "docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+    ],
+    "backend": [
+      "src/verdantrock_leads/lead_collection/registration_review.py"
+    ],
+    "apis": [
+      "GET /v1/reviews/registrations/{id}/operations/{operation_id}",
+      "POST /v1/reviews/registrations/{id}"
+    ],
+    "backend_status": "implemented",
+    "page": "/leads/database",
+    "entry": "待确认提示 → 查询提交结果；后台真实回执后刷新",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/timeout_reconciled_without_repost",
+        "value": true
+      },
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/renderer_interruption_recovery",
+        "value": true
+      },
+      {
+        "path": "desktop/evidence/d1_4a/e2e-errors.json",
+        "pointer": "/checks/ui_409_refresh_without_repost",
+        "value": true
+      },
+      {
+        "path": "desktop/evidence/d1_4a/e2e-errors.json",
+        "pointer": "/checks/ui_422_without_success",
+        "value": true
+      }
+    ],
+    "issue": "",
+    "priority": "P1",
+    "task": "D1.4-A维护"
+  },
+  "EXPORT-REVIEW": {
+    "id": "EXPORT-REVIEW",
+    "module": "合规导出",
+    "name": "Review合规CSV申请",
+    "description": "Review合规CSV申请",
+    "requirements": [
+      "M3_1_EXPORT_AND_APPROVAL_SPEC.md",
+      "desktop/D1_4B_READINESS.md",
+      "user:D1.4-B"
+    ],
+    "backend": [
+      "src/verdantrock_leads/management/service.py",
+      "src/verdantrock_leads/lead_collection/service.py",
+      "src/verdantrock_leads/api/management_routes.py"
+    ],
+    "apis": [
+      "POST /v1/exports",
+      "GET /v1/exports/capabilities"
+    ],
+    "backend_status": "in_progress",
+    "page": "/leads/database",
+    "entry": "线索列表 → 导出（现禁用）；建议用途/范围Modal",
+    "ui_status": "blocked",
+    "wiring": "not_wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4b/backend-tests.log"
+      }
+    ],
+    "issue": "现有服务+本轮B在途API增强；backend-tests.log为63 passed历史记录，未构成桌面验收；启动器management_unconfigured；无Rust导出桥/受控保存。",
+    "priority": "P1",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "EXPORT-SALES": {
+    "id": "EXPORT-SALES",
+    "module": "合规导出",
+    "name": "Sales独立资格/字段/使用权门禁",
+    "description": "Sales独立资格/字段/使用权门禁",
+    "requirements": [
+      "M3_1_EXPORT_AND_APPROVAL_SPEC.md",
+      "desktop/D1_4B_READINESS.md",
+      "user:D1.4-B"
+    ],
+    "backend": [
+      "src/verdantrock_leads/management/service.py",
+      "src/verdantrock_leads/lead_collection/service.py",
+      "src/verdantrock_leads/api/management_routes.py"
+    ],
+    "apis": [
+      "POST /v1/exports"
+    ],
+    "backend_status": "in_progress",
+    "page": "/leads/database",
+    "entry": "导出Modal独立Sales用途，默认不开放",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4b/backend-tests.log"
+      }
+    ],
+    "issue": "现有服务+本轮B在途API增强；backend-tests.log为63 passed历史记录，未构成桌面验收；启动器management_unconfigured；无Rust导出桥/受控保存。现有7候选无正式销售资格，保持阻断。",
+    "priority": "P0",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "EXPORT-HISTORY": {
+    "id": "EXPORT-HISTORY",
+    "module": "合规导出",
+    "name": "导出列表、状态、失败及审计",
+    "description": "导出列表、状态、失败及审计",
+    "requirements": [
+      "M3_1_EXPORT_AND_APPROVAL_SPEC.md",
+      "desktop/D1_4B_READINESS.md",
+      "user:D1.4-B"
+    ],
+    "backend": [
+      "src/verdantrock_leads/management/service.py",
+      "src/verdantrock_leads/lead_collection/service.py",
+      "src/verdantrock_leads/api/management_routes.py"
+    ],
+    "apis": [
+      "GET /v1/exports",
+      "GET /v1/exports/{id}",
+      "GET /v1/exports/history",
+      "GET /v1/exports/{id}/history"
+    ],
+    "backend_status": "in_progress",
+    "page": "/leads/database",
+    "entry": "建议导出Modal/Drawer → 历史Tab",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4b/backend-tests.log"
+      }
+    ],
+    "issue": "现有服务+本轮B在途API增强；backend-tests.log为63 passed历史记录，未构成桌面验收；启动器management_unconfigured；无Rust导出桥/受控保存。",
+    "priority": "P1",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "EXPORT-RECEIPT": {
+    "id": "EXPORT-RECEIPT",
+    "module": "合规导出",
+    "name": "导出不确定操作回执",
+    "description": "导出不确定操作回执",
+    "requirements": [
+      "M3_1_EXPORT_AND_APPROVAL_SPEC.md",
+      "desktop/D1_4B_READINESS.md",
+      "user:D1.4-B"
+    ],
+    "backend": [
+      "src/verdantrock_leads/management/service.py",
+      "src/verdantrock_leads/lead_collection/service.py",
+      "src/verdantrock_leads/api/management_routes.py"
+    ],
+    "apis": [
+      "GET /v1/exports/operations/{operation_id}"
+    ],
+    "backend_status": "in_progress",
+    "page": "/leads/database",
+    "entry": "建议待确认提示 → 查询操作结果",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4b/backend-tests.log"
+      }
+    ],
+    "issue": "现有服务+本轮B在途API增强；backend-tests.log为63 passed历史记录，未构成桌面验收；启动器management_unconfigured；无Rust导出桥/受控保存。",
+    "priority": "P1",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "EXPORT-DOWNLOAD": {
+    "id": "EXPORT-DOWNLOAD",
+    "module": "合规导出",
+    "name": "有效期内重新校验许可并下载",
+    "description": "有效期内重新校验许可并下载",
+    "requirements": [
+      "M3_1_EXPORT_AND_APPROVAL_SPEC.md",
+      "desktop/D1_4B_READINESS.md",
+      "user:D1.4-B"
+    ],
+    "backend": [
+      "src/verdantrock_leads/management/service.py",
+      "src/verdantrock_leads/lead_collection/service.py",
+      "src/verdantrock_leads/api/management_routes.py"
+    ],
+    "apis": [
+      "GET /v1/exports/{id}/download"
+    ],
+    "backend_status": "in_progress",
+    "page": "/leads/database",
+    "entry": "建议成功回执 → 用户明确保存",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4b/backend-tests.log"
+      }
+    ],
+    "issue": "现有服务+本轮B在途API增强；backend-tests.log为63 passed历史记录，未构成桌面验收；启动器management_unconfigured；无Rust导出桥/受控保存。",
+    "priority": "P1",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "EXPORT-SAVE": {
+    "id": "EXPORT-SAVE",
+    "module": "合规导出",
+    "name": "用户主动选择路径的受控本机保存",
+    "description": "用户主动选择路径的受控本机保存",
+    "requirements": [
+      "docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+    ],
+    "backend": [],
+    "apis": [],
+    "backend_status": "missing",
+    "page": "/leads/database",
+    "entry": "建议保存CSV原生对话框，仅已验证导出ID/字节",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "evidence": [],
+    "issue": "当前Rust无文件保存能力；不可通过通用fs/shell权限代替",
+    "priority": "P1",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "EXPORT-FILTERS": {
+    "id": "EXPORT-FILTERS",
+    "module": "合规导出",
+    "name": "地区、来源与复核条件的真实范围",
+    "description": "地区、来源与复核条件的真实范围",
+    "requirements": [
+      "docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+    ],
+    "backend": [
+      "src/verdantrock_leads/management/service.py",
+      "src/verdantrock_leads/management/contracts.py"
+    ],
+    "apis": [
+      "POST /v1/exports"
+    ],
+    "backend_status": "partial",
+    "page": "/leads/database",
+    "entry": "建议导出范围表单",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "evidence": [],
+    "issue": "必须按LeadQuery/ExportRequest实际支持；国家+sg_acra/overture、offset=0及上限，不能承诺任意地区/字段/跨国导出",
+    "priority": "P1",
+    "task": "D1.4-B（在途，未验收）"
+  },
+  "IDENTITY-DEVELOPMENT": {
+    "id": "IDENTITY-DEVELOPMENT",
+    "module": "身份与权限",
+    "name": "受控隔离开发身份与API会话",
+    "description": "受控隔离开发身份与API会话",
+    "requirements": [
+      "docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+    ],
+    "backend": [
+      "src/verdantrock_leads/api/auth.py",
+      "src/verdantrock_leads/api/app.py"
+    ],
+    "apis": [
+      "GET /v1/session"
+    ],
+    "backend_status": "implemented",
+    "page": "全局连接提示",
+    "entry": "原生进程环境内存身份 → 服务端会话；与模板登录分离",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/readonly/status",
+        "value": 403
+      },
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/missing/status",
+        "value": 401
+      }
+    ],
+    "issue": "",
+    "priority": "P0",
+    "task": "D1.3维护"
+  },
+  "SHELL-CONNECTION": {
+    "id": "SHELL-CONNECTION",
+    "module": "本地外壳",
+    "name": "健康/版本、断连/重连、超时/权限反馈",
+    "description": "健康/版本、断连/重连、超时/权限反馈",
+    "requirements": [
+      "docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+    ],
+    "backend": [
+      "src/verdantrock_leads/api/app.py"
+    ],
+    "apis": [
+      "GET /v1/health",
+      "GET /v1/session"
+    ],
+    "backend_status": "implemented",
+    "page": "全局连接条",
+    "entry": "重新连接、真实错误提示与启动诊断",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
+    "production": "not_applicable",
+    "e2e": "historical_native",
+    "evidence": [
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/disconnect_no_mock",
+        "value": true
+      },
+      {
+        "path": "desktop/evidence/d1_4a/e2e.json",
+        "pointer": "/checks/missing/status",
+        "value": 401
+      }
+    ],
+    "issue": "",
+    "priority": "P1",
+    "task": "D1.3维护"
+  }
+}

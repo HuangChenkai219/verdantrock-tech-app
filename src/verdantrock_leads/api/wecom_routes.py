@@ -30,8 +30,10 @@ def install(app,*,ok):
 
     def finish(body,request,response):
         flow=ready(request);cookie='wecom_login_'+digest(body.state)[:16]
+        if request.url.scheme=='https' and str(request.url).split('?',1)[0]!=flow.config.redirect_uri:
+            raise ApiError('callback_origin_mismatch',403)
         result=flow.complete(body.state,body.code,request.cookies.get(cookie))
-        response.delete_cookie(cookie,path='/v1/auth/wecom/callback',httponly=True,samesite='lax')
+        response.delete_cookie(cookie,path='/v1/auth/wecom/callback',httponly=True,samesite='lax',secure=request.url.scheme=='https')
         return ok(request,result)
 
     @app.post('/v1/auth/wecom/callback',response_model=Envelope[dict])

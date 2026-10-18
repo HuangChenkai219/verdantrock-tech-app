@@ -37,7 +37,7 @@ def child(directory):
     engine.dispose()
 
 
-def trial():
+def trial(*,wecom_protocol=False):
     import httpx,uvicorn
     from test_m2_1_provider import environment
     from test_m3_2_publication import publication
@@ -46,15 +46,25 @@ def trial():
     from verdantrock_leads.management.contracts import EmployeeWrite
     from verdantrock_leads.lead_collection.trial_preparation import DATABASES,database_snapshot
     before={n:database_snapshot(ROOT/'data'/n) for n in DATABASES}
-    directory=ROOT/'data/test_tmp'/('m3_2_trial_'+str(uuid4()));directory.mkdir(parents=True)
+    label='m3_3' if wecom_protocol else 'm3_2'
+    directory=ROOT/'data/test_tmp'/(label+'_trial_'+str(uuid4()));directory.mkdir(parents=True)
     g1=environment.__wrapped__(directory);e=next(g1)
     now=datetime.now(timezone.utc);e['now'][0]=now
     due=(now+timedelta(seconds=12)).astimezone(ZoneInfo('Asia/Singapore'))
     e['spec']=e['spec'].model_copy(update={'schedule':e['spec'].schedule.model_copy(update=dict(
         local_time=due.strftime('%H:%M:%S'),anchor_date=due.date()))})
     g2=publication.__wrapped__(e);p=next(g2)
-    gateway=OfflineWecomGateway();flow=WecomFlow(p['m'],WecomSettings(corp_id='ww_isolated_company',agent_id='1000002',
-        redirect_uri='https://login.example.invalid/v1/auth/wecom/callback'),gateway)
+    config=WecomSettings(corp_id='ww_isolated_company',agent_id='1000002',
+        redirect_uri='https://login.example.invalid/v1/auth/wecom/callback')
+    if wecom_protocol:
+        from verdantrock_leads.management.wecom_gateway import ServerWecomGateway,OfflineWecomTransport
+        from pydantic import SecretStr
+        identity_wire=OfflineWecomTransport()
+        gateway=ServerWecomGateway(config,lambda:SecretStr('ISOLATED-APP-SECRET'),identity_wire)
+        register=identity_wire.register_login
+    else:
+        gateway=OfflineWecomGateway();register=gateway.register
+    flow=WecomFlow(p['m'],config,gateway)
     for role in ('admin','researcher'):
         p['m'].bootstrap_employee(EmployeeWrite(issuer=flow.config.issuer,subject=role,
             display_name='ISOLATED WECOM '+role,role=role,countries=['SG']))
@@ -80,9 +90,12 @@ def trial():
             for role in ('admin','researcher'):
                 start=call('POST','/v1/auth/wecom/start',{})
                 params=parse_qs(urlsplit(start['authorization_url']).query);code=secrets.token_urlsafe(40)
-                gateway.register(code,dict(errcode=0,userid=role),dict(errcode=0,userid=role,status=1))
+                register(code,dict(errcode=0,userid=role),dict(errcode=0,userid=role,status=1))
                 tokens[role]=call('POST','/v1/auth/wecom/callback',dict(state=params['state'][0],code=code))['access_token']
             call('GET','/v1/me',role='researcher')
+            if wecom_protocol:
+                call('GET','/v1/employees',role='researcher',expected=403)
+                call('GET','/v1/leads?country_code=MY',role='researcher',expected=403)
             refs=[]
             for record in p['records']:
                 row=call('PUT','/v1/configurations/'+record['id'],dict(kind=record['kind'].split(':',1)[1],value=record['value']),
@@ -112,8 +125,14 @@ def trial():
             csv=call('GET','/v1/exports/'+job['id']+'/download',role='researcher')
             assert b'simulation_only' in csv
             call('GET',url+'/history')
+            if wecom_protocol:
+                employee=call('GET','/v1/me',role='researcher')
+                call('POST','/v1/auth/logout',{},role='researcher',key='m33-logout',revision=employee['revision'])
+                call('GET','/v1/me',role='researcher',expected=401)
             summary=dict(synthetic=True,external_http_requests=0,production_identity_passed=False,
-                identity_mode='inert_wecom_corporate_gateway',api_loopback=True,independent_worker=True,operations=events,
+                identity_mode='server_wecom_gateway_mock_http' if wecom_protocol else 'inert_wecom_corporate_gateway',
+                identity_mock_calls=list(gateway.receipts) if wecom_protocol else [],
+                api_loopback=True,independent_worker=True,operations=events,
                 publication_id=pub['id'],snapshot_hash=pub['value']['snapshot_hash'],scope_hash=pub['value']['snapshot']['worker_scope_hash'],
                 authority_id=e['service'].authority_id,authorization_id=pub['value']['handoff']['authorization_id'],
                 worker=worker,api_receipt=result['receipt'],query_records=len(leads['items']),
@@ -125,7 +144,7 @@ def trial():
     after={n:database_snapshot(ROOT/'data'/n) for n in DATABASES}
     assert before==after
     summary['formal_databases_unchanged']=True
-    output=ROOT/'data/diagnostics'/('m3_2_e2e_'+directory.name+'.json')
+    output=ROOT/'data/diagnostics'/(label+'_e2e_'+directory.name+'.json')
     with output.open('x',encoding='utf-8') as stream:json.dump(summary,stream,indent=2)
     print(json.dumps(dict(status='passed',synthetic=True,external_http_requests=0,
         mock_requests=worker['mock_wire_attempts'],query_records=summary['query_records'],

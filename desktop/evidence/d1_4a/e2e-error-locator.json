@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-18",
+  "exeSha256": "fdb9811ca5991291d8517f77ce8b0dae9d3fbc7c09ec9e347c5ed97560d514b0",
+  "checks": {
+    "historical_candidates": 7,
+    "d13_read_regression": true,
+    "confirm_undo_audit": {
+      "confirmed": "ad2a52b4-43e8-4e17-ada9-b0abd587ad55",
+      "undone": "5a1d4cd3-e296-401b-aa5f-3fd56115f93c",
+      "actor": "dev-d14a-a4952173-68e3-48c8-b602-b80322b7cfd6-researcher",
+      "history_count": 2
+    },
+    "timeout_reconciled_without_repost": true,
+    "renderer_interruption_recovery": true,
+    "closed_write_surface": true,
+    "readonly": {
+      "status": 403,
+      "code": "forbidden"
+    },
+    "missing": {
+      "status": 401,
+      "code": "unauthenticated"
+    }
+  },
+  "operations": [
+    {
+      "operation_id": "206c2e09-50c5-483f-98bf-2267d03ac79d",
+      "status": 0,
+      "code": "review_result_query_required",
+      "request_id": ""
+    },
+    {
+      "operation_id": "572413f6-5f71-4519-977e-279950ae98ce",
+      "status": 409,
+      "code": "revision_conflict",
+      "request_id": "d08cddb4-6a6f-4b40-b0fe-7f12fd581418"
+    },
+    {
+      "operation_id": "d2105f19-402b-41e5-b7da-b781bdb71a47",
+      "status": 422,
+      "code": "independent_evidence_required",
+      "request_id": "d2e6dc73-9107-4c00-b043-5d0a386995b9"
+    },
+    {
+      "operation_id": "4ea9996a-a523-48ab-975b-67342805f753",
+      "status": 403,
+      "code": "forbidden",
+      "request_id": "76e3a6c4-7efc-4a2a-aa83-7d49cbbd8adc"
+    },
+    {
+      "operation_id": "0ce2d11f-cbdd-4e1e-ab96-50ce1f10e50f",
+      "status": 401,
+      "code": "unauthenticated",
+      "request_id": "49f5e7f0-f25e-448c-ba37-9739cae82c88"
+    }
+  ],
+  "routes": [
+    "/workbench",
+    "/leads/overview",
+    "/leads/tasks",
+    "/leads/database",
+    "/leads/config",
+    "/leads/sources",
+    "/leads/logs",
+    "/customers/overview",
+    "/customers/database",
+    "/customers/follow",
+    "/customers/opps",
+    "/customers/analysis",
+    "/material/overview",
+    "/material/products",
+    "/material/experiments",
+    "/material/files",
+    "/material/plan",
+    "/material/results",
+    "/settings/account",
+    "/settings/notifications",
+    "/settings/module/leads",
+    "/settings/appearance"
+  ],
+  "pageErrors": [],
+  "stage": "committed_write_timeout_reconciled",
+  "pid": 3136,
+  "confirm_action": "ad2a52b4-43e8-4e17-ada9-b0abd587ad55",
+  "failure": {
+    "message": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-api-error=unauthenticated]').first() to be visible\u001b[22m\n",
+    "stack": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-api-error=unauthenticated]').first() to be visible\u001b[22m\n\n    at D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\verify-d14a.mjs:125:75"
+  }
+}

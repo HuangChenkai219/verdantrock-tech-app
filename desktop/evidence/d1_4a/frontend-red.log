@@ -1,0 +1,46 @@
+
+> verdantrock-desktop@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ projection never fills missing or blocked fields from mock or other DTO fields (2.6531ms)
+✔ unknown total remains unknown and pagination is driven by server next_offset (0.5084ms)
+✔ a known total cannot hide remaining server pages (0.3725ms)
+✔ wrong contract and unsafe health fail closed before business reads (1.8992ms)
+✔ server errors preserve status/code/request ID and never return mock data (0.9891ms)
+✔ malformed same-version lead data is rejected before reaching the page (0.7971ms)
+✔ business success cannot claim a real save, export or connection (3.708ms)
+✔ errors remain errors and all other feedback declares demonstration (0.5569ms)
+✔ info and warning cannot preserve a contradictory business completion receipt (0.5997ms)
+✔ external links and alternate origins cannot navigate the shell (0.6036ms)
+✖ review transport has a separate fixed write command and validates real receipts (4.7425ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.1197
+
+✖ failing tests:
+
+test at tests\review-client.test.mjs:5:1
+✖ review transport has a separate fixed write command and validates real receipts (4.7425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/tests/review-client.test.mjs:8:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

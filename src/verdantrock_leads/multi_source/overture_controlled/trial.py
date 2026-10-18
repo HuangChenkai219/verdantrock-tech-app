@@ -88,24 +88,25 @@ def preflight(root=ROOT):
         native_remote_filesystems=False,formal_authorizations_issued=0)
 
 
-def prepare(directory,approval,*,authority=None):
+def prepare(directory,approval,*,authority=None,campaign_type=Campaign,protect_directory=None,copy_business=True):
     """Future explicitly approved append-only audit writes; no schema changes."""
-    approval=Approval.model_validate(approval.model_dump());Campaign.check_approval(approval)
+    approval=campaign_type.approval_model.model_validate(approval.model_dump());campaign_type.check_approval(approval)
     authority=Path(authority or ROOT/'data/leads.sqlite3').resolve()
     with sqlite3.connect(authority.as_uri()+'?mode=ro',uri=True) as con:
-        if con.execute('SELECT 1 FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone():
+        if con.execute('SELECT 1 FROM provider_runs WHERE id=?',(campaign_type.campaign_id,)).fetchone():
             raise TrialError('campaign_exists')
     directory=Path(directory).resolve()
     if not directory.is_relative_to(ROOT/'data/diagnostics') or directory.exists():raise TrialError('output_exists')
     directory.mkdir(parents=True)
-    before={n:database_snapshot(ROOT/'data'/n) for n in DATABASES};rows_before=protected_rows()
+    if protect_directory is not None:protect_directory(directory)
+    before={n:database_snapshot(ROOT/'data'/n) for n in DATABASES};rows_before=protected_rows(campaign_type.campaign_id)
     for name in DATABASES:
         with sqlite3.connect((ROOT/'data'/name).as_uri()+'?mode=ro',uri=True) as source,sqlite3.connect(directory/('backup_'+name)) as dest:
             source.backup(dest)
             if dest.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise TrialError('io_error')
     # Reuse the existing canonical provider_usage. Business writes use ONLY copies.
-    campaign=Campaign.prepare(authority,approval)
-    for source,target in [('backup_leads.sqlite3','isolated_leads.sqlite3'),('backup_osm_leads.sqlite3','isolated_osm.sqlite3')]:
+    campaign=campaign_type.prepare(authority,approval)
+    for source,target in ([('backup_leads.sqlite3','isolated_leads.sqlite3'),('backup_osm_leads.sqlite3','isolated_osm.sqlite3')] if copy_business else []):
         with sqlite3.connect(directory/source) as src,sqlite3.connect(directory/target) as dst:src.backup(dst)
     campaign.checkpoint('prepared',output_directory=str(directory),protected_before=before,protected_rows_before=rows_before)
     return campaign.snapshot()
@@ -136,7 +137,7 @@ def validate_admission(campaign,admission):
 
 
 def execute(campaign,*,admission=None,sender=None,network_confirmed=False):
-    Campaign.check_approval(campaign.approval)
+    campaign.check_approval(campaign.approval)
     if not campaign.approval.synthetic and network_permission(explicitly_authorized=network_confirmed)!='explicitly_authorized':
         raise TrialError('network_prohibited')
     state=campaign.snapshot();phase=state['status']
@@ -153,7 +154,7 @@ def execute(campaign,*,admission=None,sender=None,network_confirmed=False):
                 hashes[url]=sha256(raw).hexdigest()
                 with (directory/f'licence_{index}.txt').open('xb') as stream:stream.write(raw)
             assets,truncated=parse_directory(http.get('directory',list_url(release),max_bytes=1048576),release)
-            campaign.checkpoint('waiting_admission',document_sha256=hashes,discovered_assets=assets,
+            campaign.checkpoint(campaign.discovery_checkpoint,document_sha256=hashes,discovered_assets=assets,
                 directory_truncated=truncated,phase='admission',data_requests=0)
         except TrialError as exc:
             if not campaign.snapshot()['needs_reconciliation']:campaign.checkpoint('blocked',last_error=exc.code)
@@ -243,14 +244,13 @@ def verify(campaign):
         result['protected_business_counts_unchanged']=all(
             before['leads.sqlite3']['counts'].get(k)==now['leads.sqlite3']['counts'].get(k) for k in protected)
         result['source_databases_unchanged']=all(before[n]['sha256']==now[n]['sha256'] for n in DATABASES[1:])
-        result['protected_row_hashes_unchanged']=state.get('protected_rows_before')==protected_rows()
+        result['protected_row_hashes_unchanged']=state.get('protected_rows_before')==protected_rows(campaign.run_id)
         result['no_formal_business_writes']=result['protected_row_hashes_unchanged']
     return result
 
 
-def protected_rows():
+def protected_rows(campaign_id=CAMPAIGN_ID):
     """Hash all retained rows except THIS campaign's expected audit appends."""
-    from .budget import CAMPAIGN_ID
     result={}
     for name in DATABASES:
         with sqlite3.connect((ROOT/'data'/name).as_uri()+'?mode=ro',uri=True) as con:
@@ -259,7 +259,7 @@ def protected_rows():
             for table in tables:
                 query='SELECT * FROM "'+table.replace('"','""')+'"';args=()
                 if name=='leads.sqlite3' and table in {'provider_runs','provider_usage'}:
-                    query+=' WHERE '+('id' if table=='provider_runs' else 'run_id')+'!=?';args=(CAMPAIGN_ID,)
+                    query+=' WHERE '+('id' if table=='provider_runs' else 'run_id')+'!=?';args=(campaign_id,)
                 rows=sorted(json.dumps(tuple(row),default=str,ensure_ascii=False) for row in con.execute(query,args))
                 result[name+':'+table]=sha256(json.dumps(rows).encode()).hexdigest()
     return result

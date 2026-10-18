@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-18",
+  "exeSha256": "92c51c02a96f1970745462a08c6c1ce29821d5179aaf2cb341bc94a694551411",
+  "checks": {
+    "historical_candidates": 7,
+    "d13_read_regression": true,
+    "confirm_undo_audit": {
+      "confirmed": "55e7b957-9fc8-4ef7-949d-6979522c44b4",
+      "undone": "fe56c1c9-5a11-469f-8b39-936af8735072",
+      "actor": "dev-d14a-a7c802a8-0894-44d2-8c15-79a37f7d2371-researcher",
+      "history_count": 2
+    },
+    "timeout_reconciled_without_repost": true
+  },
+  "operations": [
+    {
+      "operation_id": "a1ce2a55-6ee3-4ee3-bdd7-37abe9e2faf7",
+      "status": 200,
+      "request_id": "e93e690e-5545-4b3d-8642-5269db2eb51a"
+    },
+    {
+      "operation_id": "a1ce2a55-6ee3-4ee3-bdd7-37abe9e2faf7",
+      "status": 409,
+      "code": "operation_conflict",
+      "request_id": "6ae0713b-768b-4b8b-aecf-bf3de64d29f5"
+    },
+    {
+      "operation_id": "d8b0849c-a1ca-4ea9-a61b-c47546c9b330",
+      "status": 409,
+      "code": "revision_conflict",
+      "request_id": "0e453edc-ec13-4284-a9d1-fadd5d5b610b"
+    },
+    {
+      "operation_id": "e289b228-a7e2-44f6-8488-625d41030178",
+      "status": 422,
+      "code": "independent_evidence_required",
+      "request_id": "5ca47b1a-feb7-4e6d-abd2-82f7d3d24ab9"
+    }
+  ],
+  "routes": [],
+  "pageErrors": [],
+  "stage": "committed_write_timeout_reconciled",
+  "pid": 27992,
+  "confirm_action": "55e7b957-9fc8-4ef7-949d-6979522c44b4",
+  "failure": {
+    "message": "Expected values to be strictly equal:\n\n9 !== 8\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n9 !== 8\n\n    at file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/scripts/verify-d14a.mjs:103:9"
+  }
+}

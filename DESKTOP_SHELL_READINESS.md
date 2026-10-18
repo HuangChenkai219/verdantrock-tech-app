@@ -1,5 +1,35 @@
 # Desktop Shell Readiness｜桌面外壳开发准备度
 
+## 当前状态与边界｜2026-10-18
+
+D1.1/D1.2 已完成 Windows 外壳技术验收，D1.3 已完成 Windows 隔离 API 只读集成验收，见 [D1.3报告](desktop/D1_3_ACCEPTANCE.md)。当前优先 Windows 长期本地开发 → D1.4 线索业务联调 → 采集能力完善 → 其他模块，沿用 Workbuddy 基准与现有 Python/API/Worker；下方旧准入及跨平台门槛保留历史，不再阻挡当前业务开发。
+
+**D1.5 正式打包和跨平台发行：Deferred / Pending Owner Approval**，进入 Release 阶段，未取消。正式安装器、macOS 包/实机、签名/公证、更新、员工分发及发行兼容性验收待负责人明确批准。Windows 开发 EXE 和开发调试不属于正式发行；日常仍维护路径/权限/生命周期可移植性，并登记 macOS 未验证事项。正式身份、许可、数据完整性及安全门槛不延期、不绕过；本次不部署或发行。
+
+## 最新准入｜2026-10-17
+
+当前按 **M4-Lite → 用户确认 → D1.1–D1.5 → 正式 SSO / M4-Production** 推进。M4-Lite 允许合法本地资料和明确 Mock/隔离验证，不要求先解决 SG 单资产、所有真实 Provider 或正式 SSO；不降低许可、RBAC、授权、唯一预算和数据完整性。下方2026-10-16/15文字均为历史快照，旧的真实双来源强制前置不再阻断桌面开发。
+
+本轮最低验收结果及限制见 [M4-Lite 报告](M4_LITE_ACCEPTANCE_REPORT.md)，桌面接入见 [最小契约](M4_LITE_DESKTOP_CONTRACT.md)。READY_FOR_DESKTOP_SHELL 不等于 Production Ready，也不自动批准开工。
+
+正式视觉基准为 Workbuddy 现有模板，必须优先复用所有页面、布局和交互。已只读审计及留存22页面/26截图，见 [审计](docs/desktop/WORKBUDDY_ARCHITECTURE_AUDIT.md)、[功能矩阵](docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md)、[D1阶段计划](docs/desktop/D1_DELIVERY_PLAN.md)。本轮未创建桌面工程，Windows/macOS桌面构建仍待验证。
+
+---
+
+## 当前准入修订｜2026-10-16
+
+按用户最新决定，**M4 核心业务验收通过并经确认后开发 Windows/macOS 外壳，正式企业微信登录移至外壳完成之后**。当前仍不启动桌面工程。
+
+- 外壳开发可使用独立隔离身份和 Mock 登录，复用已实现的 `lead-http.v1`、UUID/RBAC/审计；不需要先配置公司 CorpID/AgentID、Secret 或部署身份 HTTPS 环境。
+- 客户端通过稳定 API 访问后台，不直读数据库、不包含来源 Secret、不绑定企业微信专有协议。正式生产访问继续拒绝，不用关闭认证或伪造生产令牌演示。
+- M3/M3.2/M3.3 已有代码和 68 路径/77 操作的 HTTP 契约保留，M3.3.1 历史最终 830 项回归证据保留；下方“尚无 FastAPI/RBAC”等表述只是 2026-10-15 审计时事实，不代表当前缺少这些能力。
+- D1 的前置改为 M1/M2 真实业务证据、M3 稳定接口联合验证、M4 **核心业务**验收及用户开工批准。正式 SSO 不是 D1 的先决条件；单国 Overture 数据试点成功也不自动构成开工批准。
+- **核心业务通过 ≠ 生产就绪**。正式登录、全员停用/撤销、安全部署和最终生产安全验收仍在外壳之后完成；公司物理部署保持 Undecided。
+
+当前唯一优先下一项及待批联网包见 [阶段决定与 M1.3.2](DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md)。下方原始正文作为 **2026-10-15 历史准备度快照**保留，与本修订冲突的阶段顺序以前述决定为准；不据旧建议重复开发现有模块。
+
+---
+
 日期：2026-10-15。状态：**目前尚不具备正式桌面业务集成条件；先完成Lead Collection MVP v1.0，再开始D1验证**。本轮只规划，不安装桌面依赖、不建立前端工程、不启动后台服务。
 
 依据：[Architecture Baseline v1.0](docs/architecture/ARCHITECTURE_BASELINE.md)、[ADR-0002](docs/architecture/adr/0002-desktop-and-shared-api.md)、[CONTRACTS](docs/architecture/CONTRACTS.md)、[MVP交付计划](LEAD_MVP_DELIVERY_PLAN.md)。六项ADR已Accepted；本文接口和选型细节仍是待实施验证的设计，不冒称已发布API。

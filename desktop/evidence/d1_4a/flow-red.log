@@ -1,0 +1,50 @@
+
+> verdantrock-desktop@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ projection never fills missing or blocked fields from mock or other DTO fields (2.5725ms)
+✔ unknown total remains unknown and pagination is driven by server next_offset (0.4911ms)
+✔ a known total cannot hide remaining server pages (0.2199ms)
+✔ wrong contract and unsafe health fail closed before business reads (1.0777ms)
+✔ server errors preserve status/code/request ID and never return mock data (0.5744ms)
+✔ malformed same-version lead data is rejected before reaching the page (0.4243ms)
+✔ business success cannot claim a real save, export or connection (2.5543ms)
+✔ errors remain errors and all other feedback declares demonstration (0.462ms)
+✔ info and warning cannot preserve a contradictory business completion receipt (0.3436ms)
+✔ external links and alternate origins cannot navigate the shell (0.4783ms)
+✔ review transport has a separate fixed write command and validates real receipts (2.8663ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\Thoma\Codex files\verdantrock-tech-app\desktop\src\api\review-flow.ts' imported from D:\Thoma\Codex files\verdantrock-tech-app\desktop\tests\review-flow.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/src/api/review-flow.ts'
+}
+
+Node.js v24.16.0
+✖ tests\review-flow.test.mjs (144.6421ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.0347
+
+✖ failing tests:
+
+test at tests\review-flow.test.mjs:1:1
+✖ tests\review-flow.test.mjs (144.6421ms)
+  'test failed'

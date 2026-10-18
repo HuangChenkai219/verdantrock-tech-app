@@ -209,15 +209,40 @@ def install(app, *, require, ok, key_revision):
     def exports(request:Request,principal=current,limit:limit_type=50,offset:offset_type=0):
         ready(request);return ok(request,service.list('export',owner=principal.employee_id,limit=limit,offset=offset))
 
+    @app.get('/v1/exports/capabilities',response_model=Envelope[dict])
+    def export_capabilities(request:Request,principal=current):
+        ready(request)
+        return ok(request,dict(review=principal.role in {'admin','researcher'},sales=principal.role in {'admin','sales'},
+            countries=principal.countries,providers=['sg_acra'],max_records=100,
+            fields=['candidate_id','company_name','country_code','review_status','production_confirmation','sales_approval',
+                'source_provider','source_version','source_url','source_license','attribution'],
+            blocked_fields=['registration','address','geometry','website','phone','email'],
+            usage='internal_review_only; Sales requires independent qualification and source rights'))
+
+    @app.get('/v1/exports/history',response_model=Envelope[dict])
+    def export_history(request:Request,principal=current,limit:limit_type=50,offset:offset_type=0):
+        ready(request);return ok(request,service.export_history(principal,limit=limit,offset=offset))
+
+    @app.get('/v1/exports/operations/{operation_id}',response_model=Envelope[dict])
+    def export_operation(operation_id:str,request:Request,principal=current):
+        ready(request);return ok(request,service.export_operation(principal,operation_id))
+
     @app.get('/v1/exports/{id}',response_model=Envelope[dict])
     def export_detail(id:UUID,request:Request,response:Response,principal=current):
         ready(request);return result(request,response,service.owned(principal,str(id),'export'))
 
+    @app.get('/v1/exports/{id}/history',response_model=Envelope[dict])
+    def export_audit(id:UUID,request:Request,principal=current,limit:limit_type=50,offset:offset_type=0):
+        ready(request);service.owned(principal,str(id),'export')
+        return ok(request,service.audit(target=str(id),limit=limit,offset=offset))
+
     @app.get('/v1/exports/{id}/download')
     def export_download(id:UUID,request:Request,principal=current):
-        ready(request);content=service.download(principal,str(id),app.state.leads)
+        ready(request);key=request.headers.get('idempotency-key')
+        content=service.download(principal,str(id),app.state.leads,operation_key=key)
         return Response(content,media_type='text/csv; charset=utf-8',headers={
-            'Content-Disposition':'attachment; filename="lead-export-'+str(id)+'.csv"'})
+            'Content-Disposition':'attachment; filename="lead-export-'+str(id)+'.csv"',
+            'X-Content-SHA256':__import__('hashlib').sha256(content).hexdigest(),'X-Export-Id':str(id)})
 
     @app.get('/v1/notifications',response_model=Envelope[dict])
     def notifications(request:Request,principal=current,limit:limit_type=50,offset:offset_type=0):

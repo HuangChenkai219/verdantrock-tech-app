@@ -1,0 +1,192 @@
+{
+  "date": "2026-10-18",
+  "exeSha256": "f3eb5c4f027bc96f6214a66368c90a7510a8f4dcb7ad05d9864cf577ed498185",
+  "checks": {
+    "historical_acra_candidates": 7,
+    "native_closed_request_surface": true,
+    "ui_lead_detail_evidence_tabs": true,
+    "worker_api": {
+      "plans": 3,
+      "runs": [
+        {
+          "status": "needs_reconciliation",
+          "checkpoint": {},
+          "error_code": "unsafe_resume"
+        },
+        {
+          "status": "blocked",
+          "checkpoint": {},
+          "error_code": "authorization_missing"
+        },
+        {
+          "status": "completed",
+          "checkpoint": {
+            "step": 3
+          },
+          "error_code": "completed"
+        }
+      ],
+      "budget_researcher": "403",
+      "logs_total": "unknown"
+    },
+    "drawer_refreshes_run_and_logs": true,
+    "disconnect_clears_real_rows_no_mock": true,
+    "real_api_reconnect": true,
+    "no_tokens_or_password_in_web_storage": true,
+    "missing": {
+      "status": 401,
+      "code": "unauthenticated"
+    },
+    "invalid": {
+      "status": 401,
+      "code": "unauthenticated"
+    },
+    "readonly": {
+      "status": 403,
+      "code": "forbidden"
+    },
+    "locked": {
+      "status": 503,
+      "code": "isolation_required"
+    },
+    "timeout": {
+      "status": 0,
+      "code": "api_timeout"
+    },
+    "mismatch": {
+      "status": 502,
+      "code": "contract_mismatch"
+    },
+    "budget_admin": {
+      "authority_id": "9c8d59b4-bfdf-4f24-b3ca-53059e728781",
+      "estimated_cost_microusd": 0,
+      "real_network_enabled": false,
+      "requests": 1,
+      "synthetic": true
+    }
+  },
+  "operations": [
+    {
+      "operation": "health",
+      "status": 200,
+      "request_id": "f5c1557e-db91-43cc-8a24-e0529076936f"
+    },
+    {
+      "operation": "session",
+      "status": 200,
+      "request_id": "1bbeb019-d07f-429f-96bd-7b7c7d382637"
+    },
+    {
+      "operation": "leads",
+      "status": 200,
+      "request_id": "ccad4090-db8e-4826-b276-9f0be3b92d8e"
+    },
+    {
+      "operation": "lead",
+      "status": 200,
+      "request_id": "e2f5930b-7370-4d17-a8a0-672685dfdfaa"
+    },
+    {
+      "operation": "evidence",
+      "status": 200,
+      "request_id": "4ac84aff-23bc-44ca-8ef4-af6fa10ba8ea"
+    },
+    {
+      "operation": "suggestions",
+      "status": 200,
+      "request_id": "2b5da2e2-c684-4273-99d9-54fdd3ea0575"
+    },
+    {
+      "operation": "places",
+      "status": 200,
+      "request_id": "59125dcb-8a96-4011-ab5e-ed6884ee7656"
+    },
+    {
+      "operation": "registration_history",
+      "status": 200,
+      "request_id": "b6cf8fff-4d57-4cdc-bff1-16d58b7d71c3"
+    },
+    {
+      "operation": "reviews",
+      "status": 200,
+      "request_id": "d5537295-1201-4b49-95cd-39ff94f361d4"
+    },
+    {
+      "operation": "relationships",
+      "status": 200,
+      "request_id": "4292d18f-dc3e-4e0d-bea7-df7ad9c336d8"
+    },
+    {
+      "operation": "plans",
+      "status": 200,
+      "request_id": "ab1c53a1-cd22-4dbe-ac77-76685a323a10"
+    },
+    {
+      "operation": "history",
+      "status": 200,
+      "request_id": "eb5b5e66-541e-4024-af60-3421e6ceb5f9"
+    },
+    {
+      "operation": "plan",
+      "status": 200,
+      "request_id": "07886980-3dbb-4cba-a4aa-a582fe107a59"
+    },
+    {
+      "operation": "run",
+      "status": 200,
+      "request_id": "ac8aeb86-f595-457a-9818-ba5c4369513b"
+    },
+    {
+      "operation": "logs",
+      "status": 200,
+      "request_id": "34530076-ecb5-4905-9fbf-48a9319de4f9"
+    },
+    {
+      "operation": "budget",
+      "status": 403,
+      "code": "forbidden",
+      "request_id": "c8381199-c2ad-424e-ab7c-b77472cffca1"
+    },
+    {
+      "operation": "leads",
+      "status": 403,
+      "code": "scope_forbidden",
+      "request_id": "99f0976f-6238-41d5-83c9-ff0fe8deac31"
+    },
+    {
+      "operation": "logs",
+      "status": 403,
+      "code": "execution_required",
+      "request_id": "ab089416-9ddb-4f16-95bb-09f69d1df4fa"
+    }
+  ],
+  "routes": [
+    "/workbench",
+    "/leads/overview",
+    "/leads/tasks",
+    "/leads/database",
+    "/leads/config",
+    "/leads/sources",
+    "/leads/logs",
+    "/customers/overview",
+    "/customers/database",
+    "/customers/follow",
+    "/customers/opps",
+    "/customers/analysis",
+    "/material/overview",
+    "/material/products",
+    "/material/experiments",
+    "/material/files",
+    "/material/plan",
+    "/material/results",
+    "/settings/account",
+    "/settings/notifications",
+    "/settings/module/leads",
+    "/settings/appearance"
+  ],
+  "pageErrors": [],
+  "provider_http_requests": 0,
+  "stage": "complete",
+  "pid": 10244,
+  "completed": true
+}

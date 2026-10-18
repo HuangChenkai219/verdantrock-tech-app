@@ -1,0 +1,39 @@
+export interface Envelope<T> { api_version: "lead-http.v1"; data: T; request_id: string }
+export interface ApiPage<T> { items: T[]; limit: number; offset: number; total: number | null; next_offset: number | null; partial: boolean }
+export interface LeadDto {
+  id: string; revision: string; kind: string; provider: string; candidate_id: string | null;
+  source_record_id: string | null; source_version: string | null; country_code: string | null;
+  region: string | null; fields: Record<string,string>; industries: string[];
+  review_status: string; confirmations: Record<string,string>; source_url: string | null;
+  source_license: string | null; attribution: string; allowed_fields: string[]; blocked_fields: string[];
+  geometry: unknown; synthetic: boolean;
+}
+export interface EvidenceDto { id: string; fields: Record<string,string>; field_evidence: Record<string,unknown>; source_version: string | null; source_url: string | null; source_license: string | null; attribution: string; confirmations: Record<string,string>; allowed_fields: string[]; blocked_fields: string[] }
+export interface HealthDto { status: string; api_version: string; lead_contract: string; worker_contract: string; mode: string; real_network_enabled: boolean }
+export interface SessionDto { employee_id: string; role: string; countries: string[] }
+export interface PlanDto { plan_id: string; revision: string; enabled: boolean; spec: {provider:string;handler:string;scope:{country_code:string;region:string;industries:string[]};schedule:{timezone:string;local_time:string}}; next_run_at:string;last_attempt_at:string|null;last_success_at:string|null;authorization_id:string|null;execution_mode:string }
+export interface RunDto { execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
+export type ReadRequest =
+  | {operation:"health"|"session"|"reviews"|"relationships"|"plans"|"history"|"budget"}
+  | {operation:"leads";country_code?:string;text?:string;offset?:number}
+  | {operation:"lead"|"evidence"|"suggestions"|"places"|"registration_history"|"plan"|"run";id:string}
+  | {operation:"logs";execution_id?:string;after_id?:number}
+  | {operation:"review_capabilities";id:string}
+  | {operation:"review_operation";id:string;operation_id:string}
+  | {operation:"export_capabilities"}
+  | {operation:"exports"|"export_history";offset?:number}
+  | {operation:"export_detail"|"export_audit";id:string}
+  | {operation:"export_operation";operation_id:string};
+export type ReviewDimension="industry"|"production"|"factory";
+export type ReviewAction="confirm"|"reject"|"defer"|"undo";
+export interface ReviewWrite {operation:"registration_review";candidate_id:string;operation_id:string;expected_revision:string;action:ReviewAction;dimension:ReviewDimension;reason:string;evidence_url:string|null;rights_status:"permitted"|"unknown"|"denied"|"contract_required";rights_basis:string}
+export interface ReviewReceipt {candidate_id:string;operation_id:string;action_id:string;revision:string;replayed:boolean;industry_confirmation?:string;production_confirmation?:string;factory_confirmation?:string;sales_approval?:string}
+export interface ReviewCapabilities {candidate_id:string;revision:string;dimensions:ReviewDimension[];actions:Exclude<ReviewAction,"undo">[];undo_dimension:ReviewDimension|null;blocked_reason:string|null;confirmation_requires:string[]}
+export interface ReviewOperation {state:"persisted"|"not_found";operation_id:string;receipt:ReviewReceipt|null}
+export interface ReviewEvent {action_id:string;action:string;actor:string;reason:string;evidence_url:string|null;reverses_action_id:string|null;created_at:string}
+export interface ApiFault { status:number; code:string; request_id:string; fields:string[] }
+export interface ExportQuery {country_code:string;provider:"sg_acra";region?:string;review_status?:string;text?:string;limit:number}
+export type ExportRequest={operation:"create";operation_id:string;mode:"review"|"sales";query:ExportQuery;expires_in_seconds:number}|{operation:"save";operation_id:string;export_id:string}|{operation:"status";operation_id:string};
+export interface ExportCapabilities {review:boolean;sales:boolean;countries:string[];providers:string[];max_records:number;fields:string[];blocked_fields:string[];usage:string}
+export interface ExportJob {id:string;owner:string;kind:"export";created_at:string;revision:number;value:{operation_id:string;request:{mode:string;query:ExportQuery};status:"processing"|"completed"|"failed";error_code?:string;sha256?:string;expires_at:string;receipt?:{exported_records:number;selected_records:number;excluded_records?:number;attribution?:string;business_use?:string}}}
+export interface ExportSave {state:"saved"|"cancelled"|"not_found";operation_id:string;export_id?:string;sha256?:string;bytes?:number;file_name?:string}

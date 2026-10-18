@@ -50,13 +50,19 @@ class Approval(SafeModel):
 
 
 class Campaign:
+    campaign_id=CAMPAIGN_ID
+    approval_model=Approval
+    caps_model=Caps
+    task_name='m1_3_1'
+    discovery_checkpoint='waiting_admission'
+
     def __init__(self,path):
+        self.run_id=self.campaign_id
         self.ledger=UsageLedger(Path(path).resolve(),initialize=False)
         params=self.parameters()
         if params.get('authority_path')!=str(self.ledger.path):raise TrialError('authority_mismatch')
-        self.caps=Caps.model_validate(params['caps'])
-        self.approval=Approval.model_validate(params['approval'])
-        self.run_id=CAMPAIGN_ID
+        self.caps=self.caps_model.model_validate(params['caps'])
+        self.approval=self.approval_model.model_validate(params['approval'])
 
     @staticmethod
     def scope_hash():
@@ -73,30 +79,35 @@ class Campaign:
 
     @classmethod
     def prepare(cls,path,approval,*,caps=None,daily_limit=None):
-        approval=Approval.model_validate(approval.model_dump());caps=caps or Caps()
+        approval=cls.approval_model.model_validate(approval.model_dump());caps=caps or cls.caps_model()
         cls.check_approval(approval)
         daily_limit=approval.daily_http_limit if daily_limit is None else daily_limit
         path=Path(path).resolve()
         if not path.is_file():raise TrialError('configuration_error')
         if not approval.synthetic and path!=(ROOT/'data/leads.sqlite3').resolve():
             raise TrialError('authority_mismatch')
-        if not approval.synthetic and (caps!=Caps() or daily_limit!=approval.daily_http_limit):raise TrialError('scope_changed')
+        if not approval.synthetic and (caps!=cls.caps_model() or daily_limit!=approval.daily_http_limit):raise TrialError('scope_changed')
         parameters=dict(authority_path=str(path),approval=approval.model_dump(mode='json'),caps=caps.model_dump(),
             daily_limit=daily_limit,execution_id=str(uuid4()),scope_hash=cls.scope_hash())
         state=dict(bytes_received=0,byte_charge=0,pending=None,calls=[],phase='prepared',
             decoded_bytes=0,scanned=0,places=0)
         with sqlite3.connect(path,timeout=30) as con:
             con.execute('BEGIN IMMEDIATE')
-            if con.execute('SELECT 1 FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone():
+            if con.execute('SELECT 1 FROM provider_runs WHERE id=?',(cls.campaign_id,)).fetchone():
                 raise TrialError('campaign_exists')
+            cls.validate_initialization(con,parameters)
             con.execute('INSERT INTO provider_runs VALUES (?,?,?,?,?,?,?,?)',
-                (CAMPAIGN_ID,'overture',timestamp(),None,'prepared',json.dumps(parameters),json.dumps(state),None))
+                (cls.campaign_id,'overture',timestamp(),None,'prepared',json.dumps(parameters),json.dumps(state),None))
         return cls(path)
 
-    @staticmethod
-    def check_approval(approval):
+    @classmethod
+    def validate_initialization(cls,con,parameters):
+        """Trusted campaign-specific binding in the same registration transaction."""
+
+    @classmethod
+    def check_approval(cls,approval):
         now=datetime.now(timezone.utc)
-        if (approval.task!='m1_3_1' or approval.scope_hash!=Campaign.scope_hash()
+        if (approval.task!=cls.task_name or approval.scope_hash!=cls.scope_hash()
             or not approval.allow_canonical_audit_writes):raise TrialError('approval_required')
         if not approval.approved_at<=now<approval.expires_at:raise TrialError('approval_expired')
         if approval.expires_at-approval.approved_at>timedelta(days=7):raise TrialError('approval_expired')
@@ -106,14 +117,14 @@ class Campaign:
 
     def parameters(self):
         with self.ledger.connect() as con:
-            row=con.execute('SELECT parameters_json FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone()
+            row=con.execute('SELECT parameters_json FROM provider_runs WHERE id=?',(self.run_id,)).fetchone()
         if row is None:raise TrialError('source_not_ready')
         return json.loads(row[0])
 
     def snapshot(self):
         with self.ledger.connect() as con:
-            status,raw=con.execute('SELECT status,statistics_json FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone()
-            count=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(CAMPAIGN_ID,)).fetchone()[0]
+            status,raw=con.execute('SELECT status,statistics_json FROM provider_runs WHERE id=?',(self.run_id,)).fetchone()
+            count=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(self.run_id,)).fetchone()[0]
         state=json.loads(raw)
         return dict(status=status,state=state,requests=count,needs_reconciliation=bool(state['pending']) or
             status=='needs_reconciliation',authorization_id=self.approval.authorization_id,
@@ -123,10 +134,10 @@ class Campaign:
     def change(self,callback):
         with self.ledger.connect() as con:
             con.execute('BEGIN IMMEDIATE')
-            status,raw=con.execute('SELECT status,statistics_json FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone()
+            status,raw=con.execute('SELECT status,statistics_json FROM provider_runs WHERE id=?',(self.run_id,)).fetchone()
             state=json.loads(raw);new_status=callback(con,status,state) or status
             con.execute('UPDATE provider_runs SET statistics_json=?,status=? WHERE id=?',
-                (json.dumps(state),new_status,CAMPAIGN_ID))
+                (json.dumps(state),new_status,self.run_id))
 
     def claim(self,phase):
         self.check_approval(self.approval)
@@ -143,31 +154,35 @@ class Campaign:
             state.update(values);return status
         self.change(update)
 
+    def validate_reservation(self,operation,state,*,requested_range=None,url_key=None):
+        """Optional phase ceilings, checked inside the ORIGINAL reserve txn."""
+
     def reserve(self,operation,*,url_key,requested_range=None):
         request_id=str(uuid4())
         def guard(con,provider,run,op,cost):
             self.check_approval(self.approval)
-            status,raw=con.execute('SELECT status,statistics_json FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone()
+            status,raw=con.execute('SELECT status,statistics_json FROM provider_runs WHERE id=?',(self.run_id,)).fetchone()
             state=json.loads(raw)
             if state['pending']:raise TrialError('needs_reconciliation')
             if status!='running':raise TrialError('phase_conflict')
             if len(state['calls'])>=self.caps.max_requests:raise TrialError('request_limit')
+            self.validate_reservation(operation,state,requested_range=requested_range,url_key=url_key)
             credit=min(self.caps.max_response_bytes,self.caps.max_bytes-state['byte_charge'])
             if credit<=0:raise TrialError('byte_limit')
             state['byte_charge']+=credit;state['pending']=request_id
             state['calls'].append(dict(request_id=request_id,operation=operation,url_key=url_key,
                 requested_range=requested_range,credit=credit,received=0,status='reserved',http_status=None,
                 started_at=timestamp()))
-            con.execute('UPDATE provider_runs SET statistics_json=? WHERE id=?',(json.dumps(state),CAMPAIGN_ID))
+            con.execute('UPDATE provider_runs SET statistics_json=? WHERE id=?',(json.dumps(state),self.run_id))
         def recorder(con,ticket):
-            raw=con.execute('SELECT statistics_json FROM provider_runs WHERE id=?',(CAMPAIGN_ID,)).fetchone()[0]
+            raw=con.execute('SELECT statistics_json FROM provider_runs WHERE id=?',(self.run_id,)).fetchone()[0]
             state=json.loads(raw);state['calls'][-1]['usage_id']=ticket
-            con.execute('UPDATE provider_runs SET statistics_json=? WHERE id=?',(json.dumps(state),CAMPAIGN_ID))
+            con.execute('UPDATE provider_runs SET statistics_json=? WHERE id=?',(json.dumps(state),self.run_id))
         ledger=UsageLedger(self.ledger.path,initialize=False,reservation_guard=guard,reservation_recorder=recorder)
         limits=Limits(max_requests_per_run=self.caps.max_requests,
             max_requests_per_day=self.parameters()['daily_limit'],monthly_budget_usd=0,retries=0,
             min_interval_seconds=0 if self.approval.synthetic else 2)
-        try:ticket=ledger.reserve('overture',CAMPAIGN_ID,operation,'controlled_http',0,limits)
+        try:ticket=ledger.reserve('overture',self.run_id,operation,'controlled_http',0,limits)
         except ProviderError as exc:raise TrialError('request_limit' if exc.code=='run_quota' else exc.code) from None
         return request_id,ticket
 

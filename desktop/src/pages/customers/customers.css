@@ -1,0 +1,368 @@
+/* ===== 客户管理模块专属样式（通用框架样式复用 leads.css） ===== */
+
+/* --- 视图切换 --- */
+.view-switch {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+}
+.view-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: none;
+  border-radius: calc(var(--radius-md) - 2px);
+  background: transparent;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.view-switch__btn--active {
+  background: var(--color-bg-white);
+  color: var(--color-primary);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+
+/* --- 轻量横向条形图（客户分布 / 状态 / 结构分析共用） --- */
+.hbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hbar__row {
+  display: grid;
+  grid-template-columns: 92px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-size-sm);
+}
+.hbar__label {
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hbar__track {
+  height: 10px;
+  background: var(--color-bg-secondary);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.hbar__fill {
+  height: 100%;
+  border-radius: 5px;
+  background: var(--color-primary);
+  opacity: 0.85;
+}
+.hbar__fill--muted { background: var(--color-text-tertiary); opacity: 0.45; }
+.hbar__value {
+  text-align: right;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+/* --- 月度柱状图 --- */
+.vbars {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 140px;
+  padding-top: 8px;
+}
+.vbars__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.vbars__bar {
+  width: 60%;
+  max-width: 34px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-primary);
+  opacity: 0.8;
+}
+.vbars__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+.vbars__value {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+/* --- 商机漏斗 --- */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.funnel__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.funnel__bar {
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: #fff;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  min-width: 56px;
+}
+.funnel__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+/* --- 商机看板 --- */
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(210px, 1fr));
+  gap: var(--spacing-sm);
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.kanban__col {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+}
+.kanban__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: 0 2px 4px;
+}
+.kanban__count {
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+}
+.opp-card {
+  background: var(--color-bg-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.opp-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+.opp-card__name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.opp-card__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.opp-card__amount {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.opp-card__empty {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* --- 联系人 / 需求条目 --- */
+.cust-item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cust-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cust-item__name {
+  font-weight: 600;
+  font-size: var(--font-size-md);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cust-item__line {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.cust-item__ops {
+  display: flex;
+  gap: 6px;
+}
+
+/* --- 详情字段表 --- */
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+.field-grid__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.field-grid__item--full {
+  grid-column: 1 / -1;
+}
+.field-grid__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+.field-grid__value {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  word-break: break-all;
+}
+
+/* --- 逾期高亮 --- */
+.overdue {
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+/* --- 简易日历 --- */
+.calendar {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.calendar__dow {
+  background: var(--color-bg-secondary);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  text-align: center;
+  padding: 6px 0;
+}
+.calendar__cell {
+  min-height: 76px;
+  border-top: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  padding: 4px 6px;
+  font-size: var(--font-size-xs);
+}
+.calendar__cell:nth-child(7n) {
+  border-right: none;
+}
+.calendar__cell--dim {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+}
+.calendar__cell--today .calendar__day {
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.calendar__evt {
+  margin-top: 3px;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.calendar__evt--overdue {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* --- 分析页区块 --- */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-md);
+}
+@media (max-width: 1100px) {
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.analysis-note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  margin-top: 8px;
+}
+
+/* --- 时间筛选 chips --- */
+.chip-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-white);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.chip--active {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* --- 线索转化提示条 --- */
+.lead-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-primary-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-md);
+}

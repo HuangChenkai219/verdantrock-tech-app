@@ -1,0 +1,100 @@
+{
+  "date": "2026-10-18",
+  "exeSha256": "e6e04faa54768c6015f0eeac4d58193a8a7c22320b1513c11afc0efde2a2d7aa",
+  "checks": {
+    "historical_candidates": 7,
+    "d13_read_regression": true,
+    "full_audit_record_visible": true,
+    "cross_candidate_receipt_isolation": true,
+    "confirm_undo_audit": {
+      "confirmed": "d73fa248-841f-4601-be60-f85c4e57519b",
+      "undone": "9273693d-0e56-4706-8ab7-40b3dece2de7",
+      "actor": "dev-d14a-4c3722cd-5af9-4304-b064-c9878f95b7cb-researcher",
+      "history_count": 2
+    },
+    "timeout_reconciled_without_repost": true,
+    "renderer_interruption_recovery": true,
+    "closed_write_surface": true,
+    "readonly": {
+      "status": 403,
+      "code": "forbidden"
+    },
+    "missing": {
+      "status": 401,
+      "code": "unauthenticated"
+    },
+    "disconnect_no_mock": true
+  },
+  "operations": [
+    {
+      "operation_id": "9be7460a-aa89-4e0d-b8a8-1896abac1b42",
+      "status": 0,
+      "code": "review_result_query_required",
+      "request_id": ""
+    },
+    {
+      "operation_id": "850364b2-9b81-49b7-8470-141139df6b4d",
+      "status": 409,
+      "code": "revision_conflict",
+      "request_id": "be64f36e-badd-4d6d-80fa-147635ea78d5"
+    },
+    {
+      "operation_id": "b0dc2078-9dd5-494e-b0ee-f7ad1cb8acba",
+      "status": 422,
+      "code": "independent_evidence_required",
+      "request_id": "3ff0f9cd-b1a8-4853-9f9f-8255184bdd15"
+    },
+    {
+      "operation_id": "e70e1719-e4b0-4351-a8e8-f868e6d95705",
+      "status": 403,
+      "code": "forbidden",
+      "request_id": "723ccc02-1419-41d5-abdd-6d8ca3b6ed05"
+    },
+    {
+      "operation_id": "9e73f670-9462-49a0-a587-adfba9a38733",
+      "status": 401,
+      "code": "unauthenticated",
+      "request_id": "6b1c5774-de2d-4adb-a875-09dfaec0d7eb"
+    }
+  ],
+  "routes": [
+    "/workbench",
+    "/leads/overview",
+    "/leads/tasks",
+    "/leads/database",
+    "/leads/config",
+    "/leads/sources",
+    "/leads/logs",
+    "/customers/overview",
+    "/customers/database",
+    "/customers/follow",
+    "/customers/opps",
+    "/customers/analysis",
+    "/material/overview",
+    "/material/products",
+    "/material/experiments",
+    "/material/files",
+    "/material/plan",
+    "/material/results",
+    "/settings/account",
+    "/settings/notifications",
+    "/settings/module/leads",
+    "/settings/appearance"
+  ],
+  "pageErrors": [],
+  "stage": "complete",
+  "pid": 14212,
+  "confirm_action": "d73fa248-841f-4601-be60-f85c4e57519b",
+  "database": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "candidates": 7,
+    "persisted_review_actions": 4,
+    "unique_operation_receipts": 4,
+    "undo_links_original": true,
+    "sales_unchanged": true,
+    "formal_databases_unchanged": true,
+    "external_provider_requests": 0
+  },
+  "completed": true
+}

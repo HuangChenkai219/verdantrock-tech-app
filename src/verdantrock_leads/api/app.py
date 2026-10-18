@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 from urllib.parse import urlsplit
 
-from fastapi import Depends, FastAPI, Query, Request, Response
+from fastapi import Depends, FastAPI, Query, Request, Response, Path as ApiPath
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -140,7 +140,9 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     app.state.wecom_flow = wecom_flow if settings.mode=='development' else None
     if wecom_flow is not None and settings.mode=='development':
         from ..management.wecom import WecomFlow,OfflineWecomGateway
-        if type(wecom_flow) is not WecomFlow or wecom_flow.management is not management or type(wecom_flow.gateway) is not OfflineWecomGateway:
+        from ..management.wecom_gateway import isolated_gateway
+        if (type(wecom_flow) is not WecomFlow or wecom_flow.management is not management or
+            type(wecom_flow.gateway) is not OfflineWecomGateway and not isolated_gateway(wecom_flow.gateway)):
             raise ValueError('production_identity_unconfigured')
         if identity_adapter is not None or identity_flow is not None:
             raise ValueError('single_identity_flow_required')
@@ -442,6 +444,19 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
                 raise ApiError('rights_denied',403)
         return ok(request,page(items,100,0))
 
+    @app.get('/v1/reviews/registrations/{id}/capabilities',response_model=Envelope[dict])
+    def registration_capabilities(id:UUID,request:Request,principal=read):
+        registry(id,principal)
+        result=app.state.leads.registration_capabilities(str(id))
+        if 'review' not in PERMISSIONS[principal.role]:
+            result.update(dimensions=[],actions=[],undo_dimension=None,blocked_reason='forbidden')
+        return ok(request,result)
+
+    @app.get('/v1/reviews/registrations/{id}/operations/{operation_id}',response_model=Envelope[dict])
+    def registration_operation(id:UUID,operation_id:Annotated[str, ApiPath(pattern='^[a-zA-Z0-9_-]{1,100}$')],request:Request,principal=review):
+        registry(id,principal)
+        return ok(request,app.state.leads.registration_operation(str(id),operation_id,principal.employee_id))
+
     @app.post('/v1/reviews/registrations/{id}',response_model=Envelope[dict])
     def registration_review(id:UUID,body:RegistrationReviewBody,request:Request,response:Response,principal=review):
         registry(id,principal)
@@ -450,6 +465,7 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
         key,revision=key_revision(request)
         result=app.state.leads.review_registration(RegistrationReviewCommand(**body.model_dump(),candidate_id=str(id),
             operation_id=key,expected_revision=revision,actor=principal.employee_id))
+        result=result|{'operation_id':key}
         response.headers['ETag']='"'+result['revision']+'"'
         return ok(request,result)
 

@@ -192,6 +192,16 @@ class LeadCollectionService:
         return RelationshipService(self).review(command)
 
     @safe_boundary
+    def registration_capabilities(self, candidate_id):
+        from .registration_review import review_capabilities
+        return review_capabilities(self, candidate_id)
+
+    @safe_boundary
+    def registration_operation(self, candidate_id, operation_id, actor):
+        from .registration_review import operation_receipt
+        return operation_receipt(self, candidate_id, operation_id, actor)
+
+    @safe_boundary
     def review_registration(self, command) -> dict:
         from .registration_review import review_registration
         return review_registration(self, command)
@@ -234,17 +244,19 @@ class LeadCollectionService:
                         raise LeadError('export_denied')
                     self.require_write()
                     simulation=True
-                if mode == 'sales' and (candidate.company_id, record.raw_company_name) not in sales_names:
+                if mode == 'sales' and (candidate.sales_approval!='approved'
+                    or candidate.industry_confirmation!='confirmed' or candidate.production_confirmation!='confirmed'
+                    or (candidate.company_id, record.raw_company_name) not in sales_names):
                     continue
                 exported.append(dict(candidate_id=candidate.id, company_name=record.raw_company_name,
                     country_code=record.country_code, review_status=candidate.status,
                     production_confirmation=candidate.production_confirmation, sales_approval=candidate.sales_approval,
                     source_provider='sg_acra', source_version=record.source_version,
-                    source_url=view.source_url, source_license=record.source_license))
+                    source_url=view.source_url, source_license=record.source_license,attribution=view.attribution))
                 if record.synthetic:
                     exported[-1].update(synthetic=True,business_use='simulation_only')
         fields = ['candidate_id','company_name','country_code','review_status','production_confirmation',
-                  'sales_approval','source_provider','source_version','source_url','source_license']
+                  'sales_approval','source_provider','source_version','source_url','source_license','attribution']
         if simulation:
             fields+=['synthetic','business_use']
             if not all(row.get('synthetic') for row in exported): raise LeadError('export_denied')
@@ -257,8 +269,10 @@ class LeadCollectionService:
         except FileExistsError:
             raise LeadError('output_exists') from None
         return dict(schema_version='lead-collection.v1', mode=mode, exported_records=len(exported),
-            **(dict(synthetic=True,business_use='simulation_only') if simulation else {}),
-            selected_records=len(rows), network_requests=0, attribution='ACRA / data.gov.sg; Singapore Open Data Licence 1.0')
+            **(dict(synthetic=True) if simulation else {}),
+            selected_records=len(rows), excluded_records=len(rows)-len(exported),columns=fields,encoding='utf-8-sig',
+            business_use='simulation_only' if simulation else 'internal_review_only' if mode=='review' else 'qualified_sales_only',
+            network_requests=0, attribution='ACRA / data.gov.sg; Singapore Open Data Licence 1.0')
 
     @staticmethod
     def _export_places(rows, output):

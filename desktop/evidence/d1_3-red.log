@@ -1,0 +1,79 @@
+
+> verdantrock-desktop@0.1.0 test
+> node --test tests/*.test.mjs
+
+✖ projection never fills missing or blocked fields from mock or other DTO fields (3.5891ms)
+✖ unknown total remains unknown and pagination is driven by server next_offset (0.6567ms)
+✖ wrong contract and unsafe health fail closed before business reads (0.8639ms)
+✔ server errors preserve status/code/request ID and never return mock data (1.3645ms)
+✔ business success cannot claim a real save, export or connection (2.7986ms)
+✔ errors remain errors and all other feedback declares demonstration (0.5529ms)
+✔ info and warning cannot preserve a contradictory business completion receipt (0.5432ms)
+✔ external links and alternate origins cannot navigate the shell (0.5549ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 378.4905
+
+✖ failing tests:
+
+test at tests\api-client.test.mjs:7:1
+✖ projection never fills missing or blocked fields from mock or other DTO fields (3.5891ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'must not leak'
+  - '受限'
+  
+      at TestContext.<anonymous> (file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/tests/api-client.test.mjs:8:71)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'must not leak',
+    expected: '受限',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\api-client.test.mjs:10:1
+✖ unknown total remains unknown and pagination is driven by server next_offset (0.6567ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '共 0 条'
+  - '总量未知 · 本页 1 条 · 部分结果'
+  
+      at TestContext.<anonymous> (file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/tests/api-client.test.mjs:11:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '共 0 条',
+    expected: '总量未知 · 本页 1 条 · 部分结果',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\api-client.test.mjs:13:1
+✖ wrong contract and unsafe health fail closed before business reads (0.8639ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/tests/api-client.test.mjs:15:2)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

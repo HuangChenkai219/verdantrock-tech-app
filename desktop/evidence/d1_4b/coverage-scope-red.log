@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_desktop_launcher_native_harness_and_permissions_are_change_surfaces ___
+
+    def test_desktop_launcher_native_harness_and_permissions_are_change_surfaces():
+        root=Path(__file__).parents[1]
+>       paths={p.relative_to(root).as_posix() for p in coverage.source_extras(root)}
+                                                       ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'feature_coverage' has no attribute 'source_extras'
+
+tests\test_feature_coverage.py:95: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_coverage.py::test_desktop_launcher_native_harness_and_permissions_are_change_surfaces
+1 failed in 0.68s

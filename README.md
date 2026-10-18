@@ -1,5 +1,19 @@
 # 绿磐科技企业线索采集引擎（任务 4 企业资料补充引擎）
 
+> **D1.4-B恢复交付（2026-10-18，当前）**：[Windows隔离验收](desktop/D1_4B_ACCEPTANCE.md)｜[实施与安全边界](desktop/D1_4B_IMPLEMENTATION.md)｜[开发启动](desktop/README.md)｜[更新功能矩阵](docs/coverage/FEATURE_MATRIX.md)。Review合规申请、历史/回执、下载和原生主动保存已形成真实闭环；Sales独立资格不足保持拒绝，reject/defer已补原生证据。65项Python、22项前端、8项Rust及实际EXE端到端通过；功能门禁见覆盖目录。保留既有未提交改动，正式三库和原模板不变，无真实外部采集。当前停止等待审阅，不启动C或Release。以下B在途/未启动文字保留其历史时点。
+
+> **功能覆盖审计（2026-10-18，当前）**：[全量功能矩阵](docs/coverage/FEATURE_MATRIX.md)｜[逐控件CSV](docs/coverage/CONTROL_MATRIX.csv)｜[审计验收](docs/coverage/AUDIT_REPORT.md)｜[持续同步机制](docs/coverage/SYNC_PROCESS.md)。后续每个D1.4子任务和新模块必须更新唯一功能目录并执行 `./scripts/check-feature-coverage.ps1`。D1.3/A保留已验收范围；D1.4-B已有后端在途改动和测试记录，**桌面导出尚未接线、未取得原生验收**。本次完成覆盖审计后停止，不自动续做B/C。下方“B未启动”等为当时历史记录，不能覆盖此状态。Release仍 Deferred / Pending Owner Approval。
+
+> **最新实现（2026-10-18）**：D1.4-A人工复核已完成Windows隔离闭环验收，见 [报告](desktop/D1_4A_ACCEPTANCE.md) 与 [开发启动](desktop/README.md)。仅开发副本可复核/撤销，正式数据与销售资格不变；D1.4-B未启动，D1.5 Release继续Deferred / Pending Owner Approval。下方D1.4“下一阶段”为该细分任务实施前的计划记录。
+
+> **当前执行基准（2026-10-18，负责人调整）**：以 Windows 本地长期开发为主。D1.1/D1.2 外壳及 D1.3 隔离只读集成已完成技术验收；下一开发阶段为 D1.4 线索业务联调，随后完善采集、真实来源、地图、调度、配置与人工审核，再逐模块推进 CRM、材料研发、工作台和设置。每个模块先形成 Windows 本机业务闭环，持续沿用并优化 Workbuddy UI。**D1.5 正式打包和跨平台发行：Deferred / Pending Owner Approval**，移入 Release 阶段，未取消，也不阻挡业务开发。正式发行/部署须负责人明确批准；本次仅更新计划。下方 2026-10-17/16 为历史决定，冲突时以本节为准。
+
+当前入口：[路线图](DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md)｜[D1阶段计划](docs/desktop/D1_DELIVERY_PLAN.md)｜[Windows开发与联调命令](desktop/README.md#windows-长期开发约定)｜[D1.3验收](desktop/D1_3_ACCEPTANCE.md)｜[延期登记](DEFERRED_ISSUES_REGISTER.md)。开发 EXE 不代表正式发行；生产身份、来源许可、唯一授权/预算账本和正式数据隔离要求继续有效。
+
+> **最新开发基准（2026-10-17）**：先完成 [M4-Lite 桌面准入](M4_LITE_ACCEPTANCE_REPORT.md)，经用户确认后进入 [D1 五阶段](docs/desktop/D1_DELIVERY_PLAN.md)；生产完整验收另列 M4-Production。Workbuddy 模板是正式视觉/交互基准，优先源码复用，原目录只读。[模板审计](docs/desktop/WORKBUDDY_ARCHITECTURE_AUDIT.md)｜[功能缺口矩阵](docs/desktop/BUSINESS_FEATURE_GAP_MATRIX.md)｜[延期问题](DEFERRED_ISSUES_REGISTER.md)。下条2026-10-16为历史顺序，不能据此重复展开来源调查或自动启动开发。
+
+> **当前开发顺序（2026-10-16 用户决定）**：M1 真实双来源 → M2 受控真实自动采集验证 → M3 业务 API 联合验证 → M4 核心业务验收 → Windows/macOS 外壳 → 正式企业微信登录与最终生产安全验收。身份真实接入暂缓，生产访问继续拒绝。详见 [当前阶段顺序与下一项任务](DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md)；本决定不授权联网、部署或运行下一阶段。
+
 Python CLI 核心程序。从 [Overture 官方 STAC](https://stac.overturemaps.org/catalog.json)发现版本，使用 PyArrow 对官方 Places Parquet 进行列投影和边界框过滤，再按 [geoBoundaries](https://www.geoboundaries.org/api.html) 行政区多边形过滤。行业规则、人工复核、质量评价、去重、持久化和任务执行分成独立模块。现已真实接通 Overture、OSM；Google Places New 已通过IDs-only及任务3.3三个关键词Pro真实联网验收，现保存38个Place ID。搜索命中不是已确认客户，Google企业内容不写入CRM。
 
 ## Windows PowerShell 初始化

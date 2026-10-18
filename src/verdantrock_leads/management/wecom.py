@@ -1,8 +1,7 @@
 """Self-built corporate QR login preparation, not OIDC or production SSO.
 
-The only admitted gateway is inert. A reviewed server-side gateway, confirmed
-official protocol, corporate app configuration and HTTPS deployment are still
-required before production can be enabled. No secrets or HTTP client live here.
+The official browser/login protocol is verified in M3.3. API composition still
+admits only inert transports until corporate configuration and live acceptance.
 """
 from datetime import datetime,timedelta,timezone
 import hmac
@@ -58,7 +57,7 @@ class OfflineWecomGateway:
     def register(self,code,identity,member):
         with self.lock:
             self.grants[digest(code)]=dict(identity)
-            if isinstance(identity.get('userid'),str):self.members[identity['userid']]=dict(member)
+            if isinstance(identity.get('userid'),str):self.members[identity['userid'].lower()]=dict(member)
 
     def exchange(self,config,code):
         with self.lock: result=self.grants.pop(digest(code),None)
@@ -66,20 +65,24 @@ class OfflineWecomGateway:
         return result
 
     def member(self,config,userid):
-        with self.lock: return dict(self.members.get(userid,{}))
+        with self.lock: return dict(self.members.get(userid.lower(),{}))
 
 
 def member_id(value):
-    """Only the current auth/getuserinfo userid contract; no OpenID fallback."""
+    """Official 1–64 byte ASCII, case-insensitive corporate account identifier."""
     if (not isinstance(value,dict) or type(value.get('errcode')) is not int or value['errcode']!=0 or
-        not isinstance(value.get('userid'),str) or not re.fullmatch(r'[A-Za-z0-9_@.\-]{1,200}',value['userid'])):
+        not isinstance(value.get('userid'),str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_@.\-]{0,63}',value['userid'])):
         raise ApiError('unauthenticated',401)
-    return value['userid']
+    return value['userid'].lower()
 
 
 class WecomFlow:
     def __init__(self,management,config:WecomSettings,gateway):
-        if type(gateway) is not OfflineWecomGateway:raise ApiError('production_identity_unconfigured',503)
+        from .wecom_gateway import isolated_gateway
+        if type(gateway) is not OfflineWecomGateway and not isolated_gateway(gateway):raise ApiError('production_identity_unconfigured',503)
+        if isolated_gateway(gateway):
+            if not gateway.matches(config):raise ApiError('identity_config_changed',401)
+            gateway.audit=management.identity_http_audit
         self.management,self.config,self.gateway=management,config,gateway
         self.pending={};self.lock=Lock()
 
@@ -93,14 +96,13 @@ class WecomFlow:
             row=self.management._insert(con,'wecom_transaction','pending',dict(state_hash=hashed,
                 browser_hash=digest(browser),expires_at=expires,config_hash=fingerprint(self.config.model_dump()),consumed=False))
             self.pending[hashed]=dict(id=row['id'],browser_hash=digest(browser),expires_at=expires)
-        # Legacy official self-built-app QR route is an inert candidate until
-        # current official docs and actual app settings are independently verified.
-        url='https://open.work.weixin.qq.com/wwopen/sso/qrConnect?'+urlencode(dict(
-            appid=self.config.corp_id,agentid=self.config.agent_id,redirect_uri=self.config.redirect_uri,state=state))
+        url='https://login.work.weixin.qq.com/wwlogin/sso/login?'+urlencode(dict(
+            login_type='CorpApp',appid=self.config.corp_id,agentid=self.config.agent_id,redirect_uri=self.config.redirect_uri,state=state))
         return dict(authorization_url=url,expires_in=300,synthetic=True,development_only=True,
-            production_auth_configured=False,protocol_status='pending_official_and_live_verification'),cookie,browser
+            production_auth_configured=False,protocol_status='official_protocol_verified_live_pending'),cookie,browser
 
     def check_member(self,userid):
+        userid=member_id(dict(errcode=0,userid=userid))
         value=self.gateway.member(self.config,userid)
         if member_id(value)!=userid or type(value.get('status')) is not int or value['status']!=1:
             raise ApiError('unauthenticated',401)
@@ -124,7 +126,7 @@ class WecomFlow:
                     fingerprint(dict(corp=self.config.corp_id,agent=self.config.agent_id,code_hash=digest(code))))
             userid=member_id(self.gateway.exchange(self.config,code))
             self.check_member(userid)
-            return self.management.verified_session(VerifiedIdentity(self.config.issuer,userid))
+            return self.management.wecom_verified_session(VerifiedIdentity(self.config.issuer,userid))
         except Exception:
             with self.management.connect(True) as con:self.management._audit(con,'unknown',None,'wecom_login','denied')
             raise ApiError('unauthenticated',401) from None
@@ -138,6 +140,7 @@ class WecomFlow:
         row=self.management.get(principal.employee_id);value=row['value']
         try:
             if value['issuer']!=self.config.issuer:raise ApiError('unauthenticated',401)
+            self.management.wecom_identity(VerifiedIdentity(self.config.issuer,value['subject']))
             self.check_member(value['subject'])
         except Exception:
             with self.management.connect(True) as con:

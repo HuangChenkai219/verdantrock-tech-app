@@ -1,0 +1,49 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+___________ test_download_rights_refusal_is_in_own_attempt_history ____________
+
+managed = {'lead': <verdantrock_leads.lead_collection.service.LeadCollectionService object at 0x000001F9E6D9F8C0>, 'worker': <ve..., countries=['SG']), expires_at=datetime.datetime(2026, 10, 18, 11, 46, 2, 26670, tzinfo=datetime.timezone.utc))], ...}
+
+    def test_download_rights_refusal_is_in_own_attempt_history(managed):
+        c=managed['client'];h=headers(managed,'researcher')
+        job=c.post('/v1/exports',json=body(),headers=headers(managed,'researcher',key='export-b-revocation-audit')).json()['data']
+        managed['app'].state.leads.registry.config.rights.csv_export='denied'
+        response=c.get('/v1/exports/'+job['id']+'/download',headers=headers(managed,'researcher',key='download-b-revoked'))
+        assert response.status_code==403
+        attempts=c.get('/v1/exports/history',headers=h).json()['data']['items']
+>       assert any(r['action']=='export_download' and r['result']=='rights_denied' for r in attempts)
+E       assert False
+E        +  where False = any(<generator object test_download_rights_refusal_is_in_own_attempt_history.<locals>.<genexpr> at 0x000001F9E7AB0FB0>)
+
+tests\test_d14b_export.py:60: AssertionError
+___ test_publication_to_due_worker_api_query_and_explicit_simulation_review ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F9E7A9F360>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_publication_to_due_worker_api_query_and_explicit_simulation_review(publication):
+        p=publication;row=advance(p);s=p['e']['service']
+        assert row['value']['status']=='published' and row['value']['worker_plan_id']
+        assert not s.plan(row['value']['worker_plan_id'])['enabled'] and s.budget()['requests']==0
+        row=p['p'].handoff(p['actors']['admin'],'bind',row['id'],row['revision'])
+        assert row['value']['handoff']['synthetic'] and not row['value']['handoff']['real_network_enabled']
+        p['e']['now'][0]+=timedelta(seconds=2)
+        assert len(s.tick())==1
+        from verdantrock_leads.worker.runtime import Worker
+        assert Worker(s).run_once()
+        run=s.history()[0];assert run['status']=='completed' and run['receipt']['processed_records']==1
+        assert s.tick()==[] and s.budget()['requests']==5
+        assert len(p['e']['transport'].calls)==5
+        assert data(p['client'].get('/v1/leads',headers=headers(p,'researcher')))['items']
+        job=data(p['client'].post('/v1/exports',json=dict(mode='review',query=dict(country_code='SG',provider='sg_acra',limit=100)),
+            headers=headers(p,'researcher',key='review')),202)
+>       assert job['value']['status']=='completed' and job['value']['receipt']['synthetic'] is True
+E       AssertionError: assert ('failed' == 'completed'
+E         
+E         - completed
+E         + failed)
+
+tests\test_m3_2_publication.py:79: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d14b_export.py::test_download_rights_refusal_is_in_own_attempt_history
+FAILED tests/test_m3_2_publication.py::test_publication_to_due_worker_api_query_and_explicit_simulation_review
+2 failed in 18.98s

@@ -1,0 +1,104 @@
+/* ===== 整体布局 ===== */
+.app-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-layout__content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+  background-color: var(--color-bg-page);
+}
+
+/* ===== 侧边导航栏 ===== */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: var(--spacing-sm);
+  background-color: var(--color-bg-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+.sidebar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-xs) var(--spacing-sm);
+  padding: var(--spacing-sm) 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-tertiary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sidebar__item:hover {
+  background-color: var(--color-hover-bg);
+  color: var(--color-text-secondary);
+}
+
+/* 选中态：绿色图标文字 + 浅色背景块 */
+.sidebar__item--active,
+.sidebar__item--active:hover {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.sidebar__icon {
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
+}
+
+.sidebar__label {
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+  text-align: center;
+  /* 4 字以上标签自动换两行，保持窄栏不破版 */
+  max-width: calc(var(--sidebar-width) - var(--spacing-md));
+  word-break: break-all;
+}
+
+.sidebar__spacer {
+  flex: 1;
+}
+
+.sidebar__theme-toggle {
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  width: calc(100% - var(--spacing-md));
+}
+
+.app-layout__content {
+  padding: 0;
+}
+
+/* ===== 占位页 ===== */
+.page-placeholder {
+  max-width: 960px;
+  margin: var(--spacing-lg) auto;
+  padding: var(--spacing-xl);
+  background-color: var(--color-bg-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.page-placeholder__title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  margin-bottom: var(--spacing-md);
+}
+
+.page-placeholder__desc {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}

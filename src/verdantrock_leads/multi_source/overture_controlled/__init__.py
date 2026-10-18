@@ -7,6 +7,7 @@ class TrialError(ValueError):
             'needs_reconciliation','execution_claimed','phase_conflict','url_denied','http_error','response_format',
             'range_invalid','asset_changed','source_version_changed','schema_incompatible','admission_required',
             'rights_denied','source_not_ready','network_prohibited','configuration_error','daily_quota',
-            'io_error','row_group_too_large','output_exists','byte_metric_unapproved'}
+            'io_error','row_group_too_large','output_exists','byte_metric_unapproved',
+            'metadata_reception_unapproved','metadata_limit','unsafe_metadata'}
         self.code=code if code in allowed else 'configuration_error'
         super().__init__(self.code)

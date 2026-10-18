@@ -1,0 +1,37 @@
+
+> verdantrock-desktop@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ projection never fills missing or blocked fields from mock or other DTO fields (1.2866ms)
+✔ unknown total remains unknown and pagination is driven by server next_offset (0.2402ms)
+✔ a known total cannot hide remaining server pages (0.1808ms)
+✔ wrong contract and unsafe health fail closed before business reads (0.8376ms)
+✔ server errors preserve status/code/request ID and never return mock data (0.477ms)
+✖ malformed same-version lead data is rejected before reaching the page (0.9255ms)
+✔ business success cannot claim a real save, export or connection (2.027ms)
+✔ errors remain errors and all other feedback declares demonstration (0.3367ms)
+✔ info and warning cannot preserve a contradictory business completion receipt (0.3016ms)
+✔ external links and alternate origins cannot navigate the shell (0.3213ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.2632
+
+✖ failing tests:
+
+test at tests\api-client.test.mjs:26:1
+✖ malformed same-version lead data is rejected before reaching the page (0.9255ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/tests/api-client.test.mjs:28:2)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

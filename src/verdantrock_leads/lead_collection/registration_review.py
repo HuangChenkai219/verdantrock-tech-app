@@ -12,6 +12,45 @@ from .contracts import RegistrationReviewCommand, fingerprint
 from .errors import LeadError
 
 
+def _latest(session, candidate_id):
+    return session.scalar(select(ACRAAction).where(ACRAAction.candidate_id == candidate_id)
+        .order_by(ACRAAction.created_at.desc(), ACRAAction.id.desc()))
+
+
+def review_capabilities(app, candidate_id):
+    """Project existing rights/undo constraints; never perform a review."""
+    with session_at(app.database) as session:
+        row, record, rights = app.registry.read(session, candidate_id)
+        latest = _latest(session, row.id)
+        writable = app.allow_writes and app.registry.permits(record, rights, 'crm') and not record.synthetic
+        dimension = latest.action.removeprefix('review_') if latest and latest.action.startswith('review_') else None
+        reversible = dimension in {'industry', 'production', 'factory'} and all(
+            getattr(row, key) == value for key, value in json.loads(latest.after_json).items())
+        return dict(candidate_id=row.id, revision=latest.id if latest else '0',
+            dimensions=['industry','production','factory'] if writable else [],
+            actions=['confirm','reject','defer'] if writable else [],
+            undo_dimension=dimension if writable and reversible else None,
+            blocked_reason=None if writable else 'rights_denied',
+            confirmation_requires=['independent_evidence_url','permitted_rights','rights_basis'])
+
+
+def operation_receipt(app, candidate_id, operation_id, actor):
+    """Read the existing transactional journal. Absence is not permission to retry."""
+    with session_at(app.database) as session:
+        row, record, rights = app.registry.read(session, candidate_id)
+        if not app.registry.permits(record, rights, 'crm'):
+            raise LeadError('rights_denied')
+        prior = session.scalar(select(ReviewAction).where(ReviewAction.operation_id == operation_id))
+        if prior is None:
+            return dict(state='not_found', operation_id=operation_id, receipt=None)
+        if prior.review_id != row.review_id or prior.actor != actor:
+            raise LeadError('rights_denied')
+        note = json.loads(prior.evidence_note or '{}')
+        if 'registration_command_hash' not in note or 'receipt' not in note:
+            raise LeadError('operation_conflict')
+        return dict(state='persisted',operation_id=operation_id,receipt=note['receipt']|{'operation_id':operation_id})
+
+
 def review_registration(app, command: RegistrationReviewCommand) -> dict:
     app.require_write()
     command = RegistrationReviewCommand.model_validate(command.model_dump())
@@ -31,8 +70,7 @@ def review_registration(app, command: RegistrationReviewCommand) -> dict:
             if not isinstance(note, dict) or note.get('registration_command_hash') != digest:
                 raise LeadError('operation_conflict')
             return {**note['receipt'], 'replayed': True}
-        latest = session.scalar(select(ACRAAction).where(ACRAAction.candidate_id == row.id)
-            .order_by(ACRAAction.created_at.desc(), ACRAAction.id.desc()))
+        latest = _latest(session, row.id)
         if command.expected_revision != (latest.id if latest else '0'):
             raise LeadError('revision_conflict')
         service = ACRAService(session, app.acra_config)

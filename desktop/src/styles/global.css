@@ -1,0 +1,50 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-page);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* ===== 外观偏好：显示密度 ===== */
+[data-density="compact"] .table td { padding: 5px 12px; }
+[data-density="compact"] .card { padding: 12px; }
+[data-density="compact"] .wb-list__item { padding: 6px; }
+[data-density="comfortable"] .table td { padding: 13px 12px; }
+[data-density="comfortable"] .card { padding: 20px; }
+[data-density="comfortable"] .wb-list__item { padding: 14px 6px; }
+
+/* ===== 外观偏好：字体大小 ===== */
+[data-fontsize="small"] { --font-size-md: 12px; --font-size-sm: 11px; --font-size-lg: 14px; --font-size-xl: 17px; }
+[data-fontsize="large"] { --font-size-md: 14px; --font-size-sm: 13px; --font-size-lg: 16px; --font-size-xl: 20px; }
+
+/* ===== 外观偏好：减少动态效果 ===== */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
