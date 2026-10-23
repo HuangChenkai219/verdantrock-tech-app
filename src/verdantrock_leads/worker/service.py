@@ -28,6 +28,15 @@ class WorkerService:
 
     def _provider_gate(self,spec):
         from .acra_provider import ProviderRegistry
+        from .compiled_provider import OfflineCompiledRegistry
+        from .retained_provider import RetainedRegistry
+        from .osm_package_provider import OsmPackageRegistry
+        if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
+            self.provider_registry.validate(spec,self.path);return
+        if spec.handler=='provider' and type(self.provider_registry) is RetainedRegistry:
+            self.provider_registry.validate(spec,self.path);return
+        if spec.handler=='offline_compiled' and type(self.provider_registry) is OfflineCompiledRegistry:
+            self.provider_registry.validate(spec,self.path);return
         if type(self.provider_registry) is not ProviderRegistry:
             raise WorkerError('real_network_disabled')
         self.provider_registry.validate(spec,self.path)
@@ -66,6 +75,8 @@ class WorkerService:
 
     def create_plan(self,spec:TaskSpec,*,enabled=False):
         spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
+        if spec.handler=='offline_compiled' or spec.handler=='provider' and spec.provider=='osm':
+            self._provider_gate(spec);self.provider_registry.authorize_plan(spec,self.path)
         if enabled and spec.handler=='provider':self._provider_gate(spec)
         identity=str(uuid4());now=self.clock()
         with self.store.connect(True) as con:
@@ -86,6 +97,8 @@ class WorkerService:
 
     def update_plan(self,identity,spec:TaskSpec,*,expected_revision:int):
         spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
+        if spec.handler=='offline_compiled' or spec.handler=='provider' and spec.provider=='osm':
+            self._provider_gate(spec);self.provider_registry.authorize_plan(spec,self.path)
         with self.store.connect(True) as con:
             r=con.execute('SELECT * FROM worker_plans WHERE id=?',(identity,)).fetchone()
             if not r:raise WorkerError('not_found')
@@ -99,7 +112,7 @@ class WorkerService:
         with self.store.connect(True) as con:
             r=con.execute('SELECT spec_json,enabled FROM worker_plans WHERE id=?',(identity,)).fetchone()
             if not r:raise WorkerError('not_found')
-            if enabled and TaskSpec.model_validate_json(r[0]).handler=='provider':self._provider_gate(TaskSpec.model_validate_json(r[0]))
+            if enabled and TaskSpec.model_validate_json(r[0]).handler in {'provider','offline_compiled'}:self._provider_gate(TaskSpec.model_validate_json(r[0]))
             con.execute('UPDATE worker_plans SET enabled=?,revision=revision+? WHERE id=?',
                 (int(enabled),int(bool(r['enabled'])!=bool(enabled)),identity))
             self._event(con,None,'enabled' if enabled else 'paused')
@@ -144,7 +157,11 @@ class WorkerService:
 
     def set_source_policy(self,provider,*,approved,license_version):
         # This is a test authority; no real Provider can be enabled here.
-        if provider not in {'fixture','sg_acra'}:raise WorkerError('real_network_disabled')
+        if provider not in {'fixture','sg_acra'}:
+            from .compiled_provider import OfflineCompiledRegistry
+            from .osm_package_provider import OsmPackageRegistry
+            if (provider not in {'osm','overture'} or not (type(self.provider_registry) is OfflineCompiledRegistry or provider=='osm' and type(self.provider_registry) is OsmPackageRegistry) or
+                    license_version!=self.provider_registry.adapter.permission_version):raise WorkerError('real_network_disabled')
         if not license_version or len(license_version)>100:raise WorkerError('invalid_input')
         with self.store.connect(True) as con:
             con.execute('INSERT INTO worker_sources VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET approved=excluded.approved,license_version=excluded.license_version',
@@ -196,7 +213,7 @@ class WorkerService:
         if not grant.valid_from<=now<grant.valid_until:raise WorkerError('authorization_expired')
         if grant.scope_hash!=row['scope_hash'] or grant.authority_id!=self.authority_id:raise WorkerError('authorization_scope')
         spec=TaskSpec.model_validate_json(row['spec_json'])
-        if spec.handler=='provider':
+        if spec.handler in {'provider','offline_compiled'}:
             self._provider_gate(spec)
             if grant.license_version!=self.provider_registry.adapter.permission_version:raise WorkerError('source_rights')
         source=con.execute('SELECT * FROM worker_sources WHERE provider=?',(spec.provider,)).fetchone()
@@ -220,6 +237,46 @@ class WorkerService:
 
     def check(self,identity,token):
         with self.store.connect() as con:self._checked(con,identity,token)
+
+    def compiled_result(self,identity):
+        """Reproduce immutable synthetic review rows; never pretend ingestion."""
+        row=self.run(identity);spec=TaskSpec.model_validate(row['spec'])
+        from .retained_provider import RetainedRegistry
+        from .osm_package_provider import OsmPackageRegistry
+        if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
+            # Original durable receipts remain queryable after execution permission expires.
+            from ..lead_collection.osm_ingress import OsmIngress
+            receipt=OsmIngress.read_receipt(self.provider_registry.adapter.database,identity)
+            synthetic=receipt['synthetic'] if receipt else True
+            return dict(execution_id=identity,worker_status=row['status'],synthetic=synthetic,
+                storage_scope='synthetic_test' if synthetic else 'isolated_odbl_business',production_authorized=False,
+                ingested=bool(receipt and receipt['committed']),business_ingested=bool(receipt and receipt['business_ingested']),
+                persistence=receipt,records=[],blocked_reason=None if receipt else 'no_committed_target_receipt')
+        if spec.handler=='provider' and type(self.provider_registry) is RetainedRegistry:
+            self._provider_gate(spec)
+            receipt=self.provider_registry.adapter.ingress.receipt(spec.provider,identity)
+            return dict(execution_id=identity,worker_status=row['status'],synthetic=False,storage_scope='isolated_business',
+                input_origin='retained_local_no_new_collection',new_collection=False,production_authorized=False,
+                ingested=bool(receipt and receipt['business_ingested']),business_ingested=bool(receipt and receipt['business_ingested']),
+                persistence=receipt,records=[],blocked_reason=None if receipt else 'no_committed_target_receipt')
+        if spec.handler!='offline_compiled':raise WorkerError('invalid_input')
+        self._provider_gate(spec)
+        ingress=self.provider_registry.adapter.ingress
+        if ingress is not None:
+            receipt=ingress.receipt(spec.provider,identity)
+            return dict(execution_id=identity,worker_status=row['status'],synthetic=True,
+                storage_scope='synthetic_test',ingested=bool(receipt and receipt['committed']),business_ingested=False,
+                persistence=receipt,records=[],projection='durable_test_receipt_not_business_ingress',
+                blocked_reason=None if receipt else 'no_committed_target_receipt',
+                odbl_http_fields='blocked' if spec.provider=='osm' else 'not_applicable')
+        if row['status']!='completed':raise WorkerError('invalid_input')
+        if self.authorization(row['authorization_id'])['license_version']!=self.provider_registry.adapter.permission_version:
+            raise WorkerError('source_version_changed')
+        batch=self.provider_registry.adapter.batch(spec)
+        if batch.records and {r.source_version for r in batch.records}!={row['source_version']}:raise WorkerError('source_version_changed')
+        if len(batch.records)!=(row['checkpoint'] or {}).get('observed_count'):raise WorkerError('step_conflict')
+        return dict(batch.model_dump(mode='json'),execution_id=identity,compile_hash=spec.compile_hash,
+            projection='recomputed_from_hash_bound_synthetic_fixture',ingested=False)
 
     def claim(self,worker_id,*,lease_seconds=30):
         if not 1<=lease_seconds<=300:raise WorkerError('invalid_input')
@@ -320,12 +377,22 @@ class WorkerService:
             self._event(con,identity,'checkpoint')
 
     def _terminal(self,con,r,status,code):
+        from .retained_provider import RetainedRegistry
+        from .osm_package_provider import OsmPackageRegistry
+        spec=TaskSpec.model_validate_json(r['spec_json'])
+        osm_real=False
+        if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
+            from ..lead_collection.osm_ingress import OsmIngress
+            receipt=OsmIngress.read_receipt(self.provider_registry.adapter.database,r['id'])
+            osm_real=bool(receipt and not receipt['synthetic'])
         used=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(r['id'],)).fetchone()[0]
         count=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(r['id'],)).fetchone()[0]
         receipt=ExecutionReceipt(execution_id=r['id'],task_id=r['plan_id'],plan_id=r['plan_id'],scope_hash=r['scope_hash'],
             authorization_id=r['authorization_id'] or 'missing',status=status if status in {'completed','waiting','partial','skip_unchanged','failed','cancelled'} else 'blocked',
             actual_requests=used,processed_records=count,known_total_records=None,
-            synthetic=TaskSpec.model_validate_json(r['spec_json']).handler!='local_query')
+            synthetic=spec.handler!='local_query' and not (
+                spec.handler=='provider' and (spec.provider=='sg_acra' and type(self.provider_registry) is RetainedRegistry
+                or osm_real)))
         con.execute('UPDATE worker_runs SET status=?,error_code=?,receipt_json=?,ended_at=?,lease_token=NULL,lease_until=NULL WHERE id=?',
             (status,code if code in CODES else 'handler_failed',receipt.model_dump_json(),stamp(self.clock()),r['id']))
         self._event(con,r['id'],code)

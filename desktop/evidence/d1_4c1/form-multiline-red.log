@@ -1,0 +1,47 @@
+✔ country switch removes stale region, parent and bbox without inventing a catalog (2.5971ms)
+✔ region options retain real IDs and labels from only the selected country (17.7975ms)
+✔ new defaults contain no record UUID or invented country/region directory (0.8922ms)
+✖ multiline editing preserves pending newlines until explicit submission (3.2585ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.1464
+
+✖ failing tests:
+
+test at desktop\tests\config-form.test.mjs:15:1
+✖ multiline editing preserves pending newlines until explicit submission (3.2585ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      exclusions: [
+        'contractor',
+  +     ''
+      ],
+      terms: [
+        'ready mix',
+  +     '',
+        '预拌混凝土',
+  +     ''
+      ]
+    }
+  
+      at TestContext.<anonymous> (file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/tests/config-form.test.mjs:16:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { terms: [ 'ready mix', '', '预拌混凝土', '' ], exclusions: [ 'contractor', '' ] },
+    expected: { terms: [ 'ready mix', '预拌混凝土' ], exclusions: [ 'contractor' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

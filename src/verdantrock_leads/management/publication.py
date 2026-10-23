@@ -4,6 +4,7 @@ Management keeps immutable business snapshots/outbox receipts, not spend tokens.
 Root plan/grant mutations are idempotent transactions in the owning M2 database.
 """
 from datetime import datetime
+from copy import deepcopy
 from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
@@ -15,17 +16,13 @@ from ..b2b_sources.acra.version_binding import FixedSelection
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import CollectionScope, PlanLimits, fingerprint, stable_id
 from ..worker.contracts import StandingAuthorization, TaskSpec, WorkerError, task_hash
-
-
-class ConfigRef(SafeModel):
-    id: UUID
-    revision: str = Field(pattern=r'^\d+$')
+from .contracts import ConfigRef
 
 
 class PublicationDraft(SafeModel):
     configurations: list[ConfigRef] = Field(min_length=6,max_length=20)
     authorization_request_id: UUID
-    selection: FixedSelection
+    selection: FixedSelection | None = None
     limits: PlanLimits
 
 
@@ -38,15 +35,23 @@ class PublicationService:
     """Closed isolated composition: booleans cannot turn this into a live issuer."""
     def __init__(self,management,worker,*,isolated_root):
         from ..worker.acra_provider import AcraProvider,OfflineAcraTransport,ProviderRegistry
+        from ..worker.compiled_provider import OfflineCompiledRegistry,OfflineCompiledProvider
+        from ..worker.retained_provider import RetainedRegistry,RetainedAcraProvider
+        from ..worker.osm_package_provider import OsmPackageRegistry,OsmPackageProvider
         root=Path(isolated_root).resolve()
-        if (type(worker.provider_registry) is not ProviderRegistry or
-            type(worker.provider_registry.adapter) is not AcraProvider or
-            type(worker.provider_registry.adapter.transport) is not OfflineAcraTransport):
+        acra=(type(worker.provider_registry) is ProviderRegistry and type(worker.provider_registry.adapter) is AcraProvider and
+            type(worker.provider_registry.adapter.transport) is OfflineAcraTransport)
+        compiled=(type(worker.provider_registry) is OfflineCompiledRegistry and type(worker.provider_registry.adapter) is OfflineCompiledProvider and
+            worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        retained=(type(worker.provider_registry) is RetainedRegistry and type(worker.provider_registry.adapter) is RetainedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        osm_package=(type(worker.provider_registry) is OsmPackageRegistry and type(worker.provider_registry.adapter) is OsmPackageProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        if not acra and not compiled and not retained and not osm_package:
             raise ApiError('real_network_disabled',403)
         adapter=worker.provider_registry.adapter
-        for path in (management.path,worker.path,adapter.database,adapter.store.path):
+        paths=(management.path,worker.path,adapter.database)+( (adapter.store.path,) if acra else ())
+        for path in paths:
             if not path.resolve().is_relative_to(root): raise ApiError('isolated_management_required',403)
-        if len({p.resolve() for p in (management.path,worker.path,adapter.database,adapter.store.path)})!=4:
+        if len({p.resolve() for p in paths})!=len(paths):
             raise ApiError('protected_database',403)
         self.management,self.worker,self.adapter,self.root=management,worker,adapter,root
         if management.list('lifecycle_recovery',limit=1)['items']:
@@ -64,48 +69,40 @@ class PublicationService:
         return row,request
 
     def _compile(self,con,draft,actor):
-        configs=[];by_kind={};keywords=[]
-        for ref in draft.configurations:
-            row=self.management.get(str(ref.id),con=con)
-            if not row['kind'].startswith('configuration:'): raise ApiError('invalid_input',422)
-            if row['revision']!=ref.revision: raise ApiError('configuration_changed',409)
-            kind=row['kind'].split(':',1)[1]
-            if kind in by_kind and kind!='keyword': raise ApiError('duplicate_configuration_kind',422)
-            if not row['value']['enabled']: raise ApiError('configuration_disabled',403)
-            configs.append(row);by_kind[kind]=row['value']
-            if kind=='keyword':keywords.append(row['value'])
-        if not {'country','region','industry','search_rule','provider','execution_policy'}<=set(by_kind):
-            raise ApiError('configuration_incomplete',422)
-        country,region,industry,rule,provider,policy=(by_kind[k] for k in
-            ('country','region','industry','search_rule','provider','execution_policy'))
-        code=country['code'];key=region['key'];industry_key=industry['key']
-        if code not in actor.countries: raise ApiError('scope_forbidden',403)
-        if any(v['country_code']!=code for v in (region,rule,provider,policy)) or any(
-            v['region']!=key or v['industry']!=industry_key for v in (rule,policy)):
-            raise ApiError('configuration_scope',422)
-        if rule['providers']!=['sg_acra'] or provider['provider']!='sg_acra' or provider['purposes']!=['registry_identity']:
-            raise ApiError('provider_not_admitted',403)
-        if provider.get('region') not in {None,key} or provider.get('industry') not in {None,industry_key}:
-            raise ApiError('configuration_scope',422)
-        if policy['daily_runs']!=1: raise ApiError('unsupported_daily_frequency',422)
-        verified_region=self.adapter.router.config.regions.get(key)
-        if (not verified_region or verified_region.country_code!=code or
-                tuple(region.get('bbox') or ())!=tuple(verified_region.bbox)):
-            raise ApiError('geography_evidence_required',403)
-        if any(v['country_code']!=code or v['industry']!=industry_key for v in keywords):
-            raise ApiError('configuration_scope',422)
-        if len({v['language'] for v in keywords})!=len(keywords):raise ApiError('duplicate_keyword_language',422)
-        scope=CollectionScope(country_code=code,region=key,industries=[industry_key],providers=['sg_acra'],purposes=['registry_identity'])
-        spec=TaskSpec(scope=scope,provider='sg_acra',handler='provider',schedule=policy['schedule'],
-            limits=draft.limits,acra_selection=draft.selection)
-        permission=self.worker.publication_gate(spec)
-        router=self.adapter.router.plan(scope,limits=draft.limits).model_dump(mode='json')
-        for task in router['tasks']:
-            # M1's existing-record reader may legitimately have no data before
-            # the first provider run. Preserve this read-phase diagnostic; the
-            # independent M2 provider/rights gate above controls collection.
-            if set(task['blocked_reasons'])-{'no_existing_registry_candidates'}:
+        from .compilation import ConfigurationCompiler, CompileRequest
+        compilation=ConfigurationCompiler(self.management,self.adapter.router).compile(
+            CompileRequest(configurations=draft.configurations,selection=draft.selection,limits=draft.limits),actor,con=con)
+        configs=compilation['configurations'];scope=CollectionScope.model_validate(compilation['scope'])
+        if len(scope.providers)!=1:raise ApiError('provider_not_admitted',403)
+        policy=compilation['policy'];provider=next(r['value'] for r in configs if r['kind']=='configuration:provider')
+        name=scope.providers[0]
+        if name=='sg_acra':
+            if scope.purposes!=['registry_identity']:raise ApiError('provider_not_admitted',403)
+            if set(compilation['blocked_reasons'])-{'no_existing_registry_candidates'}:raise ApiError('source_rights',403)
+            spec=TaskSpec(scope=scope,provider=name,handler='provider',schedule=policy['schedule'],
+                limits=draft.limits,acra_selection=draft.selection)
+            mode='isolated_acra_protocol'
+            from ..worker.retained_provider import RetainedAcraProvider
+            if type(self.adapter) is RetainedAcraProvider:mode='isolated_retained_acra_replay'
+        else:
+            from ..worker.compiled_provider import OfflineCompiledProvider
+            from ..worker.osm_package_provider import OsmPackageProvider
+            if type(self.adapter) not in {OfflineCompiledProvider,OsmPackageProvider} or name not in {'osm','overture'} or scope.purposes!=['place_discovery']:
+                raise ApiError('provider_not_admitted',403)
+            if set(compilation['blocked_reasons']) & {'geography_evidence_required','capability_unavailable','reviewed_keywords_required'}:
                 raise ApiError('source_rights',403)
+            if type(self.adapter) is OsmPackageProvider:
+                if name!='osm':raise ApiError('provider_not_admitted',403)
+                spec=TaskSpec(scope=scope,provider=name,handler='provider',schedule=policy['schedule'],limits=draft.limits,
+                    compiled_query=compilation['tasks'][0]['query'],compile_hash=compilation['compile_hash'])
+                mode='isolated_approved_odbl_package'
+            else:
+                spec=TaskSpec(scope=scope,provider=name,handler='offline_compiled',schedule=policy['schedule'],limits=draft.limits,
+                    compiled_query=compilation['tasks'][0]['query'],compile_hash=compilation['compile_hash'])
+                mode='isolated_offline_provider'
+        permission=self.worker.publication_gate(spec)
+        router=deepcopy(compilation['router_snapshot'])
+        for task in router['tasks']:
             task.update(priority=provider['priority'],priority_rule='published_configuration')
         approval,request=self._request(con,draft.authorization_request_id,actor)
         if request['scope']!=scope.model_dump(mode='json'): raise ApiError('authorization_scope',403)
@@ -124,7 +121,7 @@ class PublicationService:
             request=request,router_snapshot=router,worker_spec=spec.model_dump(mode='json'),
             worker_scope_hash=task_hash(spec),source_permission_version=permission,
             configuration_hash=fingerprint({r['id']:dict(revision=r['revision'],value=r['value']) for r in configs}),
-            execution_mode='isolated_acra_protocol',real_network_enabled=False)
+            compilation=compilation,execution_mode=mode,real_network_enabled=False)
 
     def draft(self,actor,key,body):
         if actor.role not in {'admin','researcher'}: raise ApiError('forbidden',403)
@@ -161,6 +158,13 @@ class PublicationService:
 
     def read(self,actor,identity):
         row=self.management.get(identity);self._visible(row,actor)
+        if not row['value'].get('snapshot'):
+            try:request=self.management.get(row['value']['draft']['authorization_request_id'])
+            except ApiError:
+                if row['owner']!=actor.employee_id:raise ApiError('scope_forbidden',403)
+            else:
+                if request['kind']!='authorization_request' or request['value']['request']['scope']['country_code'] not in actor.countries:
+                    raise ApiError('scope_forbidden',403)
         if row['value'].get('snapshot') and row['value']['snapshot']['worker_spec']['scope']['country_code'] not in actor.countries:
             raise ApiError('scope_forbidden',403)
         gate=dict(state='not_authorized',synthetic=True,real_network_enabled=False,budget_authority='lead-worker.v1')
@@ -258,6 +262,8 @@ class PublicationService:
             self.management._actor(con,actor,admin=True)
             prior=con.execute('SELECT 1 FROM commands WHERE actor=? AND operation_id=?',(actor.employee_id,key)).fetchone()
             request=self.management.get(identity,con=con)
+            if request['kind']!='authorization_request':raise ApiError('not_found',404)
+            if request['value']['request']['scope']['country_code'] not in actor.countries:raise ApiError('scope_forbidden',403)
             if not prior and request['revision']!=revision: raise ApiError('revision_conflict',409)
             linked=con.execute("SELECT * FROM objects WHERE kind='authority_link' AND natural_key=?",(identity,)).fetchone()
         if prior: return self.management.decision(actor,key,revision,identity,body)

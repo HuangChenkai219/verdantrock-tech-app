@@ -37,7 +37,7 @@ export default function CustomersLayout() {
       <aside className="module-menu">
         <div className="module-menu__header">
           <span className="module-menu__title">客户管理</span>
-          <span className="module-menu__badge">演示数据</span>
+          <span className="module-menu__badge">隔离 CRM</span>
         </div>
         <nav className="module-menu__nav">
           {MENU_ITEMS.map(({ path, label, icon: Icon }) => (

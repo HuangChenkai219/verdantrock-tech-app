@@ -1,0 +1,23 @@
+connected_empty_real_config
+seven_types_created
+failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Error: strict mode violation: locator('table tbody tr').filter({ hasText: 'a9b49dc7-cc16-495b-ae8b-0dd22a1258cc' }) resolved to 2 elements:
+    1) <tr class="table__tr--clickable">…</tr> aka getByRole('row', { name: '选择行 a9b49dc7-cc16-495b-ae8b-' })
+    2) <tr class="table__tr--clickable">…</tr> aka getByRole('row', { name: '选择行 31bc7ae8-0b39-4066-9085-' })
+
+Call log:
+  - waiting for locator('table tbody tr').filter({ hasText: 'a9b49dc7-cc16-495b-ae8b-0dd22a1258cc' }) to be visible
+
+    at row (D:\Thoma\Codex files\verdantrock-tech-app\desktop\scripts\verify-d14c1.mjs:44:96)
+    at edit (D:\Thoma\Codex files\verdantrock-tech-app\desktop\scripts\verify-d14c1.mjs:45:74)
+    at async file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/scripts/verify-d14c1.mjs:70:9 {
+  log: [
+    "  - waiting for locator('table tbody tr').filter({ hasText: 'a9b49dc7-cc16-495b-ae8b-0dd22a1258cc' }) to be visible"
+  ]
+}
+
+Node.js v24.16.0

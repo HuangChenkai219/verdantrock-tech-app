@@ -1,0 +1,78 @@
+......FF.                                                                [100%]
+================================== FAILURES ===================================
+_____ test_approved_worker_commits_and_existing_api_queries_storage[osm] ______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x00000258F8194AD0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'osm'
+
+    @pytest.mark.parametrize('source',['osm','overture'])
+    def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery
+        worker,store=approved(publication,source);assert Worker(worker).run_once()
+        run=worker.history()[0];assert run['status']=='completed'
+        result=worker.compiled_result(run['execution_id'])
+        assert result['ingested'] and not result['business_ingested']
+        receipt=store.receipt(source,run['execution_id']);assert receipt['lead_ids']
+        app=LeadCollectionService(publication['e']['tmp']/'leads.sqlite3',publication['e']['tmp']/'osm_leads.sqlite3',test_ingress=True)
+>       rows=app.query(LeadQuery(country_code='SG',provider=source)).items
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_worker.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (<verdantrock_leads.lead_collection.service.LeadCollectionService object at 0x00000258F7F360D0>, LeadQuery(country_cod..., region=None, industry=None, provider='osm', kind=None, review_status=None, text=None, bbox=None, limit=50, offset=0))
+kwargs = {}
+
+    @wraps(function)
+    def call(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except LeadError:
+            raise
+        except (OSError, sqlite3.DatabaseError, SQLAlchemyError):
+>           raise LeadError('database_unavailable') from None
+E           verdantrock_leads.lead_collection.errors.LeadError: database_unavailable
+
+src\verdantrock_leads\lead_collection\errors.py:33: LeadError
+___ test_approved_worker_commits_and_existing_api_queries_storage[overture] ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x00000258F8E16520>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'overture'
+
+    @pytest.mark.parametrize('source',['osm','overture'])
+    def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery
+        worker,store=approved(publication,source);assert Worker(worker).run_once()
+        run=worker.history()[0];assert run['status']=='completed'
+        result=worker.compiled_result(run['execution_id'])
+        assert result['ingested'] and not result['business_ingested']
+        receipt=store.receipt(source,run['execution_id']);assert receipt['lead_ids']
+        app=LeadCollectionService(publication['e']['tmp']/'leads.sqlite3',publication['e']['tmp']/'osm_leads.sqlite3',test_ingress=True)
+>       rows=app.query(LeadQuery(country_code='SG',provider=source)).items
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_worker.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (<verdantrock_leads.lead_collection.service.LeadCollectionService object at 0x00000258F831CDD0>, LeadQuery(country_cod...ion=None, industry=None, provider='overture', kind=None, review_status=None, text=None, bbox=None, limit=50, offset=0))
+kwargs = {}
+
+    @wraps(function)
+    def call(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except LeadError:
+            raise
+        except (OSError, sqlite3.DatabaseError, SQLAlchemyError):
+>           raise LeadError('database_unavailable') from None
+E           verdantrock_leads.lead_collection.errors.LeadError: database_unavailable
+
+src\verdantrock_leads\lead_collection\errors.py:33: LeadError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[osm]
+FAILED tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[overture]
+2 failed, 7 passed in 31.12s

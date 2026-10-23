@@ -1,0 +1,116 @@
+{
+  "formal_unchanged": true,
+  "formal_sha256": {
+    "leads.sqlite3": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+    "osm_leads.sqlite3": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+    "acra_tasks.sqlite3": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d"
+  },
+  "template_files_unchanged": 74,
+  "baseline_screenshots_unchanged": 26,
+  "existing_isolated_databases_unchanged": 27022,
+  "historical_exes_unchanged": 15,
+  "database_integrity": {
+    "data\\leads.sqlite3": "ok",
+    "data\\osm_leads.sqlite3": "ok",
+    "data\\acra_tasks.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\crm.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\leads.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\management.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\material.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\osm_leads.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\protocol.sqlite3": "ok",
+    "data\\test_tmp\\d1_3_3274de18-78b4-4d4b-807c-2171fd3691fa\\worker.sqlite3": "ok"
+  },
+  "business_tables_unchanged": {
+    "acra_candidates": 7,
+    "acra_actions": 0,
+    "acra_observations": 7,
+    "acra_calls": 10,
+    "acra_runs": 6,
+    "companies": 5,
+    "business_locations": 5,
+    "source_records": 5,
+    "field_actions": 0
+  },
+  "historical_osm_records_unchanged": true,
+  "odbl_partition_isolated": true,
+  "new_crm_material_empty": true,
+  "targets": {
+    "osm": {
+      "persisted_test_candidates": 2,
+      "receipts": [
+        {
+          "actor": "worker:m2_fixture_5517f28d-031c-5d87-a544-d847654d5d54",
+          "batch_id": "368cc369-3b20-541b-b7c7-d0132f6f6a74",
+          "business_ingested": false,
+          "committed": true,
+          "committed_at": "2026-10-21T14:14:53.803994+00:00",
+          "content_hash": "9da61131e35ba3dbc8cd3ec4be43ef984ed34656c343365ecd5113c49efab3bb",
+          "counts": {
+            "duplicate": 0,
+            "imported": 2,
+            "pending_review": 2,
+            "rejected": 0,
+            "skipped": 2
+          },
+          "execution_id": "f2d3a8f0-9abf-5bfe-82ab-ceddde9576b8",
+          "ingested": true,
+          "lead_ids": [
+            "74e4a75b-3c85-51dd-beb7-55f1f74bf52c",
+            "c576945b-b96f-5c1f-810f-756c2430d0e1"
+          ],
+          "partition": "odbl",
+          "plan_id": "92ab019a-ffb8-4737-95ac-449d688daa95",
+          "provider_counts": {
+            "duplicates": 1,
+            "rejected": 2,
+            "scanned": 5,
+            "selected": 2
+          },
+          "storage_scope": "synthetic_test",
+          "synthetic": true
+        }
+      ]
+    },
+    "overture": {
+      "persisted_test_candidates": 1,
+      "receipts": [
+        {
+          "actor": "worker:m2_fixture_f3cdda91-3eaf-582a-ad45-3066bcc6eab5",
+          "batch_id": "7bcc3d63-09f5-5be2-8c9f-4cbd5a93019b",
+          "business_ingested": false,
+          "committed": true,
+          "committed_at": "2026-10-21T14:15:11.768330+00:00",
+          "content_hash": "1ed2761020ed8b61c4548d623cee336d42e9b09d6a8ce139589048e57ae8075e",
+          "counts": {
+            "duplicate": 0,
+            "imported": 1,
+            "pending_review": 1,
+            "rejected": 0,
+            "skipped": 0
+          },
+          "execution_id": "0e3f755f-0b95-54ac-8e1c-6ca8f75a7b52",
+          "ingested": true,
+          "lead_ids": [
+            "adcd4959-f6e2-534d-ad12-8f77a95244c5"
+          ],
+          "partition": "overture",
+          "plan_id": "16213a61-2d04-4ad5-a876-27cddbd32948",
+          "provider_counts": {
+            "duplicates": 0,
+            "rejected": 0,
+            "scanned": 1,
+            "selected": 1
+          },
+          "storage_scope": "synthetic_test",
+          "synthetic": true
+        }
+      ]
+    }
+  },
+  "compiled_completed_runs": 2,
+  "owned_processes_stopped": true,
+  "external_http_requests": 0,
+  "network_scope": "owned processes and actual request ledgers, not machine-wide packet capture",
+  "final_exe_sha256": "9221c1f3a6e388255438b1c19f934493fc0e05874c47c3882b5ace84c1ce0411"
+}

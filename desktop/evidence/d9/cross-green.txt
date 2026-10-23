@@ -1,0 +1,27 @@
+.F.                                                                      [100%]
+================================== FAILURES ===================================
+___ test_conflicting_registration_is_retained_as_conflict_not_confirmation ____
+
+    def test_conflicting_registration_is_retained_as_conflict_not_confirmation():
+        from verdantrock_leads.lead_collection.cross_source import pair
+        from verdantrock_leads.lead_collection.contracts import LeadView
+>       base=LeadView(id='lead',provider='sg_acra',source_record_id='a',source_version='1',country_code='SG',kind='registry_candidate',fields={'company_name':'SYNTHETIC PTE LTD'},registration={'uen':'202612345A'})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for LeadView
+E       review_status
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       confirmations
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       attribution
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       permitted_destinations
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+tests\test_d9_cross_source.py:22: ValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_d9_cross_source.py::test_conflicting_registration_is_retained_as_conflict_not_confirmation
+1 failed, 2 passed in 4.73s

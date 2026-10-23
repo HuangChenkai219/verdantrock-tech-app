@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-19",
+  "exeSha256": "eee47ce69819bd69a503cfd31181dbc601a901b575439dc311d429411aa092ef",
+  "checks": {
+    "real_empty_state": true,
+    "historical_lead_admission_blocked": true,
+    "customer_create_contacts_persisted": true,
+    "customer_update_requery": true,
+    "optimistic_conflict": true,
+    "customer_audit_ui": true
+  },
+  "records": {
+    "owner": "cd0d744d-5687-4ba3-b2ba-b7c75061885b",
+    "lead_id": "239a8dfb-ddce-5390-b70d-ae4e6857c8bc",
+    "customer_id": "c5db1bb8-f626-41f7-8b87-9eb3bb95ff49"
+  },
+  "routes": [],
+  "pageErrors": [],
+  "completed": false,
+  "pids": [
+    23524
+  ],
+  "failure": "locator.waitFor: Error: strict mode violation: locator('[data-api-error=duplicate_customer]') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice notice--warning\" data-api-error=\"duplicate_customer\">…</div> aka getByText('后台拒绝：数据/版本已变化或操作不可执行，请重新查询 ·').first()\n    2) <div role=\"alert\" class=\"notice notice--warning\" data-api-error=\"duplicate_customer\">…</div> aka getByRole('dialog').getByText('后台拒绝：数据/版本已变化或操作不可执行，请重新查询 ·')\n\nCall log:\n\u001b[2m  - waiting for locator('[data-api-error=duplicate_customer]') to be visible\u001b[22m\n\n    at D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\verify-d2.mjs:48:443",
+  "stage": "failed"
+}

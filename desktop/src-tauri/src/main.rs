@@ -3,11 +3,17 @@
 use tauri_plugin_window_state::StateFlags;
 mod bridge;
 mod exports;
+mod configurations;
+mod controls;
+mod crm;
+mod material;
+mod system;
+mod workspaces;
 
 fn main() {
     let result = tauri::Builder::default()
         .manage(bridge::Bridge::new())
-        .invoke_handler(tauri::generate_handler![bridge::api_read,bridge::api_review,exports::api_export])
+        .invoke_handler(tauri::generate_handler![bridge::api_read,bridge::api_review,exports::api_export,configurations::api_config,controls::api_control,crm::api_crm,material::api_material,system::api_system,workspaces::api_workspace])
         .plugin(tauri_plugin_window_state::Builder::default()
             .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
             .build())

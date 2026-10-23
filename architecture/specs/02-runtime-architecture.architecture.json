@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "前后端运行架构（启动与调用）",
+    "locale": "zh-CN",
+    "output": "architecture/diagrams/02-runtime-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/HuangChenkai219/verdantrock-tech-app.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "36d566a27d36eb3e06f6a2b8e8c5758c246dd353"
+    }
+  },
+  "components": [
+    {
+      "id": "launcher",
+      "type": "external",
+      "label": "PowerShell 启动脚本",
+      "sublabel": "launch-d13.ps1",
+      "tag": "开发入口",
+      "pos": [40, 40],
+      "size": [170, 60],
+      "sources": [
+        { "path": "desktop/scripts/launch-d13.ps1", "line": 1, "end_line": 20 }
+      ]
+    },
+    {
+      "id": "supervisor",
+      "type": "backend",
+      "label": "隔离环境 Supervisor",
+      "sublabel": "d1_3_desktop.py · 仅 loopback",
+      "tag": "Owned 进程",
+      "pos": [300, 40],
+      "size": [180, 60],
+      "sources": [
+        { "path": "scripts/d1_3_desktop.py", "line": 1, "end_line": 25 }
+      ]
+    },
+    {
+      "id": "api-process",
+      "type": "backend",
+      "label": "FastAPI 进程",
+      "sublabel": "uvicorn 127.0.0.1:port",
+      "tag": "lead-http.v1",
+      "pos": [300, 170],
+      "size": [170, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/__main__.py", "line": 1, "end_line": 44 }
+      ]
+    },
+    {
+      "id": "worker-process",
+      "type": "backend",
+      "label": "Worker 进程",
+      "sublabel": "计划轮询 · 租约 · 心跳",
+      "tag": "独立子进程",
+      "pos": [560, 170],
+      "size": [170, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/worker/__main__.py", "line": 13, "end_line": 49 }
+      ]
+    },
+    {
+      "id": "desktop-exe",
+      "type": "frontend",
+      "label": "Tauri 桌面 EXE",
+      "sublabel": "WebView2 宿主 · 单窗口",
+      "tag": "Windows",
+      "pos": [560, 40],
+      "size": [170, 60],
+      "sources": [
+        { "path": "desktop/src-tauri/src/main.rs", "line": 14, "end_line": 33 }
+      ]
+    },
+    {
+      "id": "webview",
+      "type": "frontend",
+      "label": "React WebView",
+      "sublabel": "dist / vite dev :1420",
+      "tag": "前端界面",
+      "pos": [800, 40],
+      "size": [160, 60],
+      "sources": [
+        { "path": "desktop/src/main.tsx", "line": 1, "end_line": 19 }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "Rust IPC 桥",
+      "sublabel": "api_read / api_review",
+      "tag": "固定路径代理",
+      "pos": [800, 170],
+      "size": [160, 60],
+      "sources": [
+        { "path": "desktop/src-tauri/src/bridge.rs", "line": 21, "end_line": 48 }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "隔离 SQLite",
+      "sublabel": "leads / worker / 业务库",
+      "tag": "data/test_tmp",
+      "pos": [430, 300],
+      "size": [190, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/storage.py", "line": 14, "end_line": 20 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "仅 127.0.0.1 的隔离开发运行域",
+      "wraps": ["supervisor", "api-process", "worker-process", "desktop-exe", "webview", "bridge", "store"]
+    }
+  ],
+  "connections": [
+    { "id": "launch-supervise", "from": "launcher", "to": "supervisor", "label": "prepare / serve", "fromSide": "right", "toSide": "left" },
+    { "id": "supervise-api", "from": "supervisor", "to": "api-process", "label": "spawn api", "fromSide": "bottom", "toSide": "top" },
+    { "id": "supervise-worker", "from": "supervisor", "to": "worker-process", "label": "spawn worker" },
+    { "id": "launch-exe", "from": "launcher", "to": "desktop-exe", "label": "启动 EXE + 环境变量" },
+    { "id": "exe-webview", "from": "desktop-exe", "to": "webview", "label": "加载 WebView", "fromSide": "right", "toSide": "left" },
+    { "id": "webview-bridge", "from": "webview", "to": "bridge", "label": "IPC invoke", "fromSide": "bottom", "toSide": "top" },
+    { "id": "bridge-api", "from": "bridge", "to": "api-process", "label": "HTTP + Bearer" },
+    { "id": "api-store", "from": "api-process", "to": "store", "label": "读写 / 投影" },
+    { "id": "worker-store", "from": "worker-process", "to": "store", "label": "任务账本 / 结果" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "启动顺序",
+      "items": [
+        "launch-d13.ps1 先 prepare 隔离目录并生成连接配置，再以 serve 拉起 supervisor",
+        "supervisor 以子进程分别启动 api 与 worker，并记录 owned-processes.json",
+        "随后以 VERDANTROCK_D13_CONFIG 指向连接配置启动桌面 EXE"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "通信路径",
+      "items": [
+        "前端只调用 window.__TAURI_INTERNALS__.invoke(\"api_read\" / \"api_review\")",
+        "Rust 桥把闭集操作映射为固定 /v1/* 路径，不接收任意 URL、方法或头",
+        "桥仅连 127.0.0.1，校验 token 与过期时间，并执行写操作白名单"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "运行边界",
+      "items": [
+        "API 默认 production 模式锁定；development 必须提供隔离根与隔离数据库",
+        "关闭桌面窗口不会停止共享服务；由 supervisor 统一停止",
+        "Worker 为独立进程，API 只发起计划与查询，不代其执行"
+      ]
+    }
+  ]
+}

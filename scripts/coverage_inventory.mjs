@@ -19,6 +19,17 @@ function collect(base, scope) {
     const source=fs.readFileSync(file,'utf8'); sources[relative]=hash(source);
     const sf=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('x')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
     const duplicates=new Map();
+    function spreadProperties(name,node) {
+      for(let p=node.parent;p;p=p.parent) if(ts.isBlock(p)||ts.isSourceFile(p)) {
+        for(const statement of p.statements||[]) {
+          if(statement.pos>=node.pos)break;
+          if(!ts.isVariableStatement(statement)||!(statement.declarationList.flags&ts.NodeFlags.Const))continue;
+          const declaration=statement.declarationList.declarations.find(d=>ts.isIdentifier(d.name)&&d.name.text===name);
+          if(declaration)return declaration.initializer&&ts.isObjectLiteralExpression(declaration.initializer)?declaration.initializer.properties:null;
+        }
+      }
+      return null;
+    }
     function add(node,tag,label,handlers,attributes={}) {
       let owner='module';
       for(let p=node.parent;p;p=p.parent) if((ts.isFunctionDeclaration(p)||ts.isVariableDeclaration(p)||ts.isMethodDeclaration(p))&&p.name){owner=p.name.getText(sf);break;}
@@ -35,6 +46,14 @@ function collect(base, scope) {
           const key=a.name.getText(sf), value=a.initializer?short(a.initializer.getText(sf)):'true';
           if(/^on[A-Z]/.test(key))handlers[key]=value;
           if(['disabled','title','aria-label','type','to','href','data-review-action'].includes(key))attrs[key]=value;
+        }else if(ts.isJsxSpreadAttribute(a)) {
+          const properties=ts.isIdentifier(a.expression)?spreadProperties(a.expression.text,opening):null;
+          if(!properties)attrs['spread-unresolved']=short(a.expression.getText(sf));
+          else for(const property of properties)if(ts.isPropertyAssignment(property)){
+            const key=property.name.getText(sf).replace(/^['"]|['"]$/g,'');
+            if(['disabled','title','aria-label','type','to','href','data-review-action'].includes(key))attrs[key]='{'+short(property.initializer.getText(sf))+'}';
+            if(/^on[A-Z]/.test(key))handlers[key]='{'+short(property.initializer.getText(sf))+'}';
+          }
         }
         if(['button','input','select','textarea','a','form','Link','NavLink','Modal','Drawer','Tabs','Switch','Table'].includes(tag)||Object.keys(handlers).length) {
           const label=attrs['aria-label']||attrs.title||(ts.isJsxElement(node)?node.children.map(c=>c.getText(sf)).join(' '):'');

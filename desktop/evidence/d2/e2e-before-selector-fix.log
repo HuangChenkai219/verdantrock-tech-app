@@ -1,0 +1,19 @@
+failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Error: strict mode violation: locator('[data-api-error=duplicate_customer]') resolved to 2 elements:
+    1) <div role="alert" class="notice notice--warning" data-api-error="duplicate_customer">…</div> aka getByText('后台拒绝：数据/版本已变化或操作不可执行，请重新查询 ·').first()
+    2) <div role="alert" class="notice notice--warning" data-api-error="duplicate_customer">…</div> aka getByRole('dialog').getByText('后台拒绝：数据/版本已变化或操作不可执行，请重新查询 ·')
+
+Call log:
+  - waiting for locator('[data-api-error=duplicate_customer]') to be visible
+
+    at D:\Thoma\Codex files\verdantrock-tech-app\desktop\scripts\verify-d2.mjs:48:443 {
+  log: [
+    "  - waiting for locator('[data-api-error=duplicate_customer]') to be visible"
+  ]
+}
+
+Node.js v24.16.0

@@ -30,6 +30,12 @@ def install(app, *, require, ok, key_revision):
         if 'revision' in row: response.headers['ETag']='"'+row['revision']+'"'
         return ok(request,row)
 
+    def system_result(request,principal,key,row):
+        # This request already authenticated before the transaction. In particular,
+        # logout may revoke its own session; subsequent queries still need a new one.
+        return ok(request,service.system_operation(principal,key)
+            if request.headers.get('x-desktop-receipt')=='system.v1' else row)
+
     def owned_request(actor,identity):
         row=service.get(str(identity))
         if row['kind']!='authorization_request': raise ApiError('not_found',404)
@@ -52,12 +58,12 @@ def install(app, *, require, ok, key_revision):
     @app.post('/v1/auth/logout',response_model=Envelope[dict])
     def logout(body:EmptyBody,request:Request,principal=current):
         ready(request);key,revision=key_revision(request)
-        return ok(request,service.logout(principal,key,revision,request.headers['authorization'].split(' ',1)[1]))
+        return system_result(request,principal,key,service.logout(principal,key,revision,request.headers['authorization'].split(' ',1)[1]))
 
     @app.post('/v1/me/sessions/revoke',response_model=Envelope[dict])
     def revoke_sessions(body:EmptyBody,request:Request,principal=current):
         ready(request);key,revision=key_revision(request)
-        return ok(request,service.logout(principal,key,revision,request.headers['authorization'].split(' ',1)[1],True))
+        return system_result(request,principal,key,service.logout(principal,key,revision,request.headers['authorization'].split(' ',1)[1],True))
 
     @app.get('/v1/me',response_model=Envelope[dict])
     def me(request:Request,response:Response,principal=current):
@@ -67,7 +73,13 @@ def install(app, *, require, ok, key_revision):
     @app.put('/v1/me/profile',response_model=Envelope[dict])
     def profile(body:ProfileWrite,request:Request,response:Response,principal=current):
         ready(request);key,revision=key_revision(request)
-        return result(request,response,service.profile(principal,key,revision,body))
+        row=service.profile(principal,key,revision,body)
+        response.headers['ETag']='"'+row['revision']+'"'
+        return system_result(request,principal,key,row)
+
+    @app.get('/v1/me/operations/{operation_id}',response_model=Envelope[dict])
+    def system_operation(operation_id:UUID,request:Request,principal=current):
+        ready(request);return ok(request,service.system_operation(principal,str(operation_id)))
 
     @app.get('/v1/employees',response_model=Envelope[dict])
     def employees(request:Request,principal=admin,limit:limit_type=50,offset:offset_type=0):
@@ -128,6 +140,10 @@ def install(app, *, require, ok, key_revision):
             limit:limit_type=50,offset:offset_type=0):
         ready(request);return ok(request,service.list('configuration:'+kind,limit=limit,offset=offset))
 
+    @app.get('/v1/configurations/operations/{operation_id}',response_model=Envelope[dict])
+    def config_operation(operation_id:UUID,request:Request,principal=admin):
+        ready(request);return ok(request,service.configuration_operation(principal,str(operation_id)))
+
     @app.get('/v1/configurations/{id}',response_model=Envelope[dict])
     def config_detail(id:UUID,request:Request,response:Response,principal=admin):
         ready(request);row=service.get(str(id))
@@ -169,8 +185,11 @@ def install(app, *, require, ok, key_revision):
 
     @app.get('/v1/authorization-requests',response_model=Envelope[dict])
     def approvals(request:Request,principal=research,limit:limit_type=50,offset:offset_type=0):
-        ready(request);return ok(request,service.list('authorization_request',
-            owner=None if principal.role=='admin' else principal.employee_id,limit=limit,offset=offset))
+        ready(request);page=service.list('authorization_request',
+            owner=None if principal.role=='admin' else principal.employee_id,limit=limit,offset=offset)
+        items=[row for row in page['items'] if row['value']['request']['scope']['country_code'] in principal.countries]
+        if len(items)!=len(page['items']):page.update(total=None,partial=True)
+        return ok(request,dict(page,items=items))
 
     @app.get('/v1/authorization-requests/{id}',response_model=Envelope[dict])
     def approval_detail(id:UUID,request:Request,response:Response,principal=research):
@@ -251,7 +270,9 @@ def install(app, *, require, ok, key_revision):
     @app.post('/v1/notifications/{id}/read',response_model=Envelope[dict])
     def notification_read(id:UUID,body:EmptyBody,request:Request,response:Response,principal=current):
         ready(request);service.owned(principal,str(id),'notification');key,revision=key_revision(request)
-        return result(request,response,service.read_notification(principal,key,revision,str(id)))
+        row=service.read_notification(principal,key,revision,str(id))
+        response.headers['ETag']='"'+row['revision']+'"'
+        return system_result(request,principal,key,row)
 
     @app.get('/v1/audit',response_model=Envelope[dict])
     def audit(request:Request,principal=admin,limit:limit_type=50,offset:offset_type=0):

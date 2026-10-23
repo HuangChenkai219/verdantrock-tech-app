@@ -1,4 +1,28 @@
+## 2026-10-20 D4整合交付
+
+见[统一验收与遗留](../../desktop/D4_ACCEPTANCE.md)。持久工作区恢复、真实分模块工作台、系统资料/通知/会话及管理审计形成核心Windows隔离闭环；CRM CSV保存缺证等非核心项保留。D1/D2/D3历史结论与生产限制不扩大。Release仍Deferred / Pending Owner Approval；本轮停止，后续阶段待负责人决定。
+
+## 2026-10-19 后续D3阶段状态（最新）
+
+D2部分验收及遗留保留，负责人另行批准D3研发模块。核心Windows隔离闭环、原生资料版本/保存及限制见[D3统一报告](../../desktop/D3_ACCEPTANCE.md)，后续项见[D3问题清单](../../desktop/D3_OPEN_ISSUES.md)。唯一功能源及生成矩阵分别记录真实接线、分支证据、Mock、阻断与延期。当前停止待审；不授予生产或正式发行许可，Release继续Deferred / Pending Owner Approval。以下为历史计划。
+
+## 2026-10-19 后续D2阶段状态（历史）
+
+D1.5之后负责人另行批准D2客户管理及双向线索关联。新增独立CRM模块，复用身份/权限/审计/固定原生桥，主要Windows隔离业务闭环见[D2统一报告](../../desktop/D2_ACCEPTANCE.md)。合格来源正向原生关联及本机保存证据缺口明确登记，当前停止待审；不把D1历史批准或D2实现当生产准入。Release仍Deferred / Pending Owner Approval。以下D1历史计划不被改写。
+
+## 2026-10-18 D1.5业务阶段最新状态
+
+本轮D1.5-A/B/C为负责人新批准的线索查询/关系、来源规划和真实工作台功能补齐，[Windows统一验收](../../desktop/D1_5_ACCEPTANCE.md)列明已接、部分、阻断及未接线项，[遗留清单](../../desktop/D1_5_OPEN_ISSUES.md)继续追踪缺口。本轮结束停止待审。
+
+历史表格中的“D1.5正式打包和跨平台发行”移为独立Release标识，继续Deferred / Pending Owner Approval，不是Cancelled；业务D1.5不触发发行。下文为保留的历史计划与验收时点，不能覆盖本节。
+
+## 2026-10-18 最新D1.4-C统一交付
+
+C2/C3连续开发与Windows统一隔离验收见[报告](../../desktop/D1_4C_ACCEPTANCE.md)。不以子阶段重复全量验收为前提；安全变化做针对性验证，最终统一取证与覆盖门禁。D1.5继续Deferred / Pending Owner Approval。以下为历史计划。
+
 # D1 分阶段任务计划
+
+2026-10-18 D1.4-C1完成（当前）：七类配置草稿及批量、版本审计/激活查询、幂等回执已通过 [Windows隔离验收](../../desktop/D1_4C1_ACCEPTANCE.md)。复用M3.1 Typed API与原组件；实际UUID/权限/版本由后端决定。没有发布或实际Worker配置变更。C2/C3未启动，本轮停止待审；Release继续Deferred / Pending Owner Approval。以下为先前阶段记录。
 
 2026-10-18 D1.4-B恢复交付（当前）：[Windows隔离验收](../../desktop/D1_4B_ACCEPTANCE.md)通过有界Review导出、原生保存/取消、历史/回执/异常闭环，Sales资格不足保持关闭，reject/defer已补原生证据。EXPORT-*及相邻ID已按持续同步机制更新。当前停止等待审阅；D1.4-C只有准备清单，不自动开展。正式发行仍Deferred / Pending Owner Approval。以下“B在途/未实施”为原时点记录。
 

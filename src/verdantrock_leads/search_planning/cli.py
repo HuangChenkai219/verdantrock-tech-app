@@ -87,6 +87,13 @@ def _generate(catalog,providers,args,**options):
 
 def handle(args,config) -> int:
     try:
+        cmd=args.global_command
+        if (cmd in {'country','industry','area','keyword-set','geo-load','boundary-fetch'} or
+                cmd=='rules' and args.operation!='list' or cmd=='run' and not args.dry_run):
+            print(json.dumps(dict(error='legacy_configuration_write_disabled',
+                replacement='POST /v1/experience/compile',configuration_authority='M3.1 /v1/configurations',
+                publication_authority='/v1/publications',migration='read_only_preview_no_automatic_migration')))
+            return 2
         catalog=load_catalog(args.config_dir);providers=load_provider_config(args.config_dir)
         store=CatalogStore(Path(args.config_dir)/'global_catalog.yaml');rules=RuleStore(database_path(config),catalog,providers)
         cmd=args.global_command
@@ -140,6 +147,8 @@ def handle(args,config) -> int:
             selected=_filter(catalog,rules.list(),args)
             if not selected:selected=_generate(catalog,providers,args)
             result=plan(catalog,providers,selected,database_path(config),max_tiles=args.max_tiles,tile_indexes=args.tile_index)
+            result.update(authority='legacy_read_only_preview',executable=False,
+                replacement='/v1/experience/compile',automatic_migration=False)
             if args.output:
                 path=Path(args.output)
                 if path.exists() and not args.overwrite:raise ValueError('Output exists; use --overwrite')

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+export {default} from '../../api/ConnectedConfigPage';
 import { Tag } from "../../components/ui/Tag";
 import { Table, type Column } from "../../components/ui/Table";
 import { Modal } from "../../components/ui/Modal";
@@ -17,7 +18,7 @@ const TABS = [
 ];
 
 /** 采集配置：六个标签页 + 结构化可编辑表格，复杂配置走弹窗 */
-export default function ConfigPage() {
+export function DemoConfigPage() {
   const [tab, setTab] = useState("country");
   const [config, setConfig] = useState<Record<string, ConfigRow[]>>(MOCK_CONFIG);
   const [keyword, setKeyword] = useState("");

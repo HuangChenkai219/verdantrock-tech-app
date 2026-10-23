@@ -1,4 +1,92 @@
+D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`。开发版使用 `desktop/scripts/launch-d10.ps1`，选择工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63`；保持旧工作区不变。
+
+## D9 当前 Windows 开发入口
+
+仓库根目录执行 `./desktop/scripts/launch-d9.ps1 -Role admin`，在管理器选择 `3078ca80-8476-4c1c-b822-41707f007c39`。独立开发EXE为 `desktop/artifacts/windows/verdantrock-desktop-d9.exe`。真实来源准备入口位于“线索采集 → 数据来源管理 → 真实多来源准备”，交叉核验在候选详情“去重记录”。地图未获准入时保持禁用/未知；不自动联网或签发权限。详见 [D9_ACCEPTANCE.md](D9_ACCEPTANCE.md)。下方旧阶段操作保留历史含义。
+
+## 最新开发版：D4 持久隔离工作区（2026-10-20）
+
+[统一实施、证据、重要遗留及安全边界](D4_ACCEPTANCE.md)。项目根目录运行：
+
+```powershell
+./desktop/scripts/launch-d4.ps1 -Role admin
+```
+
+打开 `artifacts/windows/verdantrock-desktop-d4.exe` 本机debug独立副本。管理器可创建/命名/查看/接纳/选择已有工作区；退出再启动不重建原资料，过期身份通过原fixture流程取得新合法会话，不复活旧token。默认researcher仍被CRM拒绝，只有明确主机开发角色与后端RBAC允许的操作可执行。后台Worker默认暂停；关闭窗口不停止服务，使用管理器“停止本工作区”仅停止所属进程。
+
+恢复本次原D3资料选择 `1d1403b7-2124-4a9b-aa11-36dd11d47aaf`（绿磐持续开发资料 D4）。若只学习页面，模板演示入口不提供API身份。首次只提供缺管理身份的旧D1.3目录时显示不可用，不自动补建或迁移数据。
+
+热更新沿用React/Vite与Tauri dev，先选择合法工作区，再运行：
+
+```powershell
+./desktop/scripts/launch-d4.ps1 -Dev -WorkspaceId 1d1403b7-2124-4a9b-aa11-36dd11d47aaf -Role admin
+```
+
+该宿主流程启动独立Python API并将受控配置传给现有 `windows.ps1 dev`。本轮主要原生验收来自嵌入前端资源的debug副本；未另做HMR完整原生取证。Cargo目标EXE有硬链接，不作为工作区选择器直接打开；正常选择器使用独立副本。构建仍为 `./desktop/scripts/windows.ps1 build`（debug/no-bundle），复制目标EXE到D4开发副本后使用。项目可安装 `.[desktop-dev]` 获得既有psutil范围；当前电脑已具备。
+
+本轮未生成安装器、未启动真实外部采集，生产SSO及Release未授权。CRM原生CSV保存/取消缺证保留，不以其他文件保存成功替代。下面D3等启动方式属于历史单次fixture流程；长期使用优先上述D4管理器。
+
+## 历史开发版：D3 材料研发（2026-10-19）
+
+[统一实施验收](D3_ACCEPTANCE.md)｜[重要遗留](D3_OPEN_ISSUES.md)。项目根目录：
+
+```powershell
+./desktop/scripts/launch-d13.ps1 -Materials -Role admin
+```
+
+启动 `artifacts/windows/verdantrock-desktop-d3.exe`，仅创建隔离 `material.sqlite3`、API和离线fixture Worker。产品类别可扩展，研发记录及文件版本真实持久化；同一事务保存内容、历史、审计及回执。admin/researcher可写，readonly读及下载，sales拒绝。追加 `-Crm` 可在同一新隔离环境保留CRM。关闭窗口不停止后台，用输出的精确StopDirectory停止所属环境。
+
+**此启动命令每次新建空副本，旧研发库不会被删除或自动迁移。** 同一有效会话内继续查看原数据时，复用已有运行API及输出目录：
+
+```powershell
+# $rdDirectory 填写首次启动输出的精确 data/test_tmp/d1_3_* 目录。
+$env:VERDANTROCK_D13_CONFIG = Join-Path ($rdDirectory + '_admin') 'desktop-connection.json'
+Start-Process -FilePath (Resolve-Path desktop/artifacts/windows/verdantrock-desktop-d3.exe).Path
+```
+
+默认researcher配置位于原目录，不加 `_admin`。身份到期后保持拒绝，不自动续签；已存数据保留，原库续期/恢复入口待DI-049。不要复制覆盖正式库或修改旧许可。Vite热更新沿用下方 `windows.ps1 dev`，使用上述可信配置和独立Python API；可单独执行 `python scripts/d1_3_desktop.py prepare --material-writes` / `serve --directory` 调试，无安装器需求。
+
+真实工作区不回退Mock；原六页在明确“模板交互演示”模式独立保留。PDF/Office仅元数据预览；图片有界预览、复杂解析、全文搜索、删除/回滚、科研自动判定和审批发布的具体证据/延期见报告。D2 CSV专门原生证据仍保持未完整验证；研发PDF保存不能替代它。Release继续Deferred / Pending Owner Approval。
+
+## 历史开发版：D2 CRM（2026-10-19）
+
+[统一实施验收与证据范围](D2_ACCEPTANCE.md)｜[限制及重要遗留](D2_OPEN_ISSUES.md)。项目根目录执行：
+
+```powershell
+./desktop/scripts/launch-d13.ps1 -Crm -Role admin
+```
+
+创建独立crm.sqlite3、API与离线fixture Worker，启动 `artifacts/windows/verdantrock-desktop-d2.exe`。CRM默认为空，历史线索不自动转客户；admin可在国家范围管理，sales仅本人，readonly只读，researcher被服务端CRM拒绝。跟进/商机继承客户主档负责人。源转客户重新检查来源许可、字段权、独立Sales门禁；7历史候选保持阻断。原生文件保存及合格线索正向桌面关联仍缺完整证据，不能据实现代码宣称通过。未制作正式安装包；窗口关闭不停止共享后台，用输出精确StopDirectory停止本轮所属环境。React/Vite与独立Python开发方式沿用下文，`prepare --crm-writes`可独立装配，无Provider联网或生产迁移。以下保留历史命令语义。
+
+## 最新开发版：D1.5（2026-10-18）
+
+[统一验收](D1_5_ACCEPTANCE.md)｜[遗留与许可边界](D1_5_OPEN_ISSUES.md)。项目根目录：
+
+```powershell
+./desktop/scripts/launch-d13.ps1 -Experience -Role admin
+```
+
+使用 `artifacts/windows/verdantrock-desktop-d15.exe`（Windows未签名debug开发版本），自动创建独立副本/API/离线Worker。researcher是默认隔离角色，admin仅在副本装配；演示登录不授予API身份。普通Experience不注入合成地点或新关系许可；没有相应业务数据时显示真实空值/阻断。按输出的精确StopDirectory停止所属进程，窗口关闭不停止共享后台。原Vite/HMR及独立Python调试流程继续适用。测试结果和最终SHA见报告，未实施正式发行。以下阶段命令/结论保留历史语义。
+
+## D1.4-C当前开发版本
+
+[统一验收与证据边界](D1_4C_ACCEPTANCE.md)。`./scripts/launch-d13.ps1 -ControlWrites -Role admin`创建独立副本并启动本机开发EXE；`admin2`仅为第二管理员fixture，默认不会批准任何申请。C3精确离线协议；真实Provider与生产授权未开放。
+
 # 绿磐科技 D1 桌面开发版
+
+## 当前版本：D1.4-C1 隔离配置管理（2026-10-18）
+
+七类Typed配置草稿的新增、编辑、保存后读取、版本冲突、权限拒绝、批量及历史/激活状态已通过Windows开发EXE验收。项目根目录执行：
+
+```powershell
+./desktop/scripts/launch-d13.ps1 -ConfigurationWrites -Role admin
+```
+
+启动新隔离API/fixture Worker/管理库与 `artifacts/windows/verdantrock-desktop-d14c1.exe`，admin是明确的隔离开发身份；省略Role时默认researcher，配置页真实403。模板演示进入不授予API身份。C1显式保留A/B开发接线，但不开放任务、授权、发布或员工写操作。关闭窗口不停止共享后台，使用输出的精确StopDirectory只清理本轮进程。
+
+配置记录UUID由服务器生成，地区来自已保存草稿，非官方目录；保存及草稿enabled不发布、不激活、不改变Worker。源码热更新沿用下文流程，prepare显式加 `--configuration-writes --review-writes --export-writes`，选用其admin配置路径（目录名加 `_admin`）。结果未知时仅查询原key回执，不清pending或盲目重发。
+
+见 [实施](D1_4C1_IMPLEMENTATION.md)、[Windows验收](D1_4C1_ACCEPTANCE.md)、[已接通/未接通API清单](D1_4C1_API_COVERAGE.md)、[功能矩阵](../docs/coverage/FEATURE_MATRIX.md)。C2/C3未启动，Release仍Deferred / Pending Owner Approval。以下B/A/D1.3段落保留各自历史范围。
 
 ## 当前版本：D1.4-B 隔离合规导出（2026-10-18）
 
@@ -110,3 +198,8 @@ npm.cmd test
 验收与限制见 `D1_1_D1_2_ACCEPTANCE_REPORT.md`、`VISUAL_CHECKS.md` 与 `D1_3_READINESS.md`。
 
 截图回归使用 Codex 已有 Playwright/pngjs（测试工具不随包）：设置环境变量 `CODEX_NODE_MODULES` 指向这些包所在的 node_modules，执行 `node scripts/verify.mjs native`。验证使用随机回环调试端口及独立WebView2资料目录；普通启动不启用这些参数。
+
+
+## D5 当前开发入口
+
+执行 `./desktop/scripts/launch-d5.ps1 -Role admin`（仓库根目录），复用原工作区管理器；EXE为 `desktop/artifacts/windows/verdantrock-desktop-d5.exe`。本轮仅隔离开发技术验收，完整范围、证据、未接线和延期见 [D5_ACCEPTANCE.md](D5_ACCEPTANCE.md)。

@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_api_projection_keeps_odbl_and_test_export_boundaries __________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-api-red/test_api_projection_keeps_odbl0')
+
+    def test_api_projection_keeps_odbl_and_test_export_boundaries(tmp_path):
+        from verdantrock_leads.api.app import _lead
+        store,_=setup_store(tmp_path);submit(store,batch());submit(store,batch('osm'),'osm')
+        views={r.provider:_lead(r) for r in store.views()}
+>       assert views['overture'].fields['company_name'].startswith('SYNTHETIC')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'company_name'
+
+tests\test_d7_ingress.py:106: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_ingress.py::test_api_projection_keeps_odbl_and_test_export_boundaries
+1 failed in 7.27s

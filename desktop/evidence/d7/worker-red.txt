@@ -1,0 +1,42 @@
+EEE                                                                      [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_approved_worker_commits_and_existing_api_queries_storage[osm] _
+file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_d7_worker.py, line 37
+  @pytest.mark.parametrize('source',['osm','overture'])
+  def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_m3_2_publication.py, line 13
+  @pytest.fixture
+  def publication(environment):
+E       fixture 'environment' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, publication, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+D:\Thoma\Codex files\verdantrock-tech-app\tests\test_m3_2_publication.py:13
+_ ERROR at setup of test_approved_worker_commits_and_existing_api_queries_storage[overture] _
+file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_d7_worker.py, line 37
+  @pytest.mark.parametrize('source',['osm','overture'])
+  def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_m3_2_publication.py, line 13
+  @pytest.fixture
+  def publication(environment):
+E       fixture 'environment' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, publication, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+D:\Thoma\Codex files\verdantrock-tech-app\tests\test_m3_2_publication.py:13
+_ ERROR at setup of test_target_commit_then_worker_interruption_recovers_original_receipt _
+file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_d7_worker.py, line 54
+  def test_target_commit_then_worker_interruption_recovers_original_receipt(publication,monkeypatch):
+file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_m3_2_publication.py, line 13
+  @pytest.fixture
+  def publication(environment):
+E       fixture 'environment' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, publication, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+D:\Thoma\Codex files\verdantrock-tech-app\tests\test_m3_2_publication.py:13
+=========================== short test summary info ===========================
+ERROR tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[osm]
+ERROR tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[overture]
+ERROR tests/test_d7_worker.py::test_target_commit_then_worker_interruption_recovers_original_receipt
+3 errors in 5.27s

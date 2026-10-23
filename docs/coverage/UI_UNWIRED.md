@@ -4,50 +4,38 @@
 
 | ID / 功能 | 已有 / 缺少 | 入口或建议交互 | 优先级 / 任务 |
 | --- | --- | --- | --- |
-| LEAD-PLACE-READ 关联地点数量读取（非地点详情） | 已接关联地点查询及计数；缺少地点字段、坐标精度、许可投影详情UI；无真实底图/SG真实地点成功业务证据。 | /leads/database 详情 → 地图位置 | P2 / D1.3维护 |
-| LEAD-ADVANCED-FILTER 多条件与服务端排序 | 桌面只传国家SG、名称、offset；行业/provider/bbox/review_status及sort等后端允许项未完整暴露；不支持的总量仍unknown | /leads/database 现有类别/来源/复核/去重筛选（禁用）；后续按真实契约扩展 | P2 / D1.4-C建议 |
-| MAP-DISPLAY 真实底图及地图服务 | 无底图供应商接线/实测许可闭环；Search不等于Display；外链必须用户主动且许可允许 | /leads/database 现有位置Tab；客户位置Tab | P2 / 地图独立联调 |
+| LEAD-PLACE-READ 关联地点数量与许可字段投影 | 已补字段UI；缺真实SG地点业务原生证据，无地图底图；不依据注册国家推测工厂位置。 D5补关联地点分页；多页和地图显示不推导通过。 | /leads/database 详情→地图位置→真实地点投影Table | P2 / D5隔离整合；剩余项待后续批准 |
+| LEAD-ADVANCED-FILTER 多条件与服务端排序 | 来源固定enum接线；许可投影在搜索/排序/数量之前，未开放任意过滤SQL或隐藏字段搜索。 | /leads/database 数据库：名称/国家/地区/行业/复核状态 + 服务端id/name升降序 → 查询 | P2 / D7 / preserve historical evidence |
+| MAP-DISPLAY 真实底图及地图服务 | 真实接线的SVG示意无底图网络；本轮仅明确合成许可样本，不宣称地图服务/工厂位置/真实SG来源已准入。 | /leads/database 来源地点/线索地点Tab→许可坐标SVG点选 | P2 / D6统一整合 / 遗留按台账 |
 | REVIEW-SALES 销售资格独立审批 | 历史候选不自动升级销售；登记review不能替代Sales资格及使用权；无桌面正式销售准入流程 | /leads/database 现有批量确认禁用；销售资格未接入 | P0 / 销售准入独立任务 |
-| WORKER-CREATE 新建任务 | M2/M3能力存在，当前桌面只读，无原生写桥；恢复必须遵守检查点/版本/预算与人工对账约束 | /leads/tasks 任务页 → 新建采集任务Modal | P1 / D1.4-C建议 |
-| WORKER-UPDATE 修改任务及时间设置 | M2/M3能力存在，当前桌面只读，无原生写桥；恢复必须遵守检查点/版本/预算与人工对账约束 | /leads/tasks 任务Drawer → 保存修改 | P1 / D1.4-C建议 |
-| WORKER-ENABLE 启用计划 | M2/M3能力存在，当前桌面只读，无原生写桥；恢复必须遵守检查点/版本/预算与人工对账约束 | /leads/tasks 列表启用 / 批量启用 | P1 / D1.4-C建议 |
-| WORKER-PAUSE 暂停计划 | M2/M3能力存在，当前桌面只读，无原生写桥；恢复必须遵守检查点/版本/预算与人工对账约束 | /leads/tasks 列表暂停 / 批量暂停 | P1 / D1.4-C建议 |
-| WORKER-TRIGGER 手动触发已有计划 | M2/M3能力存在，当前桌面只读，无原生写桥；恢复必须遵守检查点/版本/预算与人工对账约束 | /leads/tasks 详情 → 立即运行 | P1 / D1.4-C建议 |
-| WORKER-RUNTIME 独立Worker、调度tick、租约与请求核算 | 当前隔离启动器只管理自身开发进程；真实联网执行继续关闭；内部heartbeat/reserve/claim无需逐函数UI | 无直接业务按钮 独立受控进程/内部操作，不暴露任意执行 | P0 / 调度受控联调 |
-| WORKER-HEALTH 全局Worker进程存活监控 | 只有运行级heartbeat，不等于全局Worker进程健康；公开API缺口 | /leads/tasks 建议状态区展示进程级健康 | P2 / 调度受控联调 |
-| CONFIG-COUNTRY 国家 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-REGION 多层地区 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-INDUSTRY 行业优先级 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-KEYWORD 多语言关键词与排除词 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-SEARCH_RULE 组合搜索规则 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-PROVIDER Provider用途与优先级 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-EXECUTION_POLICY 时区调度、频率与预算策略 | 配置页为本地state/演示；后端记录不等于已发布或执行授权；当前启动器未配置management | /leads/config；/leads/sources；/settings/module/leads 复用配置Tabs/新增Modal；按typed schema映射稳定ID | P1 / 配置联调（D1.4-C建议） |
-| CONFIG-BATCH 配置批量创建 | 后端只允许契约内有界batch；UI批改不等于批量删除或任意更新 | /leads/config 现有批量编辑/新增交互 | P2 / 配置联调 |
-| CONFIG-DELETE 删除配置 | M3配置API没有DELETE；CLI旧catalog/rules删除不可当M3发布配置删除 | /leads/config 已有删除确认Modal | P2 / 配置联调最小契约评审 |
-| IDENTITY-PROFILE 个人资料读写 | 当前设置使用模板员工/会话；Mock登录仅演示，不是API身份；管理服务未由D1.3启动器配置 | /settings/account 资料编辑 → 保存 | P2 / 员工管理与正式身份独立任务 |
-| IDENTITY-EMPLOYEES 员工列表、创建、启停与角色国家范围 | 当前设置使用模板员工/会话；Mock登录仅演示，不是API身份；管理服务未由D1.3启动器配置 | /settings/account 员工Table / 邀请Modal需改为正式外部身份绑定审批 | P2 / 员工管理与正式身份独立任务 |
-| IDENTITY-SESSIONS 本人及员工会话撤销 | 当前设置使用模板员工/会话；Mock登录仅演示，不是API身份；管理服务未由D1.3启动器配置 | /settings/account 设备退出/全部下线/退出登录 | P2 / 员工管理与正式身份独立任务 |
-| IDENTITY-AUDIT 员工变更审计 | 当前设置使用模板员工/会话；Mock登录仅演示，不是API身份；管理服务未由D1.3启动器配置 | /settings/account 建议员工Drawer → 历史 | P2 / 员工管理与正式身份独立任务 |
+| WORKER-RUNTIME 独立Worker、调度tick、租约与请求核算 | 独立拥有的开发supervisor已组合离线Worker；未提供任意进程/执行入口，生产运维与共享Worker控制未开放。 | 无直接业务按钮 独立受控进程/内部操作，不暴露任意执行 | P0 / 后续受控运维（待批准） |
+| CONFIG-DELETE 删除配置 | M3 Typed API没有DELETE；不调用旧CLI旁路，不伪成功。 | /leads/config 真实配置Table删除按钮禁用；旧删除Modal仅未渲染legacy | P2 / 后续最小契约评审；本轮关闭 |
+| IDENTITY-EMPLOYEES 员工列表、创建、启停与角色国家范围 | 管理员员工只读目录已接线并随账户页基本巡检；尚无独立员工行逐项原生断言，未据审计读取标志升级。员工新增/启停/角色国家范围修改和生产身份管理保持未接线/未授权。 | /settings/account 当前/me确认admin后员工目录Table、服务端分页；新增/邀请/权限/启停入口关闭 | P2 / D4-C 管理员只读目录；员工管理写入延期 |
+| IDENTITY-SESSIONS 本人及员工会话撤销 | 本人退出、撤销本人全部会话、注销未知结果跨重启经新合法登录查询原回执已原生验证；未复活旧token。设备列表/到期时间及代撤销其他员工会话尚无完整UI入口。 | /settings/account 退出登录/撤销本人全部会话 → 确认Modal → 后台规范回执后退出界面；未知仅查原回执 | P2 / D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 |
 | IDENTITY-LOGIN 管理身份挑战与回调 | 后端适配器能力存在；当前无正式员工身份配置；任意密码不允许作为真实身份 | /settings/account 建议正式登录入口，保留Mock隔离演示 | P0 / 正式SSO独立批准 |
 | IDENTITY-OIDC OIDC身份适配 | 隔离协议适配非正式已配置IdP；不得新建密码体系 | 全局登录 未开放的外部身份入口 | P0 / 正式SSO独立批准 |
 | IDENTITY-WECOM 正式企业微信SSO | M3协议和安全边界已有，正式凭证/组织/回调/Windows业务登录未验收；本轮不接入 | 全局登录 现有登录页未来受控入口 | P0 / 正式SSO独立批准 |
-| IDENTITY-PASSWORD 模板密码、双重验证与邀请邮件 | 模板交互与外部SSO方案冲突；自建密码/任意密码放行不得转为正式认证；邮件/MFA未开发 | /settings/account；登录 已有密码表单/邀请按钮，仅演示 | P0 / 重复或不采用；SSO阶段评审 |
-| NOTIFY-PREFS 通知偏好、频率与推送渠道 | 通知记录API不支持完整偏好保存/邮件/企业微信推送；自动保存只是演示提示 | /settings/notifications 分类Switch/频率选择 | P3 / 通知模块 |
-| HOME-SUMMARY 真实跨模块KPI、待办与动态 | 业务统计和聚合API缺失；现有常量/页面reload不代表实时业务 | /workbench；/leads/overview 指标卡、刷新、待办/动态跳转 | P3 / 工作台模块 |
-| QUALITY-PROFILE 完整ProviderQualityProfile与多维优先级 | 来源评分/基础质量报告已有，架构要求的完整统一质量档案、数据新鲜度与所有多维路由未完成 | /leads/sources 建议现有来源Drawer增加质量与权利Tab | P2 / 来源质量模块 |
-| CRM-CUSTOMER 客户主档新增、编辑、负责人及联系人 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /customers/database 客户Table/详情/新增Drawer/分配Modal | P3 / CRM独立模块 |
-| CRM-FOLLOW 跟进新增、详情与附件 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /customers/follow 新增跟进Drawer/保存/附件 | P3 / CRM独立模块 |
-| CRM-OPPS 商机新增、阶段推进、成交/失败原因 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /customers/opps 列表/看板/阶段确认Modal/新建Drawer | P3 / CRM独立模块 |
-| CRM-ANALYSIS 客户统计、分布、时间范围分析 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /customers/overview；/customers/analysis 指标卡/日期与范围选择 | P3 / CRM独立模块 |
-| CRM-EXPORT 客户导出与同步 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /customers/database 导出Modal/同步按钮 | P3 / CRM独立模块 |
-| MATERIAL-PRODUCT 产品、项目、版本及阶段 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/products 产品工作区/Tabs/新建/编辑/阶段/暂停/评论 | P3 / 材料研发独立模块 |
-| MATERIAL-EXPERIMENT 试验记录、模板、计算与判定 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/experiments 新建/编辑Drawer/公式计算/单位换算/判定 | P3 / 材料研发独立模块 |
-| MATERIAL-EXPERIMENT-EXPORT 试验PDF与批量导出 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/experiments PDF/批量导出按钮 | P3 / 材料研发独立模块 |
-| MATERIAL-FILES 文件上传、下载、预览与全文搜索 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/files 目录/列表/网格/预览/搜索/右键菜单 | P3 / 材料研发独立模块 |
-| MATERIAL-FILE-MANAGE 文件版本、复制、移动、改名、删除与新目录 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/files 右键/版本Drawer/移动改名删除Modal | P3 / 材料研发独立模块 |
-| MATERIAL-PLAN 研发计划、依赖、排期与提醒 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/plan 看板/甘特/日历/新建Drawer/拖动/保存 | P3 / 材料研发独立模块 |
-| MATERIAL-RESULTS 研发成果、版本与审核回滚 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/results 成果详情/审核Modal/比较/回滚/导出 | P3 / 材料研发独立模块 |
-| MATERIAL-SUMMARY 研发指标、项目进度与动态 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /material/overview Mock指标、项目卡/待办跳转 | P3 / 材料研发独立模块 |
-| ETEAMS-SYNC E-teams泛微同步 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /leads/database；/customers/database 同步至E-teams/同步状态 | P3 / 系统设置/外部集成独立任务 |
-| SETTINGS-GLOBAL 全局自动采集、全停/保护/同步策略 | 现有布局和本地交互保留，数据/写入为Mock；缺该领域真实业务服务与API，Toast经桌面demo-policy标明演示，不构成业务成功。 | /settings/module/leads 保存/自动采集开关/暂停全部Modal | P3 / 系统设置/外部集成独立任务 |
+| IDENTITY-PASSWORD 模板密码、双重验证与邀请邮件 | 服务端无密码/MFA/邀请邮件契约，删除假成功及虚构员工资料；企业SSO另行审批，演示进入不授予API身份。 | /settings/account；登录 账户页密码/MFA/邀请等不支持能力禁用并解释；本机演示进入页不构成认证 | P0 / 重复或不采用；SSO阶段评审 |
+| NOTIFY-PREFS 通知偏好、频率与推送渠道 | ProfileWrite无通知偏好字段；邮件/企业微信/OS通知、频率、提示音和投递策略无契约，未接线且未启动投递。 | /settings/notifications 原通知项保留明确未知/未接线禁用状态，不模拟自动保存或强制企业策略 | P3 / 通知模块 |
+| HOME-SUMMARY 真实跨模块KPI、待办与动态 | 实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 | /workbench；/leads/overview 保留品牌/业务入口/四指标卡/待办/动态；独立并行读取当前授权国家线索/CRM及权限内研发/本人通知 | P3 / D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 |
+| SOURCE-USAGE Provider请求/费用账本及预算预览 | 已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 | /leads/sources 真实来源卡→诊断→历史使用账本；Worker预算独立显示 | P2 / D5隔离整合；剩余项待后续批准 |
+| PLAN-EXECUTE 搜索任务规划、preview与历史依赖 | D7固定SG两来源已在测试分区持久化；business_ingested=false。真实来源、旧规则全量迁移仍未完成。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 | /leads/tasks 既有授权申请/双人审批/配置发布/Worker交接/手动触发→日志→编译执行结果 | P2 / D7 / preserve historical evidence |
+| QUALITY-DEDUPE 名称/身份标准化及可追踪去重 | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 | /leads/database 详情→质量与补全：许可允许的已存评分、去重依据及净化补全结果 | P2 / D5隔离整合；剩余项待后续批准 |
+| QUALITY-CLASSIFY 行业/角色规则分类、评分与样本评估 | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 | /leads/database 详情→质量与补全：许可允许的已存评分、去重依据及净化补全结果 | P2 / D5隔离整合；剩余项待后续批准 |
+| QUALITY-REPORT 来源质量报告、许可与可售字段检查 | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 | /leads/database 详情→质量与补全：许可允许的已存评分、去重依据及净化补全结果 | P2 / D5隔离整合；剩余项待后续批准 |
+| ENRICH-EXTRACT 行业证据与联系方式提取 | 网站许可/正式执行授权未满足；本轮仅读净化已存运行，不启动请求或提取内容。 | /leads/database 质量与补全→重新联网补全禁用；已有结果读取属QUALITY-READ | P2 / D5隔离整合；剩余项待后续批准 |
+| CRM-FOLLOW 追加客户跟进、待办批次与附件缺口 | 附件未接线；全量待办、跟进修改/删除未实现（追加新记录留痕）。共享员工选择不授予分配他人权限。 通用分页回退使用固定步长，大字节行短页可能重叠，未取得大规模原生分页证据（DI-039）。 | /customers/follow 跟进页 → 新增跟进Drawer → 保存跟进；刷新/客户筛选/当前批次日历 | P2 / D2 CRM隔离开发 |
+| CRM-ANALYSIS 真实客户/跟进/商机统计与时间分析缺口 | 自定义时间范围、本月新增、全量待办、趋势、产品需求及实际收入未接线；未推算汇率、转化率或未查询国家为零。 | /customers/overview；/customers/analysis 客户总览/客户分析 → 国家切换、刷新；服务端统计与标注的当前批次分布 | P2 / D2 CRM隔离开发 |
+| CRM-EXPORT CRM受控CSV生成、历史与原生保存 | 生成与重查已有原生证据；本轮CRM原生保存对话框/实际目标文件的独立验证未完成，不能声称原生保存通过。E-teams/企业微信同步未接线。 D4已实际生成/读取下载审计并出现保存对话框，但Computer Use新应用授权请求超时，CSV保存/取消及本机hash内容仍未取得完整证据；DI-037未关闭。 | /customers/database 客户/跟进/商机页 → 导出 → ExportPanel生成/刷新/详情历史/保存CRM CSV | P2 / D2 CRM隔离开发 |
+| MATERIAL-EXPERIMENT 试验记录、模板、计算与判定 | 创建模板/配方/试验原生验证；各类编辑、比较拒绝有后端证据但并非全部独立原生实测。自动计算、单位换算和科学判定未实现。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 | /material/experiments 新建/编辑Drawer/公式计算/单位换算/判定 | P2 / D3材料研发隔离开发 |
+| MATERIAL-EXPERIMENT-EXPORT 试验PDF与批量导出 | 试验PDF、批量报告导出无正式服务，真实工作区按钮明确未接线；原模板演示单独保留，无模拟业务成功。 | /material/experiments PDF/批量导出按钮 | P2 / D3后续研发报告，未授权自动启动 |
+| MATERIAL-FILES 文件上传、下载、预览与全文搜索 | PDF原生上传/保存/取消/独立hash通过；PDF/Office仅元数据预览，PNG/JPEG≤1MiB有界图片预览已实现但未独立原生取证。全文搜索、旧DOC/XLS、复杂解析延期。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 | /material/files 目录/列表/网格/预览/搜索/右键菜单 | P2 / D3材料研发隔离开发 |
+| MATERIAL-FILE-MANAGE 文件版本、复制、移动、改名、删除与新目录 | 文件夹创建、文件改名/新版本/历史保存原生通过；文件夹编辑/目录移动各分支未独立原生取证。复制/归档/删除/回滚禁用，跨范围移动拒绝，原用户文件不覆盖。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 | /material/files 右键/版本Drawer/移动改名删除Modal | P2 / D3材料研发隔离开发 |
+| MATERIAL-PLAN 研发计划、依赖、排期与提醒 | 带任务的计划创建及四种视图原生通过；各进度/任务编辑、月周切换未逐个独立原生验证。依赖自动排程、拖拽和通知未接线。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 | /material/plan 看板/甘特/日历/新建Drawer/拖动/保存 | P2 / D3材料研发隔离开发 |
+| MATERIAL-RESULTS 研发成果、版本与审核回滚 | 创建与试验/文件关联原生通过；成果编辑/比较拒绝和附件版本不漂移有后端测试，未逐个独立原生验证。审核/正式发布/回滚/打包导出未接线。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 | /material/results 成果详情/审核Modal/比较/回滚/导出 | P2 / D3材料研发隔离开发 |
+| MATERIAL-SUMMARY 研发指标、项目进度与动态 | 实际统计与9类查询一致；未实现时间趋势、预测、正式业务绩效、待审批提醒或完整审计动态流。未知不填演示数字。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 | /material/overview Mock指标、项目卡/待办跳转 | P2 / D3材料研发隔离开发 |
+| ETEAMS-SYNC E-teams泛微同步 | 只有真实只读阻断预览；连接/schema/目的许可未具备，payload=null/transmitted=false/request_saved=false，无真实发送或幂等投递回执。 | /leads/database 线索详情底部→E-teams字段映射与准入预览 | P3 / D6统一整合 / 遗留按台账 |
+| SETTINGS-GLOBAL 全局自动采集、全停/保护/同步策略 | 只读权威概览已接线；全局调度、全停、自动同步、重试/保留策略仍缺独立写契约。草稿不等于发布/激活或Worker已采用；不能相加未知来源额度。D4本轮原生设置入口未验证。 | /settings/module/leads 只读实际Worker计划/来源预算/管理员执行策略草稿；链接既有任务/来源/配置，未接线全局自动采集/同步/全停明确禁用 | P3 / D4-C 权威只读设置；全局写能力延期 |
 | SOURCE-COMMERCIAL 获合同授权的真实商业名录客户端 | 供应商目录、DTO、RightsGrant与offline示例已有；没有已授权商业客户端；购买API不等于长期存储/联系人/CRM使用许可。 | /leads/sources 建议供应商Drawer → 合同用途与能力 | P3 / 商业来源单独准入 |
+| WORKSPACE-DEVELOPMENT 持久化工作区创建、历史接纳、命名与所属服务管理 | 纯固定本机IPC，按现有目录wired须有HTTP的语义记partial/apis空，不伪挂HTTP或改gate。创建/接纳/命名/真实新窗口连接/恢复旧资料/所属停止已原生验证；无management旧目录、未知schema、跨机/备份/断电磁盘满、第二审批fixture与HMR完整原生仍未覆盖。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 | 全局管理工作区Modal；无API身份启动时可用 管理工作区 → 实际本机目录Table → 创建/接纳/重命名/启动新窗口/查询/确认停止；未知仅查询原回执 | P1 / D6统一整合 / 遗留按台账 |
+| WORKER-OSM-PACKAGE 受许可OSM包与既有Worker的ODbL事务 | 合成专用协议测试通过；真实ODbL入库/许可字段投影/地点重启及跨源关系的原生正向证据未取得。旧CLI拒绝新增表，延期D10-ODBL-CLI。 | /leads/tasks 复用来源审批/配置发布/Worker触发/批次回执与线索列表；缺真实包及独立批准时保持关闭 | P1 / D10 |

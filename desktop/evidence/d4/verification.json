@@ -1,0 +1,40 @@
+{
+  "candidate_sha256": "30bdd9aafd323ff5443ab84917b387eb78355d31060d6463cb9b34608fca9c1b",
+  "python_management": {
+    "command": "python -m pytest tests/test_d4_system.py tests/test_m3_1_management.py -q --basetemp=.pytest-tmp/d4-system",
+    "passed": 29,
+    "source": "root exec result: 29 passed in 154.62s"
+  },
+  "python_workspaces": {
+    "command": "python -m pytest tests/test_d4_workspaces.py -q (isolated temp root; agent execution)",
+    "passed": 18,
+    "source": "workspace-manager.json and agent targeted test result"
+  },
+  "frontend": {
+    "command": "node --experimental-strip-types --test desktop/tests/pending-storage.test.mjs desktop/tests/crm-flow.test.mjs desktop/tests/material-flow.test.mjs desktop/tests/system-flow.test.mjs; separate run: node --experimental-strip-types --test desktop/tests/workspace-flow.test.mjs",
+    "passed": 40,
+    "source": "34 targeted flow tests plus 6 workspace tests; separate executions"
+  },
+  "rust": {
+    "command": "./desktop/scripts/windows.ps1 rust-test",
+    "passed": 26
+  },
+  "build": {
+    "command": "./desktop/scripts/windows.ps1 build",
+    "result": "debug --no-bundle passed; copied regular standalone EXE"
+  },
+  "launcher_syntax": "PowerShell Parser::ParseFile errors empty",
+  "native_checks": 23,
+  "native_routes": 22,
+  "native_completed": true,
+  "csv_native_save_cancel": "not_verified_app_approval_timed_out",
+  "claims_production_ready": false,
+  "core_candidate_sha256": "c6bd7abc558024fd275d7857e2538f0caa6b61bd327b6e090f860643573394f0",
+  "core_native_checks": 20,
+  "display_targeted_checks": 3,
+  "reuse_boundary": "20 core business checks on retained c6 candidate; 3 display-only changed files on final candidate; no backend or bridge changes",
+  "coverage_tests": {
+    "command": "python -m pytest tests/test_feature_coverage.py -q --basetemp=.pytest-tmp/d4-coverage",
+    "passed": 17
+  }
+}

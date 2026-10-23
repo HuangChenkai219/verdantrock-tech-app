@@ -1,0 +1,107 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_____ test_approved_worker_commits_and_existing_api_queries_storage[osm] ______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002108892FCB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'osm'
+
+    @pytest.mark.parametrize('source',['osm','overture'])
+    def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery
+>       worker,store=approved(publication,source);assert Worker(worker).run_once()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_worker.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002108892FCB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'osm'
+
+    def approved(p,source):
+        from verdantrock_leads.worker.compiled_provider import OfflineCompiledProvider,OfflineCompiledRegistry
+        from verdantrock_leads.management.publication import PublicationService,PublicationDraft
+        from verdantrock_leads.management.contracts import AuthorizationRequest,ApprovalDecision
+        worker=p['e']['service'];body=source_request(p,(source,));store,_=setup_store(p['e']['tmp'])
+        path=p['e']['tmp']/('osm_leads.sqlite3' if source=='osm' else 'leads.sqlite3')
+        with sqlite3.connect(path) as c:
+            grant=json.loads(c.execute('SELECT grant_json FROM test_ingress_grants WHERE provider=?',(source,)).fetchone()[0])
+            grant['dataset_id']='d6-synthetic-osm-v1' if source=='osm' else '2026-09-23.1'
+            c.execute('UPDATE test_ingress_grants SET grant_json=? WHERE provider=?',(json.dumps(grant),source))
+>       adapter=OfflineCompiledProvider(management=p['m'],config_dir=p['e']['adapter'].router.directory,database=p['e']['adapter'].database,ingress=store)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: OfflineCompiledProvider.__init__() got an unexpected keyword argument 'ingress'
+
+tests\test_d7_worker.py:22: TypeError
+___ test_approved_worker_commits_and_existing_api_queries_storage[overture] ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021088C734D0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'overture'
+
+    @pytest.mark.parametrize('source',['osm','overture'])
+    def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery
+>       worker,store=approved(publication,source);assert Worker(worker).run_once()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_worker.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021088C734D0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'overture'
+
+    def approved(p,source):
+        from verdantrock_leads.worker.compiled_provider import OfflineCompiledProvider,OfflineCompiledRegistry
+        from verdantrock_leads.management.publication import PublicationService,PublicationDraft
+        from verdantrock_leads.management.contracts import AuthorizationRequest,ApprovalDecision
+        worker=p['e']['service'];body=source_request(p,(source,));store,_=setup_store(p['e']['tmp'])
+        path=p['e']['tmp']/('osm_leads.sqlite3' if source=='osm' else 'leads.sqlite3')
+        with sqlite3.connect(path) as c:
+            grant=json.loads(c.execute('SELECT grant_json FROM test_ingress_grants WHERE provider=?',(source,)).fetchone()[0])
+            grant['dataset_id']='d6-synthetic-osm-v1' if source=='osm' else '2026-09-23.1'
+            c.execute('UPDATE test_ingress_grants SET grant_json=? WHERE provider=?',(json.dumps(grant),source))
+>       adapter=OfflineCompiledProvider(management=p['m'],config_dir=p['e']['adapter'].router.directory,database=p['e']['adapter'].database,ingress=store)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: OfflineCompiledProvider.__init__() got an unexpected keyword argument 'ingress'
+
+tests\test_d7_worker.py:22: TypeError
+____ test_target_commit_then_worker_interruption_recovers_original_receipt ____
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002108A2AC770>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002108916EFD0>
+
+    def test_target_commit_then_worker_interruption_recovers_original_receipt(publication,monkeypatch):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.worker.contracts import WorkerError
+>       worker,store=approved(publication,'overture');original=worker.commit_step
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_worker.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002108A2AC770>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'overture'
+
+    def approved(p,source):
+        from verdantrock_leads.worker.compiled_provider import OfflineCompiledProvider,OfflineCompiledRegistry
+        from verdantrock_leads.management.publication import PublicationService,PublicationDraft
+        from verdantrock_leads.management.contracts import AuthorizationRequest,ApprovalDecision
+        worker=p['e']['service'];body=source_request(p,(source,));store,_=setup_store(p['e']['tmp'])
+        path=p['e']['tmp']/('osm_leads.sqlite3' if source=='osm' else 'leads.sqlite3')
+        with sqlite3.connect(path) as c:
+            grant=json.loads(c.execute('SELECT grant_json FROM test_ingress_grants WHERE provider=?',(source,)).fetchone()[0])
+            grant['dataset_id']='d6-synthetic-osm-v1' if source=='osm' else '2026-09-23.1'
+            c.execute('UPDATE test_ingress_grants SET grant_json=? WHERE provider=?',(json.dumps(grant),source))
+>       adapter=OfflineCompiledProvider(management=p['m'],config_dir=p['e']['adapter'].router.directory,database=p['e']['adapter'].database,ingress=store)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: OfflineCompiledProvider.__init__() got an unexpected keyword argument 'ingress'
+
+tests\test_d7_worker.py:22: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[osm]
+FAILED tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[overture]
+FAILED tests/test_d7_worker.py::test_target_commit_then_worker_interruption_recovers_original_receipt
+3 failed in 12.19s

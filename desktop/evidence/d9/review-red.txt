@@ -1,0 +1,48 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+________ test_oversized_retained_input_rejected_before_deserialization ________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d9-review-red/test_oversized_retained_input_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F650085810>
+
+    def test_oversized_retained_input_rejected_before_deserialization(tmp_path,monkeypatch):
+        import sqlite3
+        from verdantrock_leads.lead_collection.retained_places import RetainedPlaces
+        from verdantrock_leads.lead_collection import retained_places
+        original=retained_places.read
+        def memory_sort(path):
+            c=original(path);c.execute('PRAGMA temp_store=MEMORY');return c
+        monkeypatch.setattr(retained_places,'read',memory_sort)
+        path=tmp_path/'osm.sqlite3'
+        with sqlite3.connect(path) as c:
+            c.execute('CREATE TABLE osm_records(source_record_id TEXT,content_json TEXT)')
+            c.execute('INSERT INTO osm_records VALUES(?,?)',('node/oversized','x'*2097153))
+>       with pytest.raises(ValueError,match='byte_limit'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'byte_limit'
+E         Actual message: '1 validation error for Candidate\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid'
+
+tests\test_d9_sources.py:72: AssertionError
+________ test_permission_before_matching_and_no_automatic_relationship ________
+
+stores = {'database': WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d9-review-red/test_permission_before_m...3A/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d9-review-red/test_permission_before_matchin0/test.sqlite3), ...}
+
+    def test_permission_before_matching_and_no_automatic_relationship(stores):
+        from verdantrock_leads.lead_collection.cross_source import assess
+        seed(stores);app=service(stores,False)
+        denied=assess(app,stores['candidate_id'])
+        assert denied['status']=='not_confirmed' and denied['suggestions']==[]
+        assert denied['providers']['osm']['status']=='blocked' and denied['providers']['overture']['status']=='blocked'
+        app=service(stores);result=assess(app,stores['candidate_id'])
+        assert len(result['suggestions'])==1 and result['suggestions'][0]['identity_confirmed'] is False
+        assert result['suggestions'][0]['automatic_merge'] is False and result['persisted_relationships']==[]
+>       assert result['suggestions'][0]['synthetic'] is True and result['suggestions'][0]['real_relationship_eligible'] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'synthetic'
+
+tests\test_d9_cross_source.py:16: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_d9_sources.py::test_oversized_retained_input_rejected_before_deserialization
+FAILED tests/test_d9_cross_source.py::test_permission_before_matching_and_no_automatic_relationship
+2 failed in 3.74s

@@ -45,34 +45,38 @@ class ODbLStore:
         return self._save(candidate,assessment,rule_hash,preserve_history=True)
 
     def _save(self, candidate: Candidate, assessment: dict, rule_hash: str, *, preserve_history: bool) -> bool:
-        if candidate.source_provider != "osm" or not allowed("osm", "company_name", "odbl"):
-            raise PolicyError("odbl_storage_denied")
-        now = timestamp()
         with sqlite3.connect(self.path) as con:
-            con.execute("BEGIN IMMEDIATE")
-            exists = con.execute("SELECT content_json,last_seen_at FROM osm_records WHERE source_record_id=?", (candidate.source_record_id,)).fetchone()
-            self.last_save_decision = 'new' if not exists else 'updated'
-            if preserve_history and exists:
-                old=json.loads(exists[0]);previous=str(old.get('source_version','unknown'));current=str(candidate.source_version)
-                if not previous.isascii() or not previous.isdecimal() or not current.isascii() or not current.isdecimal() or int(current)<=int(previous):
-                    self.last_save_decision='retained_same_or_newer_or_unknown_version'
-                    return False
-                history=list(old.get('metadata',{}).pop('observation_history',[]))
-                prior=[{'rule_hash':r,'assessment':json.loads(a),'measured_at':t} for r,a,t in con.execute(
-                    'SELECT rule_hash,assessment_json,measured_at FROM osm_assessments WHERE source_record_id=?',(candidate.source_record_id,))]
-                history.append({'content':old,'last_seen_at':exists[1],'assessments':prior})
-                candidate=candidate.model_copy(deep=True)
-                candidate.metadata['observation_history']=history
-                # Previous assessments now belong to historical content. Fresh
-                # assessment below describes the new object even for the same rule.
-                con.execute('DELETE FROM osm_assessments WHERE source_record_id=?',(candidate.source_record_id,))
-                self.last_save_decision='version_advanced_history_retained'
-            con.execute("INSERT INTO osm_records VALUES (?,?,?,?,?,?) ON CONFLICT(source_record_id) DO UPDATE SET "
-                        "content_json=excluded.content_json,last_seen_at=excluded.last_seen_at",
-                        (candidate.source_record_id, candidate.model_dump_json(), now, now, "unknown", "unknown"))
-            con.execute("INSERT INTO osm_assessments VALUES (?,?,?,?) ON CONFLICT(source_record_id,rule_hash) DO NOTHING",
-                        (candidate.source_record_id, rule_hash, json.dumps(assessment,ensure_ascii=False), now))
-            return not bool(exists)
+            con.execute('BEGIN IMMEDIATE')
+            created,self.last_save_decision=self.save_in_transaction(con,candidate,assessment,rule_hash,preserve_history=preserve_history)
+            return created
+
+    @staticmethod
+    def save_in_transaction(con,candidate,assessment,rule_hash,*,preserve_history=True):
+        if not con.in_transaction:raise PolicyError('odbl_storage_denied')
+        if candidate.source_provider!='osm' or not allowed('osm','company_name','odbl'):raise PolicyError('odbl_storage_denied')
+        now=timestamp()
+        exists = con.execute("SELECT content_json,last_seen_at FROM osm_records WHERE source_record_id=?", (candidate.source_record_id,)).fetchone()
+        decision = 'new' if not exists else 'updated'
+        if preserve_history and exists:
+            old=json.loads(exists[0]);previous=str(old.get('source_version','unknown'));current=str(candidate.source_version)
+            if not previous.isascii() or not previous.isdecimal() or not current.isascii() or not current.isdecimal() or int(current)<=int(previous):
+                return False,'retained_same_or_newer_or_unknown_version'
+            history=list(old.get('metadata',{}).pop('observation_history',[]))
+            prior=[{'rule_hash':r,'assessment':json.loads(a),'measured_at':t} for r,a,t in con.execute(
+                'SELECT rule_hash,assessment_json,measured_at FROM osm_assessments WHERE source_record_id=?',(candidate.source_record_id,))]
+            history.append({'content':old,'last_seen_at':exists[1],'assessments':prior})
+            candidate=candidate.model_copy(deep=True)
+            candidate.metadata['observation_history']=history
+            # Previous assessments now belong to historical content. Fresh
+            # assessment below describes the new object even for the same rule.
+            con.execute('DELETE FROM osm_assessments WHERE source_record_id=?',(candidate.source_record_id,))
+            decision='version_advanced_history_retained'
+        con.execute("INSERT INTO osm_records VALUES (?,?,?,?,?,?) ON CONFLICT(source_record_id) DO UPDATE SET "
+                    "content_json=excluded.content_json,last_seen_at=excluded.last_seen_at",
+                    (candidate.source_record_id, candidate.model_dump_json(), now, now, "unknown", "unknown"))
+        con.execute("INSERT INTO osm_assessments VALUES (?,?,?,?) ON CONFLICT(source_record_id,rule_hash) DO NOTHING",
+                    (candidate.source_record_id, rule_hash, json.dumps(assessment,ensure_ascii=False), now))
+        return not bool(exists),decision
 
     def records(self) -> list[Candidate]:
         with sqlite3.connect(self.path) as con:

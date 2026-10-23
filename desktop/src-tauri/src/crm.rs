@@ -1,0 +1,90 @@
+//! Fixed CRM operations, independent of collection commands and credentials.
+use serde::Deserialize;
+use serde_json::{Value,json,Map};
+use crate::bridge::{Bridge,Fault,fault,identifier};
+
+#[derive(Debug,Deserialize)]
+#[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
+pub enum CrmRequest {
+ Schema{},Employees{},
+ Customers{country_code:String,text:Option<String>,offset:Option<u32>,industry:Option<String>,status:Option<String>,owner_id:Option<String>},Customer{id:String},CustomerHistory{id:String},
+ Followups{country_code:String,customer_id:Option<String>,offset:Option<u32>},
+ Opportunities{country_code:String,customer_id:Option<String>,offset:Option<u32>},Opportunity{id:String},OpportunityHistory{id:String},
+ Stats{country_code:String},Exports{country_code:String,offset:Option<u32>},Export{id:String},ExportHistory{id:String},Receipt{operation_id:String},
+ Links{lead_id:Option<String>,customer_id:Option<String>},LeadPreview{body:Map<String,Value>},
+ CreateCustomer{operation_id:String,body:Map<String,Value>},UpdateCustomer{operation_id:String,id:String,expected_revision:String,body:Map<String,Value>},
+ CreateFollowup{operation_id:String,body:Map<String,Value>},CreateOpportunity{operation_id:String,body:Map<String,Value>},
+ UpdateOpportunity{operation_id:String,id:String,expected_revision:String,body:Map<String,Value>},
+ CreateExport{operation_id:String,body:Map<String,Value>},
+ LinkLead{operation_id:String,expected_revision:String,body:Map<String,Value>},
+ Unlink{operation_id:String,id:String,expected_revision:String,body:Map<String,Value>},
+ SaveExport{operation_id:String,id:String},SaveStatus{operation_id:String},
+}
+type Delivery=Option<(String,String,Value)>;
+pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery),Fault>{
+ let mut query=vec![];let mut delivery=None;
+ let mut command=|key:&String,revision:&str,body:&Map<String,Value>|->Result<(),Fault>{
+  identifier(key)?;if revision!="0"&&!revision.is_empty(){identifier(revision)?;}
+  if json!(body).to_string().len()>65536{return Err(fault("request_too_large",422));}
+  delivery=Some((key.clone(),revision.to_string(),json!(body)));Ok(())
+ };
+ let path=match r {
+  CrmRequest::Schema{}=>"/v1/crm/schema".into(),CrmRequest::Employees{}=>"/v1/crm/employees".into(),
+  CrmRequest::Customers{country_code,text,offset,industry,status,owner_id}=>{scope(&mut query,country_code,*offset)?;if let Some(t)=text{if t.chars().count()>200{return Err(fault("invalid_input",422));}query.push(("text".into(),t.clone()));}if let Some(v)=industry{if v.chars().count()>150{return Err(fault("invalid_input",422));}query.push(("industry".into(),v.clone()));}if let Some(v)=status{if !["prospect","active","inactive"].contains(&v.as_str()){return Err(fault("invalid_input",422));}query.push(("status".into(),v.clone()));}if let Some(v)=owner_id{query.push(("owner_id".into(),identifier(v)?.into()));}"/v1/crm/customers".into()},
+  CrmRequest::Followups{country_code,customer_id,offset}|CrmRequest::Opportunities{country_code,customer_id,offset}=>{
+   scope(&mut query,country_code,*offset)?;if let Some(id)=customer_id{query.push(("customer_id".into(),identifier(id)?.into()));}
+   if matches!(r,CrmRequest::Followups{..}){"/v1/crm/followups".into()}else{"/v1/crm/opportunities".into()}
+  },
+  CrmRequest::Exports{country_code,offset}=>{scope(&mut query,country_code,*offset)?;"/v1/crm/exports".into()},
+  CrmRequest::Stats{country_code}=>{scope(&mut query,country_code,None)?;query.retain(|(k,_)|k=="country_code");"/v1/crm/stats".into()},
+  CrmRequest::Customer{id}=>format!("/v1/crm/customers/{}",identifier(id)?),
+  CrmRequest::CustomerHistory{id}=>format!("/v1/crm/customers/{}/history",identifier(id)?),
+  CrmRequest::Opportunity{id}=>format!("/v1/crm/opportunities/{}",identifier(id)?),
+  CrmRequest::OpportunityHistory{id}=>format!("/v1/crm/opportunities/{}/history",identifier(id)?),
+  CrmRequest::Export{id}=>format!("/v1/crm/exports/{}",identifier(id)?),
+  CrmRequest::ExportHistory{id}=>format!("/v1/crm/exports/{}/history",identifier(id)?),
+  CrmRequest::Receipt{operation_id}=>format!("/v1/crm/operations/{}",identifier(operation_id)?),
+  CrmRequest::Links{lead_id,customer_id}=>{if let Some(id)=lead_id{query.push(("lead_id".into(),identifier(id)?.into()));}if let Some(id)=customer_id{query.push(("customer_id".into(),identifier(id)?.into()));}if query.is_empty(){return Err(fault("link_scope_required",422));}"/v1/crm/lead-links".into()},
+  CrmRequest::LeadPreview{body}=>{if body.keys().any(|k|k!="lead_id"){return Err(fault("invalid_input",422));}identifier(body.get("lead_id").and_then(|v|v.as_str()).unwrap_or(""))?;delivery=Some(("preview-read-only".into(),String::new(),json!(body)));"/v1/crm/lead-links/preview".into()},
+  CrmRequest::CreateCustomer{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/customers".into()},
+  CrmRequest::UpdateCustomer{operation_id,id,expected_revision,body}=>{identifier(id)?;command(operation_id,expected_revision,body)?;format!("/v1/crm/customers/{id}")},
+  CrmRequest::CreateFollowup{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/followups".into()},
+  CrmRequest::CreateOpportunity{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/opportunities".into()},
+  CrmRequest::UpdateOpportunity{operation_id,id,expected_revision,body}=>{identifier(id)?;command(operation_id,expected_revision,body)?;format!("/v1/crm/opportunities/{id}")},
+  CrmRequest::CreateExport{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/exports".into()},
+  CrmRequest::LinkLead{operation_id,expected_revision,body}=>{command(operation_id,expected_revision,body)?;"/v1/crm/lead-links".into()},
+  CrmRequest::Unlink{operation_id,id,expected_revision,body}=>{identifier(id)?;command(operation_id,expected_revision,body)?;format!("/v1/crm/lead-links/{id}/unlink")},
+  _=>return Err(fault("invalid_operation",422)),
+ };Ok((path,query,delivery))
+}
+fn scope(q:&mut Vec<(String,String)>,country:&str,offset:Option<u32>)->Result<(),Fault>{
+ if country.len()!=2||!country.bytes().all(|v|v.is_ascii_uppercase())||offset.unwrap_or(0)>10000{return Err(fault("invalid_input",422));}
+ q.extend([("country_code".into(),country.into()),("offset".into(),offset.unwrap_or(0).to_string()),("limit".into(),"100".into())]);Ok(())
+}
+#[tauri::command]
+pub async fn api_crm(request:CrmRequest,window:tauri::WebviewWindow,state:tauri::State<'_,Bridge>)->Result<Value,Fault>{
+ match request {
+  CrmRequest::SaveStatus{operation_id}=>{identifier(&operation_id)?;let result=state.saves.lock().map_err(|_|fault("save_status_unavailable",503))?.get(&operation_id).cloned().unwrap_or(json!({"state":"not_found"}));Ok(json!({"api_version":"lead-http.v1","request_id":"native_crm_save","data":result}))},
+  CrmRequest::SaveExport{operation_id,id}=>{
+   identifier(&operation_id)?;identifier(&id)?;state.reserve_crm(&operation_id)?;state.isolated_health().await?;
+   let job=state.send(&format!("/v1/crm/exports/{id}"),&[],true,None).await?;
+   if job["data"]["value"]["status"]!="completed"{return Err(fault("export_not_ready",409));}
+   #[cfg(windows)] let owner=window.hwnd().map_err(|_|fault("save_dialog_failed",503))?.0 as usize;
+   #[cfg(not(windows))] let owner={let _=window;0usize};
+   let name=id.clone();let path=tauri::async_runtime::spawn_blocking(move||crate::exports::choose_path(&name,owner)).await.map_err(|_|fault("save_dialog_failed",503))??;
+   let result=if let Some(path)=path{let (bytes,sha)=state.download_crm_csv(&id,&operation_id).await?;if job["data"]["value"]["sha256"].as_str()!=Some(sha.as_str()){return Err(fault("export_changed",409));}let size=bytes.len();let file_name=path.file_name().unwrap_or_default().to_string_lossy().into_owned();let expected=sha.clone();tauri::async_runtime::spawn_blocking(move||crate::exports::write_new(&path,&bytes,&expected)).await.map_err(|_|fault("save_write_failed",503))??;json!({"state":"saved","export_id":id,"operation_id":operation_id,"sha256":sha,"bytes":size,"file_name":file_name})}else{json!({"state":"cancelled","export_id":id,"operation_id":operation_id})};
+   state.saves.lock().map_err(|_|fault("save_status_unavailable",503))?.insert(operation_id,result.clone());Ok(json!({"api_version":"lead-http.v1","request_id":"native_crm_save","data":result}))
+  },
+  other=>{let (path,q,w)=route(&other)?;if let Some((key,_,_))=&w{if !matches!(other,CrmRequest::LeadPreview{..}){state.reserve_crm(key)?;}}state.isolated_health().await?;state.send(&path,&q,true,w).await}
+ }
+}
+#[cfg(test)] mod tests {
+ use super::*;
+ #[test] fn crm_is_closed_and_bounded(){
+  for v in [json!({"operation":"fetch","url":"http://evil"}),json!({"operation":"save_export","operation_id":"x","id":"y","path":"C:/x"}),json!({"operation":"customer","id":"x","role":"admin"})]{assert!(serde_json::from_value::<CrmRequest>(v).is_err());}
+  assert!(route(&CrmRequest::Stats{country_code:"SG&evil=1".into()}).is_err());assert!(route(&CrmRequest::Customer{id:"../x".into()}).is_err());
+ }
+ #[test] fn crm_updates_only_named_resource_and_precondition(){
+  let id="00000000-0000-4000-8000-000000000001".to_string();let r=CrmRequest::UpdateCustomer{operation_id:id.clone(),id:id.clone(),expected_revision:id.clone(),body:Map::new()};let (path,_,w)=route(&r).unwrap();assert_eq!(path,format!("/v1/crm/customers/{id}"));assert_eq!(w.unwrap().1,id);
+ }
+}

@@ -1,0 +1,121 @@
+....FFF.....                                                             [100%]
+================================== FAILURES ===================================
+____________ test_publication_worker_real_candidate_and_http_read _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021156F5A510>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_publication_worker_real_candidate_and_http_read(publication):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from fastapi.testclient import TestClient
+>       p=publication;worker,store,service=approved(p)
+                                           ^^^^^^^^^^^
+
+tests\test_d8_worker.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021156F5A510>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def approved(p):
+        from verdantrock_leads.worker.retained_provider import RetainedAcraProvider,RetainedRegistry
+        from verdantrock_leads.management.publication import PublicationService,PublicationDraft
+        from verdantrock_leads.management.contracts import ConfigurationWrite,ConfigRef
+        source,store=prepared(p['e']['tmp'])
+        worker=p['e']['service'];adapter=RetainedAcraProvider(management=p['m'],database=store.database,config_dir='config')
+        worker.provider_registry=RetainedRegistry(adapter)
+        worker.set_source_policy('sg_acra',approved=True,license_version=adapter.permission_version)
+        old=next(r for r in p['records'] if r['kind']=='configuration:execution_policy')
+        changed=p['m'].configuration(p['actors']['admin'],'zero-budget',[ConfigurationWrite(kind='execution_policy',value=dict(old['value'],requests_per_run=0,requests_per_day=0))],old['id'],old['revision'])
+        refs=[ConfigRef(id=r['id'],revision=r['revision']) for r in p['records'] if r['id']!=old['id']]+[ConfigRef(id=changed['id'],revision=changed['revision'])]
+        service=PublicationService(p['m'],worker,isolated_root=p['e']['tmp'])
+        draft=PublicationDraft(configurations=refs,authorization_request_id=p['approval']['id'],selection=p['draft'].selection,limits=p['draft'].limits.model_copy(update={'max_requests':0}))
+        row=service.draft(p['actors']['researcher'],'d8-draft',draft)
+        row=service.validate(p['actors']['researcher'],'d8-validate',row['id'],row['revision'])
+        row=service.decide(p['actors']['admin'],'d8-approve',row['id'],row['revision'],'approve','Independent retained-source isolated replay')
+        row=service.publish(p['actors']['admin'],'d8-publish',row['id'],row['revision'])
+>       assert row['value']['snapshot']['mode']=='isolated_retained_acra_replay'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'mode'
+
+tests\test_d8_worker.py:26: KeyError
+______ test_target_commit_interrupted_recovers_original_without_rewrite _______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021157ECF6F0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002115888DCD0>
+
+    def test_target_commit_interrupted_recovers_original_without_rewrite(publication,monkeypatch):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.worker.contracts import WorkerError
+>       worker,store,_=approved(publication);original=worker.commit_step
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d8_worker.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021157ECF6F0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def approved(p):
+        from verdantrock_leads.worker.retained_provider import RetainedAcraProvider,RetainedRegistry
+        from verdantrock_leads.management.publication import PublicationService,PublicationDraft
+        from verdantrock_leads.management.contracts import ConfigurationWrite,ConfigRef
+        source,store=prepared(p['e']['tmp'])
+        worker=p['e']['service'];adapter=RetainedAcraProvider(management=p['m'],database=store.database,config_dir='config')
+        worker.provider_registry=RetainedRegistry(adapter)
+        worker.set_source_policy('sg_acra',approved=True,license_version=adapter.permission_version)
+        old=next(r for r in p['records'] if r['kind']=='configuration:execution_policy')
+        changed=p['m'].configuration(p['actors']['admin'],'zero-budget',[ConfigurationWrite(kind='execution_policy',value=dict(old['value'],requests_per_run=0,requests_per_day=0))],old['id'],old['revision'])
+        refs=[ConfigRef(id=r['id'],revision=r['revision']) for r in p['records'] if r['id']!=old['id']]+[ConfigRef(id=changed['id'],revision=changed['revision'])]
+        service=PublicationService(p['m'],worker,isolated_root=p['e']['tmp'])
+        draft=PublicationDraft(configurations=refs,authorization_request_id=p['approval']['id'],selection=p['draft'].selection,limits=p['draft'].limits.model_copy(update={'max_requests':0}))
+        row=service.draft(p['actors']['researcher'],'d8-draft',draft)
+        row=service.validate(p['actors']['researcher'],'d8-validate',row['id'],row['revision'])
+        row=service.decide(p['actors']['admin'],'d8-approve',row['id'],row['revision'],'approve','Independent retained-source isolated replay')
+        row=service.publish(p['actors']['admin'],'d8-publish',row['id'],row['revision'])
+>       assert row['value']['snapshot']['mode']=='isolated_retained_acra_replay'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'mode'
+
+tests\test_d8_worker.py:26: KeyError
+_______________ test_uncertain_write_locks_without_blind_retry ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021157410C00>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021157E1EB10>
+
+    def test_uncertain_write_locks_without_blind_retry(publication,monkeypatch):
+        from verdantrock_leads.worker.runtime import Worker
+>       worker,store,_=approved(publication)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d8_worker.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021157410C00>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def approved(p):
+        from verdantrock_leads.worker.retained_provider import RetainedAcraProvider,RetainedRegistry
+        from verdantrock_leads.management.publication import PublicationService,PublicationDraft
+        from verdantrock_leads.management.contracts import ConfigurationWrite,ConfigRef
+        source,store=prepared(p['e']['tmp'])
+        worker=p['e']['service'];adapter=RetainedAcraProvider(management=p['m'],database=store.database,config_dir='config')
+        worker.provider_registry=RetainedRegistry(adapter)
+        worker.set_source_policy('sg_acra',approved=True,license_version=adapter.permission_version)
+        old=next(r for r in p['records'] if r['kind']=='configuration:execution_policy')
+        changed=p['m'].configuration(p['actors']['admin'],'zero-budget',[ConfigurationWrite(kind='execution_policy',value=dict(old['value'],requests_per_run=0,requests_per_day=0))],old['id'],old['revision'])
+        refs=[ConfigRef(id=r['id'],revision=r['revision']) for r in p['records'] if r['id']!=old['id']]+[ConfigRef(id=changed['id'],revision=changed['revision'])]
+        service=PublicationService(p['m'],worker,isolated_root=p['e']['tmp'])
+        draft=PublicationDraft(configurations=refs,authorization_request_id=p['approval']['id'],selection=p['draft'].selection,limits=p['draft'].limits.model_copy(update={'max_requests':0}))
+        row=service.draft(p['actors']['researcher'],'d8-draft',draft)
+        row=service.validate(p['actors']['researcher'],'d8-validate',row['id'],row['revision'])
+        row=service.decide(p['actors']['admin'],'d8-approve',row['id'],row['revision'],'approve','Independent retained-source isolated replay')
+        row=service.publish(p['actors']['admin'],'d8-publish',row['id'],row['revision'])
+>       assert row['value']['snapshot']['mode']=='isolated_retained_acra_replay'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'mode'
+
+tests\test_d8_worker.py:26: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_d8_worker.py::test_publication_worker_real_candidate_and_http_read
+FAILED tests/test_d8_worker.py::test_target_commit_interrupted_recovers_original_without_rewrite
+FAILED tests/test_d8_worker.py::test_uncertain_write_locks_without_blind_retry
+3 failed, 9 passed in 100.18s (0:01:40)

@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {FieldFlow} from '../src/api/field-flow.ts';
+import {point} from '../src/api/place-map.ts';
+const id='12345678-1234-4234-8234-123456789abc',key='12345678-1234-4234-8234-123456789abd';
+const request={operation:'field_proposal',id,operation_id:key,expected_revision:'a'.repeat(64),body:{field_value:'NEVER STORE THIS'}};
+const receipt={operation_id:key,status:'committed',action_id:id,evidence_id:id,revision:'b'.repeat(64),replayed:false};
+const envelope=data=>({api_version:'lead-http.v1',request_id:'r',data});
+const storage=()=>{let value=null;return {read:()=>value,save:v=>value=v};};
+test('field timeout resolves original receipt once without duplicate write',async()=>{let count=0;const s=storage();const f=new FieldFlow({execute:async r=>{if(r.operation==='field_receipt')return envelope({state:'persisted',operation_id:key,receipt});count++;throw {status:0,code:'api_timeout'};}},s);await f.submit(request);assert.equal(count,1);assert.equal(f.state.receipt.status,'committed');assert.equal(f.state.completedLeadId,id);assert.equal(s.read(),null);});
+test('unknown field outcome survives reload and contains no payload',async()=>{const s=storage();let writes=0;const c={execute:async r=>{if(r.operation==='field_receipt')return envelope({state:'not_found',operation_id:key});writes++;throw {status:0,code:'api_disconnected'};}};const f=new FieldFlow(c,s);await f.submit(request);assert.equal(JSON.stringify(s.read()).includes('NEVER'),false);const reopened=new FieldFlow(c,s);await reopened.submit({...request,operation_id:crypto.randomUUID()});assert.equal(writes,1);await reopened.reconcile();assert.ok(reopened.state.pending);});
+test('field business rejection unlocks but wrong receipt stays locked',async()=>{const f=new FieldFlow({execute:async()=>{throw {status:409,code:'revision_conflict'};}},storage());await f.submit(request);assert.equal(f.state.pending,null);assert.equal(f.state.receipt,null);const bad=new FieldFlow({execute:async r=>envelope(r.operation==='field_receipt'?{state:'persisted',operation_id:key,receipt:{...receipt,operation_id:id}}:{...receipt,operation_id:id})},storage());await bad.submit(request);assert.ok(bad.state.pending);assert.equal(bad.state.receipt,null);});
+test('map accepts finite licensed points only, never infers missing geometry',()=>{assert.deepEqual(point({geometry:{type:'Point',coordinates:[103.8,1.3]}}),[103.8,1.3]);for(const geometry of [null,{type:'Point',coordinates:[NaN,1]},{type:'Point',coordinates:[181,1]},{type:'Point',coordinates:[1,-91]},{type:'Polygon',coordinates:[1,2]},{type:'Point',coordinates:['1',2]}])assert.equal(point({geometry}),null);});

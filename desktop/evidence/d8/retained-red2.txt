@@ -1,0 +1,72 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+______ test_real_retained_adaptation_keeps_identity_evidence_and_rights _______
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_real_retained_adaptation_0')
+
+    def test_real_retained_adaptation_keeps_identity_evidence_and_rights(tmp_path):
+>       source,_=prepared(tmp_path);batch=source.batch(query())
+                 ^^^^^^^^^^^^^^^^^^
+
+tests\test_d8_retained.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_real_retained_adaptation_0')
+
+    def prepared(tmp_path):
+>       from verdantrock_leads.lead_collection.retained_acra import freeze_snapshot,RetainedAcraSnapshot
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.retained_acra'
+
+tests\test_d8_retained.py:13: ModuleNotFoundError
+____________ test_canonical_business_commit_idempotency_and_reopen ____________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_canonical_business_commit0')
+
+    def test_canonical_business_commit_idempotency_and_reopen(tmp_path):
+>       from verdantrock_leads.lead_collection.business_ingress import BusinessIngress
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.business_ingress'
+
+tests\test_d8_retained.py:39: ModuleNotFoundError
+_______ test_snapshot_tamper_unlicensed_country_and_transaction_failure _______
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_snapshot_tamper_unlicense0')
+
+    def test_snapshot_tamper_unlicensed_country_and_transaction_failure(tmp_path):
+>       source,store=prepared(tmp_path);batch=source.batch(query())
+                     ^^^^^^^^^^^^^^^^^^
+
+tests\test_d8_retained.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_snapshot_tamper_unlicense0')
+
+    def prepared(tmp_path):
+>       from verdantrock_leads.lead_collection.retained_acra import freeze_snapshot,RetainedAcraSnapshot
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.retained_acra'
+
+tests\test_d8_retained.py:13: ModuleNotFoundError
+________ test_synthetic_input_can_never_reach_canonical_business_store ________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_synthetic_input_can_never0')
+
+    def test_synthetic_input_can_never_reach_canonical_business_store(tmp_path):
+        from test_d7_ingress import batch as synthetic_batch
+>       source,store=prepared(tmp_path)
+                     ^^^^^^^^^^^^^^^^^^
+
+tests\test_d8_retained.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-red2/test_synthetic_input_can_never0')
+
+    def prepared(tmp_path):
+>       from verdantrock_leads.lead_collection.retained_acra import freeze_snapshot,RetainedAcraSnapshot
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.retained_acra'
+
+tests\test_d8_retained.py:13: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d8_retained.py::test_real_retained_adaptation_keeps_identity_evidence_and_rights
+FAILED tests/test_d8_retained.py::test_canonical_business_commit_idempotency_and_reopen
+FAILED tests/test_d8_retained.py::test_snapshot_tamper_unlicensed_country_and_transaction_failure
+FAILED tests/test_d8_retained.py::test_synthetic_input_can_never_reach_canonical_business_store
+4 failed in 0.65s

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import math
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 from urllib.parse import urlsplit
@@ -62,7 +63,19 @@ def _lead(row) -> LeadResource:
     hard ceiling is odbl only: disclose system references and fixed licence notice,
     never map tags/coordinates/derived classifications through this API.
     """
-    if row.provider == 'overture':
+    if row.storage_scope=='synthetic_test':
+        readable='synthetic_test_review' in row.permitted_destinations and row.provider!='osm'
+        fields=row.fields if readable else {}
+        allowed=set(fields)|({'industry'} if readable and row.industries else set())
+        return LeadResource(id=row.id,revision=row.revision,entity_id=row.entity_id,kind='map_place',provider=row.provider,
+            source_record_id=row.source_record_id if readable else None,source_version=row.source_version if readable else None,
+            country_code=row.country_code,region=row.region if readable else None,fields=fields,
+            geometry=None,industries=row.industries if readable else [],review_status=row.review_status,
+            confirmations=row.confirmations,source_url=row.source_url if readable else None,source_license=row.source_license,
+            attribution=row.attribution,allowed_fields=sorted(allowed),
+            blocked_fields=sorted({'company_name','address','geometry','industry','phone','email','website','registration'}-allowed),
+            synthetic=True,storage_scope='synthetic_test',persistence=row.persistence)
+    if row.provider == 'overture' or row.provider=='osm' and 'map_api:provenance' in row.permitted_destinations:
         permitted=set(row.permitted_destinations)
         fields={k:v for k,v in row.fields.items() if 'map_api:'+k in permitted}
         allowed_fields=list(fields)
@@ -75,7 +88,7 @@ def _lead(row) -> LeadResource:
         industries=row.industries if 'map_api:industry' in permitted else []
         if industries:
             allowed_fields.append('industry')
-        return LeadResource(id=row.id,revision=row.revision,kind='map_place',provider='overture',fields=fields,
+        return LeadResource(id=row.id,revision=row.revision,kind='map_place',provider=row.provider,fields=fields,
             geometry=geometry,industries=industries,source_record_id=row.source_record_id if provenance else None,
             source_version=row.source_version if provenance else None,country_code=row.country_code if provenance else None,
             region=row.region if provenance else None,review_status=row.review_status,confirmations=row.confirmations,
@@ -83,7 +96,8 @@ def _lead(row) -> LeadResource:
             attribution=row.attribution if provenance else '',allowed_fields=sorted(allowed_fields),
             blocked_fields=sorted({'company_name','address','geometry','industry','website','phone','email','registration',
                 'source_record_id','source_version','source_url','source_license','attribution','country_code','region'}-set(allowed_fields)),
-            map_display='permitted' if 'map_display' in permitted else 'blocked',synthetic=row.synthetic)
+            map_display='permitted' if 'map_display' in permitted else 'blocked',synthetic=row.synthetic,
+            storage_scope=row.storage_scope,persistence=row.persistence)
     if row.provider != 'sg_acra':
         return LeadResource(id=row.id,revision=row.revision,kind='map_place',provider=row.provider,
             fields={},review_status='pending',confirmations={'production':'unknown','sales':'pending'},
@@ -100,7 +114,8 @@ def _lead(row) -> LeadResource:
         industries=row.industries if readable else [],review_status=row.review_status,
         confirmations=row.confirmations,source_url=row.source_url,source_license=row.source_license,
         attribution=row.attribution,allowed_fields=['company_name'] if readable and row.fields else [],
-        blocked_fields=['registration','address','geometry','website','phone','email'],synthetic=row.synthetic)
+        blocked_fields=['registration','address','geometry','website','phone','email'],synthetic=row.synthetic,
+        storage_scope=row.storage_scope,persistence=row.persistence)
 
 
 def _plan(row) -> PlanResource:
@@ -119,7 +134,7 @@ def _run(row) -> RunResource:
 
 
 def create_app(settings: ApiSettings | None = None, *, identities: list[DevelopmentIdentity] | None = None,
-        management=None, identity_adapter=None, publication=None, identity_flow=None, wecom_flow=None) -> FastAPI:
+        management=None, identity_adapter=None, publication=None, identity_flow=None, wecom_flow=None, crm=None, material=None) -> FastAPI:
     """Default production mode starts locked. Dev identities require isolated stores."""
     settings = settings or ApiSettings()
     _check_settings(settings)
@@ -133,6 +148,22 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
         from ..management.identity import FixtureIdentityAdapter
         if identity_adapter is not None and type(identity_adapter) is not FixtureIdentityAdapter:
             raise ValueError('production_identity_unconfigured')
+    app.state.crm = None
+    if crm is not None and settings.mode=='development':
+        from verdantrock_crm.service import CrmService
+        if type(crm) is not CrmService or not crm.repository.path.is_relative_to(settings.isolated_root.resolve()):
+            raise ValueError('isolated_crm_required')
+        if management is None:
+            raise ValueError('crm_employee_authority_required')
+        app.state.crm=crm
+    app.state.material = None
+    if material is not None and settings.mode=='development':
+        from verdantrock_material.service import MaterialService
+        if type(material) is not MaterialService or not material.repository.path.is_relative_to(settings.isolated_root.resolve()):
+            raise ValueError('isolated_material_required')
+        if management is None:
+            raise ValueError('material_employee_authority_required')
+        app.state.material=material
     app.state.management = management if settings.mode=='development' else None
     app.state.identity_adapter = identity_adapter if settings.mode=='development' else None
     app.state.publication = None
@@ -152,18 +183,22 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
             raise ValueError('production_identity_unconfigured')
     app.state.identities = list(identities or [])
     app.state.leads = (LeadCollectionService(settings.database,settings.osm_database,
-        config_dir=settings.config_dir,allow_writes=True) if settings.mode=='development' else None)
+        config_dir=settings.config_dir,allow_writes=True,test_ingress=settings.test_ingress) if settings.mode=='development' else None)
     if app.state.leads is not None:
         app.state.leads.overture.permission=settings.overture_map_permission
     app.state.worker = WorkerService(settings.worker_database) if settings.mode=='development' else None
     if publication is not None and settings.mode=='development':
         from ..management.publication import PublicationService
+        from ..worker.osm_package_provider import OsmPackageProvider,OsmPackageRegistry
+        target=(settings.osm_database.resolve() if type(publication.adapter) is OsmPackageProvider and type(publication.worker.provider_registry) is OsmPackageRegistry else settings.database.resolve())
         if (type(publication) is not PublicationService or publication.management is not management or
-            publication.worker.path!=settings.worker_database.resolve() or publication.adapter.database!=settings.database.resolve()):
+            publication.worker.path!=settings.worker_database.resolve() or publication.adapter.database!=target):
             raise ValueError('isolated_publication_required')
         app.state.publication=publication;app.state.worker=publication.worker
         from ..lead_collection.simulation_export import SimulationReviewPermit
-        app.state.leads.simulation_review_permit=SimulationReviewPermit(publication.worker,isolated_root=settings.isolated_root)
+        from ..worker.acra_provider import ProviderRegistry
+        if type(publication.worker.provider_registry) is ProviderRegistry:
+            app.state.leads.simulation_review_permit=SimulationReviewPermit(publication.worker,isolated_root=settings.isolated_root)
 
     def error(request,code,status,fields=None):
         response = JSONResponse(dict(api_version=API_VERSION,error=dict(code=code,fields=fields or []),
@@ -182,10 +217,16 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
             if request.method in {'POST','PUT','PATCH'}:
                 if request.headers.get('content-type','').split(';')[0] != 'application/json':
                     raise ApiError('json_required',400)
+                # Only the two closed material file operations accept bounded native-generated
+                # base64. Other business commands keep the original 64 KiB request budget.
+                import re
+                file_upload=request.method=='POST' and (request.url.path=='/v1/material/files' or
+                    re.fullmatch(r'/v1/material/files/[0-9a-f-]{36}/versions',request.url.path))
+                maximum=7*1024*1024+65536 if file_upload and app.state.material is not None else 65536
                 parts=[];size=0
                 async for chunk in request.stream():
                     size+=len(chunk)
-                    if size>65536:
+                    if size>maximum:
                         raise ApiError('request_too_large',413)
                     parts.append(chunk)
                 request._body=b''.join(parts)
@@ -337,15 +378,15 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     @app.get('/v1/leads',response_model=Envelope[Page[LeadResource]])
     def leads(request:Request,principal=read,country_code:Annotated[str | None,Query(pattern='^[A-Z]{2}$')]=None,
         region:str | None=None,industry:str | None=None,review_status:str | None=None,
-        provider:Literal['sg_acra']='sg_acra',text:Annotated[str | None,Query(max_length=200)]=None,
+        provider:Literal['sg_acra','osm','overture','all']='sg_acra',text:Annotated[str | None,Query(max_length=200)]=None,
         limit:LIMIT=50,offset:OFFSET=0,sort_by:Literal['id','company_name']='id',sort_order:Literal['asc','desc']='asc'):
         country(principal,country_code)
         # Scope before sorting/pagination: no hidden cross-country rows in totals or text search.
         if not country_code and len(principal.countries)>1:
             raise ApiError('explicit_country_required',422)
         q=LeadQuery(country_code=country_code or principal.countries[0],region=region,industry=industry,
-            review_status=review_status,provider=provider,text=text,limit=limit,offset=offset)
-        result=app.state.leads.query(q,sort_by=sort_by,descending=sort_order=='desc')
+            review_status=review_status,provider=None if provider=='all' else provider,text=text,limit=limit,offset=offset)
+        result=app.state.leads.query(q,sort_by=sort_by,descending=sort_order=='desc',projection=_lead)
         return ok(request,dict(items=[_lead(r) for r in result.items],total=result.total,limit=limit,offset=offset,
             next_offset=result.next_offset,partial=result.partial))
 
@@ -371,14 +412,35 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
 
     @app.get('/v1/map/places',response_model=Envelope[Page[MapPlace]])
     def places(request:Request,principal=read,limit:LIMIT=50,offset:OFFSET=0,text:str | None=None,
+               country_code:Annotated[str|None,Query(pattern='^[A-Z]{2}$')]=None,bbox:str|None=None,
                provider:Literal['osm','overture']='osm'):
         if text is not None:
             raise ApiError('rights_denied',403)
-        if len(principal.countries)!=1:
-            raise ApiError('explicit_country_required',422)
-        result=app.state.leads.query(LeadQuery(country_code=principal.countries[0],provider=provider,kind='map_place',limit=limit,offset=offset))
-        return ok(request,dict(items=[map_place(r) for r in result.items],limit=limit,offset=offset,
-            total=result.total,next_offset=result.next_offset,partial=result.partial))
+        if country_code is None:
+            if len(principal.countries)!=1:raise ApiError('explicit_country_required',422)
+            country_code=principal.countries[0]
+        if country_code not in principal.countries:raise ApiError('country_forbidden',403)
+        bounds=None
+        if bbox is not None:
+            try:
+                bounds=[float(v) for v in bbox.split(',')]
+                if len(bounds)!=4 or not all(math.isfinite(v) for v in bounds):raise ValueError()
+                west,south,east,north=bounds
+                if not (-180<=west<east<=180 and -90<=south<north<=90):raise ValueError()
+            except ValueError:raise ApiError('invalid_bbox',422) from None
+        result=app.state.leads.query(LeadQuery(country_code=country_code,provider=provider,kind='map_place',limit=limit,offset=offset))
+        items=[map_place(r) for r in result.items]
+        if bounds is not None:
+            # Spatial matching must only use the HTTP destination projection.
+            # Even membership/count must not reveal a masked source coordinate.
+            def within(row):
+                geometry=row.geometry or {};coords=geometry.get('coordinates')
+                return (geometry.get('type')=='Point' and isinstance(coords,list) and len(coords)==2
+                    and all(type(v) in (int,float) and math.isfinite(v) for v in coords)
+                    and west<=coords[0]<=east and south<=coords[1]<=north)
+            items=[row for row in items if within(row)]
+        return ok(request,dict(items=items,limit=limit,offset=offset,
+            total=None if bounds else result.total,next_offset=result.next_offset,partial=bool(bounds) or result.partial))
 
     @app.get('/v1/leads/{id}/places',response_model=Envelope[Page[MapPlace]])
     def linked_places(id:UUID,request:Request,principal=read,limit:LIMIT=50,offset:OFFSET=0):
@@ -401,10 +463,13 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
                     status=r.review_status,confirmations=r.confirmations) for r in p.items)
                 if p.next_offset is None:
                     break
+            else:
+                partial=True
+        from ..lead_collection.contracts import stable_id
         for r in app.state.leads.relationships():
             try:registry(r['candidate_id'],principal)
             except ApiError:continue
-            rows.append(dict(review_kind='relationship',**relation_projection(r)))
+            rows.append(dict(review_kind='relationship',id=stable_id('registry_candidate',r['candidate_id']),**relation_projection(r)))
         return ok(request,page(sorted(rows,key=lambda r:r.get('id',r.get('relationship_id',''))),limit,offset,
             partial=partial,total_known=not partial))
 
@@ -492,7 +557,7 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
         payload={}
         if body:
             country(principal,body.scope.country_code)
-            if body.handler=='provider' or body.provider not in {'fixture','sg_acra'}:
+            if body.handler in {'provider','offline_compiled'} or body.compiled_query is not None or body.provider not in {'fixture','sg_acra'}:
                 raise ApiError('real_network_disabled',403)
             # Preserve M3's persisted command hashes for pre-M2.1 requests.
             payload=body.model_dump(mode='json',exclude={'acra_selection'} if body.acra_selection is None else set())
@@ -585,24 +650,45 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     install(app,require=require,ok=ok,key_revision=key_revision)
     from .publication_routes import install as install_publication
     install_publication(app,require=require,ok=ok,key_revision=key_revision)
+    from .control_routes import install as install_controls
+    install_controls(app,require=require,ok=ok,plan_view=_plan,run_view=_run,restrict_plan=restrict_plan,restrict_run=restrict_run)
+    from .experience_routes import install as install_experience
+    install_experience(app,require=require,ok=ok,view=view,registry=registry,relationship=relationship,key_revision=key_revision)
+    from .source_routes import install as install_source_reads
+    install_source_reads(app,require=require,ok=ok)
+    from .field_routes import install as install_fields
+    install_fields(app,require=require,ok=ok,view=view)
+    from .planning_routes import install as install_planning
+    install_planning(app,require=require,ok=ok)
+    from .quality_profiles import install as install_quality_profiles
+    install_quality_profiles(app,require=require,ok=ok)
+    from .eteams_routes import install as install_eteams
+    install_eteams(app,require=require,ok=ok)
+    from .runtime_status import install as install_runtime
+    install_runtime(app,require=require,ok=ok)
     from .oidc_routes import install as install_oidc
     install_oidc(app,ok=ok)
     from .wecom_routes import install as install_wecom
     install_wecom(app,ok=ok)
+    from .crm_routes import install as install_crm
+    install_crm(app,require=require,ok=ok,key_revision=key_revision)
+    from .material_routes import install as install_material
+    install_material(app,require=require,ok=ok,key_revision=key_revision)
     original_openapi=app.openapi
 
     def documented_openapi():
         schema=original_openapi()
         for path,operations in schema['paths'].items():
             for method,operation in operations.items():
-                if method not in {'post','put'} or path in {'/v1/auth/login','/v1/auth/callback','/v1/auth/oidc/start','/v1/auth/oidc/callback','/v1/auth/wecom/start','/v1/auth/wecom/callback'}:
+                if method not in {'post','put'} or path in {'/v1/crm/lead-links/preview','/v1/experience/eteams-preview','/v1/experience/compile','/v1/experience/preview','/v1/auth/login','/v1/auth/callback','/v1/auth/oidc/start','/v1/auth/oidc/callback','/v1/auth/wecom/start','/v1/auth/wecom/callback'}:
                     continue
                 parameters=operation.setdefault('parameters',[])
                 if not any(p.get('name')=='Idempotency-Key' for p in parameters):
                     parameters.append(dict(name='Idempotency-Key',**{'in':'header'},required=True,
                         schema=dict(type='string',pattern='^[a-zA-Z0-9_-]{1,100}$'),
                         description='Persistent command key; reuse exactly the same body and precondition on transport retry.'))
-                    if path not in {'/v1/worker/plans','/v1/employees','/v1/configurations',
+                    material_create=path.startswith('/v1/material/') and len(path.strip('/').split('/'))==3
+                    if not material_create and path not in {'/v1/crm/customers','/v1/crm/followups','/v1/crm/opportunities','/v1/crm/exports','/v1/worker/plans','/v1/employees','/v1/configurations',
                             '/v1/configurations/batch','/v1/exports','/v1/authorization-requests','/v1/publications'}:
                         parameters.append(dict(name='If-Match',**{'in':'header'},required=True,schema=dict(type='string'),
                             description='Quoted opaque revision from ETag; no wildcard or weak ETag.'))

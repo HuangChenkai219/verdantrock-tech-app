@@ -1,0 +1,47 @@
+
+> verdantrock-desktop@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ projection never fills missing or blocked fields from mock or other DTO fields (6.4669ms)
+✔ unknown total remains unknown and pagination is driven by server next_offset (0.5599ms)
+✔ a known total cannot hide remaining server pages (0.5021ms)
+✔ wrong contract and unsafe health fail closed before business reads (1.9198ms)
+✔ server errors preserve status/code/request ID and never return mock data (0.7831ms)
+✔ malformed same-version lead data is rejected before reaching the page (0.6777ms)
+✔ a later edit or tab/identity transition invalidates an earlier async detail read (1.9846ms)
+✔ lost write reply queries original receipt without posting again (1.9948ms)
+✔ not_found remains locked across renderer reload and blocks a new key (6.8793ms)
+✔ 409 is a terminal conflict, never reports a successful save (0.4792ms)
+✔ receipt for a different operation cannot unlock uncertain write (0.5424ms)
+✔ batch with one row accepts the existing server single-row receipt (0.4309ms)
+✔ country switch removes stale region, parent and bbox without inventing a catalog (4.5157ms)
+✔ region options retain real IDs and labels from only the selected country (37.1927ms)
+✔ new defaults contain no record UUID or invented country/region directory (2.5298ms)
+✔ multiline editing preserves pending newlines until explicit submission (0.5748ms)
+✔ unknown control commit recovers by actor-scoped receipt without resend (3.0755ms)
+✔ renderer reload and unknown receipt keep all control writes locked (5.3055ms)
+✔ conflict is a rejection; mismatching resource does not unlock an unknown write (2.1597ms)
+✔ business success cannot claim a real save, export or connection (3.1262ms)
+✔ errors remain errors and all other feedback declares demonstration (2.3188ms)
+✔ info and warning cannot preserve a contradictory business completion receipt (0.9659ms)
+✔ external links and alternate origins cannot navigate the shell (0.8456ms)
+✔ lost export reply queries existing operation and never repeats creation (4.037ms)
+✔ unknown result remains locked after renderer reload (1.2761ms)
+✔ a failed sales job is a real blocked receipt, never successful file output (0.4544ms)
+✔ save recovery uses native status, not a second download (0.7033ms)
+✔ a receipt for a different export cannot clear pending save (0.5821ms)
+✔ review transport has a separate fixed write command and validates real receipts (2.3788ms)
+✔ a lost write response queries persisted receipt without a second write (3.6518ms)
+✔ not_found after an uncertain write stays locked across reload and cannot be blindly resubmitted (1.0816ms)
+✔ explicit server conflicts clear only rejected operation and never claim success (0.7965ms)
+✔ a receipt for another operation on the same candidate cannot clear pending (0.6719ms)
+✔ Drawer unmount and reopen share in-flight delivery and observe its final rejection (0.6831ms)
+✔ switching candidate cannot display the previous candidates successful receipt (0.5958ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 874.5782

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_source_permission_revoked_requires_generic_recheck_without_place_disclosure _
+
+stores = {'database': WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d9-revoke-red/test_source_permission_r...3A/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d9-revoke-red/test_source_permission_revoked0/test.sqlite3), ...}
+
+    def test_source_permission_revoked_requires_generic_recheck_without_place_disclosure(stores):
+        from verdantrock_leads.lead_collection.cross_source import assess
+        seed(stores);app=service(stores);place=app.query(LeadQuery(provider='overture')).items[0]
+        link=app.propose_relationship(stores['candidate_id'],place.id,permission().model_copy(update={'place_provider':'overture'}))
+        app.review_relationship(command(link,'confirm',evidence=evidence(link)))
+        app.overture.permission=grant(association='denied')
+        result=assess(app,stores['candidate_id'])
+>       assert result['status']=='requires_recheck'
+E       AssertionError: assert 'not_confirmed' == 'requires_recheck'
+E         
+E         - requires_recheck
+E         + not_confirmed
+
+tests\test_d9_cross_source.py:53: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d9_cross_source.py::test_source_permission_revoked_requires_generic_recheck_without_place_disclosure
+1 failed in 3.48s

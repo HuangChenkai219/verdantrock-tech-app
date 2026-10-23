@@ -2,6 +2,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
+from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
 
@@ -115,6 +116,11 @@ class ExecutionPolicyConfig(ConfigBase):
 
 CONFIG_MODELS = dict(country=CountryConfig,region=RegionConfig,industry=IndustryConfig,
     keyword=KeywordConfig,search_rule=SearchRuleConfig,provider=ProviderConfig,execution_policy=ExecutionPolicyConfig)
+
+
+class ConfigRef(SafeModel):
+    id: UUID
+    revision: str = Field(pattern=r'^\d+$')
 
 
 class ConfigurationWrite(SafeModel):

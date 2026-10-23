@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-22T09:02:29.664Z",
+  "workspace": "3078ca80-8476-4c1c-b822-41707f007c39",
+  "exeSha256": "9df55462147e4493f13f9cd646e44b28fb58f41c336c8c543b064b4ddc3e06f5",
+  "checks": {
+    "retained_source_ui": true,
+    "multisource_readiness_ui": true,
+    "native_connection": true
+  },
+  "records": {
+    "readiness": {
+      "business_admission": false,
+      "country_code": "SG",
+      "network_requests": 0,
+      "new_collection": false,
+      "providers": [
+        {
+          "adapter": "retained_place_snapshot",
+          "allowed_fields": [],
+          "origin": "historical_real_local",
+          "provider": "overture",
+          "reasons": [
+            "current_business_admission_missing",
+            "http_projection_not_authorized",
+            "legacy_field_version_requires_verification"
+          ],
+          "retained_count": null,
+          "status": "blocked",
+          "worker_executable": false
+        },
+        {
+          "adapter": "retained_place_snapshot",
+          "allowed_fields": [],
+          "origin": "historical_real_local",
+          "provider": "osm",
+          "reasons": [
+            "current_business_admission_missing",
+            "http_projection_not_authorized",
+            "odbl_partition_only"
+          ],
+          "retained_count": null,
+          "status": "blocked",
+          "worker_executable": false
+        }
+      ],
+      "readiness": {
+        "approval_validity_proposal": "one owned isolated execution within an explicitly approved one-hour window",
+        "can_execute": false,
+        "country_code": "SG",
+        "external_requests_performed": 0,
+        "new_network_authorization_required": true,
+        "production_write_allowed": false,
+        "ranking_basis": "local code and historical evidence, not live service availability or legal approval",
+        "routes": [
+          {
+            "can_execute": false,
+            "country_code": "SG",
+            "endpoints": [
+              "https://api-production.data.gov.sg/v2/public/api/datasets/"
+            ],
+            "max_bytes": 2097152,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 6,
+            "permitted_save_fields": [
+              "company_name"
+            ],
+            "provider": "sg_acra",
+            "rank": 1,
+            "reason": "Historical REAL canonical path verified; fresh observation requires version and original rights validation.",
+            "route": "exact C primary SSIC 23951 / Filtered Download"
+          },
+          {
+            "can_execute": false,
+            "country_code": "SG",
+            "endpoints": [
+              "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+            ],
+            "max_bytes": 2097152,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 1,
+            "permitted_save_fields": [],
+            "proposed_storage": "independent_odbl_only",
+            "provider": "osm",
+            "rank": 2,
+            "reason": "Existing bounded/ODbL implementation; exact SG bbox and endpoint approval, ODbL derivative/HTTP permission remain required.",
+            "route": "approved small SG bbox or official offline regional extract"
+          },
+          {
+            "can_execute": false,
+            "country_code": "SG",
+            "endpoints": [
+              "https://overturemaps-us-west-2.s3.amazonaws.com/"
+            ],
+            "max_bytes": 2097152,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 1,
+            "permitted_save_fields": [],
+            "provider": "overture",
+            "rank": 3,
+            "reason": "Need exact asset/release/bbox/hash and field-to-observation binding plus approved per-record rights; legacy MY fields stale.",
+            "route": "hash-bound official regional Parquet sample / controlled locator"
+          },
+          {
+            "can_execute": false,
+            "code_estimate_microusd": 0,
+            "country_code": "SG",
+            "endpoints": [
+              "https://places.googleapis.com/v1/places:searchText"
+            ],
+            "field_mask": "places.id,nextPageToken",
+            "max_bytes": 1048576,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 1,
+            "permitted_save_fields": [
+              "source_record_id"
+            ],
+            "price_basis": "local code reviewed 2026-10-09; live billing/terms not verified",
+            "provider": "google_places",
+            "rank": 4,
+            "reason": "No approved key/project/quota or source content rights; retries=0, max_pages=1, no details/contacts calls; ID-only persistence ceiling.",
+            "route": "Text Search IDs-only one page",
+            "sku": "text_search_ids"
+          }
+        ],
+        "scope_requirement": "Owner must approve exact SG region/bbox, version/asset, purpose and retention; this preview has no runnable token.",
+        "stop_conditions": [
+          "approval_missing_or_expired",
+          "source_version_or_endpoint_change",
+          "rights_or_country_mismatch",
+          "request_byte_or_cost_limit",
+          "ambiguous_commit",
+          "one_representative_sample_complete"
+        ]
+      }
+    },
+    "sg_acra": {
+      "request_id": "65996467-4d03-44ca-84ea-a295387c8e69"
+    }
+  },
+  "routes": [],
+  "pageErrors": [],
+  "completed": false,
+  "stage": "failed",
+  "failure": "locator.click: Timeout 18000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '来源授权与审批', exact: true })\u001b[22m\n\n    at panel (D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\verify-d9.mjs:37:189)\n    at async openRecord (D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\verify-d9.mjs:38:55)\n    at async action (D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\verify-d9.mjs:42:2)\n    at async file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/scripts/verify-d9.mjs:61:3"
+}

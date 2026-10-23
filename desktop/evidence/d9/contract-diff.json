@@ -1,0 +1,10 @@
+{
+  "added_operations": [
+    "GET /v1/experience/cross-source/{id}",
+    "GET /v1/experience/retained-sources"
+  ],
+  "removed_operations": [],
+  "changed_existing_operations": [],
+  "changed_schemas": [],
+  "review": "Two fixed read-only, RBAC/country scoped discovery routes; existing operations unchanged. Current FastAPI schema does not expose internal ProviderRecord/Batch pending map DTOs. No raw map ingestion or source permission mutation API."
+}

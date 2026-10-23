@@ -168,7 +168,7 @@ class EvidenceManager:
         e=self.session.get(FieldEvidence,a.evidence_id)
         latest=self.session.scalar(select(FieldAction.id).where(FieldAction.evidence_id==e.evidence_id).order_by(FieldAction.created_at.desc(),FieldAction.id.desc()))
         if latest!=a.id or self._snapshot(e)!=json.loads(a.after_json):raise ValueError('field_changed_since_action')
-        before=json.loads(a.before_json); current=self._snapshot(e)
+        before=json.loads(a.before_json);before.pop('_api',None); current=self._snapshot(e)
         undo=self._event(e,'undo',actor,reason,current,before,reverses=a.id)
         self._restore(e,before);return undo
 

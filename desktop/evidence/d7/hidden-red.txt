@@ -1,0 +1,41 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_http_query_cannot_search_hidden_odbl_fields _______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-hidden-red/test_http_query_cannot_search_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B3FD038050>
+
+    def test_http_query_cannot_search_hidden_odbl_fields(tmp_path,monkeypatch):
+        from verdantrock_leads.api.app import _lead
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery,LeadView
+        store,_=setup_store(tmp_path)
+        app=LeadCollectionService(tmp_path/'leads.sqlite3',tmp_path/'osm_leads.sqlite3')
+        row=LeadView(id='hidden',kind='map_place',provider='osm',source_record_id='secret-id',country_code='SG',
+            fields={'company_name':'SECRET TEST COMPANY'},review_status='pending',confirmations={},attribution='ODbL',permitted_destinations=['odbl_review_only'])
+        monkeypatch.setattr(app,'_views',lambda *args:([row],False))
+>       assert app.query(LeadQuery(provider='osm',text='SECRET'),projection=_lead).items==[]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_ingress.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (<verdantrock_leads.lead_collection.service.LeadCollectionService object at 0x000002B38070A3C0>, LeadQuery(country_cod...gion=None, industry=None, provider='osm', kind=None, review_status=None, text='SECRET', bbox=None, limit=50, offset=0))
+kwargs = {'projection': <function _lead at 0x000002B3808FBD70>}
+
+    @wraps(function)
+    def call(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except LeadError:
+            raise
+        except (OSError, sqlite3.DatabaseError, SQLAlchemyError):
+            raise LeadError('database_unavailable') from None
+        except (ValueError, TypeError, KeyError):
+>           raise LeadError('invalid_input') from None
+E           verdantrock_leads.lead_collection.errors.LeadError: invalid_input
+
+src\verdantrock_leads\lead_collection\errors.py:35: LeadError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_ingress.py::test_http_query_cannot_search_hidden_odbl_fields
+1 failed in 4.29s

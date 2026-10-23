@@ -1,0 +1,183 @@
+....FFF......                                                            [100%]
+================================== FAILURES ===================================
+____________ test_worker_transaction_and_restart_original_receipt _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000013FDFFB6270>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_worker_transaction_and_restart_original_receipt(publication):
+        from verdantrock_leads.worker.runtime import Worker
+>       worker,store,run=approved(publication)
+                         ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d10_worker.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d10_worker.py:28: in approved
+    row=service.validate(p['actors']['researcher'],'d10-test-validate',row['id'],row['revision'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:140: in validate
+    return self.management._command(actor,key,revision,'publication_validate',identity,{},work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\service.py:144: in _command
+    return self._execute_command(actor,key,revision,action,target,payload,work,admin=admin)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\service.py:163: in _execute_command
+    result=work(con,row)
+           ^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:137: in work
+    snapshot=self._compile(con,PublicationDraft.model_validate(row['value']['draft']),actor)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:103: in _compile
+    permission=self.worker.publication_gate(spec)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\service.py:56: in publication_gate
+    return gate(self,spec)
+           ^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\authorization_bridge.py:16: in gate
+    service._provider_gate(spec)
+src\verdantrock_leads\worker\service.py:35: in _provider_gate
+    self.provider_registry.validate(spec,self.path);return
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\osm_package_provider.py:61: in validate
+    def validate(self,spec,worker_path):self.adapter.validate(spec,worker_path)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.osm_package_provider.OsmPackageProvider object at 0x0000013FE0D06BA0>
+spec = TaskSpec(scope=CollectionScope(country_code='SG', region='sg_west_tile8', industries=['ready_mix_concrete_manufacturer...=1048576, max_cost_usd=Decimal('0'))), compile_hash='40a00bffb3361f1336c5cbdc876548cf80e3537d15f9e29f4465ef95a549ab3c')
+worker_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-worker/test_worker_transaction_and_re0/worker.sqlite3')
+
+    def validate(self,spec,worker_path):
+        from .store import protect
+        protect(Path(worker_path))
+        if (spec.handler!='provider' or spec.provider!='osm' or spec.acra_selection is not None
+            or spec.scope.country_code!='SG' or spec.scope.region!='sg_west_tile8' or spec.scope.purposes!=['place_discovery']
+            or spec.limits.max_requests!=0 or spec.limits.max_cost_usd!=0 or spec.limits.max_records>20 or spec.limits.max_bytes>1048576
+>           or Path(worker_path).resolve().parent!=self.database.parent):raise WorkerError('authorization_scope')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           verdantrock_leads.worker.contracts.WorkerError: authorization_scope
+
+src\verdantrock_leads\worker\osm_package_provider.py:37: WorkerError
+_______________ test_unknown_target_result_locks_without_retry ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000013FE00C5A90>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013FE18722C0>
+
+    def test_unknown_target_result_locks_without_retry(publication,monkeypatch):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.osm_ingress import OsmIngress
+>       worker,store,run=approved(publication)
+                         ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d10_worker.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d10_worker.py:28: in approved
+    row=service.validate(p['actors']['researcher'],'d10-test-validate',row['id'],row['revision'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:140: in validate
+    return self.management._command(actor,key,revision,'publication_validate',identity,{},work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\service.py:144: in _command
+    return self._execute_command(actor,key,revision,action,target,payload,work,admin=admin)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\service.py:163: in _execute_command
+    result=work(con,row)
+           ^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:137: in work
+    snapshot=self._compile(con,PublicationDraft.model_validate(row['value']['draft']),actor)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:103: in _compile
+    permission=self.worker.publication_gate(spec)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\service.py:56: in publication_gate
+    return gate(self,spec)
+           ^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\authorization_bridge.py:16: in gate
+    service._provider_gate(spec)
+src\verdantrock_leads\worker\service.py:35: in _provider_gate
+    self.provider_registry.validate(spec,self.path);return
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\osm_package_provider.py:61: in validate
+    def validate(self,spec,worker_path):self.adapter.validate(spec,worker_path)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.osm_package_provider.OsmPackageProvider object at 0x0000013FE00C5310>
+spec = TaskSpec(scope=CollectionScope(country_code='SG', region='sg_west_tile8', industries=['ready_mix_concrete_manufacturer...=1048576, max_cost_usd=Decimal('0'))), compile_hash='65eef8e4f778ef7a766293ae5f2bb79e4751c4b858e55698cc7427c5c00fa88f')
+worker_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-worker/test_unknown_target_result_loc0/worker.sqlite3')
+
+    def validate(self,spec,worker_path):
+        from .store import protect
+        protect(Path(worker_path))
+        if (spec.handler!='provider' or spec.provider!='osm' or spec.acra_selection is not None
+            or spec.scope.country_code!='SG' or spec.scope.region!='sg_west_tile8' or spec.scope.purposes!=['place_discovery']
+            or spec.limits.max_requests!=0 or spec.limits.max_cost_usd!=0 or spec.limits.max_records>20 or spec.limits.max_bytes>1048576
+>           or Path(worker_path).resolve().parent!=self.database.parent):raise WorkerError('authorization_scope')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           verdantrock_leads.worker.contracts.WorkerError: authorization_scope
+
+src\verdantrock_leads\worker\osm_package_provider.py:37: WorkerError
+__________ test_committed_target_interruption_uses_original_receipt ___________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000013FE01162C0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013FE0ACE9E0>
+
+        assert worker.compiled_result(run['execution_id'])['persistence'] is None
+        assert Worker(worker).run_once() is False
+    
+    
+>   def test_committed_target_interruption_uses_original_receipt(publication,monkeypatch):
+                         ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d10_worker.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d10_worker.py:28: in approved
+    p['m'].decision(p['actors']['admin'],'d10-test-approve',req['revision'],req['id'],ApprovalDecision(action='approve',reason='Synthetic dedicated storage protocol only'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:140: in validate
+    return self.management._command(actor,key,revision,'publication_validate',identity,{},work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\service.py:144: in _command
+    return self._execute_command(actor,key,revision,action,target,payload,work,admin=admin)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\service.py:163: in _execute_command
+    result=work(con,row)
+           ^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:137: in work
+    snapshot=self._compile(con,PublicationDraft.model_validate(row['value']['draft']),actor)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:103: in _compile
+    permission=self.worker.publication_gate(spec)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\service.py:56: in publication_gate
+    return gate(self,spec)
+           ^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\authorization_bridge.py:16: in gate
+    service._provider_gate(spec)
+src\verdantrock_leads\worker\service.py:35: in _provider_gate
+    self.provider_registry.validate(spec,self.path);return
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\osm_package_provider.py:61: in validate
+    from .runtime import ResultEnvelope
+                                    ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.osm_package_provider.OsmPackageProvider object at 0x0000013FE00C6C10>
+spec = TaskSpec(scope=CollectionScope(country_code='SG', region='sg_west_tile8', industries=['ready_mix_concrete_manufacturer...=1048576, max_cost_usd=Decimal('0'))), compile_hash='077f12955961abda181f7b74c34b82d6095a430d9d6cdc47bbe3f48c36081bb9')
+worker_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-worker/test_committed_target_interrup0/worker.sqlite3')
+
+    def validate(self,spec,worker_path):
+        from .store import protect
+        protect(Path(worker_path))
+        if (spec.handler!='provider' or spec.provider!='osm' or spec.acra_selection is not None
+            or spec.scope.country_code!='SG' or spec.scope.region!='sg_west_tile8' or spec.scope.purposes!=['place_discovery']
+            or spec.limits.max_requests!=0 or spec.limits.max_cost_usd!=0 or spec.limits.max_records>20 or spec.limits.max_bytes>1048576
+>           or Path(worker_path).resolve().parent!=self.database.parent):raise WorkerError('authorization_scope')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           verdantrock_leads.worker.contracts.WorkerError: authorization_scope
+
+src\verdantrock_leads\worker\osm_package_provider.py:37: WorkerError
+=========================== short test summary info ===========================
+FAILED tests/test_d10_worker.py::test_worker_transaction_and_restart_original_receipt
+FAILED tests/test_d10_worker.py::test_unknown_target_result_locks_without_retry
+FAILED tests/test_d10_worker.py::test_committed_target_interruption_uses_original_receipt
+3 failed, 10 passed in 43.05s

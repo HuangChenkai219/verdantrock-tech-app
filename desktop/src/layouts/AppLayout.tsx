@@ -14,7 +14,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <ToastHost />
-      <DemoStatus live={["/leads/database","/leads/tasks","/leads/logs"].includes(pathname)}/>
+      <DemoStatus live={pathname.startsWith("/material/")||pathname.startsWith("/customers/")||["/workbench","/leads/overview","/leads/database","/leads/tasks","/leads/logs","/leads/config","/leads/sources","/settings/account","/settings/notifications","/settings/module/leads"].includes(pathname)}/>
     </div>
   );
 }

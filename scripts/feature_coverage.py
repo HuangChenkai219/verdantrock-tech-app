@@ -34,14 +34,18 @@ def source_extras(root):
     """Include owned launch/test entry points as well as native policy surfaces."""
     extras=[*(root/'desktop/src-tauri/src').rglob('*.rs'),
             *(root/'desktop/src-tauri/capabilities').glob('*.json'),
+            *(root/'desktop/src-tauri/permissions').rglob('*.toml'),
             root/'desktop/src-tauri/tauri.conf.json',root/'desktop/src-tauri/build.rs',
             *(root/'scripts').glob('*.py'),*(root/'scripts').glob('*.ps1'),
+            *(root/'scripts').glob('*.mjs'),
             *(root/'desktop/scripts').glob('*.py'),*(root/'desktop/scripts').glob('*.ps1'),
             *(root/'desktop/scripts').glob('*.mjs'),*(root/'desktop/tests').glob('*.test.mjs'),
-            *(root/'tests').glob('test_d14*.py'),root/'tests/test_feature_coverage.py',
-            root/'pyproject.toml',root/'desktop/package.json',root/'desktop/src-tauri/Cargo.toml']
+            *(root/'tests').glob('test_d*.py'),root/'tests/test_feature_coverage.py',
+            root/'pyproject.toml',root/'desktop/package.json',root/'desktop/package-lock.json',root/'desktop/src-tauri/Cargo.toml',root/'desktop/src-tauri/Cargo.lock']
     for directory in ('config','configs'):
         extras.extend(p for p in (root/directory).rglob('*') if p.is_file() and p.suffix in {'.yaml','.yml','.json','.toml'} and 'catalog_backups' not in p.parts)
+    extras.extend(p for p in (root/'src/verdantrock_leads/lead_collection/offline_fixtures').glob('*')
+        if p.is_file() and p.suffix in {'.json','.csv','.parquet'})
     return extras
 
 def inventory(template=TEMPLATE):
@@ -194,7 +198,7 @@ def render(catalog,live):
     rows=[]
     for f in features:
         rows.append([json.dumps(f[k],ensure_ascii=False) if k=='evidence' else operations[f['id']] if k=='apis' else f[k] for k in fields])
-    intro='# 全量业务功能覆盖矩阵\n\n生成自 `features.json`，不得直接编辑本文件。审计通过表示分类与变化检查完整，不表示所有功能已实现。\n\n状态分别记录；`historical_native` 为已有 Windows 隔离证据，本轮未重新运行桌面；`backend_tests_only` 不等于桌面接通；所有业务生产身份仍未开放。\n\n本表按业务能力分行，具体每一个源码控件（含动态菜单、表单、Modal/Drawer回调及未渲染旧代码）见 `CONTROL_MATRIX.csv`。动态集合按渲染定义登记，不能当作每个运行实例已实测。\n\n'
+    intro='# 全量业务功能覆盖矩阵\n\n生成自 `features.json`，不得直接编辑本文件。审计通过表示分类与变化检查完整，不表示所有功能已实现。\n\n状态分别记录；`historical_native` 为已保存的 Windows 隔离证据，具体阶段和本轮重测范围以功能行JSON及验收报告为准；`backend_tests_only` 不等于桌面接通；所有业务生产身份仍未开放。\n\n本表按业务能力分行，具体每一个源码控件（含动态菜单、表单、Modal/Drawer回调及未渲染旧代码）见 `CONTROL_MATRIX.csv`。动态集合按渲染定义登记，不能当作每个运行实例已实测。\n\n'
     outputs={'FEATURE_MATRIX.md':intro+table(headers,[[('; '.join(map(str,v)) if isinstance(v,list) else v) for v in row] for row in rows]),'FEATURE_MATRIX.csv':csv_text(headers,rows)}
     controlrows=[]
     for c in live['controls']:
@@ -210,7 +214,7 @@ def render(catalog,live):
         outputs[filename]=f'# {title}\n\n从唯一功能目录生成；局部实现不等于完成。建议交互位置沿用现有组件，不在本轮补做功能。\n\n'+table(['ID / 功能','已有 / 缺少','入口或建议交互','优先级 / 任务'],[[f['id']+' '+f['name'],f['issue'],f['page']+' '+f['entry'],f['priority']+' / '+f['task']] for f in items])
     outputs['PRIORITIES.md']='# 缺口优先级与任务归属\n\nP0：持续安全阻断，不自动开放。P1：已批准阶段的最小闭环与关键回归。P2：下一业务子任务。P3：独立后续模块。Release 均 Deferred / Pending Owner Approval。任务归属为建议，不构成启动或授权。\n\n'+table(['ID / 功能','优先级','建议任务','差距'],[[f['id']+' '+f['name'],f['priority'],f['task'],f['issue']] for f in sorted(features,key=lambda f:(f['priority'],f['id'])) if f['issue']])
     apirows=[[op,', '.join(catalog['apis'][op]['features'])] for op in live['apis']]
-    outputs['API_MAP.md']='# 当前公开 API 到功能映射\n\n基于当前 create_app().openapi()，没有发送请求或启动服务。路由已注册不表示 D1.3 隔离启动器已配置对应服务；管理/导出目前 management_unconfigured。\n\n'+table(['操作','功能 ID'],apirows)
+    outputs['API_MAP.md']='# 当前公开 API 到功能映射\n\n基于当前 create_app().openapi()，没有发送请求或启动服务。路由已注册不表示 D1.3 隔离启动器已配置对应服务；当前只读/草稿/完整隔离组合根不同，是否装配管理与发布服务以对应启动模式和原生验收为准。\n\n'+table(['操作','功能 ID'],apirows)
     outputs['CLI_MAP.md']='# Python CLI 定义到功能映射\n\n从AST提取常量和字面量循环，列出parser上下文与来源行；这是定义位置，不是可直接粘贴执行的完整命令，更不构成执行授权。动态无法解析的定义必须人工检查。内部lease/claim/reserve不强制按钮化。\n\n'+table(['源码与行','parser','命令定义','功能ID'],[[c['file']+':'+str(c['line']),c['parser'],c['command'],', '.join(catalog['cli'][c['id']]['features'])] for c in live['cli']])
     outputs['SOURCE_MAP.json']=json.dumps({'sources':catalog['sources'],'requirements':catalog['requirements'],'symbols':live['symbols'],'cli':live['cli']},ensure_ascii=False,indent=2)+'\n'
     outputs['REQUIREMENTS_INDEX.md']='# 需求与历史报告来源索引\n\n此索引证明文档纳入变化检查，不表示每段历史描述当前仍成立。核心需求按业务功能行人工核对，历史验收不转换为当前实测；草案/参考设计不等于已实现或新的执行授权。\n\n'+table(['项目文档','关联功能ID'],[[path,', '.join(item['features'])] for path,item in catalog['requirements'].items()])+'\n## 本对话明确要求\n\n'+table(['来源ID','要求摘要'],list(catalog.get('user_requirements',{}).items()))

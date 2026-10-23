@@ -1,0 +1,2630 @@
+{
+  "schema_version": 1,
+  "stage": "D6",
+  "date": "2026-10-21",
+  "authoritative_ledger": "docs/d6/issues.json",
+  "rules": "不删除旧登记；CLOSED需具体证据。READY_PENDING_EXTERNAL_APPROVAL不是实际联网/生产通过；范围外问题保留UNRESOLVED。",
+  "allowed_statuses": [
+    "CLOSED_IMPLEMENTED",
+    "CLOSED_REPLACED",
+    "READY_PENDING_EXTERNAL_APPROVAL",
+    "UNRESOLVED"
+  ],
+  "source_files": [
+    "DEFERRED_ISSUES_REGISTER.md",
+    "desktop/D1_5_OPEN_ISSUES.md",
+    "desktop/D2_OPEN_ISSUES.md",
+    "desktop/D3_OPEN_ISSUES.md",
+    "desktop/D1_3_ACCEPTANCE.md",
+    "desktop/D1_4A_ACCEPTANCE.md",
+    "desktop/D1_4B_ACCEPTANCE.md",
+    "desktop/D1_4C1_ACCEPTANCE.md",
+    "desktop/D1_4C_ACCEPTANCE.md",
+    "desktop/D1_5_ACCEPTANCE.md",
+    "desktop/D2_ACCEPTANCE.md",
+    "desktop/D3_ACCEPTANCE.md",
+    "desktop/D4_ACCEPTANCE.md",
+    "desktop/D5_ACCEPTANCE.md"
+  ],
+  "issues": [
+    {
+      "id": "D6-ACRA-COMPAT",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D6",
+          "record": "ACRA目录/版本/Filtered Download/Datastore兼容性",
+          "historical_only": true
+        }
+      ],
+      "module": "ACRA目录/版本/Filtered Download/Datastore兼容性",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "历史Filtered Download已成功；远端Datastore兼容性未知，禁止用未经授权请求修补证据。",
+      "impact": "ACRA目录/版本/Filtered Download/Datastore兼容性",
+      "code_locations": [
+        "src/verdantrock_leads/b2b_sources/acra"
+      ],
+      "repair_plan": "复用历史已成功Filtered Download及当前strict projection/SSIC/法人筛选；27条原CSV/transport回归由Provider分支执行。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "TASK5_2_4_ACCEPTANCE_REPORT.md",
+          "scope": "historical real Filtered Download success, not D6 rerun"
+        },
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "offline ACRA normalization/failures only"
+        }
+      ],
+      "remaining": "Datastore远端参数/当前版本语义没有本轮真实请求；官方文档只读核查不是采集验收。",
+      "scope": "leads",
+      "scoped_reviews": [
+        {
+          "stage": "D8",
+          "status": "READY_PENDING_EXTERNAL_APPROVAL",
+          "scope": "Historical REAL retained ACRA -> approved isolated Worker -> original M1 canonical store -> native read/review/restart; NOT new collection or production.",
+          "evidence": [
+            "desktop/D8_ACCEPTANCE.md",
+            "desktop/evidence/d8/e2e.json",
+            "desktop/evidence/d8/review-e2e.json",
+            "desktop/evidence/d8/integrity.json"
+          ],
+          "remaining": "New source observations and Overture real Worker business ingress not accepted; source-specific rights/external approval still required."
+        },
+        {
+          "stage": "D9",
+          "status": "UNRESOLVED",
+          "scope": "Real retained map DTO and permission-first assessment implemented; only historical real ACRA Worker canonical ingress accepted.",
+          "evidence": [
+            "desktop/D9_ACCEPTANCE.md",
+            "desktop/evidence/d9/source-audit.json",
+            "desktop/evidence/d9/e2e.json",
+            "desktop/evidence/d9/cross-final.txt"
+          ],
+          "remaining": "No new external collection or real SG second-source business admission; current map Worker transactional admission is not implemented/authorized. Original parent status and prior evidence retained."
+        }
+      ]
+    },
+    {
+      "id": "D6-CHINA-SOURCES",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D6",
+          "record": "高德与中国登记来源准入",
+          "historical_only": true
+        }
+      ],
+      "module": "中国高德及登记来源",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "独立来源/国家/产品/字段/费用与使用权未完成准入，不作为已接通第二来源。",
+      "impact": "高德与中国登记来源准入",
+      "code_locations": [
+        "config/providers.yaml"
+      ],
+      "repair_plan": "单独国家/产品/费用/用途/保存规则准入，不加入已接通计数。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "实现准入边界核查与安全关闭，不代表高德/登记适配器已开发。",
+      "scope": "leads"
+    },
+    {
+      "id": "D6-ETEAMS",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D6",
+          "record": "E-teams映射与投递边界",
+          "historical_only": true
+        }
+      ],
+      "module": "E-teams只读映射预览",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "当前源码未找到既有正式E-teams投递实现或合法连接；不能伪造发送或回执。",
+      "impact": "E-teams映射与投递边界",
+      "code_locations": [
+        "src/verdantrock_leads/api/eteams_routes.py"
+      ],
+      "repair_plan": "固定草案字段映射、admin/sales门禁、crm_projection重验、payload=null/transmitted=false。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/permission",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "4 E-teams HTTP cases; includes eligible source still blocked"
+        }
+      ],
+      "remaining": "真实连接/schema/用途许可与持久发送/幂等回执尚无实现；无发送操作，不能以preview当请求已保存。",
+      "scope": "leads"
+    },
+    {
+      "id": "D6-LEGACY-CONFIG",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D6",
+          "record": "旧规划与M3.1配置权威迁移",
+          "historical_only": true
+        }
+      ],
+      "module": "旧规划与M3.1配置权威迁移",
+      "implementation_class": "existing_implementation_needs_migration",
+      "status": "UNRESOLVED",
+      "actual_cause": "旧CLI可写旧规则库，不能与已发布M3配置并存为第二套执行权威。",
+      "impact": "旧规划与M3.1配置权威迁移",
+      "code_locations": [
+        "src/verdantrock_leads/search_planning/cli.py"
+      ],
+      "repair_plan": "旧global配置写入与执行CLI在读取/写入前拒绝；保留只读目录与dry-run。M3.1编译/发布是当前权威。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "legacy CLI refusal, real dependency comparison and saved config compilation"
+        },
+        {
+          "path": "desktop/evidence/d6/contract-diff.json",
+          "scope": "179 baseline operations compared, only map changes"
+        }
+      ],
+      "remaining": "实际legacy comparison不等价，旧geo-load/boundary-fetch及完整规则迁移未有新受控契约；禁止声称完整迁移。",
+      "scope": "leads"
+    },
+    {
+      "id": "D6-MULTISOURCE-INGRESS",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D6",
+          "record": "多源Worker结果标准化入库",
+          "historical_only": true
+        }
+      ],
+      "module": "多源Worker结果标准化入库",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "纯预览和动态重放不等于标准化持久化；ODbL必须独立存储。",
+      "impact": "多源Worker结果标准化入库",
+      "code_locations": [
+        "src/verdantrock_leads/worker/compiled_provider.py"
+      ],
+      "repair_plan": "当前仅固定离线标准化结果，保持ingested=false；后续须在既有来源分区与Worker事务交接中审查最小安全持久化。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/records/osm/batch/ingested",
+          "value": false
+        },
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/records/overture/batch/ingested",
+          "value": false
+        }
+      ],
+      "remaining": "D7已完成专用测试命名空间持久化及Windows重启回读；仍未实现真实Provider记录到正式业务候选的完整入库路径，父问题不关闭。",
+      "scope": "leads",
+      "stage_reviews": [
+        {
+          "stage": "D7",
+          "summary": "D7已完成专用测试命名空间持久化及Windows重启回读；仍未实现真实Provider记录到正式业务候选的完整入库路径，父问题不关闭。",
+          "evidence": [
+            "desktop/D7_ACCEPTANCE.md",
+            "desktop/evidence/d7/e2e.json",
+            "desktop/evidence/d7/backend-targeted-final.txt"
+          ],
+          "parent_status_preserved": true
+        }
+      ],
+      "scoped_resolutions": [
+        {
+          "stage": "D7",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "fixed synthetic test persistence / native readback only",
+          "production_authorized": false
+        }
+      ],
+      "scoped_reviews": [
+        {
+          "stage": "D8",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "Historical REAL retained ACRA -> approved isolated Worker -> original M1 canonical store -> native read/review/restart; NOT new collection or production.",
+          "evidence": [
+            "desktop/D8_ACCEPTANCE.md",
+            "desktop/evidence/d8/e2e.json",
+            "desktop/evidence/d8/review-e2e.json",
+            "desktop/evidence/d8/integrity.json"
+          ],
+          "remaining": "New source observations and Overture real Worker business ingress not accepted; source-specific rights/external approval still required."
+        },
+        {
+          "stage": "D9",
+          "status": "UNRESOLVED",
+          "scope": "Real retained map DTO and permission-first assessment implemented; only historical real ACRA Worker canonical ingress accepted.",
+          "evidence": [
+            "desktop/D9_ACCEPTANCE.md",
+            "desktop/evidence/d9/source-audit.json",
+            "desktop/evidence/d9/e2e.json",
+            "desktop/evidence/d9/cross-final.txt"
+          ],
+          "remaining": "No new external collection or real SG second-source business admission; current map Worker transactional admission is not implemented/authorized. Original parent status and prior evidence retained."
+        },
+        {
+          "stage": "D10",
+          "date": "2026-10-23",
+          "result": "OSM hash-bound package/approval/ODbL transaction protocol implemented and synthetic-tested; no newly approved SG real source or real map ingress evidence",
+          "evidence": [
+            "desktop/D10_ACCEPTANCE.md",
+            "desktop/evidence/d10/e2e.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D6-PROVIDER-CONTRACT",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D6",
+          "record": "统一Provider协议与离线失败分支",
+          "historical_only": true
+        }
+      ],
+      "module": "统一离线Provider输入输出",
+      "implementation_class": "implemented_verified",
+      "status": "UNRESOLVED",
+      "actual_cause": "原四源适配分散，需统一有界输入/输出和来源独立身份。",
+      "impact": "统一Provider协议与离线失败分支",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/provider_protocol.py"
+      ],
+      "repair_plan": "新增typed ProviderQuery/Record/Batch，固定hash离线SG ACRA/OSM/Overture及MY OSM；旧实际来源协议不伪造通用搜索。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "16 D6 Provider cases and compiler integration"
+        },
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/osm_approved_worker",
+          "value": true
+        }
+      ],
+      "remaining": "D7固定合成协议已绑定批次事务和原回执，真实DTO、跨Provider法人证据及观测时间/版本更新语义仍未完成真实验证。",
+      "scope": "leads",
+      "stage_reviews": [
+        {
+          "stage": "D7",
+          "summary": "D7固定合成协议已绑定批次事务和原回执，真实DTO、跨Provider法人证据及观测时间/版本更新语义仍未完成真实验证。",
+          "evidence": [
+            "desktop/D7_ACCEPTANCE.md",
+            "desktop/evidence/d7/e2e.json",
+            "desktop/evidence/d7/backend-targeted-final.txt"
+          ],
+          "parent_status_preserved": true
+        }
+      ],
+      "scoped_resolutions": [
+        {
+          "stage": "D7",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "fixed synthetic test persistence / native readback only",
+          "production_authorized": false
+        }
+      ],
+      "scoped_reviews": [
+        {
+          "stage": "D8",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "Historical REAL retained ACRA -> approved isolated Worker -> original M1 canonical store -> native read/review/restart; NOT new collection or production.",
+          "evidence": [
+            "desktop/D8_ACCEPTANCE.md",
+            "desktop/evidence/d8/e2e.json",
+            "desktop/evidence/d8/review-e2e.json",
+            "desktop/evidence/d8/integrity.json"
+          ],
+          "remaining": "New source observations and Overture real Worker business ingress not accepted; source-specific rights/external approval still required."
+        },
+        {
+          "stage": "D9",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "Real retained map DTO and permission-first assessment implemented; only historical real ACRA Worker canonical ingress accepted.",
+          "evidence": [
+            "desktop/D9_ACCEPTANCE.md",
+            "desktop/evidence/d9/source-audit.json",
+            "desktop/evidence/d9/e2e.json",
+            "desktop/evidence/d9/cross-final.txt"
+          ],
+          "remaining": "No new external collection or real SG second-source business admission; current map Worker transactional admission is not implemented/authorized. Original parent status and prior evidence retained."
+        },
+        {
+          "stage": "D10",
+          "date": "2026-10-23",
+          "result": "OSM hash-bound package/approval/ODbL transaction protocol implemented and synthetic-tested; no newly approved SG real source or real map ingress evidence",
+          "evidence": [
+            "desktop/D10_ACCEPTANCE.md",
+            "desktop/evidence/d10/e2e.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DI-001",
+      "original_id": "DI-001",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 71,
+          "record": "| DI-001 / M1 Overture / P1 | SG 单资产映射未建立；尚无 SG 真实地点 | 原 Discovery、Supplemental 证据审核、M1.3.2.1 离线受控单 GET 入口 | 保留 waiting_metadata_admission；TechnicalAdmission/业务许可关闭；不能说 SG 双来源完成 | 若用户另批，原严格范围最多一次 Release GET；仍无文件级证据即停止本分支，Post-Shell 再评估 Locator；不自动追加 STAC/Parquet/Registry |",
+          "historical_only": true
+        }
+      ],
+      "module": "Overture区域定位",
+      "implementation_class": "existing_implementation_needs_migration",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "STAC不能证明每个全球Parquet资产的SG范围；旧路径等待metadata admission。",
+      "impact": "离线Parquet技术路径已测；真实SG数据、资产准入和业务权利待批。",
+      "code_locations": [
+        "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py"
+      ],
+      "repair_plan": "可信宿主按固定官方资产策略、digest、字节及行组/逐条bbox定位；真实资产仍需许可。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "离线Parquet技术路径已测；真实SG数据、资产准入和业务权利待批。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-002",
+      "original_id": "DI-002",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 72,
+          "record": "| DI-002 / 身份 / P1 | 真实企业微信 SSO 暂缓 | M3.3.1 Gateway、HTTPS 隔离演练、UUID/RBAC/撤销及审计保留 | 正式受保护入口仍 503；开发身份仅隔离库、回环、短时会话；不得用模板 app-session 当 API 身份 | 外壳完成后独立批准公司参数、HTTPS和一次真实联调，再做生产身份验收 |",
+          "historical_only": true
+        }
+      ],
+      "module": "正式身份",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "正式企业微信身份与公司参数未准入。",
+      "impact": "非D6正式SSO任务；fixture登录不证明员工身份。",
+      "code_locations": [
+        "src/verdantrock_leads/management/wecom.py"
+      ],
+      "repair_plan": "沿原身份网关，保持正式入口关闭。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6正式SSO任务；fixture登录不证明员工身份。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-003",
+      "original_id": "DI-003",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 73,
+          "record": "| DI-003 / M2 / P1 | 真实 Provider 每日自动采集尚未业务验收，无正式常设授权 | M2.1 Mock ACRA 受控引擎接线、权威预算、故障/对账恢复；本轮重跑子进程 | real_network_enabled=false；不能从客户端翻开 isolated_only；不自动恢复未知请求 | 来源准入、可信执行环境、有界真实授权/唯一账本验收；M4-Production 前 |",
+          "historical_only": true
+        }
+      ],
+      "module": "真实常设采集",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "有离线引擎但无正式来源/常设授权及真实联网统一验收。",
+      "impact": "真实联网、常设授权、唯一账本和来源范围须单独批准。",
+      "code_locations": [
+        "src/verdantrock_leads/worker/runtime.py"
+      ],
+      "repair_plan": "复用Worker预算、配置审批、许可和请求对账；不启动真实来源。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "真实联网、常设授权、唯一账本和来源范围须单独批准。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-004",
+      "original_id": "DI-004",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 74,
+          "record": "| DI-004 / 企业核实 / P1 | 7 条真实 ACRA 仅登记候选；SG 真实关联未知 | 既有来源证据/独立核实任务；M1 隔离建议/复核/撤销 | 无可靠证据不确认生产、工厂、销售；Review 与 Sales 分开 | 获权地图资料和独立法人/设施证据，人工审查；Post-Shell/M4-Production |",
+          "historical_only": true
+        }
+      ],
+      "module": "企业与工厂独立核实",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "7条ACRA是登记候选，登记名不是生产/工厂或Sales证据。",
+      "impact": "真实地点、法人和设施证据仍未提供；历史判断保持不变。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/relationships.py"
+      ],
+      "repair_plan": "复用独立证据复核与关系状态机。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "真实地点、法人和设施证据仍未提供；历史判断保持不变。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-005",
+      "original_id": "DI-005",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 75,
+          "record": "| DI-005 / 地图 / P1 | 底图显示服务、真实 SG 点位未验收 | M3 MapPlace、坐标/地址类型/许可投影，Mock 验收 | 保留 API；缺坐标 null，不地理编码猜工厂；不自动外开地图 | 独立地图显示准入、署名、真实样本；D1 保留入口、后续开启 |",
+          "historical_only": true
+        }
+      ],
+      "module": "地图底图和真实点位",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "许可坐标投影与底图授权不同；缺少获准底图与真实SG样本。",
+      "impact": "本轮仅合成许可坐标；实际底图/真实SG显示仍待准入。",
+      "code_locations": [
+        "desktop/src/api/PlaceMap.tsx"
+      ],
+      "repair_plan": "无外网SVG坐标组件、显式来源署名与坐标范围校验。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "本轮仅合成许可坐标；实际底图/真实SG显示仍待准入。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-006",
+      "original_id": "DI-006",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 76,
+          "record": "| DI-006 / 来源扩展 / P1 | 未验收国家和 Google/高德/百度等范围不具完整业务证据；OSM 端点政策待确认 | 既有各 Provider、Router、许可和预算研究/有界历史请求保留 | 按具体范围 disabled/conditional；不是所有 Provider 接口都缺实现 | 每国/产品/用途有界真实验证，不要求先接齐全球；Post-Shell |",
+          "historical_only": true
+        }
+      ],
+      "module": "多国来源准入",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "来源、国家、产品和用途权限不能以同一Provider代码推定；第三方Overpass政策独立。",
+      "impact": "尚无所有国家/Google/高德/登记来源合法实际业务证据。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/provider_protocol.py"
+      ],
+      "repair_plan": "固定离线SG三格式/MY OSM验证，Google不收费，未授权国家关闭。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "尚无所有国家/Google/高德/登记来源合法实际业务证据。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-007",
+      "original_id": "DI-007",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 77,
+          "record": "| DI-007 / 运维 / P1 | 正式部署、TLS、管理库初始化、备份运维尚未生产验收 | M3.2 隔离初始化/升级演练；物理部署 Undecided | 仅 localhost 开发；正式业务关闭，不将本地验收变为部署决定 | 公司独立决定可信环境及运行参数，M4-Production |",
+          "historical_only": true
+        }
+      ],
+      "module": "生产运维",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "正式部署、TLS、备份与可信共享环境尚未验收。",
+      "impact": "生产运维不在D6实施范围。",
+      "code_locations": [
+        "README.md"
+      ],
+      "repair_plan": "本轮仅localhost开发；Release继续待负责人批准。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "生产运维不在D6实施范围。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-008",
+      "original_id": "DI-008",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 78,
+          "record": "| DI-008 / 桌面桥 / P1 | 尚无 Tauri IPC、精确 Origin/能力权限、安装包进程管理实测 | 现有 API/Worker CLI 和 OpenAPI 已核实 | 不能加 wildcard CORS、启动任意命令或把退出桌面等同停公司 Worker | D1.2–D1.5 验证只限所需 API/文件权限、拥有进程生命周期 |",
+          "historical_only": true
+        }
+      ],
+      "module": "旧桌面宿主缺口",
+      "implementation_class": "implemented_verified",
+      "status": "CLOSED_REPLACED",
+      "actual_cause": "原M4时无桌面IPC；D1至D5已经用受控原生桥替代该旧状态。",
+      "impact": "安装器另列DI-016；不能据桥接验收开放生产或通用执行。",
+      "code_locations": [
+        "desktop/src-tauri/src/bridge.rs"
+      ],
+      "repair_plan": "复用精确本地URL、枚举、能力与所属进程验证。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/connection",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/routes",
+          "value": true
+        }
+      ],
+      "remaining": "安装器另列DI-016；不能据桥接验收开放生产或通用执行。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-009",
+      "original_id": "DI-009",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 79,
+          "record": "| DI-009 / 前端语义 / P1 | 模板自动重试、Overture 不限量、演示登录/审核/同步及前端 admin 不可作为真实策略 | 只读源码逐页映射，26 张基线截图，TypeScript 通过 | 原模板不改；未来集成只替换数据/命令接线，未实现操作显式禁用/演示；不移植安全旁路 | 用户批准 D1 后按后端约束适配；D1.3–D1.4 必验 |",
+          "historical_only": true
+        }
+      ],
+      "module": "旧模板业务语义",
+      "implementation_class": "implemented_verified",
+      "status": "CLOSED_REPLACED",
+      "actual_cause": "模板本地登录、无限量开关与Toast不能是正式业务策略。",
+      "impact": "仍为Mock的独立模块保留标识；不宣称模板所有业务已实现。",
+      "code_locations": [
+        "desktop/src/api/connection.tsx"
+      ],
+      "repair_plan": "未渲染演示与真实入口分开；服务端许可、预算、状态和拒绝反馈权威。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/permission",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/review_export_admission",
+          "value": true
+        }
+      ],
+      "remaining": "仍为Mock的独立模块保留标识；不宣称模板所有业务已实现。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-010",
+      "original_id": "DI-010",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 80,
+          "record": "| DI-010 / CRM与研发 / P1 | 视觉页面已存在，CRM/研发持久化领域 API 尚未开发 | 模板客户5页/研发6页审计 | 保留所有页面和 Mock 标识；不把线索 Company 当 CRM 主档，不以 M2 任务代替研发计划 | 后续独立模块任务，按稳定接口接共享能力；不阻断首个线索模块外壳 |",
+          "historical_only": true
+        }
+      ],
+      "module": "CRM与研发领域旧缺口",
+      "implementation_class": "implemented_verified",
+      "status": "CLOSED_REPLACED",
+      "actual_cause": "原缺独立业务领域，现D2/D3已建立独立模型/API而非把线索Company当CRM。",
+      "impact": "D2/D3遗留仍见DI-036至048；D6未重测其全流程。",
+      "code_locations": [
+        "src/verdantrock_crm/service.py"
+      ],
+      "repair_plan": "复用D2/D3已交付范围和遗留，不重复实现。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/D2_ACCEPTANCE.md",
+          "scope": "historical limited CRM acceptance; not D6 retest"
+        },
+        {
+          "path": "desktop/D3_ACCEPTANCE.md",
+          "scope": "historical R&D core acceptance; not D6 retest"
+        }
+      ],
+      "remaining": "D2/D3遗留仍见DI-036至048；D6未重测其全流程。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-011",
+      "original_id": "DI-011",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 81,
+          "record": "| DI-011 / 通知和体验 / P2 | 本地通知有接口，推送、完整工作台统计/跨模块聚合、UI细节未完成 | M3通知/审计、模板视觉/偏好已存在 | 可轮询已授权接口；缺指标显示未接入，不伪造实时总量 | D1/后续小任务；无需提前建设消息集群 |",
+          "historical_only": true
+        }
+      ],
+      "module": "通知与工作台",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "只接有明确口径的分模块数据，推送/完整跨域聚合契约缺失。",
+      "impact": "推送、全量KPI及体验细节未完成。",
+      "code_locations": [
+        "desktop/src/pages/WorkbenchPage.tsx"
+      ],
+      "repair_plan": "保留真实局部统计与unknown标识；不新建全量指标。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "推送、全量KPI及体验细节未完成。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-012",
+      "original_id": "DI-012",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 82,
+          "record": "| DI-012 / 跨平台 / P1 | 只有 Windows localhost/Chromium 实际证据，macOS/WebView 未验 | 模板只读 tsc 及浏览器预览 | 不宣称双平台通过；保留系统字体合理差异 | D1.5 在 macOS 实机验证构建、签名、路径、WebView和退出恢复 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 118,
+          "record": "| DI-012 / 跨平台 | Release延期；macOS安装包/实机验收未执行，不是Windows业务开发前置。日常仍维护可移植路径、文件权限、进程生命周期和平台依赖，逐项记录未验证内容 | 负责人明确批准Release/跨平台验收，提供对应实机及环境后独立取证 |",
+          "historical_only": true
+        }
+      ],
+      "module": "macOS发行",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "只有Windows实测，缺macOS实机和发行批准。",
+      "impact": "Deferred / Pending Owner Approval；未取消。",
+      "code_locations": [
+        "desktop/README.md"
+      ],
+      "repair_plan": "Release阶段再实机验证。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "Deferred / Pending Owner Approval；未取消。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-013",
+      "original_id": "DI-013",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 94,
+          "record": "| DI-013 / P2 | 原模板文件库横向可见性、密集表格横滚、Modal焦点圈定等原有瑕疵保留；未以桌面化重排版。26状态差异包含系统控件、抗锯齿、动效与必要演示说明，未更新正式基准 | 用户审阅desktop/VISUAL_CHECKS.md的原图/actual/diff后决定允许的视觉修补；不能宣称逐像素全匹配 |",
+          "historical_only": true
+        }
+      ],
+      "module": "模板细节",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "密集表格/横滚/Modal焦点为旧模板细节，不应借接线大改视觉。",
+      "impact": "全像素与所有交互细节未验收。",
+      "code_locations": [
+        "desktop/src/layouts/layout.css"
+      ],
+      "repair_plan": "保持原设计；已批准侧栏设置调整保留。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "全像素与所有交互细节未验收。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-014",
+      "original_id": "DI-014",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 95,
+          "record": "| DI-014 / P2 | Router6.30.6仍有2项moderate依赖告警；无SSR/hydration、无不可信路由输入，宿主只接受本地页面并拒绝新窗口，CSP阻止外网。Vite高危已在独立副本更新6.4.3修复 | 后续有界Router升级及完整路由回归；生产分发前再审计，不默认降低权限 |",
+          "historical_only": true
+        }
+      ],
+      "module": "Router依赖告警",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "历史Router moderate告警未单独升级回归。",
+      "impact": "本轮未联网npm审计或更改依赖版本。",
+      "code_locations": [
+        "desktop/package-lock.json"
+      ],
+      "repair_plan": "保留CSP/本地导航门禁；后续有界依赖升级。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "本轮未联网npm审计或更改依赖版本。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-015",
+      "original_id": "DI-015",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 96,
+          "record": "| DI-015 / P2 | 本机非敏感外观JSON仅有解析容错，尚无完整类型/范围净化；异常手改zoom可能影响可用性。正常UI限制90–110 | 后续小任务增加偏好校验与恢复默认的异常输入覆盖；不与员工认证混用 |",
+          "historical_only": true
+        }
+      ],
+      "module": "外观偏好净化",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "JSON解析容错仍不能验证所有偏好类型/zoom范围。",
+      "impact": "未在D6修改外观持久化，保留问题而非宣称清零。",
+      "code_locations": [
+        "desktop/src/utils/prefs.ts"
+      ],
+      "repair_plan": "后续集中增加本地偏好校验及恢复默认反例。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "未在D6修改外观持久化，保留问题而非宣称清零。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-016",
+      "original_id": "DI-016",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 97,
+          "record": "| DI-016 / P1（生产分发前） | 当前是Windows未签名开发EXE；无安装/卸载、自动更新、无WebView2机器安装、macOS签名公证实测。启动错误处理已实现，未破坏本机WebView2来强制复现初始化失败 | D1.5分别进行安装器、签名、更新、离线依赖及故障注入验收；当前不宣称Production Ready |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 119,
+          "record": "| DI-016 / 正式分发 | Release延期；Windows正式安装器、代码签名、macOS公证、正式自动更新、员工统一安装升级及最终发行兼容性验收均 Deferred / Pending Owner Approval。本机开发EXE可按需构建，不视为正式发行 | 负责人明确批准恢复Release，按届时功能/安全/依赖/许可要求验收；不因D1.4或其他模块完成自动启动 |",
+          "historical_only": true
+        }
+      ],
+      "module": "正式发行",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "开发EXE不具安装/签名/更新/跨机全证据。",
+      "impact": "Deferred / Pending Owner Approval。",
+      "code_locations": [
+        "desktop/src-tauri/tauri.conf.json"
+      ],
+      "repair_plan": "本轮仅debug no-bundle；正式发行延期。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "Deferred / Pending Owner Approval。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-017",
+      "original_id": "DI-017",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 107,
+          "record": "| DI-017 / P2 | 原公开 API 无全局 Worker 进程心跳；目前显示执行 heartbeat/checkpoint、阻断与对账状态，进程存活明确未知，API健康不冒充Worker健康 | 独立批准后扩展受保护运维状态接口，验证过期/断连语义；不阻断只读闭环 |",
+          "historical_only": true
+        }
+      ],
+      "module": "Worker进程健康",
+      "implementation_class": "implemented_verified",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "原API只有运行级心跳；supervisor运行时也未持续写心跳。",
+      "impact": "进程存活不证明业务或Provider健康；均明确not_assessed。",
+      "code_locations": [
+        "src/verdantrock_leads/api/runtime_status.py"
+      ],
+      "repair_plan": "固定隔离root、PID/ctime/命令/祖先/新鲜度校验，2秒宿主心跳；修复追溯已退出上层的竞态。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/connection",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "进程存活不证明业务或Provider健康；均明确not_assessed。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-018",
+      "original_id": "DI-018",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 108,
+          "record": "| DI-018 / P2 | 关系、复核及日志等有界批次未提供完整“加载更多”；界面显示 partial/后续游标与本页数量，不把当前批次当全集；未知总量保留未知 | 后续有界分页与完整DTO运行时校验加固，包含大样本/跨页/失效游标覆盖，不改变服务端权限判断 |",
+          "historical_only": true
+        }
+      ],
+      "module": "历史有界分页",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "部分入口已增下一批/日志游标，但小样本与首批不能证明所有分页组合。",
+      "impact": "超100条原生正向及全部历史分页未穷尽。",
+      "code_locations": [
+        "desktop/src/api/ConnectedWorkerPage.tsx"
+      ],
+      "repair_plan": "复用现有next_offset/after_id和真实partial。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "超100条原生正向及全部历史分页未穷尽。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-019",
+      "original_id": "DI-019",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 45,
+          "record": "| DI-019 / P1 | Review/Sales导出、历史/回执、原生受控保存未形成桌面闭环；管理服务尚未由D1.3隔离启动器装配；7候选Sales资格不足保持关闭 | EXPORT-*；D1.4-B，必须真实原生验收，不能拿63项后端测试当完成 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 58,
+          "record": "| DI-019 / P1（相关写入） | 超时/断连后查无回执不能证明未执行；保存pending并禁用再次提交，只允许查询。Tauri重载IPC回退重复分发已由宿主按键一次投递阻断，单进程1000键上限后安全拒绝 | 后续单独定义可审计人工对账/明确终态流程；不能删pending、换key、借重启盲目重发 |",
+          "historical_only": true
+        }
+      ],
+      "module": "不确定写入/旧导出缺口",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "原导出缺口已B接通；超时无回执仍不能证明未执行。",
+      "impact": "查无回执后的人工对账终态尚未完整定义，不能自动解锁换键。",
+      "code_locations": [
+        "desktop/src/api/control-flow.ts"
+      ],
+      "repair_plan": "持久pending、原key回执和宿主去重；没有可信终态时保持锁定。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "查无回执后的人工对账终态尚未完整定义，不能自动解锁换键。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-020",
+      "original_id": "DI-020",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 46,
+          "record": "| DI-020 / P1 | reject/defer已接线，缺各自独立Windows原生成功路径证据；地点Tab仅计数，无地点字段/许可详情 | REVIEW-REJECT/DEFER与LEAD-PLACE-READ；对应后续有界回归，当前不冒报通过 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 59,
+          "record": "| DI-020 / P2 | 审计仍有界批次（总量未知），可查看本批完整记录；仅撤销后端允许的最近动作。构建存在>500kB chunk提示 | 按实际数据量补加载更多/优化包体；不为此阻断当前闭环，不改原UI系统 |",
+          "historical_only": true
+        }
+      ],
+      "module": "复核及地点历史证据",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "reject/defer已有B独立原生证据；审计有界及全部地点组合仍未证实。",
+      "impact": "不借本轮新字段复核认定所有登记/地点动作重测。",
+      "code_locations": [
+        "desktop/src/api/ReviewPanel.tsx"
+      ],
+      "repair_plan": "复用历史动作证据；本轮地点许可明细/坐标示意与字段审计单独验证。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "不借本轮新字段复核认定所有登记/地点动作重测。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-021",
+      "original_id": "DI-021",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 47,
+          "record": "| DI-021 / P1–P3 | 任务写操作、配置、审批发布、关系写入、补全、legacy工具等与桌面缺口；CRM/研发等仍无真实业务后端 | 由矩阵任务列跟踪；本轮不开发所有缺失功能，不把内部函数逐一按钮化 |",
+          "historical_only": true
+        }
+      ],
+      "module": "全功能历史覆盖缺口",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "广义多模块缺口不能靠页面/API数量认定完成。",
+      "impact": "未要求/未接能力仍明确列出，不追求形式100%。",
+      "code_locations": [
+        "docs/coverage/features.json"
+      ],
+      "repair_plan": "逐项唯一目录、双向控件和实际业务证据分类。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "未要求/未接能力仍明确列出，不追求形式100%。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-022",
+      "original_id": "DI-022",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 48,
+          "record": "| DI-022 / P2 | 自动覆盖为静态定义/契约/签名与证据断言门禁，不能推断全部动态实例、视觉质量、未保存历史聊天需求或真实业务授权 | 后续每任务人工审查相关性并做受影响业务/原生回归；远程CI未配置，本机单命令已落地 |",
+          "historical_only": true
+        }
+      ],
+      "module": "静态覆盖边界",
+      "implementation_class": "implemented_verified",
+      "status": "UNRESOLVED",
+      "actual_cause": "自动签名不能证明动态实例、语义、视觉或未保存历史需求完整。",
+      "impact": "远程CI、不可恢复聊天和自动业务证明不在现有能力内。",
+      "code_locations": [
+        "scripts/feature_coverage.py"
+      ],
+      "repair_plan": "本机门禁+逐项人工映射+真实原生证据。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "远程CI、不可恢复聊天和自动业务证明不在现有能力内。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-023",
+      "original_id": "DI-023",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 33,
+          "record": "| DI-023 / P1准入 | Sales独立资格不足，真实sales角色请求返回sales_not_eligible；无正向Sales文件，正式身份/来源授权仍关闭 | EXPORT-SALES；取得独立合法资格和有效字段权后单独验收，不以Review绕过 |",
+          "historical_only": true
+        }
+      ],
+      "module": "Sales独立准入",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "历史候选缺销售资格；Review或员工角色不能代替。",
+      "impact": "正式合格来源/资格/字段范围需独立批准；不自动升级7候选。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/service.py"
+      ],
+      "repair_plan": "保留独立Sales/字段权利检查与真实拒绝。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "正式合格来源/资格/字段范围需独立批准；不自动升级7候选。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-024",
+      "original_id": "DI-024",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 34,
+          "record": "| DI-024 / P2 | 原生默认Documents保存/取消和不覆盖已验证；自定义目录/中文名/磁盘满/整进程写盘崩溃未完整实机验证。崩溃可能留新建部分文件，未知本地结果锁定，人工核验，无盲目重发 | EXPORT-SAVE/RECEIPT；后续Windows故障恢复加固；EXPORT-CLEANUP继续运维延期 |",
+          "historical_only": true
+        }
+      ],
+      "module": "原生保存故障矩阵",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "已有新文件哈希/不覆盖保护，但磁盘满/中文自定义路径/断电未全验。",
+      "impact": "不能用Rust write_new单测替代全部原生文件对话框。",
+      "code_locations": [
+        "desktop/src-tauri/src/exports.rs"
+      ],
+      "repair_plan": "保留受控用户保存与未知本地结果锁。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "不能用Rust write_new单测替代全部原生文件对话框。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-025",
+      "original_id": "DI-025",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 35,
+          "record": "| DI-025 / P2 | ACRA单来源7条；地区正样本/多国/Overture导出、跨100条原生分页无数据证据。作业分页已接，审计/尝试仅本批；Vite包体>500kB提示仍在 | EXPORT-FILTERS/HISTORY；有效新样本和有界分页/包体优化任务，不虚构数据补证 |",
+          "historical_only": true
+        }
+      ],
+      "module": "导出样本与大分页",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "当前真实候选仍7条单来源，合法跨国/多源大样本不足。",
+      "impact": "跨100条及真实多源导出未取得证据；包体提示另存。",
+      "code_locations": [
+        "desktop/src/api/ExportPanel.tsx"
+      ],
+      "repair_plan": "保持真实空值/许可过滤；新增合成Provider测试与真实样本分开。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "跨100条及真实多源导出未取得证据；包体提示另存。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-026",
+      "original_id": "DI-026",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 21,
+          "record": "| DI-026 / P2 | 配置引用目录有界1000条，超出时关闭相关写入；当前后台批次搜索、总量未知，大样本跨页未取得原生证据 | CONFIG系列，按真实规模补目录/分页；不能用演示地区或截断目录冒充全集 |",
+          "historical_only": true
+        }
+      ],
+      "module": "配置目录大样本",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "可信引用目录有界1000，截断后必须禁写。",
+      "impact": "未完成大样本原生与新目录分页契约。",
+      "code_locations": [
+        "desktop/src/api/config-client.ts"
+      ],
+      "repair_plan": "沿现有Typed目录/引用，超界失败关闭。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "未完成大样本原生与新目录分页契约。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-027",
+      "original_id": "DI-027",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 22,
+          "record": "| DI-027 / P2 | 删除、批量更新/启停、历史值回滚没有本轮可用Typed接口/接线；配置草稿不发布、不改变Worker | CONFIG-DELETE / CONFIG-BATCH / CONFIG-REVISION；最小契约评审及后续独立任务；C2/C3未启动 |",
+          "historical_only": true
+        }
+      ],
+      "module": "配置删除与批量变更",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "删除、批量更新/启停、值回滚缺最小公开业务契约。",
+      "impact": "该组未实现；现有发布状态能力不等价于删除/回滚。",
+      "code_locations": [
+        "src/verdantrock_leads/api/management_routes.py"
+      ],
+      "repair_plan": "保留禁用；不直接SQL或将保存当发布。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "该组未实现；现有发布状态能力不等价于删除/回滚。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-028",
+      "original_id": "DI-028",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 23,
+          "record": "| DI-028 / P2 | 未知写入查无回执仍锁定，暂缺人工对账终态；原生已测提交后超时/renderer恢复，整进程崩溃组合未穷尽 | CONFIG-RECEIPT，保持禁写/人工核验，不清pending、换key或盲重发 |",
+          "historical_only": true
+        }
+      ],
+      "module": "未知配置回执人工对账",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "404/无回执不证明写入未发生，不能只清pending。",
+      "impact": "整进程/人工核对流程仍未完成。",
+      "code_locations": [
+        "desktop/src/api/config-flow.ts"
+      ],
+      "repair_plan": "保留原键查询和禁写；等待可审计终态。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "整进程/人工核对流程仍未完成。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-029",
+      "original_id": "DI-029",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 7,
+          "record": "| DI-029 / P1准入 | 关系UI已接线，正向原生闭环使用显式合成地点、独立证据和短期fixture许可；不是ACRA企业真实经营地点认定 | 真实地点与独立证据/许可准入任务。没有既有同地点许可引用时申请保持阻断，不在前端签发许可 |",
+          "historical_only": true
+        }
+      ],
+      "module": "真实企业地点关系",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "只有显式合成地点独立证据，缺真实来源与关系许可。",
+      "impact": "真实SG法人/地点对应不能用fixture认定。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/relationships.py"
+      ],
+      "repair_plan": "复用既有申请、复核、撤销和审计。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "真实SG法人/地点对应不能用fixture认定。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-030",
+      "original_id": "DI-030",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 8,
+          "record": "| DI-030 / P2证据 | 关系confirm/undo/defer与超时回执已原生验证；reject共用真实路径但未取得本轮独立原生成功证据。新候选地点组合、全进程崩溃、跨页大样本未穷尽 | RELATION-REVIEW/PROPOSE针对性补证；未知结果保持锁定并查原key，不换key盲重发 |",
+          "historical_only": true
+        }
+      ],
+      "module": "关系逐动作原生证据",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "历史confirm/defer/undo已测；reject/新组合/跨进程/大分页不齐。",
+      "impact": "未覆盖动作继续未验证。",
+      "code_locations": [
+        "desktop/src/api/ExperiencePanels.tsx"
+      ],
+      "repair_plan": "只补受影响动作，不重复全模块测试。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "未覆盖动作继续未验证。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-031",
+      "original_id": "DI-031",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 9,
+          "record": "| DI-031 / P2 | 来源能力/条款/阻断与Worker账本已接；Provider额度、真实端点健康/新鲜度、全来源UsageLedger及质量对比仍未接线。旧来源卡为演示 | SOURCE-DIAGNOSTICS、SOURCE-USAGE、SOURCE-RELIABILITY、SOURCE-COMPARE独立扩展。真实请求先获来源/用途/预算许可；未知不能填0 |",
+          "historical_only": true
+        }
+      ],
+      "module": "来源诊断与质量范围",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "历史尝试费用不是真实余额，留存样本不是总体准确率。",
+      "impact": "官方额度、实时健康和跨源总体对比待权威契约/许可。",
+      "code_locations": [
+        "src/verdantrock_leads/api/quality_profiles.py"
+      ],
+      "repair_plan": "仅许可投影本地样本方法/版本/范围及unknown完整表达。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "官方额度、实时健康和跨源总体对比待权威契约/许可。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-032",
+      "original_id": "DI-032",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 10,
+          "record": "| DI-032 / P2 | 路由纯预览已接，草稿引用只检查存在、类型、国家、版本/enabled和缺失类别；不执行草稿编译、关键字查询、发布或Worker交接。旧规划catalog/rules不是运行目录权威 | ROUTER-PLAN与后续规划完善。完整依赖、关键字/排除词、多语言和任意新地区运行支持必须沿C3服务评审/编译，不能将草稿预览标为实际生效 |",
+          "historical_only": true
+        }
+      ],
+      "module": "配置编译至执行",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "旧catalog/rules与Typed配置、运行目录协议不一致。",
+      "impact": "任意新地区运行、完整源持久入库与真实来源仍未完成。",
+      "code_locations": [
+        "src/verdantrock_leads/management/compilation.py"
+      ],
+      "repair_plan": "同权威编译多语言/排除词/父链/bbox/优先级/hash，固定离线发布审批至Worker。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "D7补齐固定来源筛选、测试候选列表/详情与批次溯源；ODbL字段仍阻断，其余分页/批量及真实业务覆盖按既有缺口保留。",
+      "scope": "leads_or_shared_boundary",
+      "components": [
+        {
+          "id": "saved-config-compile-offline-worker",
+          "status": "CLOSED_IMPLEMENTED",
+          "evidence": {
+            "path": "desktop/evidence/d6/e2e.json",
+            "pointer": "/checks/overture_approved_worker",
+            "value": true
+          }
+        },
+        {
+          "id": "legacy-semantic-migration",
+          "status": "UNRESOLVED",
+          "reason": "实际比较scope_matches/task_equivalence_verified为false；旧area不自动等于tile"
+        },
+        {
+          "id": "multisource-ingress",
+          "status": "UNRESOLVED",
+          "reason": "标准化结果ingested=false，不能伪装入库"
+        }
+      ],
+      "stage_reviews": [
+        {
+          "stage": "D7",
+          "summary": "D7补齐固定来源筛选、测试候选列表/详情与批次溯源；ODbL字段仍阻断，其余分页/批量及真实业务覆盖按既有缺口保留。",
+          "evidence": [
+            "desktop/D7_ACCEPTANCE.md",
+            "desktop/evidence/d7/e2e.json",
+            "desktop/evidence/d7/backend-targeted-final.txt"
+          ],
+          "parent_status_preserved": true
+        }
+      ],
+      "scoped_resolutions": [
+        {
+          "stage": "D7",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "fixed synthetic test persistence / native readback only",
+          "production_authorized": false
+        }
+      ],
+      "scoped_reviews": [
+        {
+          "stage": "D8",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "Historical REAL retained ACRA -> approved isolated Worker -> original M1 canonical store -> native read/review/restart; NOT new collection or production.",
+          "evidence": [
+            "desktop/D8_ACCEPTANCE.md",
+            "desktop/evidence/d8/e2e.json",
+            "desktop/evidence/d8/review-e2e.json",
+            "desktop/evidence/d8/integrity.json"
+          ],
+          "remaining": "New source observations and Overture real Worker business ingress not accepted; source-specific rights/external approval still required."
+        },
+        {
+          "stage": "D9",
+          "status": "UNRESOLVED",
+          "scope": "Real retained map DTO and permission-first assessment implemented; only historical real ACRA Worker canonical ingress accepted.",
+          "evidence": [
+            "desktop/D9_ACCEPTANCE.md",
+            "desktop/evidence/d9/source-audit.json",
+            "desktop/evidence/d9/e2e.json",
+            "desktop/evidence/d9/cross-final.txt"
+          ],
+          "remaining": "No new external collection or real SG second-source business admission; current map Worker transactional admission is not implemented/authorized. Original parent status and prior evidence retained."
+        },
+        {
+          "stage": "D10",
+          "date": "2026-10-23",
+          "result": "OSM hash-bound package/approval/ODbL transaction protocol implemented and synthetic-tested; no newly approved SG real source or real map ingress evidence",
+          "evidence": [
+            "desktop/D10_ACCEPTANCE.md",
+            "desktop/evidence/d10/e2e.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DI-033",
+      "original_id": "DI-033",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 11,
+          "record": "| DI-033 / P2 | 质量/补全只读入口已接，历史7候选缺少独立企业许可，指标与补全null。没有正向已许可样本原生证据；完整质量档案、去重合并、官网/联系人提取及字段复核写入仍未接 | QUALITY-READ、QUALITY-*、ENRICH-*独立任务；取得许可样本后补正向验证，禁止用Mock或自动联网补数据、默认Sales批准 |",
+          "historical_only": true
+        }
+      ],
+      "module": "质量与补全真实适配",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "原7候选无独立企业许可，不能算质量/补全正样本。",
+      "impact": "官网发现/提取/许可管理完整桌面入口、真实结果和真值质量仍未完成。",
+      "code_locations": [
+        "src/verdantrock_leads/enrichment/review_api.py"
+      ],
+      "repair_plan": "明确合成已许可企业验证字段提议/接纳/拒绝/撤销；真实未知不填0。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "官网发现/提取/许可管理完整桌面入口、真实结果和真值质量仍未完成。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-034",
+      "original_id": "DI-034",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 12,
+          "record": "| DI-034 / P2 | 工作台候选/待核实/任务与异常真实；今日新增、成功率、CRM总数未接线；首个国家、最多1000条、待办50/异常50/运行10有界，不能称全球全量 | HOME-SUMMARY与后续统计；增加指标需核实源定义/时间语义和范围，partial保留未知。Worker进程心跳沿DI-017延期 |",
+          "historical_only": true
+        }
+      ],
+      "module": "全量工作台指标",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "局部候选/任务列表没有全量趋势与统计分母。",
+      "impact": "今日新增/成功率/全球KPI及大样本仍未知或未接。",
+      "code_locations": [
+        "src/verdantrock_leads/api/experience_routes.py"
+      ],
+      "repair_plan": "只展示当前授权范围及partial，进程另接独立API。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "今日新增/成功率/全球KPI及大样本仍未知或未接。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-035",
+      "original_id": "DI-035",
+      "history": [
+        {
+          "source": "desktop/D1_5_OPEN_ISSUES.md",
+          "line": 13,
+          "record": "| DI-035 / P2 | 高级筛选已接国家/地区/行业/复核/名称及id/name排序；Provider/bbox等剩余契约条件未完整暴露，关系/建议当前批次无自动全量加载 | LEAD-ADVANCED-FILTER / RELATION-*按真实规模补入口和分页；无结果不代表不存在。真实地点/地图底图继续延期 |",
+          "historical_only": true
+        }
+      ],
+      "module": "剩余筛选与分页",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "地图国家已补，bbox仅许可投影后过滤；主线索Provider/bbox入口仍不完整。",
+      "impact": "主表Provider/bbox、安全全量建议和大分页UI仍未补齐。",
+      "code_locations": [
+        "src/verdantrock_leads/api/app.py"
+      ],
+      "repair_plan": "显式国家服务端核验；不对被屏蔽坐标做匹配。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "主表Provider/bbox、安全全量建议和大分页UI仍未补齐。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-036",
+      "original_id": "DI-036",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 7,
+          "record": "| DI-036 / P1准入 | 双向关联/明确解除API与UI已实现；后端隔离fixture通过；历史7条ACRA无当前CRM/Sales准入，原生只验证预览拒绝，活动关联保持0 | 获得合法合格来源样本后，单独补真实来源→确认创建/关联→双向跳转→解除→审计的Windows正向证据。不为完成测试签发生产许可、改销售资格或伪造来源字段 |",
+          "historical_only": true
+        }
+      ],
+      "module": "线索转客户正向准入",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "CRM当前只支持合法已批准ACRA，synthetic也不能自动进销售。",
+      "impact": "合格隔离正向CRM完整流程未取得本轮原生证据。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/service.py"
+      ],
+      "repair_plan": "原M1 Sales/字段权/人员权限检查保持独立；原生验证真实拒绝。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "合格隔离正向CRM完整流程未取得本轮原生证据。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-037",
+      "original_id": "DI-037",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 8,
+          "record": "| DI-037 / P2原生证据 | CSV生成/历史、服务器范围/字段权/哈希和公式注入保护已验证；原生用户保存代码已接，但预定文件独立核对及取消操作没有完整可靠证据 | 保留失败、已有文件拒绝和窗口定位记录。定向复验系统保存/取消、实际目标文件字节与哈希，不能把后台导出或本地write_new单测当原生保存通过；不得覆盖既有文件 |",
+          "historical_only": true
+        },
+        {
+          "source": "desktop/D4_ACCEPTANCE.md",
+          "line": 70,
+          "record": "| DI-037 CRM CSV | 保持延期/部分。真实生成及下载审计已返回，原生保存对话框已打开；Computer Use对新D4 EXE的应用授权请求超时，保存/取消及本机文件hash/内容未取得完整证据，不宣称保存成功。后续仅补该原生分支，不重跑全阶段 |",
+          "historical_only": true
+        },
+        {
+          "source": "desktop/D5_ACCEPTANCE.md",
+          "line": 79,
+          "record": "| DI-037 / DI-052 / HMR | CRM 原生 CSV 完整保存/取消证据、逐动作跨进程未知回执恢复、完整 HMR 原生验收继续延期；本轮没有借来源查询或 Node 测试关闭这些历史问题 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 168,
+          "record": "- DI-037 / DI-052与完整HMR原生证据未在本轮补齐，继续延期；来源/规划只读成功不关闭这些问题。",
+          "historical_only": true
+        }
+      ],
+      "module": "CRM CSV原生保存",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "服务器CSV和共享保存器已验证，CRM专用原生保存/取消证据不足。",
+      "impact": "本轮未操作CRM系统文件对话框；继续保留延期。",
+      "code_locations": [
+        "desktop/src-tauri/src/crm.rs"
+      ],
+      "repair_plan": "不以Review导出或研发PDF代替CRM保存证据。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "本轮未操作CRM系统文件对话框；继续保留延期。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-038",
+      "original_id": "DI-038",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 9,
+          "record": "| DI-038 / P2范围 | 客户负责人权限层级已实现；跟进/商机继承主档负责人，主档转移原子更新子记录/版本/审计 | 尚无跨负责人团队共享、细粒度部门/联系人权限或独立子记录分配模型，不能前端自行放宽。需要时独立评审RBAC扩展 |",
+          "historical_only": true
+        }
+      ],
+      "module": "CRM负责人扩展",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "当前继承主档负责人，未有团队/部门细粒度模型。",
+      "impact": "非线索D6范围，保留D2限制。",
+      "code_locations": [
+        "src/verdantrock_crm/service.py"
+      ],
+      "repair_plan": "不在Renderer扩大角色或可见范围。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非线索D6范围，保留D2限制。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-039",
+      "original_id": "DI-039",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 10,
+          "record": "| DI-039 / P2体验 | 客户、历史、导出等有界分页；超大行按字节预算减少实际页长。当前“上一批”使用固定步长；重复候选可靠ID与名称各最多50条，尚未单独展示截断提示 | 服务端next_offset续页无遗漏、全局重复拦截不受预览截断影响；UI回退可能重叠，不能把目录/本批当全集。后续增加真实偏移栈和partial提示/大规模分页原生证据 |",
+          "historical_only": true
+        }
+      ],
+      "module": "CRM有界分页",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "大行减少页长，固定步长回退可能重复；预览候选50条。",
+      "impact": "D6未改CRM分页，不声明重测。",
+      "code_locations": [
+        "desktop/src/crm"
+      ],
+      "repair_plan": "遵守next_offset与partial，后续偏移栈。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "D6未改CRM分页，不声明重测。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-040",
+      "original_id": "DI-040",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 11,
+          "record": "| DI-040 / P2未接线 | 批量导入/分配、独立产品需求明细、主要联系人专门标记、附件/报价/样品流程、完整日历、E-teams/企业微信同步、地图均未接 | 保留现有页面、禁用/未接入说明和矩阵缺口。附件先审查安全存储/访问/版本，不用任意本地路径方案；不自动启动外部同步 |",
+          "historical_only": true
+        }
+      ],
+      "module": "未接CRM功能",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "批量导入、附件、同步、报价等独立能力缺完整契约。",
+      "impact": "未扩展CRM业务或外部同步。",
+      "code_locations": [
+        "desktop/src/crm"
+      ],
+      "repair_plan": "保留未接标识；E-teams仅只读阻断预览。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "未扩展CRM业务或外部同步。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-041",
+      "original_id": "DI-041",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 12,
+          "record": "| DI-041 / P2指标 | 真实当前国家/权限范围数量、行业/负责人、商机阶段和分币种预计金额已接；时间趋势、时间范围、收入、转化率、汇率、产品需求分析无完整口径 | 显示未知或未接线；金额不混币相加，不当作收入。当前状态不推导全球全量、经营或销售确认 |",
+          "historical_only": true
+        }
+      ],
+      "module": "CRM统计口径",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "时间趋势、汇率、收入和转化率缺明确口径。",
+      "impact": "非D6，沿D2延期。",
+      "code_locations": [
+        "src/verdantrock_crm/service.py"
+      ],
+      "repair_plan": "不混币、不造数。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6，沿D2延期。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-042",
+      "original_id": "DI-042",
+      "history": [
+        {
+          "source": "desktop/D2_OPEN_ISSUES.md",
+          "line": 13,
+          "record": "| DI-042 / P2工程 | 独立CRM开发存储/初始schema已完成；正式存储/部署、规模与性能、团队共享、全部崩溃/断电及本地保存恢复未覆盖 | 继续隔离开发，不迁正式三库；新迁移须独立评审、备份与回滚。前端chunk提示延期优化，不改警告阈值掩盖问题 |",
+          "historical_only": true
+        }
+      ],
+      "module": "CRM正式存储",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "只有隔离初始存储，正式共享/部署/规模恢复待决。",
+      "impact": "生产/规模/恢复未验。",
+      "code_locations": [
+        "src/verdantrock_crm/repository.py"
+      ],
+      "repair_plan": "保持独立开发库，不迁正式三库。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "生产/规模/恢复未验。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-043",
+      "original_id": "DI-043",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 7,
+          "record": "| DI-043 / P2资料 | PDF/Office仅元数据预览；旧DOC/XLS、复杂预览/全文搜索未接。图片≤1MiB预览已实现，未独立取得本轮图片/所有格式原生成功证据 | 安全解析/转换与受控存储授权方案、异常文件回归；不自动打开Office/宏、不宣称完整恶意软件扫描 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 138,
+          "record": "- DI-043 / P2：复杂PDF/Office预览、旧DOC/XLS、全文搜索；图片及所有格式独立原生证据未全覆盖，保持明确限制。",
+          "historical_only": true
+        }
+      ],
+      "module": "研发复杂预览",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "Office/PDF全文预览与所有格式证据不足。",
+      "impact": "非D6，不新增研发功能。",
+      "code_locations": [
+        "src/verdantrock_material"
+      ],
+      "repair_plan": "保留元数据和受控下载，不执行Office/宏。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6，不新增研发功能。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-044",
+      "original_id": "DI-044",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 8,
+          "record": "| DI-044 / P2安全功能 | 删除/回滚/归档、批量复制/下载禁用；元数据可在同一产品/项目范围内改目录，不允许破坏引用的跨范围移动 | 先定义保留、撤销/恢复、审计及引用影响策略，再实现；不直接删除用户原文件 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 139,
+          "record": "- DI-044 / P2：删除/回滚/归档、批量资料操作及跨产品/项目移动未开放；须先确定保留/恢复和引用策略。",
+          "historical_only": true
+        }
+      ],
+      "module": "研发删除与归档",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "删除/回滚保留与引用安全策略未定义。",
+      "impact": "非D6；待专门数据保留策略。",
+      "code_locations": [
+        "src/verdantrock_material"
+      ],
+      "repair_plan": "维持禁用，不直接删除用户文件。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6；待专门数据保留策略。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-045",
+      "original_id": "DI-045",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 9,
+          "record": "| DI-045 / P2研发方法 | 记录原始值、条件和证据快照已接；单位换算、科学结论/预测/合格判定、试验报告PDF和批量导出未接 | 由研发负责人明确适用指标、标准版本、计算口径及验证样本；不同方法/条件保持不可直接比较 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 140,
+          "record": "- DI-045 / P2：科学计算/单位换算/结论判定、试验PDF及批量报告导出未接线，不由隔离测量记录推断科学结论。",
+          "historical_only": true
+        }
+      ],
+      "module": "研发科学指标",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "不同条件/方法不可直接换算或推导结论。",
+      "impact": "非D6，不生成研发结论。",
+      "code_locations": [
+        "src/verdantrock_material"
+      ],
+      "repair_plan": "保留原始值/标准/方法。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6，不生成研发结论。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-046",
+      "original_id": "DI-046",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 10,
+          "record": "| DI-046 / P2体验证据 | 保留原CSS/六页/五导航22路由；真实工作区按既有组件适配，原复杂交互单独演示。未完成全26张像素审计、所有编辑/大量分页/全部视图细节独立原生取证 | 按实际使用反馈定向完善，不用演示数字填空；有界结果不能当作全量，上一批固定步长大行可能重叠 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 141,
+          "record": "- DI-046 / P2：逐项编辑/大规模分页/全部UI细节及26张截图未全重测；复用设计组件但不宣称全部区块一比一。",
+          "historical_only": true
+        }
+      ],
+      "module": "研发UI细节",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "复杂视图、所有编辑/大分页/全26像素审计未齐。",
+      "impact": "不把22页smoke当研发完整复测。",
+      "code_locations": [
+        "desktop/src/material"
+      ],
+      "repair_plan": "复用历史基本证据，D6只查路由可打开。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "不把22页smoke当研发完整复测。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-047",
+      "original_id": "DI-047",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 11,
+          "record": "| DI-047 / P2权限 | admin/researcher共享研发工作区、readonly读及下载、sales拒绝；无按项目保密ACL、部门/团队可见性、成果审批发布 | 独立评审资源权限与审批模型后接入；不在前端提升角色，fixture身份不等于公司员工授权 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 142,
+          "record": "- DI-047 / P2：项目级保密ACL、部门团队权限和成果审核/发布未实现；当前隔离admin/researcher共享工作区，sales拒绝。",
+          "historical_only": true
+        }
+      ],
+      "module": "研发项目ACL",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "当前角色共享工作区无项目保密/部门ACL。",
+      "impact": "非D6，需独立领域权限设计。",
+      "code_locations": [
+        "src/verdantrock_material/service.py"
+      ],
+      "repair_plan": "不在前端提升权限。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6，需独立领域权限设计。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-048",
+      "original_id": "DI-048",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 12,
+          "record": "| DI-048 / P2工程 | 独立SQLite初始schema与BLOB事务已验证；单文件5MiB、图片像素及Office资源有界。未验证所有断电/磁盘满、长期规模、备份恢复、正式共享存储迁移 | 失败保持阻断和未知结果锁；部分新建文件失败需人工核对，不覆盖既有文件。制定备份/迁移和容量测试，正式存储仍待决 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 143,
+          "record": "- DI-048 / P2：长期容量、全部断电/磁盘满及备份恢复、正式共享存储/迁移未验收，失败必须保持阻断/未知锁。",
+          "historical_only": true
+        }
+      ],
+      "module": "研发存储恢复",
+      "implementation_class": "external_dependency",
+      "status": "UNRESOLVED",
+      "actual_cause": "单文件有界存储，不具全断电/容量/共享存储证据。",
+      "impact": "非D6，不迁移或覆写旧资料。",
+      "code_locations": [
+        "src/verdantrock_material/repository.py"
+      ],
+      "repair_plan": "保持安全限制及未知保存锁。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非D6，不迁移或覆写旧资料。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-049",
+      "original_id": "DI-049",
+      "history": [
+        {
+          "source": "desktop/D3_OPEN_ISSUES.md",
+          "line": 13,
+          "record": "| DI-049 / P2开发运行 | 启动器默认新空研发副本，旧资料物理保留；有效会话/API运行时可重新打开原库。开发会话过期后无一键续期/继续原库入口 | 复用现有隔离身份流程评审续期/恢复，不复制覆盖三库或改旧授权；实现持久开发环境选择器/所属进程恢复后再宣称长期日常运行完整 |",
+          "historical_only": true
+        },
+        {
+          "source": "desktop/D4_ACCEPTANCE.md",
+          "line": 69,
+          "record": "| DI-049 | 核心关闭：旧D3资料、过期会话后的合法新登录、原生选择/恢复及停止已验证；不扩大为生产备份/容灾承诺 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 144,
+          "record": "- DI-049 / P2：开发启动默认新空副本；旧资料保留、当前会话可重新打开，过期后的原库身份续期/恢复入口未实现。",
+          "historical_only": true
+        }
+      ],
+      "module": "持久工作区恢复",
+      "implementation_class": "implemented_verified",
+      "status": "CLOSED_REPLACED",
+      "actual_cause": "旧启动器每次新副本，现D4拥有持久目录和合法challenge登录。",
+      "impact": "备份/跨机/不兼容schema仍归DI-050，不等价生产备份。",
+      "code_locations": [
+        "scripts/d4_workspaces.py"
+      ],
+      "repair_plan": "继续用管理器选择工作区；D6恢复时先查询旧业务回执。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/original_control_receipt_recovered",
+          "value": true
+        }
+      ],
+      "remaining": "D4持久开发入口已经替代旧每次新副本方式，D6实际停止/恢复同一新workspace与原回执回读；跨机/备份仍DI-050未完成。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-050",
+      "original_id": "DI-050",
+      "history": [
+        {
+          "source": "desktop/D4_ACCEPTANCE.md",
+          "line": 71,
+          "record": "| DI-050 工作区边界 | 无management合法身份的早期纯D1.3目录显示不可用，不自动补建/迁移；只支持当前已知schema、固定本机根目录、四个已有角色。C3第二审批fixture的便捷恢复、跨机器搬移、自动备份、断电/磁盘满/大规模损坏需后续专门验证；不绕过身份或所有权 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 155,
+          "record": "- DI-050 / P2：早期无management身份的工作区、不兼容schema、迁移/跨机搬移/备份与断电磁盘满、C3第二审批fixture便捷恢复未覆盖；保持失败阻断，不自动迁移/补身份。",
+          "historical_only": true
+        }
+      ],
+      "module": "旧工作区迁移",
+      "implementation_class": "missing_functionality",
+      "status": "UNRESOLVED",
+      "actual_cause": "旧身份/schema或归属不匹配时不能自动补身份、迁移。",
+      "impact": "未授权自动迁移/跨机搬移/旧结构恢复。",
+      "code_locations": [
+        "scripts/d4_workspaces.py"
+      ],
+      "repair_plan": "失败保持关闭，现有资料留存。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "未授权自动迁移/跨机搬移/旧结构恢复。",
+      "scope": "outside_D6_or_release_boundary"
+    },
+    {
+      "id": "DI-051",
+      "original_id": "DI-051",
+      "history": [
+        {
+          "source": "desktop/D4_ACCEPTANCE.md",
+          "line": 72,
+          "record": "| DI-051 工作台/设置体验 | 多国选择、统一全量待办/趋势/全局心跳、跨域统一审计、每条深链点击/大批量分页未完整覆盖；目录分别记录部分/未接线。现有各域权威入口继续可用，不维护第二套采集设置 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 156,
+          "record": "- DI-051 / P2：工作台多国选择/全量待办/趋势/全局Worker心跳、跨域统一审计、全部深链点击及大分页、工作区工具入口位置和窗口滚动细节后续定向优化；真实分模块数据及主要设置已接线，其他按钮明确禁用。",
+          "historical_only": true
+        }
+      ],
+      "module": "跨模块体验缺口",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "全局待办、趋势、跨域审计/深链和窗口体验仍部分。",
+      "impact": "不借进程健康关闭全工作台问题。",
+      "code_locations": [
+        "desktop/src/pages/WorkbenchPage.tsx"
+      ],
+      "repair_plan": "仅补本轮所属Worker进程健康，其他独立功能保留。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "不借进程健康关闭全工作台问题。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-052",
+      "original_id": "DI-052",
+      "history": [
+        {
+          "source": "desktop/D4_ACCEPTANCE.md",
+          "line": 73,
+          "record": "| DI-052 不确定结果与HMR | CRM/研发跨进程异常回执新增持久标记，但未取得逐动作原生恢复证据；本机文件保存账本跨native进程丢失时保持未知锁，须按审计核对，不能盲重发。HMR主机启动脚本未另做完整原生验收；Cargo硬链接EXE的工作区打开被阻断，使用独立开发副本管理 |",
+          "historical_only": true
+        },
+        {
+          "source": "desktop/D5_ACCEPTANCE.md",
+          "line": 79,
+          "record": "| DI-037 / DI-052 / HMR | CRM 原生 CSV 完整保存/取消证据、逐动作跨进程未知回执恢复、完整 HMR 原生验收继续延期；本轮没有借来源查询或 Node 测试关闭这些历史问题 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 157,
+          "record": "- DI-052 / P2安全证据：CRM/研发持久pending主要为针对性测试，逐动作跨native进程故障恢复未完整取证；原生保存账本失去时保持未知锁，不盲重发。HMR启动流程已实现但未另行完整原生验收；Cargo硬链接EXE选择器路径阻断，使用独立本机副本。",
+          "historical_only": true
+        }
+      ],
+      "module": "异常恢复与HMR证据",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "CRM/研发逐动作跨进程和完整HMR仍缺原生证明；Cargo硬链接不适合工作区启动器。",
+      "impact": "D6不补全CRM/研发全部故障矩阵或HMR。",
+      "code_locations": [
+        "desktop/src/api/pending-storage.ts"
+      ],
+      "repair_plan": "使用独立EXE副本；仅原key查询，不清标记盲重发。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "D6不补全CRM/研发全部故障矩阵或HMR。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-053",
+      "original_id": "DI-053",
+      "history": [
+        {
+          "source": "desktop/D5_ACCEPTANCE.md",
+          "line": 74,
+          "record": "| DI-053：完整来源诊断与质量 | 官方剩余配额、实时端点健康、全局来源版本/有效期、完整 ProviderQualityProfile、跨源比较仍未知/未接线；需要各权威只读契约及许可，不能用本地限额或历史尝试费用代替 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 165,
+          "record": "- DI-053 / P2：官方来源额度/实时健康、完整质量档案、跨源比较缺权威只读契约或许可；历史费用估计不充当剩余额度。",
+          "historical_only": true
+        }
+      ],
+      "module": "ProviderQualityProfile",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "原诊断缺结构化样本/方法/unknown语义；实时配额等无权威来源。",
+      "impact": "样本档案已接；官方配额/可靠性/真实新鲜度/跨源总体比较仍unknown。",
+      "code_locations": [
+        "src/verdantrock_leads/api/quality_profiles.py"
+      ],
+      "repair_plan": "新只读档案复用许可投影与历史诊断，记录样本范围/方法/版本，不读取ODbL受限内容。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "样本档案已接；官方配额/可靠性/真实新鲜度/跨源总体比较仍unknown。",
+      "scope": "leads_or_shared_boundary",
+      "components": [
+        {
+          "id": "local-quality-profile",
+          "status": "CLOSED_IMPLEMENTED",
+          "evidence": {
+            "path": "desktop/evidence/d6/e2e.json",
+            "pointer": "/checks/profile",
+            "value": true
+          }
+        },
+        {
+          "id": "official-quota-reliability-freshness",
+          "status": "READY_PENDING_EXTERNAL_APPROVAL",
+          "reason": "缺官方账号、许可及权威只读接口"
+        },
+        {
+          "id": "global-cross-source-statistics",
+          "status": "UNRESOLVED",
+          "reason": "缺真实总体分母及完整业务查询/比较契约"
+        }
+      ]
+    },
+    {
+      "id": "DI-054",
+      "original_id": "DI-054",
+      "history": [
+        {
+          "source": "desktop/D5_ACCEPTANCE.md",
+          "line": 75,
+          "record": "| DI-054：补全字段写入复核 | 内部 CLI 已有能力，但没有完整公开幂等、If-Match、可恢复回执及审计事务契约；按钮保持关闭，后续先补安全契约。登记及关系复核继续复用现有 API |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 166,
+          "record": "- DI-054 / P1安全门禁：补全字段复核内部CLI缺公开幂等、If-Match、可恢复回执与审计事务契约，桌面写入保持关闭；不得直接写库或复用登记复核冒充字段复核。",
+          "historical_only": true
+        }
+      ],
+      "module": "补全字段复核安全API",
+      "implementation_class": "implemented_verified",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "旧CLI缺服务端身份、并发、幂等和原子审计/可恢复回执。",
+      "impact": "生产、联网提取与新权限签发不开放；本轮仅已许可合成企业。",
+      "code_locations": [
+        "src/verdantrock_leads/enrichment/review_api.py"
+      ],
+      "repair_plan": "复用EvidenceManager，新增受控API/原生枚举/持久pending及来源绑定证据。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/fields",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/field_timeout",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/e2e.json",
+          "pointer": "/checks/field_duplicate_and_conflict",
+          "value": true
+        },
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "生产、联网提取与新权限签发不开放；本轮仅已许可合成企业。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-055",
+      "original_id": "DI-055",
+      "history": [
+        {
+          "source": "desktop/D5_ACCEPTANCE.md",
+          "line": 76,
+          "record": "| DI-055：地点国家选择及扩大证据 | 现地图 API 只接受单国家身份；本轮 SG/MY 会话在来源地点列表保持关闭，未绕过国家门禁。多国家明确选择需最小契约扩展；有许可质量正向原生、多页及逐动作测试待合适数据 |",
+          "historical_only": true
+        },
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 167,
+          "record": "- DI-055 / P2：地图地点API只支持单国家身份，SG/MY会话保持关闭；多国家选择契约、有许可质量正向原生及大分页证据继续延期。",
+          "historical_only": true
+        }
+      ],
+      "module": "多国家地点选择",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "原地图API拒多国家身份，前端只能关闭列表；新显式country契约修复。",
+      "impact": "真实大样本分页与独立底图仍未验证；国家技术缺口单独已补。",
+      "code_locations": [
+        "src/verdantrock_leads/api/app.py"
+      ],
+      "repair_plan": "国家RBAC、许可投影、坐标校验和SVG示意，SG/MY切换不使用演示目录。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "真实大样本分页与独立底图仍未验证；国家技术缺口单独已补。",
+      "scope": "leads_or_shared_boundary",
+      "components": [
+        {
+          "id": "explicit-country-api-ui",
+          "status": "CLOSED_IMPLEMENTED",
+          "evidence": {
+            "path": "desktop/evidence/d6/e2e.json",
+            "pointer": "/checks/country_map",
+            "value": true
+          }
+        },
+        {
+          "id": "large-licensed-map-pagination",
+          "status": "UNRESOLVED",
+          "reason": "没有>100许可地点原生规模证据，不以SG正样本/MY空结果替代"
+        },
+        {
+          "id": "licensed-basemap",
+          "status": "READY_PENDING_EXTERNAL_APPROVAL",
+          "reason": "现SVG坐标示意不等于合法底图服务"
+        }
+      ]
+    },
+    {
+      "id": "DI-C-01",
+      "original_id": "DI-C-01",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 127,
+          "record": "- DI-C-01 / P2：授权/发布reject、reconcile正向故障收尾、根撤销元数据修复、researcher手工引用、diff/history逐分支已接线，独立原生证据不足；底层权限/幂等/故障测试通过，后续受影响任务补证。不能当作生产许可。",
+          "historical_only": true
+        }
+      ],
+      "module": "发布审批动作证据",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "多个拒绝/对账/根撤销/手工引用动作已接但各自原生证据不同。",
+      "impact": "reject/reconcile/root revoke/diff等未受影响动作不冒称重测。",
+      "code_locations": [
+        "desktop/src/api/PublicationPanel.tsx"
+      ],
+      "repair_plan": "本轮固定离线多源复用双人申请/批准/发布/交接，researcher手工引用单独取证。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "reject/reconcile/root revoke/diff等未受影响动作不冒称重测。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-C-02",
+      "original_id": "DI-C-02",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 128,
+          "record": "- DI-C-02 / P2：批量计划启停、日志导出、逐字段发布差异、全局Worker进程心跳及大样本审计分页继续延期；已有有界接口/未知总量如实展示。",
+          "historical_only": true
+        }
+      ],
+      "module": "任务批量与差异",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "批量启停、日志导出、字段级diff和大样本缺完整接口；全局心跳原缺失。",
+      "impact": "批量、导出、字段diff与大分页继续未完成。",
+      "code_locations": [
+        "desktop/src/api/ConnectedWorkerPage.tsx"
+      ],
+      "repair_plan": "仅本轮补进程级心跳，其他依赖按权威契约。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "批量、导出、字段diff与大分页继续未完成。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-C-03",
+      "original_id": "DI-C-03",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 129,
+          "record": "- DI-C-03 / P2：现有前端大chunk构建提示和深层Drawer信息密度后续优化，当前基本窗口/关键流程可操作；不为消除提示引入无关重构。",
+          "historical_only": true
+        }
+      ],
+      "module": "包体与深Drawer",
+      "implementation_class": "implemented_not_desktop_complete",
+      "status": "UNRESOLVED",
+      "actual_cause": "大chunk及嵌套Drawer密度是现有体验债。",
+      "impact": "非关键优化延期，不为此重做UI系统。",
+      "code_locations": [
+        "desktop/src/api/ConnectedWorkerPage.tsx"
+      ],
+      "repair_plan": "保留原组件，构建提示不降低阈值掩盖。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [],
+      "remaining": "非关键优化延期，不为此重做UI系统。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "DI-C-04",
+      "original_id": "DI-C-04",
+      "history": [
+        {
+          "source": "DEFERRED_ISSUES_REGISTER.md",
+          "line": 130,
+          "record": "- DI-C-04 / P0门禁保持：真实Provider、生产配置与正式授权、员工SSO和Sales正向准入未获批准；现有exact Offline类型限制保留。Release仍Deferred / Pending Owner Approval。",
+          "historical_only": true
+        }
+      ],
+      "module": "P0授权门禁",
+      "implementation_class": "external_dependency",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "真实Provider、生产配置/身份/Sales没有本阶段授权。",
+      "impact": "功能安全关闭不是生产许可或真实业务已通过。",
+      "code_locations": [
+        "src/verdantrock_leads/worker/compiled_provider.py"
+      ],
+      "repair_plan": "精确可信离线类型、双人审批、预算、source policy继续强制。",
+      "close_conditions": [
+        "与原问题各次登记及当前业务能力逐项对应",
+        "权限/数据/异常保护已核验，原生声明须有独立动作证据",
+        "外部许可、联网与生产授权分别取得，不能用fixture替代"
+      ],
+      "evidence": [
+        {
+          "path": "desktop/evidence/d6/backend-tests.txt",
+          "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
+        }
+      ],
+      "remaining": "功能安全关闭不是生产许可或真实业务已通过。",
+      "scope": "leads_or_shared_boundary"
+    },
+    {
+      "id": "D9-HISTORICAL-MAP-ADMISSION",
+      "original_id": null,
+      "module": "真实地图来源准入",
+      "history": [
+        {
+          "source": "user:D9",
+          "record": "真实地图来源准入"
+        }
+      ],
+      "implementation_class": "external_permission_and_source_admission_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "5条Overture全MY且字段晚于来源观察；27条OSM全MY/ODbL，缺当前HTTP/关联用途准入。真实DTO已适配，但不可执行地图Worker业务提交。",
+      "impact": "不能宣称真实多源新加坡业务完全通过",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/retained_places.py",
+        "src/verdantrock_leads/lead_collection/cross_source.py"
+      ],
+      "repair_plan": "取得原始字段绑定完备/逐记录权利清晰的合法样本，审阅字段/国家/用途；再在既有协议上补来源Worker及目标事务，不改旧容器时间或签发测试批准充当真实许可。",
+      "close_conditions": [
+        "具备可核验许可和真实来源观测",
+        "实际受控Worker业务提交、原生回读及独立证据审核，生产另批"
+      ],
+      "evidence": [
+        "desktop/D9_ACCEPTANCE.md",
+        "desktop/evidence/d9/source-audit.json"
+      ],
+      "remaining": "5条Overture全MY且字段晚于来源观察；27条OSM全MY/ODbL，缺当前HTTP/关联用途准入。真实DTO已适配，但不可执行地图Worker业务提交。",
+      "scope": "D9_real_multi_source"
+    },
+    {
+      "id": "D9-SG-CROSS-VALIDATION",
+      "original_id": null,
+      "module": "新加坡真实第二来源交叉核验",
+      "history": [
+        {
+          "source": "user:D9",
+          "record": "新加坡真实第二来源交叉核验"
+        }
+      ],
+      "implementation_class": "external_permission_and_source_admission_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "历史地图资料没有SG记录，缺可用的独立匹配证据；本轮关系正向仅隔离fixture，真实界面尚未确认关联。",
+      "impact": "不能宣称真实多源新加坡业务完全通过",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/retained_places.py",
+        "src/verdantrock_leads/lead_collection/cross_source.py"
+      ],
+      "repair_plan": "按报告最小批准提案选择来源/SG小区域/版本/有限预算，获批后取得代表样本并执行原许可、字段、Worker及独立关系审核闭环。",
+      "close_conditions": [
+        "具备可核验许可和真实来源观测",
+        "实际受控Worker业务提交、原生回读及独立证据审核，生产另批"
+      ],
+      "evidence": [
+        "desktop/D9_ACCEPTANCE.md",
+        "desktop/evidence/d9/source-audit.json"
+      ],
+      "remaining": "历史地图资料没有SG记录，缺可用的独立匹配证据；本轮关系正向仅隔离fixture，真实界面尚未确认关联。",
+      "scope": "D9_real_multi_source"
+    },
+    {
+      "id": "D10-SG-OSM-EXTERNAL",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D10",
+          "stage": "D10"
+        }
+      ],
+      "module": "OSM真实接入",
+      "implementation_class": "external_approval_gap",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "没有本轮独立批准的真实请求、SG离线包或来源RightsGrant；已形成精确bbox/QL/SHA/1请求/1MiB/20条/0费用提案。",
+      "impact": "不能宣称新加坡第二来源真实业务完全通过",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/osm_package.py",
+        "src/verdantrock_leads/lead_collection/osm_ingress.py"
+      ],
+      "repair_plan": "负责人明确批准后仅执行固定窗口的一次请求，核验实际响应与独立许可后再进入既有审批流程。",
+      "close_conditions": [
+        "负责人明确批准后仅执行固定窗口的一次请求，核验实际响应与独立许可后再进入既有审批流程。"
+      ],
+      "evidence": [
+        "desktop/D10_ACCEPTANCE.md",
+        "docs/d10/SOURCE_LICENSE_REVIEW.md"
+      ],
+      "remaining": "没有本轮独立批准的真实请求、SG离线包或来源RightsGrant；已形成精确bbox/QL/SHA/1请求/1MiB/20条/0费用提案。",
+      "scope": "D10"
+    },
+    {
+      "id": "D10-REAL-ODBL-E2E",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D10",
+          "stage": "D10"
+        }
+      ],
+      "module": "OSM真实接入",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "真实包许可投影、Worker真实提交、真实地点重启回读及ACRA关联均未取得新真实样本证据；合成协议不替代。",
+      "impact": "不能宣称新加坡第二来源真实业务完全通过",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/osm_package.py",
+        "src/verdantrock_leads/lead_collection/osm_ingress.py"
+      ],
+      "repair_plan": "获准样本经真实Worker事务与原生查询/重启；无匹配允许保持pending，不强造关联。",
+      "close_conditions": [
+        "获准样本经真实Worker事务与原生查询/重启；无匹配允许保持pending，不强造关联。"
+      ],
+      "evidence": [
+        "desktop/D10_ACCEPTANCE.md",
+        "docs/d10/SOURCE_LICENSE_REVIEW.md"
+      ],
+      "remaining": "真实包许可投影、Worker真实提交、真实地点重启回读及ACRA关联均未取得新真实样本证据；合成协议不替代。",
+      "scope": "D10"
+    },
+    {
+      "id": "D10-ODBL-CLI",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D10",
+          "stage": "D10"
+        }
+      ],
+      "module": "OSM真实接入",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "新目标新增回执/审计/许可快照表后，既有ODbLStore构造白名单会拒绝旧osm-review/osm-quality/compare入口；原库不受影响。",
+      "impact": "不能宣称新加坡第二来源真实业务完全通过",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/osm_package.py",
+        "src/verdantrock_leads/lead_collection/osm_ingress.py"
+      ],
+      "repair_plan": "后续增加严格只读查询适配，不放开通用save绕过事务与审批。",
+      "close_conditions": [
+        "后续增加严格只读查询适配，不放开通用save绕过事务与审批。"
+      ],
+      "evidence": [
+        "desktop/D10_ACCEPTANCE.md",
+        "docs/d10/SOURCE_LICENSE_REVIEW.md"
+      ],
+      "remaining": "新目标新增回执/审计/许可快照表后，既有ODbLStore构造白名单会拒绝旧osm-review/osm-quality/compare入口；原库不受影响。",
+      "scope": "D10"
+    }
+  ],
+  "reviewed_against": [
+    "DEFERRED_ISSUES_REGISTER.md",
+    "desktop/D1_5_OPEN_ISSUES.md",
+    "desktop/D2_OPEN_ISSUES.md",
+    "desktop/D3_OPEN_ISSUES.md",
+    "desktop/D4_ACCEPTANCE.md",
+    "desktop/D5_ACCEPTANCE.md",
+    "docs/coverage/features.json",
+    "M1_3_2_STAC_STRUCTURE_ANALYSIS.md",
+    "TASK5_2_4_ACCEPTANCE_REPORT.md",
+    "M2_1_ACCEPTANCE_REPORT.md",
+    "M4_LITE_ACCEPTANCE_REPORT.md"
+  ],
+  "counts": {
+    "CLOSED_IMPLEMENTED": 2,
+    "CLOSED_REPLACED": 4,
+    "READY_PENDING_EXTERNAL_APPROVAL": 9,
+    "UNRESOLVED": 55
+  },
+  "native_evidence": "desktop/evidence/d6/e2e.json",
+  "integrity_evidence": "desktop/evidence/d6/integrity.json",
+  "acceptance": "PARTIAL_ISOLATED_TECHNICAL_ACCEPTANCE_NOT_ZERO_ISSUES",
+  "production_ready": false,
+  "latest_review_stage": "D10",
+  "latest_review_date": "2026-10-23",
+  "last_scoped_review": "D10 2026-10-23; preserved 67 previous entries; no old closure upgraded"
+}

@@ -1,0 +1,24 @@
+{
+  "review": "independent read-only D7 review",
+  "fixed": [
+    {
+      "finding": "test source-ID collision could resolve a business Company",
+      "severity": "P1",
+      "fix": "FieldReview.company explicitly rejects synthetic_test",
+      "evidence": "collision-red.txt / security-final.txt / backend-targeted-final.txt"
+    },
+    {
+      "finding": "industry/geometry projection exceeded field permission",
+      "severity": "P2",
+      "fix": "original/current industry rights intersect; geometry HTTP blocked; explicit host geometry storage gate",
+      "evidence": "backend-targeted-final.txt"
+    },
+    {
+      "finding": "Provider internal duplicates omitted from receipt accounting",
+      "severity": "P2",
+      "fix": "provider_counts separate from storage counts",
+      "evidence": "integrity.json / e2e.json"
+    }
+  ],
+  "remaining": "real Provider observation/update and cross-source legal evidence semantics not accepted; see D7 report"
+}

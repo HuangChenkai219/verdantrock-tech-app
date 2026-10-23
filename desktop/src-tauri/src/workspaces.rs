@@ -1,0 +1,329 @@
+//! Development-only workspace supervisor. No renderer-selected file, program, role or URL.
+use crate::bridge::{fault, identifier, Fault};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::{collections::HashMap, fs::File, io::Read, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{LazyLock, Mutex}, time::{Duration, Instant}};
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
+pub enum WorkspaceRequest {
+    List {},
+    Create { name: String, operation_id: String },
+    Adopt { id: String, name: String, operation_id: String },
+    Rename { id: String, name: String, operation_id: String },
+    Open { id: String, operation_id: String },
+    Status { id: String },
+    Stop { id: String, operation_id: String },
+    Receipt { operation_id: String },
+}
+
+static COMMAND_LOCK: Mutex<()> = Mutex::new(());
+#[derive(Clone)]
+enum OpenOutcome { Pending, Completed(Value), Failed(String) }
+static OPENED: LazyLock<Mutex<HashMap<String, OpenOutcome>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+fn reserve_open(keys: &Mutex<HashMap<String, OpenOutcome>>, key: &str) -> Result<(), Fault> {
+    let mut keys = keys.lock().map_err(|_| fault("workspace_unavailable", 503))?;
+    if keys.contains_key(key) { return Err(fault("workspace_result_query_required", 0)); }
+    if keys.len() >= 1000 { return Err(fault("workspace_delivery_limit", 503)); }
+    keys.insert(key.to_owned(), OpenOutcome::Pending);
+    Ok(())
+}
+fn local_receipt(keys: &Mutex<HashMap<String, OpenOutcome>>, key: &str) -> Result<Option<Value>, Fault> {
+    let keys = keys.lock().map_err(|_| fault("workspace_unavailable", 503))?;
+    Ok(match keys.get(key) {
+        Some(OpenOutcome::Completed(result)) => Some(json!({"operation_id":key,"action":"open","state":"completed","result":result})),
+        Some(OpenOutcome::Failed(code)) => Some(json!({"operation_id":key,"action":"open","state":"failed","error":code})),
+        _ => None,
+    })
+}
+fn name(value: &str) -> Result<(), Fault> {
+    if value.trim().is_empty() || value.chars().count() > 80 || value.len() > 320 || value.chars().any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')) {
+        Err(fault("invalid_workspace_name", 422))
+    } else { Ok(()) }
+}
+fn arguments(request: &WorkspaceRequest) -> Result<Vec<String>, Fault> {
+    let (operation, id, display_name, key) = match request {
+        WorkspaceRequest::List {} => ("list", None, None, None),
+        WorkspaceRequest::Create { name, operation_id } => ("create", None, Some(name), Some(operation_id)),
+        WorkspaceRequest::Adopt { id, name, operation_id } => ("adopt", Some(id), Some(name), Some(operation_id)),
+        WorkspaceRequest::Rename { id, name, operation_id } => ("rename", Some(id), Some(name), Some(operation_id)),
+        WorkspaceRequest::Open { id, operation_id } => ("start", Some(id), None, Some(operation_id)),
+        WorkspaceRequest::Status { id } => ("status", Some(id), None, None),
+        WorkspaceRequest::Stop { id, operation_id } => ("stop", Some(id), None, Some(operation_id)),
+        WorkspaceRequest::Receipt { operation_id } => ("receipt", None, None, Some(operation_id)),
+    };
+    let mut args = vec![operation.to_owned()];
+    if let Some(id) = id { identifier(id)?; args.extend(["--id".into(), id.clone()]); }
+    if let Some(value) = display_name { name(value)?; args.extend(["--name".into(), value.clone()]); }
+    if let Some(key) = key { identifier(key)?; args.extend(["--operation-id".into(), key.clone()]); }
+    Ok(args)
+}
+fn role(value: &str) -> Result<&str, Fault> {
+    if matches!(value, "researcher" | "admin" | "sales" | "readonly") { Ok(value) }
+    else { Err(fault("workspace_host_role_invalid", 503)) }
+}
+// std canonicalize uses the extended Win32 prefix; all security checks use the
+// corresponding local disk path, rejecting network/device paths in safe_local_path.
+fn canonical(path: &Path) -> Result<PathBuf, Fault> {
+    let path = path.canonicalize().map_err(|_| fault("workspace_path_invalid", 503))?;
+    #[cfg(windows)] {
+        let text = path.to_str().ok_or_else(|| fault("workspace_path_invalid", 503))?;
+        return Ok(PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(text)));
+    }
+    #[cfg(not(windows))] { Ok(path) }
+}
+fn checked_file(path: &Path) -> Result<(File, Vec<File>), Fault> {
+    let parents = crate::exports::pin_parents(path).map_err(|_| fault("workspace_path_invalid", 503))?;
+    let metadata = std::fs::symlink_metadata(path).map_err(|_| fault("workspace_path_invalid", 503))?;
+    if !metadata.is_file() || metadata.file_type().is_symlink() { return Err(fault("workspace_path_invalid", 503)); }
+    let mut options = std::fs::OpenOptions::new(); options.read(true);
+    #[cfg(windows)] {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::*;
+        options.share_mode(FILE_SHARE_READ).custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = options.open(path).map_err(|_| fault("workspace_path_invalid", 503))?;
+    #[cfg(windows)] {
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::Storage::FileSystem::*;
+        let mut info: BY_HANDLE_FILE_INFORMATION = unsafe { std::mem::zeroed() };
+        if unsafe { GetFileInformationByHandle(file.as_raw_handle() as _, &mut info) } == 0
+            || info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0 || info.nNumberOfLinks != 1 {
+            return Err(fault("workspace_path_invalid", 503));
+        }
+    }
+    #[cfg(unix)] {
+        use std::os::unix::fs::MetadataExt;
+        if file.metadata().map_err(|_| fault("workspace_path_invalid", 503))?.nlink() != 1 { return Err(fault("workspace_path_invalid", 503)); }
+    }
+    if canonical(path)? != path { return Err(fault("workspace_path_invalid", 503)); }
+    Ok((file, parents))
+}
+struct Host { root: PathBuf, python: PathBuf, script: PathBuf, role: String, _pins: Vec<(File, Vec<File>)> }
+fn host() -> Result<Host, Fault> {
+    if !cfg!(debug_assertions) { return Err(fault("workspace_development_only", 403)); }
+    let root = PathBuf::from(std::env::var_os("VERDANTROCK_DEV_ROOT").ok_or_else(|| fault("workspace_host_unconfigured", 503))?);
+    crate::exports::safe_local_path(&root).map_err(|_| fault("workspace_path_invalid", 503))?;
+    if canonical(&root)? != root { return Err(fault("workspace_path_invalid", 503)); }
+    let role = role(&std::env::var("VERDANTROCK_DEV_ROLE").unwrap_or_else(|_| "researcher".into()))?.to_owned();
+    let python = root.join(".venv/Scripts/python.exe");
+    let script = root.join("scripts/d4_workspaces.py");
+    let pins = vec![checked_file(&python)?, checked_file(&script)?, checked_file(&root.join("pyproject.toml"))?];
+    Ok(Host { root, python, script, role, _pins: pins })
+}
+fn hidden(command: &mut Command) {
+    #[cfg(windows)] { use std::os::windows::process::CommandExt; command.creation_flags(0x08000000); }
+    #[cfg(not(windows))] { let _ = command; }
+}
+fn manager(host: &Host, arguments: &[String]) -> Result<Value, Fault> {
+    let mut command = Command::new(&host.python);
+    command.args(["-I", "-X", "utf8"]).arg(&host.script).args(arguments).arg("--role").arg(&host.role)
+        .current_dir(&host.root).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+    hidden(&mut command);
+    let mut child = command.spawn().map_err(|_| fault("workspace_manager_unavailable", 503))?;
+    let stdout = child.stdout.take().ok_or_else(|| fault("workspace_manager_unavailable", 503))?;
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let result = stdout.take(65537).read_to_end(&mut bytes).map(|_| bytes);
+        let _ = sender.send(result);
+    });
+    let deadline = Instant::now() + Duration::from_secs(40);
+    let exit = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(30)),
+            Ok(None) => {
+                // Kill only this owned CLI helper; the independently owned API
+                // supervisor is recovered through status and never killed here.
+                let _ = child.kill(); let _ = child.wait(); return Err(fault("workspace_result_query_required", 0));
+            }
+            Err(_) => { let _ = child.kill(); let _ = child.wait(); return Err(fault("workspace_result_query_required", 0)); }
+        }
+    };
+    let bytes = receiver.recv_timeout(Duration::from_secs(1)).map_err(|_| fault("workspace_result_query_required", 0))?
+        .map_err(|_| fault("workspace_result_query_required", 0))?;
+    if bytes.len() > 65536 { return Err(fault("workspace_response_too_large", 502)); }
+    let response: Value = serde_json::from_slice(&bytes).map_err(|_| fault("workspace_invalid_response", 502))?;
+    if !exit.success() || response["ok"] != true {
+        let code = response["error"]["code"].as_str().unwrap_or("workspace_manager_failed");
+        // The host may return fixed codes only. Never reflect stderr or messages.
+        let code = if code.len() <= 80 && code.starts_with("workspace_") && code.bytes().all(|c| c.is_ascii_lowercase() || c == b'_') { code } else { "workspace_manager_failed" };
+        return Err(fault(code, 409));
+    }
+    response.get("data").cloned().ok_or_else(|| fault("workspace_invalid_response", 502))
+}
+// Allowlist public summary keys: adding private fields in the CLI cannot leak
+// a config path, runtime log, token, or credential through renderer IPC.
+fn summary(data: &Value) -> Value {
+    let mut result = serde_json::Map::new();
+    for key in ["id", "workspace_id", "name", "state", "running", "created_at", "updated_at", "adopted", "selected", "display_name", "created", "last_used", "role", "reason", "worker_state"] {
+        if let Some(value) = data.get(key) {
+            if value.is_boolean() || value.is_null() || value.as_str().is_some_and(|s| s.len() <= 320 && !s.chars().any(char::is_control)) { result.insert(key.into(), value.clone()); }
+        }
+    }
+    if let Some(modules) = data.get("modules").and_then(Value::as_array) {
+        result.insert("modules".into(), json!(modules.iter().filter_map(Value::as_str).filter(|s| matches!(*s, "leads" | "worker" | "configuration" | "control" | "crm" | "material")).take(6).collect::<Vec<_>>()));
+    }
+    Value::Object(result)
+}
+fn public(data: Value) -> Value {
+    if let Some(items) = data.get("items").and_then(Value::as_array) {
+        let selected = data.get("selected_id").and_then(Value::as_str).filter(|s| identifier(s).is_ok());
+        json!({"items":items.iter().take(200).map(summary).collect::<Vec<_>>(),"selected_id":selected})
+    } else { summary(&data) }
+}
+fn manager_receipt(key: &str, data: Value) -> Result<Value, Fault> {
+    if data["operation_id"] != key { return Err(fault("workspace_invalid_response", 502)); }
+    let state = data["state"].as_str().filter(|s| matches!(*s, "pending" | "completed" | "failed"))
+        .ok_or_else(|| fault("workspace_invalid_response", 502))?;
+    let action = data["action"].as_str().filter(|s| matches!(*s, "create" | "adopt" | "rename" | "start" | "stop"))
+        .ok_or_else(|| fault("workspace_invalid_response", 502))?;
+    let mut result = json!({"operation_id":key,"state":state,"action":action});
+    if state == "completed" {
+        let mut public_result = public(data.get("result").cloned().ok_or_else(|| fault("workspace_invalid_response", 502))?);
+        if action == "start" {
+            // A durable CLI start receipt confirms the service, never a desktop
+            // window launch in a different or lost native process lifetime.
+            public_result["state"] = json!("service_ready_window_unconfirmed");
+            public_result["window_ready"] = json!(false);
+            public_result["process_spawned"] = Value::Null;
+        }
+        result["result"] = public_result;
+    } else if state == "failed" {
+        let code = data["error"].as_str().filter(|s| s.len() <= 80 && s.bytes().all(|c| c.is_ascii_lowercase() || c == b'_'))
+            .unwrap_or("workspace_operation_failed");
+        result["error"] = json!(code);
+    }
+    Ok(result)
+}
+fn connection(host: &Host, id: &str, value: &Value) -> Result<(PathBuf, (File, Vec<File>)), Fault> {
+    identifier(id)?;
+    let path = PathBuf::from(value.get("configPath").and_then(Value::as_str).ok_or_else(|| fault("workspace_config_invalid", 503))?);
+    let base = host.root.join("data/test_tmp");
+    let directory = format!("d1_3_{id}");
+    let permitted = [base.join(&directory).join("desktop-connection.json"), base.join(format!("{directory}_{}", host.role)).join("desktop-connection.json")];
+    if !permitted.contains(&path) || canonical(&path)? != path { return Err(fault("workspace_config_invalid", 503)); }
+    let pins = checked_file(&path)?;
+    if pins.0.metadata().map_err(|_| fault("workspace_config_invalid", 503))?.len() > 4096 { return Err(fault("workspace_config_invalid", 503)); }
+    Ok((path, pins))
+}
+fn dispatch(request: WorkspaceRequest) -> Result<Value, Fault> {
+    let args = arguments(&request)?;
+    let _guard = COMMAND_LOCK.try_lock().map_err(|_| fault("workspace_busy", 409))?;
+    if !cfg!(debug_assertions) { return Err(fault("workspace_development_only", 403)); }
+    if let WorkspaceRequest::Receipt { operation_id } = &request {
+        if let Some(result) = local_receipt(&OPENED, operation_id)? { return Ok(result); }
+    }
+    let host = host()?;
+    if let WorkspaceRequest::Receipt { operation_id } = &request {
+        return manager_receipt(operation_id, manager(&host, &args)?);
+    }
+    if let WorkspaceRequest::Open { id, operation_id } = &request {
+        reserve_open(&OPENED, operation_id)?;
+        // A restarted manager has lost its native launch cache. Check durable
+        // service receipts before issuing start, so replay cannot spawn a second
+        // window after an earlier native result became uncertain.
+        let receipt_args = arguments(&WorkspaceRequest::Receipt { operation_id: operation_id.clone() })?;
+        match manager(&host, &receipt_args) {
+            Ok(receipt) => {
+                if receipt["action"] != "start" || receipt.get("result").is_some_and(|result| result["id"] != *id) {
+                    return Err(fault("workspace_operation_conflict", 409));
+                }
+                return manager_receipt(operation_id, receipt);
+            },
+            Err(error) if error.code == "workspace_operation_not_found" => {},
+            Err(error) => return Err(error),
+        }
+    }
+    let data = manager(&host, &args)?;
+    if let WorkspaceRequest::Open { id, operation_id } = &request {
+        let launched = (|| -> Result<Value, Fault> {
+            let (config, _config_pin) = connection(&host, id, &data)?;
+            let executable = canonical(&std::env::current_exe().map_err(|_| fault("workspace_launch_failed", 503))?)?;
+            let _executable_pin = checked_file(&executable)?;
+            let mut command = Command::new(executable);
+            command.env("VERDANTROCK_D13_CONFIG", config).env("VERDANTROCK_DEV_ROOT", &host.root).env("VERDANTROCK_DEV_ROLE", &host.role)
+                .current_dir(&host.root).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+            hidden(&mut command);
+            command.spawn().map_err(|_| fault("workspace_launch_failed", 503))?;
+            // The manager window remains available; a successful spawn alone is not
+            // proof that the new WebView is ready, so this command never exits it.
+            Ok(json!({"state":"opened","workspace_id":id,"process_spawned":true,"window_ready":false}))
+        })();
+        let outcome = match &launched { Ok(result) => OpenOutcome::Completed(result.clone()), Err(error) => OpenOutcome::Failed(error.code.clone()) };
+        OPENED.lock().map_err(|_| fault("workspace_unavailable", 503))?.insert(operation_id.clone(), outcome);
+        return launched;
+    }
+    Ok(public(data))
+}
+#[tauri::command]
+pub async fn api_workspace(request: WorkspaceRequest) -> Result<Value, Fault> {
+    let data = tauri::async_runtime::spawn_blocking(move || dispatch(request)).await.map_err(|_| fault("workspace_unavailable", 503))??;
+    Ok(json!({"api_version":"lead-http.v1","request_id":"native_workspace_receipt","data":data}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const ID: &str = "12345678-1234-4234-8234-123456789abc";
+    #[test]
+    fn closed_workspace_commands_reject_paths_roles_programs_and_shell() {
+        for value in [json!({"operation":"list","root":"C:/elsewhere"}), json!({"operation":"list","role":"admin"}), json!({"operation":"open","id":ID,"operation_id":ID,"url":"http://evil"}), json!({"operation":"execute","args":["cmd"]}), json!({"operation":"stop","id":ID,"operation_id":ID,"pid":1})] {
+            assert!(serde_json::from_value::<WorkspaceRequest>(value).is_err());
+        }
+        let input = json!({"operation":"open","id":"../outside","operation_id":ID});
+        assert!(arguments(&serde_json::from_value(input).unwrap()).is_err());
+        assert!(role("root").is_err());
+    }
+    #[test]
+    fn workspace_names_are_bounded_and_arguments_remain_literal() {
+        for invalid in ["".to_owned(), " ".into(), "a\nb".into(), "a\u{2028}b".into(), "x".repeat(81)] { assert!(name(&invalid).is_err()); }
+        let value = WorkspaceRequest::Create { name: "研发 & QA $(echo x)".into(), operation_id: ID.into() };
+        let args = arguments(&value).unwrap(); assert_eq!(args[2], "研发 & QA $(echo x)");
+    }
+    #[test]
+    fn public_workspace_response_does_not_reflect_private_configuration() {
+        let value = public(json!({"items":[{"id":ID,"name":"Workspace","running":true,"configPath":"C:/secret","token":"secret","runtimeFile":"C:/private","apiBase":"http://secret"}],"selected_id":ID}));
+        assert_eq!(value["items"][0]["id"], ID);
+        for key in ["configPath", "token", "runtimeFile", "apiBase"] { assert!(value["items"][0].get(key).is_none()); }
+    }
+    #[test]
+    fn workspace_receipts_have_fixed_arguments_and_no_renderer_path_or_role() {
+        let request: WorkspaceRequest = serde_json::from_value(json!({"operation":"receipt","operation_id":ID})).unwrap();
+        assert_eq!(arguments(&request).unwrap(), vec!["receipt", "--operation-id", ID]);
+        for value in [json!({"operation":"receipt","operation_id":ID,"role":"admin"}), json!({"operation":"receipt","operation_id":ID,"path":"C:/secret"})] {
+            assert!(serde_json::from_value::<WorkspaceRequest>(value).is_err());
+        }
+        let request = WorkspaceRequest::Receipt { operation_id: "../../receipt".into() };
+        assert!(arguments(&request).is_err());
+    }
+    #[test]
+    fn durable_start_receipt_confirms_only_service_and_strips_private_paths() {
+        let receipt = json!({"operation_id":ID,"action":"start","state":"completed","result":{"id":ID,"state":"running","running":true,"configPath":"C:/secret","token":"private"}});
+        let result = manager_receipt(ID, receipt).unwrap();
+        assert_eq!(result["result"]["state"], "service_ready_window_unconfirmed");
+        assert_eq!(result["result"]["window_ready"], false);
+        assert!(result["result"]["process_spawned"].is_null());
+        assert!(result["result"].get("configPath").is_none());
+        assert!(result["result"].get("token").is_none());
+        assert!(manager_receipt(ID, json!({"operation_id":"other","action":"start","state":"pending"})).is_err());
+        assert!(manager_receipt(ID, json!({"operation_id":ID,"action":"shell","state":"completed","result":{}})).is_err());
+    }
+    #[test]
+    fn native_open_receipts_preserve_spawn_evidence_and_never_redispatch() {
+        let keys = Mutex::new(HashMap::new());
+        reserve_open(&keys, ID).unwrap();
+        assert!(local_receipt(&keys, ID).unwrap().is_none());
+        assert_eq!(reserve_open(&keys, ID).unwrap_err().code, "workspace_result_query_required");
+        keys.lock().unwrap().insert(ID.into(), OpenOutcome::Completed(json!({"state":"opened","workspace_id":ID,"process_spawned":true,"window_ready":false})));
+        let receipt = local_receipt(&keys, ID).unwrap().unwrap();
+        assert_eq!(receipt["state"], "completed");
+        assert_eq!(receipt["result"]["process_spawned"], true);
+        assert_eq!(receipt["result"]["window_ready"], false);
+        assert!(reserve_open(&keys, ID).is_err());
+        keys.lock().unwrap().insert(ID.into(), OpenOutcome::Failed("workspace_launch_failed".into()));
+        assert_eq!(local_receipt(&keys, ID).unwrap().unwrap()["state"], "failed");
+        assert!(reserve_open(&keys, ID).is_err());
+    }
+}

@@ -12,7 +12,8 @@ const actionLabels:Record<ReviewAction,string>={confirm:"确认",reject:"标记�
 export function ReviewPanel({candidateId,onResult}:{candidateId:string;onResult:()=>void}){
   const {session}=useConnection();
   const capabilities=useRead<ReviewCapabilities>({operation:"review_capabilities",id:candidateId});
-  const history=useRead<ApiPage<ReviewEvent>>({operation:"registration_history",id:candidateId});
+  const [historyOffset,setHistoryOffset]=useState(0);
+  const history=useRead<ApiPage<ReviewEvent>>({operation:"registration_history",id:candidateId,offset:historyOffset});
   const flow=useMemo(()=>sharedReviewFlow(session?.employee_id||"unavailable",api,reviewStorage(session?.employee_id||"unavailable")),[session?.employee_id]);
   const [state,setState]=useState(flow.state);const callback=useRef(onResult);callback.current=onResult;
   const receipt=receiptForCandidate(state,candidateId);
@@ -60,6 +61,7 @@ export function ReviewPanel({candidateId,onResult}:{candidateId:string;onResult:
     <p>{history.data?pageSummary(history.data):"尚未取得审计历史"}；当前有界批次，未知总量不填零。</p>
     <button className="btn btn--sm" onClick={()=>{capabilities.refresh();history.refresh();callback.current();}}>刷新复核状态与历史</button>
     <Table columns={columns} data={history.data?.items||[]} rowKey={r=>r.action_id} onRowClick={setAuditEvent} resizable emptyTitle={history.loading?"正在读取审计":"本批无复核记录"} emptyDesc="复核与销售资格相互独立"/>
+    <button className="btn btn--sm" disabled={!historyOffset} onClick={()=>setHistoryOffset(Math.max(0,historyOffset-(history.data?.limit||100)))}>上一批复核历史</button><button className="btn btn--sm" disabled={history.data?.next_offset==null} onClick={()=>setHistoryOffset(history.data!.next_offset!)}>下一批复核历史</button>
     <p className="toolbar__meta">点击审计行查看完整时间、操作者、理由和撤销引用。</p>
     <Modal open={!!auditEvent} title="后台复核审计详情" onClose={()=>setAuditEvent(null)} width={480}>
       <dl className="kv">{auditEvent&&[["动作编号",auditEvent.action_id],["操作时间",auditEvent.created_at],["后台操作者",auditEvent.actor],["动作",auditEvent.action],["理由",auditEvent.reason],["独立证据网址",auditEvent.evidence_url||"—"],["撤销原动作",auditEvent.reverses_action_id||"—"]].map(([label,value])=><div key={label} style={{display:"contents"}}><dt>{label}</dt><dd style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{value}</dd></div>)}</dl>

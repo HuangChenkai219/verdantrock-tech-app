@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-22T10:50:06.847Z",
+  "workspace": "9bb9baac-ea99-49d5-bf5a-73ed8f400d63",
+  "exeSha256": "fa85c0d60e7d32550e48b9d9a9433753ff0f32da8242d7deaee26df7c667a3f1",
+  "checks": {
+    "pending_approval_ui_and_fixed_proposal": true,
+    "real_refresh": true,
+    "rbac_and_fixed_enum": true,
+    "missing_identity_denied": true,
+    "no_fabricated_second_source_or_match": true,
+    "historical_acra_query_and_evidence": true,
+    "affected_routes_render": true,
+    "owned_restart_preserves_historical_queries_and_pending_state": true
+  },
+  "records": {
+    "proposal": {
+      "attribution": "© OpenStreetMap contributors",
+      "automatic_retries": 0,
+      "content_type": "application/x-www-form-urlencoded",
+      "country_code": "SG",
+      "coverage": "Bounded representative sample, total and completeness unknown; node location / way or relation bbox centre is not proof of a factory",
+      "current_execution_enabled": false,
+      "discarded_fields": [
+        "uid",
+        "user",
+        "changeset",
+        "phone",
+        "email",
+        "website",
+        "unrelated_tags"
+      ],
+      "duplicate_count": null,
+      "endpoint": "https://overpass-api.de/api/interpreter",
+      "excluded_uses": [
+        "Sales",
+        "CRM_import",
+        "CSV_export",
+        "production_write",
+        "automatic_relationship_confirmation"
+      ],
+      "execution_window": "One explicitly approved hour; no approval is currently installed",
+      "fields": [
+        "addr:city",
+        "addr:country",
+        "addr:housenumber",
+        "addr:postcode",
+        "addr:street",
+        "industrial",
+        "man_made",
+        "name",
+        "name:en",
+        "operator",
+        "product",
+        "shop"
+      ],
+      "ingested_count": null,
+      "license_url": "https://www.openstreetmap.org/copyright",
+      "maximum_cost_usd": "0",
+      "maximum_records": 20,
+      "maximum_requests": 1,
+      "maximum_response_bytes": 1048576,
+      "method": "POST",
+      "new_collection_verified": false,
+      "pending_review_count": null,
+      "query": "[out:json][timeout:25][maxsize:16777216];(nwr[\"man_made\"=\"works\"][\"product\"=\"concrete\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"industrial\"=\"concrete_plant\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"man_made\"=\"works\"][\"product\"=\"precast_concrete\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"man_made\"=\"works\"][\"product\"=\"cement\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"shop\"=\"building_materials\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996););out meta center 20;",
+      "query_sha256": "c78a0e401a21b98bc4a852b075a47043760477c7105ab417645ed043110d5b0b",
+      "redirects": false,
+      "retention": "Projected independent ODbL package and review records: at most 30 days, subject to grant expiry; raw wire kept only in memory with SHA256 receipt",
+      "scope": {
+        "bbox": [
+          103.72613079999996,
+          1.3299808999999998,
+          103.75632602499996,
+          1.3475897624999995
+        ],
+        "boundary_license": "ODbL-1.0",
+        "boundary_sha256": "6fb7167628e77df86aebbc75ec7f93199e85e452f35ac2f9a71d1bec7aa69be3",
+        "boundary_source": "https://www.geoboundaries.org/api/current/gbOpen/SGP/ADM0/",
+        "boundary_version": "SGP-ADM0-21272760@Dec 12, 2023",
+        "country_code": "SG",
+        "geometry_verified": true,
+        "limitation": "Cached administrative snapshot, not proof of industry, current facility or customer status",
+        "region": "sg_west_tile8"
+      },
+      "source_license": "ODbL-1.0",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "stop_conditions": [
+        "one request completed or failed",
+        "timeout, redirect or HTTP failure",
+        "response above byte or record limit",
+        "partial response remark",
+        "country, schema, licence or object version mismatch"
+      ],
+      "uses": [
+        "isolated_odbl_internal_review"
+      ],
+      "wall_timeout_seconds": 35
+    },
+    "permission_denied": {
+      "code": "forbidden",
+      "fields": [],
+      "request_id": "6ffe172e-e53a-438f-a421-f65d33ff186e",
+      "status": 403
+    },
+    "historical_acra_ids": [
+      "239a8dfb-ddce-5390-b70d-ae4e6857c8bc",
+      "31de3ad5-7e47-5c63-972a-ae828913c4a4",
+      "406e4b26-3a8c-5837-b324-b5c001371e30",
+      "58a05262-9368-5c08-a6f6-385980338200",
+      "78a09415-fda0-5fa4-8308-b5587f8fa030",
+      "9ed6e773-ee00-5c46-84a7-81a4a1f5207e",
+      "f8a0fee2-e8b5-5a05-89e7-999ba79e4e23"
+    ],
+    "cross_source": {
+      "assessed_scope": "bounded_current_permitted_place_projections",
+      "automatic_merge": false,
+      "candidate_id": "da2bfbaa-53a8-4df0-bb74-44c2c8080036",
+      "country_code": "SG",
+      "factory_confirmation": "unknown",
+      "limitation": "No suggestion is an independently confirmed legal/factory/customer relationship; review through existing permission/evidence journal only.",
+      "network_requests": 0,
+      "partial": false,
+      "persisted_relationships": [],
+      "providers": {
+        "osm": {
+          "reason": "odbl_http_association_not_authorized",
+          "status": "blocked"
+        },
+        "overture": {
+          "reason": "no_current_country_and_field_authorized_place",
+          "status": "blocked"
+        }
+      },
+      "real_relationships_confirmed": false,
+      "sales_approval": "pending",
+      "status": "not_confirmed",
+      "suggestions": []
+    }
+  },
+  "routes": [
+    "/leads/sources",
+    "/leads/config",
+    "/leads/tasks",
+    "/leads/logs"
+  ],
+  "pageErrors": [],
+  "completed": true,
+  "stage": "complete"
+}

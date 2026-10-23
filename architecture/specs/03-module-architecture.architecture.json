@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "核心业务模块架构",
+    "locale": "zh-CN",
+    "output": "architecture/diagrams/03-module-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/HuangChenkai219/verdantrock-tech-app.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "36d566a27d36eb3e06f6a2b8e8c5758c246dd353"
+    }
+  },
+  "components": [
+    {
+      "id": "workbench",
+      "type": "frontend",
+      "label": "工作台",
+      "sublabel": "跨模块只读汇总",
+      "tag": "五主导航之一",
+      "pos": [40, 40],
+      "size": [160, 60],
+      "sources": [
+        { "path": "desktop/src/config/nav.ts", "line": 20, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "业务 API 层",
+      "sublabel": "FastAPI 路由与投影",
+      "tag": "lead-http.v1",
+      "pos": [300, 40],
+      "size": [160, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/app.py", "line": 1, "end_line": 40 }
+      ]
+    },
+    {
+      "id": "leads-module",
+      "type": "backend",
+      "label": "线索采集",
+      "sublabel": "扫描 · 分类 · 去重 · 评分 · 复核",
+      "tag": "核心业务",
+      "pos": [40, 180],
+      "size": [180, 64],
+      "sources": [
+        { "path": "src/verdantrock_leads/runner.py", "line": 44, "end_line": 90 },
+        { "path": "src/verdantrock_leads/multi_source/service.py", "line": 82, "end_line": 90 }
+      ]
+    },
+    {
+      "id": "crm-module",
+      "type": "backend",
+      "label": "客户管理",
+      "sublabel": "客户 · 跟进 · 商机 · 关联",
+      "tag": "D2 · 工作区未提交",
+      "pos": [280, 180],
+      "size": [150, 60]
+    },
+    {
+      "id": "material-module",
+      "type": "backend",
+      "label": "材料研发",
+      "sublabel": "产品 · 配方 · 试验 · 文件 · 计划",
+      "tag": "D3 · 工作区未提交",
+      "pos": [470, 180],
+      "size": [160, 60]
+    },
+    {
+      "id": "settings",
+      "type": "backend",
+      "label": "系统设置 / 管理",
+      "sublabel": "员工 · 角色 · 配置 · 通知",
+      "tag": "RBAC",
+      "pos": [670, 180],
+      "size": [160, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/auth.py", "line": 26, "end_line": 42 }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "分库存储",
+      "sublabel": "leads / crm / material / worker",
+      "tag": "SQLite 本地文件",
+      "pos": [330, 310],
+      "size": [210, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/storage.py", "line": 14, "end_line": 20 }
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "workbench-api", "from": "workbench", "to": "api", "label": "只读聚合", "fromSide": "right", "toSide": "left" },
+    { "id": "api-leads", "from": "api", "to": "leads-module", "label": "线索接口" },
+    { "id": "api-crm", "from": "api", "to": "crm-module", "label": "客户接口" },
+    { "id": "api-material", "from": "api", "to": "material-module", "label": "研发接口" },
+    { "id": "api-settings", "from": "api", "to": "settings", "label": "身份 / 配置 / 审计", "fromSide": "right", "toSide": "top" },
+    { "id": "leads-db", "from": "leads-module", "to": "storage", "label": "线索库" },
+    { "id": "crm-db", "from": "crm-module", "to": "storage", "label": "客户库" },
+    { "id": "material-db", "from": "material-module", "to": "storage", "label": "研发库" },
+    { "id": "settings-db", "from": "settings", "to": "storage", "label": "管理库" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "已实现模块",
+      "items": [
+        "线索采集：扫描/采集、行业分类、去重、评分、复核队列与导出为已实现链路",
+        "客户管理：独立 CRM 库，含客户/跟进/商机/统计/CSV 与线索关联（工作区未提交）",
+        "材料研发：产品/项目/模板/配方/试验/文件版本/计划/成果（工作区未提交）",
+        "系统设置：员工、角色、配置草稿、通知与审计"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "共享与边界",
+      "items": [
+        "所有模块经同一 FastAPI 层暴露，统一鉴权、分页与错误码",
+        "模块各自持有 SQLite 库，通过服务层访问，不跨模块直连 ORM",
+        "线索到 CRM 的投影经显式接口，不自动准入"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "未完成 / 规划",
+      "items": [
+        "客户管理与材料研发代码位于工作区但未提交到当前 Git 版本",
+        "工作台只做只读汇总，不承载写操作",
+        "E-teams 与生产身份仍未接线"
+      ]
+    }
+  ]
+}

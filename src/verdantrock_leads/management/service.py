@@ -156,7 +156,8 @@ class ManagementService:
             old=con.execute('SELECT * FROM commands WHERE actor=? AND operation_id=?',(actor.employee_id,key)).fetchone()
             if old:
                 if old['digest']!=value_hash: raise ApiError('operation_conflict',409)
-                return json.loads(old['result'])
+                stored=json.loads(old['result'])
+                return stored['result'] if stored.get('_system_receipt_v1') is True else stored
             row=self.get(target,con=con) if target else None
             if row and revision!=row['revision']: raise ApiError('revision_conflict',409)
             result=work(con,row)
@@ -171,8 +172,27 @@ class ManagementService:
             self._audit(con,actor.employee_id,result.get('id',target),action,result_code,detail=detail)
             for item in result.get('items',[]):
                 self._audit(con,actor.employee_id,item['id'],action,detail={'revision':item['revision']})
-            con.execute('INSERT INTO commands VALUES(?,?,?,?)',(actor.employee_id,key,value_hash,json.dumps(result)))
+            # Versioned data in the existing command journal; no store migration.
+            # Ordinary API callers retain their existing result shape.
+            stored=(dict(_system_receipt_v1=True,status='committed',operation_id=key,
+                actor=actor.employee_id,action=action,target=target,result=result)
+                if action in {'profile_update','notification_read','logout','sessions_revoke'} else result)
+            con.execute('INSERT INTO commands VALUES(?,?,?,?)',(actor.employee_id,key,value_hash,json.dumps(stored)))
             return result
+
+    def system_operation(self,actor,key):
+        """An authenticated actor can reconcile only their own current-user commands."""
+        with self.connect() as con:
+            self._actor(con,actor)
+            row=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
+                (actor.employee_id,key)).fetchone()
+            if row is None: raise ApiError('not_found',404)
+            value=json.loads(row['result'])
+            if (value.get('_system_receipt_v1') is not True or value.get('actor')!=actor.employee_id
+                    or value.get('operation_id')!=key or value.get('action') not in
+                    {'profile_update','notification_read','logout','sessions_revoke'}):
+                raise ApiError('not_found',404)
+            return {k:v for k,v in value.items() if k!='_system_receipt_v1'}
 
     def bootstrap_employee(self, body: EmployeeWrite):
         """Offline isolated provisioning only, not an unauthenticated HTTP API."""
@@ -343,6 +363,18 @@ class ManagementService:
             return items[0] if len(bodies)==1 else dict(items=items)
         return self._command(actor,key,revision,'configuration_write',identity,
             [b.model_dump() for b in bodies],work,admin=True)
+
+    def configuration_operation(self,actor,key):
+        """Read only this administrator's existing configuration command receipt."""
+        if not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}',key):raise ApiError('invalid_input',422)
+        with self.connect() as con:
+            self._actor(con,actor,admin=True)
+            row=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',(actor.employee_id,key)).fetchone()
+            if row is None:return dict(state='not_found',operation_id=key,receipt=None)
+            receipt=json.loads(row['result']);items=receipt.get('items',[receipt])
+            if not items or any(not str(item.get('kind','')).startswith('configuration:') for item in items):
+                raise ApiError('forbidden',403)
+            return dict(state='persisted',operation_id=key,receipt=receipt)
 
     def request_authorization(self,actor,key,body):
         if body.scope.country_code not in actor.countries: raise ApiError('scope_forbidden',403)

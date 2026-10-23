@@ -1,0 +1,63 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_persistent_receipt_duplicate_and_partition _______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-red/test_persistent_receipt_duplic0')
+
+    def test_persistent_receipt_duplicate_and_partition(tmp_path):
+>       from verdantrock_leads.lead_collection.test_ingress import TestIngress
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.test_ingress'
+
+tests\test_d7_ingress.py:43: ModuleNotFoundError
+____ test_distinct_lawyers_shared_address_and_same_entity_multiple_places _____
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-red/test_distinct_lawyers_shared_a0')
+
+    def test_distinct_lawyers_shared_address_and_same_entity_multiple_places(tmp_path):
+>       store,_=setup_store(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d7_ingress.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-red/test_distinct_lawyers_shared_a0')
+
+    def setup_store(tmp_path):
+>       from verdantrock_leads.lead_collection.test_ingress import TestIngress
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.test_ingress'
+
+tests\test_d7_ingress.py:12: ModuleNotFoundError
+____________ test_reject_rights_country_tamper_and_atomic_rollback ____________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-red/test_reject_rights_country_tam0')
+
+    def test_reject_rights_country_tamper_and_atomic_rollback(tmp_path):
+>       from verdantrock_leads.lead_collection.test_ingress import IngressError
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.test_ingress'
+
+tests\test_d7_ingress.py:68: ModuleNotFoundError
+__________________ test_unknown_intent_never_blind_resubmits __________________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-red/test_unknown_intent_never_blin0')
+
+    def test_unknown_intent_never_blind_resubmits(tmp_path):
+>       from verdantrock_leads.lead_collection.test_ingress import IngressError
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.test_ingress'
+
+tests\test_d7_ingress.py:85: ModuleNotFoundError
+______________ test_init_refuses_existing_or_unsupported_schema _______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-red/test_init_refuses_existing_or_0')
+
+    def test_init_refuses_existing_or_unsupported_schema(tmp_path):
+>       from verdantrock_leads.lead_collection.test_ingress import TestIngress,IngressError
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.test_ingress'
+
+tests\test_d7_ingress.py:95: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_ingress.py::test_persistent_receipt_duplicate_and_partition
+FAILED tests/test_d7_ingress.py::test_distinct_lawyers_shared_address_and_same_entity_multiple_places
+FAILED tests/test_d7_ingress.py::test_reject_rights_country_tamper_and_atomic_rollback
+FAILED tests/test_d7_ingress.py::test_unknown_intent_never_blind_resubmits - ...
+FAILED tests/test_d7_ingress.py::test_init_refuses_existing_or_unsupported_schema
+5 failed in 0.66s

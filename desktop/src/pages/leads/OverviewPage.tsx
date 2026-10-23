@@ -1,3 +1,4 @@
+import {ConnectedOverview} from '../../api/ConnectedOverview';
 import { Tag } from "../../components/ui/Tag";
 import { Table, type Column } from "../../components/ui/Table";
 import {
@@ -26,7 +27,7 @@ const STATUS_TONE: Record<TaskStatus, "running" | "success" | "neutral" | "warni
 };
 
 /** 采集总览：核心指标 + 运行情况 + 最近活动 */
-export default function OverviewPage() {
+export function DemoOverviewPage() {
   const runningTasks = MOCK_TASKS.filter((t) => t.status === "running");
   const failedTasks = MOCK_TASKS.filter((t) => t.status === "failed");
 
@@ -222,3 +223,5 @@ export default function OverviewPage() {
     </div>
   );
 }
+
+export default function OverviewPage(){return <ConnectedOverview/>;}

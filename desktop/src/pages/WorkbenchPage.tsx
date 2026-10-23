@@ -1,3 +1,5 @@
+import {useWorkbench} from '../system/workbench-client';
+import {ConnectionBar,ErrorNotice} from '../api/connection';
 import { Link, useNavigate } from "react-router-dom";
 import { Tag, type TagTone } from "../components/ui/Tag";
 import { LeadsIcon } from "../components/icons/LeadsIcon";
@@ -31,20 +33,10 @@ const ENTRIES = [
   },
 ];
 
-/* ===== 运营概览（线索数据来自采集模块演示数据；其余待接入真实业务） ===== */
-const STATS: Array<{
-  name: string;
-  value: string;
-  demo?: boolean;
-  pending?: boolean;
-}> = [
-  { name: "累计采集线索", value: "4,144", demo: true },
-  { name: "今日新增线索", value: "116", demo: true },
-  { name: "客户总数量", value: "待接入", pending: true },
-  { name: "待处理事项", value: "5", demo: true },
-];
+/* ===== 服务端当前权限范围内的独立模块快照 ===== */
 
-/* ===== 待办事项（演示数据，点击跳转对应模块） ===== */
+
+/* ===== 当前后台批次的业务链接 ===== */
 interface TodoItem {
   id: string;
   title: string;
@@ -55,26 +47,17 @@ interface TodoItem {
   path: string;
 }
 
-const TODOS: TodoItem[] = [
-  { id: "t1", title: "57 条企业线索待人工复核", sub: "线索采集 · 线索数据库", status: "待复核", tone: "warning", time: "今天", path: "/leads/database" },
-  { id: "t2", title: "Google Places 配额即将耗尽", sub: "数据源管理 · 配额已用 82%", status: "需处理", tone: "warning", time: "今天", path: "/leads/sources" },
-  { id: "t3", title: "马来西亚 SSM 接口 403 异常", sub: "数据源管理 · API Key 已过期", status: "异常", tone: "danger", time: "昨天", path: "/leads/sources" },
-  { id: "t4", title: "2 条线索验证失败待确认", sub: "线索数据库 · 验证状态", status: "待确认", tone: "warning", time: "昨天", path: "/leads/database" },
-  { id: "t5", title: "澳大利亚采集任务执行失败", sub: "采集任务 · TASK-260902-008", status: "失败", tone: "danger", time: "昨天", path: "/leads/tasks" },
-];
 
-/* ===== 最近动态（演示数据） ===== */
-const ACTIVITIES: TodoItem[] = [
-  { id: "a1", title: "新加坡搅拌站采集完成，新增 42 条线索", sub: "批次 B20261015-SG-01 · Google Places", status: "已完成", tone: "success", time: "10 分钟前", path: "/leads/logs" },
-  { id: "a2", title: "Euro-Concrete Pte Ltd 入库", sub: "线索数据库 · 新加坡", status: "新线索", tone: "primary", time: "26 分钟前", path: "/leads/database" },
-  { id: "a3", title: "马来西亚建材企业采集中（35%）", sub: "采集任务 · TASK-260914-003", status: "运行中", tone: "running", time: "进行中", path: "/leads/tasks" },
-  { id: "a4", title: "Alliance Concrete 复核确认为有效线索", sub: "线索数据库 · 人工复核", status: "已确认", tone: "success", time: "1 小时前", path: "/leads/database" },
-  { id: "a5", title: "越南建材经销商采集完成，新增 12 条线索", sub: "批次 B20261014-VN-01 · Google Places", status: "已完成", tone: "success", time: "昨天 01:30", path: "/leads/logs" },
-];
+
+/* ===== 服务端记录的最近活动 ===== */
+
 
 /** 工作台首页：品牌展示 + 业务入口 + 运营概览 + 待办与动态 */
 export default function WorkbenchPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate();const summary=useWorkbench();const data=summary.data;
+  const STATS=[{name:'当前范围登记候选',value:data?.leads.data?.candidate_count,module:'leads'},{name:'当前国家客户',value:data?.crm.data?.customers,module:'crm'},{name:'进行中研发项目',value:data?.material.data?.active_projects,module:'material'},{name:'未完成研发计划',value:data?.material.data?.open_plans,module:'material'}];
+  const TODOS:TodoItem[]=[...(data?.leads.data?.review_items||[]).slice(0,4).map(r=>({id:'lead:'+r.id,title:`候选 ${r.candidate_id.slice(0,8)}… 待核实`,sub:`行业 ${r.confirmations.industry||'unknown'} · 生产 ${r.confirmations.production||'unknown'} · 工厂 ${r.confirmations.factory||'unknown'}`,status:'待核实',tone:'warning' as const,time:'当前返回批次',path:'/leads/database?lead='+encodeURIComponent(r.id)})),...(data?.followups.data?.items||[]).filter(r=>r.value.status==='planned').slice(0,4).map(r=>({id:'follow:'+r.id,title:r.value.content,sub:`客户 ${r.value.customer_id} · 跟进记录 ${r.id}`,status:'待跟进',tone:'warning' as const,time:r.value.due_at,path:'/customers/follow?customer='+encodeURIComponent(r.value.customer_id)})),...(data?.opportunities.data?.items||[]).filter(r=>!['won','lost'].includes(r.value.stage)).slice(0,4).map(r=>({id:'opp:'+r.id,title:r.value.title,sub:`预计 ${r.value.amount} ${r.value.currency}`,status:r.value.stage,tone:'primary' as const,time:r.value.expected_close_at||'时间未定',path:'/customers/opps?opportunity='+encodeURIComponent(r.id)})),...(data?.plans.data?.items||[]).filter(r=>!['completed','cancelled'].includes(String(r.value.status))).slice(0,4).map(r=>({id:'plan:'+r.id,title:String(r.value.name||r.id),sub:'研发计划 · '+r.id,status:String(r.value.status),tone:'neutral' as const,time:String(r.value.due_date||'时间未定'),path:'/material/plan?kind=plan&id='+encodeURIComponent(r.id)}))];
+  const ACTIVITIES:TodoItem[]=[...(data?.leads.data?.recent_runs||[]).slice(0,4).map(r=>({id:'run:'+r.execution_id,title:`任务 ${r.plan_id.slice(0,8)}…`,sub:r.execution_id,status:r.status,tone:'neutral' as const,time:r.created_at,path:'/leads/logs'})),...(data?.followups.data?.items||[]).slice(-4).map(r=>({id:'follow:'+r.id,title:r.value.content,sub:'客户跟进 · '+r.value.customer_id,status:r.value.status,tone:'neutral' as const,time:r.created_at,path:'/customers/follow?customer='+encodeURIComponent(r.value.customer_id)})),...(data?.projects.data?.items||[]).slice(-4).map(r=>({id:'project:'+r.id,title:String(r.value.name||r.id),sub:'研发项目 · '+r.id,status:String(r.value.status||'未知'),tone:'neutral' as const,time:r.updated_at,path:'/material/products?kind=project&id='+encodeURIComponent(r.id)})),...(data?.notifications.data?.items||[]).slice(-4).map(r=>({id:'notification:'+r.id,title:r.value.event,sub:'个人后台通知 · '+r.value.resource_id,status:r.value.read?'已读':'未读',tone:'neutral' as const,time:r.created_at,path:'/settings/notifications'}))].sort((a,b)=>b.time.localeCompare(a.time));
 
   return (
     <div className="wb">
@@ -102,17 +85,18 @@ export default function WorkbenchPage() {
           ))}
         </section>
 
+        <ConnectionBar control/><ErrorNotice error={summary.error}/><button className="btn" onClick={summary.refresh}>刷新真实工作台</button><p>线索与CRM为当前身份首个授权国家 {summary.country||'未知'}；研发为当前权限可读范围。候选、客户和研发记录分别计量，不跨模块或国家相加；待办与动态仅展示各接口当前有界批次，今日新增、全量待办与趋势未知。</p>
+        {data&&(['leads','crm','material','followups','opportunities','plans','projects','notifications'] as const).map(key=><div key={key} data-workbench-module={key}>{data[key].error&&<span>{({leads:'线索采集',crm:'客户统计',material:'研发统计',followups:'客户跟进',opportunities:'客户商机',plans:'研发计划',projects:'研发项目',notifications:'个人通知'})[key]}：状态未知</span>}<ErrorNotice error={data[key].error}/></div>)}
         {/* 第三区域：企业运营概览 */}
         <section className="wb-stats">
           {STATS.map((s) => (
-            <div key={s.name} className="wb-stat">
+            <div key={s.name} className="wb-stat" data-workbench-stat={s.module}>
               <div className="wb-stat__name">
                 {s.name}
-                {s.demo && <Tag tone="neutral">演示</Tag>}
-                {s.pending && <Tag tone="neutral">待接入</Tag>}
+                {s.value==null && <Tag tone="neutral">未知</Tag>}
               </div>
-              <div className={`wb-stat__value${s.pending ? " wb-stat__value--pending" : ""}`}>
-                {s.value}
+              <div className={`wb-stat__value${s.value==null ? " wb-stat__value--pending" : ""}`}>
+                {s.value??'未知'}
               </div>
             </div>
           ))}
@@ -123,14 +107,14 @@ export default function WorkbenchPage() {
           <div className="wb-panel">
             <div className="wb-panel__head">
               <span className="wb-panel__title">待办事项</span>
-              <button className="wb-panel__more" onClick={() => navigate("/leads/database")}>
-                查看全部
+              <button className="wb-panel__more" onClick={() => navigate("/customers/follow")}>
+                客户跟进
               </button>
             </div>
             {TODOS.length > 0 ? (
               <div className="wb-list">
                 {TODOS.map((t) => (
-                  <div key={t.id} className="wb-list__item" onClick={() => navigate(t.path)}>
+                  <div key={t.id} className="wb-list__item" role="link" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')navigate(t.path);}} onClick={() => navigate(t.path)}>
                     <div className="wb-list__main">
                       <div className="wb-list__title">{t.title}</div>
                       <div className="wb-list__sub">{t.sub}</div>
@@ -144,8 +128,8 @@ export default function WorkbenchPage() {
               </div>
             ) : (
               <div className="empty">
-                <div className="empty__title">暂无待办事项</div>
-                <div className="empty__desc">所有事项均已处理完毕</div>
+                <div className="empty__title">{summary.loading?'正在读取待办':'当前批次未返回待办'}</div>
+                <div className="empty__desc">失败或无权限模块保持未知；当前批次为空不代表全量无待办。</div>
               </div>
             )}
           </div>
@@ -153,14 +137,14 @@ export default function WorkbenchPage() {
           <div className="wb-panel">
             <div className="wb-panel__head">
               <span className="wb-panel__title">最近动态</span>
-              <button className="wb-panel__more" onClick={() => navigate("/leads/logs")}>
-                查看全部
+              <button className="wb-panel__more" onClick={() => navigate("/settings/notifications")}>
+                个人通知
               </button>
             </div>
             {ACTIVITIES.length > 0 ? (
               <div className="wb-list">
                 {ACTIVITIES.map((a) => (
-                  <div key={a.id} className="wb-list__item" onClick={() => navigate(a.path)}>
+                  <div key={a.id} className="wb-list__item" role="link" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')navigate(a.path);}} onClick={() => navigate(a.path)}>
                     <div className="wb-list__main">
                       <div className="wb-list__title">{a.title}</div>
                       <div className="wb-list__sub">{a.sub}</div>
@@ -174,8 +158,8 @@ export default function WorkbenchPage() {
               </div>
             ) : (
               <div className="empty">
-                <div className="empty__title">暂无最近动态</div>
-                <div className="empty__desc">业务活动产生后将在此展示</div>
+                <div className="empty__title">{summary.loading?'正在读取动态':'当前批次未返回动态'}</div>
+                <div className="empty__desc">读取失败或无权限模块保持未知，当前批次为空不代表全量无活动。</div>
               </div>
             )}
           </div>

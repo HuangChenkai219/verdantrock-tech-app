@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pendingStorage} from '../src/api/pending-storage.ts';
+const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
+test('pending IDs survive a new window and clear only after authoritative completion',()=>{globalThis.localStorage=storage();globalThis.sessionStorage=storage();const value={operation:'create',operation_id:crypto.randomUUID()};pendingStorage('actor').save(value);globalThis.sessionStorage=storage();assert.deepEqual(pendingStorage('actor').read(),value);pendingStorage('actor').save(null);assert.equal(pendingStorage('actor').read(),null);});
+test('legacy pending migrates without dropping the lock; conflicts fail closed',()=>{globalThis.localStorage=storage();globalThis.sessionStorage=storage();sessionStorage.setItem('actor','{"id":"original"}');assert.deepEqual(pendingStorage('actor').read(),{id:'original'});assert.equal(sessionStorage.getItem('actor'),null);sessionStorage.setItem('actor','{"id":"different"}');assert.throws(()=>pendingStorage('actor').read());assert.equal(localStorage.getItem('actor'),'{"id":"original"}');});
+test('denied durable storage never falls back to an ephemeral write',()=>{globalThis.localStorage={getItem:()=>null,setItem:()=>{throw Error('denied');}};globalThis.sessionStorage=storage();assert.throws(()=>pendingStorage('actor').save({id:'operation'}));assert.equal(sessionStorage.getItem('actor'),null);});

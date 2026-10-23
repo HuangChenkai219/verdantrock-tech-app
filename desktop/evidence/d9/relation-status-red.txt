@@ -1,0 +1,23 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_existing_review_undo_and_receipt_remain_authoritative __________
+
+stores = {'database': WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d9-relation-status-red/test_existing_r...Codex files/verdantrock-tech-app/.pytest-tmp-d9-relation-status-red/test_existing_review_undo_and_0/test.sqlite3), ...}
+
+    def test_existing_review_undo_and_receipt_remain_authoritative(stores):
+        from verdantrock_leads.lead_collection.cross_source import assess
+        seed(stores);app=service(stores);place=app.query(LeadQuery(provider='overture')).items[0]
+        link=app.propose_relationship(stores['candidate_id'],place.id,permission().model_copy(update={'place_provider':'overture'}))
+        cmd=command(link,'confirm',evidence=evidence(link));receipt=app.review_relationship(cmd)
+        assert receipt['status']=='confirmed' and app.review_relationship(cmd)['replayed']
+        result=assess(app,stores['candidate_id']);assert result['persisted_relationships'][0]['status']=='confirmed'
+>       assert result['status']=='reviewed_relationships_present'
+E       AssertionError: assert 'not_confirmed' == 'reviewed_rel...ships_present'
+E         
+E         - reviewed_relationships_present
+E         + not_confirmed
+
+tests\test_d9_cross_source.py:38: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d9_cross_source.py::test_existing_review_undo_and_receipt_remain_authoritative
+1 failed in 4.62s

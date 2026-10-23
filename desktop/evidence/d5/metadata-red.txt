@@ -1,0 +1,27 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_missing_ledger_stays_unknown_and_metadata_is_configuration _______
+
+api = {'app': <fastapi.applications.FastAPI object at 0x000002A87FEA9BE0>, 'client': <starlette.testclient.TestClient object...t at 0x000002A87FDB4EC0>, 'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000002A87FEA86E0>, ...}
+
+    def test_missing_ledger_stays_unknown_and_metadata_is_configuration(api):
+        with sqlite3.connect(api['settings'].database) as con:con.execute('DROP TABLE provider_usage')
+        c=api['client'];url='/v1/experience/source-usage?country_code=SG&provider=osm'
+        page=c.get(url,headers=headers(api)).json()['data']
+        assert page['items']==[] and page['blocked_reason']=='ledger_unavailable' and page['total'] is None
+        providers=c.get('/v1/experience/providers?country_code=SG',headers=headers(api)).json()['data']
+        google=next(r for r in providers['items'] if r['provider']=='google_places')
+        assert google['metadata']['storage_policy']=='place_ids_only_no_crm_content'
+        assert google['metadata']['configured_scope_applicable'] is False
+        assert google['metadata']['implemented_capabilities']==['connection_test','details','search']
+        assert google['capabilities']==[]
+        osm=next(r for r in providers['items'] if r['provider']=='osm')
+        # A configured SG offline route is distinct from the legacy MY source scope.
+        assert osm['metadata']['configured_scope_applicable'] is False
+>       assert osm['metadata']['runtime_scope_available'] is True
+E       assert False is True
+
+tests\test_d5_sources.py:73: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d5_sources.py::test_missing_ledger_stays_unknown_and_metadata_is_configuration
+1 failed in 4.97s

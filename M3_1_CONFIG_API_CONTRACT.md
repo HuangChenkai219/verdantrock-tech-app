@@ -14,6 +14,7 @@
 | PUT `/configurations/{id}` | 修改/启停；Idempotency-Key 与 If-Match 必需 |
 | GET `/configurations/{id}/history` | 审计历史及修订号 |
 | GET `/configurations/{id}/activation` | 返回保存状态和生产生效阻碍；当前 effective=false |
+| GET `/configurations/operations/{operation_id}` | D1.4-C1新增只读回执：UUID操作key、管理员且仅本人；返回persisted/not_found，拒绝非配置命令，不执行重发 |
 
 请求结构 `{"kind":"country","value":{"code":"SG","name":"Singapore","enabled":true}}`。
 

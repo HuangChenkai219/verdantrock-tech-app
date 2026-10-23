@@ -1,114 +1,15 @@
-import { useState } from "react";
-import { Switch } from "../../components/ui/Switch";
-import { Tag } from "../../components/ui/Tag";
-import { toast } from "../../components/ui/Toast";
-
-interface NotifyItem {
-  key: string;
-  name: string;
-  desc: string;
-  on: boolean;
-  /** 适合汇总的通知提供频率选择 */
-  frequency?: boolean;
-  /** 企业级强制策略：员工不可关闭 */
-  enforced?: boolean;
-}
-
-const INITIAL: Record<string, NotifyItem[]> = {
-  general: [
-    { key: "enable", name: "启用软件通知", desc: "总开关，关闭后不再接收任何软件通知", on: true },
-    { key: "desktop", name: "桌面系统通知", desc: "通过 Windows / macOS 系统通知中心推送", on: true },
-    { key: "inapp", name: "软件内消息提醒", desc: "软件内右上角通知铃铛与消息列表", on: true },
-    { key: "sound", name: "通知提示音", desc: "收到通知时播放提示音", on: false },
-    { key: "critical", name: "重要异常提醒", desc: "数据源失效、额度阻断等关键异常，企业级强制开启", on: true, enforced: true },
-  ],
-  leads: [
-    { key: "taskDone", name: "采集任务完成通知", desc: "任务正常结束后通知", on: true, frequency: true },
-    { key: "taskFailed", name: "采集任务失败通知", desc: "任务执行失败时及时提醒", on: true },
-    { key: "newLeads", name: "新线索采集通知", desc: "有新企业线索入库时通知", on: false, frequency: true },
-    { key: "review", name: "待人工复核提醒", desc: "有待复核线索积压时提醒", on: true, frequency: true },
-    { key: "sourceError", name: "数据源异常提醒", desc: "数据源连接失败或授权失效时及时提醒", on: true, enforced: true },
-    { key: "quota", name: "API 额度不足提醒", desc: "达到额度预警线时及时提醒", on: true, enforced: true },
-    { key: "digest", name: "每日采集结果摘要", desc: "每天汇总一次采集成果", on: true, frequency: true },
-  ],
-};
-
-const FREQS = ["实时通知", "每日汇总", "关闭通知"];
-
-/** 通知设置：个人偏好自动保存；企业强制策略不可关闭 */
-export default function NotificationsPage() {
-  const [groups, setGroups] = useState(INITIAL);
-
-  const update = (group: string, key: string, patch: Partial<NotifyItem>) => {
-    setGroups((g) => ({
-      ...g,
-      [group]: g[group].map((i) => (i.key === key ? { ...i, ...patch } : i)),
-    }));
-    toast.success("通知偏好已自动保存（演示）");
-  };
-
-  const renderGroup = (group: string, title: string, desc: string) => (
-    <div className="setting-group">
-      <div className="setting-group__title">{title}</div>
-      <div className="setting-group__desc">{desc}</div>
-      {groups[group].map((item) => (
-        <div key={item.key} className="setting-row">
-          <div className="setting-row__main">
-            <div className="setting-row__name">
-              {item.name}{" "}
-              {item.enforced && <Tag tone="primary">企业强制</Tag>}
-            </div>
-            <div className="setting-row__desc">{item.desc}</div>
-          </div>
-          <div className="setting-row__control">
-            {item.frequency && item.on && (
-              <select
-                className="select"
-                defaultValue="实时通知"
-                onChange={() => toast.success("通知频率已自动保存（演示）")}
-              >
-                {FREQS.map((f) => <option key={f}>{f}</option>)}
-              </select>
-            )}
-            <Switch
-              checked={item.on}
-              disabled={item.enforced}
-              label={item.name}
-              onChange={(on) => update(group, item.key, { on })}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-
-  return (
-    <div className="settings-page">
-      <div>
-        <div className="settings-page__title">通知设置</div>
-        <div className="settings-page__desc">
-          Mock 通知设置仅本页临时演示；未保存到后台、未发送通知，也不代表真实企业策略
-        </div>
-      </div>
-
-      {renderGroup("general", "通用通知", "软件级通知的基础开关")}
-      {renderGroup("leads", "线索采集通知", "采集任务、线索入库与数据源状态相关通知")}
-
-      <div className="setting-group">
-        <div className="setting-group__title">其他模块通知</div>
-        <div className="setting-group__desc">客户管理、材料研发等模块的通知设置将随模块功能上线后在此扩展</div>
-        <div className="setting-row">
-          <div className="setting-row__main">
-            <div className="setting-row__name" style={{ color: "var(--color-text-tertiary)" }}>
-              客户管理 / 材料研发
-            </div>
-            <div className="setting-row__desc">暂未开放 · 预留扩展位置</div>
-          </div>
-          <div className="setting-row__control">
-            <Tag tone="neutral">待接入</Tag>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {ConnectionBar,ErrorNotice,useConnection} from '../../api/connection';
+import type {ApiPage} from '../../api/contracts';
+import {Switch} from '../../components/ui/Switch';
+import {Tag} from '../../components/ui/Tag';
+import {Table} from '../../components/ui/Table';
+import {connectionIdentity,useSystemFlow,useSystemRead} from '../../system/client';
+import {SystemPaging,SystemStatus} from '../../system/components';
+import type {Notification} from '../../system/flow';
+const eventNames:Record<string,string>={task_completed:'任务完成',task_failed:'任务失败',authorization_expiring:'授权即将到期',budget_warning:'预算预警'};
+const path=(n:Notification)=>n.value.event.startsWith('task_')?'/leads/logs':'/leads/tasks';
+export default function NotificationsPage(){const c=useConnection(),identity=connectionIdentity(c);const [offset,setOffset]=useState(0);const list=useSystemRead<ApiPage<Notification>>({operation:'notifications',offset});const {flow,state,locked}=useSystemFlow();useEffect(()=>setOffset(0),[identity]);useEffect(()=>{if(state.receipt?.action==='notification_read')list.refresh();
+// eslint-disable-next-line react-hooks/exhaustive-deps
+},[state.completed]);return <div className="settings-page" data-system-page="notifications"><div><div className="settings-page__title">通知设置</div><div className="settings-page__desc">当前员工后台通知列表与已读状态；未取得的状态保持未知</div></div><ConnectionBar system/><SystemStatus/><div className="setting-group"><div className="setting-group__title">软件内消息</div><div className="setting-group__desc">通知来自服务端当前员工目录；按服务端分页，不将本批未读数作为全部通知数。</div><div className="toolbar"><button className="btn" onClick={list.refresh}>刷新通知</button><span className="toolbar__meta">本批未读：{list.data?list.data.items.filter(n=>!n.value.read).length:'未知'}</span></div><ErrorNotice error={list.error}/><Table columns={[{key:'event',title:'通知',render:n=>eventNames[n.value.event]||n.value.event},{key:'resource',title:'关联资源',render:n=>n.value.resource_id},{key:'created_at',title:'时间'},{key:'read',title:'状态',render:n=><Tag tone={n.value.read?'neutral':'warning'}>{n.value.read?'已读':'未读'}</Tag>},{key:'actions',title:'操作',render:n=><><button className="btn btn--text" disabled={locked||n.value.read} onClick={()=>void flow.submit({operation:'notification_read',id:n.id,operation_id:crypto.randomUUID(),expected_revision:n.revision,body:{}})}>标记已读</button><Link className="link" to={path(n)}>查看相关模块</Link></>}]} data={list.data?.items||[]} rowKey={n=>n.id} emptyDesc={list.error?'通知读取失败；没有演示数据回退':'当前后台批次没有通知'}/><SystemPaging page={list.data} offset={offset} onChange={setOffset}/></div><div className="setting-group"><div className="setting-group__title">通知投递与偏好</div><div className="setting-group__desc">当前服务端未提供通知偏好写入与投递策略，以下能力未接线，状态未知。</div>{['启用软件通知','桌面系统通知','软件内消息提醒开关','通知提示音','重要异常提醒','采集任务完成通知','采集任务失败通知','新线索采集通知','待人工复核提醒','数据源异常提醒','API 额度不足提醒','每日采集结果摘要','客户管理 / 材料研发通知','邮件 / 企业微信推送'].map(name=><div className="setting-row" key={name}><div className="setting-row__main"><div className="setting-row__name">{name}</div><div className="setting-row__desc">未接线 · 不代表已关闭、企业强制策略或已启动投递</div></div><div className="setting-row__control"><Tag>未知</Tag><Switch checked={false} disabled label={name} onChange={()=>{}}/></div></div>)}</div></div>;}

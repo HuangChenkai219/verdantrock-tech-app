@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\specs\\01-system-overview.architecture.json",
+    "sha256": "ccccfa5ef9c2990444dd953a68264970c5aa9c2b5289b0925449aee6425088a3",
+    "bytes": 8500
+  },
+  "artifact": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\01-system-overview.html",
+    "sha256": "49155e3b99507986b9b0651ef9db417c9d1b2fb8897a542d5a326fd201d02830",
+    "bytes": 843315
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\review-2\\01-system-overview.finalize.json",
+    "summaryReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\review-2\\01-system-overview.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\review-2\\01-system-overview.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-21T12:03:45.967Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13310,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "api-leads",
+            "from": "fastapi",
+            "to": "lead-collection",
+            "label": "线索 API",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "api-crm",
+            "from": "fastapi",
+            "to": "crm",
+            "label": "客户 API",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "fastapi → lead-collection needs 3 bends: move node fastapi or lead-collection so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "fastapi → crm needs 3 bends: move node fastapi or crm so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

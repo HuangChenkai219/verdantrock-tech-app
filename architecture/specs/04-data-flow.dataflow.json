@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "线索采集数据流（来源 → 采集 → 分类 → 去重存储 → 输出）",
+    "locale": "zh-CN",
+    "output": "architecture/diagrams/04-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/HuangChenkai219/verdantrock-tech-app.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "36d566a27d36eb3e06f6a2b8e8c5758c246dd353"
+    }
+  },
+  "stages": [
+    { "label": "数据源" },
+    { "label": "采集" },
+    { "label": "标准化与分类" },
+    { "label": "去重与存储" },
+    { "label": "输出" }
+  ],
+  "nodes": [
+    {
+      "id": "overture",
+      "type": "external",
+      "label": "Overture",
+      "sublabel": "STAC + Parquet",
+      "tag": "ODbL/许可",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/overture.py", "line": 1, "end_line": 29 }
+      ]
+    },
+    {
+      "id": "osm",
+      "type": "external",
+      "label": "OpenStreetMap",
+      "sublabel": "ODbL 隔离库",
+      "tag": "地图",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/osm.py", "line": 1, "end_line": 30 }
+      ]
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google Places",
+      "sublabel": "IDs / Pro 字段",
+      "tag": "受配额约束",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/google_places.py", "line": 48, "end_line": 70 }
+      ]
+    },
+    {
+      "id": "acra",
+      "type": "external",
+      "label": "ACRA 企业登记",
+      "sublabel": "批量 / 筛选下载",
+      "tag": "许可与字段策略",
+      "stage": 0,
+      "row": 3,
+      "sources": [
+        { "path": "src/verdantrock_leads/b2b_sources/acra/adapter.py", "line": 117, "end_line": 140 }
+      ]
+    },
+    {
+      "id": "collect",
+      "type": "backend",
+      "label": "采集运行器",
+      "sublabel": "runner.iter_places",
+      "tag": "边界过滤",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        { "path": "src/verdantrock_leads/runner.py", "line": 86, "end_line": 122 }
+      ]
+    },
+    {
+      "id": "multi-source",
+      "type": "backend",
+      "label": "多来源服务",
+      "sublabel": "search_source",
+      "tag": "来源注册",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/service.py", "line": 82, "end_line": 100 }
+      ]
+    },
+    {
+      "id": "scan",
+      "type": "backend",
+      "label": "分块扫描",
+      "sublabel": "scan_region · 瓦片",
+      "tag": "覆盖报告",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        { "path": "src/verdantrock_leads/scanning.py", "line": 91, "end_line": 120 }
+      ]
+    },
+    {
+      "id": "normalize",
+      "type": "backend",
+      "label": "标准化 / 清洗",
+      "sublabel": "normalize_name · domain",
+      "tag": "纯函数",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        { "path": "src/verdantrock_leads/cleaning.py", "line": 10, "end_line": 30 }
+      ]
+    },
+    {
+      "id": "classify",
+      "type": "backend",
+      "label": "分类 + 评分",
+      "sublabel": "taxonomy · role · score",
+      "tag": "MatchResult",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        { "path": "src/verdantrock_leads/scoring.py", "line": 5, "end_line": 29 }
+      ]
+    },
+    {
+      "id": "persist",
+      "type": "backend",
+      "label": "去重 + 持久化",
+      "sublabel": "decide · persist",
+      "tag": "事务写入",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        { "path": "src/verdantrock_leads/dedupe.py", "line": 8, "end_line": 38 },
+        { "path": "src/verdantrock_leads/storage.py", "line": 69, "end_line": 100 }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "backend",
+      "label": "人工复核队列",
+      "sublabel": "review_queue",
+      "tag": "不确定项",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        { "path": "src/verdantrock_leads/storage.py", "line": 23, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "HTTP API 投影",
+      "sublabel": "字段授权后返回",
+      "tag": "lead-http.v1",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        { "path": "src/verdantrock_leads/api/app.py", "line": 1, "end_line": 40 }
+      ]
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "CSV 导出",
+      "sublabel": "按许可与确认",
+      "tag": "内部/销售",
+      "stage": 4,
+      "row": 1
+    },
+    {
+      "id": "crm",
+      "type": "backend",
+      "label": "CRM 投影",
+      "sublabel": "显式关联，不自动准入",
+      "tag": "工作区未提交",
+      "stage": 4,
+      "row": 2
+    }
+  ],
+  "flows": [
+    { "from": "overture", "to": "collect", "label": "Places Parquet", "variant": "emphasis" },
+    { "from": "osm", "to": "multi-source", "label": "OSM 查询" },
+    { "from": "google", "to": "multi-source", "label": "Place IDs" },
+    { "from": "acra", "to": "multi-source", "label": "登记批量" },
+    { "from": "collect", "to": "normalize", "label": "PlaceRecord", "variant": "emphasis" },
+    { "from": "multi-source", "to": "normalize", "label": "候选" },
+    { "from": "scan", "to": "normalize", "label": "分块记录", "variant": "dashed" },
+    { "from": "normalize", "to": "classify", "label": "规范化记录", "variant": "emphasis" },
+    { "from": "classify", "to": "persist", "label": "MatchResult", "variant": "emphasis" },
+    { "from": "classify", "to": "review", "label": "弱证据", "variant": "dashed" },
+    { "from": "persist", "to": "review", "label": "decision=review", "variant": "dashed" },
+    { "from": "persist", "to": "api", "label": "LeadResource", "variant": "emphasis" },
+    { "from": "persist", "to": "export", "label": "CSV" },
+    { "from": "persist", "to": "crm", "label": "CRM 投影", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "实际主链路",
+      "items": [
+        "采集端逐条产出 PlaceRecord，先做行政边界过滤",
+        "分类评分在写入前完成；弱证据与模糊匹配进入复核队列",
+        "去重决策在 persist 内执行：same_source / merge / review / new"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "存储与输出",
+      "items": [
+        "企业、地点、来源记录分表写入 SQLite，来源身份唯一约束防重",
+        "API 只返回字段授权范围内的投影，未授权字段显式 blocked",
+        "导出与 CRM 投影均受来源许可与人工确认约束"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "质量与不确定",
+      "items": [
+        "评分只代表行业匹配，不等同企业真实性或商业价值",
+        "OSM 数据进入独立 ODbL 库，不混入主企业库",
+        "批量与筛选下载受字节预算、版本绑定与字段策略约束"
+      ]
+    }
+  ]
+}

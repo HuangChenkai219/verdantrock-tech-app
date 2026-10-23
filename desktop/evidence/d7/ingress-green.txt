@@ -1,0 +1,247 @@
+FFF..                                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_persistent_receipt_duplicate_and_partition _______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-green/test_persistent_receipt_duplic0')
+
+    def test_persistent_receipt_duplicate_and_partition(tmp_path):
+        from verdantrock_leads.lead_collection.test_ingress import TestIngress
+>       store,_=setup_store(tmp_path);b=batch();a=submit(store,b)
+                                                  ^^^^^^^^^^^^^^^
+
+tests\test_d7_ingress.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d7_ingress.py:39: in submit
+    return store.persist(b,execution_id=run,plan_id='plan-one',actor='worker-fixture',countries=['SG'],**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.lead_collection.test_ingress.TestIngress object at 0x0000025371CE5BD0>
+batch = ProviderBatch(query_id=UUID('802043ce-b80f-4901-aaf2-eec0e6b204c6'), provider='overture', fixture_id='test', records=[...1, duplicates=0, rejected=0, bytes_read=50, strategy='osm_elements', network_requests=0, cost_micros=0, synthetic=True)
+execution_id = 'run-one', plan_id = 'plan-one', actor = 'worker-fixture'
+countries = ['SG'], resuming_intent = False, guard = None, failpoint = None
+
+    def persist(self,batch,*,execution_id,plan_id,actor,countries,resuming_intent=False,guard=None,failpoint=None):
+        batch=ProviderBatch.model_validate(batch.model_dump())
+        path=self._path(batch.provider)
+        if not execution_id or not plan_id or not actor or len(batch.records)>1000:raise IngressError('invalid_input')
+        for row in batch.records:
+            if row.provider!=batch.provider or row.country_code not in countries:raise IngressError('country_or_provider_denied')
+            if (not row.synthetic or row.rights.storage_partition!=('odbl' if batch.provider=='osm' else 'overture')
+                    or set(row.fields)-{'company_name','address','description'} or any(len(v)>2000 for v in row.fields.values())
+                    or not row.source_record_id or len(row.source_record_id)>200):raise IngressError('test_partition_or_field_denied')
+            if row.geometry:
+                xy=row.geometry.get('coordinates',[])
+                if (row.geometry.get('type')!='Point' or len(xy)!=2 or not all(type(v) in (int,float) and math.isfinite(v) for v in xy)
+                        or not -180<=xy[0]<=180 or not -90<=xy[1]<=90):raise IngressError('invalid_coordinates')
+        content=batch.model_dump(mode='json');digest=fingerprint(content)
+        batch_id=stable_id('test-ingress-batch',batch.provider,str(batch.query_id),digest)
+        with self._open(path,True) as con:
+            self._schema(con,path)
+            grant=RightsGrant.model_validate_json(con.execute('SELECT grant_json FROM test_ingress_grants WHERE provider=?',(batch.provider,)).fetchone()[0])
+            for row in batch.records:
+                self._rights(grant,row.provider,row.source_version,row.country_code)
+                fields={'industry_category' if k=='description' else k for k in row.fields}
+                if not fields<=set(grant.fields):raise IngressError('test_storage_field_rights_denied')
+            old=con.execute('SELECT receipt_json FROM test_ingress_receipts WHERE execution_id=?',(execution_id,)).fetchone()
+            if old:
+                result=json.loads(old[0])
+                if result['content_hash']!=digest or result['plan_id']!=plan_id:raise IngressError('batch_conflict')
+                return result
+            if resuming_intent:raise IngressError('reconciliation_required')
+            if guard:guard()
+            con.execute('INSERT OR IGNORE INTO test_ingress_batches VALUES(?,?)',(batch_id,digest))
+            counts=dict(imported=0,duplicate=0,skipped=batch.rejected,pending_review=0,rejected=0)
+            leads=[]
+            for row in batch.records:
+                raw=row.model_dump(mode='json');h=fingerprint(raw)
+                source=stable_id('test-source',row.provider,row.source_record_id)
+                observation=stable_id('test-observation',source,row.source_version)
+                existing=con.execute('SELECT content_hash FROM test_ingress_observations WHERE id=?',(observation,)).fetchone()
+                legal=row.legal_identity.model_dump() if row.legal_identity else None
+                # Legal identity is an independently asserted TEST identifier;
+                # ODbL partition never shares entities with central test rows.
+                entity=stable_id('test-entity',PARTITIONS[row.provider],row.country_code,
+                    encode([legal['jurisdiction'],legal['number']]) if legal else source)
+                location=stable_id('test-location',source)
+                candidate=stable_id('test-candidate',source)
+                if existing:
+                    if existing[0]!=h:raise IngressError('source_version_conflict')
+                    counts['duplicate']+=1
+                else:
+                    prior=con.execute('SELECT entity_id FROM test_ingress_candidates WHERE id=?',(candidate,)).fetchone()
+                    if prior and prior[0]!=entity:raise IngressError('identity_changed_review_required')
+                    con.execute('INSERT OR IGNORE INTO test_ingress_entities VALUES(?,?,?,?)',(entity,row.country_code,encode(legal) if legal else None,' '.join(row.fields.get('company_name','').casefold().split())))
+                    con.execute('INSERT INTO test_ingress_locations VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data_json=excluded.data_json',
+                        (location,entity,encode(dict(address=row.fields.get('address'),geometry=row.geometry))))
+>                   con.execute('INSERT INTO test_ingress_observations VALUES(?,?,?,?,?,?,?,?)',
+                        (observation,row.provider,row.source_record_id,row.source_version,h,encode(raw),grant.model_dump_json()))
+E                   sqlite3.OperationalError: table test_ingress_observations has 7 columns but 8 values were supplied
+
+src\verdantrock_leads\lead_collection\test_ingress.py:177: OperationalError
+____ test_distinct_lawyers_shared_address_and_same_entity_multiple_places _____
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-green/test_distinct_lawyers_shared_a0')
+
+    def test_distinct_lawyers_shared_address_and_same_entity_multiple_places(tmp_path):
+        store,_=setup_store(tmp_path)
+>       b=batch(ids=('a','b'));a=submit(store,b)
+                                 ^^^^^^^^^^^^^^^
+
+tests\test_d7_ingress.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d7_ingress.py:39: in submit
+    return store.persist(b,execution_id=run,plan_id='plan-one',actor='worker-fixture',countries=['SG'],**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.lead_collection.test_ingress.TestIngress object at 0x0000025371ED8050>
+batch = ProviderBatch(query_id=UUID('3a25f9ad-606d-4662-aea3-c5295e4297be'), provider='overture', fixture_id='test', records=[...2, duplicates=0, rejected=0, bytes_read=50, strategy='osm_elements', network_requests=0, cost_micros=0, synthetic=True)
+execution_id = 'run-one', plan_id = 'plan-one', actor = 'worker-fixture'
+countries = ['SG'], resuming_intent = False, guard = None, failpoint = None
+
+    def persist(self,batch,*,execution_id,plan_id,actor,countries,resuming_intent=False,guard=None,failpoint=None):
+        batch=ProviderBatch.model_validate(batch.model_dump())
+        path=self._path(batch.provider)
+        if not execution_id or not plan_id or not actor or len(batch.records)>1000:raise IngressError('invalid_input')
+        for row in batch.records:
+            if row.provider!=batch.provider or row.country_code not in countries:raise IngressError('country_or_provider_denied')
+            if (not row.synthetic or row.rights.storage_partition!=('odbl' if batch.provider=='osm' else 'overture')
+                    or set(row.fields)-{'company_name','address','description'} or any(len(v)>2000 for v in row.fields.values())
+                    or not row.source_record_id or len(row.source_record_id)>200):raise IngressError('test_partition_or_field_denied')
+            if row.geometry:
+                xy=row.geometry.get('coordinates',[])
+                if (row.geometry.get('type')!='Point' or len(xy)!=2 or not all(type(v) in (int,float) and math.isfinite(v) for v in xy)
+                        or not -180<=xy[0]<=180 or not -90<=xy[1]<=90):raise IngressError('invalid_coordinates')
+        content=batch.model_dump(mode='json');digest=fingerprint(content)
+        batch_id=stable_id('test-ingress-batch',batch.provider,str(batch.query_id),digest)
+        with self._open(path,True) as con:
+            self._schema(con,path)
+            grant=RightsGrant.model_validate_json(con.execute('SELECT grant_json FROM test_ingress_grants WHERE provider=?',(batch.provider,)).fetchone()[0])
+            for row in batch.records:
+                self._rights(grant,row.provider,row.source_version,row.country_code)
+                fields={'industry_category' if k=='description' else k for k in row.fields}
+                if not fields<=set(grant.fields):raise IngressError('test_storage_field_rights_denied')
+            old=con.execute('SELECT receipt_json FROM test_ingress_receipts WHERE execution_id=?',(execution_id,)).fetchone()
+            if old:
+                result=json.loads(old[0])
+                if result['content_hash']!=digest or result['plan_id']!=plan_id:raise IngressError('batch_conflict')
+                return result
+            if resuming_intent:raise IngressError('reconciliation_required')
+            if guard:guard()
+            con.execute('INSERT OR IGNORE INTO test_ingress_batches VALUES(?,?)',(batch_id,digest))
+            counts=dict(imported=0,duplicate=0,skipped=batch.rejected,pending_review=0,rejected=0)
+            leads=[]
+            for row in batch.records:
+                raw=row.model_dump(mode='json');h=fingerprint(raw)
+                source=stable_id('test-source',row.provider,row.source_record_id)
+                observation=stable_id('test-observation',source,row.source_version)
+                existing=con.execute('SELECT content_hash FROM test_ingress_observations WHERE id=?',(observation,)).fetchone()
+                legal=row.legal_identity.model_dump() if row.legal_identity else None
+                # Legal identity is an independently asserted TEST identifier;
+                # ODbL partition never shares entities with central test rows.
+                entity=stable_id('test-entity',PARTITIONS[row.provider],row.country_code,
+                    encode([legal['jurisdiction'],legal['number']]) if legal else source)
+                location=stable_id('test-location',source)
+                candidate=stable_id('test-candidate',source)
+                if existing:
+                    if existing[0]!=h:raise IngressError('source_version_conflict')
+                    counts['duplicate']+=1
+                else:
+                    prior=con.execute('SELECT entity_id FROM test_ingress_candidates WHERE id=?',(candidate,)).fetchone()
+                    if prior and prior[0]!=entity:raise IngressError('identity_changed_review_required')
+                    con.execute('INSERT OR IGNORE INTO test_ingress_entities VALUES(?,?,?,?)',(entity,row.country_code,encode(legal) if legal else None,' '.join(row.fields.get('company_name','').casefold().split())))
+                    con.execute('INSERT INTO test_ingress_locations VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data_json=excluded.data_json',
+                        (location,entity,encode(dict(address=row.fields.get('address'),geometry=row.geometry))))
+>                   con.execute('INSERT INTO test_ingress_observations VALUES(?,?,?,?,?,?,?,?)',
+                        (observation,row.provider,row.source_record_id,row.source_version,h,encode(raw),grant.model_dump_json()))
+E                   sqlite3.OperationalError: table test_ingress_observations has 7 columns but 8 values were supplied
+
+src\verdantrock_leads\lead_collection\test_ingress.py:177: OperationalError
+____________ test_reject_rights_country_tamper_and_atomic_rollback ____________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d7-ingress-green/test_reject_rights_country_tam0')
+
+    def test_reject_rights_country_tamper_and_atomic_rollback(tmp_path):
+        from verdantrock_leads.lead_collection.test_ingress import IngressError
+        store,_=setup_store(tmp_path);b=batch(ids=('a','b'))
+        with pytest.raises(IngressError,match='country'):store.persist(b,execution_id='r',plan_id='p',actor='w',countries=['MY'])
+        with pytest.raises(RuntimeError,match='failure'):
+>           submit(store,b,failpoint=lambda stage: (_ for _ in ()).throw(RuntimeError('failure')) if stage=='after_record' else None)
+
+tests\test_d7_ingress.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d7_ingress.py:39: in submit
+    return store.persist(b,execution_id=run,plan_id='plan-one',actor='worker-fixture',countries=['SG'],**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.lead_collection.test_ingress.TestIngress object at 0x0000025371EE0830>
+batch = ProviderBatch(query_id=UUID('6a0b013f-4bba-4841-a2b6-a7b1e062c6e2'), provider='overture', fixture_id='test', records=[...2, duplicates=0, rejected=0, bytes_read=50, strategy='osm_elements', network_requests=0, cost_micros=0, synthetic=True)
+execution_id = 'run-one', plan_id = 'plan-one', actor = 'worker-fixture'
+countries = ['SG'], resuming_intent = False, guard = None
+failpoint = <function test_reject_rights_country_tamper_and_atomic_rollback.<locals>.<lambda> at 0x0000025371E61850>
+
+    def persist(self,batch,*,execution_id,plan_id,actor,countries,resuming_intent=False,guard=None,failpoint=None):
+        batch=ProviderBatch.model_validate(batch.model_dump())
+        path=self._path(batch.provider)
+        if not execution_id or not plan_id or not actor or len(batch.records)>1000:raise IngressError('invalid_input')
+        for row in batch.records:
+            if row.provider!=batch.provider or row.country_code not in countries:raise IngressError('country_or_provider_denied')
+            if (not row.synthetic or row.rights.storage_partition!=('odbl' if batch.provider=='osm' else 'overture')
+                    or set(row.fields)-{'company_name','address','description'} or any(len(v)>2000 for v in row.fields.values())
+                    or not row.source_record_id or len(row.source_record_id)>200):raise IngressError('test_partition_or_field_denied')
+            if row.geometry:
+                xy=row.geometry.get('coordinates',[])
+                if (row.geometry.get('type')!='Point' or len(xy)!=2 or not all(type(v) in (int,float) and math.isfinite(v) for v in xy)
+                        or not -180<=xy[0]<=180 or not -90<=xy[1]<=90):raise IngressError('invalid_coordinates')
+        content=batch.model_dump(mode='json');digest=fingerprint(content)
+        batch_id=stable_id('test-ingress-batch',batch.provider,str(batch.query_id),digest)
+        with self._open(path,True) as con:
+            self._schema(con,path)
+            grant=RightsGrant.model_validate_json(con.execute('SELECT grant_json FROM test_ingress_grants WHERE provider=?',(batch.provider,)).fetchone()[0])
+            for row in batch.records:
+                self._rights(grant,row.provider,row.source_version,row.country_code)
+                fields={'industry_category' if k=='description' else k for k in row.fields}
+                if not fields<=set(grant.fields):raise IngressError('test_storage_field_rights_denied')
+            old=con.execute('SELECT receipt_json FROM test_ingress_receipts WHERE execution_id=?',(execution_id,)).fetchone()
+            if old:
+                result=json.loads(old[0])
+                if result['content_hash']!=digest or result['plan_id']!=plan_id:raise IngressError('batch_conflict')
+                return result
+            if resuming_intent:raise IngressError('reconciliation_required')
+            if guard:guard()
+            con.execute('INSERT OR IGNORE INTO test_ingress_batches VALUES(?,?)',(batch_id,digest))
+            counts=dict(imported=0,duplicate=0,skipped=batch.rejected,pending_review=0,rejected=0)
+            leads=[]
+            for row in batch.records:
+                raw=row.model_dump(mode='json');h=fingerprint(raw)
+                source=stable_id('test-source',row.provider,row.source_record_id)
+                observation=stable_id('test-observation',source,row.source_version)
+                existing=con.execute('SELECT content_hash FROM test_ingress_observations WHERE id=?',(observation,)).fetchone()
+                legal=row.legal_identity.model_dump() if row.legal_identity else None
+                # Legal identity is an independently asserted TEST identifier;
+                # ODbL partition never shares entities with central test rows.
+                entity=stable_id('test-entity',PARTITIONS[row.provider],row.country_code,
+                    encode([legal['jurisdiction'],legal['number']]) if legal else source)
+                location=stable_id('test-location',source)
+                candidate=stable_id('test-candidate',source)
+                if existing:
+                    if existing[0]!=h:raise IngressError('source_version_conflict')
+                    counts['duplicate']+=1
+                else:
+                    prior=con.execute('SELECT entity_id FROM test_ingress_candidates WHERE id=?',(candidate,)).fetchone()
+                    if prior and prior[0]!=entity:raise IngressError('identity_changed_review_required')
+                    con.execute('INSERT OR IGNORE INTO test_ingress_entities VALUES(?,?,?,?)',(entity,row.country_code,encode(legal) if legal else None,' '.join(row.fields.get('company_name','').casefold().split())))
+                    con.execute('INSERT INTO test_ingress_locations VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data_json=excluded.data_json',
+                        (location,entity,encode(dict(address=row.fields.get('address'),geometry=row.geometry))))
+>                   con.execute('INSERT INTO test_ingress_observations VALUES(?,?,?,?,?,?,?,?)',
+                        (observation,row.provider,row.source_record_id,row.source_version,h,encode(raw),grant.model_dump_json()))
+E                   sqlite3.OperationalError: table test_ingress_observations has 7 columns but 8 values were supplied
+
+src\verdantrock_leads\lead_collection\test_ingress.py:177: OperationalError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_ingress.py::test_persistent_receipt_duplicate_and_partition
+FAILED tests/test_d7_ingress.py::test_distinct_lawyers_shared_address_and_same_entity_multiple_places
+FAILED tests/test_d7_ingress.py::test_reject_rights_country_tamper_and_atomic_rollback
+3 failed, 2 passed in 8.16s

@@ -1,0 +1,707 @@
+{
+  "added": {
+    "desktop:6322515a09340dd25ea7:1": {
+      "feature": "CONFIG-COUNTRY",
+      "status": "local_only",
+      "signature": "6322515a09340dd25ea7d662ad57acd0693d0f2877494523d92c22504b995b4c",
+      "note": "既有ID复核更正：国家Tab菜单项仅选择kind；真实GET /v1/configurations由读钩子承担，不能把Tab当独立业务验收。"
+    },
+    "desktop:99405572c5f1226e3628:1": {
+      "feature": "CONFIG-REGION",
+      "status": "local_only",
+      "signature": "99405572c5f1226e36287b37faa15fefcebad04a9fe3474db92d729a07ee99d8",
+      "note": "既有ID复核更正：地区Tab仅本地kind选择；已保存草稿目录不是官方行政区或运行目录。"
+    },
+    "desktop:fe625a2821671b00f09b:1": {
+      "feature": "CONFIG-INDUSTRY",
+      "status": "local_only",
+      "signature": "fe625a2821671b00f09be3e04ba19745c297bbea1050e116b9603ec517175c51",
+      "note": "既有ID复核更正：行业Tab仅选择本地视图，实际列表/保存另记，不据菜单项升级证据。"
+    },
+    "desktop:6bb03e6b674a0e8f93a0:1": {
+      "feature": "CONFIG-KEYWORD",
+      "status": "local_only",
+      "signature": "6bb03e6b674a0e8f93a020a95b85d3fdd04afa389f455b3031446ea1a56368df",
+      "note": "既有ID复核更正：关键词Tab仅切视图；terms/exclusions持久化由提交表单及后端Typed模型承担。"
+    },
+    "desktop:3e366570226991d8f968:1": {
+      "feature": "CONFIG-SEARCH_RULE",
+      "status": "local_only",
+      "signature": "3e366570226991d8f968c800801e9813915ae083a820cad020685bea36d5f526",
+      "note": "既有ID复核更正：搜索规则Tab仅本地kind；不在React执行分类或扩大来源能力。"
+    },
+    "desktop:6b1a5783e4ad40550a16:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "6b1a5783e4ad40550a1663b5e10a68f9b25c3070f014ed04a2d90f33383e7a68",
+      "note": "既有ID复核更正：Provider Tab及URL tab/provider定位仅选视图/本批草稿，不授予执行资格。D5 /checks/provider_configuration_deeplink只证明该入口。"
+    },
+    "desktop:04fa760b0c3229065af5:1": {
+      "feature": "QUALITY-DEDUPE",
+      "status": "local_only",
+      "signature": "04fa760b0c3229065af56a7163fb803b08419365a14ea1bf723387e8168734ff",
+      "note": "既有ID复核：此Tab可本地进入明确未接线空视图；不存在Typed去重规则API，不可据此声明QUALITY-DEDUPE接通。新增/批量入口在该Tab禁用。"
+    },
+    "desktop:d091f5987b3ffadc937e:1": {
+      "feature": "CONFIG-EXECUTION_POLICY",
+      "status": "local_only",
+      "signature": "d091f5987b3ffadc937e2504866f42d180f8e6f0a468b130a5ac0c7ab8baa5cc",
+      "note": "既有ID复核更正：运行计划Tab只选草稿kind；草稿不发布或改变Worker计划。"
+    },
+    "desktop:5fdaef241d338a9ae348:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "5fdaef241d338a9ae34801d98e30eb8da1da9e93de7ed5217b6e5975921355af",
+      "note": "行内div只阻止事件冒泡；不能计算为额外GET或写业务入口。"
+    },
+    "desktop:64617dfc6cfa0a6c31b0:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "64617dfc6cfa0a6c31b08b4bda27a89458948e37886fc7c4343221b4ec216ffa",
+      "note": "编辑先GET /v1/configurations/{id}读取当前revision再开表单，LatestRead阻止旧详情回流；编辑按钮本身不保存，保存由form提交。D5未独立重测全部七类。"
+    },
+    "desktop:988ae9953299923b54dc:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "988ae9953299923b54dc502e86d5e5f26577a61dfbc8e9b5d81cb534af420f33",
+      "note": "启停草稿先GET当前配置，再把enabled期望值放入待保存表单；最终PUT /v1/configurations/{id}经原flow/If-Match/幂等。不是Worker enable/pause，不能计立即启停成功。"
+    },
+    "desktop:3df95d93840c210c2912:1": {
+      "feature": "CONFIG-DELETE",
+      "status": "blocked",
+      "signature": "3df95d93840c210c2912bb33d9c691fcf6488dfab8c5ff229099c43d5e2b9605",
+      "note": "disabled且无handler；后端没有DELETE，未从CLI旁路。"
+    },
+    "desktop:ec03ea5be15e2e998d05:1": {
+      "feature": "CONFIG-COUNTRY",
+      "status": "local_only",
+      "signature": "ec03ea5be15e2e998d05dd87607e533614871cff698b715e2d4b8e8635960612",
+      "note": "新增仅根据schema生成本地草稿并打开Modal；覆盖七类配置上下文，未发POST。dedup、身份/目录/回执异常时关闭。"
+    },
+    "desktop:6a71b062973ec202b0a3:1": {
+      "feature": "AUTH-DRAFT",
+      "status": "local_only",
+      "signature": "6a71b062973ec202b0a34ad04e9110c116849773ca1cd2cf947a61635596d947",
+      "note": "按钮仅打开既有PublicationPanel Drawer；真实publications/authorization操作属于内嵌面板自身控件，不重复计算接线。"
+    },
+    "desktop:953cc56632cc7f560b6a:1": {
+      "feature": "AUTH-DRAFT",
+      "status": "local_only",
+      "signature": "953cc56632cc7f560b6ad3a479ce9f9bb15709650e356aed256e02eaee282f6f",
+      "note": "Drawer关闭仅修改本地state；不执行发布、交接或撤销。"
+    },
+    "desktop:2cc6ebcd3db238ffc9ba:1": {
+      "feature": "CONFIG-RECEIPT",
+      "status": "wired",
+      "signature": "2cc6ebcd3db238ffc9bafef5a85f0e7a9f318fd6372674c0200fd4b40ace6950",
+      "note": "flow.reconcile仅GET /v1/configurations/operations/{operation_id}查原操作；not_found仍锁定，禁止重新POST。D5未新增独立未知回执原生证据。"
+    },
+    "desktop:0e2168aa8b4e9e7ab6f8:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "0e2168aa8b4e9e7ab6f85e318e6824c13cb4d6b407699fe2ca29fa301f1876a1",
+      "note": "Tabs重置本批搜索/选择/offset/详情并同步七种合法URL tab；provider为本批精确定位。handledQuery延后处理Modal期间URL变化；不是新的业务API。"
+    },
+    "desktop:d9fb05a9b797281d9aff:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "d9fb05a9b797281d9aff9354f93cbacc3e49971d9475a569b16c9f3e5045b77d",
+      "note": "keyword只本地筛选当前返回批次，不是服务端搜索或全量目录。"
+    },
+    "desktop:f027a94444ce71b21c3c:1": {
+      "feature": "CONFIG-BATCH",
+      "status": "local_only",
+      "signature": "f027a94444ce71b21c3c7c8318f2288171a989f1b9cdcfc8b4639d1f1a7da7f2",
+      "note": "仅开启本地原子新增表单；真正POST /v1/configurations/batch由提交form承担，不是批量更新/启停。"
+    },
+    "desktop:5916bd5a892de14dbb9b:1": {
+      "feature": "CONFIG-BATCH",
+      "status": "blocked",
+      "signature": "5916bd5a892de14dbb9bc79c46f4c388418ccc8e7fa2c72e286c1e5f8897ca50",
+      "note": "批量修改无handler并disabled；现Typed API只有单项更新及原子新增。"
+    },
+    "desktop:773d678fcfab2d0fbfb9:1": {
+      "feature": "CONFIG-BATCH",
+      "status": "blocked",
+      "signature": "773d678fcfab2d0fbfb95682e04a0b078d9a22a8c5be5eb08b6f8d0333c33cb6",
+      "note": "批量启用草稿明确disabled、无handler；未伪装真实成功。"
+    },
+    "desktop:773d678fcfab2d0fbfb9:2": {
+      "feature": "CONFIG-BATCH",
+      "status": "blocked",
+      "signature": "773d678fcfab2d0fbfb95682e04a0b078d9a22a8c5be5eb08b6f8d0333c33cb6",
+      "note": "批量停用草稿明确disabled、无handler；不调用Worker或CLI。"
+    },
+    "desktop:449636f678becb41c66d:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "partial",
+      "signature": "449636f678becb41c66d19676f69fcb562c84ab6b612c1796e950194e2be3099",
+      "note": "refresh重查GET /v1/configurations、configuration-schema、当前detail/history/activation及三类引用目录；复合只读入口，涉及七类CONFIG及CONFIG-REVISION，不算逐类独立原生证据。"
+    },
+    "desktop:80685fb001aab33cabe4:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "80685fb001aab33cabe4db37ee13e0b2b1c095a02365dcd518d7db2767a94cf9",
+      "note": "仅删除URL provider筛选并显示当前返回批次；不查询新来源或修改配置。"
+    },
+    "desktop:33fbd1e4194f58239eff:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "partial",
+      "signature": "33fbd1e4194f58239eff8bf568516ae63c28586f36de551d5d5faf39b6df94da",
+      "note": "Table选择为本地；行点击设置id后固定GET configuration detail/history/activation读取，三读契约已存在。D5只验证实际Provider深链/保存重读，不据此宣称所有行/大分页重测。"
+    },
+    "desktop:0eb20a8b8993ba002058:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "0eb20a8b8993ba0020580a43d4812d9496aeb8d04c0dc00e5b46ddac27400d0c",
+      "note": "上一批固定GET /v1/configurations?kind&limit=100&offset；dedup禁用，未知总量不补零；D5未取得正向多页原生证据。"
+    },
+    "desktop:777c6ce39fd62c5adc5e:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "777c6ce39fd62c5adc5e7bca9625b63df7e10fdef1b23e5d724d0d5ce947f3ba",
+      "note": "下一批使用服务器next_offset，固定GET /v1/configurations；不是表格本地10行翻页，D5未正向多页验收。"
+    },
+    "desktop:4f7641f6b33d96beb14a:1": {
+      "feature": "CONFIG-COUNTRY",
+      "status": "local_only",
+      "signature": "4f7641f6b33d96beb14a629235cd8209ea77a2e69fd0fdf91dfb48a2c42a6e56",
+      "note": "Modal负责关闭及requestSubmit转交真实form；七类动态保存不能因为一个Modal计为七项独立成功。pending时不关闭。"
+    },
+    "desktop:2cc6ebcd3db238ffc9ba:2": {
+      "feature": "CONFIG-RECEIPT",
+      "status": "wired",
+      "signature": "2cc6ebcd3db238ffc9bafef5a85f0e7a9f318fd6372674c0200fd4b40ace6950",
+      "note": "Modal内同一个flow.reconcile→GET /v1/configurations/operations/{operation_id}；是第二可见入口，不是独立业务能力或独立恢复证据。"
+    },
+    "desktop:1aee2771db1aa8ef1f0c:1": {
+      "feature": "CONFIG-COUNTRY",
+      "status": "partial",
+      "signature": "1aee2771db1aa8ef1f0c3807281ea6bea7923bd4a22d7ee6e9b8af1a944fb91a",
+      "note": "复合form按当前七类kind调用原flow create/update/batch→POST /v1/configurations、PUT /v1/configurations/{id}、POST /v1/configurations/batch；涉及CONFIG-COUNTRY/REGION/INDUSTRY/KEYWORD/SEARCH_RULE/PROVIDER/EXECUTION_POLICY/BATCH/RECEIPT。D5 /checks/configuration_saved_readback_not_published仅当前原生样本；保存后GET重读、If-Match/原回执不变，不宣称全部kind本轮重测。"
+    },
+    "desktop:494b5eeab2d1016f6843:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "494b5eeab2d1016f6843d697875b1aaa0efbd543ee9bad8392d5b6776f7c4ea6",
+      "note": "ConfigurationForm onChange只改drafts；动态schema输入复用既有七类模型，UUID由服务端产生。不能把schema控件计为每类独立写入。"
+    },
+    "desktop:3570311a657bdf448ce9:1": {
+      "feature": "CONFIG-BATCH",
+      "status": "local_only",
+      "signature": "3570311a657bdf448ce97b3c4c29f90b5d07e8ef9f6e059d9b9279e3a9432367",
+      "note": "再加一项仅追加本地draft，20项上限来自现batch能力；没有单独POST。"
+    },
+    "desktop:9b0f3c49d3bfc1f3db31:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "9b0f3c49d3bfc1f3db313acea940b16db794e7d7a8fb599e1fb6de4b34eb7f06",
+      "note": "丢弃本地修改后GET /v1/configurations/{id}重新取得当前值及revision；不执行回滚或覆盖写。"
+    },
+    "desktop:5b83d6344d98b3e5b628:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "5b83d6344d98b3e5b62898b552d69dcc4815cd0e39ddf2c5b568f96e1dc0458e",
+      "note": "Drawer onClose仅关闭本地详情；实际三类GET由opened-id读钩子承担。"
+    },
+    "desktop:67c7d2643e8a7fb81828:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "67c7d2643e8a7fb8182819a46c5caa44c8684b7196ec1370eea4700312d50736",
+      "note": "详情/历史/激活Tabs仅选已读内容，不发布配置。"
+    },
+    "desktop:b82ab045e48474735770:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "b82ab045e4847473577085902ea431466fca6f38bcba2488f5932c13eec6b14c",
+      "note": "详情菜单项本地展示；不是独立GET验收。"
+    },
+    "desktop:2b39647f9ad2ffe38536:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "2b39647f9ad2ffe3853668da6567840f5f56062accce04e4d034fa617d5d21f5",
+      "note": "审计菜单项本地展示；后台版本历史分页另有入口。"
+    },
+    "desktop:73dcd9ffad604a8b52ab:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "73dcd9ffad604a8b52abfa030b8132d0c51ad66be478d783186c02f9cae97e28",
+      "note": "激活状态菜单项本地展示，effective及real_network_enabled来自后台而非本地推断。"
+    },
+    "desktop:05e363b944235234c7bb:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "05e363b944235234c7bbc565d83f2d28ed055db10e1c681539a21d11bdc1cb72",
+      "note": "上一批GET /v1/configurations/{id}/history?offset&limit=100；不是历史值回滚；新大样本多页未原生验证。"
+    },
+    "desktop:d64033102550ae62e244:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "d64033102550ae62e2444220231b05f89bdcecf22d8ef765972e3b534d225398",
+      "note": "下一批使用history.next_offset固定GET history；未知总量不补零，D5未正向跨页验证。"
+    },
+    "desktop:773d678fcfab2d0fbfb9:3": {
+      "feature": "AUTH-PUBLISH",
+      "status": "blocked",
+      "signature": "773d678fcfab2d0fbfb95682e04a0b078d9a22a8c5be5eb08b6f8d0333c33cb6",
+      "note": "本详情内发布/激活按钮disabled无handler；独立PublicationPanel已有隔离技术流程不能使此按钮算已接线。"
+    },
+    "desktop:2c4ebc5e0dfe7885e1d1:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "partial",
+      "signature": "2c4ebc5e0dfe7885e1d1a50814e3ae350116bd0a98349fa2aebd6162cc1d6216",
+      "note": "共享上一批渲染于WORKER-PLANS、WORKER-HISTORY及所选plan运行历史，分别GET /v1/worker/plans或history?plan_id&offset；一个静态控件不是三项独立证据。D5新分页未正向多页原生验证。"
+    },
+    "desktop:29fefbad7b227f9544d1:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "partial",
+      "signature": "29fefbad7b227f9544d1f92484ff92a533713cf9cb4967b8e16d8f506f4e1661",
+      "note": "共享下一批使用服务端next_offset，固定GET plans/history含plan_id；涉及WORKER-PLANS/HISTORY，三运行上下文单项核验仍待补。"
+    },
+    "desktop:3d1da06ac9c6987d144e:1": {
+      "feature": "WORKER-PLANS",
+      "status": "wired",
+      "signature": "3d1da06ac9c6987d144e08b28cfc41632a15c22b03e66331ab878cda4f746249",
+      "note": "计划详情onClick重置详情游标，选择plan_id触发固定GET /v1/worker/plans/{id}；不创建运行或改变状态。"
+    },
+    "desktop:05c2084998ebdd61674b:1": {
+      "feature": "WORKER-CREATE",
+      "status": "local_only",
+      "signature": "05c2084998ebdd61674b2faa2ca19801a06a357f6894a476ed92f65da299d6d1",
+      "note": "任务页仅用会话首个授权国家/providers可信地区行业创建本地fixture/offline_fixture编辑草稿；请求/费用固定0，缺目录/权限/回执时关闭。日志页同控件为disabled导出日志，未开放导出API；真正创建另见form。"
+    },
+    "desktop:d48156cb422228b5e7f5:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "d48156cb422228b5e7f559c8d2aed0a1a1514088346e0dd04270431a49dff888",
+      "note": "仅打开PlanningPanel Drawer；真正POST preview单独记录，不重复计业务成功。"
+    },
+    "desktop:9c560f8cb21a9a18a578:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "9c560f8cb21a9a18a578bc5c1ba6f17ba3ea46ac77eb8b985046c2b3b3b9360a",
+      "note": "规划Drawer仅关闭本地state；不创建Worker、授权或配置快照。"
+    },
+    "desktop:f48b9923c098f83d6edb:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "wired",
+      "signature": "f48b9923c098f83d6edbd016f3087999ef2c2cb7b29e5d32a7af5f4cd43e1df4",
+      "note": "Worker flow.reconcile固定GET /v1/worker/operations/{operation_id}查询原actor投递；未知保持锁定，无重发按钮。本轮未新增每个动作的独立原生超时恢复证据。"
+    },
+    "desktop:6c7f1c652a87087eb979:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "6c7f1c652a87087eb97951228474a6b59cc6b0d88d75535b861f30d96ef6b759",
+      "note": "keyword仅筛选当前返回plan/run批次，不声称全量服务端搜索。"
+    },
+    "desktop:aee9dd8ef2e8678453cc:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "partial",
+      "signature": "aee9dd8ef2e8678453cc4ff0f47afeea7db7427fe85b12ddcd08d1a38a4cdd6a",
+      "note": "复合刷新固定GET plans/history/budget及当前plan/run/logs；涉及WORKER-PLANS/HISTORY/LOGS/BUDGET/CHECKPOINT。API健康不等于Worker全局心跳，未据一个刷新认定逐项原生通过。"
+    },
+    "desktop:a577fab13d6cc6c4a769:1": {
+      "feature": "WORKER-ENABLE",
+      "status": "blocked",
+      "signature": "a577fab13d6cc6c4a769e5946bc70c2232356838ad295b5658c61ff34a54b656",
+      "note": "批量启用disabled无handler；现有仅单项enable，不按名称把批量视为已接线。"
+    },
+    "desktop:a577fab13d6cc6c4a769:2": {
+      "feature": "WORKER-PAUSE",
+      "status": "blocked",
+      "signature": "a577fab13d6cc6c4a769e5946bc70c2232356838ad295b5658c61ff34a54b656",
+      "note": "批量暂停disabled无handler；未调用全停或CLI。"
+    },
+    "desktop:0afcdf8881d1941030cf:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "wired",
+      "signature": "0afcdf8881d1941030cfc686f96cfa78f2b001dd50a0c19413114f26f1dadded",
+      "note": "historyOnly运行Table点击execution_id触发GET /v1/worker/runs/{id}；重置日志游标，仅返回实际业务状态，不以HTTP成功推断运行完成。"
+    },
+    "desktop:d5cd8c52200e54e3af24:1": {
+      "feature": "WORKER-PLANS",
+      "status": "wired",
+      "signature": "d5cd8c52200e54e3af24fb2b6ba0d047907b4a5e369452281e14a3b01ed740ef",
+      "note": "任务计划Table点击plan_id→GET /v1/worker/plans/{id}；列表由GET plans有界分页，不把计划存在算已执行。"
+    },
+    "desktop:e5752c1978ee964af65d:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "wired",
+      "signature": "e5752c1978ee964af65df970acbfa2d08943e37b9ecb074a6ca23ba9e2fca890",
+      "note": "此选择器会重置runOffset并发送固定GET /v1/worker/history?plan_id=<UUID>&offset；区别于keyword本地筛选。选项只来自当前可读计划批次，D5未正向多页筛选验收。"
+    },
+    "desktop:080e2384d11ea235e3ad:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "wired",
+      "signature": "080e2384d11ea235e3ad73591c91dd095f82d779a2aa994292d08d929616777f",
+      "note": "任务页运行历史Table点击真实execution_id→固定GET run详情；与日志页同类能力，不额外声称独立运行验收。"
+    },
+    "desktop:8307f3b513ecb9e09679:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "8307f3b513ecb9e09679c11d68e0f23e684c3add5bd9fa850ad581291fe2438b",
+      "note": "plan/run Drawer关闭仅本地选择清空；真实详情、日志、授权分别由固定读钩子获取。"
+    },
+    "desktop:f08fd7d73d2f5cbac2a7:1": {
+      "feature": "WORKER-UPDATE",
+      "status": "local_only",
+      "signature": "f08fd7d73d2f5cbac2a729bead2fe24cc07b3aa0a85d7232745e205cc2a4bfa1",
+      "note": "编辑计划仅复制已GET详情spec/revision到本地表单；真正PUT由form提交，不算按钮本身保存。"
+    },
+    "desktop:5924a1174cee2d9af21f:1": {
+      "feature": "WORKER-TRIGGER",
+      "status": "partial",
+      "signature": "5924a1174cee2d9af21fff2ae587d75d30545b8416307731672923991b1b5a51",
+      "note": "动态复合入口仅打开动作确认；WORKER-ENABLE/PAUSE/TRIGGER及CANCEL/RESUME共用控制，最终POST plans/{id}/enable|pause|trigger或runs/{id}/cancel|resume由确认提交承担。不能把一个静态控件当五动作独立原生证据。"
+    },
+    "desktop:bcc253f8036c1b6c0521:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "partial",
+      "signature": "bcc253f8036c1b6c0521b64386b85a39808d34a4206d0e00784b6226392eb224",
+      "note": "详情复合刷新GET plan/run、logs、history?plan_id及已安装授权；涉及WORKER-HISTORY/PLANS/LOGS/CHECKPOINT/AUTHORITY。D5 /checks/worker_authorization_fixed_prefix_read只证明既有fixture授权读取，未覆盖所有分支和多页。"
+    },
+    "desktop:7117eb5dd9aa43c9ff72:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "7117eb5dd9aa43c9ff72ae1e502bbc04603661e530ad73d93de2db0e995b527a",
+      "note": "Tabs仅改变详情展示tab，history/authority条件钩子才执行相应固定GET；不作为独立API业务验收。"
+    },
+    "desktop:91a111b6ad5846d0015f:1": {
+      "feature": "WORKER-PLANS",
+      "status": "local_only",
+      "signature": "91a111b6ad5846d0015fabdcfd37297de0488f423fb77ad5db4f06d30d7194fe",
+      "note": "配置/执行状态菜单项仅本地展示；不改变计划或运行状态。"
+    },
+    "desktop:c61858aca54baab965e8:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "c61858aca54baab965e856a76962814ce15bbdf9b4872786c7266a98a42fc200",
+      "note": "运行历史菜单项仅切视图；实际GET history或logs由运行上下文确定，分页另记。"
+    },
+    "desktop:ec027aa33d83bac901a9:1": {
+      "feature": "WORKER-CHECKPOINT",
+      "status": "local_only",
+      "signature": "ec027aa33d83bac901a9407aafe3d761b219f37a0e4b52389ded7e1d591220ca",
+      "note": "进度菜单项展示GET run已有heartbeat/checkpoint；不能当全局Worker健康。"
+    },
+    "desktop:d49121c97f1bf13cd01c:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "d49121c97f1bf13cd01c3b542e8dc8375ac2139cafc040a6ae268e3f914a2dd9",
+      "note": "异常菜单项只展示服务端已读error_code/provider_execution，不执行自动恢复或切源。"
+    },
+    "desktop:e67d68ef2d207e2acf06:1": {
+      "feature": "WORKER-AUTHORITY",
+      "status": "local_only",
+      "signature": "e67d68ef2d207e2acf067c77afc5260773d67e7c324445355d95ed0b1fe3594f",
+      "note": "执行授权Tab仅切本地视图；读钩子以计划返回的m2_fixture_<UUID>调用固定GET /v1/worker/authorizations/{id}。D5 /checks/worker_authorization_fixed_prefix_read已核对，但不表示安装/撤销/生产授权通过。"
+    },
+    "desktop:138c860c369e66b46d47:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "138c860c369e66b46d47454d105897721b4eb95c34f4071f55d49f45f8f6e604",
+      "note": "上一批恢复本地保存的原after_id并固定GET /v1/worker/logs?execution_id&after_id&limit=100；无任意日志路径。D5未正向多页日志原生验证。"
+    },
+    "desktop:b6576bf52c13f3275501:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "b6576bf52c13f32755013939d3e35efcf13d6870484043ce21806da5d8fede74",
+      "note": "下一批用后台next_after_id固定GET logs，并保存返回前游标；无游标时关闭。新分页未正向多页原生验证。"
+    },
+    "desktop:579310aff687aaf1cd74:1": {
+      "feature": "WORKER-CREATE",
+      "status": "local_only",
+      "signature": "579310aff687aaf1cd7459b9224ec145a0f0aa5c4e9433c6997dbe1b9a4bd929",
+      "note": "创建/编辑Modal仅控制本地editor关闭；schema输入及实际create/update提交另记，pending flow锁不变。"
+    },
+    "desktop:b4b148a9a564461577f4:1": {
+      "feature": "WORKER-CREATE",
+      "status": "partial",
+      "signature": "b4b148a9a564461577f49b77b5c44bc42f0ac9c9e6d54f195bd5809167793b73",
+      "note": "共享form根据editId走原flow POST /v1/worker/plans或PUT /v1/worker/plans/{id}；涉及WORKER-CREATE/UPDATE/CONTROL-RECEIPT。新建精确锁fixture/offline_fixture、0请求费用；expected_revision/幂等及原操作查询保留。D5 /checks/offline_plan_schema_ui_persisted仅正向新建并重读，不算编辑/冲突/逐schema组合本轮独立验收。"
+    },
+    "desktop:c31438a5c08b51205872:1": {
+      "feature": "WORKER-CREATE",
+      "status": "local_only",
+      "signature": "c31438a5c08b512058721ee3b3d50ca51615972a94f8a56bd471d997e006e750",
+      "note": "ControlForm onChange只改本地editor；新建从可信地区行业选项获取并锁定离线字段，服务端最终验证。多个schema上下文不能靠通用控件重复计验收。"
+    },
+    "desktop:f18aa782d861af744297:1": {
+      "feature": "WORKER-CREATE",
+      "status": "partial",
+      "signature": "f18aa782d861af74429762c2aab75ce5cf90d18b4fb15e2d115dcc6ac910adf6",
+      "note": "type=submit只提交上述共享create/update form，无独立handler；同一POST/PUT入口不得与form双算两次证据。D5仅offline new-plan正向原生，编辑等沿历史状态。"
+    },
+    "desktop:9cd8ad426d38d5deafd9:1": {
+      "feature": "WORKER-TRIGGER",
+      "status": "local_only",
+      "signature": "9cd8ad426d38d5deafd93ce92ef62cd24ce12747b574d4dd5f4c0f37327d5ece",
+      "note": "动作确认Modal仅关闭本地confirm；未知结果由flow持续锁定，不提供强制重发。"
+    },
+    "desktop:a661a6513b211b382361:1": {
+      "feature": "WORKER-TRIGGER",
+      "status": "partial",
+      "signature": "a661a6513b211b382361190708d02561dbe08a963f6be07f3f0ec1bc9b9614df",
+      "note": "确认提交共用plan_action/run_action→固定POST enable/pause/trigger/cancel/resume，包含WORKER-ENABLE/PAUSE/TRIGGER/CANCEL/RESUME；If-Match及原操作回执保留。D5未逐五动作重新原生验收，不因通用提交提升全部状态。"
+    },
+    "desktop:66ab920780ea61d15d00:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "local_only",
+      "signature": "66ab920780ea61d15d003c19806a5b405879d9ff412790924e0c0ed956bfc505",
+      "note": "动态nullable字段设null只更新本地模型；共享WORKER-CREATE/UPDATE、AUTH-REQUEST/DRAFT上下文，未独立提交/签发授权。locked时禁用。"
+    },
+    "desktop:478c36a3cfadd5b8f6bb:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "local_only",
+      "signature": "478c36a3cfadd5b8f6bb1db035436f0e50288d4c9b0c8c968fbb4c4d836f3301",
+      "note": "nullable对象填写按钮复用既有defaultValue/$defs生成本地输入；fieldset继承disabled；不是新业务API。"
+    },
+    "desktop:6bdb017796332bbb4651:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "local_only",
+      "signature": "6bdb017796332bbb46510085ab45afafae18be2b36b53a39664d78997c417479",
+      "note": "动态boolean checkbox保留true/false类型；只onChange更新模型。已做针对性元素/事件测试，不是多种调用方原生证明。"
+    },
+    "desktop:71cf868bd8bdc67333fe:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "local_only",
+      "signature": "71cf868bd8bdc67333fea884cbcd04638c348f72d843286f1e09c9b449670982",
+      "note": "动态enum或可信choices单选/多选；只本地模型适配，服务端校验权限/范围；新Worker锁provider/handler等，不复制业务规则。"
+    },
+    "desktop:d7aa8142e72472a480b7:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "local_only",
+      "signature": "d7aa8142e72472a480b782f29dd95d5933b35791fe26eed0d96fd40fcb7ac77f",
+      "note": "动态array/对象JSON输入保留非法文本供纠正；最终服务端验证，不在renderer执行命令/网络。共享schema上下文无独立逐项验收。"
+    },
+    "desktop:b10237f5cefcac949cb2:1": {
+      "feature": "CONTROL-RECEIPT",
+      "status": "local_only",
+      "signature": "b10237f5cefcac949cb2015805c750de6602b4f75c30f92cc21dfd0e681ebe54",
+      "note": "复用resolveSchema/$ref/nullable并显示min/max/required/pattern；数值/日期/文本仅本地输入。测试证明输入适配，不证明每个业务模型已原生成功。"
+    },
+    "desktop:a28f73e82a4e0f9066a4:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "a28f73e82a4e0f9066a40237ddc3d5f824ba651ec8d85cf6b5f539e9bdf196a4",
+      "note": "选择授权国家使PlanningCountry按key卸载/重建，清地区行业配置引用及预览；身份role/countries/generation key一并隔离。D5 /checks/country_switch_clears_stale_planning是真实该分支，不授予新国家权限。"
+    },
+    "desktop:25fc5044ab6df6fcd348:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "wired",
+      "signature": "25fc5044ab6df6fcd3481469130399f186d05c5cbd2d76db58724b13990d02d8",
+      "note": "form提交固定api_control Preview→POST /v1/experience/preview，范围来自GET providers可信regions/industries/capabilities，原PlanLimits校验；仅router只读预览，无Worker/授权/网络写。D5 /checks/preview_limits_persisted_as_preview_only核对真实limits与actual_requests=0；不宣称任意草稿编译或发布。"
+    },
+    "desktop:f06c490cec29c50ca839:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "f06c490cec29c50ca839cfb1aa554a422b075c4eef590cc801d2f4ecb5a8869e",
+      "note": "地区选择仅本地region并清industry/ids，选项来自当前国家GET providers可信运行地区；不是配置草稿目录或官方行政区。"
+    },
+    "desktop:a6d920a0ada48c557136:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "a6d920a0ada48c557136d940a4adc3d91814d3fb34c70f62f1b5006cb766b5c7",
+      "note": "行业仅从所选可信地区industries作本地选择，提交另记。"
+    },
+    "desktop:bd11910d6fafa9ce5b35:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "bd11910d6fafa9ce5b35f396d7552d669cf669154e596454a511091b89cf723b",
+      "note": "Provider选择只更新本地provider并清旧用途；不自动切源执行或网络测试。"
+    },
+    "desktop:642a68742cde0ca31d30:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "642a68742cde0ca31d306da95da7aeb5136bfcea8e7a2db3f11c7efec6bd8516",
+      "note": "用途多选仅接受当前Provider由服务端返回的capabilities与既有Purpose枚举交集；无能力则预览关闭，不自行发明Provider映射。"
+    },
+    "desktop:3f5483e9796e9a90859a:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "3f5483e9796e9a90859a0a4b5c1a5eedae63382577cec08606fec4f145265b86",
+      "note": "max_requests输入0..10对应既有PlanLimits，HTML required/integer约束不取代后端验证；仅本地编辑。"
+    },
+    "desktop:55652c5267356974445c:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "55652c5267356974445c163b4dae41bc99d64b3b7d659109dd0597e9d96ae9bd",
+      "note": "max_records本地输入1..1000直接对应既有PlanLimits，不新增采集规则或执行授权。"
+    },
+    "desktop:cc6e20725ce33109edaf:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "cc6e20725ce33109edaf18fd4f2a3bb1246b8637337779ecbbf05a4ed32c7104",
+      "note": "max_bytes本地输入1024..2097152对应既有PlanLimits；不是实际已下载字节。"
+    },
+    "desktop:19bba696a817c9392c43:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "19bba696a817c9392c43dd4ddd37aba8fb57a84b92c7ef59434928068d0c2cb2",
+      "note": "max_cost_usd本地输入0..1，值以Decimal字符串送既有预览；不产生消费或增加来源额度。"
+    },
+    "desktop:46e9c97e51236fe6a3e3:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "local_only",
+      "signature": "46e9c97e51236fe6a3e315437c477926862b8556f8609cce98d2939f1bab3243",
+      "note": "仅勾选最多20个当前合法国家已存草稿ID，admin目录读取带closed/context防旧回流；草稿仅依赖检查，不生效。"
+    },
+    "desktop:74f61ffcb17780ad5ac6:1": {
+      "feature": "ROUTER-PLAN",
+      "status": "wired",
+      "signature": "74f61ffcb17780ad5ac699caca0d03bfd4a56b2a3fa9a93df4e58225c102421c",
+      "note": "type=submit复用同form POST preview，无第二次业务命令；busy/缺可信地区行业/用途时禁用。与form同一D5预览证据，不双算独立通过。"
+    }
+  },
+  "removed": {
+    "desktop:b72f9a012211fc2a1aa8:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；<PlusIcon size={14}/> 新增配置",
+    "desktop:57c833cb62332e8896ea:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；配置发布与交接",
+    "desktop:efa18acc7a84e6dba944:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=Drawer；\"配置发布与授权交接\"",
+    "desktop:072e241e5fef612a67c8:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；查询配置操作结果",
+    "desktop:8171daf21f13eba45446:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=Tabs；",
+    "desktop:86a5c8668aca6e51da43:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=input；",
+    "desktop:8db97782adfc2a9daae1:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；批量新增",
+    "desktop:265d9c3aaa3f5e9e6798:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；\"当前API仅支持单项更新和原子新增\"",
+    "desktop:d732171d3184c34e394a:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；批量启用 · 未接入",
+    "desktop:d732171d3184c34e394a:2": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；批量停用 · 未接入",
+    "desktop:5088d23692879b0abbd1:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；刷新真实配置",
+    "desktop:4943791bb1059bbc3093:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=Table；",
+    "desktop:d77a9418f5b3b7379fbf:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；上一批配置",
+    "desktop:67c14b73002958021375:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；下一批配置",
+    "desktop:8e9111c3e3ce96c14280:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=Modal；{`${editing?'编辑':batch?'批量新增':'新增'}${TABS.find(t=>t.key===tab)?.label} · 仅草稿`}",
+    "desktop:072e241e5fef612a67c8:2": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；查询配置操作结果",
+    "desktop:4087a9367493e2cc2fec:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=form；{schemas.data&&directory&&drafts.map((v,i)=><fieldset key={i} style={{border:batch?'1px solid var(--color-border)':'none',padding:batch?12:0,marginBottom:12}}>{",
+    "desktop:73cd20661d6733670a07:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=ConfigurationForm；",
+    "desktop:ee37b01396e98cd9b4fc:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；再加一项（最多20项）",
+    "desktop:c78c909b1a44f9daa6ec:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；丢弃本表单修改并重新读取当前版本",
+    "desktop:e5b0ad3d371beecc32e6:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=Drawer；\"配置详情与生效状态\"",
+    "desktop:e2dbf8d594162fd0f062:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=Tabs；",
+    "desktop:812445499c1289828a2a:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=menu-item；'配置详情'",
+    "desktop:b12f95a40973712861b9:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=menu-item；'版本审计'",
+    "desktop:186d633ec2daf53349c3:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=menu-item；'激活状态'",
+    "desktop:d6ef8516892aa1c63052:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；上一批审计",
+    "desktop:413fdeb3b1914a312015:1": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；下一批审计",
+    "desktop:d732171d3184c34e394a:3": "D5身份上下文wrapper把旧ConnectedConfigPage渲染owner迁至ConfigurationPage；已逐项复核现有同类入口，新增/编辑/回执/分页/禁用边界保留，不是删除配置能力。旧控件=button；发布 / 激活 · 本阶段未开放",
+    "desktop:8f6bb4eedba4ca4aa837:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；详情",
+    "desktop:85815cbd2fb33d6361cd:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；{historyOnly?\"导出日志 · 未接入\":\"新建采集任务\"}",
+    "desktop:8e13ad68c68b1851a4a6:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；采集规划与配置预览",
+    "desktop:7cde44c45422016416bc:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Drawer；\"采集规划与依赖检查\"",
+    "desktop:ed6d1d752920e0b3ca31:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；仅查询原操作回执",
+    "desktop:9e5909aca5f45ae87238:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=input；",
+    "desktop:bff0c220b6007b161fc3:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；刷新后台状态",
+    "desktop:4ae5e6a102e48edfedb6:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；批量启用 · 只读",
+    "desktop:4ae5e6a102e48edfedb6:2": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；批量暂停 · 只读",
+    "desktop:ad44b5a32f0a58079639:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Table；",
+    "desktop:d3717576140965945704:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Table；",
+    "desktop:41fe761661eb926ae62d:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Table；",
+    "desktop:9113402806d48be3fbd1:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Drawer；{selected?isRun?`执行 ${(selected as RunDto).execution_id}`:`计划 ${selected.plan_id}`:\"\"}",
+    "desktop:474beb98ab392150f152:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；编辑计划",
+    "desktop:afb3f5c115ebacd022e8:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；{{enable:'启用计划',pause:'暂停计划',trigger:'手动触发',cancel:'取消执行',resume:'安全恢复'}[action]}",
+    "desktop:70f6dc722f4aa27ccd17:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；刷新当前详情",
+    "desktop:7af0d95eecf82b1e5001:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Tabs；",
+    "desktop:0f52b1fa346a3146580e:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=menu-item；isRun?\"执行状态\":\"配置详情\"",
+    "desktop:3fd3dbf4f80536123df1:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=menu-item；\"运行历史\"",
+    "desktop:216c52bffe28c200625d:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=menu-item；\"进度与检查点\"",
+    "desktop:6868d967921027795d5d:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=menu-item；\"异常信息\"",
+    "desktop:ccb8a8d1a0dac7298e3f:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Modal；{editId?'编辑隔离计划':'新建暂停计划'}",
+    "desktop:425c90b2b5de5b29071a:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=ControlForm；",
+    "desktop:f2776b1a5e46d166cdac:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；保存计划",
+    "desktop:36034ce86891b6368011:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=Modal；\"确认隔离任务操作\"",
+    "desktop:d6c6252576d82dfc5df6:1": "D5渲染owner迁至WorkerPage，加入可信离线种子、分页及授权Tab；旧入口由当前表单/固定读取/复合确认承接，未移除业务或提高未测状态。旧控件=button；提交任务操作",
+    "desktop:7fa3f00aeeb3eaea9525:1": "旧三种泛型输入已由复用schema resolver的boolean/nullable/enum/JSON/数值控件替代，仍仅local_only；共享调用上下文不按字段重复算业务验收。旧控件=textarea",
+    "desktop:da01d95d6ead0609203d:1": "旧三种泛型输入已由复用schema resolver的boolean/nullable/enum/JSON/数值控件替代，仍仅local_only；共享调用上下文不按字段重复算业务验收。旧控件=select",
+    "desktop:a49495c93385c7712caa:1": "旧三种泛型输入已由复用schema resolver的boolean/nullable/enum/JSON/数值控件替代，仍仅local_only；共享调用上下文不按字段重复算业务验收。旧控件=input",
+    "desktop:1d6b0910fe2837017c89:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=select；\"规划国家\"",
+    "desktop:6d092a4ff5518c752cfe:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=select；\"规划地区\"",
+    "desktop:987db3b29f2c00783212:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=select；\"规划行业\"",
+    "desktop:5bac766e67c3935ef59b:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=select；\"规划来源\"",
+    "desktop:580ba5ca5cb3bc31d122:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=input；\"规划请求上限\"",
+    "desktop:cbe9a7c747e026b9404a:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=input；{'preview-config:'+r.id}",
+    "desktop:a05e4a6fb81f4441e5bf:1": "旧PlanningPanel拆为按完整身份key的PlanningSession及按国家key的PlanningCountry；相应输入与POST预览保留并扩展现有安全参数；未新增网络/Worker能力。旧控件=button；{busy?'正在预览…':'预览规划与依赖'}"
+  },
+  "sources": {
+    "desktop/src/api/ConnectedConfigPage.tsx": {
+      "features": [
+        "CONFIG-COUNTRY",
+        "CONFIG-REGION",
+        "CONFIG-INDUSTRY",
+        "CONFIG-KEYWORD",
+        "CONFIG-SEARCH_RULE",
+        "CONFIG-PROVIDER",
+        "CONFIG-EXECUTION_POLICY",
+        "CONFIG-BATCH",
+        "CONFIG-REVISION",
+        "CONFIG-DELETE",
+        "CONFIG-RECEIPT",
+        "AUTH-DRAFT",
+        "AUTH-PUBLISH"
+      ],
+      "signature": "e6bba640934d55725fc1c5d880c0b30dabaf13bfb1ce41b98b9bd0af078dd754",
+      "note": "D5逐源人工复核：7类草稿复用原GET schema/list/detail/history/activation及POST/PUT/batch/operations，URL tab/provider仅本批定位；身份role/countries/generation重建子页，启停只草稿，禁止删除/批量启停/详情内发布。D5e2e.json的provider_configuration_deeplink与configuration_saved_readback_not_published证明当前原生样本，不是全部kind或大分页重测。其他C1历史证据不冒充本轮。"
+    },
+    "desktop/src/api/ConnectedWorkerPage.tsx": {
+      "features": [
+        "WORKER-PLANS",
+        "WORKER-HISTORY",
+        "WORKER-LOGS",
+        "WORKER-BUDGET",
+        "WORKER-CHECKPOINT",
+        "WORKER-CREATE",
+        "WORKER-UPDATE",
+        "WORKER-ENABLE",
+        "WORKER-PAUSE",
+        "WORKER-TRIGGER",
+        "WORKER-CANCEL",
+        "WORKER-RESUME",
+        "WORKER-AUTHORITY",
+        "CONTROL-RECEIPT",
+        "ROUTER-PLAN"
+      ],
+      "signature": "06133c1166102b8a3684c8806957d31ffda0534e5a07be27a93eb876b9d7b6ea",
+      "note": "D5逐源人工复核：固定GET plans/history含offset/plan_id、plan/run详情、logs after_id、budget、m2_fixture授权读取；共享分页/确认控件按各上下文说明。新建只从首授权国家providers可信地区行业取种子，精确fixture/offline_fixture且0请求费用，原create/update/action flow及If-Match/幂等/未知回执保留。D5e2e离线保存重读及授权读取已核对；新分页未正向多页、五动作/编辑/未知恢复未本轮逐一原生验证。"
+    },
+    "desktop/src/api/ControlForm.tsx": {
+      "features": [
+        "WORKER-CREATE",
+        "WORKER-UPDATE",
+        "AUTH-REQUEST",
+        "AUTH-DRAFT",
+        "CONTROL-RECEIPT"
+      ],
+      "signature": "397070f0280c410b9d7175b10f9c0425de390256fd625dcd492fa02b7e9c6c60",
+      "note": "D5逐源人工复核：复用config-form.resolveSchema/defaultValue做$ref/nullable/boolean及输入约束适配，choices只可信目录，lockedFields维护新计划离线约束；共享Worker与授权/发布表单，不复制服务端权限/业务验证。7项d5-planning测试含实际React元素及onChange类型/锁定验证；不把动态schema每字段/每调用方算独立原生证据。"
+    },
+    "desktop/src/api/ExperiencePanels.tsx": {
+      "features": [
+        "LEAD-GLOBAL-REVIEWS",
+        "SOURCE-DIAGNOSTICS",
+        "ROUTER-PLAN",
+        "RELATION-PROPOSE",
+        "RELATION-DETAIL",
+        "RELATION-REVIEW"
+      ],
+      "signature": "a2202a28126971800c2e577888bc57ed0b0bf13057bb047642fa06aba18677c9",
+      "note": "本份仅D5 PlanningPanel/PlanningSession/PlanningCountry逐源人工复核；其余来源/复核/关系改动由root另审，不由整文件签名推定本份覆盖。预览仅固定GET providers+管理员配置目录与POST experience/preview；身份role/countries/generation、country及输入快照阻止旧目录/结果回流，全部PlanLimits用既有范围。D5e2e预览及切国清空已核对；复合草稿依赖并非编译/发布或真实采集。"
+    },
+    "desktop/src/api/d5-planning.ts": {
+      "features": [
+        "ROUTER-PLAN",
+        "WORKER-CREATE",
+        "CONFIG-PROVIDER",
+        "CONTROL-RECEIPT"
+      ],
+      "signature": "ece4a6a84d8bce8fcdfc52b773fcfb6490c58f441a5056a48924487f5cb7201a",
+      "note": "D5新增纯工具逐函数审查：完整身份key/作用域快照、仅服务端能力用途、缺真实scope返回null的offline seed、七类配置URL白名单、复用schema resolver。无I/O、CLI、URL访问、授权或业务写，函数不逐个要求按钮。"
+    },
+    "desktop/tests/d5-planning.test.mjs": {
+      "features": [
+        "ROUTER-PLAN",
+        "WORKER-CREATE",
+        "CONFIG-PROVIDER",
+        "CONTROL-RECEIPT"
+      ],
+      "signature": "72d94fa5058f5c94eb70963baa0aa424bccde54630c8a438d0734995b2072684",
+      "note": "D5测试逐项复核：身份/角色/国家/generation旧快照拒绝、用途不发明、缺范围不建离线种子、配置深链白名单、nullable ref、实际ControlForm布尔/范围/必填/锁与可信选项；Node+esbuild仅内存编译元素。7项通过是针对性测试，不是原生或生产验证。"
+    }
+  }
+}

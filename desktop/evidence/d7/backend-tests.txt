@@ -1,0 +1,76 @@
+..........FF..................................                           [100%]
+================================== FAILURES ===================================
+_____ test_approved_worker_commits_and_existing_api_queries_storage[osm] ______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002350EFDEE40>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'osm'
+
+    @pytest.mark.parametrize('source',['osm','overture'])
+    def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery
+        worker,store=approved(publication,source);assert Worker(worker).run_once()
+        run=worker.history()[0];assert run['status']=='completed'
+        result=worker.compiled_result(run['execution_id'])
+        assert result['ingested'] and not result['business_ingested']
+        receipt=store.receipt(source,run['execution_id']);assert receipt['lead_ids']
+        app=LeadCollectionService(publication['e']['tmp']/'leads.sqlite3',publication['e']['tmp']/'osm_leads.sqlite3',test_ingress=True)
+        rows=app.query(LeadQuery(country_code='SG',provider=source)).items
+        assert set(receipt['lead_ids']) <= {r.id for r in rows}
+        assert app.detail(receipt['lead_ids'][0]).storage_scope=='synthetic_test'
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from verdantrock_leads.management.publication import PublicationService
+        from fastapi.testclient import TestClient
+        settings=ApiSettings(mode='development',isolated_root=publication['e']['tmp'],database=app.database,
+            osm_database=app.osm_database,worker_database=worker.path,test_ingress=True)
+        http=create_app(settings,management=publication['m'],publication=PublicationService(publication['m'],worker,isolated_root=publication['e']['tmp']))
+        with TestClient(http,raise_server_exceptions=False) as client:
+            headers={'Authorization':'Bearer '+publication['tokens']['researcher']}
+            response=client.get('/v1/leads',params={'country_code':'SG','provider':source},headers=headers)
+>           assert response.status_code==200,response.text
+E           AssertionError: {"api_version":"lead-http.v1","error":{"code":"invalid_input","fields":["provider"]},"request_id":"20a918b1-b309-4ebd-9757-b9567bf83fff"}
+E           assert 422 == 200
+E            +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_d7_worker.py:65: AssertionError
+___ test_approved_worker_commits_and_existing_api_queries_storage[overture] ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x00000235107AB2F0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+source = 'overture'
+
+    @pytest.mark.parametrize('source',['osm','overture'])
+    def test_approved_worker_commits_and_existing_api_queries_storage(publication,source):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.service import LeadCollectionService
+        from verdantrock_leads.lead_collection.contracts import LeadQuery
+        worker,store=approved(publication,source);assert Worker(worker).run_once()
+        run=worker.history()[0];assert run['status']=='completed'
+        result=worker.compiled_result(run['execution_id'])
+        assert result['ingested'] and not result['business_ingested']
+        receipt=store.receipt(source,run['execution_id']);assert receipt['lead_ids']
+        app=LeadCollectionService(publication['e']['tmp']/'leads.sqlite3',publication['e']['tmp']/'osm_leads.sqlite3',test_ingress=True)
+        rows=app.query(LeadQuery(country_code='SG',provider=source)).items
+        assert set(receipt['lead_ids']) <= {r.id for r in rows}
+        assert app.detail(receipt['lead_ids'][0]).storage_scope=='synthetic_test'
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from verdantrock_leads.management.publication import PublicationService
+        from fastapi.testclient import TestClient
+        settings=ApiSettings(mode='development',isolated_root=publication['e']['tmp'],database=app.database,
+            osm_database=app.osm_database,worker_database=worker.path,test_ingress=True)
+        http=create_app(settings,management=publication['m'],publication=PublicationService(publication['m'],worker,isolated_root=publication['e']['tmp']))
+        with TestClient(http,raise_server_exceptions=False) as client:
+            headers={'Authorization':'Bearer '+publication['tokens']['researcher']}
+            response=client.get('/v1/leads',params={'country_code':'SG','provider':source},headers=headers)
+>           assert response.status_code==200,response.text
+E           AssertionError: {"api_version":"lead-http.v1","error":{"code":"invalid_input","fields":["provider"]},"request_id":"bcf27dea-1161-40a1-9e3b-1df2704e1cf9"}
+E           assert 422 == 200
+E            +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_d7_worker.py:65: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[osm]
+FAILED tests/test_d7_worker.py::test_approved_worker_commits_and_existing_api_queries_storage[overture]
+2 failed, 44 passed in 116.71s (0:01:56)

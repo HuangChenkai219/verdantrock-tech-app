@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- D:\Thoma\Codex files\verdantrock-tech-app\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Thoma\Codex files\verdantrock-tech-app
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+Timeout (0:00:35)!
+Thread 0x00007370 (most recent call first):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\yaml\composer.py", line ??? in compose_node
+  <invalid frame>
+tests/test_d10_worker.py::test_worker_transaction_and_restart_original_receipt FAILED
+
+================================== FAILURES ===================================
+____________ test_worker_transaction_and_restart_original_receipt _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F6F7C29550>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_worker_transaction_and_restart_original_receipt(publication):
+        from verdantrock_leads.worker.runtime import Worker
+        worker,store,run=approved(publication)
+        assert Worker(worker).run_once()
+        result=worker.compiled_result(run['execution_id'])
+>       assert result['worker_status']=='completed',worker.run(run['execution_id'])
+E       AssertionError: {'plan_id': '4a6bf2ab-020e-4cdc-a233-03c996e75ec5', 'occurrence_key': 'manual:d10-test-trigger', 'trigger_kind': 'manual', 'scope_hash': 'aa415498806b0ae16819f37d2cf811fd46bc5a0f1fa1f15e7e80f130e12b2089', ...}
+E       assert 'running' == 'completed'
+E         
+E         - completed
+E         + running
+
+tests\test_d10_worker.py:45: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d10_worker.py::test_worker_transaction_and_restart_original_receipt - AssertionError: {'plan_id': '4a6bf2ab-020e-4cdc-a233-03c996e75ec5', 'occurrence_key': 'manual:d10-test-trigger', 'trigger_kind': 'manual', 'scope_hash': 'aa415498806b0ae16819f37d2cf811fd46bc5a0f1fa1f15e7e80f130e12b2089', ...}
+assert 'running' == 'completed'
+  
+  - completed
+  + running
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+======================== 1 failed in 142.27s (0:02:22) ========================

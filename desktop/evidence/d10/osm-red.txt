@@ -1,0 +1,51 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+__ test_package_retains_identity_drops_private_fields_and_never_claims_real ___
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-red/test_package_retains_identity_0')
+
+    def test_package_retains_identity_drops_private_fields_and_never_claims_real(tmp_path):
+>       package,_,raw=setup(tmp_path);batch=package.batch()
+                      ^^^^^^^^^^^^^^^
+
+tests\test_d10_osm.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-red/test_package_retains_identity_0')
+
+    def setup(tmp_path):
+>       from verdantrock_leads.lead_collection.osm_package import OsmPackage,trial_scope,OsmPackagePolicy
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_package'
+
+tests\test_d10_osm.py:12: ModuleNotFoundError
+___________ test_atomic_odbl_receipt_duplicates_reopen_and_rollback ___________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-red/test_atomic_odbl_receipt_dupli0')
+
+    def test_atomic_odbl_receipt_duplicates_reopen_and_rollback(tmp_path):
+>       from verdantrock_leads.lead_collection.osm_ingress import OsmIngress
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_ingress'
+
+tests\test_d10_osm.py:38: ModuleNotFoundError
+____________ test_origin_rights_country_hash_and_scope_fail_closed ____________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-red/test_origin_rights_country_has0')
+
+    def test_origin_rights_country_hash_and_scope_fail_closed(tmp_path):
+>       from verdantrock_leads.lead_collection.osm_ingress import OsmIngress
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_ingress'
+
+tests\test_d10_osm.py:53: ModuleNotFoundError
+___________ test_scope_has_verified_country_polygon_and_small_area ____________
+
+    def test_scope_has_verified_country_polygon_and_small_area():
+>       from verdantrock_leads.lead_collection.osm_package import trial_scope
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_package'
+
+tests\test_d10_osm.py:62: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d10_osm.py::test_package_retains_identity_drops_private_fields_and_never_claims_real
+FAILED tests/test_d10_osm.py::test_atomic_odbl_receipt_duplicates_reopen_and_rollback
+FAILED tests/test_d10_osm.py::test_origin_rights_country_hash_and_scope_fail_closed
+FAILED tests/test_d10_osm.py::test_scope_has_verified_country_polygon_and_small_area
+4 failed in 0.53s

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\specs\\02-runtime-architecture.architecture.json",
+    "sha256": "3e8133f58ef5b8be504a180671676a244d0fa050184abc23e4e10975e818aa28",
+    "bytes": 5576
+  },
+  "artifact": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\02-runtime-architecture.html",
+    "sha256": "26127ff7632db059bddd7970b97d9c237756de8b387b77cc9de009192e322639",
+    "bytes": 827804
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\02-runtime-architecture.finalize.json",
+    "summaryReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\02-runtime-architecture.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\02-runtime-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-21T12:03:45.967Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11298,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "bridge-api",
+            "from": "bridge",
+            "to": "api-process",
+            "label": "HTTP + Bearer",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "worker-store",
+            "from": "worker-process",
+            "to": "store",
+            "label": "任务账本 / 结果",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "point": [
+            525,
+            232.84615384615384
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "launch-exe",
+            "from": "launcher",
+            "to": "desktop-exe",
+            "label": "启动 EXE + 环境变量",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 3,
+          "stretch": 1.105,
+          "directCorridorBlockers": [
+            {
+              "id": "supervisor",
+              "label": "隔离环境 Supervisor",
+              "box": [
+                300,
+                40,
+                180,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "bridge-api",
+            "from": "bridge",
+            "to": "api-process",
+            "label": "HTTP + Bearer",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1.196,
+          "directCorridorBlockers": [
+            {
+              "id": "worker-process",
+              "label": "Worker 进程",
+              "box": [
+                560,
+                170,
+                170,
+                60
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "bridge → api-process crosses worker-process → store: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "date": "2026-10-20T12:31:55.155Z",
+  "workspace": "26109238-f907-4373-8dab-2edb84b01721",
+  "exeSha256": "dfd80e6ac0e3b7625612c7ea7b8486a1aa17796ff97f8a75ed4ea63e275304f5",
+  "checks": {
+    "four_real_provider_cards_default": true,
+    "native_retained_run_diagnostics": true,
+    "native_usage_unknown_not_zero": true,
+    "preview_limits_persisted_as_preview_only": true,
+    "country_switch_clears_stale_planning": true,
+    "provider_configuration_deeplink": true,
+    "configuration_saved_readback_not_published": true,
+    "offline_plan_schema_ui_persisted": true,
+    "worker_authorization_fixed_prefix_read": true,
+    "real_candidates_quality_blocked_no_fake_scores": true,
+    "review_defer_persisted_and_history_read": true,
+    "review_export_regression": true,
+    "all_22_pages_basic": true,
+    "country_scope_refused": true,
+    "native_provider_not_arbitrary_url": true,
+    "researcher_usage_real_403": true
+  },
+  "records": {
+    "actor": "2a3f68b9-5fa1-448e-9498-8d19d1392a00",
+    "countries": [
+      "SG",
+      "MY"
+    ],
+    "sources": {
+      "sg_acra": {
+        "runs": 1,
+        "blocked": null,
+        "usage": 0,
+        "usageBlocked": "country_scope_unproven"
+      },
+      "osm": {
+        "runs": 1,
+        "blocked": null,
+        "usage": 1,
+        "usageBlocked": null
+      },
+      "overture": {
+        "runs": 0,
+        "blocked": "country_scope_unproven",
+        "usage": 0,
+        "usageBlocked": "country_scope_unproven"
+      },
+      "google_places": {
+        "runs": 0,
+        "blocked": "country_scope_unproven",
+        "usage": 0,
+        "usageBlocked": "country_scope_unproven"
+      }
+    },
+    "preview": {
+      "configuration_effect": "draft_reference_only",
+      "configurations": [],
+      "keywords_effect": "ACRA uses exact SSIC, no keyword network query",
+      "missing_configuration_kinds": [
+        "country",
+        "execution_policy",
+        "industry",
+        "provider",
+        "region",
+        "search_rule"
+      ],
+      "plan": {
+        "actual_requests": 0,
+        "authorization_created": false,
+        "automatic_fallback": false,
+        "execution_state": null,
+        "limits": {
+          "max_bytes": 8192,
+          "max_cost_usd": "0.1",
+          "max_records": 13,
+          "max_requests": 2
+        },
+        "mode": "dry_run",
+        "plan_id": "566080d5-ad44-58b8-bef8-1a8a4032f871",
+        "schema_version": "lead-collection.v1",
+        "scope": {
+          "country_code": "SG",
+          "industries": [
+            "ready_mix_concrete_manufacturer"
+          ],
+          "providers": [
+            "sg_acra"
+          ],
+          "purposes": [
+            "registry_identity"
+          ],
+          "region": "sg_west_tile8"
+        },
+        "scope_hash": "90c1c709fd3a2f85b54f826056671d5a14bdb6ed547030e156b2fb60304e5afb",
+        "tasks": [
+          {
+            "blocked_reasons": [],
+            "estimated_cost_usd": "0",
+            "execution_id": null,
+            "execution_ready": false,
+            "local_read_ready": true,
+            "maximum_bytes": 8192,
+            "maximum_records": 13,
+            "maximum_requests": 0,
+            "mode": "existing_records",
+            "priority": 10,
+            "priority_rule": "country_default",
+            "provider": "sg_acra",
+            "purposes": [
+              "registry_identity"
+            ],
+            "source_snapshot_versions": [
+              "2026-09-16T02:00:50+00:00",
+              "2026-09-16T10:00:37+08:00",
+              "2026-10-14T09:16:59+00:00",
+              "2026-10-14T09:17:16+00:00"
+            ],
+            "task_id": "49b1f2c4-403d-5c0d-b310-2948ca3b359f"
+          }
+        ]
+      },
+      "published": false,
+      "worker_started": false
+    },
+    "draft": "57ecb9f9-cb9b-4b37-ba5b-27be3eef5196",
+    "plan": "87173606-dd53-4e44-91e1-0f34e2bdc10b",
+    "candidate": "da2bfbaa-53a8-4df0-bb74-44c2c8080036"
+  },
+  "routes": [
+    "/workbench",
+    "/leads/overview",
+    "/leads/tasks",
+    "/leads/database",
+    "/leads/config",
+    "/leads/sources",
+    "/leads/logs",
+    "/customers/overview",
+    "/customers/database",
+    "/customers/follow",
+    "/customers/opps",
+    "/customers/analysis",
+    "/material/overview",
+    "/material/products",
+    "/material/experiments",
+    "/material/files",
+    "/material/plan",
+    "/material/results",
+    "/settings/account",
+    "/settings/notifications",
+    "/settings/module/leads",
+    "/settings/appearance"
+  ],
+  "pageErrors": [],
+  "completed": false,
+  "stage": "failed",
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 0\n\n    at file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/scripts/verify-d5.mjs:52:413"
+}

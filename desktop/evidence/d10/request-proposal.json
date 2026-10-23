@@ -1,0 +1,83 @@
+{
+  "status": "READY_PENDING_EXTERNAL_APPROVAL",
+  "country_code": "SG",
+  "scope": {
+    "country_code": "SG",
+    "region": "sg_west_tile8",
+    "bbox": [
+      103.72613079999996,
+      1.3299808999999998,
+      103.75632602499996,
+      1.3475897624999997
+    ],
+    "geometry_verified": true,
+    "boundary_sha256": "6fb7167628e77df86aebbc75ec7f93199e85e452f35ac2f9a71d1bec7aa69be3",
+    "boundary_version": "SGP-ADM0-21272760@Dec 12, 2023",
+    "boundary_source": "https://www.geoboundaries.org/api/current/gbOpen/SGP/ADM0/",
+    "boundary_license": "ODbL-1.0",
+    "limitation": "Cached administrative snapshot, not proof of industry, current facility or customer status"
+  },
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "method": "POST",
+  "content_type": "application/x-www-form-urlencoded",
+  "query": "[out:json][timeout:25][maxsize:16777216];(nwr[\"man_made\"=\"works\"][\"product\"=\"concrete\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"industrial\"=\"concrete_plant\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"man_made\"=\"works\"][\"product\"=\"precast_concrete\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"man_made\"=\"works\"][\"product\"=\"cement\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996);nwr[\"shop\"=\"building_materials\"](1.3299808999999998,103.72613079999996,1.3475897624999997,103.75632602499996););out meta center 20;",
+  "query_sha256": "c78a0e401a21b98bc4a852b075a47043760477c7105ab417645ed043110d5b0b",
+  "maximum_requests": 1,
+  "maximum_response_bytes": 1048576,
+  "maximum_records": 20,
+  "maximum_cost_usd": "0",
+  "wall_timeout_seconds": 35,
+  "automatic_retries": 0,
+  "redirects": false,
+  "execution_window": "One explicitly approved hour; no approval is currently installed",
+  "fields": [
+    "addr:city",
+    "addr:country",
+    "addr:housenumber",
+    "addr:postcode",
+    "addr:street",
+    "industrial",
+    "man_made",
+    "name",
+    "name:en",
+    "operator",
+    "product",
+    "shop"
+  ],
+  "discarded_fields": [
+    "uid",
+    "user",
+    "changeset",
+    "phone",
+    "email",
+    "website",
+    "unrelated_tags"
+  ],
+  "retention": "Projected independent ODbL package and review records: at most 30 days, subject to grant expiry; raw wire kept only in memory with SHA256 receipt",
+  "uses": [
+    "isolated_odbl_internal_review"
+  ],
+  "excluded_uses": [
+    "Sales",
+    "CRM_import",
+    "CSV_export",
+    "production_write",
+    "automatic_relationship_confirmation"
+  ],
+  "source_license": "ODbL-1.0",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors",
+  "stop_conditions": [
+    "one request completed or failed",
+    "timeout, redirect or HTTP failure",
+    "response above byte or record limit",
+    "partial response remark",
+    "country, schema, licence or object version mismatch"
+  ],
+  "coverage": "Bounded representative sample, total and completeness unknown; node location / way or relation bbox centre is not proof of a factory",
+  "current_execution_enabled": false,
+  "new_collection_verified": false,
+  "ingested_count": null,
+  "duplicate_count": null,
+  "pending_review_count": null
+}

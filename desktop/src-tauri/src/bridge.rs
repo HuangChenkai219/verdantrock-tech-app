@@ -8,7 +8,7 @@ pub(crate) fn fault(code:&str,status:u16)->Fault { Fault {status,code:code.into(
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Connection { port:u16, token:String, expires_at:String, development_only:bool, #[serde(default)] review_writes:bool, #[serde(default)] export_writes:bool }
+struct Connection { port:u16, token:String, expires_at:String, development_only:bool, #[serde(default)] review_writes:bool, #[serde(default)] export_writes:bool, #[serde(default)] configuration_writes:bool, #[serde(default)] control_writes:bool, #[serde(default)] crm_writes:bool, #[serde(default)] material_writes:bool, #[serde(default)] system_writes:bool }
 pub struct Bridge { connection:Result<Connection, String>, client:reqwest::Client, dispatched:Mutex<HashSet<String>>, pub(crate) saves:Mutex<std::collections::HashMap<String,Value>> }
 
 fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Result<(),Fault>{
@@ -21,12 +21,19 @@ fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Result<(),Faul
 #[derive(Debug, Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ReadRequest {
-    Health {}, Session {}, Leads {country_code:Option<String>,text:Option<String>,offset:Option<u32>},
-    Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String},
-    RegistrationHistory{id:String}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {}, Relationships {}, Plans {}, Plan{id:String},
-    History {}, Run{id:String}, Logs{execution_id:Option<String>,after_id:Option<u64>}, Budget {},
+    Health {}, Session {}, Leads {provider:Option<LeadProvider>,country_code:Option<String>,text:Option<String>,offset:Option<u32>,region:Option<String>,industry:Option<String>,review_status:Option<String>,sort_by:Option<String>,sort_order:Option<String>},
+    Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String,offset:Option<u32>}, MapPlaces{provider:MapProvider,country_code:Option<String>,offset:Option<u32>},
+    RegistrationHistory{id:String,offset:Option<u32>}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {offset:Option<u32>}, Relationships {offset:Option<u32>}, Plans {offset:Option<u32>}, Plan{id:String},
+    History {offset:Option<u32>,plan_id:Option<String>}, Run{id:String}, WorkerAuthorization{id:String}, Logs{execution_id:Option<String>,after_id:Option<u64>}, Budget {},
     ExportCapabilities {}, Exports{offset:Option<u32>}, ExportHistory{offset:Option<u32>}, ExportDetail{id:String}, ExportAudit{id:String}, ExportOperation{operation_id:String},
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum MapProvider { Osm, Overture }
+#[derive(Debug, Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum LeadProvider { SgAcra, Osm, Overture, All }
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
@@ -57,27 +64,39 @@ pub(crate) fn identifier(id:&str)->Result<&str,Fault> {
     else { Err(fault("invalid_identifier",422)) }
 }
 
+pub(crate) fn page_offset(query:&mut Vec<(String,String)>,offset:Option<u32>)->Result<(),Fault>{
+    let offset=offset.unwrap_or(0);if offset>10000{return Err(fault("invalid_offset",422));}
+    query.push(("offset".into(),offset.to_string()));Ok(())
+}
+
 pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Fault> {
     let mut query=vec![];
     let path=match request {
         ReadRequest::Health{}=>"/v1/health".into(),ReadRequest::Session{}=>"/v1/session".into(),
-        ReadRequest::Leads{country_code,text,offset}=>{
+        ReadRequest::Leads{provider,country_code,text,offset,region,industry,review_status,sort_by,sort_order}=>{
             let offset=offset.unwrap_or(0);if offset>10000 {return Err(fault("invalid_offset",422));}
-            query.extend([("limit".into(),"12".into()),("offset".into(),offset.to_string()),("provider".into(),"sg_acra".into())]);
+            query.extend([("limit".into(),"12".into()),("offset".into(),offset.to_string())]);
+            let source=match provider {Some(LeadProvider::All)=>None,Some(LeadProvider::Osm)=>Some("osm"),Some(LeadProvider::Overture)=>Some("overture"),_=>Some("sg_acra")};
+            if let Some(source)=source {query.push(("provider".into(),source.into()));}
             if let Some(country)=country_code {if country.len()!=2 || !country.bytes().all(|c|c.is_ascii_uppercase()){return Err(fault("invalid_country",422));}query.push(("country_code".into(),country.clone()));}
             if let Some(text)=text {if text.chars().count()>200{return Err(fault("invalid_text",422));}query.push(("text".into(),text.clone()));}
+            for (name,value,max) in [("region",region,200),("industry",industry,120),("review_status",review_status,40)]{if let Some(value)=value{if value.chars().count()>max{return Err(fault("invalid_input",422));}if !value.is_empty(){query.push((name.into(),value.clone()));}}}
+            if let Some(value)=sort_by{if !matches!(value.as_str(),"id"|"company_name"){return Err(fault("invalid_sort",422));}query.push(("sort_by".into(),value.clone()));}
+            if let Some(value)=sort_order{if !matches!(value.as_str(),"asc"|"desc"){return Err(fault("invalid_sort",422));}query.push(("sort_order".into(),value.clone()));}
             "/v1/leads".into()
         },
         ReadRequest::Lead{id}=>format!("/v1/leads/{}",identifier(id)?),
         ReadRequest::Evidence{id}=>format!("/v1/leads/{}/evidence",identifier(id)?),
         ReadRequest::Suggestions{id}=>format!("/v1/leads/{}/suggestions",identifier(id)?),
-        ReadRequest::Places{id}=>format!("/v1/leads/{}/places",identifier(id)?),
-        ReadRequest::RegistrationHistory{id}=>format!("/v1/reviews/registrations/{}/history",identifier(id)?),
+        ReadRequest::Places{id,offset}=>{page_offset(&mut query,*offset)?;format!("/v1/leads/{}/places",identifier(id)?)},
+        ReadRequest::MapPlaces{provider,country_code,offset}=>{page_offset(&mut query,*offset)?;if let Some(country)=country_code{if country.len()!=2||!country.bytes().all(|v|v.is_ascii_uppercase()){return Err(fault("invalid_country",422));}query.push(("country_code".into(),country.clone()));}query.push(("provider".into(),match provider{MapProvider::Osm=>"osm",MapProvider::Overture=>"overture"}.into()));"/v1/map/places".into()},
+        ReadRequest::RegistrationHistory{id,offset}=>{page_offset(&mut query,*offset)?;format!("/v1/reviews/registrations/{}/history",identifier(id)?)},
         ReadRequest::ReviewCapabilities{id}=>format!("/v1/reviews/registrations/{}/capabilities",identifier(id)?),
         ReadRequest::ReviewOperation{id,operation_id}=>format!("/v1/reviews/registrations/{}/operations/{}",identifier(id)?,identifier(operation_id)?),
-        ReadRequest::Reviews{}=>"/v1/reviews".into(),ReadRequest::Relationships{}=>"/v1/relationships".into(),
-        ReadRequest::Plans{}=>"/v1/worker/plans".into(),ReadRequest::Plan{id}=>format!("/v1/worker/plans/{}",identifier(id)?),
-        ReadRequest::History{}=>"/v1/worker/history".into(),ReadRequest::Run{id}=>format!("/v1/worker/runs/{}",identifier(id)?),
+        ReadRequest::Reviews{offset}=>{if offset.unwrap_or(0)>10000{return Err(fault("invalid_offset",422));}query.push(("offset".into(),offset.unwrap_or(0).to_string()));"/v1/reviews".into()},ReadRequest::Relationships{offset}=>{page_offset(&mut query,*offset)?;"/v1/relationships".into()},
+        ReadRequest::Plans{offset}=>{page_offset(&mut query,*offset)?;"/v1/worker/plans".into()},ReadRequest::Plan{id}=>format!("/v1/worker/plans/{}",identifier(id)?),
+        ReadRequest::History{offset,plan_id}=>{page_offset(&mut query,*offset)?;if let Some(id)=plan_id{query.push(("plan_id".into(),identifier(id)?.into()));}"/v1/worker/history".into()},ReadRequest::Run{id}=>format!("/v1/worker/runs/{}",identifier(id)?),
+        ReadRequest::WorkerAuthorization{id}=>{identifier(id.strip_prefix("m2_fixture_").ok_or_else(||fault("invalid_identifier",422))?)?;format!("/v1/worker/authorizations/{id}")},
         ReadRequest::Logs{execution_id,after_id}=>{if let Some(id)=execution_id{query.push(("execution_id".into(),identifier(id)?.into()));}query.push(("after_id".into(),after_id.unwrap_or(0).to_string()));"/v1/worker/logs".into()},
         ReadRequest::Budget{}=>"/v1/worker/budget".into(),
         ReadRequest::ExportCapabilities{}=>"/v1/exports/capabilities".into(),
@@ -90,7 +109,7 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::ExportAudit{id}=>format!("/v1/exports/{}/history",identifier(id)?),
         ReadRequest::ExportOperation{operation_id}=>format!("/v1/exports/operations/{}",identifier(operation_id)?),
     };
-    if !matches!(request,ReadRequest::Leads{..}|ReadRequest::Health{}|ReadRequest::Session{}|ReadRequest::Lead{..}|ReadRequest::Evidence{..}|ReadRequest::Plan{..}|ReadRequest::Run{..}|ReadRequest::Budget{}|ReadRequest::Suggestions{..}|ReadRequest::ReviewCapabilities{..}|ReadRequest::ReviewOperation{..}|ReadRequest::ExportCapabilities{}|ReadRequest::ExportDetail{..}|ReadRequest::ExportOperation{..}) {query.push(("limit".into(),"100".into()));}
+    if !matches!(request,ReadRequest::Leads{..}|ReadRequest::Health{}|ReadRequest::Session{}|ReadRequest::Lead{..}|ReadRequest::Evidence{..}|ReadRequest::Plan{..}|ReadRequest::Run{..}|ReadRequest::WorkerAuthorization{..}|ReadRequest::Budget{}|ReadRequest::Suggestions{..}|ReadRequest::ReviewCapabilities{..}|ReadRequest::ReviewOperation{..}|ReadRequest::ExportCapabilities{}|ReadRequest::ExportDetail{..}|ReadRequest::ExportOperation{..}) {query.push(("limit".into(),"100".into()));}
     Ok((path,query))
 }
 
@@ -118,7 +137,34 @@ impl Bridge {
         if expires<=chrono::Utc::now(){return Err(fault("development_session_expired",401));}
         let url=format!("http://127.0.0.1:{}{}",config.port,path);
         let mut request=if let Some((key,revision,body))=write {
-            if path=="/v1/exports" {
+            if path=="/v1/me/profile" || path=="/v1/auth/logout" || path=="/v1/me/sessions/revoke"
+                || path.strip_prefix("/v1/notifications/").and_then(|p|p.strip_suffix("/read")).is_some_and(|id|identifier(id).is_ok()) {
+                if !config.system_writes{return Err(fault("system_writes_disabled",403));}
+                let request=if path=="/v1/me/profile"{self.client.put(url)}else{self.client.post(url)};
+                request.header("X-Desktop-Receipt","system.v1").header("If-Match",format!("\"{revision}\""))
+                    .header("Idempotency-Key",key).json(&body)
+            }else if path.starts_with("/v1/material/") {
+                self.ensure_material_write()?;
+                let mut request=if revision.is_empty()||path.ends_with("/versions"){self.client.post(url)}else{self.client.put(url)};
+                if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
+                request.header("Idempotency-Key",key).json(&body)
+            }else if path.starts_with("/v1/crm/") {
+                if !config.crm_writes{return Err(fault("crm_writes_disabled",403));}
+                let update=["/v1/crm/customers/","/v1/crm/opportunities/"].iter().any(|prefix|path.strip_prefix(prefix).is_some_and(|id|identifier(id).is_ok()));
+                let mut request=if update{self.client.put(url)}else{self.client.post(url)};
+                if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
+                request.header("Idempotency-Key",key).json(&body)
+            }else if path=="/v1/configurations"||path=="/v1/configurations/batch"||path.strip_prefix("/v1/configurations/").is_some_and(|id|identifier(id).is_ok()) {
+                if !config.configuration_writes{return Err(fault("configuration_writes_disabled",403));}
+                let mut request=if revision.is_empty(){self.client.post(url)}else{self.client.put(url).header("If-Match",format!("\"{revision}\""))};
+                request=request.header("Idempotency-Key",key).json(&body);request
+            }else if path.starts_with("/v1/experience/") || path.starts_with("/v1/reviews/relationships/") || path.starts_with("/v1/worker/") || path=="/v1/publications" || path.starts_with("/v1/publications/") || path=="/v1/authorization-requests" || path.starts_with("/v1/authorization-requests/") {
+                if !config.control_writes{return Err(fault("control_writes_disabled",403));}
+                let update=path.strip_prefix("/v1/worker/plans/").is_some_and(|id|identifier(id).is_ok());
+                let mut request=if update{self.client.put(url)}else{self.client.post(url)};
+                if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
+                request.header("Idempotency-Key",key).json(&body)
+            }else if path=="/v1/exports" {
                 if !config.export_writes{return Err(fault("export_writes_disabled",403));}
                 self.client.post(url).header("Idempotency-Key",key).json(&body)
             }else{
@@ -135,12 +181,12 @@ impl Bridge {
         }
         let value:Value=serde_json::from_slice(&bytes).map_err(|_|fault("invalid_api_response",502))?;
         if value["api_version"]!="lead-http.v1"{return Err(fault("contract_mismatch",502));}
-        if status!=200 && !(path=="/v1/exports" && status==202) {
+        if !matches!(status,200|201|202) {
             let code=value["error"]["code"].as_str().unwrap_or("api_error");
             let code=if code.len()<=80 && code.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||c==b'_'){code}else{"api_error"};
             let request_id=value["request_id"].as_str().filter(|v|uuid::Uuid::parse_str(v).is_ok()).unwrap_or("");
             let fields=value["error"]["fields"].as_array().map(|items|items.iter().filter_map(|v|v.as_str())
-                .filter(|v|v.len()<=100&&v.bytes().all(|c|c.is_ascii_lowercase()||c==b'_'||c==b'.')).take(10).map(String::from).collect()).unwrap_or_default();
+                .filter(|v|v.len()<=100&&v.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||c==b'_'||c==b'.')).take(10).map(String::from).collect()).unwrap_or_default();
             return Err(Fault{status,code:code.into(),request_id:request_id.into(),fields});
         }
         if value.get("data").is_none() || value["request_id"].as_str().is_none(){return Err(fault("invalid_api_response",502));}
@@ -167,15 +213,69 @@ impl Bridge {
         self.isolated_health().await?;
         self.send(&path,&[],true,Some((key,revision,body))).await
     }
+    pub(crate) fn reserve_control(&self,key:&str)->Result<(),Fault>{
+        reserve_delivery(&self.dispatched,&format!("control:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("control_result_query_required",0)}else{e})
+    }
+    pub(crate) fn reserve_system(&self,key:&str)->Result<(),Fault>{
+        reserve_delivery(&self.dispatched,&format!("system:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("system_result_query_required",0)}else{e})
+    }
     pub(crate) fn reserve_export(&self,key:&str)->Result<(),Fault>{
         reserve_delivery(&self.dispatched,&format!("export:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("export_result_query_required",0)}else{e})
     }
-    pub(crate) async fn download_csv(&self,id:&str,key:&str)->Result<(Vec<u8>,String),Fault>{
+    pub(crate) fn reserve_config(&self,key:&str)->Result<(),Fault>{
+        reserve_delivery(&self.dispatched,&format!("configuration:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("configuration_result_query_required",0)}else{e})
+    }
+    pub(crate) fn reserve_crm(&self,key:&str)->Result<(),Fault>{
+        reserve_delivery(&self.dispatched,&format!("crm:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("crm_result_query_required",0)}else{e})
+    }
+    pub(crate) fn ensure_material_write(&self)->Result<(),Fault>{
+        let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
+        if !config.material_writes{return Err(fault("material_writes_disabled",403));}
+        let expires=chrono::DateTime::parse_from_rfc3339(&config.expires_at).map_err(|_|fault("connection_config_invalid",503))?;
+        if expires<=chrono::Utc::now(){return Err(fault("development_session_expired",401));}
+        Ok(())
+    }
+    pub(crate) fn reserve_material(&self,key:&str)->Result<(),Fault>{
+        reserve_delivery(&self.dispatched,&format!("material:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("material_result_query_required",0)}else{e})
+    }
+    /// Fixed audited binary endpoint. No caller-provided host, URL, method or local path.
+    pub(crate) async fn download_material(&self,id:&str,revision:&str,key:&str)->Result<(Vec<u8>,String,String),Fault>{
+        use sha2::{Digest,Sha256};
+        identifier(id)?;identifier(revision)?;identifier(key)?;self.isolated_health().await?;
+        let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
+        let mut response=self.client.get(format!("http://127.0.0.1:{}/v1/material/files/{id}/download",config.port))
+            .query(&[("revision",revision)]).bearer_auth(&config.token).header("Idempotency-Key",key).send().await
+            .map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
+        let status=response.status().as_u16();let headers=response.headers().clone();let mut bytes=vec![];
+        while let Some(chunk)=response.chunk().await.map_err(|_|fault("api_timeout",0))?{
+            if bytes.len()+chunk.len()>5*1024*1024{return Err(fault("response_too_large",502));}bytes.extend_from_slice(&chunk);
+        }
+        if status!=200{
+            let value:Value=serde_json::from_slice(&bytes).map_err(|_|fault("invalid_api_response",502))?;
+            let code=value["error"]["code"].as_str().filter(|v|v.len()<=80&&v.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||c==b'_')).unwrap_or("api_error");
+            return Err(Fault{status,code:code.into(),request_id:value["request_id"].as_str().filter(|v|uuid::Uuid::parse_str(v).is_ok()).unwrap_or("").into(),fields:vec![]});
+        }
+        let sha=format!("{:x}",Sha256::digest(&bytes));
+        let mime=headers.get("content-type").and_then(|v|v.to_str().ok()).unwrap_or("").to_owned();
+        let permitted=["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","image/png","image/jpeg"];
+        if bytes.is_empty()||!permitted.contains(&mime.as_str())||headers.get("x-file-id").and_then(|v|v.to_str().ok())!=Some(id)
+            ||headers.get("x-content-revision").and_then(|v|v.to_str().ok())!=Some(revision)
+            ||headers.get("x-operation-id").and_then(|v|v.to_str().ok())!=Some(key)
+            ||headers.get("x-content-sha256").and_then(|v|v.to_str().ok())!=Some(sha.as_str()){
+                return Err(fault("invalid_material_content",502));
+        }
+        Ok((bytes,sha,mime))
+    }
+    pub(crate) async fn download_csv(&self,id:&str,key:&str)->Result<(Vec<u8>,String),Fault>{self.download_typed_csv(id,key,false).await}
+    pub(crate) async fn download_crm_csv(&self,id:&str,key:&str)->Result<(Vec<u8>,String),Fault>{self.download_typed_csv(id,key,true).await}
+    async fn download_typed_csv(&self,id:&str,key:&str,crm:bool)->Result<(Vec<u8>,String),Fault>{
         use sha2::{Digest,Sha256};
         identifier(id)?;identifier(key)?;self.isolated_health().await?;
         let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
-        if !config.export_writes{return Err(fault("export_writes_disabled",403));}
-        let mut response=self.client.get(format!("http://127.0.0.1:{}/v1/exports/{id}/download",config.port))
+        if crm&&!config.crm_writes{return Err(fault("crm_writes_disabled",403));}
+        if !crm&&!config.export_writes{return Err(fault("export_writes_disabled",403));}
+        let prefix=if crm{"/v1/crm/exports"}else{"/v1/exports"};
+        let mut response=self.client.get(format!("http://127.0.0.1:{}{prefix}/{id}/download",config.port))
             .bearer_auth(&config.token).header("Idempotency-Key",key).send().await
             .map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
         let status=response.status().as_u16();let headers=response.headers().clone();let mut bytes=vec![];
@@ -205,6 +305,76 @@ pub async fn api_review(request:WriteRequest,state:tauri::State<'_,Bridge>)->Res
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test] fn d5_reads_use_fixed_paths_bounded_pages_and_optional_filters(){
+        let id="12345678-1234-4234-8234-123456789abc";
+        for (input,expected) in [
+            (json!({"operation":"plans","offset":100}),"/v1/worker/plans".to_owned()),
+            (json!({"operation":"history","offset":100,"plan_id":id}),"/v1/worker/history".to_owned()),
+            (json!({"operation":"relationships","offset":100}),"/v1/relationships".to_owned()),
+            (json!({"operation":"registration_history","id":id,"offset":100}),format!("/v1/reviews/registrations/{id}/history")),
+            (json!({"operation":"places","id":id,"offset":100}),format!("/v1/leads/{id}/places")),
+            (json!({"operation":"map_places","provider":"osm","offset":100}),"/v1/map/places".to_owned()),
+            (json!({"operation":"map_places","provider":"overture","offset":100}),"/v1/map/places".to_owned()),
+        ]{
+            let (path,q)=endpoint(&serde_json::from_value::<ReadRequest>(input.clone()).unwrap()).unwrap();
+            assert_eq!(path,expected);assert!(q.contains(&("offset".into(),"100".into())));assert!(q.contains(&("limit".into(),"100".into())));
+            if input["operation"]=="history"{assert!(q.contains(&("plan_id".into(),id.into())));}
+            if input["operation"]=="map_places"{assert!(q.contains(&("provider".into(),input["provider"].as_str().unwrap().into())));assert!(!q.iter().any(|(key,_)|key=="country_code"));}
+            let mut large=input;large["offset"]=json!(10001);assert_eq!(endpoint(&serde_json::from_value::<ReadRequest>(large).unwrap()).unwrap_err().code,"invalid_offset");
+        }
+        for op in ["plans","history","relationships"]{
+            let (_,q)=endpoint(&serde_json::from_value::<ReadRequest>(json!({"operation":op})).unwrap()).unwrap();
+            assert!(q.contains(&("offset".into(),"0".into())));
+        }
+        for op in ["places","registration_history"]{assert!(endpoint(&serde_json::from_value::<ReadRequest>(json!({"operation":op,"id":id})).unwrap()).is_ok());}
+        let authorization_id=format!("m2_fixture_{id}");
+        let (path,q)=endpoint(&serde_json::from_value::<ReadRequest>(json!({"operation":"worker_authorization","id":authorization_id})).unwrap()).unwrap();
+        assert_eq!(path,format!("/v1/worker/authorizations/m2_fixture_{id}"));assert!(q.is_empty());
+        for invalid in [id.to_owned(),format!("other_fixture_{id}"),format!("m2_fixture_{id}/../plans"),"m2_fixture_../plans".into()]{
+            assert_eq!(endpoint(&ReadRequest::WorkerAuthorization{id:invalid}).unwrap_err().code,"invalid_identifier");
+        }
+    }
+    #[test] fn d5_read_surface_rejects_injection_identity_and_write_parameters(){
+        let id="12345678-1234-4234-8234-123456789abc";
+        for op in ["plans","history","relationships","registration_history","places","map_places","worker_authorization"]{
+            let mut base=json!({"operation":op});
+            if ["registration_history","places","worker_authorization"].contains(&op){base["id"]=json!(id);}
+            if op=="map_places"{base["provider"]=json!("osm");}
+            for (key,value) in [("url",json!("http://evil")),("method",json!("POST")),("role",json!("admin")),("headers",json!({"Authorization":"forged"}))]{
+                let mut input=base.clone();input[key]=value;assert!(serde_json::from_value::<ReadRequest>(input).is_err());
+            }
+        }
+        let scoped=serde_json::from_value::<ReadRequest>(json!({"operation":"map_places","provider":"osm","country_code":"SG"})).unwrap();
+        assert!(endpoint(&scoped).unwrap().1.contains(&("country_code".into(),"SG".into())));
+        let invalid=serde_json::from_value::<ReadRequest>(json!({"operation":"map_places","provider":"osm","country_code":"SG&country_code=US"})).unwrap();
+        assert!(endpoint(&invalid).is_err());
+        for provider in ["sg_acra","google_places","osm&country_code=US"]{
+            let input=json!({"operation":"map_places","provider":provider});
+            assert!(serde_json::from_value::<ReadRequest>(input).map(|r|endpoint(&r).is_err()).unwrap_or(true));
+        }
+        for input in [json!({"operation":"worker_authorization","id":"../plans"}),json!({"operation":"history","plan_id":"../plans"})]{
+            assert!(endpoint(&serde_json::from_value::<ReadRequest>(input).unwrap()).is_err());
+        }
+    }
+    #[test] fn controls_cannot_dispatch_arbitrary_methods_or_cross_domain_actions(){
+        use crate::controls::{ControlRequest,route};
+        assert!(serde_json::from_value::<ControlRequest>(json!({"operation":"fetch","url":"http://evil"})).is_err());
+        let id="12345678-1234-4234-8234-123456789abc";
+        for (op,action) in [("plan_action","handoff"),("run_action","enable"),("publication_action","trigger")]{
+            let mut value=json!({"operation":op,"id":id,"operation_id":id,"expected_revision":"a".repeat(64),"action":action});
+            if op=="publication_action"{value["body"]=json!({});}
+            assert!(route(&serde_json::from_value::<ControlRequest>(value).unwrap()).is_err());
+        }
+        let r:ControlRequest=serde_json::from_value(json!({"operation":"plan_action","id":id,"operation_id":id,"expected_revision":"a".repeat(64),"action":"pause"})).unwrap();
+        assert_eq!(route(&r).unwrap().0,format!("/v1/worker/plans/{id}/pause"));
+    }
+    #[test] fn configuration_bridge_has_no_arbitrary_urls_roles_or_business_ids(){
+        use crate::configurations::{ConfigRequest,route};
+        for value in [json!({"operation":"create","operation_id":"x","body":{"kind":"country","value":{}},"id":"forged"}),json!({"operation":"fetch","url":"http://evil"}),json!({"operation":"delete","id":"x"}),json!({"operation":"publish","id":"x"})]{assert!(serde_json::from_value::<ConfigRequest>(value).is_err());}
+        let r:ConfigRequest=serde_json::from_value(json!({"operation":"list","kind":"region","offset":100})).unwrap();
+        let (path,query,_)=route(&r).unwrap();assert_eq!(path,"/v1/configurations");assert!(query.contains(&("kind".into(),"region".into())));
+        let invalid:ConfigRequest=serde_json::from_value(json!({"operation":"update","operation_id":"12345678-1234-4234-8234-123456789abc","id":"12345678-1234-4234-8234-123456789abd","expected_revision":"../x","body":{"kind":"country","value":{}}})).unwrap();assert!(route(&invalid).is_err());
+    }
     #[test] fn export_reads_use_closed_operations_not_a_url(){
         let request:ReadRequest=serde_json::from_value(json!({"operation":"export_capabilities"})).unwrap();
         assert_eq!(endpoint(&request).unwrap().0,"/v1/exports/capabilities");
@@ -226,10 +396,10 @@ mod tests {
     }
     #[test] fn rejects_identifier_traversal_and_large_pages(){
         assert!(endpoint(&ReadRequest::Lead{id:"../worker/budget".into()}).is_err());
-        assert!(endpoint(&ReadRequest::Leads{country_code:None,text:None,offset:Some(10001)}).is_err());
+        assert!(endpoint(&ReadRequest::Leads{provider:None,region:None,industry:None,review_status:None,sort_by:None,sort_order:None,country_code:None,text:None,offset:Some(10001)}).is_err());
     }
     #[test] fn builds_fixed_encoded_query_without_interpreting_user_text(){
-        let (path,q)=endpoint(&ReadRequest::Leads{country_code:Some("SG".into()),text:Some("a&provider=evil".into()),offset:Some(12)}).unwrap();
+        let (path,q)=endpoint(&ReadRequest::Leads{provider:None,region:None,industry:None,review_status:None,sort_by:None,sort_order:None,country_code:Some("SG".into()),text:Some("a&provider=evil".into()),offset:Some(12)}).unwrap();
         assert_eq!(path,"/v1/leads");assert!(q.contains(&("text".into(),"a&provider=evil".into())));assert!(q.contains(&("provider".into(),"sg_acra".into())));
     }
 }

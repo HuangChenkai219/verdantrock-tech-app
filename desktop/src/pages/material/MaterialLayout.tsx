@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import type { IconComponent } from "../../types/nav";
 import {
@@ -18,6 +18,12 @@ import MatPlanPage from "./MatPlanPage";
 import MatResultsPage from "./MatResultsPage";
 import "../leads/leads.css";
 import "./material.css";
+const DemoOverview=lazy(()=>import('../../material/demo/MatOverviewPage'));
+const DemoProducts=lazy(()=>import('../../material/demo/MatProductsPage'));
+const DemoExperiments=lazy(()=>import('../../material/demo/MatExperimentsPage'));
+const DemoFiles=lazy(()=>import('../../material/demo/MatFilesPage'));
+const DemoPlan=lazy(()=>import('../../material/demo/MatPlanPage'));
+const DemoResults=lazy(()=>import('../../material/demo/MatResultsPage'));
 
 interface MatMenuItem {
   path: string;
@@ -59,13 +65,15 @@ const ALL_ITEMS = MENU_GROUPS.flatMap((g) => g.items);
 
 export default function MaterialLayout() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [demo,setDemo]=useState(false);
+  const demos:Record<string,React.ComponentType>={overview:DemoOverview,products:DemoProducts,experiments:DemoExperiments,files:DemoFiles,plan:DemoPlan,results:DemoResults};
 
   return (
     <div className="module">
       <aside className="module-menu">
         <div className="module-menu__header">
           <span className="module-menu__title">材料研发</span>
-          <span className="module-menu__badge">演示数据</span>
+          <span className="module-menu__badge">{demo?'模板演示':'隔离业务'}</span>
         </div>
         <nav className="module-menu__nav">
           {MENU_GROUPS.map((group) => {
@@ -112,16 +120,15 @@ export default function MaterialLayout() {
             );
           })}
         </nav>
-        <div className="mat-menu__footer">二级菜单支持折叠 · 演示数据，未接入后端</div>
+        <div className="mat-menu__footer"><button className="btn btn--sm" onClick={()=>setDemo(v=>!v)}>{demo?'返回真实业务工作区':'模板交互演示（无业务写入）'}</button><p>{demo?'模板交互只操作本机演示状态，不产生业务回执。':'研发业务持久化 · 正式发行待审批'}</p></div>
       </aside>
       <section className="module-body">
-        <Routes>
+        {demo&&<div className="notice notice--warning" role="status">模板交互演示（无业务写入） · 以下全部为模板样本；弹窗及提示仅演示交互，不表示业务成功。</div>}
+        <Suspense fallback={<div className="mat-note">正在打开模板交互演示…</div>}><Routes>
           <Route index element={<Navigate to="overview" replace />} />
-          {ALL_ITEMS.map(({ path, page: Page }) => (
-            <Route key={path} path={path} element={<Page />} />
-          ))}
+          {ALL_ITEMS.map(({ path, page }) => {const Page=demo?demos[path]:page;return <Route key={path} path={path} element={<Page />} />;})}
           <Route path="*" element={<Navigate to="overview" replace />} />
-        </Routes>
+        </Routes></Suspense>
       </section>
     </div>
   );

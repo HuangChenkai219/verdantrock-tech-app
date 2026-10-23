@@ -1,20 +1,30 @@
-param([ValidateSet('researcher','admin','readonly','sales')][string]$Role='researcher', [string]$StopDirectory='', [switch]$ReviewWrites, [switch]$ExportWrites)
+param([ValidateSet('researcher','admin','readonly','sales','admin2')][string]$Role='researcher', [string]$StopDirectory='', [switch]$ReviewWrites, [switch]$ExportWrites, [switch]$ConfigurationWrites, [switch]$ControlWrites, [switch]$Experience, [switch]$Crm, [switch]$Materials)
 $ErrorActionPreference='Stop'
 $repoRoot=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $python=Join-Path $repoRoot '.venv\Scripts\python.exe'
 $script=Join-Path $repoRoot 'scripts\d1_3_desktop.py'
+if($Crm){$ExportWrites=$true}
+if($Materials){$ExportWrites=$true}
+if($Experience){$ControlWrites=$true}
+if($ControlWrites){$ConfigurationWrites=$true}
+if($ConfigurationWrites){$ExportWrites=$true}
 if($ExportWrites){$ReviewWrites=$true}
-$developmentStage=if($ExportWrites){'D1.4-B'}elseif($ReviewWrites){'D1.4-A'}else{'D1.3'}
+$developmentStage=if($Materials){'D3'}elseif($Crm){'D2'}elseif($Experience){'D1.5'}elseif($ControlWrites){'D1.4-C'}elseif($ConfigurationWrites){'D1.4-C1'}elseif($ExportWrites){'D1.4-B'}elseif($ReviewWrites){'D1.4-A'}else{'D1.3'}
 if ($StopDirectory) {
     & $python -B $script stop --directory $StopDirectory
     exit $LASTEXITCODE
 }
-$exe=Join-Path $repoRoot $(if($ExportWrites){'desktop\artifacts\windows\verdantrock-desktop-d14b.exe'}elseif($ReviewWrites){'desktop\artifacts\windows\verdantrock-desktop-d14a.exe'}else{'desktop\artifacts\windows\verdantrock-desktop-d13.exe'})
+$exe=Join-Path $repoRoot $(if($Materials){'desktop\artifacts\windows\verdantrock-desktop-d3.exe'}elseif($Crm){'desktop\artifacts\windows\verdantrock-desktop-d2.exe'}elseif($Experience){'desktop\artifacts\windows\verdantrock-desktop-d15.exe'}elseif($ControlWrites){'desktop\artifacts\windows\verdantrock-desktop-d14c.exe'}elseif($ConfigurationWrites){'desktop\artifacts\windows\verdantrock-desktop-d14c1.exe'}elseif($ExportWrites){'desktop\artifacts\windows\verdantrock-desktop-d14b.exe'}elseif($ReviewWrites){'desktop\artifacts\windows\verdantrock-desktop-d14a.exe'}else{'desktop\artifacts\windows\verdantrock-desktop-d13.exe'})
 if (!(Test-Path -LiteralPath $exe)) { throw 'Desktop executable missing; build and copy the validated artifact first.' }
 Push-Location -LiteralPath $repoRoot
 try {
     $prepareArgs=@('-B',$script,'prepare');if($ReviewWrites){$prepareArgs+='--review-writes'}
     if($ExportWrites){$prepareArgs+='--export-writes'}
+    if($ConfigurationWrites){$prepareArgs+='--configuration-writes'}
+    if($ControlWrites){$prepareArgs+='--control-writes'}
+    if($Crm){$prepareArgs+='--crm-writes'}
+    if($Materials){$prepareArgs+='--material-writes'}
+    if($Role -eq 'admin2' -and !$ControlWrites){throw 'Second admin fixture requires -ControlWrites'}
     $prepared=(& $python @prepareArgs | ConvertFrom-Json)
     if ($LASTEXITCODE -ne 0 -or !$prepared.directory) { throw 'Isolated preparation failed' }
     $directory=$prepared.directory

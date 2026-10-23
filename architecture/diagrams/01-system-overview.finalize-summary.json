@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\specs\\01-system-overview.architecture.json",
+    "sha256": "10ad1d9958a6f3a6d68c52cf77ea8b7f8afe33177b744eab847f4cd225fe6bb0",
+    "bytes": 8500
+  },
+  "artifact": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\01-system-overview.html",
+    "sha256": "f0d657847ed871cc1b117780026aa66353743e6e52bda6d7c95e02a54aefa53e",
+    "bytes": 843099
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\01-system-overview.finalize.json",
+    "summaryReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\01-system-overview.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\01-system-overview.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-21T12:03:45.967Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 12429,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "spa-bridge",
+            "from": "react-spa",
+            "to": "rust-bridge",
+            "label": "IPC invoke",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "api-leads",
+            "from": "fastapi",
+            "to": "lead-collection",
+            "label": "线索 API",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "point": [
+            385,
+            216
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "react-spa → rust-bridge crosses fastapi → lead-collection: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

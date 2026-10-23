@@ -7,16 +7,20 @@ export interface LeadDto {
   review_status: string; confirmations: Record<string,string>; source_url: string | null;
   source_license: string | null; attribution: string; allowed_fields: string[]; blocked_fields: string[];
   geometry: unknown; synthetic: boolean;
+  storage_scope?: 'business'|'synthetic_test'|'isolated_business'; persistence?: Record<string,unknown>;
 }
 export interface EvidenceDto { id: string; fields: Record<string,string>; field_evidence: Record<string,unknown>; source_version: string | null; source_url: string | null; source_license: string | null; attribution: string; confirmations: Record<string,string>; allowed_fields: string[]; blocked_fields: string[] }
 export interface HealthDto { status: string; api_version: string; lead_contract: string; worker_contract: string; mode: string; real_network_enabled: boolean }
 export interface SessionDto { employee_id: string; role: string; countries: string[] }
 export interface PlanDto { plan_id: string; revision: string; enabled: boolean; spec: {provider:string;handler:string;scope:{country_code:string;region:string;industries:string[]};schedule:{timezone:string;local_time:string}}; next_run_at:string;last_attempt_at:string|null;last_success_at:string|null;authorization_id:string|null;execution_mode:string }
-export interface RunDto { execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
+export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
 export type ReadRequest =
-  | {operation:"health"|"session"|"reviews"|"relationships"|"plans"|"history"|"budget"}
-  | {operation:"leads";country_code?:string;text?:string;offset?:number}
-  | {operation:"lead"|"evidence"|"suggestions"|"places"|"registration_history"|"plan"|"run";id:string}
+  | {operation:"health"|"session"|"budget"}|{operation:"reviews"|"relationships"|"plans";offset?:number}
+  | {operation:"history";offset?:number;plan_id?:string}
+  | {operation:"leads";provider?:'sg_acra'|'osm'|'overture'|'all';country_code?:string;text?:string;offset?:number;region?:string;industry?:string;review_status?:string;sort_by?:"id"|"company_name";sort_order?:"asc"|"desc"}
+  | {operation:"lead"|"evidence"|"suggestions"|"plan"|"run"|"worker_authorization";id:string}
+  | {operation:"places"|"registration_history";id:string;offset?:number}
+  | {operation:"map_places";provider:"osm"|"overture";country_code?:string;offset?:number}
   | {operation:"logs";execution_id?:string;after_id?:number}
   | {operation:"review_capabilities";id:string}
   | {operation:"review_operation";id:string;operation_id:string}

@@ -23,17 +23,22 @@ class LeadCollectionService:
     must bind commands to authenticated principals before exposing them remotely.
     """
     def __init__(self, database: Path, osm_database: Path, *, config_dir='config', allow_writes=False,
-                 overture_permission=None):
+                 overture_permission=None, test_ingress=False):
         self.database, self.osm_database = Path(database).resolve(), Path(osm_database).resolve()
         self.config_dir = Path(config_dir)
         self.allow_writes = allow_writes
+        self.test_ingress=None
+        if test_ingress:
+            from .test_ingress import TestIngress
+            if self.osm_database!=self.database.parent/'osm_leads.sqlite3':raise LeadError('protected_database')
+            self.test_ingress=TestIngress(self.database.parent)
         self.simulation_review_permit = None
         self.protected = [PROJECT_ROOT/'data'/name for name in ('leads.sqlite3', 'osm_leads.sqlite3', 'acra_tasks.sqlite3')]
         if allow_writes:
             self.require_write()
         self.acra_config = load_acra(self.config_dir)
         self.registry = RegistryBridge(self.acra_config)
-        self.maps = MapBridge(self.osm_database, load_provider_config(self.config_dir).field_policies)
+        self.maps = MapBridge(self.osm_database, load_provider_config(self.config_dir).field_policies,config_dir=self.config_dir)
         from .overture_bridge import OvertureMapBridge, OvertureMapPermission
         self.overture = OvertureMapBridge(load_provider_config(self.config_dir).field_policies,
             OvertureMapPermission.model_validate(overture_permission.model_dump()) if overture_permission else None)
@@ -52,6 +57,10 @@ class LeadCollectionService:
         views.extend(self.maps.view(*row) for row in maps)
         places, overture_partial = self.overture.records(session) if provider in {None,'overture'} else ([],False)
         views.extend(self.overture.view(session,*row) for row in places)
+        if self.test_ingress is not None:
+            from .test_ingress import IngressError
+            try:views.extend(r for r in self.test_ingress.views() if provider is None or r.provider==provider)
+            except IngressError:raise LeadError('rights_denied') from None
         return views, registry_partial or map_partial or overture_partial
 
     @staticmethod
@@ -80,14 +89,18 @@ class LeadCollectionService:
         return True
 
     @safe_boundary
-    def query(self, query: LeadQuery, *, sort_by='id', descending=False) -> QueryPage:
+    def query(self, query: LeadQuery, *, sort_by='id', descending=False, projection=None) -> QueryPage:
         if sort_by not in {'id', 'company_name'}:
             raise LeadError('invalid_input')
         with session_at(self.database) as session:
             rows, partial = self._views(session, query.provider)
-        rows = sorted((r for r in rows if self._matches(r, query)),
-            key=lambda r: (r.fields.get('company_name', '').casefold(), r.id) if sort_by == 'company_name' else r.id,
+        # HTTP supplies its existing permission projector BEFORE content search,
+        # ordering and counts. Hidden ODbL/blocked fields cannot become an oracle.
+        projected=[(r,projection(r) if projection else r) for r in rows]
+        projected=sorted(((r,p) for r,p in projected if self._matches(p,query)),
+            key=lambda pair:(pair[1].fields.get('company_name','').casefold(),pair[1].id) if sort_by=='company_name' else pair[1].id,
             reverse=descending)
+        rows=[r for r,_ in projected]
         end = query.offset + query.limit
         return QueryPage(items=rows[query.offset:end], total=None if partial else len(rows), partial=partial,
                          next_offset=end if end < len(rows) else None)
@@ -101,6 +114,43 @@ class LeadCollectionService:
             if row is None:
                 raise LeadError('not_found')
             return row
+
+    @safe_boundary
+    def crm_projection(self, identity: str, *, purpose='crm') -> dict:
+        """Source-owned admission. Review projection is never CRM/Sales approval.
+
+        No writes, grant issuance or database models escape this owning module.
+        Current registration grant allows only the company name; registration,
+        address and contact fields are deliberately not imported by association.
+        """
+        if purpose not in {'crm','export'}:
+            raise LeadError('invalid_input')
+        with session_at(self.database) as session:
+            rows,_=self._views(session)
+            row=next((r for r in rows if r.id==identity),None)
+            if row is None:
+                raise LeadError('not_found')
+            result=dict(eligible=False,country_code=row.country_code,prefills={},
+                blocked_reason='source_not_supported',provenance={})
+            if row.storage_scope=='synthetic_test':
+                result['blocked_reason']='synthetic_test_not_business_eligible'
+                return result
+            if row.provider!='sg_acra':
+                return result
+            candidate,record,rights=self.registry.read(session,row.candidate_id)
+            if not self.registry.permits(record,rights,'crm') or (purpose=='export' and not self.registry.permits(record,rights,'csv')):
+                result['blocked_reason']='rights_denied'
+                return result
+            names={(r['company_id'],r['field_value']) for r in EnrichmentService(session).sales_rows() if r['field_name']=='company_name'}
+            if (record.synthetic or candidate.sales_approval!='approved' or candidate.industry_confirmation!='confirmed'
+                or candidate.production_confirmation!='confirmed' or (candidate.company_id,record.raw_company_name) not in names):
+                result['blocked_reason']='sales_not_eligible'
+                return result
+            result.update(eligible=True,blocked_reason=None,prefills=dict(name=record.raw_company_name,country_code=record.country_code),
+                provenance=dict(lead_id=row.id,source=row.provider,source_version=row.source_version,
+                    review_status=row.review_status,source_date=record.facts['company_name'].observed_at.isoformat() if hasattr(record.facts['company_name'],'observed_at') else None,
+                    allowed_fields=['name','country_code'],source_url=row.source_url))
+            return result
 
     @safe_boundary
     def registration_history(self, candidate_id: str, *, limit=50, offset=0):
@@ -182,9 +232,14 @@ class LeadCollectionService:
         return RelationshipService(self).list()
 
     @safe_boundary
-    def propose_relationship(self, candidate_id, place_id, permission):
+    def propose_relationship(self, candidate_id, place_id, permission, *, command=None):
         from .relationships import RelationshipService
-        return RelationshipService(self).propose(candidate_id, place_id, permission)
+        return RelationshipService(self).propose(candidate_id, place_id, permission,command=command)
+
+    @safe_boundary
+    def relationship_operation(self,key,actor):
+        from .relationships import RelationshipService
+        return RelationshipService(self).operation(key,actor)
 
     @safe_boundary
     def review_relationship(self, command):

@@ -1,0 +1,378 @@
+{
+  "date": "2026-10-22T09:04:31.059Z",
+  "workspace": "3078ca80-8476-4c1c-b822-41707f007c39",
+  "exeSha256": "9df55462147e4493f13f9cd646e44b28fb58f41c336c8c543b064b4ddc3e06f5",
+  "checks": {
+    "retained_source_ui": true,
+    "multisource_readiness_ui": true,
+    "native_connection": true,
+    "sg_acra_approved_worker": true,
+    "sg_acra_result_ui": true,
+    "no_fabricated_cross_source_ui": true,
+    "sg_acra_database_ui": true,
+    "restart_receipt_and_query": true,
+    "real_retained_candidates_query": true,
+    "permissions_and_enum": true,
+    "sales_pending_crm_blocked": true
+  },
+  "records": {
+    "readiness": {
+      "business_admission": false,
+      "country_code": "SG",
+      "network_requests": 0,
+      "new_collection": false,
+      "providers": [
+        {
+          "adapter": "retained_place_snapshot",
+          "allowed_fields": [],
+          "origin": "historical_real_local",
+          "provider": "overture",
+          "reasons": [
+            "current_business_admission_missing",
+            "http_projection_not_authorized",
+            "legacy_field_version_requires_verification"
+          ],
+          "retained_count": null,
+          "status": "blocked",
+          "worker_executable": false
+        },
+        {
+          "adapter": "retained_place_snapshot",
+          "allowed_fields": [],
+          "origin": "historical_real_local",
+          "provider": "osm",
+          "reasons": [
+            "current_business_admission_missing",
+            "http_projection_not_authorized",
+            "odbl_partition_only"
+          ],
+          "retained_count": null,
+          "status": "blocked",
+          "worker_executable": false
+        }
+      ],
+      "readiness": {
+        "approval_validity_proposal": "one owned isolated execution within an explicitly approved one-hour window",
+        "can_execute": false,
+        "country_code": "SG",
+        "external_requests_performed": 0,
+        "new_network_authorization_required": true,
+        "production_write_allowed": false,
+        "ranking_basis": "local code and historical evidence, not live service availability or legal approval",
+        "routes": [
+          {
+            "can_execute": false,
+            "country_code": "SG",
+            "endpoints": [
+              "https://api-production.data.gov.sg/v2/public/api/datasets/"
+            ],
+            "max_bytes": 2097152,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 6,
+            "permitted_save_fields": [
+              "company_name"
+            ],
+            "provider": "sg_acra",
+            "rank": 1,
+            "reason": "Historical REAL canonical path verified; fresh observation requires version and original rights validation.",
+            "route": "exact C primary SSIC 23951 / Filtered Download"
+          },
+          {
+            "can_execute": false,
+            "country_code": "SG",
+            "endpoints": [
+              "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+            ],
+            "max_bytes": 2097152,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 1,
+            "permitted_save_fields": [],
+            "proposed_storage": "independent_odbl_only",
+            "provider": "osm",
+            "rank": 2,
+            "reason": "Existing bounded/ODbL implementation; exact SG bbox and endpoint approval, ODbL derivative/HTTP permission remain required.",
+            "route": "approved small SG bbox or official offline regional extract"
+          },
+          {
+            "can_execute": false,
+            "country_code": "SG",
+            "endpoints": [
+              "https://overturemaps-us-west-2.s3.amazonaws.com/"
+            ],
+            "max_bytes": 2097152,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 1,
+            "permitted_save_fields": [],
+            "provider": "overture",
+            "rank": 3,
+            "reason": "Need exact asset/release/bbox/hash and field-to-observation binding plus approved per-record rights; legacy MY fields stale.",
+            "route": "hash-bound official regional Parquet sample / controlled locator"
+          },
+          {
+            "can_execute": false,
+            "code_estimate_microusd": 0,
+            "country_code": "SG",
+            "endpoints": [
+              "https://places.googleapis.com/v1/places:searchText"
+            ],
+            "field_mask": "places.id,nextPageToken",
+            "max_bytes": 1048576,
+            "max_cost_microusd": 0,
+            "max_records": 20,
+            "max_requests": 1,
+            "permitted_save_fields": [
+              "source_record_id"
+            ],
+            "price_basis": "local code reviewed 2026-10-09; live billing/terms not verified",
+            "provider": "google_places",
+            "rank": 4,
+            "reason": "No approved key/project/quota or source content rights; retries=0, max_pages=1, no details/contacts calls; ID-only persistence ceiling.",
+            "route": "Text Search IDs-only one page",
+            "sku": "text_search_ids"
+          }
+        ],
+        "scope_requirement": "Owner must approve exact SG region/bbox, version/asset, purpose and retention; this preview has no runnable token.",
+        "stop_conditions": [
+          "approval_missing_or_expired",
+          "source_version_or_endpoint_change",
+          "rights_or_country_mismatch",
+          "request_byte_or_cost_limit",
+          "ambiguous_commit",
+          "one_representative_sample_complete"
+        ]
+      }
+    },
+    "sg_acra": {
+      "request_id": "65996467-4d03-44ca-84ea-a295387c8e69",
+      "publication_id": "ccbc5b44-41fa-457f-92aa-c68d243a6f52",
+      "plan_id": "db4144c8-8475-4388-97fb-3a88f339a568",
+      "execution_id": "7463553f-1953-5698-ab32-247eac74c15e",
+      "batch": {
+        "blocked_reason": null,
+        "business_ingested": true,
+        "execution_id": "7463553f-1953-5698-ab32-247eac74c15e",
+        "ingested": true,
+        "input_origin": "retained_local_no_new_collection",
+        "new_collection": false,
+        "persistence": {
+          "actor": "worker:m2_fixture_0247e4dc-66a0-58aa-a25d-0a06058694ba",
+          "batch_id": "5976bf3c-acce-526f-8271-72ccad2aeb32",
+          "business_ingested": true,
+          "candidate_ids": [
+            "33f71104-8e1c-4298-b245-63509088b47e",
+            "8454b03d-8810-4f1f-8a35-e4c3ed6f914f"
+          ],
+          "committed": true,
+          "committed_at": "2026-10-22T09:05:17.030632+00:00",
+          "content_hash": "76788c1afd3ae862fc2437ee5d0b53cc5b97789a8f6d82a86a738aaef27aad71",
+          "counts": {
+            "created": 2,
+            "duplicate": 0,
+            "new_observations": 0,
+            "pending_review": 2,
+            "skipped": 5
+          },
+          "execution_id": "7463553f-1953-5698-ab32-247eac74c15e",
+          "ingested": true,
+          "input_origin": "retained_local_no_new_collection",
+          "lead_ids": [
+            "d32a6457-a8b6-59da-a64e-a4d833f28426",
+            "d297550e-a152-52a4-aae3-9061a0ac6ad9"
+          ],
+          "new_collection": false,
+          "plan_id": "db4144c8-8475-4388-97fb-3a88f339a568",
+          "production_authorized": false,
+          "provider_counts": {
+            "duplicates": 0,
+            "rejected": 5,
+            "scanned": 7,
+            "selected": 2
+          },
+          "snapshot_id": "bbdc14416c3cf4d2fd497a31ab027661c5e0af706bda1ad00c9fccfcfe12ca49",
+          "storage_scope": "isolated_business",
+          "synthetic": false
+        },
+        "production_authorized": false,
+        "records": [],
+        "storage_scope": "isolated_business",
+        "synthetic": false,
+        "worker_status": "completed"
+      },
+      "cross_source": {
+        "assessed_scope": "bounded_current_permitted_place_projections",
+        "automatic_merge": false,
+        "candidate_id": "8454b03d-8810-4f1f-8a35-e4c3ed6f914f",
+        "country_code": "SG",
+        "factory_confirmation": "unknown",
+        "limitation": "No suggestion is an independently confirmed legal/factory/customer relationship; review through existing permission/evidence journal only.",
+        "network_requests": 0,
+        "partial": false,
+        "persisted_relationships": [],
+        "providers": {
+          "osm": {
+            "reason": "odbl_http_association_not_authorized",
+            "status": "blocked"
+          },
+          "overture": {
+            "reason": "no_current_country_and_field_authorized_place",
+            "status": "blocked"
+          }
+        },
+        "real_relationships_confirmed": false,
+        "sales_approval": "pending",
+        "status": "not_confirmed",
+        "suggestions": []
+      },
+      "query_rows": [
+        {
+          "allowed_fields": [
+            "company_name"
+          ],
+          "attribution": "ACRA / data.gov.sg; Singapore Open Data Licence 1.0",
+          "blocked_fields": [
+            "registration",
+            "address",
+            "geometry",
+            "website",
+            "phone",
+            "email"
+          ],
+          "candidate_id": "8454b03d-8810-4f1f-8a35-e4c3ed6f914f",
+          "company_id": null,
+          "confirmations": {
+            "contact": "unknown",
+            "existence": "unknown",
+            "factory": "unknown",
+            "industry": "unknown",
+            "production": "unknown",
+            "purchase_need": "unknown",
+            "sales": "pending"
+          },
+          "country_code": "SG",
+          "entity_id": "5f22c9ab-07ba-5002-9e98-04aa48ebd977",
+          "fields": {
+            "company_name": "CHINA YONGSHENG LIMITED"
+          },
+          "geometry": null,
+          "id": "d297550e-a152-52a4-aae3-9061a0ac6ad9",
+          "industries": [
+            "ready_mix_concrete_manufacturer"
+          ],
+          "kind": "registry_candidate",
+          "map_display": "blocked",
+          "persistence": {
+            "batch_ids": [
+              "5976bf3c-acce-526f-8271-72ccad2aeb32"
+            ],
+            "committed": true,
+            "execution_ids": [
+              "7463553f-1953-5698-ab32-247eac74c15e"
+            ],
+            "input_origin": "retained_local_no_new_collection",
+            "new_collection": false,
+            "plan_ids": [
+              "db4144c8-8475-4388-97fb-3a88f339a568"
+            ],
+            "production_authorized": false,
+            "quality": "registry_only_pending_independent_review",
+            "source_evidence_references": [
+              "retained:bbdc14416c3cf4d2fd497a31ab027661c5e0af706bda1ad00c9fccfcfe12ca49:4c89b4b6-1a96-4a7d-b1da-44a7fdb07599"
+            ]
+          },
+          "provider": "sg_acra",
+          "region": null,
+          "registration": null,
+          "review_status": "staged",
+          "revision": "0",
+          "source_license": "Singapore Open Data Licence 1.0",
+          "source_record_id": "197302032R",
+          "source_url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+          "source_version": "2026-09-16T10:00:37+08:00",
+          "storage_scope": "isolated_business",
+          "synthetic": false
+        },
+        {
+          "allowed_fields": [
+            "company_name"
+          ],
+          "attribution": "ACRA / data.gov.sg; Singapore Open Data Licence 1.0",
+          "blocked_fields": [
+            "registration",
+            "address",
+            "geometry",
+            "website",
+            "phone",
+            "email"
+          ],
+          "candidate_id": "33f71104-8e1c-4298-b245-63509088b47e",
+          "company_id": null,
+          "confirmations": {
+            "contact": "unknown",
+            "existence": "unknown",
+            "factory": "unknown",
+            "industry": "unknown",
+            "production": "unknown",
+            "purchase_need": "unknown",
+            "sales": "pending"
+          },
+          "country_code": "SG",
+          "entity_id": "5c38e6d2-1e5b-5f9c-a7de-2374e7e0b2e1",
+          "fields": {
+            "company_name": "CONCRETE INDUSTRIES PTE. LTD."
+          },
+          "geometry": null,
+          "id": "d32a6457-a8b6-59da-a64e-a4d833f28426",
+          "industries": [
+            "ready_mix_concrete_manufacturer"
+          ],
+          "kind": "registry_candidate",
+          "map_display": "blocked",
+          "persistence": {
+            "batch_ids": [
+              "5976bf3c-acce-526f-8271-72ccad2aeb32"
+            ],
+            "committed": true,
+            "execution_ids": [
+              "7463553f-1953-5698-ab32-247eac74c15e"
+            ],
+            "input_origin": "retained_local_no_new_collection",
+            "new_collection": false,
+            "plan_ids": [
+              "db4144c8-8475-4388-97fb-3a88f339a568"
+            ],
+            "production_authorized": false,
+            "quality": "registry_only_pending_independent_review",
+            "source_evidence_references": [
+              "retained:bbdc14416c3cf4d2fd497a31ab027661c5e0af706bda1ad00c9fccfcfe12ca49:3cbe65b4-d686-48e1-a110-364bb5cf2fd7"
+            ]
+          },
+          "provider": "sg_acra",
+          "region": null,
+          "registration": null,
+          "review_status": "staged",
+          "revision": "0",
+          "source_license": "Singapore Open Data Licence 1.0",
+          "source_record_id": "200821841W",
+          "source_url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+          "source_version": "2026-09-16T10:00:37+08:00",
+          "storage_scope": "isolated_business",
+          "synthetic": false
+        }
+      ]
+    },
+    "permission_denied": {
+      "code": "forbidden",
+      "fields": [],
+      "request_id": "0315c35f-5450-4e8d-91e1-a8dba38988a6",
+      "status": 403
+    }
+  },
+  "routes": [],
+  "pageErrors": [],
+  "completed": true,
+  "continued_from": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\evidence\\d9\\attempt-2026-10-22T09-02-29-664Z.json",
+  "stage": "complete"
+}

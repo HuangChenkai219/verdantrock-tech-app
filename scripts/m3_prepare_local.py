@@ -16,12 +16,22 @@ from verdantrock_leads.worker.service import WorkerService
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def prepare(directory:Path,*,port=8765):
+def prepare(directory:Path,*,port=8765,fresh_business=False,fresh_osm=False):
     directory=directory.resolve()
     if not directory.is_relative_to(ROOT/'data/test_tmp'):
         raise ValueError('isolated_directory_required')
     directory.mkdir(parents=True,exist_ok=False)
     for name in ('leads.sqlite3','osm_leads.sqlite3'):
+        if name=='osm_leads.sqlite3' and fresh_osm is True:
+            from verdantrock_leads.multi_source.odbl_store import ODbLStore
+            ODbLStore(directory/name)
+            continue
+        if name=='leads.sqlite3' and fresh_business is True:
+            from verdantrock_leads.config import load_config
+            from verdantrock_leads.multi_source.service import migrate
+            config=load_config(ROOT/'config');config.app.database_url='sqlite:///'+(directory/name).as_posix()
+            migrate(config)
+            continue
         source=sqlite3.connect((ROOT/'data'/name).as_uri()+'?mode=ro',uri=True)
         target=sqlite3.connect(directory/name)
         try:

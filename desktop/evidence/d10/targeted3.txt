@@ -1,0 +1,55 @@
+Timeout (0:00:35)!
+Thread 0x00002cd0 (most recent call first):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\yaml\scanner.py", line ??? in scan_plain
+  <invalid frame>
+Timeout (0:00:35)!
+Thread 0x00002cd0 (most recent call first):
+  File "<frozen ntpath>", line 694 in realpath
+  File "D:\Python\Lib\pathlib\__init__.py", line 938 in resolve
+  File "D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\worker\store.py", line 17 in protect
+  File "D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\osm_ingress.py", line 36 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+........F..............                                                  [100%]
+================================== FAILURES ===================================
+_______ test_package_rejects_invalid_scope_origin_and_versions[expiry] ________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-targeted3/test_package_rejects_invalid_s4')
+change = 'expiry'
+
+    @pytest.mark.parametrize('change',['country','coordinates','missing_version','private_real_origin','expiry','same_id_conflict'])
+    def test_package_rejects_invalid_scope_origin_and_versions(tmp_path,change):
+        package,_,raw=setup(tmp_path)
+        if change=='country':raw['elements'][0]['tags']['addr:country']='MY'
+        if change=='coordinates':raw['elements'][0]['lat']=3.1
+        if change=='missing_version':raw['elements'][0].pop('version')
+        if change=='private_real_origin':raw['synthetic']=False
+        if change=='same_id_conflict':raw['elements'].append(dict(raw['elements'][0],version=2))
+        changes={}
+        if change=='expiry':changes=dict(valid_from=(datetime.now(timezone.utc)-timedelta(hours=2)).isoformat(),valid_until=(datetime.now(timezone.utc)-timedelta(hours=1)).isoformat())
+>       package=rewrite(package,raw,**changes)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d10_osm.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d10_osm.py:73: in rewrite
+    return OsmPackage(package.root,config_dir=ROOT/'config')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.lead_collection.osm_package.OsmPackage object at 0x0000015140F67310>
+root = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d10-targeted3/test_package_rejects_invalid_s4')
+config_dir = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/config')
+
+    def __init__(self,root,*,config_dir='config'):
+        self.root=Path(root).resolve();self.config_dir=Path(config_dir)
+>       self.policy=OsmPackagePolicy.model_validate_json(checked_file(self.root,'osm-policy.json',65536))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OsmPackagePolicy
+E         Value error, osm_rights_or_scope_denied [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.14/v/value_error
+
+src\verdantrock_leads\lead_collection\osm_package.py:123: ValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_d10_osm.py::test_package_rejects_invalid_scope_origin_and_versions[expiry]
+1 failed, 22 passed in 236.90s (0:03:56)

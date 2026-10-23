@@ -8,6 +8,7 @@ from ..lead_collection.contracts import CollectionScope, PlanLimits, Relationshi
 from ..worker.contracts import DailySchedule
 from ..b2b_sources.acra.version_binding import FixedSelection
 from ..lead_collection.overture_bridge import OvertureMapPermission
+from ..lead_collection.provider_protocol import ProviderQuery
 
 API_VERSION = 'lead-http.v1'
 T = TypeVar('T')
@@ -23,6 +24,8 @@ class ApiSettings(SafeModel):
     host: Literal['127.0.0.1','::1','localhost'] = '127.0.0.1'
     port: int = Field(default=8765, ge=1024, le=65535)
     overture_map_permission: OvertureMapPermission | None = None
+    review_writes: bool = False
+    test_ingress: bool = False
 
 
 class Envelope(SafeModel, Generic[T]):
@@ -80,6 +83,8 @@ class LeadResource(SafeModel):
     blocked_fields: list[str] = Field(default_factory=list)
     map_display: Literal['blocked','permitted'] = 'blocked'
     synthetic: bool
+    storage_scope: Literal['business','synthetic_test','isolated_business'] = 'business'
+    persistence: dict = Field(default_factory=dict)
 
 
 class MapPlace(LeadResource):
@@ -108,13 +113,15 @@ class RelationshipReviewBody(SafeModel):
 class PlanBody(SafeModel):
     scope: CollectionScope
     provider: str = Field(pattern=r'^[a-z0-9_-]{1,60}$')
-    handler: Literal['offline_fixture','local_query','provider']
+    handler: Literal['offline_fixture','local_query','provider','offline_compiled']
     schedule: DailySchedule
     limits: PlanLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
     timeout_seconds: int = Field(default=60,ge=1,le=3600)
     fixture_steps: int = Field(default=3,ge=1,le=100)
     step_delay_seconds: float = Field(default=0,ge=0,le=20,allow_inf_nan=False)
     acra_selection: FixedSelection | None = None
+    compiled_query: ProviderQuery | None = None
+    compile_hash: str | None = None
 
 
 class EmptyBody(SafeModel):

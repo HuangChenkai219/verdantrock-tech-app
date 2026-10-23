@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "模块依赖与外部集成",
+    "locale": "zh-CN",
+    "output": "architecture/diagrams/05-integrations.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/HuangChenkai219/verdantrock-tech-app.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "36d566a27d36eb3e06f6a2b8e8c5758c246dd353"
+    }
+  },
+  "components": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI 网关",
+      "sublabel": "路由 · 鉴权 · 投影",
+      "tag": "唯一对外接口",
+      "pos": [560, 150],
+      "size": [170, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/app.py", "line": 1, "end_line": 40 }
+      ]
+    },
+    {
+      "id": "source-service",
+      "type": "backend",
+      "label": "多来源服务",
+      "sublabel": "search_source · 注册表",
+      "tag": "来源适配",
+      "pos": [300, 40],
+      "size": [170, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/service.py", "line": 82, "end_line": 100 }
+      ]
+    },
+    {
+      "id": "acra-adapter",
+      "type": "backend",
+      "label": "ACRA 适配器",
+      "sublabel": "批量 · 版本绑定",
+      "tag": "字段策略",
+      "pos": [300, 270],
+      "size": [170, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/b2b_sources/acra/adapter.py", "line": 117, "end_line": 140 }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "本地 SQLite",
+      "sublabel": "来源记录 · 企业 · 任务",
+      "tag": "分库隔离",
+      "pos": [560, 330],
+      "size": [190, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/storage.py", "line": 14, "end_line": 20 }
+      ]
+    },
+    {
+      "id": "overture",
+      "type": "external",
+      "label": "Overture",
+      "sublabel": "STAC · Parquet",
+      "tag": "真实接入",
+      "pos": [40, 40],
+      "size": [160, 56],
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/overture.py", "line": 1, "end_line": 29 }
+      ]
+    },
+    {
+      "id": "osm",
+      "type": "external",
+      "label": "OpenStreetMap",
+      "sublabel": "ODbL 数据",
+      "tag": "真实接入",
+      "pos": [40, 130],
+      "size": [160, 56],
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/osm.py", "line": 1, "end_line": 30 }
+      ]
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google Places",
+      "sublabel": "IDs / Pro",
+      "tag": "真实接入",
+      "pos": [40, 220],
+      "size": [160, 56],
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/google_places.py", "line": 48, "end_line": 70 }
+      ]
+    },
+    {
+      "id": "acra",
+      "type": "external",
+      "label": "ACRA 登记源",
+      "sublabel": "数据集下载",
+      "tag": "真实接入",
+      "pos": [40, 310],
+      "size": [160, 56]
+    },
+    {
+      "id": "wecom",
+      "type": "external",
+      "label": "企业微信",
+      "sublabel": "扫码登录 / 回调",
+      "tag": "规划中",
+      "pos": [860, 40],
+      "size": [150, 56],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/wecom_routes.py", "line": 23, "end_line": 43 }
+      ]
+    },
+    {
+      "id": "oidc",
+      "type": "external",
+      "label": "OIDC 提供方",
+      "sublabel": "授权码流程",
+      "tag": "规划中",
+      "pos": [860, 130],
+      "size": [150, 56],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/oidc_routes.py", "line": 21, "end_line": 24 }
+      ]
+    },
+    {
+      "id": "eteams",
+      "type": "external",
+      "label": "E-teams",
+      "sublabel": "映射预览，无连接",
+      "tag": "未接线",
+      "pos": [860, 220],
+      "size": [150, 56]
+    }
+  ],
+  "connections": [
+    { "id": "svc-overture", "from": "source-service", "to": "overture", "label": "Parquet 读取", "fromSide": "left", "toSide": "right" },
+    { "id": "svc-osm", "from": "source-service", "to": "osm", "label": "OSM 查询", "fromSide": "left", "toSide": "right" },
+    { "id": "svc-google", "from": "source-service", "to": "google", "label": "Places API", "fromSide": "left", "toSide": "right" },
+    { "id": "acra-acra", "from": "acra-adapter", "to": "acra", "label": "数据集下载", "fromSide": "left", "toSide": "right" },
+    { "id": "svc-db", "from": "source-service", "to": "db", "label": "来源记录写入" },
+    { "id": "acra-db", "from": "acra-adapter", "to": "db", "label": "任务与结果" },
+    { "id": "api-svc", "from": "api", "to": "source-service", "label": "来源查询" },
+    { "id": "api-acra", "from": "api", "to": "acra-adapter", "label": "登记批量" },
+    { "id": "api-wecom", "from": "api", "to": "wecom", "label": "发起 / 回调", "variant": "dashed", "fromSide": "right", "toSide": "left" },
+    { "id": "api-oidc", "from": "api", "to": "oidc", "label": "授权码（规划）", "variant": "dashed", "fromSide": "right", "toSide": "left" },
+    { "id": "api-eteams", "from": "api", "to": "eteams", "label": "仅映射预览", "variant": "dashed", "fromSide": "right", "toSide": "left" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "已确认集成",
+      "items": [
+        "Overture：经官方 STAC 发现版本，PyArrow 列投影 + 边界框过滤",
+        "OpenStreetMap：进入独立 ODbL 库，不混入主企业库",
+        "Google Places：IDs-only 与受控 Pro 字段，受请求/费用预算约束",
+        "ACRA：批量与筛选下载，带版本绑定、字节预算与字段许可"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "依赖与边界",
+      "items": [
+        "所有外部访问由后端适配器发起，前端不直连第三方",
+        "来源许可与字段策略在写入前强制校验",
+        "同一来源记录按 (source_provider, source_record_id) 幂等"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "未接线 / 规划",
+      "items": [
+        "企业微信与 OIDC：只有离线流程与配置检查，生产身份未接入",
+        "E-teams：仅有 /v1/experience/eteams-preview 映射预览，无连接或投递",
+        "配置真实凭据前不得开启真实采集"
+      ]
+    }
+  ]
+}

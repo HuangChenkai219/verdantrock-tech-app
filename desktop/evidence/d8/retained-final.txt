@@ -1,0 +1,18 @@
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________ test_retained_budget_and_untrusted_rights_mirror_fail_closed _________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d8-rights/test_retained_budget_and_untru0')
+
+    def test_retained_budget_and_untrusted_rights_mirror_fail_closed(tmp_path):
+        source,store=prepared(tmp_path);q=query()
+>       with pytest.raises(ValueError,match='byte_limit'):source.batch(q.model_copy(update={'budget':q.budget.model_copy(update={'max_bytes':1})}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'byte_limit'
+E         Actual message: '1 validation error for ProviderQuery\nbudget.max_bytes\n  Input should be greater than or equal to 1024 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal'
+
+tests\test_d8_retained.py:77: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d8_retained.py::test_retained_budget_and_untrusted_rights_mirror_fail_closed
+1 failed, 5 passed in 22.04s

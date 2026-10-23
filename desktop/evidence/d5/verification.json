@@ -1,0 +1,38 @@
+{
+  "backend": {
+    "command": ".venv/Scripts/python.exe -m pytest tests/test_d5_sources.py tests/test_d5_quality.py tests/test_d15_experience.py -q --basetemp=.pytest-tmp/d5-final",
+    "passed": 14,
+    "failed": 0,
+    "log": "backend-tests.txt"
+  },
+  "frontend": {
+    "command": "node --test tests/d5-sources.test.mjs tests/d5-planning.test.mjs tests/control-flow.test.mjs tests/config-form.test.mjs tests/review-flow.test.mjs tests/export-flow.test.mjs",
+    "passed": 32,
+    "failed": 0
+  },
+  "rust": {
+    "command": "desktop/scripts/windows.ps1 rust-test",
+    "passed": 30,
+    "failed": 0
+  },
+  "build": {
+    "command": "desktop/scripts/windows.ps1 build",
+    "exit_code": 0,
+    "mode": "debug --no-bundle"
+  },
+  "native": {
+    "path": "e2e.json",
+    "checks": 17,
+    "routes": 22,
+    "exe_sha256": "dfd80e6ac0e3b7625612c7ea7b8486a1aa17796ff97f8a75ed4ea63e275304f5"
+  },
+  "production_ready": false,
+  "metadata_followup": {
+    "backend_targeted_passed": 1,
+    "backend_log": "metadata-tests.txt",
+    "native_path": "metadata-e2e.json",
+    "native_checks": 2,
+    "same_exe": true,
+    "scope": "runtime route versus legacy configured country; execution remains blocked"
+  }
+}

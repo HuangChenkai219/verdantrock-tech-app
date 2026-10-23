@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_retained_registry_does_not_relabel_fixture_receipts_as_real _______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F67E46BB60>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_retained_registry_does_not_relabel_fixture_receipts_as_real(publication):
+        from verdantrock_leads.worker.runtime import Worker
+        worker,_,_=approved(publication)
+        spec=publication['e']['spec'].model_copy(update={'handler':'offline_fixture','provider':'fixture','acra_selection':None})
+        spec.scope=spec.scope.model_copy(update={'providers':['fixture']})
+        plan=worker.create_plan(spec,enabled=True)
+        run=worker.trigger(plan['plan_id'],'d8-fixture-not-real')
+        Worker(worker).run_once();Worker(worker).run_once()
+>       assert worker.run(run['execution_id'])['receipt']['synthetic'] is True
+E       assert False is True
+
+tests\test_d8_worker.py:92: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d8_worker.py::test_retained_registry_does_not_relabel_fixture_receipts_as_real
+1 failed in 31.11s

@@ -1,4 +1,32 @@
+D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](desktop/D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`。开发版使用 `desktop/scripts/launch-d10.ps1`，选择工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63`；保持旧工作区不变。
+
+## 最新阶段：D9 真实多来源适配与交叉核验（2026-10-22）
+
+[统一实施与验收](desktop/D9_ACCEPTANCE.md)｜[唯一功能矩阵](docs/coverage/FEATURE_MATRIX.md)。阶段有限通过：历史真实ACRA通过Windows审批、Worker入库和重启回读；5条Overture/27条OSM真实MY历史资料完成待准入DTO适配，没有伪造SG第二来源或真实匹配。新增来源准备Tab和许可优先交叉核验；原许可/字段/ODbL/Sales边界保留，真实联网、收费与生产写入仍未授权。运行 `./desktop/scripts/launch-d9.ps1 -Role admin`，选择D9工作区 `3078ca80-8476-4c1c-b822-41707f007c39`；具体证据、阻碍与有限采集批准提案见报告。以下为历史记录，不覆盖本阶段边界。
+
+## 最新阶段：D4 持久工作区、工作台与系统设置（2026-10-20）
+
+[统一实施与验收](desktop/D4_ACCEPTANCE.md)｜[唯一功能矩阵](docs/coverage/FEATURE_MATRIX.md)。核心Windows隔离闭环通过，阶段有限通过；原D3资料可在合法新开发会话下恢复，Worker恢复时暂停，不重放历史任务。工作台读取真实分模块数据；个人资料、通知已读、会话撤销与管理员只读审计已接线。运行 `./desktop/scripts/launch-d4.ps1 -Role admin`，从“管理工作区”选择已有资料或创建新资料；关闭窗口不停止后台，通过该管理器停止所属服务。CRM CSV原生保存/取消受本机应用授权超时影响仍缺完整证据；未宣称全功能或生产就绪。Release继续Deferred / Pending Owner Approval，本轮停止待审。下文为历史交付记录。
+
+## 历史阶段：D3 材料研发（2026-10-19）
+
+[统一实施与验收](desktop/D3_ACCEPTANCE.md)｜[重要遗留](desktop/D3_OPEN_ISSUES.md)｜[功能矩阵](docs/coverage/FEATURE_MATRIX.md)。独立产品/项目、指标模板/配方/试验、受控文件版本、计划任务、成果及实际统计已形成Windows隔离核心闭环。启动 `./desktop/scripts/launch-d13.ps1 -Materials -Role admin`，创建新空研发副本；旧数据保留，原库继续运行与会话有效期限制见报告。文件原生上传、保存/取消与历史版本独立hash已验证；复杂预览、删除/回滚、科研判定和成果发布未接线。D2部分验收及原有问题保留，未授予生产身份，不开始新阶段或Release。
+
+## 历史阶段：D2 客户管理（2026-10-19）
+
+[统一验收](desktop/D2_ACCEPTANCE.md)｜[重要遗留](desktop/D2_OPEN_ISSUES.md)｜[生成覆盖矩阵](docs/coverage/FEATURE_MATRIX.md)。独立CRM客户/联系人、跟进、商机、统计与导出生成已完成Windows隔离闭环。双向线索关联正向目前仅后端fixture验证，历史7候选仍被准入阻断；本机CSV保存证据不完整，阶段为部分通过，不宣称生产就绪。启动 `./desktop/scripts/launch-d13.ps1 -Crm -Role admin` 创建空CRM新副本。正式三库/历史/原模板不变，无真实采集。当前停止待审，Release仍Deferred / Pending Owner Approval。下文为历史阶段记录。
+
+## 最新阶段：D1.5 线索业务补齐（2026-10-18）
+
+[统一实施验收](desktop/D1_5_ACCEPTANCE.md)｜[重要遗留](desktop/D1_5_OPEN_ISSUES.md)｜[生成覆盖矩阵](docs/coverage/FEATURE_MATRIX.md)。真实筛选排序、复核汇总、关系申请/审计/复核、来源诊断、纯规划、只读质量及工作台已按各自证据接入；质量正向样本/来源额度等仍部分或阻断，不宣称全功能或生产就绪。启动 `./desktop/scripts/launch-d13.ps1 -Experience -Role admin`。正式三库、历史7候选与原模板不变，真实Provider请求0。当前停止待审。历史同名D1.5发行已独立归Release，继续Deferred / Pending Owner Approval；下文为历史时点记录。
+
+## 当前桌面阶段：D1.4-C Windows隔离闭环
+
+C2任务控制与C3审批/离线发布交接已完成主要原生验收，见 [统一实施与验收](desktop/D1_4C_ACCEPTANCE.md)。开发启动：`./desktop/scripts/launch-d13.ps1 -ControlWrites -Role admin`。真实采集、生产授权与Sales正向准入未开放；Release仍Deferred / Pending Owner Approval。
+
 # 绿磐科技企业线索采集引擎（任务 4 企业资料补充引擎）
+
+> **D1.4-C1配置接线（2026-10-18，当前）**：[Windows隔离验收](desktop/D1_4C1_ACCEPTANCE.md)｜[实施](desktop/D1_4C1_IMPLEMENTATION.md)｜[API范围](desktop/D1_4C1_API_COVERAGE.md)｜[开发启动](desktop/README.md)。七类配置草稿已通过真实新增/编辑/重读、409/403、批量、历史及未生效反馈验证。正式三库、原模板、Worker计划/执行历史不变，无真实外部采集；保存不发布或授权。覆盖目录已同步，本轮停止等待审阅，不开始C2/C3或Release。以下为先前阶段记录。
 
 > **D1.4-B恢复交付（2026-10-18，当前）**：[Windows隔离验收](desktop/D1_4B_ACCEPTANCE.md)｜[实施与安全边界](desktop/D1_4B_IMPLEMENTATION.md)｜[开发启动](desktop/README.md)｜[更新功能矩阵](docs/coverage/FEATURE_MATRIX.md)。Review合规申请、历史/回执、下载和原生主动保存已形成真实闭环；Sales独立资格不足保持拒绝，reject/defer已补原生证据。65项Python、22项前端、8项Rust及实际EXE端到端通过；功能门禁见覆盖目录。保留既有未提交改动，正式三库和原模板不变，无真实外部采集。当前停止等待审阅，不启动C或Release。以下B在途/未启动文字保留其历史时点。
 
@@ -284,3 +312,13 @@ ACRA 适配器与 UEN 暂存、SSIC 版本映射、字段许可、人工审批�
 ```
 
 详细步骤见 [ACRA 操作说明](docs/TASK5_2_OPERATIONS.md)，阶段验收见 [任务5.2报告](TASK5_2_ACCEPTANCE_REPORT.md)。新配置为 `config/acra.yaml` 和 `config/acra_ssic.yaml`。数据库通过备份后的 Alembic 0007 添加暂存表，原有地图来源和预算保持不变；登记候选不等于已确认销售客户。
+
+
+## D5 Windows 隔离开发版
+
+来源真实诊断、规划参数和安全查询入口已整合；完整来源/补全许可及生产发行仍未开放。统一依据见 [D5实施与验收](desktop/D5_ACCEPTANCE.md)，功能状态以 [生成矩阵](docs/coverage/FEATURE_MATRIX.md) 为准。启动：`./desktop/scripts/launch-d5.ps1 -Role admin`，在持久工作区管理器选择合法隔离工作区。
+
+
+### D7 Windows test persistence (2026-10-21)
+
+`./desktop/scripts/launch-d7.ps1 -Role admin`：选择`D7 validated test persistence · synthetic only`。固定OSM/Overture批次已在测试分区持久化并完成Windows重启回读；`business_ingested=false`，真实来源业务入库尚未验收。详见[统一报告](desktop/D7_ACCEPTANCE.md)。正式发行仍Deferred / Pending Owner Approval。

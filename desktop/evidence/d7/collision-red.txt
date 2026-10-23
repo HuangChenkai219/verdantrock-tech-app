@@ -1,0 +1,20 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_test_source_id_collision_cannot_reach_business_evidence _________
+
+review = (<sqlalchemy.orm.session.Session object at 0x000001A1E6E14830>, <verdantrock_leads.models.Company object at 0x000001A1...le='researcher', countries=['SG']), <verdantrock_leads.enrichment.review_api.FieldReview object at 0x000001A1E6E16900>)
+
+    def test_test_source_id_collision_cannot_reach_business_evidence(review):
+        from verdantrock_leads.api.auth import ApiError
+        from verdantrock_leads.enrichment.models import FieldAction
+        from sqlalchemy import select
+        s,company,website,row,actor,service=review
+        row.storage_scope='synthetic_test';row.permitted_destinations=['synthetic_test_review']
+>       with pytest.raises(ApiError,match='synthetic_business_operation_denied'):service.read()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ApiError
+
+tests\test_d7_worker.py:112: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d7_worker.py::test_test_source_id_collision_cannot_reach_business_evidence
+1 failed in 5.39s

@@ -1,0 +1,547 @@
+{
+  "date": "2026-10-18",
+  "exeSha256": "e42ba1d33fc6181aa9169a6e91134cf8fe7130ab92b6e83899a4cecd03806bbc",
+  "checks": {
+    "empty_real_no_mock": true,
+    "country_switch_and_parent_hierarchy": true,
+    "seven_kinds_native_created": true,
+    "seven_kinds_native_edited_and_reread": true,
+    "draft_enable_only": true,
+    "version_conflict": {
+      "status": 409,
+      "code": "revision_conflict"
+    },
+    "conflict_reload_then_save": true,
+    "concurrent_native_once": true,
+    "closed_native_surface": true,
+    "validation_rejected": true,
+    "batch_create": true,
+    "batch_rollback": true,
+    "timeout_receipt_without_repost": true,
+    "renderer_reload_without_repost": true,
+    "history_and_inactive": true,
+    "worker_plans_and_history_unchanged": true,
+    "layout_1280": true,
+    "permission_refusal": {
+      "status": 403,
+      "code": "forbidden"
+    },
+    "d13_and_export_read_regression": true,
+    "missing_identity": {
+      "status": 401,
+      "code": "unauthenticated"
+    }
+  },
+  "configurations": {
+    "country": {
+      "created_at": "2026-10-18T11:55:29.039291+00:00",
+      "effective": false,
+      "id": "74558297-ec05-41a5-84aa-c5a26692883c",
+      "kind": "configuration:country",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:44.943949+00:00",
+      "value": {
+        "code": "SG",
+        "enabled": true,
+        "name": "Singapore · edited draft"
+      }
+    },
+    "malaysia": {
+      "created_at": "2026-10-18T11:55:29.519531+00:00",
+      "effective": false,
+      "id": "6fc0152e-3613-453a-a01c-f87f59866d47",
+      "kind": "configuration:country",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "0",
+      "updated_at": "2026-10-18T11:55:29.519531+00:00",
+      "value": {
+        "code": "MY",
+        "enabled": true,
+        "name": "Malaysia · ISOLATED C1"
+      }
+    },
+    "region": {
+      "created_at": "2026-10-18T11:55:30.114729+00:00",
+      "effective": false,
+      "id": "ee064d00-b4a7-431b-871b-8f2fbbf2637b",
+      "kind": "configuration:region",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:45.458617+00:00",
+      "value": {
+        "bbox": [
+          103.5,
+          1.1,
+          104,
+          1.6
+        ],
+        "country_code": "SG",
+        "enabled": true,
+        "key": "c1_west",
+        "level": "state",
+        "name": "West · edited draft",
+        "parent_id": null
+      }
+    },
+    "city": {
+      "created_at": "2026-10-18T11:55:30.635954+00:00",
+      "effective": false,
+      "id": "1d82d86e-456e-43ac-a7a2-4e025f379815",
+      "kind": "configuration:region",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "0",
+      "updated_at": "2026-10-18T11:55:30.635954+00:00",
+      "value": {
+        "bbox": null,
+        "country_code": "SG",
+        "enabled": true,
+        "key": "c1_city",
+        "level": "city",
+        "name": "City",
+        "parent_id": "ee064d00-b4a7-431b-871b-8f2fbbf2637b"
+      }
+    },
+    "district": {
+      "created_at": "2026-10-18T11:55:31.198777+00:00",
+      "effective": false,
+      "id": "be59ffc7-f1fc-4a85-8495-2bcf586e0e4d",
+      "kind": "configuration:region",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "0",
+      "updated_at": "2026-10-18T11:55:31.198777+00:00",
+      "value": {
+        "bbox": null,
+        "country_code": "SG",
+        "enabled": true,
+        "key": "c1_district",
+        "level": "district",
+        "name": "District",
+        "parent_id": "1d82d86e-456e-43ac-a7a2-4e025f379815"
+      }
+    },
+    "johor": {
+      "created_at": "2026-10-18T11:55:31.735639+00:00",
+      "effective": false,
+      "id": "c4254fa8-1127-4b24-86ea-a7aa5a4897f2",
+      "kind": "configuration:region",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "0",
+      "updated_at": "2026-10-18T11:55:31.735639+00:00",
+      "value": {
+        "bbox": null,
+        "country_code": "MY",
+        "enabled": true,
+        "key": "c1_johor",
+        "level": "state",
+        "name": "Johor",
+        "parent_id": null
+      }
+    },
+    "industry": {
+      "created_at": "2026-10-18T11:55:32.432233+00:00",
+      "effective": false,
+      "id": "62aacb2f-5398-4037-8ffd-537580894f22",
+      "kind": "configuration:industry",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:45.994207+00:00",
+      "value": {
+        "enabled": true,
+        "key": "c1_concrete",
+        "name": "混凝土生产商",
+        "priority": 2
+      }
+    },
+    "keyword": {
+      "created_at": "2026-10-18T11:55:32.969023+00:00",
+      "effective": false,
+      "id": "21e7df8c-5a5d-427b-954c-0543454ed582",
+      "kind": "configuration:keyword",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:46.563114+00:00",
+      "value": {
+        "country_code": "SG",
+        "enabled": true,
+        "exclusions": [
+          "contractor",
+          "贸易商"
+        ],
+        "industry": "c1_concrete",
+        "language": "en",
+        "terms": [
+          "ready mix concrete",
+          "真实配置关键词"
+        ]
+      }
+    },
+    "chinese": {
+      "created_at": "2026-10-18T11:55:33.530366+00:00",
+      "effective": false,
+      "id": "8e20347d-d15c-4c36-992b-a97e00b1895b",
+      "kind": "configuration:keyword",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "0",
+      "updated_at": "2026-10-18T11:55:33.530366+00:00",
+      "value": {
+        "country_code": "SG",
+        "enabled": true,
+        "exclusions": [
+          "贸易商"
+        ],
+        "industry": "c1_concrete",
+        "language": "zh-CN",
+        "terms": [
+          "预拌混凝土",
+          "预制构件"
+        ]
+      }
+    },
+    "rule": {
+      "created_at": "2026-10-18T11:55:34.033811+00:00",
+      "effective": false,
+      "id": "a5626814-67b3-442b-bf23-7821e01e6cfb",
+      "kind": "configuration:search_rule",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:47.058318+00:00",
+      "value": {
+        "country_code": "SG",
+        "enabled": true,
+        "industry": "c1_concrete",
+        "providers": [
+          "sg_acra"
+        ],
+        "region": "c1_city"
+      }
+    },
+    "provider": {
+      "created_at": "2026-10-18T11:55:34.579913+00:00",
+      "effective": false,
+      "id": "421383e7-9f38-4f9b-85fe-88a1de11bff8",
+      "kind": "configuration:provider",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:47.562338+00:00",
+      "value": {
+        "country_code": "SG",
+        "enabled": true,
+        "industry": "c1_concrete",
+        "priority": 8,
+        "provider": "sg_acra",
+        "purposes": [
+          "registry_identity"
+        ],
+        "region": "c1_city"
+      }
+    },
+    "policy": {
+      "created_at": "2026-10-18T11:55:35.298431+00:00",
+      "effective": false,
+      "id": "1256b6a4-7ace-4738-a4f0-a09f9efc2f63",
+      "kind": "configuration:execution_policy",
+      "owner": "fea0637a-7d06-4c55-9544-66fde654a0d9",
+      "revision": "1",
+      "updated_at": "2026-10-18T11:56:48.221776+00:00",
+      "value": {
+        "budget_microusd": 250000,
+        "country_code": "SG",
+        "daily_runs": 2,
+        "enabled": true,
+        "industry": "c1_concrete",
+        "region": "c1_city",
+        "requests_per_day": 8,
+        "requests_per_run": 4,
+        "schedule": {
+          "anchor_date": "2026-10-19",
+          "every_days": 1,
+          "grace_seconds": 60,
+          "local_time": "09:00:00",
+          "missed_policy": "skip",
+          "timezone": "Asia/Kuala_Lumpur"
+        }
+      }
+    }
+  },
+  "routes": [
+    "/workbench",
+    "/leads/overview",
+    "/leads/tasks",
+    "/leads/database",
+    "/leads/config",
+    "/leads/sources",
+    "/leads/logs",
+    "/customers/overview",
+    "/customers/database",
+    "/customers/follow",
+    "/customers/opps",
+    "/customers/analysis",
+    "/material/overview",
+    "/material/products",
+    "/material/experiments",
+    "/material/files",
+    "/material/plan",
+    "/material/results",
+    "/settings/account",
+    "/settings/notifications",
+    "/settings/module/leads",
+    "/settings/appearance"
+  ],
+  "pageErrors": [],
+  "completed": true,
+  "resumed_creation_evidence": "e2e-creation-before-row-fix.json",
+  "pid": 27732,
+  "worker_before": {
+    "items": [
+      {
+        "authorization_id": null,
+        "definition_revision": 1,
+        "enabled": true,
+        "execution_mode": "isolated_only",
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "next_run_at": "2026-10-19T01:00:00.000000+00:00",
+        "plan_id": "5a12bbd9-da86-478f-9e7f-8a1635baf7b6",
+        "revision": "54af3e0d5c28541baa9e097b14283803e93ff3e7915e07d9361c27fa34add01a",
+        "scope_hash": "89b2ce25ff7e4b9afa555866edd9074b34663725cc2230d91c199a64be0382c0",
+        "spec": {
+          "acra_selection": null,
+          "fixture_steps": 2,
+          "handler": "offline_fixture",
+          "limits": {
+            "max_bytes": 1048576,
+            "max_cost_usd": "0",
+            "max_records": 100,
+            "max_requests": 0
+          },
+          "provider": "fixture",
+          "schedule": {
+            "anchor_date": "2026-10-19",
+            "every_days": 1,
+            "grace_seconds": 60,
+            "local_time": "09:00:00",
+            "missed_policy": "skip",
+            "timezone": "Asia/Singapore"
+          },
+          "scope": {
+            "country_code": "SG",
+            "industries": [
+              "ready_mix_concrete_manufacturer"
+            ],
+            "providers": [
+              "fixture"
+            ],
+            "purposes": [
+              "registry_identity"
+            ],
+            "region": "sg_west_tile8"
+          },
+          "step_delay_seconds": 0,
+          "timeout_seconds": 60
+        }
+      },
+      {
+        "authorization_id": "m2_fixture_daf69de9-95ce-4cc5-a873-ef627bd224c0",
+        "definition_revision": 1,
+        "enabled": true,
+        "execution_mode": "isolated_only",
+        "last_attempt_at": "2026-10-18T11:55:25.695880+00:00",
+        "last_success_at": null,
+        "next_run_at": "2026-10-19T01:00:00.000000+00:00",
+        "plan_id": "ac08774e-a060-4b2e-b577-375261a0ca79",
+        "revision": "0eb7d68661273520182a1f5d26a89cc374b75d99b65e6c48fea8128b5781c677",
+        "scope_hash": "9768d34708d8f6e1d185907499af043fa392121827257bcb72b958091b266ad9",
+        "spec": {
+          "acra_selection": null,
+          "fixture_steps": 4,
+          "handler": "offline_fixture",
+          "limits": {
+            "max_bytes": 1048576,
+            "max_cost_usd": "0",
+            "max_records": 100,
+            "max_requests": 1
+          },
+          "provider": "fixture",
+          "schedule": {
+            "anchor_date": "2026-10-19",
+            "every_days": 1,
+            "grace_seconds": 60,
+            "local_time": "09:00:00",
+            "missed_policy": "skip",
+            "timezone": "Asia/Singapore"
+          },
+          "scope": {
+            "country_code": "SG",
+            "industries": [
+              "ready_mix_concrete_manufacturer"
+            ],
+            "providers": [
+              "fixture"
+            ],
+            "purposes": [
+              "registry_identity"
+            ],
+            "region": "sg_west_tile8"
+          },
+          "step_delay_seconds": 0,
+          "timeout_seconds": 60
+        }
+      },
+      {
+        "authorization_id": "m2_fixture_fece3b26-09e5-4ecc-b511-5352d3e190ce",
+        "definition_revision": 1,
+        "enabled": true,
+        "execution_mode": "isolated_only",
+        "last_attempt_at": "2026-10-18T11:55:25.543622+00:00",
+        "last_success_at": "2026-10-18T11:55:25.649728+00:00",
+        "next_run_at": "2026-10-19T01:00:00.000000+00:00",
+        "plan_id": "f8249b5b-2152-4e8d-b1f0-d26cbdab68ea",
+        "revision": "054d2f3fa270562bf301cab144537baee330099ee07842064307c7e9c83bb0e1",
+        "scope_hash": "2052ef4d13e1ea4686d4f1c935ca8794b4431ab41af787442cef5e46decf9bc1",
+        "spec": {
+          "acra_selection": null,
+          "fixture_steps": 3,
+          "handler": "offline_fixture",
+          "limits": {
+            "max_bytes": 1048576,
+            "max_cost_usd": "0",
+            "max_records": 100,
+            "max_requests": 0
+          },
+          "provider": "fixture",
+          "schedule": {
+            "anchor_date": "2026-10-19",
+            "every_days": 1,
+            "grace_seconds": 60,
+            "local_time": "09:00:00",
+            "missed_policy": "skip",
+            "timezone": "Asia/Singapore"
+          },
+          "scope": {
+            "country_code": "SG",
+            "industries": [
+              "ready_mix_concrete_manufacturer"
+            ],
+            "providers": [
+              "fixture"
+            ],
+            "purposes": [
+              "registry_identity"
+            ],
+            "region": "sg_west_tile8"
+          },
+          "step_delay_seconds": 0,
+          "timeout_seconds": 60
+        }
+      }
+    ],
+    "limit": 100,
+    "next_offset": null,
+    "offset": 0,
+    "partial": false,
+    "total": 3
+  },
+  "worker_history_before": {
+    "items": [
+      {
+        "authorization_id": "m2_fixture_daf69de9-95ce-4cc5-a873-ef627bd224c0",
+        "cancel_requested": false,
+        "checkpoint": {},
+        "created_at": "2026-10-18T11:55:25.682230+00:00",
+        "ended_at": "2026-10-18T11:55:26.931134+00:00",
+        "error_code": "unsafe_resume",
+        "execution_id": "21fb95fe-99fe-5bea-90a8-7522e2b98a43",
+        "heartbeat_at": "2026-10-18T11:55:25.695880+00:00",
+        "plan_id": "ac08774e-a060-4b2e-b577-375261a0ca79",
+        "provider_execution": null,
+        "receipt": {
+          "actual_requests": 1,
+          "authorization_id": "m2_fixture_daf69de9-95ce-4cc5-a873-ef627bd224c0",
+          "execution_id": "21fb95fe-99fe-5bea-90a8-7522e2b98a43",
+          "known_total_records": null,
+          "plan_id": "ac08774e-a060-4b2e-b577-375261a0ca79",
+          "processed_records": 0,
+          "schema_version": "lead-collection.v1",
+          "scope_hash": "9768d34708d8f6e1d185907499af043fa392121827257bcb72b958091b266ad9",
+          "status": "blocked",
+          "synthetic": true,
+          "task_id": "ac08774e-a060-4b2e-b577-375261a0ca79"
+        },
+        "revision": "f4dfcd79b07cf0f4304af64c2fd92cdd4c261d61956e344426b5a7efbd7d7e17",
+        "scope_hash": "9768d34708d8f6e1d185907499af043fa392121827257bcb72b958091b266ad9",
+        "source_version": null,
+        "started_at": "2026-10-18T11:55:25.695880+00:00",
+        "status": "needs_reconciliation"
+      },
+      {
+        "authorization_id": null,
+        "cancel_requested": false,
+        "checkpoint": {},
+        "created_at": "2026-10-18T11:55:19.759059+00:00",
+        "ended_at": "2026-10-18T11:55:25.669687+00:00",
+        "error_code": "authorization_missing",
+        "execution_id": "38cb7f30-9791-5c85-8f2e-eb9d83ac9893",
+        "heartbeat_at": null,
+        "plan_id": "5a12bbd9-da86-478f-9e7f-8a1635baf7b6",
+        "provider_execution": null,
+        "receipt": {
+          "actual_requests": 0,
+          "authorization_id": "missing",
+          "execution_id": "38cb7f30-9791-5c85-8f2e-eb9d83ac9893",
+          "known_total_records": null,
+          "plan_id": "5a12bbd9-da86-478f-9e7f-8a1635baf7b6",
+          "processed_records": 0,
+          "schema_version": "lead-collection.v1",
+          "scope_hash": "89b2ce25ff7e4b9afa555866edd9074b34663725cc2230d91c199a64be0382c0",
+          "status": "blocked",
+          "synthetic": true,
+          "task_id": "5a12bbd9-da86-478f-9e7f-8a1635baf7b6"
+        },
+        "revision": "cc1b8ccad8fd3359faa453f696f87cd7aa35ba71bdbfe2c0f3b94de2bbf1fe4c",
+        "scope_hash": "89b2ce25ff7e4b9afa555866edd9074b34663725cc2230d91c199a64be0382c0",
+        "source_version": null,
+        "started_at": null,
+        "status": "blocked"
+      },
+      {
+        "authorization_id": "m2_fixture_fece3b26-09e5-4ecc-b511-5352d3e190ce",
+        "cancel_requested": false,
+        "checkpoint": {
+          "step": 3
+        },
+        "created_at": "2026-10-18T11:55:19.742625+00:00",
+        "ended_at": "2026-10-18T11:55:25.645338+00:00",
+        "error_code": "completed",
+        "execution_id": "fbf270ba-22b8-543b-8dff-f40b9972896d",
+        "heartbeat_at": "2026-10-18T11:55:25.543622+00:00",
+        "plan_id": "f8249b5b-2152-4e8d-b1f0-d26cbdab68ea",
+        "provider_execution": null,
+        "receipt": {
+          "actual_requests": 0,
+          "authorization_id": "m2_fixture_fece3b26-09e5-4ecc-b511-5352d3e190ce",
+          "execution_id": "fbf270ba-22b8-543b-8dff-f40b9972896d",
+          "known_total_records": null,
+          "plan_id": "f8249b5b-2152-4e8d-b1f0-d26cbdab68ea",
+          "processed_records": 3,
+          "schema_version": "lead-collection.v1",
+          "scope_hash": "2052ef4d13e1ea4686d4f1c935ca8794b4431ab41af787442cef5e46decf9bc1",
+          "status": "completed",
+          "synthetic": true,
+          "task_id": "f8249b5b-2152-4e8d-b1f0-d26cbdab68ea"
+        },
+        "revision": "51e0c78f3978db86638165c779a7c028e5d684ab6e1fd25589ef22b79412fe89",
+        "scope_hash": "2052ef4d13e1ea4686d4f1c935ca8794b4431ab41af787442cef5e46decf9bc1",
+        "source_version": "fixture-v1",
+        "started_at": "2026-10-18T11:55:25.543622+00:00",
+        "status": "completed"
+      }
+    ],
+    "limit": 100,
+    "next_offset": null,
+    "offset": 0,
+    "partial": false,
+    "total": 3
+  },
+  "stage": "complete"
+}

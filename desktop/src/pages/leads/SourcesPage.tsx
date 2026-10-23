@@ -1,3 +1,10 @@
+import {MultiSourceReadiness} from '../../api/MultiSourcePanel';
+import {SourceDiagnostics} from '../../api/ExperiencePanels';
+import SourceWorkspace from '../../api/SourceWorkspace';
+import {Tabs} from '../../components/ui/Tabs';
+import {useState} from 'react';
+import {Drawer} from '../../components/ui/Drawer';
+import PublicationPanel from '../../api/PublicationPanel';
 import { Tag, type TagTone } from "../../components/ui/Tag";
 import { Table, type Column } from "../../components/ui/Table";
 import { toast } from "../../components/ui/Toast";
@@ -31,7 +38,9 @@ const COUNTRY_SOURCE_MAP: CountrySourceRow[] = [
 ];
 
 /** 数据源管理：卡片总览 + 各国启用情况表 */
-export default function SourcesPage() {
+export function DemoSourcesPage() {
+  const [diagnostics,setDiagnostics]=useState(false);
+  const [authorizationOpen,setAuthorizationOpen]=useState(false);
   const countryColumns: Column<CountrySourceRow>[] = [
     { key: "country", title: "国家/地区", width: 120, sortable: true },
     { key: "primary", title: "主采集源", width: 160 },
@@ -54,7 +63,7 @@ export default function SourcesPage() {
           <div className="page__title">数据源管理</div>
           <div className="page__subtitle">全球数据源连接状态与配额监控（演示数据）</div>
         </div>
-      </header>
+      <button className="btn" onClick={()=>setDiagnostics(true)}>真实来源能力与诊断</button><Drawer open={diagnostics} title="真实来源能力与诊断" width={1000} onClose={()=>setDiagnostics(false)}><SourceDiagnostics/></Drawer><button className="btn btn--primary" onClick={()=>setAuthorizationOpen(true)}>来源授权与审批</button></header><Drawer open={authorizationOpen} title="来源授权申请与审批" width={1040} onClose={()=>setAuthorizationOpen(false)}><PublicationPanel authorization/></Drawer>
 
       <div className="source-grid">
         {MOCK_SOURCES.map((s: DataSource) => (
@@ -99,7 +108,7 @@ export default function SourcesPage() {
                 </button>
               ) : (
                 <>
-                  <button className="btn btn--sm" onClick={() => toast.success(`${s.name} 连接正常（演示测试）`)}>
+                  <button className="btn btn--sm" onClick={() => toast.info(`${s.name} 真实连接测试尚未接入；此卡片仅为 Mock 演示`)}>
                     测试连接
                   </button>
                   <button className="btn btn--sm" onClick={() => toast.info(`打开 ${s.name} 配置（演示）`)}>
@@ -124,3 +133,5 @@ export default function SourcesPage() {
     </div>
   );
 }
+
+export default function SourcesPage(){const [tab,setTab]=useState('live');return <><Tabs items={[{key:'live',label:'真实来源管理'},{key:'readiness',label:'真实多来源准备'},{key:'demo',label:'原模板 · Mock 演示'}]} activeKey={tab} onChange={setTab}/>{tab==='live'?<SourceWorkspace/>:tab==='readiness'?<MultiSourceReadiness/>:<DemoSourcesPage/>}</>;}

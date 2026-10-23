@@ -1,0 +1,813 @@
+{
+  "date": "2026-10-21T12:02:16.324Z",
+  "workspace": "912b02a6-cfc1-4a35-98ae-19d01b54b4ca",
+  "exeSha256": "b1e9bb8ac618032d2dda134d2f5a9d4e2488ba4ba1bdfe3bf2cd1dadff9bbbc1",
+  "checks": {
+    "connection": true,
+    "country_map": true,
+    "profile": true,
+    "compilation": true,
+    "osm_approved_worker": true
+  },
+  "records": {
+    "process_status": {
+      "api_alive": true,
+      "business_health": "not_assessed",
+      "heartbeat_age_seconds": 1.84,
+      "heartbeat_fresh": true,
+      "observed_at": "2026-10-21T11:57:46.726672+00:00",
+      "provider_health": "not_checked",
+      "real_network_enabled": false,
+      "reason": null,
+      "run_id": "eee7ef98-e434-46df-ab14-07559f110a59",
+      "state": "healthy",
+      "supervisor_alive": true,
+      "verified": true,
+      "worker_alive": true,
+      "worker_mode": "not_assessed"
+    },
+    "profile": {
+      "completeness": {
+        "denominator": "only_sample_rows_authorized_for_each_named_field",
+        "fields": [
+          {
+            "field_name": "address",
+            "present_count": 1,
+            "sample_count": 1
+          },
+          {
+            "field_name": "company_name",
+            "present_count": 1,
+            "sample_count": 1
+          }
+        ],
+        "source_completeness": null
+      },
+      "cost": {
+        "basis": "historical_attempt_estimate_not_invoice",
+        "blocked_reason": "country_scope_unproven",
+        "estimated_cost_microusd": null,
+        "official_quota_remaining": null,
+        "partial": true,
+        "sample_attempt_count": null,
+        "worker_ledger_included": false
+      },
+      "country_code": "SG",
+      "coverage": {
+        "population_total": null,
+        "reason": "no_independent_country_provider_population_denominator",
+        "status": "unknown",
+        "value": null
+      },
+      "diagnostics": {
+        "authority": "retained_provider_runs",
+        "blocked_reason": "country_scope_unproven",
+        "partial": true,
+        "sample_run_count": null
+      },
+      "freshness": {
+        "latest_diagnostic_run_at": null,
+        "latest_field_observed_at": "2026-10-21T06:50:40.572540+00:00",
+        "note": "request_time_is_not_source_update_time",
+        "source_age_days": null,
+        "status": "local_observation_only"
+      },
+      "incrementality": {
+        "baseline": null,
+        "new_records": null,
+        "reason": "no_comparable_before_after_source_snapshot",
+        "status": "unknown"
+      },
+      "method": {
+        "global_generalization": false,
+        "id": "authorized-local-sample-description",
+        "scores_computed": false,
+        "version": "provider-quality-profile.v1"
+      },
+      "network_requests": 0,
+      "provider": "overture",
+      "real_network_enabled": false,
+      "reassess_time": {
+        "evaluated_at": "2026-10-21T11:57:49.463604+00:00",
+        "next_due_at": null,
+        "trigger": "new_independent_source_evidence_or_rights_version_change"
+      },
+      "reliability": {
+        "reason": "retained_attempts_do_not_establish_provider_sla",
+        "status": "pending_external",
+        "success_rate": null
+      },
+      "rights": {
+        "allowed_fields": [
+          "address",
+          "company_name"
+        ],
+        "blocked_reason": null,
+        "grants_issued": false,
+        "projection": "existing_destination_grants_only",
+        "raw_contract_included": false
+      },
+      "sample_count": 1,
+      "sample_scope": {
+        "country_code": "SG",
+        "geography": "retained_request_or_record_country_not_verified_facility_boundary",
+        "max_records": 100,
+        "partial": false,
+        "population": "authorized_retained_local_projection",
+        "representative": false,
+        "selection": "first_stable_source_ids_after_existing_destination_projection"
+      },
+      "schema_version": "provider-quality-profile.v1",
+      "source_versions": [],
+      "stored_measurements": {
+        "authority": "existing_independent_company_license_gated_evaluation",
+        "available_sample_count": 1,
+        "partial": false,
+        "provider_truth_score": null
+      },
+      "synthetic_sample_count": 1,
+      "unknown_scope": [
+        "global_coverage",
+        "country_population",
+        "incremental_yield",
+        "source_completeness",
+        "source_update_schedule",
+        "provider_sla",
+        "official_quota",
+        "invoice_cost"
+      ]
+    },
+    "compilation": {
+      "allowed_providers": [
+        "osm",
+        "overture"
+      ],
+      "blocked_reasons": [
+        "batch_request_limit",
+        "derivative_rights_review_required",
+        "new_execution_authorization_required",
+        "overture_release_required",
+        "prepared_only_no_execution_authority",
+        "provider_disabled",
+        "source_capability_not_admitted",
+        "source_scope_not_enabled",
+        "terms_review_required"
+      ],
+      "compile_hash": "921379a1cfeb68938537215788736ecd1f83e814f42f70ea4c9be3d4389ae192",
+      "compile_id": "4b036799-2d0c-5de3-b9c5-d9c815e6b795",
+      "configuration_hash": "9d151b7cc03e72021bfdf32741681b17deb964fddea96e5ad7e7cd821b43d847",
+      "configurations": [
+        {
+          "id": "82e9a22f-97e7-4217-8277-d1b389593504",
+          "kind": "configuration:country",
+          "revision": "1",
+          "value": {
+            "code": "SG",
+            "enabled": true,
+            "name": "Singapore · D6 synthetic draft"
+          }
+        },
+        {
+          "id": "c6023cd6-4192-4907-8d9b-694c0978bc58",
+          "kind": "configuration:execution_policy",
+          "revision": "1",
+          "value": {
+            "budget_microusd": 0,
+            "country_code": "SG",
+            "daily_runs": 1,
+            "enabled": true,
+            "industry": "ready_mix_concrete_manufacturer",
+            "region": "sg_west_tile8",
+            "requests_per_day": 0,
+            "requests_per_run": 0,
+            "schedule": {
+              "anchor_date": "2026-10-22",
+              "every_days": 1,
+              "grace_seconds": 60,
+              "local_time": "09:00:00",
+              "missed_policy": "skip",
+              "timezone": "Asia/Singapore"
+            }
+          }
+        },
+        {
+          "id": "6cfefa79-9475-42bc-9fa6-88143fa23fe6",
+          "kind": "configuration:industry",
+          "revision": "1",
+          "value": {
+            "enabled": true,
+            "key": "ready_mix_concrete_manufacturer",
+            "name": "Ready mix · D6 synthetic draft",
+            "priority": 1
+          }
+        },
+        {
+          "id": "b01b51a4-7a9a-48dd-bb3e-e338f5066cb9",
+          "kind": "configuration:keyword",
+          "revision": "0",
+          "value": {
+            "country_code": "SG",
+            "enabled": true,
+            "exclusions": [
+              "retailer"
+            ],
+            "industry": "ready_mix_concrete_manufacturer",
+            "language": "en",
+            "terms": [
+              "ready mix",
+              "concrete"
+            ]
+          }
+        },
+        {
+          "id": "e1387805-bd33-40ef-b271-e80406ea1445",
+          "kind": "configuration:keyword",
+          "revision": "0",
+          "value": {
+            "country_code": "SG",
+            "enabled": true,
+            "exclusions": [
+              "零售"
+            ],
+            "industry": "ready_mix_concrete_manufacturer",
+            "language": "zh-CN",
+            "terms": [
+              "混凝土"
+            ]
+          }
+        },
+        {
+          "id": "0c672011-187a-4413-a4a2-b2f128c84e08",
+          "kind": "configuration:provider",
+          "revision": "0",
+          "value": {
+            "country_code": "SG",
+            "enabled": true,
+            "industry": null,
+            "priority": 20,
+            "provider": "overture",
+            "purposes": [
+              "place_discovery"
+            ],
+            "region": null
+          }
+        },
+        {
+          "id": "cd2e2733-03f1-4aec-87dd-e601ce3d4e4e",
+          "kind": "configuration:provider",
+          "revision": "0",
+          "value": {
+            "country_code": "SG",
+            "enabled": true,
+            "industry": null,
+            "priority": 10,
+            "provider": "osm",
+            "purposes": [
+              "place_discovery"
+            ],
+            "region": null
+          }
+        },
+        {
+          "id": "7fb4ed9c-7948-479e-a178-768532418def",
+          "kind": "configuration:region",
+          "revision": "1",
+          "value": {
+            "bbox": [
+              103.72613079999996,
+              1.3299808999999998,
+              103.84691169999996,
+              1.40041635
+            ],
+            "country_code": "SG",
+            "enabled": true,
+            "key": "sg_west_tile8",
+            "level": "district",
+            "name": "Cached tile · not facility evidence",
+            "parent_id": null
+          }
+        },
+        {
+          "id": "2e26e8a9-2efe-4114-9bb8-761bee0fdbfb",
+          "kind": "configuration:search_rule",
+          "revision": "1",
+          "value": {
+            "country_code": "SG",
+            "enabled": true,
+            "industry": "ready_mix_concrete_manufacturer",
+            "providers": [
+              "osm",
+              "overture"
+            ],
+            "region": "sg_west_tile8"
+          }
+        }
+      ],
+      "geography_hash": "23e438573a72c8fc47deecf1636b0d1651f9d27384745abfce854bc937fcc80e",
+      "legacy_dependencies": [],
+      "legacy_migration": {
+        "automatic_migration": false,
+        "comparisons": [
+          {
+            "area_id": "5fc98424-0388-5a16-bba1-2b5dc04e5fb5",
+            "automatically_migrated": false,
+            "country_code": "SG",
+            "current_rule_id": "2e26e8a9-2efe-4114-9bb8-761bee0fdbfb",
+            "execution_history_authority": "legacy_read_only",
+            "industry": "concrete_batching_plant",
+            "industry_provider_matches": false,
+            "legacy_rule_id": "8a955ed2-f500-5ff6-abf0-c222f27b4154",
+            "legacy_rule_version": 1,
+            "parent_area_matches": true,
+            "provider": "osm",
+            "scope_comparison": "legacy_area_rule_requires_explicit_tile_comparison",
+            "scope_matches": false,
+            "task_equivalence_verified": false
+          },
+          {
+            "area_id": "5fc98424-0388-5a16-bba1-2b5dc04e5fb5",
+            "automatically_migrated": false,
+            "country_code": "SG",
+            "current_rule_id": "2e26e8a9-2efe-4114-9bb8-761bee0fdbfb",
+            "execution_history_authority": "legacy_read_only",
+            "industry": "cement_manufacturer",
+            "industry_provider_matches": false,
+            "legacy_rule_id": "c1236070-e33f-510d-a834-d1438ca9063e",
+            "legacy_rule_version": 1,
+            "parent_area_matches": true,
+            "provider": "osm",
+            "scope_comparison": "legacy_area_rule_requires_explicit_tile_comparison",
+            "scope_matches": false,
+            "task_equivalence_verified": false
+          },
+          {
+            "area_id": "5fc98424-0388-5a16-bba1-2b5dc04e5fb5",
+            "automatically_migrated": false,
+            "country_code": "SG",
+            "current_rule_id": "2e26e8a9-2efe-4114-9bb8-761bee0fdbfb",
+            "execution_history_authority": "legacy_read_only",
+            "industry": "ready_mix_concrete_manufacturer",
+            "industry_provider_matches": true,
+            "legacy_rule_id": "e233b785-a40e-5646-9891-73497ec6c4ed",
+            "legacy_rule_version": 1,
+            "parent_area_matches": true,
+            "provider": "osm",
+            "scope_comparison": "legacy_area_rule_requires_explicit_tile_comparison",
+            "scope_matches": false,
+            "task_equivalence_verified": false
+          },
+          {
+            "area_id": "5fc98424-0388-5a16-bba1-2b5dc04e5fb5",
+            "automatically_migrated": false,
+            "country_code": "SG",
+            "current_rule_id": "2e26e8a9-2efe-4114-9bb8-761bee0fdbfb",
+            "execution_history_authority": "legacy_read_only",
+            "industry": "precast_concrete_manufacturer",
+            "industry_provider_matches": false,
+            "legacy_rule_id": "f318ab7a-1dd2-5cbc-aa79-b77603e7fc6a",
+            "legacy_rule_version": 1,
+            "parent_area_matches": true,
+            "provider": "osm",
+            "scope_comparison": "legacy_area_rule_requires_explicit_tile_comparison",
+            "scope_matches": false,
+            "task_equivalence_verified": false
+          }
+        ],
+        "compile_authority": "/v1/experience/compile",
+        "configuration_authority": "M3.1 /v1/configurations",
+        "execution_authority": "lead-worker.v1",
+        "legacy_preview": "read_only_not_executable",
+        "legacy_write_commands": "disabled_at_cli_boundary",
+        "publication_authority": "/v1/publications"
+      },
+      "limits": {
+        "max_bytes": 1048576,
+        "max_cost_usd": "0",
+        "max_records": 100,
+        "max_requests": 0
+      },
+      "network_requests": 0,
+      "parent_references": [],
+      "policy": {
+        "budget_microusd": 0,
+        "country_code": "SG",
+        "daily_runs": 1,
+        "enabled": true,
+        "industry": "ready_mix_concrete_manufacturer",
+        "region": "sg_west_tile8",
+        "requests_per_day": 0,
+        "requests_per_run": 0,
+        "schedule": {
+          "anchor_date": "2026-10-22",
+          "every_days": 1,
+          "grace_seconds": 60,
+          "local_time": "09:00:00",
+          "missed_policy": "skip",
+          "timezone": "Asia/Singapore"
+        }
+      },
+      "published": false,
+      "real_network_enabled": false,
+      "router_snapshot": {
+        "actual_requests": 0,
+        "authorization_created": false,
+        "automatic_fallback": false,
+        "execution_state": null,
+        "limits": {
+          "max_bytes": 1048576,
+          "max_cost_usd": "0",
+          "max_records": 100,
+          "max_requests": 0
+        },
+        "mode": "dry_run",
+        "plan_id": "f81d3b42-8609-577d-9fbc-276c979ebe0f",
+        "schema_version": "lead-collection.v1",
+        "scope": {
+          "country_code": "SG",
+          "industries": [
+            "ready_mix_concrete_manufacturer"
+          ],
+          "providers": [
+            "osm",
+            "overture"
+          ],
+          "purposes": [
+            "place_discovery"
+          ],
+          "region": "sg_west_tile8"
+        },
+        "scope_hash": "a72c2a1ea85cf1e151856a14942b175c7e5449a48536d40742c763a914b1974d",
+        "tasks": [
+          {
+            "blocked_reasons": [
+              "source_scope_not_enabled",
+              "terms_review_required",
+              "new_execution_authorization_required",
+              "derivative_rights_review_required",
+              "batch_request_limit"
+            ],
+            "estimated_cost_usd": "0",
+            "execution_id": null,
+            "execution_ready": false,
+            "local_read_ready": false,
+            "maximum_bytes": 1048576,
+            "maximum_records": 100,
+            "maximum_requests": 1,
+            "mode": "offline_preparation",
+            "priority": 20,
+            "priority_rule": "country_default",
+            "provider": "osm",
+            "purposes": [
+              "place_discovery"
+            ],
+            "source_snapshot_versions": [],
+            "task_id": "a0783188-ec18-5eb3-83ed-99b06d8954fa"
+          },
+          {
+            "blocked_reasons": [
+              "provider_disabled",
+              "source_scope_not_enabled",
+              "terms_review_required",
+              "new_execution_authorization_required",
+              "derivative_rights_review_required",
+              "batch_request_limit"
+            ],
+            "estimated_cost_usd": "0",
+            "execution_id": null,
+            "execution_ready": false,
+            "local_read_ready": false,
+            "maximum_bytes": 1048576,
+            "maximum_records": 100,
+            "maximum_requests": 1,
+            "mode": "offline_preparation",
+            "priority": 100,
+            "priority_rule": "disabled",
+            "provider": "overture",
+            "purposes": [
+              "place_discovery"
+            ],
+            "source_snapshot_versions": [],
+            "task_id": "755534d3-152e-5dcc-bb3f-0d669d3d13b2"
+          }
+        ]
+      },
+      "schema_version": "configuration-compile.v1",
+      "scope": {
+        "country_code": "SG",
+        "industries": [
+          "ready_mix_concrete_manufacturer"
+        ],
+        "providers": [
+          "osm",
+          "overture"
+        ],
+        "purposes": [
+          "place_discovery"
+        ],
+        "region": "sg_west_tile8"
+      },
+      "selected_providers": [
+        "osm",
+        "overture"
+      ],
+      "source_configuration_hash": "12d17c8a6be70aa688dd13d92096883ee5a469cc0f167324d4a52c347f28d9d7",
+      "tasks": [
+        {
+          "acra_selection": null,
+          "blocked_reasons": [
+            "batch_request_limit",
+            "derivative_rights_review_required",
+            "new_execution_authorization_required",
+            "prepared_only_no_execution_authority",
+            "source_scope_not_enabled",
+            "terms_review_required"
+          ],
+          "capabilities": [
+            "facility_discovery",
+            "place_discovery"
+          ],
+          "keyword_effect": "provider_input_filter",
+          "priority": [
+            1,
+            10
+          ],
+          "provider": "osm",
+          "query": {
+            "bbox": [
+              103.72613079999996,
+              1.3299808999999998,
+              103.84691169999996,
+              1.40041635
+            ],
+            "budget": {
+              "max_bytes": 1048576,
+              "max_cost_usd": "0",
+              "max_records": 100,
+              "max_requests": 0
+            },
+            "configuration_hash": "9d151b7cc03e72021bfdf32741681b17deb964fddea96e5ad7e7cd821b43d847",
+            "country_code": "SG",
+            "industry": "ready_mix_concrete_manufacturer",
+            "industry_priority": 1,
+            "provider": "osm",
+            "provider_priority": 10,
+            "purposes": [
+              "place_discovery"
+            ],
+            "queries": [
+              {
+                "exclusions": [
+                  "retailer"
+                ],
+                "language": "en",
+                "terms": [
+                  "concrete",
+                  "ready mix"
+                ]
+              },
+              {
+                "exclusions": [
+                  "零售"
+                ],
+                "language": "zh-CN",
+                "terms": [
+                  "混凝土"
+                ]
+              }
+            ],
+            "query_id": "b49ad855-1e28-5894-8577-a60a5dd6374a",
+            "region": "sg_west_tile8",
+            "source_version": null
+          },
+          "query_strategy": "multilingual_terms_with_exclusions_and_bbox",
+          "route_capabilities": [
+            "facility_discovery",
+            "place_discovery"
+          ],
+          "source_policy": {
+            "business_rights": "independent_review_required",
+            "field_policy": {
+              "central": [],
+              "csv": [],
+              "log": [],
+              "odbl": [
+                "*"
+              ]
+            },
+            "license": "https://www.openstreetmap.org/copyright",
+            "persistence": "isolated_odbl_database"
+          },
+          "source_policy_hash": "6b6f0dd7f5257956db7cd472ab656f1343fe4a5c6033c81635b1af91718dbee1",
+          "source_version": null,
+          "task_id": "b49ad855-1e28-5894-8577-a60a5dd6374a",
+          "terms_review": "unknown"
+        },
+        {
+          "acra_selection": null,
+          "blocked_reasons": [
+            "batch_request_limit",
+            "derivative_rights_review_required",
+            "new_execution_authorization_required",
+            "overture_release_required",
+            "prepared_only_no_execution_authority",
+            "provider_disabled",
+            "source_capability_not_admitted",
+            "source_scope_not_enabled",
+            "terms_review_required"
+          ],
+          "capabilities": [
+            "place_discovery"
+          ],
+          "keyword_effect": "provider_input_filter",
+          "priority": [
+            1,
+            20
+          ],
+          "provider": "overture",
+          "query": {
+            "bbox": [
+              103.72613079999996,
+              1.3299808999999998,
+              103.84691169999996,
+              1.40041635
+            ],
+            "budget": {
+              "max_bytes": 1048576,
+              "max_cost_usd": "0",
+              "max_records": 100,
+              "max_requests": 0
+            },
+            "configuration_hash": "9d151b7cc03e72021bfdf32741681b17deb964fddea96e5ad7e7cd821b43d847",
+            "country_code": "SG",
+            "industry": "ready_mix_concrete_manufacturer",
+            "industry_priority": 1,
+            "provider": "overture",
+            "provider_priority": 20,
+            "purposes": [
+              "place_discovery"
+            ],
+            "queries": [
+              {
+                "exclusions": [
+                  "retailer"
+                ],
+                "language": "en",
+                "terms": [
+                  "concrete",
+                  "ready mix"
+                ]
+              },
+              {
+                "exclusions": [
+                  "零售"
+                ],
+                "language": "zh-CN",
+                "terms": [
+                  "混凝土"
+                ]
+              }
+            ],
+            "query_id": "d395f17b-b07e-5307-949a-9a93facbd449",
+            "region": "sg_west_tile8",
+            "source_version": null
+          },
+          "query_strategy": "multilingual_terms_with_exclusions_and_bbox",
+          "route_capabilities": [],
+          "source_policy": {
+            "business_rights": "independent_review_required",
+            "field_policy": {
+              "central": [
+                "*"
+              ],
+              "csv": [
+                "*"
+              ],
+              "log": [
+                "*"
+              ]
+            },
+            "license": "https://docs.overturemaps.org/attribution/",
+            "persistence": "central_per_record_license"
+          },
+          "source_policy_hash": "7a874dec4f73592b3d4c7ee11bf41df13f5dc6030ed3924ce92a6619d31351ee",
+          "source_version": null,
+          "task_id": "d395f17b-b07e-5307-949a-9a93facbd449",
+          "terms_review": "unknown"
+        }
+      ],
+      "worker_started": false
+    },
+    "osm": {
+      "request_id": "8f542017-ef06-4324-a1a5-7237182eedd8",
+      "publication_id": "a685deda-f8df-4921-822f-88906d6bcf8d",
+      "plan_id": "ed1b8f3a-94b4-4c5c-8b66-4a9e9886e977",
+      "execution_id": "e8d1457b-c491-5154-8a69-c1672aeb8a87",
+      "batch": {
+        "bytes_read": 1321,
+        "compile_hash": "847937ae8898192331f91ebc57f39ea73f3bd94ef82cadf3038a6398ca3fb1eb",
+        "cost_micros": 0,
+        "duplicates": 1,
+        "execution_id": "e8d1457b-c491-5154-8a69-c1672aeb8a87",
+        "fixture_id": "d6.sg.osm.v1",
+        "ingested": false,
+        "network_requests": 0,
+        "projection": "recomputed_from_hash_bound_synthetic_fixture",
+        "provider": "osm",
+        "query_id": "cdf2c824-371a-53e7-a54b-31bf991e0b2e",
+        "records": [
+          {
+            "country_code": "SG",
+            "fields": {
+              "address": "SYNTHETIC SHARED ADDRESS",
+              "company_name": "SYNTHETIC READY MIX CONCRETE 混凝土 PLANT A"
+            },
+            "geometry": {
+              "coordinates": [
+                103.8,
+                1.35
+              ],
+              "type": "Point"
+            },
+            "id": "59f94342-1974-5d67-a80a-c8470f79f351",
+            "industry": "ready_mix_concrete_manufacturer",
+            "kind": "map_place",
+            "observed_at": "2026-10-21T00:00:00Z",
+            "permitted_destinations": [
+              "odbl_review_only"
+            ],
+            "provider": "osm",
+            "region": "sg_west_tile8",
+            "rights": {
+              "attribution": "Synthetic offline evidence; © OpenStreetMap contributors",
+              "b2b_prospecting": "unknown",
+              "commercial_internal": "unknown",
+              "crm_storage": "unknown",
+              "csv_export": "unknown",
+              "license_url": "https://www.openstreetmap.org/copyright",
+              "retention": "unknown",
+              "scope": "synthetic_offline_technical_evidence",
+              "source_license": "ODbL-1.0",
+              "storage_partition": "odbl"
+            },
+            "source_record_id": "node/960001",
+            "source_url": "https://www.openstreetmap.org/node/960001",
+            "source_version": "d6-synthetic-osm-v1",
+            "synthetic": true
+          },
+          {
+            "country_code": "SG",
+            "fields": {
+              "address": "SYNTHETIC SHARED ADDRESS",
+              "company_name": "SYNTHETIC READY MIX CONCRETE PLANT B"
+            },
+            "geometry": {
+              "coordinates": [
+                103.8,
+                1.35
+              ],
+              "type": "Point"
+            },
+            "id": "a3ed0753-c445-5ff8-823f-a0101bf6d214",
+            "industry": "ready_mix_concrete_manufacturer",
+            "kind": "map_place",
+            "observed_at": "2026-10-21T00:00:00Z",
+            "permitted_destinations": [
+              "odbl_review_only"
+            ],
+            "provider": "osm",
+            "region": "sg_west_tile8",
+            "rights": {
+              "attribution": "Synthetic offline evidence; © OpenStreetMap contributors",
+              "b2b_prospecting": "unknown",
+              "commercial_internal": "unknown",
+              "crm_storage": "unknown",
+              "csv_export": "unknown",
+              "license_url": "https://www.openstreetmap.org/copyright",
+              "retention": "unknown",
+              "scope": "synthetic_offline_technical_evidence",
+              "source_license": "ODbL-1.0",
+              "storage_partition": "odbl"
+            },
+            "source_record_id": "node/960002",
+            "source_url": "https://www.openstreetmap.org/node/960002",
+            "source_version": "d6-synthetic-osm-v1",
+            "synthetic": true
+          }
+        ],
+        "rejected": 2,
+        "scanned": 5,
+        "strategy": "osm_elements",
+        "synthetic": true
+      }
+    },
+    "overture": {}
+  },
+  "routes": [],
+  "pageErrors": [],
+  "completed": false,
+  "continued_from": "D:/Thoma/Codex files/verdantrock-tech-app/desktop/evidence/d6/attempt-2026-10-21T11-57-33-345Z.json",
+  "stage": "failure-details",
+  "failure": "locator.click: Timeout 18000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '申请来源授权', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled class=\"btn btn--primary\">申请来源授权</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  2 × retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m  33 × retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n\n    at D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\verify-d6.mjs:54:124",
+  "admin_failure_modals": [],
+  "researcher_failure_modals": []
+}

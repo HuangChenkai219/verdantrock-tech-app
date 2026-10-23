@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_fixed_reads_scope_auth_and_fail_closed _________________
+
+api = {'app': <fastapi.applications.FastAPI object at 0x000001FC482A7A10>, 'client': <starlette.testclient.TestClient object...t at 0x000001FC482A6510>, 'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000001FC482A7380>, ...}
+
+    def test_fixed_reads_scope_auth_and_fail_closed(api):
+        c=api['client']
+        response=c.get('/v1/experience/retained-sources?country_code=SG',headers=headers(api))
+>       assert response.status_code==200,response.text
+E       AssertionError: {"api_version":"lead-http.v1","error":{"code":"not_found","fields":[]},"request_id":"371c8129-8e44-45ca-8550-a59f4509694a"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_d9_api.py:8: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d9_api.py::test_fixed_reads_scope_auth_and_fail_closed - As...
+1 failed in 6.42s

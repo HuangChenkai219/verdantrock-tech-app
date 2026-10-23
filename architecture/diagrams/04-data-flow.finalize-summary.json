@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\specs\\04-data-flow.dataflow.json",
+    "sha256": "8e4139e6ef7d6c5e92c5204a897bbeda95baa610c894cd99f97e32b27d46a061",
+    "bytes": 7150
+  },
+  "artifact": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\04-data-flow.html",
+    "sha256": "9b2ccd7bdc66b11774f94083ce27abdd618e310a5837ecd6db99444c50b3b69b",
+    "bytes": 830221
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\04-data-flow.finalize.json",
+    "summaryReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\04-data-flow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\04-data-flow.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-21T12:03:45.967Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7429,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "from": "collect",
+            "to": "normalize",
+            "label": "PlaceRecord",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 4,
+          "stretch": 1.271
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

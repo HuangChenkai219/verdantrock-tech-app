@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "绿磐科技软件总体架构",
+    "locale": "zh-CN",
+    "output": "architecture/diagrams/01-system-overview.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/HuangChenkai219/verdantrock-tech-app.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "36d566a27d36eb3e06f6a2b8e8c5758c246dd353"
+    }
+  },
+  "components": [
+    {
+      "id": "employee",
+      "type": "external",
+      "label": "内部员工",
+      "sublabel": "桌面用户 · 登录后按角色",
+      "tag": "RBAC",
+      "pos": [20, 30],
+      "size": [150, 60]
+    },
+    {
+      "id": "external-sources",
+      "type": "external",
+      "label": "外部数据源",
+      "sublabel": "Overture · OSM · Google · ACRA",
+      "tag": "按许可接入",
+      "pos": [20, 150],
+      "size": [180, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/multi_source/service.py", "line": 82, "end_line": 90 },
+        { "path": "src/verdantrock_leads/b2b_sources/acra/adapter.py", "line": 117, "end_line": 130 }
+      ]
+    },
+    {
+      "id": "wecom-oidc",
+      "type": "external",
+      "label": "企业微信 / OIDC",
+      "sublabel": "身份提供方（规划中）",
+      "tag": "未配置",
+      "pos": [1060, 240],
+      "size": [160, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/wecom_routes.py", "line": 23, "end_line": 43 },
+        { "path": "src/verdantrock_leads/api/oidc_routes.py", "line": 21, "end_line": 24 }
+      ]
+    },
+    {
+      "id": "desktop-shell",
+      "type": "frontend",
+      "label": "Tauri 2 桌面宿主",
+      "sublabel": "Rust + WebView2",
+      "tag": "Windows 隔离",
+      "pos": [300, 30],
+      "size": [170, 60],
+      "sources": [
+        { "path": "desktop/src-tauri/src/main.rs", "line": 1, "end_line": 27 },
+        { "path": "desktop/src-tauri/tauri.conf.json", "line": 1, "end_line": 28 }
+      ]
+    },
+    {
+      "id": "react-spa",
+      "type": "frontend",
+      "label": "React 前端",
+      "sublabel": "Vite · TypeScript · Router",
+      "tag": "五主导航",
+      "pos": [300, 130],
+      "size": [170, 60],
+      "sources": [
+        { "path": "desktop/src/main.tsx", "line": 1, "end_line": 19 },
+        { "path": "desktop/src/config/nav.ts", "line": 20, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "rust-bridge",
+      "type": "backend",
+      "label": "Rust IPC 桥",
+      "sublabel": "固定路径 IPC → HTTP",
+      "tag": "Bearer + 白名单",
+      "pos": [300, 240],
+      "size": [180, 60],
+      "sources": [
+        { "path": "desktop/src-tauri/src/bridge.rs", "line": 1, "end_line": 45 }
+      ]
+    },
+    {
+      "id": "fastapi",
+      "type": "backend",
+      "label": "FastAPI 后端",
+      "sublabel": "lead-http.v1 · 鉴权 · 投影",
+      "tag": "仅 loopback",
+      "pos": [560, 240],
+      "size": [160, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/app.py", "line": 1, "end_line": 40 }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker 后台任务",
+      "sublabel": "计划 · 运行 · 预算 · 心跳",
+      "tag": "守护进程",
+      "pos": [870, 450],
+      "size": [140, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/worker/__main__.py", "line": 13, "end_line": 55 }
+      ]
+    },
+    {
+      "id": "lead-collection",
+      "type": "backend",
+      "label": "线索采集引擎",
+      "sublabel": "扫描 · 清洗 · 去重 · 评分",
+      "tag": "核心业务",
+      "pos": [200, 450],
+      "size": [160, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/runner.py", "line": 44, "end_line": 90 },
+        { "path": "src/verdantrock_leads/scanning.py", "line": 91, "end_line": 120 }
+      ]
+    },
+    {
+      "id": "crm",
+      "type": "backend",
+      "label": "客户管理",
+      "sublabel": "客户 · 跟进 · 商机",
+      "tag": "D2 · 工作区未提交",
+      "pos": [390, 450],
+      "size": [120, 60]
+    },
+    {
+      "id": "material",
+      "type": "backend",
+      "label": "材料研发",
+      "sublabel": "产品 · 试验 · 文件",
+      "tag": "D3 · 工作区未提交",
+      "pos": [540, 450],
+      "size": [120, 60]
+    },
+    {
+      "id": "management",
+      "type": "backend",
+      "label": "系统设置 / 管理",
+      "sublabel": "员工 · 身份 · 配置 · 审计",
+      "tag": "RBAC",
+      "pos": [690, 450],
+      "size": [150, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/api/auth.py", "line": 26, "end_line": 42 }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite 数据存储",
+      "sublabel": "leads · osm · acra · worker",
+      "tag": "本地文件",
+      "pos": [400, 590],
+      "size": [220, 60],
+      "sources": [
+        { "path": "src/verdantrock_leads/storage.py", "line": 14, "end_line": 20 },
+        { "path": "src/verdantrock_leads/storage.py", "line": 69, "end_line": 100 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "本机 loopback 信任边界（仅 127.0.0.1 / dev 隔离）",
+      "wraps": ["desktop-shell", "react-spa", "rust-bridge", "fastapi", "worker", "lead-collection", "crm", "material", "management", "sqlite"]
+    }
+  ],
+  "connections": [
+    { "id": "emp-shell", "from": "employee", "to": "desktop-shell", "label": "操作 / 登录", "fromSide": "right", "toSide": "left" },
+    { "id": "shell-spa", "from": "desktop-shell", "to": "react-spa", "label": "加载 WebView", "fromSide": "bottom", "toSide": "top" },
+    { "id": "spa-bridge", "from": "react-spa", "to": "rust-bridge", "label": "IPC invoke", "fromSide": "bottom", "toSide": "top" },
+    { "id": "bridge-api", "from": "rust-bridge", "to": "fastapi", "label": "HTTP 127.0.0.1", "fromSide": "right", "toSide": "left" },
+    { "id": "api-leads", "from": "fastapi", "to": "lead-collection", "label": "线索 API" },
+    { "id": "api-crm", "from": "fastapi", "to": "crm", "label": "客户 API" },
+    { "id": "api-material", "from": "fastapi", "to": "material", "label": "研发 API" },
+    { "id": "api-mgmt", "from": "fastapi", "to": "management", "label": "身份 / 配置 API" },
+    { "id": "api-worker", "from": "fastapi", "to": "worker", "label": "计划 / 运行" },
+    { "id": "leads-sources", "from": "lead-collection", "to": "external-sources", "label": "采集" },
+    { "id": "leads-db", "from": "lead-collection", "to": "sqlite", "label": "读写" },
+    { "id": "crm-db", "from": "crm", "to": "sqlite", "label": "读写" },
+    { "id": "material-db", "from": "material", "to": "sqlite", "label": "读写" },
+    { "id": "mgmt-db", "from": "management", "to": "sqlite", "label": "读写" },
+    { "id": "api-wecom", "from": "fastapi", "to": "wecom-oidc", "label": "OIDC / WeCom（规划）", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "接入层",
+      "items": [
+        "内部员工通过 Tauri 2 桌面宿主使用；WebView2 加载本地 React 前端",
+        "导航固定为工作台、线索采集、客户管理、材料研发、系统设置五项",
+        "前端不直接访问后端，只经 Rust IPC 调用固定操作"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "运行与业务层",
+      "items": [
+        "FastAPI 暴露 lead-http.v1，统一渲染 Envelope / 分页 / 错误码",
+        "Rust 桥把 api_read / api_review 映射为白名单 HTTP，不接收任意 URL",
+        "Worker 是独立守护进程，按计划与授权执行；API 只做投影"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "数据与安全边界",
+      "items": [
+        "全部服务仅绑定 127.0.0.1；默认 production 模式启动即锁定",
+        "SQLite 为本地文件库（leads / osm_leads / acra_tasks），测试必须用隔离副本",
+        "外部数据源按来源许可与字段策略接入，未授权字段不进入投影"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "未完成 / 规划",
+      "items": [
+        "客户管理与材料研发模块位于工作区但未提交到当前 Git 版本，故不附已提交行号证据",
+        "企业微信 / OIDC 仅有离线流程与配置检查，生产身份未接入",
+        "E-teams 仅有映射预览接口，无实际连接与投递；Release 为 Deferred"
+      ]
+    }
+  ]
+}

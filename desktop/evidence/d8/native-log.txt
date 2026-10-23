@@ -1,0 +1,67 @@
+native-connection
+sg_acra-requested
+sg_acra-draft
+failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 18000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: '仅查询原操作回执', exact: true })
+    - locator resolved to <button class="btn">仅查询原操作回执</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <p>所有操作由服务端校验身份、版本和许可。隔离交接只接受宿主预装的固定离线适配器；不会获得真实来源或销…</p> from <aside role="dialog" class="drawer" aria-modal="false">…</aside> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <p>所有操作由服务端校验身份、版本和许可。隔离交接只接受宿主预装的固定离线适配器；不会获得真实来源或销…</p> from <aside role="dialog" class="drawer" aria-modal="false">…</aside> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    31 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <p>所有操作由服务端校验身份、版本和许可。隔离交接只接受宿主预装的固定离线适配器；不会获得真实来源或销…</p> from <aside role="dialog" class="drawer" aria-modal="false">…</aside> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at action (D:\Thoma\Codex files\verdantrock-tech-app\desktop\scripts\verify-d8.mjs:48:19)
+    at async file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/scripts/verify-d8.mjs:63:33 {
+  log: [
+    "  - waiting for getByRole('button', { name: '仅查询原操作回执', exact: true })",
+    '    - locator resolved to <button class="btn">仅查询原操作回执</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <p>所有操作由服务端校验身份、版本和许可。隔离交接只接受宿主预装的固定离线适配器；不会获得真实来源或销…</p> from <aside role="dialog" class="drawer" aria-modal="false">…</aside> subtree intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <p>所有操作由服务端校验身份、版本和许可。隔离交接只接受宿主预装的固定离线适配器；不会获得真实来源或销…</p> from <aside role="dialog" class="drawer" aria-modal="false">…</aside> subtree intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    31 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <p>所有操作由服务端校验身份、版本和许可。隔离交接只接受宿主预装的固定离线适配器；不会获得真实来源或销…</p> from <aside role="dialog" class="drawer" aria-modal="false">…</aside> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.16.0

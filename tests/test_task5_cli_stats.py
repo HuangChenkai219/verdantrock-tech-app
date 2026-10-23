@@ -27,18 +27,17 @@ def test_cli_countries_and_dry_run_leave_database_unchanged(tmp_path,capsys):
     assert (tmp_path/'formal.sqlite3').read_bytes()==before
 
 
-def test_cli_rule_create_duplicate_report_and_dependency_delete(tmp_path,capsys):
+def test_retired_cli_writes_refused_and_inputs_preserved(tmp_path,capsys):
     from verdantrock_leads.cli import main
     c,config,p=setup(tmp_path);root=write_config(tmp_path,config,c,p)
     r=rule(c); file=tmp_path/'rule.json';file.write_text(r.model_dump_json())
-    assert main(['--config-dir',str(root),'global','rules','add','--input',str(file)])==0
-    capsys.readouterr()
-    # Repeated identical rule is idempotent, a changed quota is a conflict.
-    r.max_records=80;file.write_text(r.model_dump_json())
-    assert main(['--config-dir',str(root),'global','rules','add','--input',str(file)])==2
-    assert 'conflict' in capsys.readouterr().out
-    assert main(['--config-dir',str(root),'global','country','delete','--code','SG'])==2
-    assert 'dependencies' in capsys.readouterr().out
+    before={p.name:p.read_bytes() for p in root.iterdir() if p.is_file()}
+    for command in [['rules','add','--input',str(file)],['country','delete','--code','SG']]:
+        assert main(['--config-dir',str(root),'global',*command])==2
+        value=json.loads(capsys.readouterr().out)
+        assert value['error']=='legacy_configuration_write_disabled'
+        assert value['replacement']=='POST /v1/experience/compile'
+    assert before=={p.name:p.read_bytes() for p in root.iterdir() if p.is_file()}
 
 
 def test_regional_stats_distinguish_facilities_and_company_entities(tmp_path):

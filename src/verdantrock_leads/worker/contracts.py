@@ -8,6 +8,7 @@ from pydantic import Field, field_validator, model_validator
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import CollectionScope, PlanLimits, fingerprint
 from ..b2b_sources.acra.version_binding import FixedSelection
+from ..lead_collection.provider_protocol import ProviderQuery
 
 CODES = {'not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
     'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
@@ -50,7 +51,7 @@ class DailySchedule(SafeModel):
 class TaskSpec(SafeModel):
     scope: CollectionScope
     provider: str = Field(pattern=r'^[a-z0-9_-]{1,60}$')
-    handler: Literal['offline_fixture','local_query','provider']
+    handler: Literal['offline_fixture','local_query','provider','offline_compiled']
     schedule: DailySchedule
     limits: PlanLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
     timeout_seconds: int = Field(default=60, ge=1, le=3600)
@@ -59,6 +60,8 @@ class TaskSpec(SafeModel):
     source_database: str | None = Field(default=None, max_length=1000, repr=False)
     osm_database: str | None = Field(default=None, max_length=1000, repr=False)
     acra_selection: FixedSelection | None = None
+    compiled_query: ProviderQuery | None = None
+    compile_hash: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
 
     @model_validator(mode='after')
     def exact_provider(self):
@@ -66,6 +69,13 @@ class TaskSpec(SafeModel):
         if self.handler=='offline_fixture' and self.provider!='fixture':raise ValueError('fixture_provider_required')
         if self.handler=='local_query' and (self.provider!='sg_acra' or not self.source_database or not self.osm_database):
             raise ValueError('registry_read_paths_required')
+        if self.handler=='offline_compiled' or self.handler=='provider' and self.provider=='osm':
+            query=self.compiled_query
+            if (query is None or self.compile_hash is None or self.provider not in {'osm','overture'} or
+                query.provider!=self.provider or query.country_code!=self.scope.country_code or query.region!=self.scope.region or
+                self.scope.industries!=[query.industry] or self.scope.purposes!=query.purposes or query.budget!=self.limits or
+                self.acra_selection is not None):raise ValueError('compiled_scope_mismatch')
+        elif self.compiled_query is not None or self.compile_hash is not None:raise ValueError('compiled_handler_required')
         return self
 
 
@@ -97,4 +107,5 @@ class StandingAuthorization(SafeModel):
 
 def task_hash(spec:TaskSpec)->str:
     # Preserve pre-M2.1 scope hashes when no provider selection exists.
-    return fingerprint(spec.model_dump(mode='json',exclude={'acra_selection'} if spec.acra_selection is None else set()))
+    excluded={k for k in ('acra_selection','compiled_query','compile_hash') if getattr(spec,k) is None}
+    return fingerprint(spec.model_dump(mode='json',exclude=excluded))

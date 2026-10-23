@@ -114,7 +114,7 @@ class RegistryBridge:
         verification = session.get(CompanyVerification, row.company_id) if session and row.company_id else None
         latest = session.scalar(select(ACRAAction).where(ACRAAction.candidate_id == row.id)
             .order_by(ACRAAction.created_at.desc(), ACRAAction.id.desc())) if session else None
-        return LeadView(id=stable_id('registry_candidate', row.id), candidate_id=row.id,
+        view=LeadView(id=stable_id('registry_candidate', row.id), candidate_id=row.id,
             company_id=row.company_id, revision=latest.id if latest else '0',
             entity_id=stable_id('registered_entity', 'SG-ACRA', row.uen),
             kind='registry_candidate', provider='sg_acra', source_record_id=row.uen,
@@ -131,15 +131,22 @@ class RegistryBridge:
             attribution='ACRA / data.gov.sg; Singapore Open Data Licence 1.0',
             permitted_destinations=['source_review', 'review_csv_company_name'] if can_read else [],
             synthetic=record.synthetic)
+        if session:
+            from .business_ingress import BusinessIngress
+            provenance=BusinessIngress.provenance_session(session,row.id)
+            if provenance:view=view.model_copy(update=dict(storage_scope='isolated_business',persistence=provenance))
+        return view
 
     def suggestions(self, session, record, osm_database):
         return ACRAService(session, self.config, osm_database=osm_database)._links(record)
 
 
 class MapBridge:
-    def __init__(self, path: Path, field_policies: dict | None = None):
+    def __init__(self, path: Path, field_policies: dict | None = None, *, config_dir='config'):
         self.path = Path(path)
         self.field_policies = field_policies
+        self.config_dir=Path(config_dir)
+        self._package=None
 
     def records(self):
         if not allowed('osm', 'company_name', 'odbl', self.field_policies):
@@ -158,23 +165,35 @@ class MapBridge:
                     raise LeadError('rights_denied')
                 if any(not allowed('osm', field, 'odbl', self.field_policies) for field in value.model_dump()):
                     raise LeadError('rights_denied')
+                if value.metadata.get('package_sha256') and not self._package_projection(value):
+                    # No hidden name-filter/count signal from a revoked, test,
+                    # changed, or storage-only package in the employee API.
+                    continue
                 a = con.execute('SELECT assessment_json FROM osm_assessments WHERE source_record_id=? '
                                 'ORDER BY measured_at DESC LIMIT 1', (source_id,)).fetchone()
                 result.append((value, industry, exists, json.loads(a[0]) if a else {}))
         return result, len(rows) > READ_CAP
 
-    @staticmethod
-    def view(record, industry, exists, assessment) -> LeadView:
+    def _package_projection(self,record):
+        from .osm_package import OsmPackage
+        from .osm_ingress import OsmIngress
+        try:
+            if self._package is None:self._package=OsmPackage(self.path.parent,config_dir=self.config_dir)
+            return OsmIngress(self.path,self._package).projection(record)
+        except (ValueError,OSError,sqlite3.Error):return None
+
+    def view(self,record, industry, exists, assessment) -> LeadView:
         if not allowed('osm', 'company_name', 'odbl') or record.source_license != 'ODbL-1.0':
             raise LeadError('rights_denied')
         tags = record.metadata.get('tags') or {}
         suspected = tags.get('industrial') in {'concrete_plant', 'factory'} or tags.get('man_made') == 'works'
         geometry = (dict(type='Point', coordinates=[record.longitude, record.latitude])
                     if record.latitude is not None and record.longitude is not None else None)
-        return LeadView(id=stable_id('map_place', 'osm', record.source_record_id),
+        view=LeadView(id=stable_id('map_place', 'osm', record.source_record_id),
             kind='suspected_facility' if suspected else 'map_place', provider='osm',
             source_record_id=record.source_record_id, source_version=record.source_version,
             country_code=record.country_code, region=record.region,
+            synthetic=bool(record.metadata.get('synthetic',False)),
             fields={'company_name': record.company_name} if record.company_name else {},
             industries=[assessment['industry_category']] if assessment.get('industry_category') else list(record.taxonomy),
             geometry=geometry, coordinate_kind=record.metadata.get('coordinate_kind'), review_status='pending',
@@ -182,3 +201,22 @@ class MapBridge:
                                sales='pending', contact='unknown', purchase_need='unknown'),
             source_url=record.source_url, source_license=record.source_license,
             attribution='© OpenStreetMap contributors; ODbL 1.0', permitted_destinations=['odbl_review_only'])
+        if record.metadata.get('package_sha256'):
+            from .osm_package import OsmPackage
+            from .osm_ingress import OsmIngress
+            if record.metadata.get('synthetic'):
+                view=view.model_copy(update=dict(storage_scope='synthetic_test',permitted_destinations=['odbl_review_only']))
+            # Nothing is disclosed merely because a row carries a package marker.
+            try:
+                permission=self._package_projection(record)
+                if permission:
+                    fields={k:v for k,v in dict(company_name=record.company_name,address=record.address).items() if k in permission['fields'] and v}
+                    destinations=['odbl_review_only','map_api:provenance']+['map_api:'+k for k in fields]
+                    if 'industry_category' in permission['fields']:destinations.append('map_api:industry')
+                    if permission['geometry']:destinations+=['map_api:geometry','map_display']
+                    if permission['association']:destinations.append('map_api:association')
+                    view=view.model_copy(update=dict(fields=fields,permitted_destinations=destinations,storage_scope='isolated_business',
+                        persistence=dict(committed=True,partition='odbl',execution_id=permission['execution_id'],execution_ids=[permission['execution_id']],policy_hash=permission['policy_hash'],
+                            input_origin='approved_real_osm_package',production_authorized=False)))
+            except (ValueError,OSError,sqlite3.Error):pass
+        return view

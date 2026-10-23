@@ -73,7 +73,7 @@ class RelationshipService:
                 ReviewItem.reason == REASON).order_by(ReviewItem.id).limit(1000)).all()
             return [self._view(session, row) for row in items]
 
-    def propose(self, candidate_id: str, place_id: str, permission: RelationshipPermission):
+    def propose(self, candidate_id: str, place_id: str, permission: RelationshipPermission, *, command=None):
         self.app.require_write()
         permission = RelationshipPermission.model_validate(permission.model_dump())
         self._permission(permission)
@@ -85,16 +85,39 @@ class RelationshipService:
             identity = stable_id('operates_place', candidate_id, place_id)
             existing = session.scalar(select(ReviewItem).where(ReviewItem.source_provider == PROVIDER,
                 ReviewItem.source_record_id == identity, ReviewItem.reason == REASON))
-            if existing:
+            signature=fingerprint(dict(candidate_id=candidate_id,place_id=place_id,permission=permission.model_dump(mode='json'),command=command)) if command else None
+            if command:
+                prior=session.scalar(select(ReviewAction).where(ReviewAction.operation_id==command['operation_id']))
+                if prior:
+                    note=json.loads(prior.evidence_note or '{}')
+                    if not existing or prior.review_id!=existing.id or note.get('proposal_hash')!=signature:raise LeadError('operation_conflict')
+                    return self._view(session,existing)
+                current=self._view(session,existing)['revision'] if existing else '0'
+                if command['expected_revision']!=current:raise LeadError('revision_conflict')
+            if existing and not command:
                 return self._view(session, existing)
             refs = dict(schema_version='lead-collection.v1', candidate_id=candidate_id, place_id=place_id,
                 source_versions=[record.source_version, place.source_version],
                 permission=permission.model_dump(mode='json'))
-            item = ReviewItem(source_provider=PROVIDER, source_record_id=identity, reason=REASON,
+            item = existing or ReviewItem(source_provider=PROVIDER, source_record_id=identity, reason=REASON,
                 evidence_json=json.dumps(refs), status='open')
-            session.add(item)
+            if not existing:session.add(item)
             session.flush()
+            if command:
+                apply_action(session,item.id,'note',command['actor'],command['reason'],operation_id=command['operation_id'],
+                    evidence_note=json.dumps(dict(proposal_hash=signature,requested_action='propose')),expected_status=item.status)
+                session.flush()
             return self._view(session, item)
+
+    def operation(self,key,actor):
+        with session_at(self.app.database) as session:
+            event=session.scalar(select(ReviewAction).where(ReviewAction.operation_id==key,ReviewAction.actor==actor))
+            if not event:return dict(state='not_found',operation_id=key,receipt=None)
+            item=session.get(ReviewItem,event.review_id)
+            if not item or item.source_provider!=PROVIDER:raise LeadError('not_found')
+            row=self._view(session,item)
+            return dict(state='persisted',operation_id=key,receipt=dict(relationship_id=row['relationship_id'],candidate_id=row['candidate_id'],
+                revision=event.id,action_id=event.id,status=STATES.get(event.new_status,'unknown'),replayed=True))
 
     def review(self, command: RelationshipCommand):
         self.app.require_write()

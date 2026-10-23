@@ -71,6 +71,8 @@ class LeadView(SafeModel):
     permitted_destinations: list[str]
     synthetic: bool = False
     field_evidence: dict[str, dict] = Field(default_factory=dict)
+    storage_scope: Literal['business','synthetic_test','isolated_business'] = 'business'
+    persistence: dict = Field(default_factory=dict)
 
 
 class QueryPage(SafeModel):

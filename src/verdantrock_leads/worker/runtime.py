@@ -79,7 +79,7 @@ class Worker:
 
     def execute(self,context):
         spec=TaskSpec.model_validate(context.run['spec']);context.check()
-        if spec.handler=='provider':
+        if spec.handler in {'provider','offline_compiled'}:
             self.service._provider_gate(spec)
             return self.service.provider_registry.adapter.execute(context)
         if spec.handler=='local_query':

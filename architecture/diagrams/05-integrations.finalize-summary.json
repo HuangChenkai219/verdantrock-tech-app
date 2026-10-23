@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\specs\\05-integrations.architecture.json",
+    "sha256": "e607120b57bb9b271fa744daab9454b2d64cc93a3a2e29fac52e33810c41b647",
+    "bytes": 6345
+  },
+  "artifact": {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\05-integrations.html",
+    "sha256": "e63b08c107e91a160716339256d1d5c5f2e21ae1c1af798f3a4cf72fa7ebd4b6",
+    "bytes": 832057
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\05-integrations.finalize.json",
+    "summaryReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\05-integrations.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\architecture\\diagrams\\05-integrations.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-21T12:03:45.967Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8032,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "svc-db",
+            "from": "source-service",
+            "to": "db",
+            "label": "来源记录写入",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "id": "api-acra",
+            "from": "api",
+            "to": "acra-adapter",
+            "label": "登记批量",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            454,
+            215
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "source-service → db crosses api → acra-adapter: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

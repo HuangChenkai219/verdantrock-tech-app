@@ -1,0 +1,36 @@
+failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    103.72613079999996,
+    1.3299808999999998,
+    103.75632602499996,
++   1.3475897624999995
+-   1.3475897624999997
+  ]
+
+    at file:///D:/Thoma/Codex%20files/verdantrock-tech-app/desktop/scripts/verify-d10.mjs:64:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    103.72613079999996,
+    1.3299808999999998,
+    103.75632602499996,
+    1.3475897624999995
+  ],
+  expected: [
+    103.72613079999996,
+    1.3299808999999998,
+    103.75632602499996,
+    1.3475897624999997
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.16.0

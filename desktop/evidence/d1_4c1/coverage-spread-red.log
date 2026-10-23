@@ -1,0 +1,15 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name _
+
+    def test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name():
+        live=coverage.inventory()
+        fields=[c for c in live['controls'] if c['scope']=='desktop' and c['file']=='src/api/ConfigurationForm.tsx' and c['tag'] in {'input','select','textarea'}]
+>       assert fields and all(c['attributes'].get('disabled')=='{locked}' for c in fields)
+E       AssertionError: assert ([{'id': 'desktop:5abcf8ea30293603a54f:1', 'scope': 'desktop', 'file': 'src/api/ConfigurationForm.tsx', 'line': 21, ......{'id': 'desktop:379b9c92bca228b32857:1', 'scope': 'desktop', 'file': 'src/api/ConfigurationForm.tsx', 'line': 25, ...}] and False)
+E        +  where False = all(<generator object test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name.<locals>.<genexpr> at 0x0000028F86F9EC00>)
+
+tests\test_feature_coverage.py:106: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_coverage.py::test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name
+1 failed in 7.04s
