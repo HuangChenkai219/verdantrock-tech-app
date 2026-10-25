@@ -1,0 +1,45 @@
+.........F.                                                              [100%]
+================================== FAILURES ===================================
+__________ test_orphan_internal_worker_is_not_ignored_before_restart __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022464276D70>
+
+    def test_orphan_internal_worker_is_not_ignored_before_restart(monkeypatch):
+        import psutil,json,tempfile
+        from uuid import uuid4
+        root=Path.cwd()/'.pytest-tmp'
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            identity=str(uuid4());directory=Path(tmp)/('d1_3_'+identity);directory.mkdir()
+            (directory/'settings.json').write_text(json.dumps({'port':18765}))
+            monkeypatch.setattr(ws,'port_available',lambda port:True)
+            class Orphan:
+                pid=987654
+                info={'cmdline':['python',str(ws.SCRIPT),'--internal-worker','--id',identity,'--run',str(uuid4())]}
+            monkeypatch.setattr(psutil,'process_iter',lambda attrs:[Orphan()])
+>           assert ws.foreign_running(directory)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_startup.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+directory = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/tmpchzfzb0r/d1_3_eec49723-64ba-499e-981b-d06904a83e65')
+
+    def foreign_running(directory):
+        # A prior D1.3 supervisor or any unknown listener is never stopped, adopted
+        # into ownership, or given rewritten credentials by this manager.
+        port=read_json(directory/'settings.json')['port']
+        if not port_available(port):return True
+        try:
+            import psutil
+        except ImportError:raise WorkspaceError('process_inspection_unavailable') from None
+        # A Windows venv redirector can be our supervisor's ancestor. It is not a
+        # second service. All other same-workspace internal processes are blockers.
+        try:ancestors={p.pid for p in psutil.Process().parents()}
+>       except psutil.Error:raise WorkspaceError('process_inspection_unavailable') from None
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       d4_workspaces.WorkspaceError: process_inspection_unavailable
+
+scripts\d4_workspaces.py:325: WorkspaceError
+=========================== short test summary info ===========================
+FAILED tests/test_d19_startup.py::test_orphan_internal_worker_is_not_ignored_before_restart
+1 failed, 10 passed in 47.69s

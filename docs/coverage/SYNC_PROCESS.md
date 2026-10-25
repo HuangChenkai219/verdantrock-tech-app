@@ -80,3 +80,5 @@ TypeScript AST提取原生输入、按钮、链接、事件控件、共享Table/
 2026-10-21 D6：统一配置/字段/地图/质量/所属进程接线仍逐功能分开状态。固定离线Provider夹具JSON/Parquet/CSV加入既有源码指纹范围（扩大检查，不自动接受hash）；来源协议自身也校验固定digest。API全components变签先按历史OpenAPI逐operation比较，新增/变化契约另行审阅，不据全局DTO变签升级历史业务状态。D6结果synthetic与ingested=false、E-teams preview与实际发送、进程存活与业务健康必须分别登记。重启续测仅原key查询或读取已提交ID，不重放已通过写入；失败attempt证据保留。
 
 2026-10-21 D7：测试持久化必须同时记录storage_scope=synthetic_test、business_ingested=false；Worker完成、目标提交与真实业务候选分别验收。来源ID相同不能跨测试/业务命名空间解析企业或字段许可。Provider扫描/内部去重与存储重放计数分开；字段许可须在搜索/排序/总量之前投影。D7固定来源enum之外不开放任意入库接口。真实来源仍未验证，旧父问题不由测试子项关闭。
+
+2026-10-25 D18：原Worker迁移env/versions及受影响M2 Worker回归测试纳入源码指纹范围，新增反例验证迁移漂移必须复核；不降低任何门禁。共同DTO增加引起197项旧API全components签名变化，逐operation对象比较保持一致，DailySchedule/RunResource变化单列审阅。新49控件按实际表单/事件/固定Rust枚举/API/回执上下文分类；原生主流程与最终EXE受影响补验分开引用，不能将synthetic处理或常设离线委托升级为真实来源/生产授权。

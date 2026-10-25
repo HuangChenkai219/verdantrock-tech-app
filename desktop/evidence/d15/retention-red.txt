@@ -1,0 +1,24 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_protocol_failure_diagnostic_obeys_earlier_grant_expiry _________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d15-retention-red/test_protocol_failure_diagnost0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B214B78640>
+
+    def test_protocol_failure_diagnostic_obeys_earlier_grant_expiry(tmp_path,monkeypatch):
+        from datetime import timedelta
+        from verdantrock_leads.b2b_sources.acra import adapter
+        from test_d14_capture import successful_capture
+        original=adapter.rights_for;expiry=datetime.now(timezone.utc)+timedelta(minutes=5)
+        monkeypatch.setattr(adapter,'rights_for',lambda *a:original(*a).model_copy(update={'expires_at':expiry}))
+        value=payload();value['success']=False
+        _,result,_,_=successful_capture(tmp_path,monkeypatch,raw=json.dumps(value).encode())
+>       assert datetime.fromisoformat(result['schema_diagnostic']['retention_until'])<=expiry
+E       AssertionError: assert datetime.datetime(2026, 11, 22, 12, 48, 27, 387625, tzinfo=datetime.timezone.utc) <= datetime.datetime(2026, 10, 23, 12, 53, 27, 61286, tzinfo=datetime.timezone.utc)
+E        +  where datetime.datetime(2026, 11, 22, 12, 48, 27, 387625, tzinfo=datetime.timezone.utc) = <built-in method fromisoformat of type object at 0x00007FFC658F9270>('2026-11-22T12:48:27.387625+00:00')
+E        +    where <built-in method fromisoformat of type object at 0x00007FFC658F9270> = datetime.fromisoformat
+
+tests\test_d15_datastore.py:201: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_protocol_failure_diagnostic_obeys_earlier_grant_expiry
+1 failed, 38 deselected in 4.99s

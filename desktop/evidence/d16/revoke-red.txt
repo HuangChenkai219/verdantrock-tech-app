@@ -1,0 +1,53 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_revocation_cannot_commit_between_final_verify_and_target_commit _____
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002377F904440>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023745683E10>
+
+    def test_revocation_cannot_commit_between_final_verify_and_target_commit(publication,monkeypatch):
+        from concurrent.futures import ThreadPoolExecutor,TimeoutError
+        from threading import Event
+        from verdantrock_leads.lead_collection.acra_reception import AcraReception
+        from verdantrock_leads.management.contracts import ApprovalDecision
+        import test_d12_worker
+        p=publication;review={}
+        def receive(p):
+            row,_,_,a=seal(p);review.update(a)
+            return AcraReception(p['m'],row['id'],config_dir='config'),row
+        monkeypatch.setattr(test_d12_worker,'receive',receive)
+        worker,adapter,_=test_d12_worker.approved(p)
+        spec=p['e']['spec'].model_copy(update={'limits':p['e']['spec'].limits.model_copy(update={'max_requests':0})})
+        batch=adapter.batch(spec);started=Event();future=[]
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            def revoke():
+                started.set()
+                return p['m'].decision(p['actors']['admin'],'d16-race-revoke',review['revision'],review['id'],
+                    ApprovalDecision(action='revoke',reason='SYNTHETIC concurrent revocation'))
+            def point(name):
+                if name!='before_commit':return
+                future.append(pool.submit(revoke));assert started.wait(2)
+                with pytest.raises(TimeoutError):future[0].result(timeout=.2)
+>           receipt=adapter.ingress.persist(batch,execution_id='d16-serialized-admission',plan_id='p',actor='fixture',countries=['SG'],failpoint=point)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d16_projection.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\lead_collection\business_ingress.py:129: in persist
+    if failpoint:failpoint('before_commit')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'before_commit'
+
+    def point(name):
+        if name!='before_commit':return
+        future.append(pool.submit(revoke));assert started.wait(2)
+>       with pytest.raises(TimeoutError):future[0].result(timeout=.2)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TimeoutError
+
+tests\test_d16_projection.py:270: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_revocation_cannot_commit_between_final_verify_and_target_commit
+1 failed, 23 deselected in 13.13s

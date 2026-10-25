@@ -1,0 +1,62 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_____ test_actual_persistent_timeout_is_consumed_unknown_and_not_ingested _____
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d11-red/test_actual_persistent_timeout0')
+
+    def test_actual_persistent_timeout_is_consumed_unknown_and_not_ingested(tmp_path):
+>       from verdantrock_leads.lead_collection.trial_status import trial_status
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.trial_status'
+
+tests\test_d11_trial_status.py:15: ModuleNotFoundError
+_____ test_missing_or_tampered_evidence_never_becomes_ready[intent.json] ______
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d11-red/test_missing_or_tampered_evide0')
+name = 'intent.json'
+
+    @pytest.mark.parametrize('name',['intent.json','attempt-consumed.json','request-result.json','integrity.json'])
+    def test_missing_or_tampered_evidence_never_becomes_ready(tmp_path,name):
+>       from verdantrock_leads.lead_collection.trial_status import trial_status
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.trial_status'
+
+tests\test_d11_trial_status.py:29: ModuleNotFoundError
+_ test_missing_or_tampered_evidence_never_becomes_ready[attempt-consumed.json] _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d11-red/test_missing_or_tampered_evide1')
+name = 'attempt-consumed.json'
+
+    @pytest.mark.parametrize('name',['intent.json','attempt-consumed.json','request-result.json','integrity.json'])
+    def test_missing_or_tampered_evidence_never_becomes_ready(tmp_path,name):
+>       from verdantrock_leads.lead_collection.trial_status import trial_status
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.trial_status'
+
+tests\test_d11_trial_status.py:29: ModuleNotFoundError
+_ test_missing_or_tampered_evidence_never_becomes_ready[request-result.json] __
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d11-red/test_missing_or_tampered_evide2')
+name = 'request-result.json'
+
+    @pytest.mark.parametrize('name',['intent.json','attempt-consumed.json','request-result.json','integrity.json'])
+    def test_missing_or_tampered_evidence_never_becomes_ready(tmp_path,name):
+>       from verdantrock_leads.lead_collection.trial_status import trial_status
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.trial_status'
+
+tests\test_d11_trial_status.py:29: ModuleNotFoundError
+____ test_missing_or_tampered_evidence_never_becomes_ready[integrity.json] ____
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d11-red/test_missing_or_tampered_evide3')
+name = 'integrity.json'
+
+    @pytest.mark.parametrize('name',['intent.json','attempt-consumed.json','request-result.json','integrity.json'])
+    def test_missing_or_tampered_evidence_never_becomes_ready(tmp_path,name):
+>       from verdantrock_leads.lead_collection.trial_status import trial_status
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.trial_status'
+
+tests\test_d11_trial_status.py:29: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d11_trial_status.py::test_actual_persistent_timeout_is_consumed_unknown_and_not_ingested
+FAILED tests/test_d11_trial_status.py::test_missing_or_tampered_evidence_never_becomes_ready[intent.json]
+FAILED tests/test_d11_trial_status.py::test_missing_or_tampered_evidence_never_becomes_ready[attempt-consumed.json]
+FAILED tests/test_d11_trial_status.py::test_missing_or_tampered_evidence_never_becomes_ready[request-result.json]
+FAILED tests/test_d11_trial_status.py::test_missing_or_tampered_evidence_never_becomes_ready[integrity.json]
+5 failed in 0.75s

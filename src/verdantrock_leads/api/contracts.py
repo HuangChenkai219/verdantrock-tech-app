@@ -149,12 +149,14 @@ class RunResource(SafeModel):
     scope_hash: str
     authorization_id: str | None = None
     status: Literal['queued','running','completed','partial','blocked','waiting','needs_reconciliation',
-        'failed','cancelled','skip_unchanged']
+        'failed','cancelled','skip_unchanged','paused']
     created_at: str
     started_at: str | None = None
     ended_at: str | None = None
     heartbeat_at: str | None = None
     cancel_requested: bool
+    pause_requested: bool = False
+    paused_at: str | None = None
     checkpoint: dict[str,int]
     source_version: str | None = None
     error_code: str | None = None

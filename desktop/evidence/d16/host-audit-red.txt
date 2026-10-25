@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_real_host_evidence_rejection_is_audited_without_source_values ______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000022CFB590440>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022CFC2B3E10>
+
+    def test_real_host_evidence_rejection_is_audited_without_source_values(publication,monkeypatch):
+        from verdantrock_leads.lead_collection import acra_projection as b
+        monkeypatch.setattr(b,'fixed_capture',lambda:(_ for _ in ()).throw(ValueError('capture_evidence_invalid')))
+        p=publication
+        with pytest.raises(ValueError):b.receive_pending_projection(p['m'],p['actors']['admin'],'d16-invalid-host',
+            authorization_id=str(uuid4()),authorization_revision='1',config_dir='config')
+        with p['m'].connect() as con:
+>           assert con.execute("SELECT count(*) FROM audit WHERE action='acra_projection_validation'").fetchone()[0]==1
+E           assert 0 == 1
+
+tests\test_d16_projection.py:284: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_real_host_evidence_rejection_is_audited_without_source_values
+1 failed, 24 deselected in 8.71s

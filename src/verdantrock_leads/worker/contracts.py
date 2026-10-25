@@ -16,7 +16,8 @@ CODES = {'not_found','invalid_input','protected_database','authority_path_mismat
     'source_rights','source_version_changed','frequency_limit','run_budget','request_budget','cost_budget',
     'lease_lost','cancelled','task_timeout','unsafe_resume','handler_failed','waiting','completed',
     'interrupted','worker_stopped','step_conflict','operation_conflict','resource_limit','schema_version',
-    'provider_error','provider_request_mapped','provider_checkpoint','provider_completed'}
+    'provider_error','provider_request_mapped','provider_checkpoint','provider_completed',
+    'run_paused','emergency_stopped'}
 
 
 class WorkerError(Exception):
@@ -28,6 +29,7 @@ class WorkerError(Exception):
 class DailySchedule(SafeModel):
     timezone: str = 'UTC'
     local_time: str = Field(default='09:00:00', pattern=r'^\d\d:\d\d:\d\d$')
+    local_times: list[str] | None = Field(default=None, min_length=1, max_length=24)
     anchor_date: date
     every_days: int = Field(default=1, ge=1, le=365)
     missed_policy: Literal['skip','coalesce'] = 'skip'
@@ -46,6 +48,20 @@ class DailySchedule(SafeModel):
         h,m,s=map(int,value.split(':'))
         if h>23 or m>59 or s>59:raise ValueError('invalid_time')
         return value
+
+    @field_validator('local_times')
+    @classmethod
+    def valid_times(cls,values):
+        import re
+        if values is None:return None
+        result=[]
+        for value in values:
+            if not re.fullmatch(r'\d\d:\d\d(?::\d\d)?',value):raise ValueError('invalid_time')
+            normalized=value if len(value)==8 else value+':00'
+            cls.valid_time(normalized)
+            if normalized in result:raise ValueError('duplicate_time')
+            result.append(normalized)
+        return sorted(result)
 
 
 class TaskSpec(SafeModel):
@@ -108,4 +124,6 @@ class StandingAuthorization(SafeModel):
 def task_hash(spec:TaskSpec)->str:
     # Preserve pre-M2.1 scope hashes when no provider selection exists.
     excluded={k for k in ('acra_selection','compiled_query','compile_hash') if getattr(spec,k) is None}
-    return fingerprint(spec.model_dump(mode='json',exclude=excluded))
+    value=spec.model_dump(mode='json',exclude=excluded)
+    if spec.schedule.local_times is None:value['schedule'].pop('local_times',None)
+    return fingerprint(value)

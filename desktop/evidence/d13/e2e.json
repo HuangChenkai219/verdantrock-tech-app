@@ -1,0 +1,301 @@
+{
+  "date": "2026-10-23T10:10:58.046Z",
+  "workspace": "ef151835-3b43-4867-a554-b74925266a2d",
+  "exeSha256": "c25583ccfb0b8fe32c5668fb659f4670c2ff1838ba0170c607e1e7d7111e3f6e",
+  "checks": {
+    "datastore_and_pbf_approval_status": true,
+    "received_seal_real_status_ui": true,
+    "native_connection": true,
+    "original_control_receipt_recovered": true,
+    "sg_acra_approved_worker": true,
+    "sg_acra_result_ui": true,
+    "sg_acra_database_ui": true,
+    "restart_receipt_and_query": true,
+    "datastore_protocol_receipt": true,
+    "received_commit_counts_and_restart_status_ui": true,
+    "synthetic_received_candidates_query": true,
+    "permissions_and_enum": true,
+    "sales_pending_crm_blocked": true
+  },
+  "records": {
+    "sg_acra": {
+      "request_id": "7e271a58-06da-454e-9543-b36ce39f3b28",
+      "publication_id": "78f27474-a64b-4cfb-a5ce-65e982a13267",
+      "plan_id": "1ddce3f0-5277-4e62-af56-e4501eef3639",
+      "execution_id": "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20",
+      "batch": {
+        "blocked_reason": null,
+        "business_ingested": false,
+        "execution_id": "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20",
+        "ingested": true,
+        "input_origin": "synthetic_capture_test",
+        "new_collection": false,
+        "persistence": {
+          "actor": "worker:m2_fixture_088fe562-02f8-5e7b-82a2-4bc8fa8558f0",
+          "batch_id": "cac70ffe-3bf5-530b-a04c-c1c9815a15ff",
+          "business_ingested": false,
+          "candidate_ids": [
+            "e06820aa-f975-4405-9f77-ecb3fefd03e4"
+          ],
+          "committed": true,
+          "committed_at": "2026-10-23T10:11:39.249703+00:00",
+          "content_hash": "7c3a7e532a9d64b6af345f17d94c6407c8573da4ab30c12f9090db95bda00279",
+          "counts": {
+            "created": 1,
+            "duplicate": 0,
+            "new_observations": 0,
+            "pending_review": 1,
+            "skipped": 0
+          },
+          "execution_id": "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20",
+          "ingested": true,
+          "input_origin": "synthetic_capture_test",
+          "lead_ids": [
+            "7ebb5fe2-19f2-534f-b1cb-58b6b1895f78"
+          ],
+          "new_collection": false,
+          "plan_id": "1ddce3f0-5277-4e62-af56-e4501eef3639",
+          "production_authorized": false,
+          "provider_counts": {
+            "duplicates": 0,
+            "rejected": 0,
+            "scanned": 1,
+            "selected": 1
+          },
+          "snapshot_id": "96d463c7-06a0-5029-a74f-e6d1158e0417",
+          "storage_scope": "synthetic_test",
+          "synthetic": true
+        },
+        "production_authorized": false,
+        "records": [],
+        "storage_scope": "synthetic_test",
+        "synthetic": true,
+        "worker_status": "completed"
+      },
+      "query_rows": [
+        {
+          "allowed_fields": [],
+          "attribution": "ACRA / data.gov.sg; Singapore Open Data Licence 1.0",
+          "blocked_fields": [
+            "address",
+            "company_name",
+            "email",
+            "geometry",
+            "industry",
+            "phone",
+            "registration",
+            "website"
+          ],
+          "candidate_id": null,
+          "company_id": null,
+          "confirmations": {
+            "contact": "unknown",
+            "existence": "unknown",
+            "factory": "unknown",
+            "industry": "unknown",
+            "production": "unknown",
+            "purchase_need": "unknown",
+            "sales": "pending"
+          },
+          "country_code": "SG",
+          "entity_id": "861aab0d-6875-549b-b7c1-2da861a20a85",
+          "fields": {},
+          "geometry": null,
+          "id": "7ebb5fe2-19f2-534f-b1cb-58b6b1895f78",
+          "industries": [],
+          "kind": "map_place",
+          "map_display": "blocked",
+          "persistence": {
+            "batch_ids": [
+              "cac70ffe-3bf5-530b-a04c-c1c9815a15ff"
+            ],
+            "committed": true,
+            "execution_ids": [
+              "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20"
+            ],
+            "input_origin": "synthetic_capture_test",
+            "new_collection": false,
+            "plan_ids": [
+              "1ddce3f0-5277-4e62-af56-e4501eef3639"
+            ],
+            "production_authorized": false,
+            "quality": "registry_only_pending_independent_review",
+            "source_evidence_references": [
+              "acra-reception:f3e1e67e-b603-4fbd-82dd-f69e5743cb54:6e007549796179750955704a85a1daf5a3d9373bed9bd513aa813c6ee8ed6817"
+            ],
+            "storage_scope": "synthetic_test",
+            "synthetic": true
+          },
+          "provider": "sg_acra",
+          "region": null,
+          "registration": null,
+          "review_status": "staged",
+          "revision": "0",
+          "source_license": "Singapore Open Data Licence 1.0",
+          "source_record_id": null,
+          "source_url": null,
+          "source_version": null,
+          "storage_scope": "synthetic_test",
+          "synthetic": true
+        }
+      ]
+    },
+    "reception_status": {
+      "bbbike": {
+        "can_download": false,
+        "can_submit_extract": false,
+        "custom_extract": "https://extract.bbbike.org/",
+        "directory": "https://download.bbbike.org/osm/bbbike/Singapore/",
+        "directory_reviewed_on": "2026-10-23",
+        "exact_file_bytes": null,
+        "file_sha256": null,
+        "file_updated_at": null,
+        "listed_pbf_size": "37 MB (rounded directory display)",
+        "maximum_file_bytes": 33554432,
+        "parser_bridge": "implemented_file_provenance_not_overpass_wire",
+        "qualified_local_asset": false,
+        "status": "READY_PENDING_ASSET_AND_OWNER_APPROVAL"
+      },
+      "can_execute": false,
+      "datastore": {
+        "can_execute": false,
+        "cost_usd": "0",
+        "country_code": "SG",
+        "credentials": false,
+        "dataset_release": "unknown_in_search_response; page reports 2026-10-14",
+        "endpoint": "https://data.gov.sg/api/action/datastore_search",
+        "fallback": false,
+        "fields_verified_by_live_response": false,
+        "maximum_records": 10,
+        "maximum_requests": 1,
+        "maximum_response_bytes": 262144,
+        "method": "GET",
+        "pagination": false,
+        "parameters": {
+          "fields": "uen,entity_name,entity_type_description,entity_status_description,registration_incorporation_date,primary_ssic_code",
+          "filters": "{\"primary_ssic_code\":\"23951\",\"entity_type_description\":\"Local Company\"}",
+          "limit": 10,
+          "offset": 0,
+          "resource_id": "d_c0650f23e94c42e7a20921f4c5b75c24"
+        },
+        "production_authorized": false,
+        "redirects": false,
+        "retries": 0,
+        "ssic_version": "2025",
+        "status": "READY_PENDING_OWNER_APPROVAL",
+        "timeout_seconds": 30,
+        "url": "https://data.gov.sg/api/action/datastore_search?resource_id=d_c0650f23e94c42e7a20921f4c5b75c24&limit=10&offset=0&fields=uen%2Centity_name%2Centity_type_description%2Centity_status_description%2Cregistration_incorporation_date%2Cprimary_ssic_code&filters=%7B%22primary_ssic_code%22%3A%2223951%22%2C%22entity_type_description%22%3A%22Local+Company%22%7D",
+        "wall_timeout_seconds": 35
+      },
+      "external_authorization_installed": false,
+      "new_external_requests": 0,
+      "production_authorized": false,
+      "proposed_limits": {
+        "cost_usd": "0",
+        "maximum_csv_bytes": 2097152,
+        "maximum_polls": 1,
+        "maximum_requests": 6,
+        "maximum_rows": 10,
+        "maximum_total_bytes": 3145728,
+        "redirects": false,
+        "retries": 0
+      },
+      "protocol_semantics": "Datastore: documented GET query parameters, actual schema/filter pending independently approved response; Filtered Download: documented GET JSON body",
+      "runs": [
+        {
+          "error_code": "completed",
+          "execution_id": "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20",
+          "plan_id": "1ddce3f0-5277-4e62-af56-e4501eef3639",
+          "result": {
+            "blocked_reason": null,
+            "business_ingested": false,
+            "execution_id": "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20",
+            "ingested": true,
+            "input_origin": "synthetic_capture_test",
+            "new_collection": false,
+            "persistence": {
+              "actor": "worker:m2_fixture_088fe562-02f8-5e7b-82a2-4bc8fa8558f0",
+              "batch_id": "cac70ffe-3bf5-530b-a04c-c1c9815a15ff",
+              "business_ingested": false,
+              "candidate_ids": [
+                "e06820aa-f975-4405-9f77-ecb3fefd03e4"
+              ],
+              "committed": true,
+              "committed_at": "2026-10-23T10:11:39.249703+00:00",
+              "content_hash": "7c3a7e532a9d64b6af345f17d94c6407c8573da4ab30c12f9090db95bda00279",
+              "counts": {
+                "created": 1,
+                "duplicate": 0,
+                "new_observations": 0,
+                "pending_review": 1,
+                "skipped": 0
+              },
+              "execution_id": "c9fb4cbb-fd3c-5b4c-8228-f4273479bf20",
+              "ingested": true,
+              "input_origin": "synthetic_capture_test",
+              "lead_ids": [
+                "7ebb5fe2-19f2-534f-b1cb-58b6b1895f78"
+              ],
+              "new_collection": false,
+              "plan_id": "1ddce3f0-5277-4e62-af56-e4501eef3639",
+              "production_authorized": false,
+              "provider_counts": {
+                "duplicates": 0,
+                "rejected": 0,
+                "scanned": 1,
+                "selected": 1
+              },
+              "snapshot_id": "96d463c7-06a0-5029-a74f-e6d1158e0417",
+              "storage_scope": "synthetic_test",
+              "synthetic": true
+            },
+            "production_authorized": false,
+            "records": [],
+            "storage_scope": "synthetic_test",
+            "synthetic": true,
+            "worker_status": "completed"
+          },
+          "status": "completed"
+        }
+      ],
+      "seal": {
+        "allowed_fields": [
+          "company_name"
+        ],
+        "blocked_reasons": [],
+        "capture_id": "f3e1e67e-b603-4fbd-82dd-f69e5743cb54",
+        "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+        "external_execution_enabled": false,
+        "new_real_collection": false,
+        "origin": "synthetic_datastore_test",
+        "production_authorized": false,
+        "protocol": "datastore_search",
+        "records": 1,
+        "sha256": "6e007549796179750955704a85a1daf5a3d9373bed9bd513aa813c6ee8ed6817",
+        "source_request_id": "0fc5c1da-c12e-4eef-bf29-3fe5f77b4ffe",
+        "source_version": "datastore-observation-sha256:856e85d9a36c36541ea248566f0a9f842a67ad4648806dcb451974bac5580c84",
+        "statistics": {
+          "committed": 0,
+          "fetched": 1,
+          "inactive_excluded": 0,
+          "valid_candidates": 1
+        },
+        "synthetic": true
+      },
+      "status": "SYNTHETIC_SEAL_VERIFIED"
+    },
+    "permission_denied": {
+      "code": "forbidden",
+      "fields": [],
+      "request_id": "c31aefe8-dfaa-4f6e-b7e6-ce750fe0b8b2",
+      "status": 403
+    }
+  },
+  "routes": [],
+  "pageErrors": [],
+  "completed": true,
+  "stage": "complete",
+  "new_external_requests": 0,
+  "synthetic": true,
+  "new_real_business_ingress": false
+}

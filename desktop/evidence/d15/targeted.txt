@@ -1,0 +1,17 @@
+.......................................................................F [100%]
+================================== FAILURES ===================================
+__________________ test_host_evidence_hardlinks_are_rejected __________________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d15-green/test_host_evidence_hardlinks_a0')
+
+    def test_host_evidence_hardlinks_are_rejected(tmp_path):
+        import os
+        from verdantrock_leads.lead_collection.acra_capture_host import load
+>       path=tmp_path/'record.json';path.write_text('{}');alias=tmp_path/'alias.json';os.link(path,alias)
+                                                                                      ^^^^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d15-green\\test_host_evidence_hardlinks_a0\\record.json' -> 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d15-green\\test_host_evidence_hardlinks_a0\\alias.json'
+
+tests\test_d14_capture.py:172: PermissionError
+=========================== short test summary info ===========================
+FAILED tests/test_d14_capture.py::test_host_evidence_hardlinks_are_rejected
+1 failed, 71 passed in 72.28s (0:01:12)

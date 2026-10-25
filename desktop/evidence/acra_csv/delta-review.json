@@ -1,0 +1,16 @@
+{
+  "review": "narrow delta review after P2 recovery fix",
+  "verdict": "pass_no_actionable_P0_P1_P2_in_reviewed_delta",
+  "prior_P2": "resolved",
+  "checks": [
+    "CsvFlow clears a closed allowlist of native pre-upload error codes; it does not generically clear 503.",
+    "FileBody/upload network or timeout failures remain api_disconnected/csv_result_unknown and retain original-operation reconciliation lock.",
+    "Missing/mismatched receipt remains fail closed; no automatic reupload added.",
+    "run_in_threadpool moves synchronous parsing and management transaction off the API event loop; authentication before body and current RBAC recheck inside receive_csv command remain intact.",
+    "30-second timeout bounds body upload only, before SHA verification or pending commit. Anonymous temporary file remains context-managed; timeout does not bypass integrity, metadata, size, or admission checks.",
+    "frontend-tests-final.txt reports 5 passing tests including definitive native preupload recovery. Results were inspected, not rerun."
+  ],
+  "tests_rerun": false,
+  "network_used": false,
+  "scope": ["desktop/src/api/acra-csv.ts", "desktop/src-tauri/src/acra_csv.rs error mapping from prior review", "src/verdantrock_leads/api/acra_csv_routes.py receive timeout and threadpool", "desktop/evidence/acra_csv/frontend-tests-final.txt"]
+}

@@ -5,6 +5,7 @@ original observations and rights; ACRAService owns candidate/observation writes.
 """
 from datetime import datetime,timezone
 import json,sqlite3
+from contextlib import nullcontext
 from pathlib import Path
 
 from sqlalchemy import select,text
@@ -18,12 +19,21 @@ from .provider_protocol import ProviderBatch
 
 class BusinessIngress:
     @classmethod
-    def initialize(cls,database,snapshot_id):
+    def initialize(cls,database,snapshot_id,*,received_source=None):
         from ..worker.store import protect
         database=Path(database).resolve();protect(database)
         with session_at(database,write=True) as s:
             if s.execute(text("SELECT 1 FROM sqlite_master WHERE name='business_ingress_meta'")).first():raise ValueError('already_initialized')
             if s.execute(text('SELECT version_num FROM alembic_version')).scalar()!='0007':raise ValueError('schema_version')
+            if received_source is not None:
+                from .acra_reception import AcraReception
+                from .acra_csv import CsvReception
+                if type(received_source) not in {AcraReception,CsvReception} or received_source.root!=database.parent or received_source.snapshot_id!=snapshot_id:
+                    raise ValueError('received_isolated_source_required')
+                if any(s.execute(text('SELECT count(*) FROM '+table)).scalar() for table in ('companies','acra_candidates','acra_observations')):
+                    raise ValueError('new_empty_received_store_required')
+                s.execute(text('CREATE TABLE business_ingress_source_mode(mode TEXT NOT NULL)'))
+                s.execute(text('INSERT INTO business_ingress_source_mode VALUES(:mode)'),dict(mode='synthetic_test' if received_source.synthetic else 'reviewed_real'))
             s.execute(text('CREATE TABLE business_ingress_meta(version INTEGER NOT NULL,bound_path TEXT NOT NULL,snapshot_id TEXT NOT NULL)'))
             s.execute(text('INSERT INTO business_ingress_meta VALUES(1,:path,:snapshot)'),dict(path=str(database),snapshot=snapshot_id))
             s.execute(text('CREATE TABLE business_ingress_receipts(execution_id TEXT PRIMARY KEY,receipt_json TEXT NOT NULL)'))
@@ -38,6 +48,12 @@ class BusinessIngress:
     def _schema(self,s):
         row=s.execute(text('SELECT version,bound_path,snapshot_id FROM business_ingress_meta')).all()
         if len(row)!=1 or tuple(row[0])!=(1,str(self.database),self.source.snapshot_id):raise ValueError('business_ingress_schema')
+        from .acra_reception import AcraReception
+        from .acra_csv import CsvReception
+        if type(self.source) in {AcraReception,CsvReception}:
+            mode=s.execute(text('SELECT mode FROM business_ingress_source_mode')).all()
+            if len(mode)!=1 or mode[0][0]!=('synthetic_test' if self.source.synthetic else 'reviewed_real'):
+                raise ValueError('received_storage_origin_mismatch')
 
     def receipt(self,provider,execution_id):
         if provider!='sg_acra':raise ValueError('real_source_not_admitted')
@@ -46,8 +62,20 @@ class BusinessIngress:
             return json.loads(row[0]) if row else None
 
     def persist(self,batch,*,execution_id,plan_id,actor,countries,guard=None,failpoint=None):
+        from .acra_reception import AcraReception
+        from .acra_csv import CsvReception
+        admission=self.source.admission_guard() if type(self.source) in {AcraReception,CsvReception} else nullcontext()
+        with admission:
+            return self._persist(batch,execution_id=execution_id,plan_id=plan_id,actor=actor,countries=countries,guard=guard,failpoint=failpoint)
+
+    def _persist(self,batch,*,execution_id,plan_id,actor,countries,guard=None,failpoint=None):
         batch=ProviderBatch.model_validate(batch.model_dump())
-        if batch.synthetic or batch.provider!='sg_acra' or batch.strategy!='retained_registry_snapshot':raise ValueError('real_retained_required')
+        from .acra_reception import AcraReception
+        from .acra_csv import CsvReception
+        received=type(self.source) in {AcraReception,CsvReception}
+        synthetic=received and self.source.synthetic
+        if batch.provider!='sg_acra' or (received and (batch.strategy!='approved_acra_observation' or batch.synthetic!=synthetic)) or (
+                not received and (batch.synthetic or batch.strategy!='retained_registry_snapshot')):raise ValueError('real_retained_required')
         for row in batch.records:
             if row.country_code not in countries:raise ValueError('country_denied')
             self.source.verify(row)
@@ -61,16 +89,24 @@ class BusinessIngress:
                 return result
             if guard:guard()
             counts=dict(created=0,new_observations=0,duplicate=0,skipped=batch.rejected,pending_review=0)
-            links=[];run_id=stable_id('retained-acra-run',execution_id)
-            run=ACRARun(id=run_id,authorization_id='retained:'+execution_id,
-                authorization_json=json.dumps(dict(actor=actor,scope='retained_internal_processing_only',source_snapshot=self.source.snapshot_id,not_a_new_source_grant=True)),
-                plan_json=json.dumps(dict(plan_id=plan_id,query_id=str(batch.query_id),new_collection=False)),status='running',started_at=stamp)
-            s.add(run);s.flush();service=ACRAService(s,self.source.config,allow_synthetic=False)
+            links=[];run_id=stable_id('received-acra-run' if received else 'retained-acra-run',execution_id)
+            run=ACRARun(id=run_id,authorization_id=('received:' if received else 'retained:')+execution_id,
+                authorization_json=json.dumps(dict(actor=actor,scope='received_observation_processing' if received else 'retained_internal_processing_only',source_snapshot=self.source.snapshot_id,not_a_new_source_grant=True)),
+                plan_json=json.dumps(dict(plan_id=plan_id,query_id=str(batch.query_id),new_collection=received and not synthetic)),status='running',started_at=stamp)
+            s.add(run);s.flush();service=ACRAService(s,self.source.config,allow_synthetic=synthetic)
             for item in batch.records:
                 self.source.verify(item)
                 record=item.registry;old=s.scalar(select(ACRACandidate).where(ACRACandidate.uen==record.registration_number))
                 observations=s.scalars(select(ACRAObservation).where(ACRAObservation.candidate_id==old.id)).all() if old else []
-                exact=next((x for x in observations if ACRAEnterprise.model_validate_json(x.dto_json).model_dump(mode='json')==record.model_dump(mode='json')),None)
+                def same_observation(value):
+                    def content(dto):
+                        result=dto.model_dump(mode='json')
+                        if received:
+                            result.pop('last_observed_at',None)
+                            for fact in result['facts'].values():fact.pop('observed_at',None)
+                        return result
+                    return content(ACRAEnterprise.model_validate_json(value.dto_json))==content(record)
+                exact=next((x for x in observations if same_observation(x)),None)
                 if exact:
                     candidate_id=old.id;counts['duplicate']+=1
                 else:
@@ -92,8 +128,9 @@ class BusinessIngress:
             for item in batch.records:self.source.verify(item)
             changed=counts['created']+counts['new_observations']
             result=dict(execution_id=execution_id,plan_id=plan_id,batch_id=stable_id('business-retained-batch',self.source.snapshot_id,digest),
-                content_hash=digest,committed=True,ingested=bool(changed),business_ingested=bool(changed),synthetic=False,
-                storage_scope='isolated_business',input_origin='retained_local_no_new_collection',new_collection=False,
+                content_hash=digest,committed=True,ingested=bool(changed),business_ingested=bool(changed) and not synthetic,synthetic=synthetic,
+                storage_scope='synthetic_test' if synthetic else 'isolated_business',
+                input_origin=('synthetic_capture_test' if synthetic else 'reviewed_acra_new_capture') if received else 'retained_local_no_new_collection',new_collection=received and not synthetic,
                 candidate_ids=[r[0] for r in links],lead_ids=[stable_id('registry_candidate',r[0]) for r in links],counts=counts,
                 provider_counts=dict(scanned=batch.scanned,selected=len(batch.records),rejected=batch.rejected,duplicates=batch.duplicates),
                 actor=actor,committed_at=stamp,snapshot_id=self.source.snapshot_id,production_authorized=False)
@@ -109,6 +146,8 @@ class BusinessIngress:
         rows=s.execute(text('SELECT r.receipt_json,l.evidence_reference FROM business_ingress_receipts r JOIN business_ingress_links l ON r.execution_id=l.execution_id WHERE l.candidate_id=:id ORDER BY r.execution_id'),dict(id=candidate_id)).all()
         if not rows:return {}
         receipts=[json.loads(r[0]) for r in rows]
-        return dict(committed=True,input_origin='retained_local_no_new_collection',new_collection=False,production_authorized=False,
+        synthetic=any(r.get('synthetic',False) for r in receipts)
+        return dict(committed=True,input_origin=receipts[-1]['input_origin'],new_collection=any(r.get('new_collection',False) for r in receipts),
+            synthetic=synthetic,storage_scope='synthetic_test' if synthetic else 'isolated_business',production_authorized=False,
             execution_ids=[r['execution_id'] for r in receipts],plan_ids=sorted({r['plan_id'] for r in receipts}),
             batch_ids=sorted({r['batch_id'] for r in receipts}),source_evidence_references=[r[1] for r in rows],quality='registry_only_pending_independent_review')

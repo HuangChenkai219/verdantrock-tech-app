@@ -1,0 +1,15 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_other_industry_approval_cannot_cover_received_concrete_records _____
+
+    def test_other_industry_approval_cannot_cover_received_concrete_records():
+        from verdantrock_leads.lead_collection.acra_reception import capture_authority
+        policy,row,now=approval();row['value']['request']['scope']['industries']=['furniture']
+>       with pytest.raises(ValueError):capture_authority(SimpleNamespace(get=lambda _:row),'reviewer',policy,'2026-10-14T09:16:54+00:00',now)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_d12_authority.py:40: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d12_authority.py::test_other_industry_approval_cannot_cover_received_concrete_records
+1 failed in 3.43s

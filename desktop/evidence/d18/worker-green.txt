@@ -1,0 +1,47 @@
+..F.....F.....                                                           [100%]
+================================== FAILURES ===================================
+__________ test_manual_enqueue_and_inflight_ignore_disabled_schedule __________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x000001B57BE8AFD0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_manual_enqueue_and_inflight_ignore_disabled_schedule(worker):
+        s, _, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'manual')
+        s.set_enabled(plan['plan_id'], False)
+        assert s.claim('manual')['execution_id'] == run['execution_id']
+        # D18 calls the original enqueue transaction after its separate task gate.
+        s.cancel(run['execution_id'])
+        claimed = s.run(run['execution_id'], internal=True)
+        s.finish(claimed['execution_id'], claimed['lease_token'], 'cancelled', 'cancelled')
+        with s.store.connect(True) as con:
+            p = con.execute('SELECT * FROM worker_plans WHERE id=?', (plan['plan_id'],)).fetchone()
+            identity = s._enqueue(con, p, 'manual:d18', 'manual')
+>       assert s.claim('independent')['execution_id'] == identity
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_d18_worker.py:80: TypeError
+_____________ test_daily_times_keep_each_slot_and_coalesce_latest _____________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x000001B57BF2E210>, [datetime.datetime(2026, 10, 24, 13, 0...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_daily_times_keep_each_slot_and_coalesce_latest(worker):
+        s, now, spec, _ = worker
+        schedule = DailySchedule(anchor_date=date(2026, 10, 24), local_times=['09:00','13:00:00','17:00'])
+        assert next_occurrence(schedule, now[0]).hour == 9
+        assert next_occurrence(schedule, now[0]+timedelta(hours=9)).hour == 13
+        assert latest_due(schedule, now[0], now[0]+timedelta(hours=16)).hour == 13
+        plan = s.create_plan(spec.model_copy(update={'schedule':schedule}), enabled=True)
+        now[0] += timedelta(hours=9)
+        first = s.tick()
+        now[0] += timedelta(hours=4)
+        second = s.tick()
+>       assert len(first) == 1 and len(second) == 1 and first != second
+E       AssertionError: assert (2 == 1)
+E        +  where 2 = len(['2a792b72-e6be-5e07-99a5-06dbfd9c3653', '878e8b6f-a572-575e-af56-aadb9d4d3ebc'])
+
+tests\test_d18_worker.py:156: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_worker.py::test_manual_enqueue_and_inflight_ignore_disabled_schedule
+FAILED tests/test_d18_worker.py::test_daily_times_keep_each_slot_and_coalesce_latest
+2 failed, 12 passed in 8.09s

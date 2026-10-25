@@ -1,0 +1,41 @@
+.............F.                                                          [100%]
+================================== FAILURES ===================================
+________ test_revocation_blocks_existing_seal_but_receipt_is_readable _________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001C9E6352580>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_revocation_blocks_existing_seal_but_receipt_is_readable(publication):
+        from verdantrock_leads.management.contracts import ApprovalDecision
+        from verdantrock_leads.lead_collection.acra_reception import AcraReception,capture_receipt
+        p=publication;row,_,_,a=seal(p)
+        p['m'].decision(p['actors']['admin'],'d16-revoke',a['revision'],a['id'],ApprovalDecision(action='revoke',reason='Synthetic grant revoked'))
+        source=AcraReception(p['m'],row['id'],config_dir='config')
+>       assert source.summary()['allowed_fields']==[]
+               ^^^^^^^^^^^^^^^^
+
+tests\test_d16_projection.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\lead_collection\acra_reception.py:222: in summary
+    try:allowed=len(list(self._rows()))
+                    ^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\lead_collection\acra_reception.py:178: in _rows
+    projection_authority(self.management,sealed['sealed_by'],subject,review['authorization_id'],review['revision'])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+management = <verdantrock_leads.management.service.ManagementService object at 0x000001C9E6198E50>
+sealed_by = '2576a624-6811-4335-9047-4f527fe9b541'
+subject = {'version': 1, 'kind': 'acra_projection_business_review', 'synthetic': True, 'evidence': {'dataset_id': 'd_c0650f23e94...6dcb451974bac5580c84', 'request_sha256': '11abaed12abeac4888a44344a03ba60fae0622041ab80d0a45684a1a9d7a741f', ...}, ...}
+authorization_id = 'a7b8b8b2-afef-4940-9b4f-73b49d0a091b', revision = '1'
+con = None
+
+    def projection_authority(management,sealed_by,subject,authorization_id,revision,*,con=None):
+        """Fresh processing authority, not a reinterpretation of capture_authority."""
+        approval=management.get(str(UUID(str(authorization_id))),con=con);value=approval['value'];request=value.get('request',{})
+>       if approval['revision']!=str(revision):raise ApiError('revision_conflict',409)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       verdantrock_leads.api.auth.ApiError: revision_conflict
+
+src\verdantrock_leads\lead_collection\acra_projection.py:90: ApiError
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_revocation_blocks_existing_seal_but_receipt_is_readable
+1 failed, 14 passed in 42.59s

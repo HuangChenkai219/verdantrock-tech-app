@@ -1,0 +1,39 @@
+{
+  "kind": "independent_read_only_review",
+  "critical": [],
+  "findings": [
+    {
+      "issue": "protocol failure skipped earlier grant expiry",
+      "severity": "Important",
+      "resolution": "fixed with RED-GREEN and targeted approved local tests"
+    },
+    {
+      "issue": "D15 status not available at existing restricted read route",
+      "severity": "Important",
+      "resolution": "fixed next_trial read-only projection; API RBAC rejection regression passed"
+    },
+    {
+      "issue": "nonobject root reported null",
+      "severity": "Minor",
+      "resolution": "fixed actual and top root type with RED-GREEN; malformed root is invalid not null"
+    }
+  ],
+  "unjudged": [
+    "D14 exact failure cannot reconstruct",
+    "real GET/native runtime forbidden in this stage",
+    "formal projection seal contract still blocked",
+    "whole project/production acceptance outside scope"
+  ],
+  "executor_rulings": [
+    "Do not infer D14 failing condition from synthetic tests",
+    "New GET stays blocked without fresh owner/network approval",
+    "Original seal authority remains unchanged",
+    "Only affected tests run per explicit user direction"
+  ],
+  "evidence": [
+    "desktop/evidence/d15/verified-final.txt",
+    "desktop/evidence/d15/schema-projection-final.txt"
+  ],
+  "new_external_request": false,
+  "production_ready": false
+}

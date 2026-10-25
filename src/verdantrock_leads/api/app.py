@@ -214,7 +214,14 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
             host=urlsplit('//'+request.headers.get('host','')).hostname
             if host not in {'127.0.0.1','localhost','::1','testserver'}:
                 raise ApiError('host_denied',403)
-            if request.method in {'POST','PUT','PATCH'}:
+            csv_receive=request.method=='POST' and request.url.path=='/v1/experience/acra-csv/receive'
+            if csv_receive:
+                if request.headers.get('content-type','').split(';')[0]!='text/csv':raise ApiError('csv_required',400)
+                # The fixed authenticated receiver streams/counts this body;
+                # do not cache the entire official CSV in the JSON middleware.
+                declared=request.headers.get('content-length')
+                if declared is not None and (not declared.isdigit() or int(declared)>128*1024*1024):raise ApiError('request_too_large',413)
+            elif request.method in {'POST','PUT','PATCH'}:
                 if request.headers.get('content-type','').split(';')[0] != 'application/json':
                     raise ApiError('json_required',400)
                 # Only the two closed material file operations accept bounded native-generated
@@ -674,6 +681,10 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     install_crm(app,require=require,ok=ok,key_revision=key_revision)
     from .material_routes import install as install_material
     install_material(app,require=require,ok=ok,key_revision=key_revision)
+    from .collection_control_routes import install as install_collection_control
+    install_collection_control(app,require=require,ok=ok)
+    from .acra_csv_routes import install as install_csv
+    install_csv(app,require=require,ok=ok)
     original_openapi=app.openapi
 
     def documented_openapi():

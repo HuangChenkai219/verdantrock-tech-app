@@ -1,0 +1,27 @@
+..F                                                                      [100%]
+================================== FAILURES ===================================
+__________ test_orphan_internal_worker_is_not_ignored_before_restart __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002AA7E2135C0>
+
+    def test_orphan_internal_worker_is_not_ignored_before_restart(monkeypatch):
+        import psutil,json,tempfile
+        from uuid import uuid4
+        root=Path.cwd()/'.pytest-tmp'
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            identity=str(uuid4());directory=Path(tmp)/('d1_3_'+identity);directory.mkdir()
+            (directory/'settings.json').write_text(json.dumps({'port':18765}))
+            monkeypatch.setattr(ws,'port_available',lambda port:True)
+            class Orphan:
+                pid=987654
+                info={'cmdline':['python',str(ws.SCRIPT),'--internal-worker','--id',identity,'--run',str(uuid4())]}
+            monkeypatch.setattr(psutil,'process_iter',lambda attrs:[Orphan()])
+>           assert ws.foreign_running(directory)
+E           AssertionError: assert False
+E            +  where False = <function foreign_running at 0x000002AA7E2E3950>(WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/tmpn8td157m/d1_3_c203bd33-414d-4898-b645-6a3de7c4796b'))
+E            +    where <function foreign_running at 0x000002AA7E2E3950> = ws.foreign_running
+
+tests\test_d19_startup.py:43: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d19_startup.py::test_orphan_internal_worker_is_not_ignored_before_restart
+1 failed, 2 passed in 1.80s

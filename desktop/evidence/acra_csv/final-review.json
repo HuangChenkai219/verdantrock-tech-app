@@ -1,0 +1,30 @@
+{
+  "review": "final narrow ACRA CSV delta and acceptance claims review",
+  "verdict": "no_remaining_P0_P1_P2_in_reviewed_delta",
+  "findings": [],
+  "tests_rerun": false,
+  "network_used": false,
+  "source_edits": false,
+  "checks": [
+    "Datastore field descriptor type is ignored only as nonsemantic metadata; fixed resource ID, string descriptor IDs, uniqueness, bounds, strict business row string types, UEN, SSIC, Local Company and current rights remain enforced.",
+    "Requested projection emits only six permitted keys and id-only descriptors, so arbitrary optional descriptor objects are not persisted into business records. New regression explicitly asserts this.",
+    "D15 test branches on current host digest and asserts stale binding is rejected before trial execution. The test does not refresh historical approval or weaken production host checks.",
+    "CSV detail remains GET with current administration/admin/SG gate and pending owner check, then returns readonly subject/hash and false capability flags. No seal or Worker API was added.",
+    "Supervisor permits only the exact CSV receive POST when control_writes is enabled. Existing readonly mode and application authentication/current RBAC still apply.",
+    "Read-only native script invokes only detail and renders existing pending materials; no receive, file chooser, reclassification, approval, seal or Worker command occurs.",
+    "Acceptance report distinguishes owner-confirmed actual-file provenance from immutable synthetic_fixture classification; explicitly denies real business seal/Worker/lead success, preserves original receipt, records repeat-upload rejection and no bypass.",
+    "Acceptance report limits native evidence to existing pending read/restart, leaves specified synthetic upload and real business closure unverified, and states old D14 cause unknown and historical code binding invalidated."
+  ],
+  "evidence_inspected": {
+    "api-final.txt": "5 passed",
+    "schema-final.txt": "48 passed",
+    "native-readonly.json_at_review": "completed existing-pending read/restart, zero script upload attempts, real_business_verified false; newer review-subject script is present but this prior report does not itself prove that new check ran",
+    "unexpected-selection.json": "45,802,100-byte selected file; original synthetic classification retained; separate owner attestation and absent real processing authority recorded"
+  },
+  "limitations": [
+    "No independent online validation of official documentation was repeated by reviewer.",
+    "Recorded tests were inspected only; no tests or native interactions were rerun.",
+    "No inference of actual-file authenticity or new real processing authorization is made.",
+    "Integrity claims remain grounded in root-owned before/after evidence, not a separate reviewer hash run."
+  ]
+}

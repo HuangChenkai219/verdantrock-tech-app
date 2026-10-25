@@ -236,6 +236,7 @@ class FilteredDownloadClient:
         code = 'network_error'
         diagnostic = None
         response = None
+        download_session = None
         try:
             headers = {'Accept': 'text/csv' if operation == 'download_file' else 'application/json',
                        'Accept-Encoding': 'identity', 'User-Agent': 'VerdantRock ACRA bounded validation'}
@@ -243,7 +244,14 @@ class FilteredDownloadClient:
             if body is not None:
                 headers['Content-Type'] = 'application/json'
                 kwargs['json'] = body
-            response = self.session.request('GET', url, **kwargs)
+            session=self.session
+            if operation=='download_file' and isinstance(self.session,requests.Session):
+                # A poll-delegated file must not inherit API auth, cookies,
+                # default headers, environment/netrc or proxy credentials.
+                download_session=requests.Session();download_session.trust_env=False
+                download_session.mount('https://',requests.adapters.HTTPAdapter(max_retries=0))
+                session=download_session
+            response = session.request('GET', url, **kwargs)
             status = int(response.status_code)
             if status != (200 if operation in {'download_file', 'metadata','discovery'} else 201):
                 error, size, state = read_error_body(response, byte_limit=MAX_ERROR_BYTES,
@@ -313,6 +321,7 @@ class FilteredDownloadClient:
         finally:
             if response is not None:
                 response.close()
+            if download_session is not None:download_session.close()
             self.finish(ticket, status=code, http_status=status, response_bytes=size,
                         elapsed_seconds=round(time.monotonic() - started, 3), diagnostic=diagnostic)
 
@@ -351,6 +360,6 @@ class FilteredDownloadClient:
 
     def download(self, url: str) -> bytes:
         host = urlsplit(validate_download_url(url)).hostname
-        if not (host == 'data.gov.sg' or host.endswith('.data.gov.sg')) and url != self._issued_url:
+        if url != self._issued_url:
             raise FilteredDownloadError('download_not_delegated')
         return self._request('download_file', validate_download_url(url))

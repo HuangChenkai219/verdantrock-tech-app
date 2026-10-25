@@ -6,12 +6,21 @@ use crate::bridge::{Bridge,Fault,fault,identifier,page_offset};
 #[serde(rename_all="snake_case")]
 pub enum Action {Enable,Pause,Trigger,Cancel,Resume,Validate,Decision,Publish,Handoff,Reconcile}
 #[derive(Debug,Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum CollectionAction {Start,AutoEnable,AutoDisable,Pause,Continue,Stop}
+#[derive(Debug,Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ControlRequest {
+ CollectionCatalog{},CollectionTasks{},CollectionTask{id:String},CollectionReceipt{operation_id:String},
+ CollectionCreateTask{operation_id:String,body:serde_json::Map<String,Value>},
+ CollectionTaskAction{operation_id:String,id:String,expected_revision:String,action:CollectionAction,body:serde_json::Map<String,Value>},
+ CollectionGrant{operation_id:String,body:serde_json::Map<String,Value>},
+ CollectionRevoke{operation_id:String,id:String,expected_revision:String,body:serde_json::Map<String,Value>},
+ CollectionEmergency{operation_id:String,expected_revision:String,body:serde_json::Map<String,Value>},
  Summary{country_code:String},Providers{country_code:String},Quality{id:String},Preview{body:serde_json::Map<String,Value>},Compile{body:serde_json::Map<String,Value>},
  Fields{id:String},FieldReceipt{id:String,operation_id:String},
  QualityProfile{country_code:String,provider:SourceProvider},CompileRun{id:String},EteamsPreview{id:String},
- ProcessStatus{},RetainedSource{},RetainedSources{country_code:String},OsmTrial{},CrossSource{id:String},
+ ProcessStatus{},RetainedSource{},RetainedSources{country_code:String},OsmTrial{},AcraReception{},CrossSource{id:String},
  FieldProposal{id:String,operation_id:String,expected_revision:String,body:serde_json::Map<String,Value>},
  FieldDecision{id:String,evidence_id:String,operation_id:String,expected_revision:String,body:serde_json::Map<String,Value>},
  FieldUndo{id:String,action_id:String,operation_id:String,expected_revision:String,body:serde_json::Map<String,Value>},
@@ -44,6 +53,14 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
   w=Some((key.clone(),revision.cloned().unwrap_or_default(),body));Ok(())
  };
  let path=match r {
+  ControlRequest::CollectionCatalog{}=>"/v1/collection-control/catalog".into(),
+  ControlRequest::CollectionTasks{}=>"/v1/collection-control/tasks".into(),
+  ControlRequest::CollectionTask{id}=>format!("/v1/collection-control/tasks/{}",identifier(id)?),
+  ControlRequest::CollectionReceipt{operation_id}=>format!("/v1/collection-control/operations/{}",identifier(operation_id)?),
+  ControlRequest::CollectionCreateTask{operation_id,body}|ControlRequest::CollectionGrant{operation_id,body}=>{write(operation_id,None,None,json!(body),false)?;if matches!(r,ControlRequest::CollectionGrant{..}){"/v1/collection-control/grants".into()}else{"/v1/collection-control/tasks".into()}},
+  ControlRequest::CollectionTaskAction{operation_id,id,expected_revision,action,body}=>{write(operation_id,Some(id),Some(expected_revision),json!(body),false)?;let name=match action{CollectionAction::Start=>"start",CollectionAction::AutoEnable=>"auto_enable",CollectionAction::AutoDisable=>"auto_disable",CollectionAction::Pause=>"pause",CollectionAction::Continue=>"continue",CollectionAction::Stop=>"stop"};format!("/v1/collection-control/tasks/{id}/actions/{name}")},
+  ControlRequest::CollectionRevoke{operation_id,id,expected_revision,body}=>{write(operation_id,Some(id),Some(expected_revision),json!(body),false)?;format!("/v1/collection-control/grants/{id}/revoke")},
+  ControlRequest::CollectionEmergency{operation_id,expected_revision,body}=>{write(operation_id,None,Some(expected_revision),json!(body),false)?;"/v1/collection-control/emergency".into()},
   ControlRequest::Summary{country_code}|ControlRequest::Providers{country_code}=>{if country_code.len()!=2||!country_code.bytes().all(|v|v.is_ascii_uppercase()){return Err(fault("invalid_country",422));}q.push(("country_code".into(),country_code.clone()));if matches!(r,ControlRequest::Summary{..}){"/v1/experience/summary".into()}else{"/v1/experience/providers".into()}},
   ControlRequest::Quality{id}=>format!("/v1/experience/quality/{}",identifier(id)?),
   ControlRequest::Fields{id}=>format!("/v1/experience/fields/{}",identifier(id)?),
@@ -51,6 +68,7 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
   ControlRequest::ProcessStatus{}=>"/v1/worker/process-status".into(),
   ControlRequest::RetainedSource{}=>"/v1/experience/retained-source".into(),
   ControlRequest::OsmTrial{}=>"/v1/experience/osm-trial".into(),
+  ControlRequest::AcraReception{}=>"/v1/experience/acra-reception".into(),
   ControlRequest::RetainedSources{country_code}=>{if country_code.len()!=2||!country_code.bytes().all(|v|v.is_ascii_uppercase()){return Err(fault("invalid_country",422));}q.push(("country_code".into(),country_code.clone()));"/v1/experience/retained-sources".into()},
   ControlRequest::CrossSource{id}=>format!("/v1/experience/cross-source/{}",identifier(id)?),
   ControlRequest::EteamsPreview{id}=>{identifier(id)?;w=Some((String::from("eteams-read-only"),String::new(),json!({"lead_id":id,"mapping_version":"eteams.draft.v1","mapping":{"name":"customer_name","country_code":"country_code"}})));"/v1/experience/eteams-preview".into()},
@@ -107,6 +125,27 @@ pub async fn api_control(request:ControlRequest,state:tauri::State<'_,Bridge>)->
 #[cfg(test)]
 mod tests {
  use super::*;
+ #[test] fn d18_collection_commands_are_closed_and_versioned(){
+  let id="12345678-1234-4234-8234-123456789abc";
+  for (op,path) in [("collection_catalog","catalog"),("collection_tasks","tasks")]{let (actual,_,delivery)=route(&serde_json::from_value(json!({"operation":op})).unwrap()).unwrap();assert_eq!(actual,format!("/v1/collection-control/{path}"));assert!(delivery.is_none());}
+  for action in ["start","auto_enable","auto_disable","pause","continue","stop"]{
+   let input=json!({"operation":"collection_task_action","operation_id":id,"id":id,"expected_revision":"2","action":action,"body":{"reason":"Offline controlled operation"}});
+   let (path,_,delivery)=route(&serde_json::from_value(input.clone()).unwrap()).unwrap();assert_eq!(path,format!("/v1/collection-control/tasks/{id}/actions/{action}"));assert_eq!(delivery.unwrap().1,"2");
+   for field in ["url","path","method","headers","actor"]{let mut bad=input.clone();bad[field]=json!("override");assert!(serde_json::from_value::<ControlRequest>(bad).is_err());}
+   for value in ["*","-1","01","../grants"]{let mut bad=input.clone();bad["expected_revision"]=json!(value);assert!(route(&serde_json::from_value(bad).unwrap()).is_err());}
+  }
+  assert!(serde_json::from_value::<ControlRequest>(json!({"operation":"collection_task_action","operation_id":id,"id":id,"expected_revision":"1","action":"publish","body":{}})).is_err());
+  for operation in ["collection_task","collection_receipt"]{let mut bad=json!({"operation":operation});bad[if operation=="collection_task"{"id"}else{"operation_id"}]=json!("../authorizations");assert!(route(&serde_json::from_value(bad).unwrap()).is_err());}
+  let (_,_,delivery)=route(&serde_json::from_value(json!({"operation":"collection_emergency","operation_id":id,"expected_revision":"0","body":{"provider":"*","stopped":true,"reason":"offline shutdown"}})).unwrap()).unwrap();assert_eq!(delivery.unwrap().1,"0");
+ }
+ #[test] fn d12_acra_reception_is_fixed_read_only(){
+  let (path,query,write)=route(&serde_json::from_value(json!({"operation":"acra_reception"})).unwrap()).unwrap();
+  assert_eq!(path,"/v1/experience/acra-reception");assert!(query.is_empty());assert!(write.is_none());
+  for key in ["url","path","method","capture_id","actor","grant","synthetic"]{
+   let mut input=json!({"operation":"acra_reception"});input[key]=json!("override");
+   assert!(serde_json::from_value::<ControlRequest>(input).is_err());
+  }
+ }
  #[test] fn d10_osm_trial_is_read_only_and_has_no_url_override(){
   let (path,query,write)=route(&serde_json::from_value(json!({"operation":"osm_trial"})).unwrap()).unwrap();
   assert_eq!(path,"/v1/experience/osm-trial");assert!(query.is_empty());assert!(write.is_none());

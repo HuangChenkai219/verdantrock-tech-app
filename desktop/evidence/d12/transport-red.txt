@@ -1,0 +1,148 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____________ test_even_official_file_must_be_issued_by_this_poll _____________
+
+    def test_even_official_file_must_be_issued_by_this_poll():
+        calls=[]
+        class Offline:
+            def request(self,*a,**k):calls.append(a);return _Response(200,b'test')
+>       with pytest.raises(FilteredDownloadError,match='download_not_delegated'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'download_not_delegated'
+E         Actual message: 'network_error'
+
+tests\test_d12_transport.py:16: AssertionError
+_________ test_delegated_download_never_uses_api_session_credentials __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021C05C002B0>
+
+    def test_delegated_download_never_uses_api_session_credentials(monkeypatch):
+        api=requests.Session();api.auth=('private','secret');api.headers['X-API-Key']='PRIVATE';api.cookies.set('private','cookie')
+        sessions=[]
+        def request(session,method,url,**kwargs):
+            sessions.append(session)
+            if url.endswith('/poll-download'):return _Response(201,b'{"code":0,"data":{"status":"SUCCESS","url":"https://data.gov.sg/test.csv"}}')
+            assert session is not api
+            assert session.auth is None and 'X-API-Key' not in session.headers and not session.cookies and not session.trust_env
+            assert kwargs.get('allow_redirects') is False and kwargs.get('verify') is True
+            return _Response(200,b'bounded csv')
+        monkeypatch.setattr(requests.Session,'request',request)
+>       transport=client(api);url=transport.poll();assert transport.download(url)==b'bounded csv'
+                                  ^^^^^^^^^^^^^^^^
+
+tests\test_d12_transport.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\b2b_sources\acra\filtered_transport.py:336: in poll
+    payload = _strict_json(self._request('poll_download', self.base + '/poll-download', body=self.body))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.b2b_sources.acra.filtered_transport.FilteredDownloadClient object at 0x0000021BC496FC50>
+operation = 'poll_download'
+url = 'https://api-open.data.gov.sg/v1/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/poll-download'
+body = {'columnNames': ['uen', 'entity_name', 'entity_type_description', 'entity_status_description', 'registration_incorpora...', 'type': 'EQ', 'value': '23951'}, {'columnName': 'entity_type_description', 'type': 'EQ', 'value': 'Local Company'}]}
+
+    def _request(self, operation: str, url: str, *, body=None) -> bytes:
+        if self.stopped:
+            raise FilteredDownloadError('batch_stopped')
+        if self.requests >= self.maximum_requests:
+            raise FilteredDownloadError('request_limit')
+        if operation == 'poll_download' and self.polls >= self.maximum_polls:
+            raise FilteredDownloadError('poll_limit')
+        if self.last_attempt is not None:
+            self.sleeper(max(0, self.min_interval - (time.monotonic() - self.last_attempt)))
+        parameters = body if body is not None else ({'official_poll_issued_url': True}
+                                                    if operation == 'download_file' else {})
+        ticket = self.reserve(operation, parameters)
+        self.requests += 1
+        if operation == 'poll_download':
+            self.polls += 1
+        self.last_attempt = time.monotonic()
+        started = self.last_attempt
+        status = None
+        size = 0
+        code = 'network_error'
+        diagnostic = None
+        response = None
+        try:
+            headers = {'Accept': 'text/csv' if operation == 'download_file' else 'application/json',
+                       'Accept-Encoding': 'identity', 'User-Agent': 'VerdantRock ACRA bounded validation'}
+            kwargs = {'headers': headers, 'timeout': (10, 20), 'stream': True, 'allow_redirects': False, 'verify': True}
+            if body is not None:
+                headers['Content-Type'] = 'application/json'
+                kwargs['json'] = body
+            response = self.session.request('GET', url, **kwargs)
+            status = int(response.status_code)
+            if status != (200 if operation in {'download_file', 'metadata','discovery'} else 201):
+                error, size, state = read_error_body(response, byte_limit=MAX_ERROR_BYTES,
+                                                      deadline=time.monotonic() + 3)
+                diagnostic = diagnose_body(status, error, body_state=state)
+                raise FilteredDownloadError('api_http_error', diagnostic)
+            if operation == 'download_file':
+                encoding = response.headers.get('Content-Encoding', '').casefold()
+                if encoding not in {'', 'identity'}:
+                    raise FilteredDownloadError('unsupported_encoding')
+                length = response.headers.get('Content-Length')
+                if length is not None:
+                    try:
+                        declared = int(length)
+                    except (ValueError, TypeError):
+                        raise FilteredDownloadError('invalid_content_length') from None
+                    if declared < 0 or declared > self.maximum_bytes:
+                        raise FilteredDownloadError('byte_limit')
+                # Read the physical header alone before any body line. It cannot
+                # contain quotes/newlines in the verified nine names.
+                content = bytearray()
+                while not content.endswith(b'\n'):
+                    chunk = response.raw.read(1)
+                    if not chunk:
+                        raise FilteredDownloadError('missing_header')
+                    content.extend(chunk)
+                    size += len(chunk)
+                    if len(content) > 65536 or time.monotonic() - started > 30:
+                        raise FilteredDownloadError('header_limit')
+                try:
+                    header = next(csv.reader([content.decode('utf-8-sig')], strict=True))
+                    if len(header) != 9 or set(header) != set(self.body['columnNames']):
+                        raise FilteredDownloadError('unsafe_projection')
+                except (UnicodeError, csv.Error):
+                    raise FilteredDownloadError('unsafe_projection') from None
+                while size < self.maximum_bytes:
+                    if time.monotonic() - started > 30:
+                        raise FilteredDownloadError('time_limit')
+                    chunk = response.raw.read(min(4096, self.maximum_bytes - size))
+                    if not chunk:
+                        self.file_complete = True
+                        break
+                    size += len(chunk)
+                    content.extend(chunk)
+                if not self.file_complete:
+                    raise FilteredDownloadError('byte_limit')
+                self.download_bytes = size
+            else:
+                read_diagnostics = []
+                content, size, state = read_error_body(response, byte_limit=65536,
+                    deadline=time.monotonic() + 20, diagnostic_sink=read_diagnostics.append)
+                if state or content is None:
+                    if read_diagnostics:
+                        diagnostic = read_diagnostics[0]
+                        raise FilteredDownloadError('network_error', diagnostic)
+                    raise FilteredDownloadError('response_limit' if state == 'too_large' else 'response_read')
+            code = 'ok'
+            return bytes(content)
+        except FilteredDownloadError as error:
+            self.stopped = True
+            code = error.code
+            raise
+        except Exception as error:
+            self.stopped = True
+            diagnostic = classify_network_error(error, http_status=status)
+>           raise FilteredDownloadError('network_error', diagnostic) from None
+E           verdantrock_leads.b2b_sources.acra.filtered_transport.FilteredDownloadError: network_error
+
+src\verdantrock_leads\b2b_sources\acra\filtered_transport.py:312: FilteredDownloadError
+=========================== short test summary info ===========================
+FAILED tests/test_d12_transport.py::test_even_official_file_must_be_issued_by_this_poll
+FAILED tests/test_d12_transport.py::test_delegated_download_never_uses_api_session_credentials
+2 failed in 3.25s

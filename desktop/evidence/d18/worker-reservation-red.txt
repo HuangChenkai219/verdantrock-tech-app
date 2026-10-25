@@ -1,0 +1,29 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___ test_delegated_request_budget_check_runs_inside_reservation_transaction ___
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000211699641A0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000211699062C0>
+
+    def test_delegated_request_budget_check_runs_inside_reservation_transaction(worker, monkeypatch):
+        s, _, _, plan = worker
+        # An integration seam is injected here to verify the original UsageLedger
+        # invokes the D18 authority before reserving, within BEGIN IMMEDIATE.
+        module = ModuleType('verdantrock_leads.worker.autonomy')
+        module.check_run = lambda *args: None
+        def deny(service, con, row, provider, operation, cost):
+            assert service is s and con.in_transaction
+            assert row['id'] == run['execution_id'] and provider == 'fixture'
+            raise WorkerError('cost_budget')
+        module.check_reservation = deny
+        monkeypatch.setitem(sys.modules, module.__name__, module)
+        run = s.trigger(plan['plan_id'], 'reservation-gate')
+        claimed = s.claim('first')
+>       with pytest.raises(WorkerError, match='cost_budget'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE WorkerError
+
+tests\test_d18_worker.py:184: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d18_worker.py::test_delegated_request_budget_check_runs_inside_reservation_transaction
+1 failed, 14 deselected in 7.26s

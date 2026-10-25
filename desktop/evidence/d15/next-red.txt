@@ -1,0 +1,33 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_next_trial_reuses_host_but_requires_fresh_approval ___________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d15-next-red/test_next_trial_reuses_host_bu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FB522C8510>
+
+    def test_next_trial_reuses_host_but_requires_fresh_approval(tmp_path,monkeypatch):
+        import importlib.util
+        from pathlib import Path
+        from verdantrock_leads.lead_collection import acra_capture_host as h
+        spec=importlib.util.spec_from_file_location('d15_once',Path('scripts/d15_acra_once.py'))
+>       script=importlib.util.module_from_spec(spec);spec.loader.exec_module(script)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d15_datastore.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<frozen importlib._bootstrap_external>:755: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:892: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x000001FB5224A5D0>
+path = 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d15_acra_once.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d15_acra_once.py'
+
+<frozen importlib._bootstrap_external>:950: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_next_trial_reuses_host_but_requires_fresh_approval
+1 failed, 37 deselected in 4.85s

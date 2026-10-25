@@ -1,4 +1,22 @@
-D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](desktop/D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`。开发版使用 `desktop/scripts/launch-d10.ps1`，选择工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63`；保持旧工作区不变。
+> ACRA官方CSV接收已接线；本轮真实封存/业务提交仍未授权。参见 [统一验收](desktop/ACRA_CSV_ACCEPTANCE.md)。开发启动：`./desktop/scripts/launch-acra-csv.ps1`。原D15/D17申请和已消耗证据不变，当前处理代码需重新审核绑定。
+
+## 2026-10-25 D18：自主采集控制隔离开发版
+
+[统一实施与验收](desktop/D18_ACCEPTANCE.md)｜[功能矩阵](docs/coverage/FEATURE_MATRIX.md)。已在原Worker和现有桌面接入多国家一键任务、独立自动调度、运行暂停/继续/停止、范围化离线委托、共享预算、紧急门禁及持久回执。Windows原生主流程与重启回读已取得证据，真实Provider和生产许可仍未开放；synthetic不计真实净新增。运行 `./desktop/scripts/launch-d18.ps1 -Role admin` 或 `-Role researcher` 恢复D18持久工作区，关闭窗口不停止后台。D17精确GET继续待独立批准，不因D18放行。以下为历史阶段记录。
+
+## 2026-10-24 D17当前检查：停在真实GET审批边界
+
+[D17统一报告](desktop/D17_ACCEPTANCE.md)｜[本轮预检](desktop/evidence/d17/preflight.json)。D15原申请SHA、URL、捕获与D16投影处理代码绑定一致；新的负责人批准、独立Windows联网许可和执行窗口尚未取得，can_execute=false。本轮真实GET/待审投影/封存/Worker提交均未发生，有效记录数未知，未进行Windows新数据回读。D14已消耗批准不复用；先获精确GET/待审保存批准，真实subject存在后再独立审封存与Worker。后续自主采集要求仍在目录，来源稳定后集中实施，不因本次准备检查授予生产权限。以下为历史时点记录。
+
+## 2026-10-24 线索采集长期运行需求补充（仅登记）
+
+[产品要求、架构澄清及集中实施安排](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md)｜[当前路线图](DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md)｜[唯一功能矩阵](docs/coverage/FEATURE_MATRIX.md)。日常目标为集中来源授权与RBAC范围内的自动/一键采集，无需员工每次向负责人申请；D13—D16单次请求仅为开发试运行模式。D16真实ACRA闭环仍优先，来源稳定后集中完善自主采集、任务控制与后台运行，统一Windows验收。本次只评估并登记，未开发这些新增能力、未新增联网或生产授权。以下为历史交付记录，不据其时点文字扩展当前权限。
+
+当前D12（2026-10-23）：[统一实施与验收](desktop/D12_ACCEPTANCE.md)｜[ACRA接收桥技术说明](docs/d12/ACRA_RECEPTION.md)。受控六步结果封存、既有审批/Worker/M1事务和Windows合成隔离重启回读已通过；没有新的真实采集或业务入库。原ACRA transport限制、正式三库和历史证据保持。当前协议、真实捕获宿主装配和独立外部授权仍待完成，can_execute=false。开发启动 `./desktop/scripts/launch-d12.ps1 -Role admin`，选择D12测试工作区 `0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed`；不重复建库。以下为历史交付记录，不覆盖当前边界。
+
+D11历史阶段（2026-10-23）：[统一实施与验收](desktop/D11_ACCEPTANCE.md)。D10唯一真实OSM尝试35秒超时、授权已消耗，无可验证响应/投影包/真实入库；D11已把持久回执接入Windows来源页面，禁止重试，补充未来阶段诊断。没有新外部请求。ACRA新观察为推荐路线，但受控接收桥和独立批准仍是前置门禁，详见报告及 `desktop/evidence/d11/next-trial-proposal.json`；不宣称SG第二来源或生产就绪。D11开发EXE与API只读查看方式见报告，正式发行继续待批准。以下为历史交付时点，不覆盖当前状态。
+
+D10准备阶段（2026-10-23、首次真实尝试之前）结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；当时没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](desktop/D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`；随后获准的一次真实尝试及超时见 [真实试运行结果](desktop/D10_REAL_TRIAL_RESULT.md)。原工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63` 继续保留。
 
 ## 最新阶段：D9 真实多来源适配与交叉核验（2026-10-22）
 
@@ -322,3 +340,25 @@ ACRA 适配器与 UEN 暂存、SSIC 版本映射、字段许可、人工审批�
 ### D7 Windows test persistence (2026-10-21)
 
 `./desktop/scripts/launch-d7.ps1 -Role admin`：选择`D7 validated test persistence · synthetic only`。固定OSM/Overture批次已在测试分区持久化并完成Windows重启回读；`business_ingested=false`，真实来源业务入库尚未验收。详见[统一报告](desktop/D7_ACCEPTANCE.md)。正式发行仍Deferred / Pending Owner Approval。
+
+
+## D13 真实来源准备（有限技术通过）
+
+[统一报告](desktop/D13_ACCEPTANCE.md)；[来源核验](docs/d13/SOURCE_REVIEW.md)。已只读核查当前Datastore/Filtered协议和BBBike目录；新增单GET专用封存适配与PBF文件证据桥，复用原Worker/M1/ODbL。Windows测试观察事务及重启回读通过，真实API/PBF获取和新业务提交尚未执行。独立待批申请：`desktop/evidence/d13/request-proposal.json`；不复用旧授权，不自动下载/收费/生产写入。开发EXE `desktop/artifacts/windows/verdantrock-desktop-d13-sources.exe`，从原工作区管理器选择D13测试工作区 `ef151835-3b43-4867-a554-b74925266a2d`。Release仍Deferred / Pending Owner Approval。
+
+
+## D14 ACRA单次执行宿主准备
+
+[统一报告](desktop/D14_ACCEPTANCE.md)。固定复用D13申请，新增单次耐久意图、独立owner/network核验、父/子35秒截止与256KiB保护；`./.venv/Scripts/python.exe scripts/d14_acra_once.py --status`仅查询状态。当前未安装真实批准、未创建请求意图、未发GET或业务入库。待审投影不是原HTTP正文/正式seal，原封存批准窗口不变；普通UI不提供外部执行入口。批准步骤及业务衔接缺口见报告，Release仍Deferred / Pending Owner Approval。
+
+
+### D14获准首次真实GET结果
+
+2026-10-23 20:00 SGT，原申请获独立批准并实际执行唯一GET：HTTP200、完整2,527字节、records7条；严格schema未通过（response_schema_stopped），授权已消耗，禁止重试。未保存投影、未封存/Worker入库、无新Windows业务回读。详见[D14统一报告](desktop/D14_ACCEPTANCE.md)及 `desktop/evidence/d14_trial/result.json`。开发版只读状态文案已修正，编译不代表原生业务验收。下一步先离线补充结构诊断，再独立审查新请求；不扩大条件或沿用批准。
+# D15 当前状态
+
+ACRA Datastore 已分离协议结构与业务准入校验，增加无行值结构诊断及独立下一次请求目录。D14具体失败字段因无原文仍未知；本轮未执行新的GET。新申请 `desktop/evidence/d15/request-proposal.json` 和代码绑定仅 READY_PENDING_OWNER_APPROVAL；原D14授权已消耗。待审投影转正式seal仍阻断，未授予Worker、CRM、Sales或生产权利。详见 [D15统一报告](desktop/D15_ACCEPTANCE.md)。Windows继续使用既有开发启动器；本轮不安装、不发行、不宣称新的原生回读成功。
+
+D16（2026-10-24）：专用受审投影封存契约已接原管理事务/Provider/Worker；独立当前审批、双摘要、代码/配置绑定、拒绝审计及撤权提交串行保护仅做synthetic技术验证。本轮新GET/真实封存/业务提交均未执行，复用D15原申请停在负责人及Windows联网许可边界。见 [D16统一报告](desktop/D16_ACCEPTANCE.md)。
+
+D19（2026-10-25）：最终Windows开发版已修复所属API启动/清理反馈，并增加官方CSV“用户选择、实际摘要展示、独立确认”两步接收。运行 `./desktop/scripts/launch-d19.ps1`；[统一报告](desktop/D19_ACCEPTANCE.md)。原synthetic资料不晋升；新真实接收等待用户主动选择确认，封存与Worker业务提交仍需独立当前批准。原生只读及重启证据不代表真实新增入库。Release仍Deferred / Pending Owner Approval。

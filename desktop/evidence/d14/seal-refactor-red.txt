@@ -1,0 +1,55 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_one_response_seal_uses_original_received_source _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000027E42085E80>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_one_response_seal_uses_original_received_source(publication):
+>       source,row=receive(publication);raw,policy=packet()
+                   ^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d13_datastore.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d13_datastore.py:26: in receive
+    row=receive_datastore(p['m'],p['actors']['admin'],key,response=raw,policy=policy,config_dir='config')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\lead_collection\acra_datastore.py:53: in receive_datastore
+    try:return _receive(management,actor,key,response,DatastorePolicy.model_validate(policy),config_dir)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+management = <verdantrock_leads.management.service.ManagementService object at 0x0000027E42087A10>
+actor = Principal(employee_id='809faf14-fa3c-47bd-90e2-1fd9b42c4edb', role='admin', countries=['SG'])
+key = 'd13-seal'
+raw = b'{"success": true, "result": {"resource_id": "d_c0650f23e94c42e7a20921f4c5b75c24", "fields": [{"id": "uen"}, {"id": "...e Company", "registration_incorporation_date": "2026-01-01", "primary_ssic_code": "23951"}], "limit": 10, "total": 1}}'
+policy = DatastorePolicy(request_id=UUID('890688a7-d013-4547-8801-d64f89e61e70'), synthetic=True, captured_at=datetime.datetime...us=200, sha256='856e85d9a36c36541ea248566f0a9f842a67ad4648806dcb451974bac5580c84', response_bytes=554, complete=True)])
+config_dir = 'config'
+
+    def _receive(management,actor,key,raw,policy,config_dir):
+        now=datetime.now(timezone.utc);step=policy.receipts[0]
+        if (not policy.captured_at.tzinfo or not policy.expires_at.tzinfo or not policy.captured_at<=now<policy.expires_at
+            or (policy.expires_at-policy.captured_at).total_seconds()>3600 or policy.synthetic!=(policy.protocol_review=='synthetic_fixture')):
+            raise ValueError('capture_review_required')
+        if type(raw) is not bytes or not 0<len(raw)<=262144:raise ValueError('capture_limit')
+        digest=sha256(raw).hexdigest();plan=request_plan()
+        if (not step.complete or step.http_status!=200 or step.response_bytes!=len(raw) or step.sha256!=digest
+            or step.body_hash is not None or step.url_sha256!=sha256(plan['url'].encode()).hexdigest()):raise ValueError('capture_receipt_mismatch')
+        value,rows,stats,grant=validate_response(raw,synthetic=policy.synthetic,observed_at=policy.captured_at,config_dir=config_dir)
+        version='datastore-observation-sha256:'+digest
+        for r in rows:r.source_version=version
+        revision=None
+        if not policy.synthetic:revision=capture_authority(management,actor.employee_id,policy,version,now)
+        sealed=dict(version=1,protocol='datastore_search',origin='synthetic_datastore_test' if policy.synthetic else 'reviewed_acra_datastore_capture',
+            synthetic=policy.synthetic,source_version=version,dataset_id=DATASET_ID,source_request_id=str(policy.request_id),
+            captured_at=policy.captured_at.isoformat(),retention_until=min(policy.captured_at+timedelta(days=30),grant.expires_at or policy.captured_at+timedelta(days=30)).isoformat(),
+            receipt=policy.model_dump(mode='json'),sealed_by=actor.employee_id,capture_approval_revision=revision,
+>           schema_hash=fingerprint(schema.model_dump(mode='json')),rows=[dict(registry=r.model_dump(mode='json'),grant=grant.model_dump(mode='json')) for r in rows],
+                                    ^^^^^^
+            statistics=dict(fetched=len(records),valid_candidates=len(rows),inactive_excluded=stats['inactive_excluded'],committed=0),
+            new_real_collection=not policy.synthetic,external_requests_by_reception=0,production_authorized=False)
+E       NameError: name 'schema' is not defined
+
+src\verdantrock_leads\lead_collection\acra_datastore.py:77: NameError
+=========================== short test summary info ===========================
+FAILED tests/test_d13_datastore.py::test_one_response_seal_uses_original_received_source
+1 failed in 8.86s

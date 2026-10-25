@@ -1,0 +1,428 @@
+FFFFFFFFFFFFF                                                            [100%]
+================================== FAILURES ===================================
+_ test_bounded_seal_is_immutable_idempotent_and_projects_only_permitted_fields _
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E092643CB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_bounded_seal_is_immutable_idempotent_and_projects_only_permitted_fields(publication):
+>       p=publication;raw,policy=packet();source,row=receive(p,raw=raw,policy=policy)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E092643CB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '14c7106d-3935-43d5-8d6f-373e903e266e', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 18, 783558, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_______________ test_invalid_capture_never_creates_a_seal[hash] _______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E0935A8A50>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'hash'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E0935A8A50>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...ETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n ']
+policy = {'request_id': '6afd7b7d-0180-441b-8e7a-f7938366812e', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 21, 923727, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_____________ test_invalid_capture_never_creates_a_seal[version] ______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E093F8E190>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'version'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E093F8E190>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '5769a4d0-d6c1-445f-8e5e-0b6cb9925f23', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 24, 434777, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+______________ test_invalid_capture_never_creates_a_seal[schema] ______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E0931F4490>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'schema'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E0931F4490>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_000000000000000...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '9339af65-cc21-4cfd-aaa9-6572c243f1bb', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 27, 107388, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_____________ test_invalid_capture_never_creates_a_seal[too_many] _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E09319B750>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'too_many'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E09319B750>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '6b027bcb-d646-448f-a192-c5b9fddd9ea3', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 29, 381605, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_______________ test_invalid_capture_never_creates_a_seal[body] _______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E093FBFE30>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'body'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E093FBFE30>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '9e2e9870-5808-40e3-a2d8-702e308c1faf', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 31, 789352, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_______________ test_invalid_capture_never_creates_a_seal[url] ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E092B49D30>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'url'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E092B49D30>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '53497d74-b109-41d8-9faf-63d056627a2b', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 33, 920957, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_____________ test_invalid_capture_never_creates_a_seal[unknown] ______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E092CECA10>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'unknown'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E092CECA10>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': 'c2a6d2f0-3e83-4772-aaba-0e059b8dbaf7', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 36, 175904, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+______________ test_invalid_capture_never_creates_a_seal[bytes] _______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E096AAA2D0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'bytes'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E096AAA2D0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']
+policy = {'request_id': 'f84ecf6a-4ad8-4ce1-b8af-5cca999edaec', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 38, 406236, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+_____________ test_invalid_capture_never_creates_a_seal[expired] ______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E096D8A620>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'expired'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E096D8A620>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': 'ff8f4a7c-2a78-48cb-a496-b515afa7905b', 'synthetic': True, 'captured_at': datetime.datetime(2026, 10, 2...ime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 7, 31, 39, 835746, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+____________ test_invalid_capture_never_creates_a_seal[real_flag] _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E03F07CEB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'real_flag'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d12_reception.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E03F07CEB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = [b'SYNTHETIC licence fixture; NOT a new actual source licence', b'{"code": 0, "data": {"datasetId": "d_c0650f23e94c42e...RETE PTE LTD,Local Company,Live Company,2026-01-02,23951,PRODUCTION AND SUPPLY OF CONCRETE AND RELATED PRODUCTS,,\r\n']
+policy = {'request_id': '03da0329-2838-4243-a635-f1cada2bda30', 'synthetic': False, 'captured_at': datetime.datetime(2026, 10, ...etime.timezone.utc), 'expires_at': datetime.datetime(2026, 10, 23, 8, 31, 43, 2022, tzinfo=datetime.timezone.utc), ...}
+key = 'd12-receive'
+
+    def receive(p,*,raw=None,policy=None,key='d12-receive'):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture,AcraReception
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:29: ModuleNotFoundError
+________________ test_existing_server_actor_and_scope_required ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E093DDB750>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_existing_server_actor_and_scope_required(publication):
+>       from verdantrock_leads.lead_collection.acra_reception import receive_capture
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_reception'
+
+tests\test_d12_reception.py:70: ModuleNotFoundError
+__________ test_seal_tampering_and_current_rights_expiry_fail_closed __________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001E094922DD0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001E093D575C0>
+
+    def test_seal_tampering_and_current_rights_expiry_fail_closed(publication,monkeypatch):
+        from verdantrock_leads.b2b_sources.acra.config import load_acra
+>       from verdantrock_leads.lead_collection import acra_reception
+E       ImportError: cannot import name 'acra_reception' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d12_reception.py:80: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_d12_reception.py::test_bounded_seal_is_immutable_idempotent_and_projects_only_permitted_fields
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[hash]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[version]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[schema]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[too_many]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[body]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[url]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[unknown]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[bytes]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[expired]
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[real_flag]
+FAILED tests/test_d12_reception.py::test_existing_server_actor_and_scope_required
+FAILED tests/test_d12_reception.py::test_seal_tampering_and_current_rights_expiry_fail_closed
+13 failed in 39.08s

@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "endpoint": "https://data.gov.sg/api/action/datastore_search",
+  "parameters": {
+    "resource_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+    "limit": 10,
+    "offset": 0,
+    "fields": "uen,entity_name,entity_type_description,entity_status_description,registration_incorporation_date,primary_ssic_code",
+    "filters": "{\"primary_ssic_code\":\"23951\",\"entity_type_description\":\"Local Company\"}"
+  },
+  "url": "https://data.gov.sg/api/action/datastore_search?resource_id=d_c0650f23e94c42e7a20921f4c5b75c24&limit=10&offset=0&fields=uen%2Centity_name%2Centity_type_description%2Centity_status_description%2Cregistration_incorporation_date%2Cprimary_ssic_code&filters=%7B%22primary_ssic_code%22%3A%2223951%22%2C%22entity_type_description%22%3A%22Local+Company%22%7D",
+  "maximum_requests": 1,
+  "maximum_response_bytes": 262144,
+  "maximum_records": 10,
+  "cost_usd": "0",
+  "timeout_seconds": 30,
+  "wall_timeout_seconds": 35,
+  "retries": 0,
+  "redirects": false,
+  "pagination": false,
+  "fallback": false,
+  "credentials": false,
+  "country_code": "SG",
+  "ssic_version": "2025",
+  "can_execute": false,
+  "status": "READY_PENDING_OWNER_APPROVAL",
+  "dataset_release": "unknown_in_search_response; page reports 2026-10-14",
+  "fields_verified_by_live_response": false,
+  "production_authorized": false,
+  "proposal_id": "D13-ACRA-DATASTORE-ONE-GET",
+  "approval_installed": false,
+  "approval_window": "new one-hour window established only after explicit owner approval",
+  "purpose": "One SG ACRA C protocol/filter validation and separately reviewed isolated candidate ingestion; no production/CRM/Sales/E-teams",
+  "request_sha256": "11abaed12abeac4888a44344a03ba60fae0622041ab80d0a45684a1a9d7a741f",
+  "body": null,
+  "headers": {
+    "Accept": "application/json",
+    "User-Agent": "VerdantRock bounded ACRA trial"
+  },
+  "allowed_stored_projection": [
+    "company_name"
+  ],
+  "internal_registry_identity": [
+    "uen",
+    "entity_type_description",
+    "entity_status_description",
+    "registration_incorporation_date",
+    "primary_ssic_code"
+  ],
+  "license_url": "https://data.gov.sg/open-data-licence",
+  "retention": "At most 30 days and no later than current grant expiry; raw response transient, hash retained; no personal/contact/address fields",
+  "preflight": [
+    "Revalidate exact proposal SHA, local owner approval and fresh window",
+    "Current RightsGrant and independent capture approval required before business seal",
+    "Durable one-attempt intent BEFORE dispatch; unknown outcome consumes attempt",
+    "Strict TLS, no ambient auth/proxy credentials, no retry/redirect/pagination/fallback",
+    "Hard 35 second process deadline and 256 KiB decoded response ceiling"
+  ],
+  "stop_conditions": [
+    "one attempt regardless of outcome",
+    "HTTP non-200, redirect, timeout, invalid schema or filter",
+    "response over 256 KiB or records over10",
+    "empty response or no eligible candidates",
+    "permission missing: retain diagnostic hash only, no business ingestion"
+  ],
+  "no_record_counts_claimed": true
+}

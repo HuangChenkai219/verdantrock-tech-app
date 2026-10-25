@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_receipt_replay_rechecks_current_country_scope ______________
+
+env = {'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000002625886B770>, 'management': <verdantrock_l...rcher': Principal(employee_id='2adf2bbc-3b71-42e9-979e-78d70c035b59', role='researcher', countries=['SG', 'MY'])}, ...}
+
+    def test_receipt_replay_rechecks_current_country_scope(env):
+        grant(env); receipt=create(env)
+        actor=env['actors']['researcher']
+        row=env['management'].get(actor.employee_id)
+        env['management'].employee_write(env['actors']['admin'],'narrow-employee-scope',
+            EmployeeWrite(**{k:('SG'.split() if k=='countries' else row['value'][k]) for k in EmployeeWrite.model_fields}),row['id'],row['revision'])
+        narrowed=Principal(employee_id=actor.employee_id,role='researcher',countries=['SG'])
+>       with pytest.raises(ApiError,match='scope_forbidden'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ApiError
+
+tests\test_d18_autonomy.py:248: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d18_autonomy.py::test_receipt_replay_rechecks_current_country_scope
+1 failed in 10.91s

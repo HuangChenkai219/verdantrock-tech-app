@@ -1,0 +1,31 @@
+.........F....................                                           [100%]
+================================== FAILURES ===================================
+_______ test_real_provider_cannot_be_enabled_even_with_a_fixture_grant ________
+
+setup = (<verdantrock_leads.worker.service.WorkerService object at 0x0000024BF323EF50>, [datetime.datetime(2026, 10, 15, 1, 0,...e660b157fb4b212cf155006a3bf1f2b', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-15T01:00:02.000000+00:00', ...})
+
+    def test_real_provider_cannot_be_enabled_even_with_a_fixture_grant(setup):
+        s, now, spec, plan = setup
+        real=spec.model_copy(update={'handler':'provider','provider':'osm',
+            'scope':spec.scope.model_copy(update={'providers':['osm']})})
+>       p=s.create_plan(real)
+          ^^^^^^^^^^^^^^^^^^^
+
+tests\test_m2_worker.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.service.WorkerService object at 0x0000024BF323EF50>
+spec = TaskSpec(scope=CollectionScope(country_code='SG', region='sg_west_tile8', industries=['ready_mix_concrete_manufacturer...timeout_seconds=60, fixture_steps=3, step_delay_seconds=0, acra_selection=None, compiled_query=None, compile_hash=None)
+enabled = False
+
+    def create_plan(self,spec:TaskSpec,*,enabled=False):
+>       spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TaskSpec
+E         Value error, compiled_scope_mismatch [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.14/v/value_error
+
+src\verdantrock_leads\worker\service.py:129: ValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_m2_worker.py::test_real_provider_cannot_be_enabled_even_with_a_fixture_grant
+1 failed, 29 passed in 21.79s

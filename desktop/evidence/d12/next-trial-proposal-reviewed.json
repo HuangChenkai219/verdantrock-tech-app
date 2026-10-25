@@ -1,0 +1,165 @@
+{
+  "status": "PENDING_PROTOCOL_CONFIRMATION_AND_OWNER_APPROVAL",
+  "can_execute": false,
+  "date": "2026-10-23",
+  "basis": "Local source/configuration only; no D11 remote policy or endpoint verification",
+  "provider": "ACRA C / data.gov.sg",
+  "country": "SG",
+  "dataset": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "ssic_version": "2025",
+  "json_body_for_initiate_and_poll": {
+    "columnNames": [
+      "uen",
+      "entity_name",
+      "entity_type_description",
+      "entity_status_description",
+      "registration_incorporation_date",
+      "primary_ssic_code",
+      "primary_ssic_description",
+      "secondary_ssic_code",
+      "secondary_ssic_description"
+    ],
+    "filters": [
+      {
+        "columnName": "primary_ssic_code",
+        "type": "EQ",
+        "value": "23951"
+      },
+      {
+        "columnName": "entity_type_description",
+        "type": "EQ",
+        "value": "Local Company"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "order": 1,
+      "method": "GET",
+      "url": "https://data.gov.sg/open-data-licence",
+      "maximum_bytes": 262144,
+      "purpose": "current licence review; stop if rights cannot be confirmed"
+    },
+    {
+      "order": 2,
+      "method": "GET",
+      "url": "https://api-production.data.gov.sg/v2/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/metadata",
+      "maximum_bytes": 262144
+    },
+    {
+      "order": 3,
+      "method": "GET",
+      "url": "https://api-open.data.gov.sg/v1/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/initiate-download",
+      "body": "json_body_for_initiate_and_poll",
+      "maximum_bytes": 65536
+    },
+    {
+      "order": 4,
+      "method": "GET",
+      "url": "https://api-open.data.gov.sg/v1/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/poll-download",
+      "body": "json_body_for_initiate_and_poll",
+      "maximum_bytes": 65536
+    },
+    {
+      "order": 5,
+      "method": "GET",
+      "url": "https://api-production.data.gov.sg/v2/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/metadata",
+      "maximum_bytes": 262144,
+      "purpose": "recheck same version before downloading"
+    },
+    {
+      "order": 6,
+      "method": "GET",
+      "url": null,
+      "maximum_bytes": 2097152,
+      "url_rule": "Only the single URL issued by request 4 and accepted by existing filtered_transport.validate_download_url; HTTPS 443; official data.gov.sg/subdomains or the function's delegated S3/CloudFront patterns; no arbitrary input, credentials, fragments or redirects. No API key/header forwarded."
+    }
+  ],
+  "maximum_requests": 6,
+  "maximum_polls": 1,
+  "maximum_rows": 10,
+  "maximum_aggregate_bytes": 3145728,
+  "maximum_cost_usd": "0",
+  "per_request_wall_seconds": 30,
+  "total_wall_seconds": 270,
+  "minimum_interval_seconds": 12.1,
+  "retries": 0,
+  "redirects": false,
+  "fallbacks": false,
+  "window": "New explicit one-hour window only after technical review and independent owner approval; no window installed",
+  "credential_rule": "No paid project or key change. Any required existing legitimate project identity needs separate owner approval; absence stops execution.",
+  "permitted_business_fields": [
+    "company_name"
+  ],
+  "identity_and_evidence": "Only source/UEN/version/hash/evidence references permitted by actual per-record grants. UEN is not automatically a general export field. Other raw columns used only for validation and discarded unless independently permitted.",
+  "retention": "At most 30 days or actual grant expiry, whichever earlier; isolated projected evidence only; controlled retention review, no arbitrary deletion",
+  "excluded": [
+    "Sales",
+    "CRM import",
+    "production writes",
+    "new RightsGrant scope",
+    "Other/secondary datasets",
+    "unpermitted contacts/addresses",
+    "automatic legal-entity or facility confirmation"
+  ],
+  "technical_gate": [
+    "Bounded capture with persistent per-request intent/phase journal, aggregate deadline and no retry; licence read counts in six-request total",
+    "Confirm current metadata/schema/filter semantics and exact version",
+    "Capture-to-sealed fresh observation bridge reviewed against existing Provider/Worker protocol; do not override OfflineAcraTransport type guard",
+    "Actual field/grant/country/expiry checks and existing independent approval/configuration/Worker admission",
+    "Same-version replay remains duplicate, never relabelled a new observation"
+  ],
+  "worker_acceptance": "Reuse existing receipts and canonical atomic ingress. Worker completion and committed business records remain separate. Unknown commit queries original key; no blind resend.",
+  "windows_acceptance": "Real Tauri list/detail/evidence/run/receipt -> owned service stop -> restart same isolated workspace -> reread committed IDs and hashes. No Sales qualification.",
+  "stop": [
+    "Any HTTP/network/TLS/timeout/redirect/limit failure",
+    "Poll not ready: stop without repeating",
+    "Licence/schema/version/rights mismatch",
+    "Empty or over ten rows: stop without widening",
+    "Unknown commit: preserve key and reconcile",
+    "One representative committed or duplicate result complete"
+  ],
+  "offline_alternative": {
+    "provider": "OSM SG licensed small extract",
+    "asset_url": null,
+    "version": null,
+    "sha256": null,
+    "available": false,
+    "maximum_pbf_bytes": 33554432,
+    "maximum_projected_objects": 20,
+    "bbox": [
+      103.72613079999996,
+      1.3299808999999998,
+      103.75632602499996,
+      1.3475897624999997
+    ],
+    "requirements": [
+      "Identify genuine SG asset, licence, provenance and exact hash before approval",
+      "PBF-to-approved-Provider bridge required; no fabricated Overpass wire hash",
+      "Independent ODbL storage only; no automatic ACRA match/CRM/Sales",
+      "Never reuse D10 query authorization"
+    ]
+  },
+  "d12_review": {
+    "reception_bridge": "implemented; synthetic tests and native evidence only",
+    "current_protocol": "GET with JSON body matches existing local client, current official protocol unverified without external request",
+    "owner_external_authorization": false,
+    "real_new_sample_received": false,
+    "worker_business_ingress_verified": false,
+    "requirements": [
+      "current official policy/protocol/credentials and legitimate captured input require independent owner-authorized verification",
+      "hash-bound complete six receipts; known dynamic URL only from successful official poll; no key forwarding",
+      "real capture approval exactly six total/daily requests, zero cost, independent reviewer and current expiry rechecked before commit",
+      "one approved capture cannot create multiple real seals; original command key recovers receipt without resubmission",
+      "existing configuration publication/independent processing approval/Worker source policy/field rights remain required"
+    ],
+    "unavailable_sg_osm_asset": {
+      "asset_url": null,
+      "version": null,
+      "sha256": null,
+      "license": null,
+      "status": "NO_APPROVED_LOCAL_SG_ASSET_IDENTIFIED",
+      "scope": "inspected configured assets and historical registry only, not a full disk search"
+    }
+  }
+}

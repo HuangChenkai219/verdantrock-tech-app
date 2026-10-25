@@ -1,0 +1,38 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_emergency_keeps_queued_run_and_original_manual_replay __________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x000001F46F2C41A0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_emergency_keeps_queued_run_and_original_manual_replay(worker):
+        s, _, _, plan=worker
+        original=s.trigger(plan['plan_id'],'before-stop')
+        s.control_emergency('*',True,'admin','Offline stop',0)
+        assert s.claim('blocked') is None
+        assert s.run(original['execution_id'])['status']=='queued'
+>       assert s.trigger(plan['plan_id'],'before-stop')['execution_id']==original['execution_id']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d18_worker.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\worker\service.py:240: in trigger
+    identity=self._enqueue(con,p,'manual:'+operation_id,'manual')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\service.py:223: in _enqueue
+    self._emergency_gate(con,TaskSpec.model_validate_json(p['spec_json']).provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.service.WorkerService object at 0x000001F46F2C41A0>
+con = <sqlite3.Connection object at 0x000001F46F2AE020>, provider = 'fixture'
+
+    def _emergency_gate(self,con,provider):
+        # Legacy authorities remain readable without implicit migration.
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='worker_emergency'").fetchone():return
+        if con.execute('SELECT 1 FROM worker_emergency WHERE provider IN (?,?) AND stopped=1',('*',provider)).fetchone():
+>           raise WorkerError('emergency_stopped')
+E           verdantrock_leads.worker.contracts.WorkerError: emergency_stopped
+
+src\verdantrock_leads\worker\service.py:126: WorkerError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_worker.py::test_emergency_keeps_queued_run_and_original_manual_replay
+1 failed, 17 deselected in 7.66s

@@ -134,7 +134,8 @@ class RegistryBridge:
         if session:
             from .business_ingress import BusinessIngress
             provenance=BusinessIngress.provenance_session(session,row.id)
-            if provenance:view=view.model_copy(update=dict(storage_scope='isolated_business',persistence=provenance))
+            if provenance:view=view.model_copy(update=dict(storage_scope=provenance.get('storage_scope','isolated_business'),persistence=provenance,
+                permitted_destinations=['synthetic_source_review'] if record.synthetic else view.permitted_destinations))
         return view
 
     def suggestions(self, session, record, osm_database):

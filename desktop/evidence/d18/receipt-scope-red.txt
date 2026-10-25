@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_receipt_replay_rechecks_current_country_scope ______________
+
+env = {'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000001757813B770>, 'management': <verdantrock_l...rcher': Principal(employee_id='d089704e-83dc-45cb-a533-abd85ce1bb87', role='researcher', countries=['SG', 'MY'])}, ...}
+
+    def test_receipt_replay_rechecks_current_country_scope(env):
+        grant(env); receipt=create(env)
+        actor=env['actors']['researcher']
+        row=env['management'].get(actor.employee_id)
+>       env['management'].employee(env['actors']['admin'],'narrow-employee-scope',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+            EmployeeWrite(**dict(row['value'],countries=['SG'])),row['id'],row['revision'])
+E       AttributeError: 'ManagementService' object has no attribute 'employee'
+
+tests\test_d18_autonomy.py:245: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_autonomy.py::test_receipt_replay_rechecks_current_country_scope
+1 failed in 4.96s

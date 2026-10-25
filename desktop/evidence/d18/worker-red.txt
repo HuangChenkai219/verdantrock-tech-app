@@ -1,0 +1,144 @@
+FFFFFFFFF.....                                                           [100%]
+================================== FAILURES ===================================
+___________ test_pause_continue_persists_original_id_and_checkpoint ___________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224CFF401A0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_pause_continue_persists_original_id_and_checkpoint(worker):
+        s, now, spec, plan = worker
+        run = s.trigger(plan['plan_id'], 'pause')
+        claimed = s.claim('first')
+        s.commit_step(run['execution_id'], claimed['lease_token'], 'one', {'step':1}, 1)
+>       s.pause_run(run['execution_id'])
+        ^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'pause_run'
+
+tests\test_d18_worker.py:40: AttributeError
+___________ test_queued_pause_cancel_and_legacy_resume_are_distinct ___________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D00602D0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_queued_pause_cancel_and_legacy_resume_are_distinct(worker):
+        s, _, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'queued')
+>       assert s.pause_run(run['execution_id'])['status'] == 'paused'
+               ^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'pause_run'
+
+tests\test_d18_worker.py:60: AttributeError
+__________ test_manual_enqueue_and_inflight_ignore_disabled_schedule __________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D0061810>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_manual_enqueue_and_inflight_ignore_disabled_schedule(worker):
+        s, _, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'manual')
+        s.set_enabled(plan['plan_id'], False)
+>       assert s.claim('manual')['execution_id'] == run['execution_id']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_d18_worker.py:72: TypeError
+_________ test_unknown_inflight_never_reports_control_success[pause] __________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D0060B90>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+action = 'pause'
+
+    @pytest.mark.parametrize('action', ['pause', 'cancel'])
+    def test_unknown_inflight_never_reports_control_success(worker, action):
+        s, now, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'unknown')
+        claimed = s.claim('first', lease_seconds=2)
+        ExecutionContext(s, claimed).reserve_request('fixture_request', 0)
+>       getattr(s, 'pause_run' if action == 'pause' else 'cancel')(run['execution_id'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'pause_run'
+
+tests\test_d18_worker.py:89: AttributeError
+_________ test_unknown_inflight_never_reports_control_success[cancel] _________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D00620D0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+action = 'cancel'
+
+    @pytest.mark.parametrize('action', ['pause', 'cancel'])
+    def test_unknown_inflight_never_reports_control_success(worker, action):
+        s, now, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'unknown')
+        claimed = s.claim('first', lease_seconds=2)
+        ExecutionContext(s, claimed).reserve_request('fixture_request', 0)
+        getattr(s, 'pause_run' if action == 'pause' else 'cancel')(run['execution_id'])
+        now[0] += timedelta(seconds=3)
+        s.recover()
+        state = s.run(run['execution_id'])
+        assert state['status'] == 'needs_reconciliation'
+        assert state['external_pending'] == 1
+>       with pytest.raises(WorkerError, match='unsafe_resume'): s.continue_run(run['execution_id'])
+                                                                ^^^^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'continue_run'
+
+tests\test_d18_worker.py:95: AttributeError
+________ test_control_waits_for_known_request_checkpoint_before_pause _________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D03D5090>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_control_waits_for_known_request_checkpoint_before_pause(worker):
+        s, _, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'settle')
+        claimed = s.claim('first')
+        ledger = s.ledger(run['execution_id'], claimed['lease_token'])
+        ticket = ledger.reserve('fixture', run['execution_id'], 'fixture_request', 'offline_simulation', 0,
+            s.request_limits(run['execution_id']))
+>       s.pause_run(run['execution_id'])
+        ^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'pause_run'
+
+tests\test_d18_worker.py:105: AttributeError
+_________ test_emergency_revision_durable_audit_and_reservation_gate __________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D0133C50>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_emergency_revision_durable_audit_and_reservation_gate(worker):
+        s, now, _, plan = worker
+        run = s.trigger(plan['plan_id'], 'emergency')
+        claimed = s.claim('first')
+>       assert s.emergency_state()['revision'] == 0
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'emergency_state'
+
+tests\test_d18_worker.py:118: AttributeError
+____________ test_provider_emergency_does_not_stop_unrelated_scope ____________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D03D56D0>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_provider_emergency_does_not_stop_unrelated_scope(worker):
+        s, _, _, plan = worker
+>       s.control_emergency('sg_acra', True, actor='admin', reason='Provider stop', expected_revision=0)
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'WorkerService' object has no attribute 'control_emergency'
+
+tests\test_d18_worker.py:137: AttributeError
+_____________ test_daily_times_keep_each_slot_and_coalesce_latest _____________
+
+worker = (<verdantrock_leads.worker.service.WorkerService object at 0x00000224D03D5450>, [datetime.datetime(2026, 10, 24, 0, 0,...66f6fb52f49a1d130e6d2b23de2624c', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-24T09:00:00.000000+00:00', ...})
+
+    def test_daily_times_keep_each_slot_and_coalesce_latest(worker):
+        s, now, spec, _ = worker
+>       schedule = DailySchedule(anchor_date=date(2026, 10, 24), local_times=['09:00','13:00:00','17:00'])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for DailySchedule
+E       local_times
+E         Extra inputs are not permitted [type=extra_forbidden]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests\test_d18_worker.py:147: ValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_worker.py::test_pause_continue_persists_original_id_and_checkpoint
+FAILED tests/test_d18_worker.py::test_queued_pause_cancel_and_legacy_resume_are_distinct
+FAILED tests/test_d18_worker.py::test_manual_enqueue_and_inflight_ignore_disabled_schedule
+FAILED tests/test_d18_worker.py::test_unknown_inflight_never_reports_control_success[pause]
+FAILED tests/test_d18_worker.py::test_unknown_inflight_never_reports_control_success[cancel]
+FAILED tests/test_d18_worker.py::test_control_waits_for_known_request_checkpoint_before_pause
+FAILED tests/test_d18_worker.py::test_emergency_revision_durable_audit_and_reservation_gate
+FAILED tests/test_d18_worker.py::test_provider_emergency_does_not_stop_unrelated_scope
+FAILED tests/test_d18_worker.py::test_daily_times_keep_each_slot_and_coalesce_latest
+9 failed, 5 passed in 6.58s

@@ -88,6 +88,7 @@
 | GET /v1/control-schema | CONTROL-RECEIPT |
 | GET /v1/worker/operations/{operation_id} | CONTROL-RECEIPT |
 | GET /v1/control-operations/{operation_id} | CONTROL-RECEIPT |
+| GET /v1/experience/acra-reception | SOURCE-ACRA-RECEPTION, SOURCE-ACRA-DATASTORE-CAPTURE |
 | GET /v1/experience/osm-trial | SOURCE-SG-OSM-TRIAL |
 | GET /v1/experience/retained-sources | SOURCE-DIAGNOSTICS |
 | GET /v1/experience/cross-source/{id} | LEAD-RELATION-READ |
@@ -200,3 +201,17 @@
 | GET /v1/material/files/{id}/history | MATERIAL-FILES, MATERIAL-FILE-MANAGE |
 | POST /v1/material/files/{id}/versions | MATERIAL-FILES, MATERIAL-FILE-MANAGE |
 | GET /v1/material/files/{id}/download | MATERIAL-FILES, MATERIAL-FILE-MANAGE |
+| GET /v1/collection-control/catalog | COLLECT-MANUAL-TARGET, COLLECT-STANDING-DELEGATION, WORKER-EMERGENCY-STOP |
+| GET /v1/collection-control/tasks | COLLECT-MANUAL-TARGET |
+| POST /v1/collection-control/tasks | COLLECT-MANUAL-TARGET |
+| GET /v1/collection-control/tasks/{id} | COLLECT-MANUAL-TARGET, WORKER-RUN-PAUSE |
+| GET /v1/collection-control/operations/{key} | COLLECT-MANUAL-TARGET, WORKER-RUN-PAUSE, COLLECT-STANDING-DELEGATION, WORKER-EMERGENCY-STOP |
+| POST /v1/collection-control/tasks/{id}/actions/{action} | COLLECT-MANUAL-TARGET, WORKER-RUN-PAUSE, WORKER-CANCEL, WORKER-ENABLE, WORKER-PAUSE |
+| POST /v1/collection-control/grants | COLLECT-STANDING-DELEGATION |
+| POST /v1/collection-control/grants/{id}/revoke | COLLECT-STANDING-DELEGATION |
+| POST /v1/collection-control/emergency | WORKER-EMERGENCY-STOP |
+| GET /v1/experience/acra-csv/catalog | SOURCE-ACRA-CSV |
+| GET /v1/experience/acra-csv/imports | SOURCE-ACRA-CSV |
+| GET /v1/experience/acra-csv/imports/{id} | SOURCE-ACRA-CSV |
+| GET /v1/experience/acra-csv/operations/{key} | SOURCE-ACRA-CSV |
+| POST /v1/experience/acra-csv/receive | SOURCE-ACRA-CSV |

@@ -23,6 +23,11 @@ SCRIPT=Path(__file__).resolve()
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'scripts')]
 ROLES={'researcher','admin','readonly','sales'}
 FLAGS=('review_writes','export_writes','configuration_writes','control_writes','crm_writes','material_writes')
+# Includes complete existing tree/database validation and cold Python imports.
+# This is bounded waiting, not a reduced integrity or ownership requirement.
+CHILD_START_TIMEOUT=60
+MANAGER_START_TIMEOUT=90
+MANAGER_STOP_TIMEOUT=25
 
 
 class WorkspaceError(ValueError):
@@ -159,7 +164,7 @@ def validate_workspace(directory,*,databases=True):
     if any(bool(config.get(flag,False))!=bool(manifest.get(flag,False)) for flag in FLAGS):raise WorkspaceError('module_flags_mismatch')
     if not (directory/'management.sqlite3').is_file():raise WorkspaceError('managed_identity_required')
     if not databases:return manifest
-    versions={'leads.sqlite3':('alembic_version','version_num',{'0007'}),'osm_leads.sqlite3':('alembic_version','version_num',{'osm0001'}),'worker.sqlite3':('alembic_version','version_num',{'worker0001','worker0002','worker0003'}),'protocol.sqlite3':('alembic_version','version_num',{'acra_batch0002'}),'management.sqlite3':('management_version','version',{'management0001'}),'crm.sqlite3':('crm_version','version',{'crm0001'}),'material.sqlite3':('material_version','version',{'material0001'})}
+    versions={'leads.sqlite3':('alembic_version','version_num',{'0007'}),'osm_leads.sqlite3':('alembic_version','version_num',{'osm0001'}),'worker.sqlite3':('alembic_version','version_num',{'worker0001','worker0002','worker0003','worker0004','worker0005'}),'protocol.sqlite3':('alembic_version','version_num',{'acra_batch0002'}),'management.sqlite3':('management_version','version',{'management0001'}),'crm.sqlite3':('crm_version','version',{'crm0001'}),'material.sqlite3':('material_version','version',{'material0001'})}
     if any(path.name not in versions for path in directory.rglob('*.sqlite3')):raise WorkspaceError('unsupported_database')
     required={'leads.sqlite3','osm_leads.sqlite3','worker.sqlite3'}
     if manifest.get('control_writes'):required.add('protocol.sqlite3')
@@ -223,14 +228,16 @@ def read_run(directory):
 
 
 def summary(directory,entry=None):
-    identity=directory.name[5:];entry=entry or {};reason=None;manifest={}
+    identity=directory.name[5:];entry=entry or {};reason=None;manifest={};cleanup_unverified=False
     try:
         manifest=validate_workspace(directory,databases=False)
         run=read_run(directory);running=bool(run and process_owned(run,directory))
         state='running' if running else 'ready' if entry else 'adoptable'
         if not running:reason='database_validation_required_before_open'
+        if run and run.get('state')=='stop_incomplete':
+            state='unavailable';reason='owned_shutdown_incomplete';cleanup_unverified=True
     except WorkspaceError as exc:state='unavailable';reason=str(exc);running=False
-    return dict(id=identity,name=entry.get('name','Recovered '+identity[:8]),state=state,created=entry.get('created'),last_used=entry.get('last_used'),modules=modules(manifest),role=entry.get('role','researcher'),reason=reason,running=running,worker_state='offline_approved_queue_only' if (manifest.get('d6_mode')=='offline_compiled' or manifest.get('d8_mode')=='retained_acra_replay' or manifest.get('d10_mode')=='approved_osm_package') and running else 'stopped' if manifest.get('d6_mode')=='offline_compiled' or manifest.get('d8_mode')=='retained_acra_replay' or manifest.get('d10_mode')=='approved_osm_package' else 'paused_by_workspace_policy')
+    return dict(id=identity,name=entry.get('name','Recovered '+identity[:8]),state=state,created=entry.get('created'),last_used=entry.get('last_used'),modules=modules(manifest),role=entry.get('role','researcher'),reason=reason,running=running,worker_state='cleanup_unverified' if cleanup_unverified else 'offline_approved_queue_only' if (manifest.get('d6_mode')=='offline_compiled' or manifest.get('d8_mode')=='retained_acra_replay' or (manifest.get('d10_mode')=='approved_osm_package' or manifest.get('d12_mode')=='received_acra_synthetic_test' or manifest.get('d18_mode')=='collection_control_offline')) and running else 'stopped' if manifest.get('d6_mode')=='offline_compiled' or manifest.get('d8_mode')=='retained_acra_replay' or (manifest.get('d10_mode')=='approved_osm_package' or manifest.get('d12_mode')=='received_acra_synthetic_test' or manifest.get('d18_mode')=='collection_control_offline') else 'paused_by_workspace_policy')
 
 
 def list_workspaces():
@@ -314,10 +321,23 @@ def foreign_running(directory):
     try:
         import psutil
     except ImportError:raise WorkspaceError('process_inspection_unavailable') from None
+    # A Windows venv redirector can be our supervisor's ancestor. It is not a
+    # second service. All other same-workspace internal processes are blockers.
+    ancestors=set();ancestor=psutil.Process()
+    # Do not require access to unrelated protected ancestors (e.g. the Windows
+    # app host). Only a proven near ancestor can be exempted as our redirector.
+    for _ in range(4):
+        try:
+            parent=ancestor.ppid()
+            if not parent:break
+            ancestors.add(parent);ancestor=psutil.Process(parent)
+        except psutil.Error:break
     for process in psutil.process_iter(['pid','cmdline']):
         try:
             args=process.info['cmdline'] or []
             if process.pid!=os.getpid() and any('d1_3_desktop.py' in arg for arg in args) and str(directory) in args:return True
+            if (process.pid not in ancestors|{os.getpid()} and str(SCRIPT) in args and directory.name[5:] in args
+                    and any(mode in args for mode in ('--internal-api','--internal-worker','--internal-supervise'))):return True
         except (psutil.AccessDenied,psutil.NoSuchProcess):continue
     return False
 
@@ -345,7 +365,7 @@ def start(identity,role,operation):
                 run_id=str(uuid4());run_path=directory/'d4-runs'/run_id;safe_path(run_path);run_path.mkdir(parents=True)
                 with (run_path/'supervisor.log').open('a',encoding='utf-8') as log:
                     process=subprocess.Popen([sys.executable,'-B',str(SCRIPT),'--internal-supervise','--id',identity,'--run',run_id],cwd=ROOT,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-                deadline=time.monotonic()+30
+                deadline=time.monotonic()+MANAGER_START_TIMEOUT
                 while time.monotonic()<deadline:
                     if process.poll() is not None:raise WorkspaceError('workspace_start_failed')
                     run=read_run(directory)
@@ -397,7 +417,7 @@ def stop(identity,operation):
             run=read_run(directory)
             if run and process_owned(run,directory):
                 canonical_uuid(run['run_id']);safe_path(directory/'d4-runs'/run['run_id']/'stop').touch()
-                deadline=time.monotonic()+12
+                deadline=time.monotonic()+MANAGER_STOP_TIMEOUT
                 while process_owned(run,directory) and time.monotonic()<deadline:time.sleep(.1)
                 if process_owned(run,directory):raise WorkspaceError('workspace_stop_timeout')
         return summary(directory,store['items'][identity])
@@ -429,6 +449,15 @@ def finish_child(process,mode,identity,run_id):
     except (psutil.NoSuchProcess,psutil.AccessDenied,subprocess.TimeoutExpired):raise WorkspaceError('owned_shutdown_incomplete') from None
 
 
+def finish_children(children,identity,run_id):
+    failures=[]
+    for mode,process,log in children:
+        try:finish_child(process,mode,identity,run_id)
+        except WorkspaceError:failures.append(mode)
+        finally:log.close()
+    return failures
+
+
 def supervise(identity,run_id):
     import psutil
     directory=workspace_path(identity);canonical_uuid(run_id);validate_workspace(directory)
@@ -444,7 +473,7 @@ def supervise(identity,run_id):
                 process=subprocess.Popen([sys.executable,'-B',str(SCRIPT),'--internal-'+mode,'--id',identity,'--run',run_id],cwd=ROOT,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 children.append((mode,process,log))
             run['children']={mode:process.pid for mode,process,_ in children};atomic_json(directory/'d4-run.json',run)
-            deadline=time.monotonic()+25
+            deadline=time.monotonic()+CHILD_START_TIMEOUT
             port=read_json(directory/'settings.json')['port']
             while not child_listening(children[0][1],port):
                 run['heartbeat']=now();run['child_exits']={mode:process.poll() for mode,process,_ in children};atomic_json(directory/'d4-run.json',run)
@@ -460,15 +489,25 @@ def supervise(identity,run_id):
                 time.sleep(.2)
         finally:
             for mode,_,_ in children:(run_path/(mode+'.stop')).touch()
-            for mode,process,log in children:
-                try:finish_child(process,mode,identity,run_id)
-                finally:log.close()
+            failures=finish_children(children,identity,run_id)
+            if failures:
+                run['state']='stop_incomplete';run['cleanup_incomplete']=failures
+                atomic_json(directory/'d4-run.json',run)
+                raise WorkspaceError('owned_shutdown_incomplete')
             run['state']='stopped';run['stopped']=now();atomic_json(directory/'d4-run.json',run)
             atomic_json(run_path/'receipt.json',{'owned_children_stopped':True,'worker_state':'owned_worker_stopped','external_http_requests':0})
 
 
 def internal_child(mode,identity,run_id):
-    directory=workspace_path(identity);canonical_uuid(run_id);validate_workspace(directory)
+    started=time.monotonic()
+    def progress(stage):
+        # Fixed startup checkpoints only; never include session/configuration.
+        print(json.dumps({'component':mode,'stage':stage,'elapsed_seconds':round(time.monotonic()-started,3)}),flush=True)
+    progress('child_enter')
+    directory=workspace_path(identity);canonical_uuid(run_id)
+    import faulthandler
+    faulthandler.dump_traceback_later(20,file=sys.stderr)
+    progress('workspace_validation_begin');validate_workspace(directory);progress('workspace_validation_complete')
     run=read_run(directory)
     import psutil
     # Windows venv redirectors may insert an interpreter launcher between the
@@ -476,10 +515,14 @@ def internal_child(mode,identity,run_id):
     if not run or run['run_id']!=run_id or not process_owned(run,directory):raise WorkspaceError('run_ownership_invalid')
     from verdantrock_leads.worker.process_ownership import has_ancestor
     if not has_ancestor(psutil.Process(),run['pid'],run['create_time']):raise WorkspaceError('run_ownership_invalid')
+    progress('ownership_verified')
     from d1_3_desktop import api_child,worker_child
+    progress('application_import_complete')
     path=safe_path(directory/'d4-runs'/run_id/(mode+'.stop'))
-    if mode=='api':api_child(directory,stop_file=path)
-    else:worker_child(directory,initialize=False,idle=True,stop_file=path)
+    if mode=='api':api_child(directory,stop_file=path,startup_progress=progress)
+    else:
+        faulthandler.cancel_dump_traceback_later()
+        worker_child(directory,initialize=False,idle=True,stop_file=path)
 
 
 def main():

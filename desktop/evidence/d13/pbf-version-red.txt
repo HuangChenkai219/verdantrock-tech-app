@@ -1,0 +1,55 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_second_pbf_observation_is_duplicate_but_same_version_tag_conflict_is_denied _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d13-pbf-version-red/test_second_pbf_observation_is0')
+
+    def test_second_pbf_observation_is_duplicate_but_same_version_tag_conflict_is_denied(tmp_path):
+        from verdantrock_leads.lead_collection.osm_pbf import project_pbf
+        path,manifest=pbf(tmp_path);raw=json.loads(project_pbf(path,manifest))
+        package,store,_=setup(tmp_path);package=rewrite(package,raw);store.package=package
+        store.persist(package.batch(),execution_id='first-pbf',plan_id='p',actor='fixture',countries=['SG'])
+        raw['capture']['file_sha256']='1'*64;raw['capture']['extract_version']='next-extract'
+        now=datetime.now(timezone.utc).isoformat();raw['capture']['downloaded_at']=now;raw['osm3s']['timestamp_osm_base']=now
+        package=rewrite(package,raw);store.package=package
+>       receipt=store.persist(package.batch(),execution_id='second-pbf',plan_id='p',actor='fixture',countries=['SG'])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d13_pbf.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.lead_collection.osm_ingress.OsmIngress object at 0x000002087A8B25D0>
+batch = ProviderBatch(query_id=UUID('00ea78ad-cf4d-571f-8628-d05b6daab2da'), provider='osm', fixture_id='osm-package:ef6a0ae5d...tes=0, rejected=0, bytes_read=1201, strategy='approved_osm_package', network_requests=0, cost_micros=0, synthetic=True)
+execution_id = 'second-pbf', plan_id = 'p', actor = 'fixture'
+countries = ['SG'], guard = <function OsmIngress.<lambda> at 0x000002087A8EB5E0>
+failpoint = <function OsmIngress.<lambda> at 0x000002087A8EB690>
+
+    def persist(self,batch,*,execution_id,plan_id,actor,countries,guard=lambda:None,failpoint=lambda stage:None):
+        if countries!=['SG']:raise ValueError('osm_country_denied')
+        if not execution_id or not plan_id or not actor:raise ValueError('osm_operation_identity_required')
+        self._profile(self.package,self.profile);self.package.verify(batch,self.query)
+        digest=fingerprint(batch.model_dump(mode='json'))
+        with self.connect(True) as con:
+            old=con.execute('SELECT content_hash,receipt_json FROM osm_ingress_receipts WHERE execution_id=?',(execution_id,)).fetchone()
+            if old:
+                value=json.loads(old[1])
+                if old[0]!=digest or value['plan_id']!=plan_id:raise ValueError('osm_operation_conflict')
+                return value
+            guard();counts=dict(created=0,updated=0,duplicate=batch.duplicates,skipped=0,pending_review=0,rejected=0)
+            for row in batch.records:
+                candidate=row.retained_place;old=con.execute('SELECT content_json FROM osm_records WHERE source_record_id=?',(row.source_record_id,)).fetchone()
+                if old:
+                    prior=json.loads(old[0]);prior.get('metadata',{}).pop('observation_history',None)
+                    # A package hash is a transport observation, not object content.
+                    def object_content(value):
+                        value=json.loads(json.dumps(value));m=value.get('metadata',{})
+                        for key in ('package_sha256','snapshot_base'):m.pop(key,None)
+                        return value
+                    if prior['source_version']==candidate.source_version and fingerprint(object_content(prior))!=fingerprint(object_content(candidate.model_dump(mode='json'))):
+>                       raise ValueError('osm_same_version_content_conflict')
+E                       ValueError: osm_same_version_content_conflict
+
+src\verdantrock_leads\lead_collection\osm_ingress.py:93: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_d13_pbf.py::test_second_pbf_observation_is_duplicate_but_same_version_tag_conflict_is_denied
+1 failed in 12.08s

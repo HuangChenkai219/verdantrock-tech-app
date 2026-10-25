@@ -1,0 +1,819 @@
+{
+  "existing_operations": [
+    {
+      "operation": "GET /v1/health",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/session",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/leads",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/leads/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/leads/{id}/evidence",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/map/places",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/leads/{id}/places",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/reviews",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/reviews/registrations/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/relationships",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/relationships/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/relationships/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/leads/{id}/suggestions",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/reviews/registrations/{id}/capabilities",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/reviews/registrations/{id}/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/reviews/registrations/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/reviews/relationships/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/plans",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/worker/plans",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/plans/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/worker/plans/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/worker/plans/{id}/enable",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/worker/plans/{id}/pause",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/worker/plans/{id}/trigger",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/runs/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/worker/runs/{id}/cancel",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/worker/runs/{id}/resume",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/logs",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/budget",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/authorizations/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/login",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/callback",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/logout",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/me/sessions/revoke",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/me",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/me/profile",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/me/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/employees",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/employees",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/employees/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/employees/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/roles",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/employees/{id}/sessions/revoke",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/employees/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/configuration-schema",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/configurations",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/configurations",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/configurations/batch",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/configurations/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/configurations/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/configurations/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/configurations/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/configurations/{id}/activation",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/authorization-requests",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/authorization-requests",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/authorization-requests/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/authorization-requests/{id}/decision",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/authorization-requests/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/authorizations",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/exports",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports/capabilities",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/exports/{id}/download",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/notifications",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/notifications/{id}/read",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/audit",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/publications",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/publications",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/publications/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/publications/{id}/diff",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/publications/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/publications/{id}/validate",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/publications/{id}/decision",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/publications/{id}/publish",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/publications/{id}/reconcile",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/publications/{id}/handoff",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/control-schema",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/control-operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/acra-reception",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/osm-trial",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/retained-sources",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/cross-source/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/retained-source",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/summary",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/providers",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/preview",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/quality/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/relationship-operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/relationship-proposals",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/source-runs",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/source-usage",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/fields/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/fields/{id}/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/fields/{id}/proposals",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/fields/{id}/{evidence_id}/decisions",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/fields/{id}/actions/{action_id}/undo",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/compile",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/compile-runs/{identity}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/experience/quality-profiles",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/experience/eteams-preview",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/worker/process-status",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/oidc/start",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/oidc/callback",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/wecom/start",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/auth/wecom/callback",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/auth/wecom/callback",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/schema",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/employees",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/customers",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/customers",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/customers/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/crm/customers/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/customers/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/followups",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/followups",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/opportunities",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/opportunities",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/opportunities/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/crm/opportunities/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/opportunities/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/stats",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/exports",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/exports",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/exports/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/exports/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/exports/{id}/download",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/lead-links/preview",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/lead-links",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/crm/lead-links",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/crm/lead-links/{id}/unlink",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/schema",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/employees",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/stats",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/operations/{operation_id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/products",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/products",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/products/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/products/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/products/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/products/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/projects",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/projects",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/projects/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/projects/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/projects/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/projects/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/templates",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/templates",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/templates/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/templates/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/templates/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/templates/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/formulas",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/formulas",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/formulas/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/formulas/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/formulas/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/formulas/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/trials",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/trials",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/trials/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/trials/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/trials/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/trials/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/folders",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/folders",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/folders/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/folders/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/folders/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/folders/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/plans",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/plans",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/plans/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/plans/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/plans/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/plans/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/results",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/results",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/results/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/results/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/results/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/results/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/files",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/files",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/files/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "PUT /v1/material/files/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "DELETE /v1/material/files/{id}",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/files/{id}/history",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "POST /v1/material/files/{id}/versions",
+      "operation_unchanged": true
+    },
+    {
+      "operation": "GET /v1/material/files/{id}/download",
+      "operation_unchanged": true
+    }
+  ],
+  "changed_existing_operation_objects": [],
+  "changed_existing_schema_components": [
+    "DailySchedule",
+    "RunResource"
+  ],
+  "new_schema_components": [
+    "CollectionSchedule",
+    "CountryTarget",
+    "EmergencyBody",
+    "OfflineGrant",
+    "ReasonBody",
+    "TaskAction",
+    "TaskDefinition"
+  ],
+  "new_operations": [
+    "GET /v1/collection-control/catalog",
+    "GET /v1/collection-control/tasks",
+    "POST /v1/collection-control/tasks",
+    "GET /v1/collection-control/tasks/{id}",
+    "GET /v1/collection-control/operations/{key}",
+    "POST /v1/collection-control/tasks/{id}/actions/{action}",
+    "POST /v1/collection-control/grants",
+    "POST /v1/collection-control/grants/{id}/revoke",
+    "POST /v1/collection-control/emergency"
+  ],
+  "status": "reviewed exact legacy route objects; changed shared DTO components separately reviewed",
+  "production_promotions": false
+}

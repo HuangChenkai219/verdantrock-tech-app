@@ -1,0 +1,66 @@
+FFF.F                                                                    [100%]
+================================== FAILURES ===================================
+_________ test_nonobject_root_reports_actual_json_type[value0-array] __________
+
+value = [], kind = 'array'
+
+    @pytest.mark.parametrize('value,kind',[([], 'array'),(123,'integer'),('text','string'),(None,'null')])
+    def test_nonobject_root_reports_actual_json_type(value,kind):
+        from verdantrock_leads.lead_collection.acra_datastore import validate_envelope
+        with pytest.raises(ValueError) as error:validate_envelope(json.dumps(value).encode())
+>       assert error.value.diagnostic['actual_type']==kind
+E       AssertionError: assert 'null' == 'array'
+E         
+E         - array
+E         + null
+
+tests\test_d15_datastore.py:208: AssertionError
+__________ test_nonobject_root_reports_actual_json_type[123-integer] __________
+
+value = 123, kind = 'integer'
+
+    @pytest.mark.parametrize('value,kind',[([], 'array'),(123,'integer'),('text','string'),(None,'null')])
+    def test_nonobject_root_reports_actual_json_type(value,kind):
+        from verdantrock_leads.lead_collection.acra_datastore import validate_envelope
+        with pytest.raises(ValueError) as error:validate_envelope(json.dumps(value).encode())
+>       assert error.value.diagnostic['actual_type']==kind
+E       AssertionError: assert 'null' == 'integer'
+E         
+E         - integer
+E         + null
+
+tests\test_d15_datastore.py:208: AssertionError
+__________ test_nonobject_root_reports_actual_json_type[text-string] __________
+
+value = 'text', kind = 'string'
+
+    @pytest.mark.parametrize('value,kind',[([], 'array'),(123,'integer'),('text','string'),(None,'null')])
+    def test_nonobject_root_reports_actual_json_type(value,kind):
+        from verdantrock_leads.lead_collection.acra_datastore import validate_envelope
+        with pytest.raises(ValueError) as error:validate_envelope(json.dumps(value).encode())
+>       assert error.value.diagnostic['actual_type']==kind
+E       AssertionError: assert 'null' == 'string'
+E         
+E         - string
+E         + null
+
+tests\test_d15_datastore.py:208: AssertionError
+_______ test_existing_status_includes_next_trial_without_replacing_d14 ________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d15-review-red/test_existing_status_includes_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002467EABE650>
+
+    def test_existing_status_includes_next_trial_without_replacing_d14(tmp_path,monkeypatch):
+        from test_d14_capture import successful_capture
+        h,_,_,_=successful_capture(tmp_path,monkeypatch)
+>       monkeypatch.setattr(h,'NEXT_OUT',tmp_path/'next-result');h.NEXT_OUT.mkdir()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'verdantrock_leads.lead_collection.acra_capture_host' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\src\\verdantrock_leads\\lead_collection\\acra_capture_host.py'> has no attribute 'NEXT_OUT'
+
+tests\test_d15_datastore.py:214: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_nonobject_root_reports_actual_json_type[value0-array]
+FAILED tests/test_d15_datastore.py::test_nonobject_root_reports_actual_json_type[123-integer]
+FAILED tests/test_d15_datastore.py::test_nonobject_root_reports_actual_json_type[text-string]
+FAILED tests/test_d15_datastore.py::test_existing_status_includes_next_trial_without_replacing_d14
+4 failed, 1 passed, 39 deselected in 5.83s

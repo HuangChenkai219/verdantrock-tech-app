@@ -1,0 +1,55 @@
+FFF.                                                                     [100%]
+================================== FAILURES ===================================
+_________ test_nonobject_root_reports_actual_json_type[value0-array] __________
+
+value = [], kind = 'array'
+
+    @pytest.mark.parametrize('value,kind',[([], 'array'),(123,'integer'),('text','string'),(None,'null')])
+    def test_nonobject_root_reports_actual_json_type(value,kind):
+        from verdantrock_leads.lead_collection.acra_datastore import validate_envelope
+        with pytest.raises(ValueError) as error:validate_envelope(json.dumps(value).encode())
+        assert error.value.diagnostic['actual_type']==kind
+>       assert error.value.diagnostic['top_type']==kind
+E       AssertionError: assert 'null' == 'array'
+E         
+E         - array
+E         + null
+
+tests\test_d15_datastore.py:209: AssertionError
+__________ test_nonobject_root_reports_actual_json_type[123-integer] __________
+
+value = 123, kind = 'integer'
+
+    @pytest.mark.parametrize('value,kind',[([], 'array'),(123,'integer'),('text','string'),(None,'null')])
+    def test_nonobject_root_reports_actual_json_type(value,kind):
+        from verdantrock_leads.lead_collection.acra_datastore import validate_envelope
+        with pytest.raises(ValueError) as error:validate_envelope(json.dumps(value).encode())
+        assert error.value.diagnostic['actual_type']==kind
+>       assert error.value.diagnostic['top_type']==kind
+E       AssertionError: assert 'null' == 'integer'
+E         
+E         - integer
+E         + null
+
+tests\test_d15_datastore.py:209: AssertionError
+__________ test_nonobject_root_reports_actual_json_type[text-string] __________
+
+value = 'text', kind = 'string'
+
+    @pytest.mark.parametrize('value,kind',[([], 'array'),(123,'integer'),('text','string'),(None,'null')])
+    def test_nonobject_root_reports_actual_json_type(value,kind):
+        from verdantrock_leads.lead_collection.acra_datastore import validate_envelope
+        with pytest.raises(ValueError) as error:validate_envelope(json.dumps(value).encode())
+        assert error.value.diagnostic['actual_type']==kind
+>       assert error.value.diagnostic['top_type']==kind
+E       AssertionError: assert 'null' == 'string'
+E         
+E         - string
+E         + null
+
+tests\test_d15_datastore.py:209: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_nonobject_root_reports_actual_json_type[value0-array]
+FAILED tests/test_d15_datastore.py::test_nonobject_root_reports_actual_json_type[123-integer]
+FAILED tests/test_d15_datastore.py::test_nonobject_root_reports_actual_json_type[text-string]
+3 failed, 1 passed, 40 deselected in 4.57s

@@ -24,12 +24,12 @@ class OsmPackageProvider:
 
     @property
     def permission_version(self):
-        from ..lead_collection import osm_package,osm_ingress
+        from ..lead_collection import osm_package,osm_pbf,osm_ingress
         from ..multi_source import odbl_store
         from . import batch_commit
         source=self.source
         return fingerprint(dict(policy=source.policy_hash,router=self.router.config.model_dump(mode='json'),
-            code=sha256(b''.join(Path(p).read_bytes() for p in (__file__,osm_package.__file__,osm_ingress.__file__,odbl_store.__file__,batch_commit.__file__))).hexdigest()))
+            code=sha256(b''.join(Path(p).read_bytes() for p in (__file__,osm_package.__file__,osm_pbf.__file__,osm_ingress.__file__,odbl_store.__file__,batch_commit.__file__))).hexdigest()))
 
     def validate(self,spec,worker_path):
         from .store import protect

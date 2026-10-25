@@ -1,0 +1,41 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_repeated_source_identity_is_classified_without_saving __________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d14-classification-red/test_repeated_source_identity_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022AF5CB0180>
+
+    def test_repeated_source_identity_is_classified_without_saving(tmp_path,monkeypatch):
+        from test_d13_datastore import packet
+        raw,_=packet();value=json.loads(raw);value['result'].update(records=value['result']['records']*2,total=2)
+        h,result,_,_=successful_capture(tmp_path,monkeypatch,raw=json.dumps(value).encode())
+>       assert result['status']=='response_filter_or_identity_stopped'
+E       AssertionError: assert 'response_validation_stopped' == 'response_fil...ntity_stopped'
+E         
+E         - response_filter_or_identity_stopped
+E         + response_validation_stopped
+
+tests\test_d14_capture.py:141: AssertionError
+__ test_existing_read_endpoint_exposes_host_gate_not_an_execution_operation ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000022AF619B8C0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_existing_read_endpoint_exposes_host_gate_not_an_execution_operation(publication):
+        from test_d12_worker import approved
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        p=publication;worker,adapter,service=approved(p)
+        settings=ApiSettings(mode='development',isolated_root=p['e']['tmp'],database=adapter.database,osm_database=p['e']['tmp']/'map.sqlite3',worker_database=worker.path)
+        with TestClient(create_app(settings,management=p['m'],publication=service),raise_server_exceptions=False) as c:
+            path='/v1/experience/acra-reception';h={'Authorization':'Bearer '+p['tokens']['admin']}
+            assert c.get(path).status_code==401
+            assert c.get(path,headers={'Authorization':'Bearer '+p['tokens']['readonly']}).status_code==403
+>           value=c.get(path,headers=h).json()['data'];host=value['execution_host']
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'execution_host'
+
+tests\test_d14_api.py:15: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_d14_capture.py::test_repeated_source_identity_is_classified_without_saving
+FAILED tests/test_d14_api.py::test_existing_read_endpoint_exposes_host_gate_not_an_execution_operation
+2 failed in 14.94s

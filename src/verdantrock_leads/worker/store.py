@@ -41,7 +41,7 @@ class Store:
         self.path=Path(path).resolve();protect(self.path)
         if not self.path.is_file():raise WorkerError('database_unavailable')
         with self.connect() as con:
-            if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] not in {'worker0001','worker0002','worker0003'}:
+            if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] not in {'worker0001','worker0002','worker0003','worker0004','worker0005'}:
                 raise WorkerError('schema_version')
             meta=dict(con.execute('SELECT key,value FROM worker_meta'))
         if meta.get('authority_path')!=str(self.path):raise WorkerError('authority_path_mismatch')

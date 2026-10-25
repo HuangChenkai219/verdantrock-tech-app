@@ -1,0 +1,40 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_auto_switch_schedule_edit_and_inflight_manual_are_independent ______
+
+env = {'worker': <verdantrock_leads.worker.service.WorkerService object at 0x000001EE9465B770>, 'management': <verdantrock_l...rcher': Principal(employee_id='6b6478fb-de8d-41d6-a976-883217a248b3', role='researcher', countries=['SG', 'MY'])}, ...}
+
+    def test_auto_switch_schedule_edit_and_inflight_manual_are_independent(env):
+        grant(env); task=create(env)['resource']; worker=env['worker']
+        assert Worker(worker).run_once() and Worker(worker).run_once()
+        task=env['control'].task(env['actors']['researcher'],task['task_id'])
+        enabled=action(env,task,'auto_enable',schedule=dict(enabled=True,timezone='UTC',local_times=['01:00:02','01:00:04']))
+        from verdantrock_leads.worker.contracts import TaskSpec,task_hash
+        for child in enabled['children']:
+            plan=env['worker'].plan(child['plan_id'])
+            assert task_hash(TaskSpec.model_validate(plan['spec']))==plan['scope_hash']
+            assert env['worker'].authorization(plan['authorization_id'])['scope_hash']==plan['scope_hash']
+        assert enabled['automatic_enabled'] and enabled['definition']['schedule']['local_times']==['01:00:02','01:00:04']
+        disabled=action(env,enabled,'auto_disable')
+        assert not disabled['automatic_enabled']
+        action(env,disabled,'start')
+        assert Worker(worker).run_once() and Worker(worker).run_once()
+        task=env['control'].task(env['actors']['researcher'],task['task_id'])
+        enabled=action(env,task,'auto_enable',key='enable-second')
+        env['now'][0]+=timedelta(seconds=2)
+        assert len(worker.tick())==2
+        assert Worker(worker).run_once() and Worker(worker).run_once()
+        env['now'][0]+=timedelta(seconds=2)
+        assert len(worker.tick())==2 and worker.tick()==[]
+        current=env['control'].task(env['actors']['researcher'],task['task_id'])
+        action(env,current,'auto_disable',key='disable-with-queued-schedule')
+>       assert Worker(worker).run_once() and Worker(worker).run_once()
+E       assert (False)
+E        +  where False = run_once()
+E        +    where run_once = <verdantrock_leads.worker.runtime.Worker object at 0x000001EE946EB240>.run_once
+E        +      where <verdantrock_leads.worker.runtime.Worker object at 0x000001EE946EB240> = Worker(<verdantrock_leads.worker.service.WorkerService object at 0x000001EE9465B770>)
+
+tests\test_d18_autonomy.py:280: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_autonomy.py::test_auto_switch_schedule_edit_and_inflight_manual_are_independent
+1 failed in 5.90s

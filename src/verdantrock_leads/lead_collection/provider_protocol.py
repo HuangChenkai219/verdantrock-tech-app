@@ -82,7 +82,7 @@ class SourceRights(SafeModel):
     crm_storage: Right = 'unknown'
     csv_export: Right = 'unknown'
     retention: Right = 'unknown'
-    scope: Literal['synthetic_offline_technical_evidence','retained_local_licensed','retained_local_pending_admission','approved_odbl_package'] = 'synthetic_offline_technical_evidence'
+    scope: Literal['synthetic_offline_technical_evidence','retained_local_licensed','retained_local_pending_admission','approved_odbl_package','approved_acra_observation'] = 'synthetic_offline_technical_evidence'
 
 
 class TestLegalIdentity(SafeModel):
@@ -117,6 +117,19 @@ class ProviderRecord(SafeModel):
 
     @model_validator(mode='after')
     def retained_boundary(self):
+        if self.rights.scope=='approved_acra_observation':
+            r,g=self.registry,self.grant
+            if (self.provider!='sg_acra' or not r or not g or r.synthetic is not self.synthetic
+                    or self.kind!='registry_candidate' or self.geometry is not None or self.region or self.retained_place is not None
+                    or self.legal_identity is not None or self.country_code!='SG' or self.country_code!=r.country_code
+                    or self.fields!={'company_name':r.raw_company_name} or self.source_record_id!=r.source_record_id
+                    or self.source_version!=r.source_version or self.observed_at!=r.last_observed_at
+                    or self.source_url!=r.facts['company_name'].source_url or self.rights.storage_partition!='registry'
+                    or self.permitted_destinations!=(['synthetic_source_review'] if self.synthetic else ['source_review'])
+                    or not self.evidence_reference or not self.evidence_reference.startswith('acra-reception:')
+                    or any(getattr(self.rights,k)!=getattr(g,k) for k in ('commercial_internal','b2b_prospecting','crm_storage','csv_export','retention'))):
+                raise ValueError('received_registry_binding_required')
+            return self
         if self.rights.scope=='approved_odbl_package':
             p,g=self.retained_place,self.grant
             if (self.provider!='osm' or not p or not g or self.kind!='map_place' or self.registry is not None
@@ -163,7 +176,7 @@ class ProviderBatch(SafeModel):
     duplicates: int
     rejected: int
     bytes_read: int
-    strategy: Literal['projected_filtered_csv', 'osm_elements', 'verified_local_regional_parquet','retained_registry_snapshot','retained_place_snapshot','approved_osm_package']
+    strategy: Literal['projected_filtered_csv', 'osm_elements', 'verified_local_regional_parquet','retained_registry_snapshot','retained_place_snapshot','approved_osm_package','approved_acra_observation']
     network_requests: Literal[0] = 0
     cost_micros: Literal[0] = 0
     synthetic: bool = True
@@ -171,6 +184,9 @@ class ProviderBatch(SafeModel):
     @model_validator(mode='after')
     def consistent_origin(self):
         if any(r.synthetic!=self.synthetic or r.provider!=self.provider for r in self.records):raise ValueError('batch_origin_mismatch')
+        if self.strategy=='approved_acra_observation':
+            if self.provider!='sg_acra' or any(r.rights.scope!='approved_acra_observation' for r in self.records):raise ValueError('received_registry_batch_required')
+            return self
         if self.strategy=='approved_osm_package' and (self.provider!='osm' or any(r.rights.scope!='approved_odbl_package' for r in self.records)):
             raise ValueError('approved_osm_batch_binding_required')
         if not self.synthetic and not ((self.provider=='sg_acra' and self.strategy=='retained_registry_snapshot') or (self.provider in {'osm','overture'} and self.strategy=='retained_place_snapshot') or (self.provider=='osm' and self.strategy=='approved_osm_package')):

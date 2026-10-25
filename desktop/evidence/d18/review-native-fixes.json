@@ -1,0 +1,71 @@
+{
+  "review": "D18 final native-exposed auto-off and processing-counter delta review",
+  "generated_at": "2026-10-25T04:41:37.075272+00:00",
+  "verdict": "no_actionable_p0_p1_found_in_reviewed_delta",
+  "completed": true,
+  "findings": [],
+  "previous_reviews_preserved": [
+    {
+      "path": "desktop/evidence/d18/code-review.json",
+      "sha256": "30e0b55b071977e90eb650c32939a5321901e0be4cb30c86cf3b4f8eb1caed6a"
+    },
+    {
+      "path": "desktop/evidence/d18/review-delta.json",
+      "sha256": "59c232398605e66e758e6d0e61dce2e0df1518d4fa631275274e3b41cc8842ff"
+    }
+  ],
+  "checked_delta": [
+    "Removing check_run automatic_enabled plus not-started gate allows an already dispatched original schedule occurrence to remain an existing run after automatic disable; this matches the requirement that automatic disable controls future dispatch only.",
+    "Original tick still selects only enabled plans under BEGIN IMMEDIATE. auto_disable updates associated plans to enabled=0 in its owning command transaction, so new tick dispatch and disable serialize. A tick committed before disable yields existing queued runs; a tick after disable does not dispatch them.",
+    "Persisted task paused/stopped controls, current employee enabled/role/country, current configuration, parent offline grant expiry/revocation/budget, emergency gate, immutable child spec profile and original Worker authorization remain checked. Removing scheduling switch check does not bypass those execution permissions or unknown-request fencing.",
+    "Test source now explicitly dispatches a second schedule slot, disables automatic execution with queued children, drains those original Worker runs, and checks every run completed. It also checks real_net_new=0, unique offline_processed=6 and cumulative processed_records=24.",
+    "New counts.processed_records sums each associated original run checkpoint result count. Existing offline_processed still groups stable synthetic plan/step identities; real_net_new remains hard zero and target_satisfied false.",
+    "TypeScript exposes optional processed_records for older responses. Detail UI labels cumulative processing and offline unique records separately, shows missing cumulative value as unavailable, and retains real net-new target-shortfall messaging. No command, receipt-acceptance or write-unlock path changed by this metric addition."
+  ],
+  "validation": {
+    "new_tests_executed_by_this_reviewer": false,
+    "observed_existing_log": {
+      "path": "desktop/evidence/d18/autonomy-final.txt",
+      "content": ".........................                                                [100%]\n25 passed in 20.08s"
+    },
+    "log_limit": "Existing root-run test log inspected only; no independent test/native run claimed."
+  },
+  "limits": [
+    "Only these small source deltas were re-reviewed; previous review boundaries remain applicable.",
+    "No network, runtime execution, business commands, implementation edits, Git mutation, formal database or original-template writes. Only this independent JSON artifact was written.",
+    "Native positive retest is performed independently by root; no native or production acceptance is inferred here.",
+    "Real providers and production execution remain blocked; Release remains Deferred / Pending Owner Approval."
+  ],
+  "checked_files": [
+    {
+      "path": "src/verdantrock_leads/worker/autonomy.py",
+      "sha256": "ffc1dd24c6cf6353683c40e1c2baa2e156905261b0c668346fd199f3a487bd75",
+      "inspection": "targeted_auto_off_existing_run_and_processing_counter_delta"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/service.py",
+      "sha256": "9b82de91a5cddbd0a6a65c040a0d9dc72ea8ae44356f654a4fc47319696dafc5",
+      "inspection": "targeted_auto_off_existing_run_and_processing_counter_delta"
+    },
+    {
+      "path": "tests/test_d18_autonomy.py",
+      "sha256": "9384e086286b59a159b2e60b18db735a455268e19a7a3daf2f5e1f0b7352af19",
+      "inspection": "targeted_auto_off_existing_run_and_processing_counter_delta"
+    },
+    {
+      "path": "desktop/src/api/collection-control.ts",
+      "sha256": "5dc47f2067d39b64691ccf33c7608a8f4a0c6e672eb4d297c1b74312a6f86a1a",
+      "inspection": "targeted_auto_off_existing_run_and_processing_counter_delta"
+    },
+    {
+      "path": "desktop/src/api/CollectionControlPanel.tsx",
+      "sha256": "ca086ad39f09c16f2ae4d0bf791f07661e35f1a0d5b6ca5addbc3316816b01df",
+      "inspection": "targeted_auto_off_existing_run_and_processing_counter_delta"
+    },
+    {
+      "path": "desktop/evidence/d18/autonomy-final.txt",
+      "sha256": "f4dbc10e5c6dac1417d390fd5aca27b851cb96a6da86f794937d3bcc2301e675",
+      "inspection": "targeted_auto_off_existing_run_and_processing_counter_delta"
+    }
+  ]
+}

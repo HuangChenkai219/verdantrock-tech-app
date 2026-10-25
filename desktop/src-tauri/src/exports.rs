@@ -75,7 +75,7 @@ fn choose_file(initial:&str,extension:&str,owner:usize,open:bool,filter:&str)->R
     let mut name=vec![0u16;32768];let initial:Vec<u16>=initial.encode_utf16().collect();
     if initial.len()>1000{return Err(fault("file_name_invalid",422));}name[..initial.len()].copy_from_slice(&initial);
     let filter:Vec<u16>=filter.encode_utf16().collect();let ext:Vec<u16>=format!("{extension}\0").encode_utf16().collect();
-    let title:Vec<u16>=if open{"选择材料文件 · PDF / Office / 图片 · 最大5MiB\0"}else{"保存文件 · 仅新建，不覆盖已有文件\0"}.encode_utf16().collect();
+    let title:Vec<u16>=if open&&extension=="csv"{"选择官方ACRA CSV · 本地接收，不联网 · 最大128MiB\0"}else if open{"选择材料文件 · PDF / Office / 图片 · 最大5MiB\0"}else{"保存文件 · 仅新建，不覆盖已有文件\0"}.encode_utf16().collect();
     unsafe {
         let mut dialog:OPENFILENAMEW=std::mem::zeroed();dialog.lStructSize=std::mem::size_of::<OPENFILENAMEW>() as u32;
         dialog.hwndOwner=owner as _;dialog.lpstrFile=name.as_mut_ptr();dialog.nMaxFile=name.len() as u32;dialog.lpstrFilter=filter.as_ptr();dialog.lpstrDefExt=ext.as_ptr();dialog.lpstrTitle=title.as_ptr();
@@ -96,6 +96,10 @@ pub(crate) fn choose_path(_id:&str,_owner:usize)->Result<Option<PathBuf>,Fault>{
 pub(crate) fn choose_document(owner:usize)->Result<Option<PathBuf>,Fault>{choose_file("","",owner,true,"材料文件 (*.pdf;*.docx;*.xlsx;*.png;*.jpg;*.jpeg)\0*.pdf;*.docx;*.xlsx;*.png;*.jpg;*.jpeg\0\0")}
 #[cfg(not(windows))]
 pub(crate) fn choose_document(_owner:usize)->Result<Option<PathBuf>,Fault>{Err(fault("platform_save_unverified",503))}
+#[cfg(windows)]
+pub(crate) fn choose_acra_csv(owner:usize)->Result<Option<PathBuf>,Fault>{choose_file("","csv",owner,true,"ACRA CSV (*.csv)\0*.csv\0\0")}
+#[cfg(not(windows))]
+pub(crate) fn choose_acra_csv(_owner:usize)->Result<Option<PathBuf>,Fault>{Err(fault("platform_import_unverified",503))}
 #[cfg(windows)]
 pub(crate) fn choose_document_save(name:&str,owner:usize)->Result<Option<PathBuf>,Fault>{let ext=document_extension(name)?;choose_file(name,&ext,owner,false,&format!("材料文件 (*.{ext})\0*.{ext}\0\0"))}
 #[cfg(not(windows))]

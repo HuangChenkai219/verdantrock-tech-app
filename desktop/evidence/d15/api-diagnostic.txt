@@ -1,0 +1,66 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- D:\Thoma\Codex files\verdantrock-tech-app\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Thoma\Codex files\verdantrock-tech-app
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+Timeout (0:00:20)!
+Thread 0x00006618 [Thread-1 (run_blocking_portal)] (most recent call first):
+  File "D:\Python\Lib\socket.py", line 298 in accept
+  File "D:\Python\Lib\socket.py", line 633 in _fallback_socketpair
+  File "D:\Python\Lib\asyncio\proactor_events.py", line 786 in _make_self_pipe
+  File "D:\Python\Lib\asyncio\proactor_events.py", line 639 in __init__
+  File "D:\Python\Lib\asyncio\windows_events.py", line 316 in __init__
+  File "D:\Python\Lib\asyncio\events.py", line 732 in new_event_loop
+  File "D:\Python\Lib\asyncio\events.py", line 844 in new_event_loop
+  File "D:\Python\Lib\asyncio\runners.py", line 146 in _lazy_init
+  File "D:\Python\Lib\asyncio\runners.py", line 59 in __enter__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2341 in run
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\anyio\_core\_eventloop.py", line 77 in run
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\anyio\from_thread.py", line 532 in run_blocking_portal
+  File "D:\Python\Lib\threading.py", line 1024 in run
+  File "D:\Python\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "D:\Python\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00004ea8 (most recent call first):
+  File "D:\Python\Lib\threading.py", line 369 in wait
+  File "D:\Python\Lib\concurrent\futures\_base.py", line 445 in result
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\anyio\from_thread.py", line 544 in start_blocking_portal
+  File "D:\Python\Lib\contextlib.py", line 141 in __enter__
+  File "D:\Python\Lib\contextlib.py", line 530 in enter_context
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\starlette\testclient.py", line 671 in __enter__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\tests\test_d14_api.py", line 16 in test_existing_read_endpoint_exposes_host_gate_not_an_execution_operation
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\python.py", line 167 in pytest_pyfunc_call
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\python.py", line 1707 in runtest
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\main.py", line 408 in pytest_runtestloop
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\main.py", line 384 in _main
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\main.py", line 330 in wrap_session
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\main.py", line 377 in pytest_cmdline_main
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\config\__init__.py", line 229 in _main
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\_pytest\config\__init__.py", line 253 in _console_main
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

@@ -1,0 +1,84 @@
+{
+  "review": "D18 final read-only schedule-hash and coverage scanner delta review",
+  "generated_at": "2026-10-25T04:34:51.745279+00:00",
+  "previous_review": {
+    "path": "desktop/evidence/d18/code-review.json",
+    "sha256": "30e0b55b071977e90eb650c32939a5321901e0be4cb30c86cf3b4f8eb1caed6a",
+    "preserved": true
+  },
+  "verdict": "no_actionable_p0_p1_found_in_reviewed_delta",
+  "completed": true,
+  "findings": [],
+  "checked_delta": [
+    "Changed timezone/local_times requires every associated original run to be idle; queued, running, waiting, paused, needs_reconciliation or external_pending reject the edit before mutations.",
+    "Unchanged schedule toggle retains original child spec/hash/authorization. Automatic disable can stop future dispatch while preserving in-flight original run identity.",
+    "Idle schedule edit recomputes task_hash from new TaskSpec, derives a new m2_fixture authorization ID with matching scope_hash, retains all other original synthetic authorization fields, and updates plan spec/hash/authorization/revision atomically.",
+    "Original worker run rows, previous authorization rows, parent grant_id, task_id, worker_collection_reservations and provider_usage are not rewritten or reset. Shared parent run/request/cost and daily ceilings therefore continue across schedule edits.",
+    "Parent delegation validity, current employee scope and revocation remain execution-time guards independent of a derived child authorization. Real provider gates remain unchanged.",
+    "Original run and stored command receipt resources remain historical. Same-key digest conflict and receipt ownership/current-scope checks remain in place; plan/task updates, derived authorization and command receipt share the command BEGIN IMMEDIATE transaction.",
+    "Legacy task_hash still omits unset local_times; delta only affects an explicit D18 idle schedule edit and introduces no database migration or old authority rewrite.",
+    "Coverage scanner source_extras now includes worker_migrations Python sources; test covers env.py and both D18 migrations plus rejection of an unreviewed migration signature. This broadens bookkeeping coverage without granting execution or accepting signatures."
+  ],
+  "validation": {
+    "new_tests_executed_by_this_reviewer": false,
+    "observed_existing_log": {
+      "path": "desktop/evidence/d18/autonomy-final.txt",
+      "content": ".........................                                                [100%]\n25 passed in 16.19s"
+    },
+    "log_limit": "Read existing root-run evidence only; no independent rerun and no inference of native or production acceptance.",
+    "augmented_test_source_checked": [
+      "test_auto_switch_schedule_edit_and_inflight_manual_are_independent",
+      "test_schedule_edit_cannot_mutate_inflight_scope_but_auto_off_can",
+      "test_worker_schema_migrations_are_reviewed_change_surfaces"
+    ]
+  },
+  "limits": [
+    "Targeted delta review; original review scope and limitations remain applicable.",
+    "Shared quota continuity was checked in source; this reviewer did not add or run a schedule-edit quota-exhaustion regression.",
+    "Root native supplementary timer and timeout evidence is independent and not claimed here.",
+    "No implementation edits, network, Git mutation, business execution, formal database or original-template writes. Only this new JSON artifact was written during the delta review.",
+    "Release remains Deferred / Pending Owner Approval."
+  ],
+  "checked_files": [
+    {
+      "path": "src/verdantrock_leads/worker/autonomy.py",
+      "sha256": "276df66630e68d94687b2e61339f918093d9a890eb46d35ff8713d2e08faed28",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/contracts.py",
+      "sha256": "307c58deb73140c7daae46a336221ee2539dd164b4395cd6b9da553623bd25c5",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/service.py",
+      "sha256": "9b82de91a5cddbd0a6a65c040a0d9dc72ea8ae44356f654a4fc47319696dafc5",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/store.py",
+      "sha256": "668dd92ee489ade61ea9657ad4b89df54adf9d3cbec986de9a22141f8b9a5015",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "tests/test_d18_autonomy.py",
+      "sha256": "5665deaa085cf97426a5aeb58a4f39cbd4e6c0ef288f360d38a09035e847bd4f",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "scripts/feature_coverage.py",
+      "sha256": "2ea5f5c5da15bfecbcd98da960c28aefdfd5861b5249773cdf408f76efc2480f",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "tests/test_feature_coverage.py",
+      "sha256": "826b3030217ec8835e909d21874025a900f2c10ae3693b39a4b5d89b6f2a8362",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    },
+    {
+      "path": "desktop/evidence/d18/autonomy-final.txt",
+      "sha256": "31fe62da628a3eead7d4ab6098d4afbe7ee56ad9b2d1cd01eb0e72b25748e974",
+      "inspection": "targeted_schedule_hash_shared_quota_receipt_or_scanner_delta"
+    }
+  ]
+}

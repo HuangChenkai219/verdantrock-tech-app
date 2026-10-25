@@ -1,0 +1,48 @@
+.........................................F......                         [100%]
+================================== FAILURES ===================================
+___________ test_next_trial_reuses_host_but_requires_fresh_approval ___________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/csv-schema-green/test_next_trial_reuses_host_bu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000028C52BE9950>
+
+    def test_next_trial_reuses_host_but_requires_fresh_approval(tmp_path,monkeypatch):
+        import importlib.util
+        from pathlib import Path
+        from verdantrock_leads.lead_collection import acra_capture_host as h
+        spec=importlib.util.spec_from_file_location('d15_once',Path('scripts/d15_acra_once.py'))
+        script=importlib.util.module_from_spec(spec);spec.loader.exec_module(script)
+        # Use only temporary bookkeeping. No socket/process double is needed:
+        # the absent fresh owner approval must stop BEFORE dispatch.
+        monkeypatch.setattr(script,'TRIAL_OUT',tmp_path/'new-trial')
+        monkeypatch.setattr(script,'TRIAL_PAYLOAD',tmp_path/'new-projection')
+        old=h.OUT
+>       with script.trial_context():
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d15_datastore.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\Python\Lib\contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def trial_context():
+        from verdantrock_leads.lead_collection import acra_capture_host as h
+        keys=('OUT','PAYLOAD','PROPOSAL','PROPOSAL_SHA','ENTRYPOINT')
+        old={k:getattr(h,k) for k in keys}
+        try:
+            h.OUT=TRIAL_OUT;h.PAYLOAD=TRIAL_PAYLOAD
+            h.PROPOSAL=ROOT/'desktop/evidence/d15/request-proposal.json'
+            h.ENTRYPOINT=Path(__file__).resolve()
+            binding=h.load(ROOT/'desktop/evidence/d15/execution-binding.json')
+            h.checked_path(h.PROPOSAL)
+            h.PROPOSAL_SHA=sha256(h.PROPOSAL.read_bytes()).hexdigest()
+            if binding.get('proposal_sha256')!=h.PROPOSAL_SHA or binding.get('host_sha256')!=h.host_sha():
+>               raise ValueError('reviewed_code_or_proposal_changed')
+E               ValueError: reviewed_code_or_proposal_changed
+
+scripts\d15_acra_once.py:30: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_next_trial_reuses_host_but_requires_fresh_approval
+1 failed, 47 passed in 34.67s

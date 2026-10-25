@@ -9,11 +9,12 @@ mod crm;
 mod material;
 mod system;
 mod workspaces;
+mod acra_csv;
 
 fn main() {
     let result = tauri::Builder::default()
         .manage(bridge::Bridge::new())
-        .invoke_handler(tauri::generate_handler![bridge::api_read,bridge::api_review,exports::api_export,configurations::api_config,controls::api_control,crm::api_crm,material::api_material,system::api_system,workspaces::api_workspace])
+        .invoke_handler(tauri::generate_handler![bridge::api_read,bridge::api_review,exports::api_export,configurations::api_config,controls::api_control,crm::api_crm,material::api_material,system::api_system,workspaces::api_workspace,acra_csv::api_acra_csv])
         .plugin(tauri_plugin_window_state::Builder::default()
             .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
             .build())

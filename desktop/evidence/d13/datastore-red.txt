@@ -1,0 +1,262 @@
+FFFFFFFFFFFFF                                                            [100%]
+================================== FAILURES ===================================
+____________ test_one_response_seal_uses_original_received_source _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F343CE01A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_one_response_seal_uses_original_received_source(publication):
+>       source,row=receive(publication);raw,policy=packet()
+                   ^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d13_datastore.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F343CE01A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = None, policy = None, key = 'd13-seal'
+
+    def receive(p,raw=None,policy=None,key='d13-seal'):
+>       from verdantrock_leads.lead_collection.acra_datastore import receive_datastore
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:23: ModuleNotFoundError
+_________________ test_untrusted_response_never_seals[filter] _________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F344A7B250>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'filter'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_________________ test_untrusted_response_never_seals[entity] _________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F3455036F0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'entity'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_________________ test_untrusted_response_never_seals[field] __________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F344144F30>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'field'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+________________ test_untrusted_response_never_seals[dataset] _________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F345F5C250>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'dataset'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_______________ test_untrusted_response_never_seals[overlimit] ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F34555D7C0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'overlimit'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+__________________ test_untrusted_response_never_seals[hash] __________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F34410A970>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'hash'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_________________ test_untrusted_response_never_seals[status] _________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F3448EDE60>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'status'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_______________ test_untrusted_response_never_seals[duplicate] ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F345A1A390>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'duplicate'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_______________ test_untrusted_response_never_seals[real_flag] ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F348369A70>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'real_flag'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+_____________ test_untrusted_response_never_seals[unknown_column] _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F343B9F430>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'unknown_column'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+______________ test_untrusted_response_never_seals[six_receipts] ______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F344E60B50>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'six_receipts'
+
+    @pytest.mark.parametrize('case',['filter','entity','field','dataset','overlimit','hash','status','duplicate','real_flag','unknown_column','six_receipts'])
+    def test_untrusted_response_never_seals(publication,case):
+>       raw,policy=packet();data=json.loads(raw)
+                   ^^^^^^^^
+
+tests\test_d13_datastore.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def packet():
+>       from verdantrock_leads.lead_collection.acra_datastore import COLUMNS,DATASET_ID,request_plan
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:10: ModuleNotFoundError
+__________ test_datastore_worker_reuses_canonical_commit_and_restart __________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F34802C520>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F344340D60>
+
+    def test_datastore_worker_reuses_canonical_commit_and_restart(publication,monkeypatch):
+        import test_d12_worker
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.lead_collection.business_ingress import BusinessIngress
+        monkeypatch.setattr(test_d12_worker,'receive',receive)
+>       worker,adapter,_=test_d12_worker.approved(publication)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d13_datastore.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d12_worker.py:14: in approved
+    source,row=receive(p);root=p['e']['tmp'];database=root/'leads.sqlite3'
+               ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F34802C520>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = None, policy = None, key = 'd13-seal'
+
+    def receive(p,raw=None,policy=None,key='d13-seal'):
+>       from verdantrock_leads.lead_collection.acra_datastore import receive_datastore
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_datastore'
+
+tests\test_d13_datastore.py:23: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d13_datastore.py::test_one_response_seal_uses_original_received_source
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[filter]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[entity]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[field]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[dataset]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[overlimit]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[hash]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[status]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[duplicate]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[real_flag]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[unknown_column]
+FAILED tests/test_d13_datastore.py::test_untrusted_response_never_seals[six_receipts]
+FAILED tests/test_d13_datastore.py::test_datastore_worker_reuses_canonical_commit_and_restart
+13 failed in 36.66s

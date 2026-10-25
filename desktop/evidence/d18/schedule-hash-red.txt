@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_auto_switch_schedule_edit_and_inflight_manual_are_independent ______
+
+env = {'worker': <verdantrock_leads.worker.service.WorkerService object at 0x00000182E9D574D0>, 'management': <verdantrock_l...rcher': Principal(employee_id='51f66fc9-78db-49d0-b46a-366fbcbf9387', role='researcher', countries=['SG', 'MY'])}, ...}
+
+    def test_auto_switch_schedule_edit_and_inflight_manual_are_independent(env):
+        grant(env); task=create(env)['resource']; worker=env['worker']
+        enabled=action(env,task,'auto_enable',schedule=dict(enabled=True,timezone='UTC',local_times=['01:00:02','01:00:04']))
+        from verdantrock_leads.worker.contracts import TaskSpec,task_hash
+        for child in enabled['children']:
+            plan=env['worker'].plan(child['plan_id'])
+>           assert task_hash(TaskSpec.model_validate(plan['spec']))==plan['scope_hash']
+E           AssertionError: assert 'b16b37230773...d75c0b66087a3' == '90d706c3b9d9...6923890ca6eed'
+E             
+E             - 90d706c3b9d91e7d231c08e2792fa7ff73e05d4921e8a60ba616923890ca6eed
+E             + b16b3723077381d18080c1e25a7b3526441a5fdc3ada7f07ea5d75c0b66087a3
+
+tests\test_d18_autonomy.py:262: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_autonomy.py::test_auto_switch_schedule_edit_and_inflight_manual_are_independent
+1 failed in 6.39s

@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_configuration_policy_drift_blocks_prior_projection_review ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002A60977C440>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A60A4B3E10>
+
+    def test_configuration_policy_drift_blocks_prior_projection_review(publication,monkeypatch):
+        from verdantrock_leads.lead_collection import acra_projection as b
+        from verdantrock_leads.lead_collection.acra_reception import AcraReception
+        row,*_=seal(publication);old=b.load_acra
+        monkeypatch.setattr(b,'load_acra',lambda *a:old(*a).model_copy(update={'active_statuses':['Changed policy']}))
+>       assert AcraReception(publication['m'],row['id'],config_dir='config').summary()['allowed_fields']==[]
+E       AssertionError: assert ['company_name'] == []
+E         
+E         Left contains one more item: 'company_name'
+E         Use -v to get more diff
+
+tests\test_d16_projection.py:293: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_configuration_policy_drift_blocks_prior_projection_review
+1 failed, 25 deselected in 6.55s

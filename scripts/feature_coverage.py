@@ -40,7 +40,8 @@ def source_extras(root):
             *(root/'scripts').glob('*.mjs'),
             *(root/'desktop/scripts').glob('*.py'),*(root/'desktop/scripts').glob('*.ps1'),
             *(root/'desktop/scripts').glob('*.mjs'),*(root/'desktop/tests').glob('*.test.mjs'),
-            *(root/'tests').glob('test_d*.py'),root/'tests/test_feature_coverage.py',
+            *(root/'tests').glob('test_d*.py'),root/'tests/test_feature_coverage.py',root/'tests/test_m2_worker.py',
+            *(root/'worker_migrations').rglob('*.py'),
             root/'pyproject.toml',root/'desktop/package.json',root/'desktop/package-lock.json',root/'desktop/src-tauri/Cargo.toml',root/'desktop/src-tauri/Cargo.lock']
     for directory in ('config','configs'):
         extras.extend(p for p in (root/directory).rglob('*') if p.is_file() and p.suffix in {'.yaml','.yml','.json','.toml'} and 'catalog_backups' not in p.parts)

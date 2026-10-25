@@ -1,0 +1,50 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+______________ test_real_pbf_parser_to_existing_odbl_transaction ______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d13-pbf-red/test_real_pbf_parser_to_existi0')
+
+    def test_real_pbf_parser_to_existing_odbl_transaction(tmp_path):
+>       from verdantrock_leads.lead_collection.osm_pbf import project_pbf
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_pbf'
+
+tests\test_d13_pbf.py:26: ModuleNotFoundError
+_______________ test_pbf_provenance_rejects_bad_inputs[country] _______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d13-pbf-red/test_pbf_provenance_rejects_ba0')
+case = 'country'
+
+    @pytest.mark.parametrize('case',['country','source','hash'])
+    def test_pbf_provenance_rejects_bad_inputs(tmp_path,case):
+>       from verdantrock_leads.lead_collection.osm_pbf import project_pbf
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_pbf'
+
+tests\test_d13_pbf.py:42: ModuleNotFoundError
+_______________ test_pbf_provenance_rejects_bad_inputs[source] ________________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d13-pbf-red/test_pbf_provenance_rejects_ba1')
+case = 'source'
+
+    @pytest.mark.parametrize('case',['country','source','hash'])
+    def test_pbf_provenance_rejects_bad_inputs(tmp_path,case):
+>       from verdantrock_leads.lead_collection.osm_pbf import project_pbf
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_pbf'
+
+tests\test_d13_pbf.py:42: ModuleNotFoundError
+________________ test_pbf_provenance_rejects_bad_inputs[hash] _________________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d13-pbf-red/test_pbf_provenance_rejects_ba2')
+case = 'hash'
+
+    @pytest.mark.parametrize('case',['country','source','hash'])
+    def test_pbf_provenance_rejects_bad_inputs(tmp_path,case):
+>       from verdantrock_leads.lead_collection.osm_pbf import project_pbf
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.osm_pbf'
+
+tests\test_d13_pbf.py:42: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d13_pbf.py::test_real_pbf_parser_to_existing_odbl_transaction
+FAILED tests/test_d13_pbf.py::test_pbf_provenance_rejects_bad_inputs[country]
+FAILED tests/test_d13_pbf.py::test_pbf_provenance_rejects_bad_inputs[source]
+FAILED tests/test_d13_pbf.py::test_pbf_provenance_rejects_bad_inputs[hash] - ...
+4 failed in 0.66s

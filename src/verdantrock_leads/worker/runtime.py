@@ -68,7 +68,7 @@ class Worker:
             try:
                 if e.code=='interrupted':self.service.release(run['execution_id'],run['lease_token'])
                 else:self.service.finish(run['execution_id'],run['lease_token'],
-                    'needs_reconciliation' if e.code=='unsafe_resume' else 'cancelled' if e.code=='cancelled' else 'waiting' if e.code=='plan_paused' else 'blocked' if e.code in {'source_rights','source_version_changed','scope_changed','authorization_expired','authorization_revoked'} else 'failed',e.code)
+                    'needs_reconciliation' if e.code=='unsafe_resume' else 'paused' if e.code=='run_paused' else 'cancelled' if e.code=='cancelled' else 'waiting' if e.code in {'plan_paused','emergency_stopped'} else 'blocked' if e.code in {'source_rights','source_version_changed','scope_changed','authorization_expired','authorization_revoked'} else 'failed',e.code)
             except WorkerError:pass  # A fenced/expired owner cannot finalize another worker's run.
         except Exception:
             try:self.service.finish(run['execution_id'],run['lease_token'],'failed','handler_failed')

@@ -1,0 +1,34 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_six_receipts_need_six_authorized_requests[1] ______________
+
+limit = 1
+
+    @pytest.mark.parametrize('limit',[1,5])
+    def test_six_receipts_need_six_authorized_requests(limit):
+>       from verdantrock_leads.lead_collection.acra_reception import capture_authority
+E       ImportError: cannot import name 'capture_authority' from 'verdantrock_leads.lead_collection.acra_reception' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\acra_reception.py)
+
+tests\test_d12_authority.py:23: ImportError
+______________ test_six_receipts_need_six_authorized_requests[5] ______________
+
+limit = 5
+
+    @pytest.mark.parametrize('limit',[1,5])
+    def test_six_receipts_need_six_authorized_requests(limit):
+>       from verdantrock_leads.lead_collection.acra_reception import capture_authority
+E       ImportError: cannot import name 'capture_authority' from 'verdantrock_leads.lead_collection.acra_reception' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\acra_reception.py)
+
+tests\test_d12_authority.py:23: ImportError
+____________ test_exact_budget_valid_window_and_expired_at_commit _____________
+
+    def test_exact_budget_valid_window_and_expired_at_commit():
+>       from verdantrock_leads.lead_collection.acra_reception import capture_authority
+E       ImportError: cannot import name 'capture_authority' from 'verdantrock_leads.lead_collection.acra_reception' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\acra_reception.py)
+
+tests\test_d12_authority.py:29: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_d12_authority.py::test_six_receipts_need_six_authorized_requests[1]
+FAILED tests/test_d12_authority.py::test_six_receipts_need_six_authorized_requests[5]
+FAILED tests/test_d12_authority.py::test_exact_budget_valid_window_and_expired_at_commit
+3 failed in 3.71s

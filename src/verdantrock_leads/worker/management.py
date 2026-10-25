@@ -16,7 +16,7 @@ from .service import encoded, stamp
 def management_revision(row: dict) -> str:
     """HTTP opaque precondition, separate from M2 integer definition revision."""
     keys = (('plan_id','revision','scope_hash','enabled','authorization_id') if 'execution_id' not in row
-        else ('execution_id','status','cancel_requested','checkpoint','receipt','error_code','source_version'))
+        else ('execution_id','status','cancel_requested','pause_requested','paused_at','checkpoint','receipt','error_code','source_version'))
     return fingerprint({k:row.get(k) for k in keys})
 
 
@@ -39,7 +39,7 @@ def execute(service, *, operation_id, actor, command, target_id=None, payload=No
     digest = fingerprint(dict(actor=actor,command=command,target_id=target_id,payload=payload,
         expected_revision=expected_revision))
     with service.store.connect(True) as con:
-        if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] not in {'worker0002','worker0003'}:
+        if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] not in {'worker0002','worker0003','worker0004','worker0005'}:
             raise WorkerError('schema_version')  # No implicit migration of old M2 authorities.
         prior = con.execute('SELECT * FROM worker_commands WHERE operation_id=?',(operation_id,)).fetchone()
         if prior:

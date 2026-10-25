@@ -1,0 +1,35 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_unspecified_descriptor_metadata_types_do_not_become_business_fields ___
+
+    def test_unspecified_descriptor_metadata_types_do_not_become_business_fields():
+        from verdantrock_leads.lead_collection.acra_datastore import validate_response
+        value=payload()
+        value['result']['fields'][0]['type']={'label':'UNKNOWN PRIVATE DESCRIPTOR'}
+>       projected,rows,_,_=validate_response(json.dumps(value).encode(),synthetic=True,
+            observed_at=datetime.now(timezone.utc),config_dir='config')
+
+tests\test_d19_datastore_schema.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\lead_collection\acra_datastore.py:83: in validate_response
+    value=validate_envelope(raw);result=value['result'];records=result['records']
+          ^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\lead_collection\acra_datastore_schema.py:102: in validate_envelope
+    if 'type' in field and type(field['type']) is not str:fail('S006',f'$.result.fields[{i}].type',field['type'],value)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+check = 'S006', path = '$.result.fields[0].type'
+actual = {'label': 'UNKNOWN PRIVATE DESCRIPTOR'}
+value = {'success': True, 'result': {'resource_id': 'd_c0650f23e94c42e7a20921f4c5b75c24', 'fields': [{'id': 'uen', 'type': {'l...TD', 'entity_type_description': 'Local Company', 'entity_status_description': 'Live Company', ...}], 'limit': 10, ...}}
+code = 'datastore_schema_or_limit'
+
+    def fail(check,path,actual,value=None,code='datastore_schema_or_limit'):
+>       raise DatastoreValidationError(code,check,path,actual,raw=raw if type(raw) is bytes else b'',value=value,
+            official_schema_valid=official_base_schema(value))
+E       verdantrock_leads.lead_collection.acra_datastore_schema.DatastoreValidationError: datastore_schema_or_limit
+
+src\verdantrock_leads\lead_collection\acra_datastore_schema.py:77: DatastoreValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_d19_datastore_schema.py::test_unspecified_descriptor_metadata_types_do_not_become_business_fields
+1 failed in 4.26s

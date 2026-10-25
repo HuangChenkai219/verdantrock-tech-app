@@ -1,0 +1,36 @@
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+_ test_valid_response_is_pending_projection_not_business_and_hashes_are_distinct _
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp-d14-projection-red/test_valid_response_is_pending0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020697CEC2B0>
+
+    def test_valid_response_is_pending_projection_not_business_and_hashes_are_distinct(tmp_path,monkeypatch):
+        h,result,raw,owner=successful_capture(tmp_path,monkeypatch)
+>       assert result['status']=='received_validated_pending_processing',result
+E       AssertionError: {'attempt_consumed': True, 'automatic_retry': False, 'business_duplicate_count': None, 'business_ingested': False, ...}
+E       assert 'internal_error_stopped' == 'received_val...ng_processing'
+E         
+E         - received_validated_pending_processing
+E         + internal_error_stopped
+
+tests\test_d14_capture.py:116: AssertionError
+______________ test_child_watchdog_does_not_depend_on_supervisor ______________
+
+    def test_child_watchdog_does_not_depend_on_supervisor():
+        from verdantrock_leads.lead_collection.acra_capture_host import ROOT
+        import os
+        env=dict(os.environ,PYTHONPATH=str(ROOT/'src'))
+        code='import time;from verdantrock_leads.lead_collection.acra_capture_host import start_watchdog;start_watchdog(time.monotonic()+.25);time.sleep(30)'
+        process=subprocess.Popen([sys._base_executable,'-c',code],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+>       try:assert process.wait(timeout=5)==124
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 1 == 124
+E        +  where 1 = wait(timeout=5)
+E        +    where wait = <Popen: returncode: 1 args: ['D:\\Python\\python.exe', '-c', 'import time;fr...>.wait
+
+tests\test_d14_capture.py:143: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d14_capture.py::test_valid_response_is_pending_projection_not_business_and_hashes_are_distinct
+FAILED tests/test_d14_capture.py::test_child_watchdog_does_not_depend_on_supervisor
+2 failed, 1 passed, 15 deselected in 11.08s

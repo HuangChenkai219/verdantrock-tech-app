@@ -1,0 +1,20 @@
+✔ unknown write recovers only the original receipt and never resends (2.8863ms)
+✔ 404 receipt preserves durable lock across renderer reload (5.1746ms)
+✔ wrong key/type/resource/revision or target state cannot unlock writes (0.8257ms)
+✔ even server errors retain uncertain lock until durable original receipt (0.4253ms)
+✔ pending identity storage failure prevents dispatch (0.4722ms)
+✔ employee stores isolate pending commands and emergency scope is verified (0.5359ms)
+✔ durable rejected receipt unlocks with error and no success receipt (0.4546ms)
+✔ definitive precommand rejection requires original receipt absence before unlock (0.5569ms)
+✔ pause request acknowledgment does not claim terminal paused state (0.3123ms)
+✔ daily times normalize to server seconds and reject duplicates and invalid hours (33.7098ms)
+✔ invalid read contracts fail closed instead of crashing a table or making up counters (0.7338ms)
+✔ session view reset preserves uncertain operation identity and does not resend (0.4437ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 392.5107

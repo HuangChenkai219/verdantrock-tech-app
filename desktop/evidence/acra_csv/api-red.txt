@@ -1,0 +1,108 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_______ test_csv_catalog_is_real_read_contract_not_an_execution_permit ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248B275A90>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_catalog_is_real_read_contract_not_an_execution_permit(publication):
+>       client,headers=client_for(publication)
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248B275A90>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+role = 'admin'
+
+    def client_for(p, role='admin'):
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from verdantrock_leads.api.auth import DevelopmentIdentity
+        settings=ApiSettings(mode='development',database=p['e']['tmp']/'leads.sqlite3',
+>           osm_database=p['e']['tmp']/'osm.sqlite3',worker_database=p['e']['worker'].path,
+                                                                     ^^^^^^^^^^^^^^^^
+            isolated_root=p['e']['tmp'],config_dir='config')
+E       KeyError: 'worker'
+
+tests\test_d19_csv_api.py:15: KeyError
+____________ test_csv_upload_requires_identity_before_reading_body ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248C2F9810>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_upload_requires_identity_before_reading_body(publication):
+>       client,_=client_for(publication)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248C2F9810>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+role = 'admin'
+
+    def client_for(p, role='admin'):
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from verdantrock_leads.api.auth import DevelopmentIdentity
+        settings=ApiSettings(mode='development',database=p['e']['tmp']/'leads.sqlite3',
+>           osm_database=p['e']['tmp']/'osm.sqlite3',worker_database=p['e']['worker'].path,
+                                                                     ^^^^^^^^^^^^^^^^
+            isolated_root=p['e']['tmp'],config_dir='config')
+E       KeyError: 'worker'
+
+tests\test_d19_csv_api.py:15: KeyError
+___________ test_csv_readonly_cannot_import_or_read_another_receipt ___________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248CD03950>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_readonly_cannot_import_or_read_another_receipt(publication):
+>       client,headers=client_for(publication,'readonly')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248CD03950>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+role = 'readonly'
+
+    def client_for(p, role='admin'):
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from verdantrock_leads.api.auth import DevelopmentIdentity
+        settings=ApiSettings(mode='development',database=p['e']['tmp']/'leads.sqlite3',
+>           osm_database=p['e']['tmp']/'osm.sqlite3',worker_database=p['e']['worker'].path,
+                                                                     ^^^^^^^^^^^^^^^^
+            isolated_root=p['e']['tmp'],config_dir='config')
+E       KeyError: 'worker'
+
+tests\test_d19_csv_api.py:15: KeyError
+____________ test_csv_api_does_not_accept_paths_or_general_uploads ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248BDAA140>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_api_does_not_accept_paths_or_general_uploads(publication):
+>       client,headers=client_for(publication)
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002248BDAA140>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+role = 'admin'
+
+    def client_for(p, role='admin'):
+        from verdantrock_leads.api.app import create_app
+        from verdantrock_leads.api.contracts import ApiSettings
+        from verdantrock_leads.api.auth import DevelopmentIdentity
+        settings=ApiSettings(mode='development',database=p['e']['tmp']/'leads.sqlite3',
+>           osm_database=p['e']['tmp']/'osm.sqlite3',worker_database=p['e']['worker'].path,
+                                                                     ^^^^^^^^^^^^^^^^
+            isolated_root=p['e']['tmp'],config_dir='config')
+E       KeyError: 'worker'
+
+tests\test_d19_csv_api.py:15: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_d19_csv_api.py::test_csv_catalog_is_real_read_contract_not_an_execution_permit
+FAILED tests/test_d19_csv_api.py::test_csv_upload_requires_identity_before_reading_body
+FAILED tests/test_d19_csv_api.py::test_csv_readonly_cannot_import_or_read_another_receipt
+FAILED tests/test_d19_csv_api.py::test_csv_api_does_not_accept_paths_or_general_uploads
+4 failed in 16.69s

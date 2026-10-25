@@ -100,13 +100,21 @@ def test_authorization_fail_closed(setup, condition):
 
 
 def test_real_provider_cannot_be_enabled_even_with_a_fixture_grant(setup):
+    from uuid import UUID
+    from verdantrock_leads.lead_collection.provider_protocol import ProviderQuery, CompiledKeywords
     s, now, spec, plan = setup
+    query=ProviderQuery(provider='osm',country_code=spec.scope.country_code,region=spec.scope.region,
+        bbox=(103,1,104,2),industry=spec.scope.industries[0],industry_priority=1,provider_priority=1,
+        purposes=spec.scope.purposes,queries=[CompiledKeywords(language='en',terms=['concrete'])],
+        configuration_hash='0'*64,query_id=UUID(int=1),budget=spec.limits)
     real=spec.model_copy(update={'handler':'provider','provider':'osm',
-        'scope':spec.scope.model_copy(update={'providers':['osm']})})
-    p=s.create_plan(real)
-    with pytest.raises(WorkerError,match='real_network_disabled'):s.set_enabled(p['plan_id'],True)
-    with pytest.raises(WorkerError,match='plan_paused'):s.trigger(p['plan_id'],'real')
-    assert s.budget()['requests']==0
+        'scope':spec.scope.model_copy(update={'providers':['osm']}),
+        'compiled_query':query,'compile_hash':'0'*64})
+    # Modern OSM contracts require a compiled query and reject the untrusted
+    # provider registry before even saving a disabled plan.
+    TaskSpec.model_validate(real.model_dump(mode='json'))
+    with pytest.raises(WorkerError,match='real_network_disabled'):s.create_plan(real)
+    assert s.budget()['requests']==0 and s.history()==[]
 
 
 def test_request_budget_reuses_usage_ledger_and_pending_request_never_retries(setup):

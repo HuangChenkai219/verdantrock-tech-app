@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_validation_failure_has_no_success_receipt_and_safe_failure_audit ____
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002455D6541A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_validation_failure_has_no_success_receipt_and_safe_failure_audit(publication):
+        from verdantrock_leads.lead_collection.acra_projection import receive_synthetic_projection
+        p=publication;raw,proof=materials();_,a=approve(p,raw,proof)
+        with pytest.raises(ValueError):receive_synthetic_projection(p['m'],p['actors']['admin'],'d16-hash-failure',
+            projection=raw+b' ',proof=proof,authorization_id=a['id'],authorization_revision=a['revision'],config_dir='config')
+        with p['m'].connect() as con:
+            rows=con.execute("SELECT result,detail FROM audit WHERE action='acra_projection_validation'").fetchall()
+>           assert len(rows)==1 and rows[0]['result']=='invalid_projection_or_review'
+E           assert (0 == 1)
+E            +  where 0 = len([])
+
+tests\test_d16_projection.py:210: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_validation_failure_has_no_success_receipt_and_safe_failure_audit
+1 failed, 21 deselected in 6.47s

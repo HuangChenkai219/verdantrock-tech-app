@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stage": "D6",
-  "date": "2026-10-21",
+  "date": "2026-10-23",
   "authoritative_ledger": "docs/d6/issues.json",
   "rules": "不删除旧登记；CLOSED需具体证据。READY_PENDING_EXTERNAL_APPROVAL不是实际联网/生产通过；范围外问题保留UNRESOLVED。",
   "allowed_statuses": [
@@ -35,6 +35,16 @@
           "source": "user:D6",
           "record": "ACRA目录/版本/Filtered Download/Datastore兼容性",
           "historical_only": true
+        },
+        {
+          "stage": "ACRA-CSV-REPAIR",
+          "source": "user:ACRA-CSV-REPAIR",
+          "result": "Official docs read-only reviewed; descriptor type metadata compatible without relaxing business fields. Separate CSV file/projection evidence and existing Worker exact-type adapter tested offline; user-confirmed 45,802,100-byte CSV was received under synthetic test classification, preserved pending. No new source GET, real seal or business Worker commit. D14 actual failure still unproven; prior code binding intentionally stale.",
+          "evidence": [
+            "desktop/ACRA_CSV_ACCEPTANCE.md",
+            "desktop/evidence/acra_csv/official-review.json",
+            "desktop/evidence/acra_csv/unexpected-selection.json"
+          ]
         }
       ],
       "module": "ACRA目录/版本/Filtered Download/Datastore兼容性",
@@ -191,7 +201,20 @@
         }
       ],
       "remaining": "实际legacy comparison不等价，旧geo-load/boundary-fetch及完整规则迁移未有新受控契约；禁止声称完整迁移。",
-      "scope": "leads"
+      "scope": "leads",
+      "scoped_reviews": [
+        {
+          "stage": "D18",
+          "status": "UNRESOLVED",
+          "scope": "Original Worker offline autonomous controls, scoped employee delegation, multi-country child runs, same-ledger budget, pause/continue/cancel/emergency and Windows native/restart verified; not real Provider execution or production authorization.",
+          "evidence": [
+            "desktop/D18_ACCEPTANCE.md",
+            "desktop/evidence/d18/e2e.json",
+            "desktop/evidence/d18/autonomy-final.txt"
+          ],
+          "remaining": "D17 real request/processing permissions and real Provider standing-operation admission still separate; historical parent status retained."
+        }
+      ]
     },
     {
       "id": "D6-MULTISOURCE-INGRESS",
@@ -939,7 +962,20 @@
         }
       ],
       "remaining": "进程存活不证明业务或Provider健康；均明确not_assessed。",
-      "scope": "leads_or_shared_boundary"
+      "scope": "leads_or_shared_boundary",
+      "scoped_reviews": [
+        {
+          "stage": "D18",
+          "status": "CLOSED_IMPLEMENTED",
+          "scope": "Original Worker offline autonomous controls, scoped employee delegation, multi-country child runs, same-ledger budget, pause/continue/cancel/emergency and Windows native/restart verified; not real Provider execution or production authorization.",
+          "evidence": [
+            "desktop/D18_ACCEPTANCE.md",
+            "desktop/evidence/d18/e2e.json",
+            "desktop/evidence/d18/autonomy-final.txt"
+          ],
+          "remaining": "D17 real request/processing permissions and real Provider standing-operation admission still separate; historical parent status retained."
+        }
+      ]
     },
     {
       "id": "DI-018",
@@ -1471,6 +1507,17 @@
             "desktop/D10_ACCEPTANCE.md",
             "desktop/evidence/d10/e2e.json"
           ]
+        },
+        {
+          "stage": "D18",
+          "status": "UNRESOLVED",
+          "scope": "Original Worker offline autonomous controls, scoped employee delegation, multi-country child runs, same-ledger budget, pause/continue/cancel/emergency and Windows native/restart verified; not real Provider execution or production authorization.",
+          "evidence": [
+            "desktop/D18_ACCEPTANCE.md",
+            "desktop/evidence/d18/e2e.json",
+            "desktop/evidence/d18/autonomy-final.txt"
+          ],
+          "remaining": "D17 real request/processing permissions and real Provider standing-operation admission still separate; historical parent status retained."
         }
       ]
     },
@@ -2451,7 +2498,20 @@
         }
       ],
       "remaining": "功能安全关闭不是生产许可或真实业务已通过。",
-      "scope": "leads_or_shared_boundary"
+      "scope": "leads_or_shared_boundary",
+      "scoped_reviews": [
+        {
+          "stage": "D18",
+          "status": "READY_PENDING_EXTERNAL_APPROVAL",
+          "scope": "Original Worker offline autonomous controls, scoped employee delegation, multi-country child runs, same-ledger budget, pause/continue/cancel/emergency and Windows native/restart verified; not real Provider execution or production authorization.",
+          "evidence": [
+            "desktop/D18_ACCEPTANCE.md",
+            "desktop/evidence/d18/e2e.json",
+            "desktop/evidence/d18/autonomy-final.txt"
+          ],
+          "remaining": "D17 real request/processing permissions and real Provider standing-operation admission still separate; historical parent status retained."
+        }
+      ]
     },
     {
       "id": "D9-HISTORICAL-MAP-ADMISSION",
@@ -2520,26 +2580,40 @@
         {
           "source": "user:D10",
           "stage": "D10"
+        },
+        {
+          "stage": "D10 first real trial",
+          "date": "2026-10-23",
+          "previous_status": "READY_PENDING_EXTERNAL_APPROVAL",
+          "result": "Owner separately approved one request; hard wall timeout, attempt consumed, no qualified sample, no grant/publication/Worker write; no retry",
+          "evidence": "desktop/D10_REAL_TRIAL_RESULT.md"
+        },
+        {
+          "source": "user:D11",
+          "stage": "D11",
+          "result": "No new external request. Persistent consumed timeout shown in native UI; no new sample/ingress. Original D10 evidence unchanged.",
+          "evidence": "desktop/D11_ACCEPTANCE.md"
         }
       ],
       "module": "OSM真实接入",
       "implementation_class": "external_approval_gap",
-      "status": "READY_PENDING_EXTERNAL_APPROVAL",
-      "actual_cause": "没有本轮独立批准的真实请求、SG离线包或来源RightsGrant；已形成精确bbox/QL/SHA/1请求/1MiB/20条/0费用提案。",
+      "status": "UNRESOLVED",
+      "actual_cause": "D10单次授权已消耗，35秒超时且无可验证响应；没有合格SG真实包。D11不联网、不重试，根因阶段不可证。",
       "impact": "不能宣称新加坡第二来源真实业务完全通过",
       "code_locations": [
         "src/verdantrock_leads/lead_collection/osm_package.py",
         "src/verdantrock_leads/lead_collection/osm_ingress.py"
       ],
-      "repair_plan": "负责人明确批准后仅执行固定窗口的一次请求，核验实际响应与独立许可后再进入既有审批流程。",
+      "repair_plan": "优先审阅D11 ACRA最小新观察接收桥与有界申请；真实SG地点包仍需独立来源许可/资产身份及新批准。不得直接复用D10窗口。",
       "close_conditions": [
         "负责人明确批准后仅执行固定窗口的一次请求，核验实际响应与独立许可后再进入既有审批流程。"
       ],
       "evidence": [
         "desktop/D10_ACCEPTANCE.md",
-        "docs/d10/SOURCE_LICENSE_REVIEW.md"
+        "docs/d10/SOURCE_LICENSE_REVIEW.md",
+        "desktop/D11_ACCEPTANCE.md"
       ],
-      "remaining": "没有本轮独立批准的真实请求、SG离线包或来源RightsGrant；已形成精确bbox/QL/SHA/1请求/1MiB/20条/0费用提案。",
+      "remaining": "一次性授权已消耗且35秒总体超时；对象数量/POST到达远端未知，无合法样本、无真实入库或Windows回读；再次尝试须新明确授权。",
       "scope": "D10"
     },
     {
@@ -2549,6 +2623,19 @@
         {
           "source": "user:D10",
           "stage": "D10"
+        },
+        {
+          "stage": "D10 first real trial",
+          "date": "2026-10-23",
+          "previous_status": "UNRESOLVED",
+          "result": "Owner separately approved one request; hard wall timeout, attempt consumed, no qualified sample, no grant/publication/Worker write; no retry",
+          "evidence": "desktop/D10_REAL_TRIAL_RESULT.md"
+        },
+        {
+          "source": "user:D11",
+          "stage": "D11",
+          "result": "No new external request. Persistent consumed timeout shown in native UI; no new sample/ingress. Original D10 evidence unchanged.",
+          "evidence": "desktop/D11_ACCEPTANCE.md"
         }
       ],
       "module": "OSM真实接入",
@@ -2566,9 +2653,10 @@
       ],
       "evidence": [
         "desktop/D10_ACCEPTANCE.md",
-        "docs/d10/SOURCE_LICENSE_REVIEW.md"
+        "docs/d10/SOURCE_LICENSE_REVIEW.md",
+        "desktop/D11_ACCEPTANCE.md"
       ],
-      "remaining": "真实包许可投影、Worker真实提交、真实地点重启回读及ACRA关联均未取得新真实样本证据；合成协议不替代。",
+      "remaining": "一次性授权已消耗且35秒总体超时；对象数量/POST到达远端未知，无合法样本、无真实入库或Windows回读；再次尝试须新明确授权。",
       "scope": "D10"
     },
     {
@@ -2599,6 +2687,739 @@
       ],
       "remaining": "新目标新增回执/审计/许可快照表后，既有ODbLStore构造白名单会拒绝旧osm-review/osm-quality/compare入口；原库不受影响。",
       "scope": "D10"
+    },
+    {
+      "id": "D11-CONSUMED-TRIAL-UI",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D11",
+          "stage": "D11"
+        }
+      ],
+      "module": "来源状态",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "旧准备界面未读取D10持久消费/超时回执，会继续显示等待批准。",
+      "impact": "影响真实来源状态准确性或下一次受控获取；不授予生产权限",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/trial_status.py",
+        "src/verdantrock_leads/api/experience_routes.py",
+        "desktop/src/api/MultiSourcePanel.tsx"
+      ],
+      "repair_plan": "SHA固定历史提案和四回执；缺失503，SG/tasks_read；原生显示超时/unknown/已消耗/无包/无Worker，刷新及重启保持，无重试入口。",
+      "close_conditions": [
+        "SHA固定历史提案和四回执；缺失503，SG/tasks_read；原生显示超时/unknown/已消耗/无包/无Worker，刷新及重启保持，无重试入口。"
+      ],
+      "evidence": [
+        "desktop/evidence/d11/e2e.json",
+        "desktop/evidence/d11/targeted-final.txt"
+      ],
+      "remaining": "无本项代码遗留；真实来源获取父问题不随之关闭",
+      "scope": "D11"
+    },
+    {
+      "id": "D11-FUTURE-PHASE-DIAGNOSTICS",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D11",
+          "stage": "D11"
+        }
+      ],
+      "module": "捕获诊断",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "旧捕获器没有阶段日志，父进程可能在子socket超时落盘前终止；过去网络根因无法恢复。",
+      "impact": "影响真实来源状态准确性或下一次受控获取；不授予生产权限",
+      "code_locations": [
+        "scripts/d10_trial_once.py"
+      ],
+      "repair_plan": "仅固定阶段/时间fsync诊断、最后阶段保存和本地mock顺序/隐私测试已实现；此关闭仅指本地诊断代码，不代表真实网络诊断已通过。",
+      "close_conditions": [
+        "仅固定阶段/时间fsync诊断、最后阶段保存和本地mock顺序/隐私测试已实现；此关闭仅指本地诊断代码，不代表真实网络诊断已通过。"
+      ],
+      "evidence": [
+        "desktop/evidence/d11/targeted-final.txt",
+        "desktop/evidence/d11/capture-before.py"
+      ],
+      "remaining": "无本项代码遗留；真实来源获取父问题不随之关闭",
+      "scope": "D11"
+    },
+    {
+      "id": "D11-PAST-TIMEOUT-ROOT-CAUSE",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D11",
+          "stage": "D11"
+        }
+      ],
+      "module": "真实来源故障",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "没有过去DNS/TCP/TLS/发送/响应阶段证据；不能证明远端POST结果或具体根因。",
+      "impact": "影响真实来源状态准确性或下一次受控获取；不授予生产权限",
+      "code_locations": [
+        "scripts/d10_trial_once.py"
+      ],
+      "repair_plan": "保留原消费记录，未来另批动作使用分阶段诊断；本轮不为定位根因重试。",
+      "close_conditions": [
+        "保留原消费记录，未来另批动作使用分阶段诊断；本轮不为定位根因重试。"
+      ],
+      "evidence": [
+        "desktop/D11_ACCEPTANCE.md",
+        "desktop/evidence/d10_trial/request-result.json"
+      ],
+      "remaining": "没有过去DNS/TCP/TLS/发送/响应阶段证据；不能证明远端POST结果或具体根因。",
+      "scope": "D11"
+    },
+    {
+      "id": "D11-FRESH-SOURCE-HANDOFF",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D11",
+          "stage": "D11"
+        },
+        {
+          "source": "user:D12",
+          "stage": "D12",
+          "result": "ACRA bounded reception/seal and existing Worker/M1 synthetic native closure implemented. PBF asset/bridge, current protocol and real capture/admission remain unresolved.",
+          "evidence": "desktop/D12_ACCEPTANCE.md"
+        },
+        {
+          "source": "user:D13",
+          "stage": "D13",
+          "result": "Official documentation-only review permitted/completed; protocol-specific Datastore and PBF reception added. No source request/file/real new ingress. Parent scope not closed.",
+          "evidence": [
+            "desktop/D13_ACCEPTANCE.md",
+            "docs/d13/SOURCE_REVIEW.md"
+          ]
+        },
+        {
+          "stage": "D14",
+          "source": "user:D14",
+          "result": "Datastore single-shot host protection implemented/tested; owner/network missing, no real GET. Raw transient -> pending field projection is not an HTTP body/seal. Original business approval windows unchanged.",
+          "evidence": [
+            "desktop/D14_ACCEPTANCE.md",
+            "desktop/evidence/d14/targeted-final.txt"
+          ]
+        },
+        {
+          "stage": "D14-once",
+          "source": "user:D14-once",
+          "result": "One explicitly approved official GET: HTTP200, complete2527bytes, records7; strict schema stopped. No qualified projection/seal/Worker/production. Original approval consumed, no retry.",
+          "evidence": [
+            "desktop/evidence/d14_trial/result.json",
+            "desktop/evidence/d14_trial/progress.jsonl",
+            "desktop/D14_ACCEPTANCE.md"
+          ]
+        }
+      ],
+      "module": "真实来源接收",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "D12已补ACRA接收/封存/原Worker衔接，原父项剩当前协议和真实捕获装配/合法样本，以及SG OSM资产/PBF桥；不能由合成验收关闭真实准入。",
+      "impact": "影响真实来源状态准确性或下一次受控获取；不授予生产权限",
+      "code_locations": [
+        "src/verdantrock_leads/worker/acra_provider.py",
+        "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py",
+        "src/verdantrock_leads/multi_source/osm_local.py",
+        "src/verdantrock_leads/lead_collection/osm_package.py"
+      ],
+      "repair_plan": "先完成有界真实接收/新观察桥与原协议安全审查，再独立批准D11申请；获得合格输入后原Worker事务和Windows重启回读。",
+      "close_conditions": [
+        "先完成有界真实接收/新观察桥与原协议安全审查，再独立批准D11申请；获得合格输入后原Worker事务和Windows重启回读。"
+      ],
+      "evidence": [
+        "desktop/D11_ACCEPTANCE.md",
+        "desktop/evidence/d11/next-trial-proposal.json",
+        "desktop/D12_ACCEPTANCE.md"
+      ],
+      "remaining": "ACRA本地接收子项见D12-ACRA-RECEPTION；真实捕获装配/协议/样本仍未完成，PBF资产URL/version/SHA未知。",
+      "scope": "D11"
+    },
+    {
+      "id": "D12-ACRA-RECEPTION",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D12",
+          "stage": "D12"
+        }
+      ],
+      "module": "ACRA接收与Worker",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "D11缺少新观察接收桥。D12已在新空隔离测试工作区实现有界验证、原管理seal、原审批/Worker/M1事务与原生重启查询；合成标识保留。",
+      "impact": "影响新ACRA真实执行准备；不授予来源或生产权限",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_reception.py",
+        "src/verdantrock_leads/worker/received_acra_provider.py",
+        "src/verdantrock_leads/lead_collection/business_ingress.py"
+      ],
+      "repair_plan": "有界/权限/字段/重复/冲突/更新/回滚/未知回执测试及原生1条synthetic事务证据已取得；不是新真实来源验收。",
+      "close_conditions": [
+        "有界/权限/字段/重复/冲突/更新/回滚/未知回执测试及原生1条synthetic事务证据已取得；不是新真实来源验收。"
+      ],
+      "evidence": [
+        "desktop/D12_ACCEPTANCE.md",
+        "desktop/evidence/d12/e2e.json",
+        "desktop/evidence/d12/targeted-final.txt",
+        "desktop/evidence/d12/receipt-version-tests.txt"
+      ],
+      "remaining": "本项仅指接收/合成技术能力；真实父项不随关闭",
+      "scope": "D12"
+    },
+    {
+      "id": "D12-CURRENT-ACRA-PROTOCOL",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D12",
+          "stage": "D12"
+        },
+        {
+          "source": "user:D13",
+          "stage": "D13",
+          "result": "Official documentation-only review permitted/completed; protocol-specific Datastore and PBF reception added. No source request/file/real new ingress. Parent scope not closed.",
+          "evidence": [
+            "desktop/D13_ACCEPTANCE.md",
+            "docs/d13/SOURCE_REVIEW.md"
+          ]
+        },
+        {
+          "stage": "D14-once",
+          "source": "user:D14-once",
+          "result": "One explicitly approved official GET: HTTP200, complete2527bytes, records7; strict schema stopped. No qualified projection/seal/Worker/production. Original approval consumed, no retry.",
+          "evidence": [
+            "desktop/evidence/d14_trial/result.json",
+            "desktop/evidence/d14_trial/progress.jsonl",
+            "desktop/D14_ACCEPTANCE.md"
+          ]
+        },
+        {
+          "stage": "ACRA-CSV-REPAIR",
+          "source": "user:ACRA-CSV-REPAIR",
+          "result": "Official docs read-only reviewed; descriptor type metadata compatible without relaxing business fields. Separate CSV file/projection evidence and existing Worker exact-type adapter tested offline; user-confirmed 45,802,100-byte CSV was received under synthetic test classification, preserved pending. No new source GET, real seal or business Worker commit. D14 actual failure still unproven; prior code binding intentionally stale.",
+          "evidence": [
+            "desktop/ACRA_CSV_ACCEPTANCE.md",
+            "desktop/evidence/acra_csv/official-review.json",
+            "desktop/evidence/acra_csv/unexpected-selection.json"
+          ]
+        }
+      ],
+      "module": "ACRA真实协议",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "D13获准只读核验官方文档：Filtered GET+JSON body/201已确认，Datastore GET query已确认；真实服务器字段/过滤及SSIC2025语义尚无获准响应。",
+      "impact": "影响新ACRA真实执行准备；不授予来源或生产权限",
+      "code_locations": [
+        "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py"
+      ],
+      "repair_plan": "独立获准后严格在原六GET申请范围内核验；不自动更换方法、追poll、扩大字段或沿用历史批准。",
+      "close_conditions": [
+        "独立获准后严格在原六GET申请范围内核验；不自动更换方法、追poll、扩大字段或沿用历史批准。"
+      ],
+      "evidence": [
+        "desktop/evidence/d12/next-trial-proposal-reviewed.json",
+        "desktop/D12_ACCEPTANCE.md"
+      ],
+      "remaining": "Datastore单GET优先，需新独立批准后核查实际响应；不自动启用六GET备用。",
+      "scope": "D12"
+    },
+    {
+      "id": "D12-REAL-CAPTURE-COMPOSITION",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D12",
+          "stage": "D12"
+        },
+        {
+          "source": "user:D13",
+          "stage": "D13",
+          "result": "Official documentation-only review permitted/completed; protocol-specific Datastore and PBF reception added. No source request/file/real new ingress. Parent scope not closed.",
+          "evidence": [
+            "desktop/D13_ACCEPTANCE.md",
+            "docs/d13/SOURCE_REVIEW.md"
+          ]
+        },
+        {
+          "stage": "D14",
+          "source": "user:D14",
+          "result": "Datastore single-shot host protection implemented/tested; owner/network missing, no real GET. Raw transient -> pending field projection is not an HTTP body/seal. Original business approval windows unchanged.",
+          "evidence": [
+            "desktop/D14_ACCEPTANCE.md",
+            "desktop/evidence/d14/targeted-final.txt"
+          ]
+        }
+      ],
+      "module": "ACRA真实捕获装配",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "接收端校验与封存已实现，实际外部捕获宿主仍未装配六步持久请求/响应哈希、每请求30秒/整体270秒硬截止和总3MiB发送端预算。旧socket超时不是该完整执行器。",
+      "impact": "影响新ACRA真实执行准备；不授予来源或生产权限",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_reception.py",
+        "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py"
+      ],
+      "repair_plan": "复用现有FilteredDownload客户端/请求账本进行封闭宿主装配和针对性验证；只有新独立外部批准且当前协议/权利有效才执行。接收桥不自行构造真实HTTP。",
+      "close_conditions": [
+        "复用现有FilteredDownload客户端/请求账本进行封闭宿主装配和针对性验证；只有新独立外部批准且当前协议/权利有效才执行。接收桥不自行构造真实HTTP。"
+      ],
+      "evidence": [
+        "docs/d12/ACRA_RECEPTION.md",
+        "desktop/evidence/d12/next-trial-proposal-reviewed.json"
+      ],
+      "remaining": "接收端校验与封存已实现，实际外部捕获宿主仍未装配六步持久请求/响应哈希、每请求30秒/整体270秒硬截止和总3MiB发送端预算。旧socket超时不是该完整执行器。",
+      "scope": "D12"
+    },
+    {
+      "id": "D12-EXISTING-SOURCE-BINDING",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D12",
+          "stage": "D12"
+        },
+        {
+          "source": "user:D13",
+          "stage": "D13",
+          "result": "Official documentation-only review permitted/completed; protocol-specific Datastore and PBF reception added. No source request/file/real new ingress. Parent scope not closed.",
+          "evidence": [
+            "desktop/D13_ACCEPTANCE.md",
+            "docs/d13/SOURCE_REVIEW.md"
+          ]
+        }
+      ],
+      "module": "历史隔离工作区兼容",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "新接收模式仅初始化新空隔离M1目标；旧D8/D11单快照business_ingress_meta绑定不自动迁移或混合。测试/真实模式不能切标志互换。",
+      "impact": "影响新ACRA真实执行准备；不授予来源或生产权限",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/business_ingress.py"
+      ],
+      "repair_plan": "真实合流前审查既有源绑定、记录版本和审计，采用明确可核验迁移/合法隔离副本；不覆盖原meta或重封旧7条冒充新采集。",
+      "close_conditions": [
+        "真实合流前审查既有源绑定、记录版本和审计，采用明确可核验迁移/合法隔离副本；不覆盖原meta或重封旧7条冒充新采集。"
+      ],
+      "evidence": [
+        "docs/d12/ACRA_RECEPTION.md",
+        "desktop/D12_ACCEPTANCE.md"
+      ],
+      "remaining": "新接收模式仅初始化新空隔离M1目标；旧D8/D11单快照business_ingress_meta绑定不自动迁移或混合。测试/真实模式不能切标志互换。",
+      "scope": "D12"
+    },
+    {
+      "id": "D13-DATASTORE-RECEPTION",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D13",
+          "stage": "D13"
+        }
+      ],
+      "module": "ACRA单响应接收",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "D12六回执与Datastore单响应不兼容；已实现独立单响应seal并复用原Worker与M1测试隔离事务、Windows重启回读。",
+      "impact": "新真实来源业务闭环；不扩大生产或Sales许可",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_datastore.py"
+      ],
+      "repair_plan": "仅协议/隔离技术关闭；真实采集父项仍未通过",
+      "close_conditions": [
+        "仅协议/隔离技术关闭；真实采集父项仍未通过"
+      ],
+      "evidence": [
+        "desktop/D13_ACCEPTANCE.md",
+        "desktop/evidence/d13/e2e.json",
+        "desktop/evidence/d13/review-fixes-tests.txt"
+      ],
+      "remaining": "仅协议/隔离技术关闭；真实采集父项仍未通过",
+      "scope": "D13"
+    },
+    {
+      "id": "D13-PBF-PACKAGE",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D13",
+          "stage": "D13"
+        }
+      ],
+      "module": "OSM文件协议",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "旧PBF缺原ODbL Worker包桥；新文件证据投影保留对象身份，不假造Overpass wire；新文件同对象版本去重已修复。",
+      "impact": "新真实来源业务闭环；不扩大生产或Sales许可",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/osm_pbf.py",
+        "src/verdantrock_leads/lead_collection/osm_ingress.py"
+      ],
+      "repair_plan": "仅本地解析/ODbL事务协议；真实文件和原生地点正向尚缺",
+      "close_conditions": [
+        "仅本地解析/ODbL事务协议；真实文件和原生地点正向尚缺"
+      ],
+      "evidence": [
+        "desktop/D13_ACCEPTANCE.md",
+        "desktop/evidence/d13/e2e.json",
+        "desktop/evidence/d13/review-fixes-tests.txt"
+      ],
+      "remaining": "仅本地解析/ODbL事务协议；真实文件和原生地点正向尚缺",
+      "scope": "D13"
+    },
+    {
+      "id": "D13-DATASTORE-TRIAL",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D13",
+          "stage": "D13"
+        },
+        {
+          "stage": "D14",
+          "source": "user:D14",
+          "result": "Datastore single-shot host protection implemented/tested; owner/network missing, no real GET. Raw transient -> pending field projection is not an HTTP body/seal. Original business approval windows unchanged.",
+          "evidence": [
+            "desktop/D14_ACCEPTANCE.md",
+            "desktop/evidence/d14/targeted-final.txt"
+          ]
+        },
+        {
+          "stage": "D14-once",
+          "source": "user:D14-once",
+          "result": "One explicitly approved official GET: HTTP200, complete2527bytes, records7; strict schema stopped. No qualified projection/seal/Worker/production. Original approval consumed, no retry.",
+          "evidence": [
+            "desktop/evidence/d14_trial/result.json",
+            "desktop/evidence/d14_trial/progress.jsonl",
+            "desktop/D14_ACCEPTANCE.md"
+          ]
+        }
+      ],
+      "module": "ACRA真实试运行",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "已取得本次获准真实Datastore HTTP200响应，7条records/2527字节；响应schema不满足原严格接收协议。失败正文按原方案不保留，无字段差异快照，无法定位具体schema条件。",
+      "impact": "新真实来源业务闭环；不扩大生产或Sales许可",
+      "code_locations": [
+        "src/verdantrock_leads/b2b_sources/acra/transport.py",
+        "src/verdantrock_leads/lead_collection/acra_datastore.py"
+      ],
+      "repair_plan": "独立批准后1GET<=256KiB/10行/35秒/0USD，不重试；有合法样本后走原业务批准、Worker及Windows重启回读",
+      "close_conditions": [
+        "独立批准后1GET<=256KiB/10行/35秒/0USD，不重试；有合法样本后走原业务批准、Worker及Windows重启回读"
+      ],
+      "evidence": [
+        "desktop/D13_ACCEPTANCE.md",
+        "desktop/evidence/d13/e2e.json",
+        "desktop/evidence/d13/review-fixes-tests.txt"
+      ],
+      "remaining": "实际连通已证明，字段/过滤/候选准入未验证；本次批准已消耗，不重试。先离线增加非业务schema诊断，再独立批准新的有界请求。",
+      "scope": "D13"
+    },
+    {
+      "id": "D13-BBBIKE-SG-ASSET",
+      "original_id": null,
+      "history": [
+        {
+          "source": "user:D13",
+          "stage": "D13"
+        }
+      ],
+      "module": "OSM真实资产",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "目录列37MB超过32MiB；没有合格小SG文件/真实hash/确切更新时间。未申请提取或下载。",
+      "impact": "新真实来源业务闭环；不扩大生产或Sales许可",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/osm_pbf.py"
+      ],
+      "repair_plan": "独立批准原SG bbox定制提交/实际分配资产下载；验证来源/版本/hash/许可/行业覆盖后原ODbL Worker及Windows读取",
+      "close_conditions": [
+        "独立批准原SG bbox定制提交/实际分配资产下载；验证来源/版本/hash/许可/行业覆盖后原ODbL Worker及Windows读取"
+      ],
+      "evidence": [
+        "desktop/D13_ACCEPTANCE.md",
+        "desktop/evidence/d13/e2e.json",
+        "desktop/evidence/d13/review-fixes-tests.txt"
+      ],
+      "remaining": "独立批准原SG bbox定制提交/实际分配资产下载；验证来源/版本/hash/许可/行业覆盖后原ODbL Worker及Windows读取",
+      "scope": "D13"
+    },
+    {
+      "id": "D14-ACRA-ONCE-HOST",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "D14",
+          "source": "user:D14"
+        },
+        {
+          "stage": "D14-once",
+          "source": "user:D14-once",
+          "result": "One explicitly approved official GET: HTTP200, complete2527bytes, records7; strict schema stopped. No qualified projection/seal/Worker/production. Original approval consumed, no retry.",
+          "evidence": [
+            "desktop/evidence/d14_trial/result.json",
+            "desktop/evidence/d14_trial/progress.jsonl",
+            "desktop/D14_ACCEPTANCE.md"
+          ]
+        },
+        {
+          "stage": "D15",
+          "source": "user:D15",
+          "result": "Offline protocol compatibility and value-free diagnostics implemented; D14 actual failing condition still unknown. Fresh owner/network approval absent. No external request or real business commit.",
+          "evidence": [
+            "desktop/D15_ACCEPTANCE.md",
+            "desktop/evidence/d15/verified-final.txt",
+            "desktop/evidence/d15/schema-projection-final.txt"
+          ]
+        },
+        {
+          "stage": "D16",
+          "source": "user:D16",
+          "result": "Dedicated host projection seal with independent current business approval, dual hashes, original transaction/Worker, synthetic-only verification. No new GET or real business commit.",
+          "evidence": [
+            "desktop/D16_ACCEPTANCE.md",
+            "desktop/evidence/d16/final-tests.txt",
+            "desktop/evidence/d16/policy-fix-tests.txt",
+            "desktop/evidence/d16/preflight.json"
+          ]
+        },
+        {
+          "stage": "D17",
+          "source": "user:D17",
+          "result": "Current fixed-host read-only preflight matches D16 proposal/URL/capture/processing binding. Missing fresh owner and independent Windows egress approvals; no window/intent, no GET/real projection/seal/Worker/native readback. No business status promotion.",
+          "evidence": [
+            "desktop/D17_ACCEPTANCE.md",
+            "desktop/evidence/d17/preflight.json"
+          ]
+        }
+      ],
+      "module": "ACRA真实执行宿主",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "旧socket timeout不能保证总体截止；本轮已实现和验证单次防重试、owner/network精确绑定、父/子硬截止、严格响应体及分支计量。",
+      "impact": "单次真实查询与后续业务许可分离；不授予生产、CRM或Sales权限",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_capture_host.py",
+        "src/verdantrock_leads/lead_collection/acra_datastore.py"
+      ],
+      "repair_plan": "仅本地技术准备关闭；外部执行仍未批准，不关闭真实采集父项。",
+      "close_conditions": [
+        "仅本地技术准备关闭；外部执行仍未批准，不关闭真实采集父项。"
+      ],
+      "evidence": [
+        "desktop/D14_ACCEPTANCE.md",
+        "desktop/evidence/d14/targeted-final.txt"
+      ],
+      "remaining": "D17实测原宿主预检拒绝owner_approval_required；精确原D15申请及D16处理代码未变。新的负责人GET批准、独立Windows联网许可与新窗口仍缺；未创建请求意图，不复用D14批准。",
+      "scope": "D14"
+    },
+    {
+      "id": "D14-PENDING-PROJECTION-SEAL",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "D14",
+          "source": "user:D14"
+        },
+        {
+          "stage": "D14-once",
+          "source": "user:D14-once",
+          "result": "One explicitly approved official GET: HTTP200, complete2527bytes, records7; strict schema stopped. No qualified projection/seal/Worker/production. Original approval consumed, no retry.",
+          "evidence": [
+            "desktop/evidence/d14_trial/result.json",
+            "desktop/evidence/d14_trial/progress.jsonl",
+            "desktop/D14_ACCEPTANCE.md"
+          ]
+        },
+        {
+          "stage": "D15",
+          "source": "user:D15",
+          "result": "Offline protocol compatibility and value-free diagnostics implemented; D14 actual failing condition still unknown. Fresh owner/network approval absent. No external request or real business commit.",
+          "evidence": [
+            "desktop/D15_ACCEPTANCE.md",
+            "desktop/evidence/d15/verified-final.txt",
+            "desktop/evidence/d15/schema-projection-final.txt"
+          ]
+        },
+        {
+          "stage": "D16",
+          "source": "user:D16",
+          "result": "Dedicated host projection seal with independent current business approval, dual hashes, original transaction/Worker, synthetic-only verification. No new GET or real business commit.",
+          "evidence": [
+            "desktop/D16_ACCEPTANCE.md",
+            "desktop/evidence/d16/final-tests.txt",
+            "desktop/evidence/d16/policy-fix-tests.txt",
+            "desktop/evidence/d16/preflight.json"
+          ]
+        },
+        {
+          "stage": "D17",
+          "source": "user:D17",
+          "result": "Current fixed-host read-only preflight matches D16 proposal/URL/capture/processing binding. Missing fresh owner and independent Windows egress approvals; no window/intent, no GET/real projection/seal/Worker/native readback. No business status promotion.",
+          "evidence": [
+            "desktop/D17_ACCEPTANCE.md",
+            "desktop/evidence/d17/preflight.json"
+          ]
+        },
+        {
+          "stage": "ACRA-CSV-REPAIR",
+          "source": "user:ACRA-CSV-REPAIR",
+          "result": "Official docs read-only reviewed; descriptor type metadata compatible without relaxing business fields. Separate CSV file/projection evidence and existing Worker exact-type adapter tested offline; user-confirmed 45,802,100-byte CSV was received under synthetic test classification, preserved pending. No new source GET, real seal or business Worker commit. D14 actual failure still unproven; prior code binding intentionally stale.",
+          "evidence": [
+            "desktop/ACRA_CSV_ACCEPTANCE.md",
+            "desktop/evidence/acra_csv/official-review.json",
+            "desktop/evidence/acra_csv/unexpected-selection.json"
+          ]
+        }
+      ],
+      "module": "ACRA待审观察衔接",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "原申请raw transient，宿主仅保存获准最小投影；原seal要求raw hash/独立批准窗口。涉及延长/改变窗口的拟议衔接被自动审批拒绝且未落地。",
+      "impact": "单次真实查询与后续业务许可分离；不授予生产、CRM或Sales权限",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_capture_host.py",
+        "src/verdantrock_leads/lead_collection/acra_datastore.py",
+        "src/verdantrock_leads/lead_collection/acra_projection.py",
+        "src/verdantrock_leads/worker/received_acra_provider.py"
+      ],
+      "repair_plan": "D16专用datastore_reviewed_projection已实现：固定真实捕获证明、独立当前审批、双摘要、当前代码/配置/权利绑定、原管理事务审计及回执；Worker复用原引擎，并为新协议串行化撤权/目标提交。",
+      "close_conditions": [
+        "原capture_authority保持不变；投影不伪造成原HTTP响应，不回填valid_from或延长旧批准。需要保持所有权利/窗口门禁的后续契约审查；当前封存/业务入库关闭。"
+      ],
+      "evidence": [
+        "desktop/D14_ACCEPTANCE.md",
+        "desktop/evidence/d14/targeted-final.txt",
+        "desktop/D15_ACCEPTANCE.md",
+        "desktop/D16_ACCEPTANCE.md",
+        "desktop/evidence/d16/final-tests.txt",
+        "desktop/evidence/d16/policy-fix-tests.txt"
+      ],
+      "remaining": "D16技术子项仍为CLOSED_IMPLEMENTED。D17无新真实投影，尚不能生成真实subject或取得独立封存/Worker批准；本次独立审核人未指定核验，不能用fixture或新造第二身份代替。父项保持待外部批准；Windows真实回读未执行。",
+      "scope": "D14",
+      "technical_status": "CLOSED_IMPLEMENTED"
+    },
+    {
+      "id": "D14-REAL-RESPONSE-SCHEMA",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "D14-once",
+          "source": "user:D14-once"
+        },
+        {
+          "stage": "D15",
+          "source": "user:D15",
+          "result": "Offline protocol compatibility and value-free diagnostics implemented; D14 actual failing condition still unknown. Fresh owner/network approval absent. No external request or real business commit.",
+          "evidence": [
+            "desktop/D15_ACCEPTANCE.md",
+            "desktop/evidence/d15/verified-final.txt",
+            "desktop/evidence/d15/schema-projection-final.txt"
+          ]
+        },
+        {
+          "stage": "D16",
+          "source": "user:D16",
+          "result": "Dedicated host projection seal with independent current business approval, dual hashes, original transaction/Worker, synthetic-only verification. No new GET or real business commit.",
+          "evidence": [
+            "desktop/D16_ACCEPTANCE.md",
+            "desktop/evidence/d16/final-tests.txt",
+            "desktop/evidence/d16/policy-fix-tests.txt",
+            "desktop/evidence/d16/preflight.json"
+          ]
+        },
+        {
+          "stage": "D17",
+          "source": "user:D17",
+          "result": "Current fixed-host read-only preflight matches D16 proposal/URL/capture/processing binding. Missing fresh owner and independent Windows egress approvals; no window/intent, no GET/real projection/seal/Worker/native readback. No business status promotion.",
+          "evidence": [
+            "desktop/D17_ACCEPTANCE.md",
+            "desktop/evidence/d17/preflight.json"
+          ]
+        },
+        {
+          "stage": "ACRA-CSV-REPAIR",
+          "source": "user:ACRA-CSV-REPAIR",
+          "result": "Official docs read-only reviewed; descriptor type metadata compatible without relaxing business fields. Separate CSV file/projection evidence and existing Worker exact-type adapter tested offline; user-confirmed 45,802,100-byte CSV was received under synthetic test classification, preserved pending. No new source GET, real seal or business Worker commit. D14 actual failure still unproven; prior code binding intentionally stale.",
+          "evidence": [
+            "desktop/ACRA_CSV_ACCEPTANCE.md",
+            "desktop/evidence/acra_csv/official-review.json",
+            "desktop/evidence/acra_csv/unexpected-selection.json"
+          ]
+        }
+      ],
+      "module": "ACRA实际响应兼容",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "UNRESOLVED",
+      "actual_cause": "真实HTTP200/7records在严格schema门禁停止；诊断未保留字段元信息，不能证明是自动列、resource_id、success或limit中的哪一项。",
+      "impact": "阻止合法投影、正式seal及业务入库；不能以HTTP200/行数代表准入通过。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_datastore.py",
+        "src/verdantrock_leads/lead_collection/acra_capture_host.py",
+        "src/verdantrock_leads/lead_collection/acra_datastore_schema.py"
+      ],
+      "repair_plan": "已分层必要协议/来源身份/六字段业务校验，兼容声明额外列和描述扩展；保存固定检查ID/路径/类型/去值结构及双摘要。下一次GET原范围另批。",
+      "close_conditions": [
+        "真实返回字段/结构差异有证据",
+        "保持权限/字段/批准门禁的最小适配",
+        "另获批准的响应通过接收验证，独立业务批准另计"
+      ],
+      "evidence": [
+        "desktop/evidence/d14_trial/result.json",
+        "desktop/D14_ACCEPTANCE.md",
+        "desktop/D15_ACCEPTANCE.md"
+      ],
+      "remaining": "本轮修复开放fields描述项type元数据兼容；不是D14确定原因。48项Schema定向通过，未取得新真实GET。旧D15当前代码绑定应拒绝，需新审核，不改写旧批准。",
+      "scope": "D14-once"
+    },
+    {
+      "id": "ACRA-CSV-REAL-ADMISSION",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "ACRA-CSV-REPAIR",
+          "source": "user:ACRA-CSV-REPAIR"
+        },
+        {
+          "stage": "D19",
+          "source": "user:D19",
+          "result": "启动/两步确认/登记文件准入技术修复及原生只读通过；观察窗口未产生新真实回执，封存与Worker仍0；旧synthetic不晋升。",
+          "evidence": "desktop/D19_ACCEPTANCE.md"
+        }
+      ],
+      "module": "ACRA官方CSV与业务准入",
+      "implementation_class": "verification_or_compatibility_gap",
+      "status": "READY_PENDING_EXTERNAL_APPROVAL",
+      "actual_cause": "官方CSV已由负责人手动选择并确认来源/时间/版本，但原接收为synthetic_fixture测试表单；不能翻转旧分类或复用测试回执作为真实来源。尚缺正确真实分类接收和独立来源/封存/Worker批准。",
+      "impact": "3条待审投影不能宣称新增真实业务候选；真实封存与提交均0。",
+      "code_locations": [
+        "src/verdantrock_leads/lead_collection/acra_csv.py",
+        "src/verdantrock_leads/worker/csv_acra_provider.py",
+        "desktop/src/api/AcraCsvPanel.tsx"
+      ],
+      "repair_plan": "D19已实现登记文件精确比对、用户选择/摘要展示/确认及原Key未知恢复；保留旧synthetic与历史失败。新真实回执产生后，按实际ID/revision/双摘要/权利生成review subject，取得独立当前封存/原发布/Worker批准后再业务提交与Windows回读。",
+      "close_conditions": [
+        "真实分类证据与当前合法来源/字段用途审查通过",
+        "独立封存与Worker批准有效",
+        "少量真实业务事务/查询/重启回读具有证据"
+      ],
+      "evidence": [
+        "desktop/ACRA_CSV_ACCEPTANCE.md",
+        "desktop/evidence/acra_csv/unexpected-selection.json",
+        "desktop/evidence/acra_csv/native-readonly-main.json",
+        "desktop/D19_ACCEPTANCE.md",
+        "desktop/evidence/d19/native-read.json",
+        "desktop/evidence/d19/manual-receive.json",
+        "desktop/evidence/d19/integrity.json"
+      ],
+      "remaining": "原生精确测试样本上传重跑被自动审批拒绝；不绕过。纯只读原生回读通过；真实来源待准入，不计业务完全通过。 最终API后台重载发生workspace_start_timeout/owned_shutdown_incomplete，最新审核材料只读原生补验未通过；先前同阶段pending读取/窗口重启证据仍有效。 D19：历史最终EXE启动阻塞已定向修复并以新EXE完成原生只读审查按钮/重启验证。新真实接收需用户主动选择同一已登记文件并显式确认；其后实际候选核验、独立封存和Worker业务批准仍未完成，未关闭父项。",
+      "scope": "ACRA-CSV-REPAIR"
     }
   ],
   "reviewed_against": [
@@ -2615,16 +3436,17 @@
     "M4_LITE_ACCEPTANCE_REPORT.md"
   ],
   "counts": {
-    "CLOSED_IMPLEMENTED": 2,
+    "CLOSED_IMPLEMENTED": 8,
     "CLOSED_REPLACED": 4,
-    "READY_PENDING_EXTERNAL_APPROVAL": 9,
-    "UNRESOLVED": 55
+    "READY_PENDING_EXTERNAL_APPROVAL": 11,
+    "UNRESOLVED": 63
   },
   "native_evidence": "desktop/evidence/d6/e2e.json",
   "integrity_evidence": "desktop/evidence/d6/integrity.json",
   "acceptance": "PARTIAL_ISOLATED_TECHNICAL_ACCEPTANCE_NOT_ZERO_ISSUES",
   "production_ready": false,
-  "latest_review_stage": "D10",
-  "latest_review_date": "2026-10-23",
-  "last_scoped_review": "D10 2026-10-23; preserved 67 previous entries; no old closure upgraded"
+  "latest_review_stage": "D19",
+  "latest_review_date": "2026-10-25",
+  "last_scoped_review": "D19 native startup and user-controlled real CSV admission; no new external request, real receipt, seal, Worker business commit or production authority.",
+  "latest_review": "D19"
 }

@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_incomplete_shutdown_is_never_displayed_as_stopped ____________
+
+managed = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d19-stop-state-red/test_incomplete_shutdown_is_ne0...0-b4c9-4ce3-8683-9208fc2781e4'), <verdantrock_leads.management.service.ManagementService object at 0x0000022EF022E3C0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022EEC884050>
+
+    def test_incomplete_shutdown_is_never_displayed_as_stopped(managed,monkeypatch):
+        directory,_=managed
+        monkeypatch.setattr(ws,'read_run',lambda path:{'state':'stop_incomplete'})
+        monkeypatch.setattr(ws,'process_owned',lambda run,path:False)
+        summary=ws.summary(directory,{'name':'Existing'})
+>       assert summary['state']=='unavailable' and summary['reason']=='owned_shutdown_incomplete'
+E       AssertionError: assert ('ready' == 'unavailable'
+E         
+E         - unavailable
+E         + ready)
+
+tests\test_d19_startup.py:52: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d19_startup.py::test_incomplete_shutdown_is_never_displayed_as_stopped
+1 failed in 5.78s

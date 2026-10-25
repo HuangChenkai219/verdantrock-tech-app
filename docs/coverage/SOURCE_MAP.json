@@ -26,10 +26,15 @@
       "features": [
         "WORKER-RETAINED-INGRESS",
         "LEAD-LIST",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "COLLECT-STANDING-DELEGATION",
+        "WORKER-EMERGENCY-STOP",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "30e71e641236cad9f196f6359af782328c4d7970185c566fdaa3265246fe9a63",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "82ddfd22576eed92a82fc1abe9a4b791db8255cc534a107251a388128ac1c61d",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "src/verdantrock_leads/api/auth.py": {
       "features": [
@@ -42,10 +47,12 @@
     "src/verdantrock_leads/api/contracts.py": {
       "features": [
         "WORKER-RETAINED-INGRESS",
-        "LEAD-DETAIL"
+        "LEAD-DETAIL",
+        "WORKER-PLANS",
+        "WORKER-RUN-PAUSE"
       ],
-      "signature": "d10066334658b77e738c65938ba28e0adf82b0b8d1c5db1be698cb994f5e4f9f",
-      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion."
+      "signature": "be8bd7668be3bd9562c1b10a171f3b65a15cd90f46b99ee2421f9573daf2f342",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "src/verdantrock_leads/api/management_routes.py": {
       "features": [
@@ -113,10 +120,11 @@
     },
     "src/verdantrock_leads/b2b_sources/acra/adapter.py": {
       "features": [
+        "SOURCE-ACRA-RECEPTION",
         "SOURCE-ACRA"
       ],
-      "signature": "16af42f5e74635b9d796ef8b9246a24d37fec4debf4b59a8574e66df843ab96b",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "3ebb6e4d9d90b1266e7598bdc4ba4aa8263b82045a503fd7bef0a489c7ed2dfb",
+      "note": "Missing secondary SSIC now remains None for minimal field projection; original validation/9-field parsers preserved."
     },
     "src/verdantrock_leads/b2b_sources/acra/batch.py": {
       "features": [
@@ -199,10 +207,12 @@
     },
     "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py": {
       "features": [
-        "ACRA-FILTERED"
+        "ACRA-FILTERED",
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA"
       ],
-      "signature": "cb751483b6431ea564e6880732e5b90c80ec5c459f6c41eac3510023730ec6a5",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "38ffaabd06c088a6825c8f4393db460daa45f22a528f3411592b9cde3d425ab1",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D12: Poll-issued URL required for every file; credential-free fresh download Session. Existing inert transport path and request ledger preserved; no protocol method guessing."
     },
     "src/verdantrock_leads/b2b_sources/acra/metadata_diagnostic.py": {
       "features": [
@@ -485,10 +495,12 @@
       "features": [
         "WORKER-RETAINED-INGRESS",
         "LEAD-DETAIL",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-ACRA-RECEPTION",
+        "LEAD-LIST"
       ],
-      "signature": "b394bd8dd1ae8b0113c4b527eff1f7e24395f3b14e3702d591578bc053936f72",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "63791cb69ff0d6951d3f4cab85047aec2f5a8ab670a4f98582b5d246a37d4bf8",
+      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: Storage/provenance uses original receipt scope; synthetic persisted rows never receive real-business destinations."
     },
     "src/verdantrock_leads/lead_collection/cli.py": {
       "features": [
@@ -650,10 +662,12 @@
       "features": [
         "WORKER-RETAINED-INGRESS",
         "PLAN-EXECUTE",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "0b92b1257c3f0cba5fed339f5b147cb82c8c90e1aaa965799a1032581a4834e7",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "e97f64d966734508e3909e677328aa3ee9603e0bc4edfbb7e0b6e8ac5b114110",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "src/verdantrock_leads/management/service.py": {
       "features": [
@@ -1102,17 +1116,21 @@
         "PLAN-EXECUTE",
         "AUTH-PUBLISH",
         "WORKER-HISTORY",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "WORKER-PLANS",
+        "WORKER-RUN-PAUSE"
       ],
-      "signature": "fb7c006572cfc817b4ca6aa2ea632ac0c8878bc71801b47ca6ab2eeac5dae3fa",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "307c58deb73140c7daae46a336221ee2539dd164b4395cd6b9da553623bd25c5",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "src/verdantrock_leads/worker/management.py": {
       "features": [
-        "WORKER-PLANS"
+        "WORKER-PLANS",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CREATE"
       ],
-      "signature": "93924351aab5421d93b87598428c80c97b9d802158dea9bff4e89c9d7fb3719e",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "c21bb957f66dbf09ba43d7b5bfdb9cab51f52a6bac4ed30f2000faa537197263",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "src/verdantrock_leads/worker/provider_accounting.py": {
       "features": [
@@ -1127,33 +1145,45 @@
         "ROUTER-PLAN",
         "PLAN-EXECUTE",
         "AUTH-PUBLISH",
-        "WORKER-HISTORY"
+        "WORKER-HISTORY",
+        "WORKER-RUN-PAUSE",
+        "WORKER-RUNTIME"
       ],
-      "signature": "1d9abd7cb0464eea4806b6c6a95aa1751de528223302fdb02d0b6aa50609a0b6",
-      "note": "D6逐文件复核组 planning：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
+      "signature": "206224489819f46e6783f801f0a4bceac4613034da13534e6a7c6f43dee572e9",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "src/verdantrock_leads/worker/schedule.py": {
       "features": [
         "WORKER-PLANS"
       ],
-      "signature": "a3efb55dfbf87b05a83c619e2ae9320d825ba4cfb4f81e0d3afeb134465b01db",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "d0603515611f77b39a86501b1440a30d59bd50075d508f2cc25835f2d55239cb",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "src/verdantrock_leads/worker/service.py": {
       "features": [
         "WORKER-RETAINED-INGRESS",
         "WORKER-CHECKPOINT",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-HISTORY",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "WORKER-PAUSE",
+        "WORKER-RUNTIME",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "51a94afa25ea7dc984082597b6eefd6ad6ea8efe9a2cf184e33611910cd971af",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "a67b97f33f2c2d196724fd000856dd21e4c8be7922a12e0a617e0a714cb37c84",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "src/verdantrock_leads/worker/store.py": {
       "features": [
-        "WORKER-PLANS"
+        "WORKER-PLANS",
+        "WORKER-RUN-PAUSE",
+        "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "645d1014cb781c54ddabf784dbbbc563bfeb8e00b8b6a5f4d4512275d26652a8",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "668dd92ee489ade61ea9657ad4b89df54adf9d3cbec986de9a22141f8b9a5015",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src/App.tsx": {
       "features": [
@@ -1166,18 +1196,22 @@
     "desktop/src/api/ConnectedDatabasePage.tsx": {
       "features": [
         "LEAD-RELATION-READ",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-ACRA-RECEPTION",
+        "LEAD-LIST"
       ],
-      "signature": "8f72106fa8175a40cc822b84967c3b81da9572ccd9c0996a6f8b53b6e8de6c29",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "9142488452bb9195a0940bc1b2a9d1723f911171fbfb14e27fe89487ce2c7701",
+      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: Original table/detail layout; labels distinguish new received origin from retained replay; synthetic branch remains test-only."
     },
     "desktop/src/api/ConnectedWorkerPage.tsx": {
       "features": [
         "WORKER-RETAINED-INGRESS",
-        "WORKER-HISTORY"
+        "WORKER-HISTORY",
+        "SOURCE-ACRA-RECEPTION",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "0356b44907a172221ba54e86125d6c9f6e773f6c00cd6335def273d33353e092",
-      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion."
+      "signature": "bd182cccf1eeb7d62d04eab2e392b965f3f67bced9d541aef54bdf6021532841",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src/api/ReviewPanel.tsx": {
       "features": [
@@ -1640,10 +1674,11 @@
         "SETTINGS-GLOBAL",
         "WORKER-PLANS",
         "SOURCE-DIAGNOSTICS",
-        "CONFIG-EXECUTION_POLICY"
+        "CONFIG-EXECUTION_POLICY",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "480da814d3457eb801f39e210e07d9a7d3f01e7fa21a09ee306913d46fae04ad",
-      "note": "D4逐源复核：移除独立Mock参数和假全停；只读唯一配置/来源预算/Worker计划，保留未接线能力和既有入口链接。"
+      "signature": "56f3966dc51a2f8b992c8c987ae65ddf9142b0c359e3d3e1f33d5496b846646a",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src/pages/settings/LoginScreen.tsx": {
       "features": [
@@ -2185,10 +2220,15 @@
         "WORKER-PLANS",
         "MAP-QUERY",
         "WORKSPACE-DEVELOPMENT",
-        "LEAD-ADVANCED-FILTER"
+        "LEAD-ADVANCED-FILTER",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "53f3c04e843a84c29c18fa0f0ccd5f735072363798b9dd2ee5488e429cbd569a",
-      "note": "D7 individually reviewed: test namespace only, original business paths preserved; source change is not production/native authorization."
+      "signature": "34e6e8cc15caae5ffef5cc9de30c8cea9d17f184275294119544ec51a280cd5e",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
     },
     "desktop/src-tauri/src/main.rs": {
       "features": [
@@ -2200,10 +2240,11 @@
         "IDENTITY-SESSIONS",
         "AUDIT-GLOBAL",
         "NOTIFY-INBOX",
-        "WORKSPACE-DEVELOPMENT"
+        "WORKSPACE-DEVELOPMENT",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "4eaf3ff9102c2c96d973cb357fb8f3717c4832370a748bef381d612b77e8f0e2",
-      "note": "D4逐源复核：仅注册api_system/api_workspace闭合命令；既有导航与原生窗口边界不变。"
+      "signature": "6caee10cedae428173ba7ea0662a87c07780403a515470f0d0bde903b44936cc",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "desktop/src-tauri/capabilities/main.json": {
       "features": [
@@ -2215,10 +2256,11 @@
         "IDENTITY-SESSIONS",
         "AUDIT-GLOBAL",
         "NOTIFY-INBOX",
-        "WORKSPACE-DEVELOPMENT"
+        "WORKSPACE-DEVELOPMENT",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "a26e2f7afd3282e205948704f6079c677cae2794584ce51d925e003cfd1c2404",
-      "note": "D4逐源复核：仅新增allow-api-system/allow-api-workspace闭合权限，无通用shell/http/fs。"
+      "signature": "a57304b69e337e4b64ec2f906bbbeb30be94cfba2daf824a1f3c63011caf2945",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "desktop/src-tauri/tauri.conf.json": {
       "features": [
@@ -2245,10 +2287,15 @@
       "features": [
         "WORKER-RETAINED-INGRESS",
         "WORKSPACE-DEVELOPMENT",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-SG-OSM-TRIAL",
+        "SOURCE-ACRA-RECEPTION",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUNTIME",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "d8d1cfc197ef307b1d18b6f2e16ab2bd44aaed1cb56fc0fae216930f6deffec7",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "7e13790b02c52c0b06794a657f0bd7946940cea6403fa0c13eec95e17b625295",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
     },
     "scripts/d1_3_faults.py": {
       "features": [
@@ -2269,8 +2316,8 @@
         "COVERAGE-GOVERNANCE",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "229f44ab4a67dc492a084887fa1e165b67ade2074a1bbfb381c7f1727e96cd03",
-      "note": "D6逐文件复核组 governance：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
+      "signature": "b0ed57a96615b74b02b07371eacb71c9e7d715ccb28711b1f1f66aad4f3d2262",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "scripts/m1_1_trial.py": {
       "features": [
@@ -2645,10 +2692,11 @@
       "features": [
         "MATERIAL-RECEIPT",
         "MATERIAL-FILES",
-        "SHELL-NAV"
+        "SHELL-NAV",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "55f5b782725fd6211a133686866c22d9b5564c816b0c1cc0f7c28cf3cda55256",
-      "note": "D3已审查明确变更文件、领域所有权/受控原生/身份/回执与证据边界。原模板副本迁为显式演示，真实路径不使用Mock数据；源码存在不表示全部动作原生或生产获准。"
+      "signature": "c65db8eef945c4ba780e26aa3bf6f11ba8a731f3d89747ec00acbd48c1f7a41f",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "config/acra.yaml": {
       "features": [
@@ -2945,19 +2993,21 @@
         "IDENTITY-SESSIONS",
         "AUDIT-GLOBAL",
         "NOTIFY-INBOX",
-        "WORKSPACE-DEVELOPMENT"
+        "WORKSPACE-DEVELOPMENT",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "34f339ad73ff9bbd41cc041afda279cde8f2eb74a2016dc74f439a17c59702a6",
-      "note": "D4逐源复核：构建清单注册两项封闭命令，未扩大通用能力。"
+      "signature": "c457c9a7dff5fda20a27aa6a39933fe182185261897c3641673b73f9a43cca7a",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "desktop/src-tauri/src/exports.rs": {
       "features": [
         "MATERIAL-FILES",
         "EXPORT-DOWNLOAD",
-        "CRM-EXPORT"
+        "CRM-EXPORT",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "2eb33beb2359ddbe2f3acfd2fd935576d261a90e58fab11360a9509448113655",
-      "note": "D3已审查明确变更文件、领域所有权/受控原生/身份/回执与证据边界。原模板副本迁为显式演示，真实路径不使用Mock数据；源码存在不表示全部动作原生或生产获准。"
+      "signature": "44372ba0c7c891026ec0de54b34492e3ca6b828f45be53f409a4395889ae7706",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "desktop/src/api/ExportPanel.tsx": {
       "features": [
@@ -3076,8 +3126,8 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "d29aa38f1e2c451027c7b00776d65adb5625369f8bfd3ca6d19f5317aa5094db",
-      "note": "C1逐项审查：Typed草稿/固定原生传输/真实字段证据；旧模板与历史仍保留，保存不发布/授权/执行。新增依赖锁/权限扫描不代表依赖变更。"
+      "signature": "826b3030217ec8835e909d21874025a900f2c10ae3693b39a4b5d89b6f2a8362",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/package-lock.json": {
       "features": [
@@ -3108,10 +3158,11 @@
       "features": [
         "MATERIAL-RECEIPT",
         "MATERIAL-FILES",
-        "SHELL-NAV"
+        "SHELL-NAV",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "7c991d8877793bcbc731f9d9175ee241c1508da49c00956815b2f4797a7ee79c",
-      "note": "D3已审查明确变更文件、领域所有权/受控原生/身份/回执与证据边界。原模板副本迁为显式演示，真实路径不使用Mock数据；源码存在不表示全部动作原生或生产获准。"
+      "signature": "ffecaf7557dd27d566a9032a794264a0d06511008577306f227d5c26865f4d64",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "desktop/src-tauri/permissions/autogenerated/api_config.toml": {
       "features": [
@@ -3199,10 +3250,11 @@
         "CONFIG-DELETE",
         "CONFIG-RECEIPT",
         "AUTH-DRAFT",
-        "AUTH-PUBLISH"
+        "AUTH-PUBLISH",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "e6bba640934d55725fc1c5d880c0b30dabaf13bfb1ce41b98b9bd0af078dd754",
-      "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
+      "signature": "beca1c5cc6e3343b5bb69a613f8d1361bb8471447c77f70d3dc104d874ea8e2f",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src/api/config-client.ts": {
       "features": [
@@ -3340,19 +3392,25 @@
       "features": [
         "SOURCE-DIAGNOSTICS",
         "LEAD-RELATION-READ",
-        "SOURCE-SG-OSM-TRIAL"
+        "SOURCE-SG-OSM-TRIAL",
+        "SOURCE-ACRA-RECEPTION"
       ],
-      "signature": "d4500b81ea47bde526a6bd002147532c5c19d2bdd22419ab4026bae6d237e528",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "fd59cd857a3d67c39f1fcbba0a1f65e1bc0e8d868c645b2b136bda6c97d51443",
+      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: One new read union member; no new write operation or unknown-result flow change."
     },
     "desktop/src-tauri/src/controls.rs": {
       "features": [
         "SOURCE-DIAGNOSTICS",
         "LEAD-RELATION-READ",
-        "SOURCE-SG-OSM-TRIAL"
+        "SOURCE-SG-OSM-TRIAL",
+        "SOURCE-ACRA-RECEPTION",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "265cb7ec6fbbe59ceb17fcbd134a0cd3b42a0af51712003fd67d7b389b8a4fae",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src-tauri/permissions/autogenerated/api_control.toml": {
       "features": [
@@ -3402,12 +3460,11 @@
     },
     "src/verdantrock_leads/api/experience_routes.py": {
       "features": [
-        "SOURCE-DIAGNOSTICS",
-        "LEAD-RELATION-READ",
-        "SOURCE-SG-OSM-TRIAL"
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
       ],
-      "signature": "574b72c893e9cf084f517d3ba3c25cd360b26c761835802c646db5aaf7ccf6d8",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "6054e6176560fc99b7b9524a7c7e6ed1840899deab13b0c568068c9fadd71275",
+      "note": "Existing SG/tasks_read fixed read gains persisted host status, 503 on invalid evidence; POST/extra query still denied. No execution route/DTO/permission changes."
     },
     "desktop/src/api/ConnectedOverview.tsx": {
       "features": [
@@ -4059,10 +4116,13 @@
       "features": [
         "WORKER-RETAINED-INGRESS",
         "WORKSPACE-DEVELOPMENT",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-ACRA-RECEPTION",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUNTIME"
       ],
-      "signature": "acba875b92648b2fddf7ad44f5633cbc5dc99cb71d071b59232f04bd1f528c59",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "4f346109eb2588d29f188348f167ca6c59ca7022a3202e95743e1eb14e1ef124",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
     },
     "desktop/scripts/launch-d4.ps1": {
       "features": [
@@ -4299,10 +4359,11 @@
         "SOURCE-OVERTURE",
         "SOURCE-OSM",
         "WORKER-RETAINED-INGRESS",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-ACRA-RECEPTION"
       ],
-      "signature": "f9c27d99571e533a2d7bd5ce096c57078d17cff23bede822ff60e88589bdd821",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "b08b8434edbcada112508e90ff3f6799e402875a96b4a917187911b66d0284a3",
+      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: New tightly bound registry scope/strategy; synthetic flag/grant/fields/evidence mirrors checked; other Provider rules unchanged."
     },
     "src/verdantrock_leads/management/compilation.py": {
       "features": [
@@ -4645,10 +4706,12 @@
     },
     "src/verdantrock_leads/lead_collection/business_ingress.py": {
       "features": [
-        "WORKER-RETAINED-INGRESS"
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-RETAINED-INGRESS",
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "0080317902146b44bcc360fe67f0a6f0b5a0a7865d06e42938972317f877874b",
-      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion."
+      "signature": "811a7252a784f64095b8414f0bb512b02eb17f88e33c4d471a626670d358d079",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "src/verdantrock_leads/lead_collection/retained_acra.py": {
       "features": [
@@ -4712,12 +4775,15 @@
     },
     "desktop/src/api/MultiSourcePanel.tsx": {
       "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION",
+        "COLLECT-MANUAL-TARGET",
+        "COLLECT-STANDING-DELEGATION",
         "SOURCE-DIAGNOSTICS",
-        "LEAD-RELATION-READ",
-        "SOURCE-SG-OSM-TRIAL"
+        "SOURCE-ACRA-CSV"
       ],
-      "signature": "e48e384ec5d44e2153f868e1db7455d8f2b5ed771ce66a783c3edda37c085045",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "ab5bf349a9e72b7d5ff2c1a115928243886e7b344186a5c658a0e655bbfe9bb1",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
     },
     "scripts/d9_prepare.py": {
       "features": [
@@ -4728,11 +4794,11 @@
     },
     "src/verdantrock_leads/lead_collection/collection_readiness.py": {
       "features": [
-        "SOURCE-DIAGNOSTICS",
-        "SOURCE-GOOGLE"
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-DIAGNOSTICS"
       ],
-      "signature": "8809d841f04ee16b38e040b441c6770fed2ac3ec98afa3b0b5c01cfdb1921ac1",
-      "note": "D9 explicit per-file review: pending real map DTOs are NOT approved inputs; source fields/derived counts stay denied, fixed reads/current permissions/journal reused, no external execution or production promotion."
+      "signature": "3994943194dc6e779ee95ad78f1bf2ba6abd7f1be87646b946ac99b64877c470",
+      "note": "Current proposal priority switched from six-GET download to same fixed Datastore request_plan; no execution/fallback."
     },
     "src/verdantrock_leads/lead_collection/cross_source.py": {
       "features": [
@@ -4781,22 +4847,22 @@
       "features": [
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "6975f53487b7df27e0be03744bcbc46099488bdc008532223e5164a719cdbffd",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "df62ea7a772fb380c7d6daef254eaef4686b3e517e1d2ad8d5c2c93697844a42",
+      "note": "Exclude file observation provenance only from same-version object comparison; stored source evidence/transactions preserved and real content conflicts rejected."
     },
     "src/verdantrock_leads/lead_collection/osm_package.py": {
       "features": [
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "601ec9dc2ca57b06d12441fa52caa5be1e7b2461c6867b171f8980b3db5dda15",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "1f1e499d856b9ce0dbcf4f46c185e0ce1954bf94a6e66d4133c0d14161915d73",
+      "note": "PBF evidence is separately validated, no fake wire; original per-record identity/grant/country and ODbL projection reused."
     },
     "src/verdantrock_leads/worker/osm_package_provider.py": {
       "features": [
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "57386a2a40832d5d935ee16ab7726a90e378f42d371a4c8d944426c61a724a02",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "6213ddfd4fa30c22a566f32e14c958830bc35401f9532a3957872bfd15b2358d",
+      "note": "Permission version includes new PBF verifier code; original registry/approval/transaction reused."
     },
     "scripts/d10_environment.py": {
       "features": [
@@ -4838,8 +4904,8 @@
         "WORKER-OSM-PACKAGE",
         "SOURCE-SG-OSM-TRIAL"
       ],
-      "signature": "ca9f3a2cfc6e785954dd10849008a546d055dd34a303477413928c54703ef15a",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+      "signature": "2e6ba26dc6214944897ac55a504ed299a829653581378755012700d2afa973d3",
+      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D11: Old D10 ready expectation updated to real consumed receipt; missing evidence 503, existing auth/scope unchanged."
     },
     "tests/test_d10_osm.py": {
       "features": [
@@ -4854,6 +4920,621 @@
       ],
       "signature": "283e0c41bc881c5665d55682b4b9b581a0d4c9f01d595cca1af3e2bd57c60ed2",
       "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。"
+    },
+    "scripts/d10_trial_once.py": {
+      "features": [
+        "SOURCE-SG-OSM-CAPTURE"
+      ],
+      "signature": "410ea4be0e9c4e0e2df98ef08dcb7dd8656fb9a6bb6e8830bd7e6ba49872fa60",
+      "note": "逐项审查：固定授权scope、exclusive/fsync消费fence、实际HTTP进程35秒硬截止、不重试/重定向、1MiB及20对象投影；7项mock边界测试，真实尝试仅超时，不提升入库/原生/生产状态。 D11: Future fixed phase/timestamp fsync only, no D11 capture execution; original query/fence/no-retry unchanged; old code preserved in evidence."
+    },
+    "tests/test_d10_capture.py": {
+      "features": [
+        "SOURCE-SG-OSM-CAPTURE"
+      ],
+      "signature": "311281f34942ed2409244558465cd4d15a5088d440c5f515f214620454391409",
+      "note": "逐项审查：固定授权scope、exclusive/fsync消费fence、实际HTTP进程35秒硬截止、不重试/重定向、1MiB及20对象投影；7项mock边界测试，真实尝试仅超时，不提升入库/原生/生产状态。"
+    },
+    "desktop/scripts/verify-d11.mjs": {
+      "features": [
+        "SOURCE-SG-OSM-TRIAL"
+      ],
+      "signature": "703d7d29113698dfc04f6123f3e366dd111d2fa1f8ef4d2ef5bfd566c8782489",
+      "note": "Real EXE/CDP fixed native enum -> API; all nonGET refused; refresh/restart; no Worker or external transport."
+    },
+    "scripts/d11_readonly_api.py": {
+      "features": [
+        "SOURCE-SG-OSM-TRIAL"
+      ],
+      "signature": "6ca1105174450a40cba589df64e992ae067cd0c115c58fa73d34fa48f288b02e",
+      "note": "Fixed D10 workspace API-only owned process; fresh legal fixture session; no shared supervisor stop or Worker; force read_only_mode."
+    },
+    "src/verdantrock_leads/lead_collection/trial_status.py": {
+      "features": [
+        "SOURCE-SG-OSM-TRIAL"
+      ],
+      "signature": "f281b9ca954e5b8ba84db55ffbf480d3c27b7d58942ac559f482fd1053859069",
+      "note": "Five fixed SHA256-pinned historical files; verifies original query hash and bbox; no input path from HTTP; not a new authority ledger."
+    },
+    "tests/test_d11_capture_trace.py": {
+      "features": [
+        "SOURCE-SG-OSM-CAPTURE"
+      ],
+      "signature": "05b45147f242db91046bc9a3ebf9b48c43ed5b2fc06e419338471173b8a19dd5",
+      "note": "Local mocked trace ordering/privacy; does not establish real network phase/root cause."
+    },
+    "tests/test_d11_trial_status.py": {
+      "features": [
+        "SOURCE-SG-OSM-TRIAL"
+      ],
+      "signature": "038fce6459c34e6313dc724d363bc0e9f6933ac3dd2df404819cb510ce5184a5",
+      "note": "Actual consumed/unknown projection and changed/missing evidence rejection, independently pinned original proposal."
+    },
+    "desktop/scripts/launch-d12.ps1": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "signature": "df840a53e8217f193dfcf2a1ce6fed7eca3498e81d8f97da0f5585a91bbb744c",
+      "note": " D12: Existing validated workspace manager/debug launch pattern; new EXE only, no download/installer or arbitrary paths."
+    },
+    "desktop/scripts/verify-d12.mjs": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "a6d8e6cf1d0967d51444b078930ab7f83da195823c29c143a33a86432cfec506",
+      "note": " D12: Real Windows EXE/Rust/API/Worker synthetic transaction, role-separated original publication, queries/restart; saved-ID resume avoids replay."
+    },
+    "scripts/d12_environment.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "376a3d052bb98dbba541e031d29df54f112b89b87e85dcb56b8c7857dc7149f5",
+      "note": " D12: Closed synthetic marker/management/source seal only; no real network transport or authority factory."
+    },
+    "scripts/d12_prepare.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "6badf5c5b20502247ef6f26b453f12d566299f32daa8a20f6ee2bb2abba6be0a",
+      "note": " D12: Exactly one fresh empty test workspace, digest-pinned synthetic bytes, original manager/config/source policy; no formal mutation or real grant."
+    },
+    "src/verdantrock_leads/lead_collection/acra_reception.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "cadb40d20a7da880446988914ea745ca8486f8b5686f49a54d26e435a078701c",
+      "note": "New protocol only: current review revalidation and admission guard; original capture_authority function source digest unchanged. Old protocol branches retained; original body archived."
+    },
+    "src/verdantrock_leads/lead_collection/offline_fixtures/acra_reception.json": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "49165bb75c1e5407537020b29cd3b6faf7039e82ca4cc61548a4e205b2971ef5",
+      "note": " D12: Explicit synthetic HTTP-shaped fixture, fixed SHA; not captured from remote or copied historical real candidates."
+    },
+    "src/verdantrock_leads/worker/received_acra_provider.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "4a5d05b3c7790fd6bf7935129d643cba9af56b8c698666c1f434940827fc07db",
+      "note": "Permission version now binds dedicated bridge/schema and shared processing dependency hash. Same provider/registry/Worker and no new dispatch mechanism."
+    },
+    "tests/test_d12_api.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "8d29a58a210a565cd4500864d707d87008be88c92c55a702b5f2abab862558b6",
+      "note": " D12: New GET auth/scope/override/non-execution; actual persisted synthetic result read, no API mock."
+    },
+    "tests/test_d12_authority.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "1e1933f580995a78a36c53378704a8a301a276c425fecbce3d7bf244a1baba6b",
+      "note": " D12: Fabricated dictionary predicates only: six vs 1/5, expiry and industry; not real capture/approval evidence."
+    },
+    "tests/test_d12_reception.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "b72ae43ae0c7bbd6b265f8c4c3e7c0a23149e3f903acc541f1c550fcbecfcff4",
+      "note": " D12: Receiver integrity/immutable identity/idempotency/rights and original-key reads; raw bytes stay synthetic and bounded."
+    },
+    "tests/test_d12_transport.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "1aa44aba145fe1059ef190e83144f659749660511b44bb3b725b813a976af8cf",
+      "note": " D12: No-network session spies: even official file needs same poll, fresh real Session has no API credentials/cookies/netrc; no live call."
+    },
+    "tests/test_d12_worker.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "99c4013523a4125f6a04f47109bdb73dfe66b0dc02a56c247a82c8bf4ce8c7d7",
+      "note": " D12: Original publication and transactional M1 test rows; duplicate/conflict/new version, rollback and unknown/committed receipt recovery."
+    },
+    "src/verdantrock_leads/lead_collection/acra_datastore.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "2d53dde55fe221263683671772ac1c75cf277b04bf96ddbdab874ccccfc7345b",
+      "note": "Separated protocol vs business; exact source identity/filters/UEN/rights retained; discard declared extras before domain parse. No change to capture_authority."
+    },
+    "src/verdantrock_leads/lead_collection/osm_pbf.py": {
+      "features": [
+        "WORKER-OSM-PACKAGE"
+      ],
+      "signature": "391c87a3b0f9999e3913acc4ad8d6a8804958201f1f62935225e271881200010",
+      "note": "Host-only existing bounded parser->permitted tags/package; explicit file provenance and geometry representative point, no renderer paths/download."
+    },
+    "scripts/d13_sources_prepare.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "36a7cd2243c6962d9ccae3186cedce6ff24697b693f732e29bc356a29b2f3f6e",
+      "note": "Acceptance-only one explicit synthetic Datastore packet in new empty D4 workspace; original D12 composition, no real-grant or source fetch."
+    },
+    "scripts/d13_sources_integrity.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "cb0ec1fa41e56bfd0a3766a200bd08b7b2edc3d76cb8d4fcab963bba536dfaf4",
+      "note": "Read-only 70 protected hashes, template/screenshots, SQLite integrity and owned process check; own evidence output only."
+    },
+    "desktop/scripts/verify-d13-sources.mjs": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "14dfbc7bbcc62335c76ae5d4e5e55b981496dfd02836ff142e167255a9eeec2e",
+      "note": "Real EXE/Rust/local API/approval/Worker/query/restart with test storage only; fixed status and real execution disabled checked; no request mocks."
+    },
+    "tests/test_d13_datastore.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "3446dddd66782648446f484f8b8b5e518dbcab5ac615dd77deba85211ffbd971",
+      "note": "Strict one-response positive/denial, malformed containers, original Worker commit and receipt; synthetic fixture only."
+    },
+    "tests/test_d13_pbf.py": {
+      "features": [
+        "WORKER-OSM-PACKAGE"
+      ],
+      "signature": "8989fe7518fb788d608c2da035cfa3cbc581103bb7f03905cabdd0a779d3568d",
+      "note": "Native parser synthetic SG file with node/way/relation, privacy projection, original ODbL transaction, provenance and object-version conflict/duplicate cases."
+    },
+    "src/verdantrock_leads/lead_collection/acra_capture_host.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "48f3f0da164d4e4e4ac625fa0439413186540fa3199a64f1576f7cc1df48066d",
+      "note": "Reused one-shot host; bound protocol helper; fixed value-free diagnostics/TTL and fixed next-trial read projection; no new transport or business issuer. Pending handoff cannot seal."
+    },
+    "scripts/d14_acra_once.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "29492f25b9a597c6566dc329cc669560508c606d910157e0b0d60ec7285b7514",
+      "note": "Closed host entry: default --status; --execute validates independent evidence; child nonce through stdin. No arbitrary URL/path/command input or issuer."
+    },
+    "scripts/d14_integrity.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "7ee444ac99f4907a495b2ee0e985f81007d0990ccb92ea899893fa9387012489",
+      "note": "Read-only protected 112 hashes/24 databases/template/screenshots, missing real approvals/capture area and unchanged old EXE; own report output only."
+    },
+    "tests/test_d14_api.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "d017327096183237763504c2685728771553b0de003d2875c334c983dbdd7725",
+      "note": "Existing RBAC/SG GET/POST/query denial retained; checks fixed next-trial status and expired diagnostic redaction under same route. Synthetic journal in temp directory."
+    },
+    "tests/test_d14_capture.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "74792506505c89e96be185ee174d38a200fa6b4f246bb54718c0264215092697",
+      "note": "In-memory HTTP and explicitly fake temp approval fixtures; actual no-network blocking child/watchdog; limits, expiry, nonce, tampering, reconsume and hardlink failures. Not real source evidence."
+    },
+    "desktop/src/api/acra-capture-view.ts": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "d102446028dda84d2a553591cf0c44cea09e15f9dd3ea0b70b10af7cdaab13e3",
+      "note": "Thin display-only view: consumed failure/unknown counts/approved not consumed distinct. No authority or business state-machine decisions."
+    },
+    "desktop/tests/acra-capture-view.test.mjs": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "42d2010cd47f7ee7137428760102b8fbc0459183ccc59022b7e5a3de85714777",
+      "note": "Two consumed/unknown-state view regressions; metadata fixture for rendering only, not API/Provider success evidence."
+    },
+    "src/verdantrock_leads/lead_collection/acra_datastore_schema.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "0c6289940e36468aad9ae768b4854f7fafdc465e31542ec1db9c0e33ba56893b",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "scripts/d15_acra_once.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "6ebf23b969bb61f9c341d0cee8ca6ac38a399df7bc2247b143ab7b7a715ea57f",
+      "note": "Fixed fresh context for existing host; independent new proposal/code binding; default read only; no owner/network issuer; D14 consumed intent unchanged."
+    },
+    "scripts/d15_integrity.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "0e731f29af07fcfeaf51c7c9a25759b86034b5e2d2c831cbbd6cde4bc4049772",
+      "note": "Read-only hash/template/query_only SQLite verification; does not run pre-execution D14 assertions or overwrite historical evidence."
+    },
+    "tests/test_d15_datastore.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "aeb1a0f0440959500753bc2a4cfd5f6df633fc9a8d4aa913d50c8c39a41fc8b4",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "src/verdantrock_leads/lead_collection/acra_projection.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "32090830722a381d6f71dcad62b464fdd90421fa095b362e64b1484dcfda166d",
+      "note": "New fixed-host reviewed projection contract; separate wire/projection proof and current zero-network independent existing business approval; synthetic entry cannot switch to real; field/grant/code/config binding and safe rejection audit."
+    },
+    "scripts/d16_preflight.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "81d632d4e54478429c466b7bf274322d6c75f64e62f72932a43f20501c673f9f",
+      "note": "Read-only fixed D15 proposal/URL/capture code/processing code review; no owner/network issuer, external request, seal or Worker dispatch. Historical request and binding unchanged."
+    },
+    "scripts/d16_integrity.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "ece8db431b0bab1203010d213cf61a3a4972fbdcd50dae8f50aa3558545a6e85",
+      "note": "Hash historical files, query-only SQLite integrity, original capture_authority function AST and Workbuddy baseline. Writes only new D16 integrity report."
+    },
+    "tests/test_d16_projection.py": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "c331e79f6d2bbba64ee2639fdb315ec92f01cb13ffdd6aa5258e6c2abba88246",
+      "note": "Explicit synthetic material; bridge positive/rejection, denial audit, receipt/idempotency/rollback, Worker/query API/reopen, unknown commit recovery, code/config drift and deterministic concurrent revocation. No real/native acceptance."
+    },
+    "src/verdantrock_leads/worker/autonomy.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "ffc1dd24c6cf6353683c40e1c2baa2e156905261b0c668346fd199f3a487bd75",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "src/verdantrock_leads/worker/autonomy_contracts.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "3628301dadfad755d4b3abe279b30b419304654cbd65b6c48f31f1cf7019de4f",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "src/verdantrock_leads/api/collection_control_routes.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "6af57cf89c87869cc816de37480584549294e2362420a9b956b723c2aa467806",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/src/api/CollectionControlPanel.tsx": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "ca086ad39f09c16f2ae4d0bf791f07661e35f1a0d5b6ca5addbc3316816b01df",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/src/api/collection-control.ts": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "5dc47f2067d39b64691ccf33c7608a8f4a0c6e672eb4d297c1b74312a6f86a1a",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/src/api/collection-control.css": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "signature": "c6f23591c3b2b8d0873595a44ab195b4abed8e7e6e5cdeae0e3dfc0f7151ec16",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/tests/collection-control.test.mjs": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "44a19a2978f288a77e96319cd1d135768478e89a75758f01517e5bbedaa4c89d",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "scripts/d18_environment.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "f82f2cbabee63b4e3d68fd9a383811b1145553b9a950473662408d2c288784f3",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "scripts/d18_prepare.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "f4b68cc0803f3b93adc8db3ceecd71fcbd969753d5dca63259f6bf6850c85e93",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/scripts/launch-d18.ps1": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "4d48f3b1a5c425ed95de008bea8bc98f55bae01d67816e469fff93138f72bb39",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/scripts/verify-d18.mjs": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "928d53c9263f8fa3624e1007112d5e2e801bf821a537215c12e6644b542a2d83",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "tests/test_d18_worker.py": {
+      "features": [
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET"
+      ],
+      "signature": "68c3921d6a1143dfd0daf48bf5c0a9622f2663049095c1bbc5e4d54fe9e2040e",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "tests/test_d18_autonomy.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "9384e086286b59a159b2e60b18db735a455268e19a7a3daf2f5e1f0b7352af19",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "tests/test_d18_environment.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "fc63295773febd583915c3f2d60682627d7b055a3ca289684d981261720777f1",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "tests/test_m2_worker.py": {
+      "features": [
+        "WORKER-RUNTIME",
+        "WORKER-AUTHORITY"
+      ],
+      "signature": "4764915777735de6e26a6877dcf093949417b03a414d4d3088e8d0ee5e6849fc",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "worker_migrations/env.py": {
+      "features": [
+        "WORKER-RUNTIME"
+      ],
+      "signature": "a50d6c2b5146c8a3311fa5340a0a2f81f2454f6a6f232c015041d8359ce3aa79",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "worker_migrations/versions/worker0001.py": {
+      "features": [
+        "WORKER-RUNTIME"
+      ],
+      "signature": "4a37ceb7537b62ff7bb006d8cbb2c5468fbc51ba6ab1d2e30be907faa3171120",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "worker_migrations/versions/worker0002_management_commands.py": {
+      "features": [
+        "WORKER-CREATE"
+      ],
+      "signature": "23183a9207d53675bb881c2ecc03aac3962c9cd68f5dabd209a8c17a2643e6e6",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "worker_migrations/versions/worker0003_provider_bridge.py": {
+      "features": [
+        "WORKER-AUTHORITY"
+      ],
+      "signature": "5ba4939a49c886760ec5102645b0c3309aec6d0a260e113b44d202d1553daf52",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "worker_migrations/versions/worker0004_safe_controls.py": {
+      "features": [
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP"
+      ],
+      "signature": "5fa9250c8ab5e22066e089308188e163b8fa911e6912e2dcdcd4bec58f5fb72b",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "worker_migrations/versions/worker0005_collection_control.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "26b49a61c42d8a8b6aa690db6454b3781b358a6013f16151615bc5984364a7a5",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+    },
+    "desktop/scripts/launch-acra-csv.ps1": {
+      "features": [
+        "SOURCE-ACRA-CSV",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "5d0da8da9da341898c15407e433b0a7c865b3b6985435197a831d38a38ac6469",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "desktop/scripts/verify-acra-csv-read.mjs": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "ddb0862e8ee422672f16b3b9eceb7321def3b82b1d3e8e4f86ec92becc938690",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 最终只读harness限定SG；失败逐attempt保存，不覆盖成功；本机API启动超时保持未验收，不打开任何文件选择器。"
+    },
+    "desktop/scripts/verify-acra-csv.mjs": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "e0bde76c8fc4cd6c09885a35dbea30ec6a83fe87e0b7465edca03e0fa133f61d",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "desktop/src-tauri/permissions/autogenerated/api_acra_csv.toml": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "cd0505b890c5133913584143956edd537553243e1452c37213604017c6808db1",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "desktop/src-tauri/src/acra_csv.rs": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "7e6a4b615ac6410a2cd81706552781b5d36e45d1d4a104b99c282e5526abdaa9",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "desktop/src/api/AcraCsvPanel.tsx": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "c33de0dfbb7debbeecb8bb0f7c463b0a627de08308742932e687f3b551b33a8a",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "desktop/src/api/acra-csv.ts": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "4eaa80ede19411b6f535fa4a2b35269be12fdea8562ae15bb4c5019f27b6ca19",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "desktop/tests/acra-csv.test.mjs": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "0c37ca862a2aff232ddcc254ca0a71fe28b994ef2b4030136a6ce4d6ada65767",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "src/verdantrock_leads/api/acra_csv_routes.py": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "d4ae78b06eb01b2e29a7d8a80d7f317d9f34284746300a05a9055f0aac54d8ad",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "src/verdantrock_leads/lead_collection/acra_csv.py": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "52b4c1496019c94d6c0b77ecede22e7ba11544cbf511003e9a56d6008ed26895",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。 D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "src/verdantrock_leads/worker/csv_acra_provider.py": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "e14b00732215a7116ad45f51c2803a2c696ac0f15d837b8868e90963c661c99d",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "tests/test_d19_csv.py": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "1a0b8d8ccfe0b91208c1c9e65efa9ee0e02a6cee637482cb33ab2ff6c7159965",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "tests/test_d19_csv_api.py": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "4579e06aee7cd2370c94535c9a7e8a28adf8176e6a841b223cd1e233e156013c",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "tests/test_d19_datastore_schema.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "7890a136c7efbd4e36f29bc65cc38ecfda411e39e36bc3dd4354390804f19f02",
+      "note": "本轮逐文件复核：固定CSV文件/投影证据、现行权限和独立审批、原Worker精确类型扩展；原生只读与未完成上传证据分开。锁文件只把现有缓存HTTP body/bytes依赖显式使用，不安装新运行时；历史批准不因代码修改刷新。"
+    },
+    "desktop/scripts/d19-manual-receive.mjs": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "5d5c0204d46ba6df3fba29320fe996b9ea048e175312327776b6191576e487d0",
+      "note": " D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。 D19最终原生复验使用实际导航链接替代直接hash跳转；不新增Select/Confirm脚本动作。"
+    },
+    "desktop/scripts/launch-d19.ps1": {
+      "features": [
+        "SOURCE-ACRA-CSV",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "signature": "94ebcf509ab015b1873bfce746a636853f0adcfde216eeafd7609ea2c1b575cd",
+      "note": " D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "desktop/scripts/verify-d19-read.mjs": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "127c6ef328a11a0c120389299a17fbd355a49675e392d0eca71c0db2a5c4710b",
+      "note": " D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。 D19最终原生复验使用实际导航链接替代直接hash跳转；不新增Select/Confirm脚本动作。"
+    },
+    "tests/test_d19_real_admission.py": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "9de4a546bc8c94e064f12b5dba2f10c0f0131b4c1da83e6b2830430924922afb",
+      "note": " D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
+    },
+    "tests/test_d19_startup.py": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "signature": "d92dfaf1a57b1b83244498a1263781ea47172889ef8e9a31940992eb1c7b5435",
+      "note": " D19逐文件审查：两步选择确认、固定登记资产/原Key，或所属进程阶段/清理保护；只读原生证据不提升真实接收、封存、Worker或生产授权。"
     }
   },
   "requirements": {
@@ -5000,10 +5681,17 @@
         "MATERIAL-PLAN",
         "MATERIAL-RESULTS",
         "MATERIAL-SUMMARY",
-        "MATERIAL-RECEIPT"
+        "MATERIAL-RECEIPT",
+        "COVERAGE-GOVERNANCE",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-RUNTIME",
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "e5f2fa94bf57071e89a44848ce9a21ecce0aaff5aceedaa8072b1f558e2b73a5",
-      "note": "负责人明确批准D3，统一报告/运行方式/遗留保留D2部分验收，Release及生产未授权；不改写历史证据。"
+      "signature": "dd03ffc43780a4c43dea9efca3057d3216b1c4ecac60239640f869bb5c93960c",
+      "note": "D18 current offline implementation/native scope and future permissions separately recorded; historical D15/D17 request and Accepted ADR bodies unchanged."
     },
     "docs/architecture/adr/0001-single-company-modular-backend.md": {
       "features": [
@@ -5049,10 +5737,12 @@
     },
     "docs/architecture/adr/README.md": {
       "features": [
-        "COVERAGE-GOVERNANCE"
+        "COVERAGE-GOVERNANCE",
+        "WORKER-AUTHORITY",
+        "WORKER-RUNTIME"
       ],
-      "signature": "11bc0db1be6f257b672347f891e8da29834d7783b73c105d949ca36eb3e6f7d0",
-      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。"
+      "signature": "04d858c3a6fe6225ce82527289ec5785dee533413c0796750456dc29e3254f26",
+      "note": "2026-10-24 explicitly reviewed product/architecture/roadmap supplement only; preserve accepted ADR bodies and historical evidence; new daily operation capabilities remain missing and unverified; D16 authorization unchanged."
     },
     "docs/architecture/ARCHITECTURE_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -5128,10 +5818,13 @@
         "SOURCE-CN",
         "MARKET-ANALYSIS",
         "WORKFLOW",
-        "DATA-EVOLUTION"
+        "DATA-EVOLUTION",
+        "WORKER-AUTHORITY",
+        "WORKER-RUNTIME",
+        "WORKER-EMERGENCY-STOP"
       ],
-      "signature": "71c87956389ed02858cc5000d7db64d5b21039c107556f479a0fca784668053b",
-      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。"
+      "signature": "7cd4ae01d7520be62eab37d939545ba4a6430ddfd34ee185efea51e867977760",
+      "note": "2026-10-24 explicitly reviewed product/architecture/roadmap supplement only; preserve accepted ADR bodies and historical evidence; new daily operation capabilities remain missing and unverified; D16 authorization unchanged."
     },
     "docs/architecture/README.md": {
       "features": [
@@ -6061,11 +6754,18 @@
     },
     "README.md": {
       "features": [
-        "SOURCE-SG-OSM-TRIAL",
-        "WORKER-OSM-PACKAGE"
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "WORKER-RETAINED-INGRESS",
+        "COVERAGE-GOVERNANCE",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-AUTHORITY",
+        "COLLECT-STANDING-DELEGATION",
+        "SOURCE-ACRA-CSV",
+        "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "48b89c3a5850544d1503d1dc5d258e9cdb85e318a29f9ee018079e84cbb53c8b",
-      "note": "D10明确区分本地准备、合成协议、历史原生查询、尚未获准的新真实来源；不是生产授权。"
+      "signature": "9445efd58d33c6421851297cc3d1bd4ee25678c931d343a62b8e2cc2ee219e0d",
+      "note": "本轮当前实现/有限验收/真实文件声明及缺少正确分类与独立批准，非生产就绪；原报告不覆盖。 D19统一计划/验收及启动方式；实际真实接收与封存Worker批准仍缺，不作为生产许可。"
     },
     "TASK2_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -6720,6 +7420,240 @@
       ],
       "signature": "2eb7b153ab5e018c3caef34aa47a78e2a18a74fce001aeb8344cc828770b4075",
       "note": "D10明确区分本地准备、合成协议、历史原生查询、尚未获准的新真实来源；不是生产授权。"
+    },
+    "desktop/D10_REAL_TRIAL_RESULT.md": {
+      "features": [
+        "SOURCE-SG-OSM-CAPTURE",
+        "SOURCE-SG-OSM-TRIAL",
+        "WORKER-OSM-PACKAGE"
+      ],
+      "signature": "325940153ae54ca074f8cb8f457f0374d8c59f5046dda456efe1c89aa7f62080",
+      "note": "本次独立授权已消耗、真实尝试超时、数量未知，未创建许可/Worker入库；报告不提升为真实来源业务验收。"
+    },
+    "desktop/D11_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-SG-OSM-TRIAL",
+        "SOURCE-SG-OSM-CAPTURE",
+        "SOURCE-DIAGNOSTICS"
+      ],
+      "signature": "f03dd69fbc61cc480915078289e4b6f7a88e5a13a3ea29c1843962816ab29f10",
+      "note": "D11 local-only timeout/receipt repair and conditional source proposal; no new collection/ingress or production success."
+    },
+    "docs/d11/PLAN.md": {
+      "features": [
+        "SOURCE-SG-OSM-TRIAL",
+        "SOURCE-SG-OSM-CAPTURE",
+        "SOURCE-DIAGNOSTICS"
+      ],
+      "signature": "677a87669d1afe71995fca5e21b76840a163c00f902315e93e70feda017e3e87",
+      "note": "D11 local-only timeout/receipt repair and conditional source proposal; no new collection/ingress or production success."
+    },
+    "desktop/D12_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "cd8e95d1adb49b7d0c745a4fa03e00270bedc628db6edf44617a882754dc36fd",
+      "note": "D12 synthetic reception/native proof and explicit remaining real-protocol/capture/composition gaps; original proposal false."
+    },
+    "docs/d12/ACRA_RECEPTION.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "3c9fcf794cbbbe6fb037f3ec37d28694c794508636db9f1ef28eb59afe37e630",
+      "note": "D12 synthetic reception/native proof and explicit remaining real-protocol/capture/composition gaps; original proposal false."
+    },
+    "docs/d12/PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "8c17ad3ea8d62ec4ac24b92c9820dea4b22dc79ecea33b4163388ef8103b70b4",
+      "note": "D12 synthetic reception/native proof and explicit remaining real-protocol/capture/composition gaps; original proposal false."
+    },
+    "desktop/D13_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-OSM-PACKAGE"
+      ],
+      "signature": "52ca4477cc171b28da67f380066034fe097ce1133fa0f6ac57720684d594e3a3",
+      "note": "D13 scoped current protocol/asset review and synthetic acceptance; not external execution authority or real data success."
+    },
+    "docs/d13/PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-OSM-PACKAGE"
+      ],
+      "signature": "b82116c06190f9ca45ebd719ffa3374213ea44bcbb0bf158bd8183dd99768755",
+      "note": "D13 scoped current protocol/asset review and synthetic acceptance; not external execution authority or real data success."
+    },
+    "docs/d13/SOURCE_REVIEW.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-OSM-PACKAGE"
+      ],
+      "signature": "6660669c4d85230007bfb4f6b4a8398e675b2201b0d45a311d9464d3cd3f8aec",
+      "note": "D13 scoped current protocol/asset review and synthetic acceptance; not external execution authority or real data success."
+    },
+    "desktop/D14_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "17df80352ff1cc88ef8c984a7f5e1c44099ae062d423e7807fb03a16574ba511",
+      "note": "D14 bounded-host preparation and explicit missing approvals/real evidence/blocked business seal; no new external or production authority. D14-once current HTTP200/schema-stopped result and explicit no-ingress; preparation report archived, not rewritten as real success."
+    },
+    "docs/d14/PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "408f6eff5c77d6fc3c3baa5739442937e670d0162b32668ea93a9de31ef073f1",
+      "note": "D14 bounded-host preparation and explicit missing approvals/real evidence/blocked business seal; no new external or production authority."
+    },
+    "desktop/D15_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "a611216e7e3529e676102c42efd538efd95a2319e6e030b02c913ccbf1da0ac0",
+      "note": "Unified evidence-bound D15 report; actual D14 condition unknown; new approval and projection-seal contract remain separate."
+    },
+    "docs/d15/IMPLEMENTATION_PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION"
+      ],
+      "signature": "d36c1c0a6698b14c57b9e336a76b8f39ed4301643d22c3f1be4d65754bdc34e6",
+      "note": "Scoped offline plan; protects original evidence and uses targeted tests only."
+    },
+    "desktop/D16_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "f3cd296966a54c6dc2cf0a51ecefd919d63ae0f1d4e7b6a995004fad84ac278a",
+      "note": "Unified D16 acceptance; synthetic technical closure vs real authority explicitly separate."
+    },
+    "docs/d16/PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-RECEPTION",
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "ec663defe1686bd977febe970ad4a7321b5ec3c9207de0973b1430e8762c8d22",
+      "note": "Dedicated current business review plan, no source requests/parallel Worker/database."
+    },
+    "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md": {
+      "features": [
+        "CONFIG-COUNTRY",
+        "CONFIG-REGION",
+        "CONFIG-INDUSTRY",
+        "CONFIG-KEYWORD",
+        "CONFIG-SEARCH_RULE",
+        "CONFIG-PROVIDER",
+        "CONFIG-EXECUTION_POLICY",
+        "WORKER-PLANS",
+        "WORKER-CREATE",
+        "WORKER-UPDATE",
+        "WORKER-ENABLE",
+        "WORKER-PAUSE",
+        "WORKER-TRIGGER",
+        "WORKER-CANCEL",
+        "WORKER-RESUME",
+        "WORKER-HISTORY",
+        "WORKER-LOGS",
+        "WORKER-BUDGET",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-RUNTIME",
+        "WORKER-HEALTH",
+        "ROUTER-PLAN",
+        "PLAN-EXECUTE",
+        "AUTH-REQUEST",
+        "AUTH-DECIDE",
+        "AUTH-DRAFT",
+        "AUTH-VALIDATE",
+        "AUTH-DECISION",
+        "AUTH-PUBLISH",
+        "SOURCE-USAGE",
+        "SOURCE-DIAGNOSTICS",
+        "NOTIFY-INBOX",
+        "NOTIFY-PREFS",
+        "WORKER-RETAINED-INGRESS",
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "COVERAGE-GOVERNANCE",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "2e500d941427d1a5fa370434e8d6fdf8d3561907d385ae05cb040fcb5cf3b970",
+      "note": "D18 current offline implementation/native scope and future permissions separately recorded; historical D15/D17 request and Accepted ADR bodies unchanged."
+    },
+    "desktop/D17_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA-RECEPTION",
+        "WORKER-RETAINED-INGRESS",
+        "COVERAGE-GOVERNANCE",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP"
+      ],
+      "signature": "5d2c7b146d136ab04464b01e7f42b4c1b4dcaa18f5587d40ac072e3e7c7da12e",
+      "note": "D17 reviewed offline preparation report/current roadmap only. Exact D15 and D16 code unchanged. Owner/network approval absent; no request or business writes; no implementation/native/production status promotion."
+    },
+    "desktop/D18_ACCEPTANCE.md": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "cd1aa7b33e19e67a2e28ab34686bd80fdb18a0a882ffaf2afb3674a7ef516721",
+      "note": "D18 current offline implementation/native scope and future permissions separately recorded; historical D15/D17 request and Accepted ADR bodies unchanged."
+    },
+    "docs/d18/PLAN.md": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-EMERGENCY-STOP",
+        "COLLECT-STANDING-DELEGATION",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "d680185e52520cf6ea008b2225d06d9b52616171e3e5c44a30cf4830965b0f7a",
+      "note": "D18 current offline implementation/native scope and future permissions separately recorded; historical D15/D17 request and Accepted ADR bodies unchanged."
+    },
+    "desktop/ACRA_CSV_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-CSV",
+        "SOURCE-ACRA-DATASTORE-CAPTURE"
+      ],
+      "signature": "805093e68e39d707db9f7f0dd0e3e040891a0c193e22f97d585b43ad2c35544f",
+      "note": "本轮当前实现/有限验收/真实文件声明及缺少正确分类与独立批准，非生产就绪；原报告不覆盖。"
+    },
+    "docs/acra_csv/PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-CSV"
+      ],
+      "signature": "56072cd5a738fc47f4fec1cdb94b867f16890499ac49bbbe3f104fc033cc0277",
+      "note": "本轮当前实现/有限验收/真实文件声明及缺少正确分类与独立批准，非生产就绪；原报告不覆盖。"
+    },
+    "desktop/D19_ACCEPTANCE.md": {
+      "features": [
+        "SOURCE-ACRA-CSV",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "signature": "d9c9b64f9ed6c2d7129124722c5822f32cb0dc7482c8fcdd262657898b78f016",
+      "note": " D19统一计划/验收及启动方式；实际真实接收与封存Worker批准仍缺，不作为生产许可。"
+    },
+    "docs/d19/PLAN.md": {
+      "features": [
+        "SOURCE-ACRA-CSV",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "signature": "b3016acc0c2f996c8b1bdcb5fa9b689c8edc61970c33747c56cc855e21dbb1f8",
+      "note": " D19统一计划/验收及启动方式；实际真实接收与封存Worker批准仍缺，不作为生产许可。"
     }
   },
   "symbols": {
@@ -6978,6 +7912,53 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/api/acra_csv_routes.py": [
+      {
+        "name": "install",
+        "line": 19,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "management",
+        "line": 22,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "view",
+        "line": 29,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "invoke",
+        "line": 40,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "catalog",
+        "line": 45,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "imports",
+        "line": 65,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "detail",
+        "line": 72,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receipt",
+        "line": 79,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive",
+        "line": 89,
+        "kind": "AsyncFunctionDef"
+      }
+    ],
     "src/verdantrock_leads/api/app.py": [
       {
         "name": "create_app",
@@ -6996,262 +7977,262 @@
       },
       {
         "name": "api_error",
-        "line": 246,
+        "line": 253,
         "kind": "AsyncFunctionDef"
       },
       {
         "name": "business_error",
-        "line": 251,
+        "line": 258,
         "kind": "AsyncFunctionDef"
       },
       {
         "name": "validation_error",
-        "line": 263,
+        "line": 270,
         "kind": "AsyncFunctionDef"
       },
       {
         "name": "http_error",
-        "line": 272,
+        "line": 279,
         "kind": "AsyncFunctionDef"
       },
       {
         "name": "require",
-        "line": 275,
+        "line": 282,
         "kind": "FunctionDef"
       },
       {
         "name": "ok",
-        "line": 297,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "country",
-        "line": 300,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "view",
         "line": 304,
         "kind": "FunctionDef"
       },
       {
+        "name": "country",
+        "line": 307,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "view",
+        "line": 311,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "registry",
-        "line": 308,
+        "line": 315,
         "kind": "FunctionDef"
       },
       {
         "name": "key_revision",
-        "line": 316,
+        "line": 323,
         "kind": "FunctionDef"
       },
       {
         "name": "restrict_plan",
-        "line": 329,
+        "line": 336,
         "kind": "FunctionDef"
       },
       {
         "name": "restrict_run",
-        "line": 333,
+        "line": 340,
         "kind": "FunctionDef"
       },
       {
         "name": "relationship",
-        "line": 337,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relation_projection",
         "line": 344,
         "kind": "FunctionDef"
       },
       {
-        "name": "page",
-        "line": 347,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoped_worker_rows",
+        "name": "relation_projection",
         "line": 351,
         "kind": "FunctionDef"
       },
       {
+        "name": "page",
+        "line": 354,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoped_worker_rows",
+        "line": 358,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "health",
-        "line": 365,
+        "line": 372,
         "kind": "FunctionDef"
       },
       {
         "name": "docs",
-        "line": 371,
+        "line": 378,
         "kind": "FunctionDef"
       },
       {
         "name": "session",
-        "line": 375,
+        "line": 382,
         "kind": "FunctionDef"
       },
       {
         "name": "leads",
-        "line": 379,
+        "line": 386,
         "kind": "FunctionDef"
       },
       {
         "name": "lead_detail",
-        "line": 394,
+        "line": 401,
         "kind": "FunctionDef"
       },
       {
         "name": "lead_evidence",
-        "line": 399,
+        "line": 406,
         "kind": "FunctionDef"
       },
       {
         "name": "map_place",
-        "line": 408,
+        "line": 415,
         "kind": "FunctionDef"
       },
       {
         "name": "places",
-        "line": 414,
+        "line": 421,
         "kind": "FunctionDef"
       },
       {
         "name": "linked_places",
-        "line": 446,
+        "line": 453,
         "kind": "FunctionDef"
       },
       {
         "name": "reviews",
-        "line": 456,
+        "line": 463,
         "kind": "FunctionDef"
       },
       {
         "name": "registration_history",
-        "line": 477,
+        "line": 484,
         "kind": "FunctionDef"
       },
       {
         "name": "relations",
-        "line": 482,
+        "line": 489,
         "kind": "FunctionDef"
       },
       {
         "name": "relationship_detail",
-        "line": 491,
+        "line": 498,
         "kind": "FunctionDef"
       },
       {
         "name": "relationship_history",
-        "line": 496,
+        "line": 503,
         "kind": "FunctionDef"
       },
       {
         "name": "suggestions",
-        "line": 501,
+        "line": 508,
         "kind": "FunctionDef"
       },
       {
         "name": "registration_capabilities",
-        "line": 513,
+        "line": 520,
         "kind": "FunctionDef"
       },
       {
         "name": "registration_operation",
-        "line": 521,
+        "line": 528,
         "kind": "FunctionDef"
       },
       {
         "name": "registration_review",
-        "line": 526,
+        "line": 533,
         "kind": "FunctionDef"
       },
       {
         "name": "relationship_review",
-        "line": 538,
+        "line": 545,
         "kind": "FunctionDef"
       },
       {
         "name": "plans",
-        "line": 546,
+        "line": 553,
         "kind": "FunctionDef"
       },
       {
         "name": "plan_detail",
-        "line": 551,
+        "line": 558,
         "kind": "FunctionDef"
       },
       {
         "name": "worker_command",
-        "line": 555,
+        "line": 562,
         "kind": "FunctionDef"
       },
       {
         "name": "create_plan",
-        "line": 575,
+        "line": 582,
         "kind": "FunctionDef"
       },
       {
         "name": "update_plan",
-        "line": 581,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "plan_action",
-        "line": 587,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "run_detail",
-        "line": 601,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "run_action",
-        "line": 605,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "history",
-        "line": 616,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "logs",
-        "line": 623,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "budget",
-        "line": 640,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "authorization",
-        "line": 644,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "documented_openapi",
-        "line": 679,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "dependency",
-        "line": 276,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "endpoint",
         "line": 588,
         "kind": "FunctionDef"
       },
       {
+        "name": "plan_action",
+        "line": 594,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "run_detail",
+        "line": 608,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "run_action",
+        "line": 612,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "history",
+        "line": 623,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "logs",
+        "line": 630,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "budget",
+        "line": 647,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "authorization",
+        "line": 651,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "documented_openapi",
+        "line": 690,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "dependency",
+        "line": 283,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "endpoint",
-        "line": 606,
+        "line": 595,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "endpoint",
+        "line": 613,
         "kind": "FunctionDef"
       },
       {
         "name": "within",
-        "line": 436,
+        "line": 443,
         "kind": "FunctionDef"
       }
     ],
@@ -7275,6 +8256,73 @@
         "name": "ApiError",
         "line": 45,
         "kind": "ClassDef"
+      }
+    ],
+    "src/verdantrock_leads/api/collection_control_routes.py": [
+      {
+        "name": "install",
+        "line": 12,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "service",
+        "line": 15,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "headers",
+        "line": 22,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "result",
+        "line": 30,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "catalog",
+        "line": 35,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "tasks",
+        "line": 39,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "task",
+        "line": 43,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "operation",
+        "line": 47,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "create",
+        "line": 51,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "action",
+        "line": 56,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "grant",
+        "line": 61,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "revoke",
+        "line": 66,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "emergency",
+        "line": 71,
+        "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/api/contracts.py": [
@@ -7572,53 +8620,58 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "osm_trial",
+        "name": "acra_reception",
         "line": 40,
         "kind": "FunctionDef"
       },
       {
+        "name": "osm_trial",
+        "line": 69,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "retained_sources",
-        "line": 47,
+        "line": 77,
         "kind": "FunctionDef"
       },
       {
         "name": "cross_source",
-        "line": 55,
+        "line": 85,
         "kind": "FunctionDef"
       },
       {
         "name": "retained_source",
-        "line": 62,
+        "line": 92,
         "kind": "FunctionDef"
       },
       {
         "name": "summary",
-        "line": 71,
+        "line": 101,
         "kind": "FunctionDef"
       },
       {
         "name": "providers",
-        "line": 90,
+        "line": 120,
         "kind": "FunctionDef"
       },
       {
         "name": "preview",
-        "line": 99,
+        "line": 129,
         "kind": "FunctionDef"
       },
       {
         "name": "quality",
-        "line": 119,
+        "line": 149,
         "kind": "FunctionDef"
       },
       {
         "name": "relation_receipt",
-        "line": 134,
+        "line": 164,
         "kind": "FunctionDef"
       },
       {
         "name": "propose",
-        "line": 140,
+        "line": 170,
         "kind": "FunctionDef"
       }
     ],
@@ -9048,27 +10101,27 @@
       },
       {
         "name": "initiate",
-        "line": 319,
+        "line": 328,
         "kind": "FunctionDef"
       },
       {
         "name": "metadata",
-        "line": 327,
+        "line": 336,
         "kind": "FunctionDef"
       },
       {
         "name": "discover",
-        "line": 331,
+        "line": 340,
         "kind": "FunctionDef"
       },
       {
         "name": "poll",
-        "line": 335,
+        "line": 344,
         "kind": "FunctionDef"
       },
       {
         "name": "download",
-        "line": 352,
+        "line": 361,
         "kind": "FunctionDef"
       }
     ],
@@ -10076,6 +11129,403 @@
       }
     ],
     "src/verdantrock_leads/lead_collection/__init__.py": [],
+    "src/verdantrock_leads/lead_collection/acra_capture_host.py": [
+      {
+        "name": "host_sha",
+        "line": 24,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checked_path",
+        "line": 30,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "load",
+        "line": 39,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "save",
+        "line": 56,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "proposal",
+        "line": 63,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "window",
+        "line": 73,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "preflight",
+        "line": 81,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "phase",
+        "line": 105,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "last_progress",
+        "line": 114,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read_bounded",
+        "line": 128,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "HTTPS",
+        "line": 150,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "supervise",
+        "line": 157,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "start_watchdog",
+        "line": 164,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "base_result",
+        "line": 171,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "execute",
+        "line": 180,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "child",
+        "line": 208,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verified_projection",
+        "line": 282,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "pending_review_manifest",
+        "line": 315,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "visible_result",
+        "line": 333,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "next_trial_status",
+        "line": 342,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "status",
+        "line": 354,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "unique",
+        "line": 43,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "connect",
+        "line": 151,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/acra_csv.py": [
+      {
+        "name": "registered_asset",
+        "line": 33,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_registered_asset",
+        "line": 42,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "utcnow",
+        "line": 61,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "CsvMetadata",
+        "line": 64,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "inspect_csv",
+        "line": 108,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive_csv",
+        "line": 188,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "csv_receipt",
+        "line": 197,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "processing_sha",
+        "line": 233,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "csv_review_subject",
+        "line": 249,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "csv_authority",
+        "line": 257,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive_reviewed_csv",
+        "line": 301,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "CsvReception",
+        "line": 311,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "aware",
+        "line": 74,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "version",
+        "line": 80,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 182,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 283,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "admission_guard",
+        "line": 329,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/acra_datastore.py": [
+      {
+        "name": "request_plan",
+        "line": 21,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "DatastorePolicy",
+        "line": 34,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "receive_datastore",
+        "line": 45,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_response",
+        "line": 82,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 78,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fail",
+        "line": 84,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/acra_datastore_schema.py": [
+      {
+        "name": "json_type",
+        "line": 19,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "names",
+        "line": 23,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "structure",
+        "line": 28,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "DatastoreValidationError",
+        "line": 53,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "official_base_schema",
+        "line": 61,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_envelope",
+        "line": 74,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "requested_projection",
+        "line": 123,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fail",
+        "line": 76,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "unique",
+        "line": 80,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "reject_constant",
+        "line": 86,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/acra_projection.py": [
+      {
+        "name": "utcnow",
+        "line": 26,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "processing_sha",
+        "line": 29,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fixed_capture",
+        "line": 38,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "synthetic_review_subject",
+        "line": 85,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "pending_review_subject",
+        "line": 91,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "projection_authority",
+        "line": 97,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive_synthetic_projection",
+        "line": 159,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive_pending_projection",
+        "line": 164,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 130,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/acra_reception.py": [
+      {
+        "name": "CaptureStep",
+        "line": 33,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "CapturePolicy",
+        "line": 43,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "current_rights",
+        "line": 54,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "capture_authority",
+        "line": 64,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive_capture",
+        "line": 80,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "capture_receipt",
+        "line": 90,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "AcraReception",
+        "line": 159,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "work",
+        "line": 154,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "admission_guard",
+        "line": 173,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "batch",
+        "line": 214,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify",
+        "line": 234,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "summary",
+        "line": 242,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/lead_collection/bridges.py": [
       {
         "name": "session_at",
@@ -10089,7 +11539,7 @@
       },
       {
         "name": "MapBridge",
-        "line": 144,
+        "line": 145,
         "kind": "ClassDef"
       },
       {
@@ -10119,44 +11569,54 @@
       },
       {
         "name": "suggestions",
-        "line": 140,
+        "line": 141,
         "kind": "FunctionDef"
       },
       {
         "name": "records",
-        "line": 151,
+        "line": 152,
         "kind": "FunctionDef"
       },
       {
         "name": "view",
-        "line": 185,
+        "line": 186,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/lead_collection/business_ingress.py": [
       {
         "name": "BusinessIngress",
-        "line": 19,
+        "line": 20,
         "kind": "ClassDef"
       },
       {
         "name": "initialize",
-        "line": 21,
+        "line": 22,
         "kind": "FunctionDef"
       },
       {
         "name": "receipt",
-        "line": 42,
+        "line": 58,
         "kind": "FunctionDef"
       },
       {
         "name": "persist",
-        "line": 48,
+        "line": 64,
         "kind": "FunctionDef"
       },
       {
         "name": "provenance_session",
-        "line": 107,
+        "line": 144,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "same_observation",
+        "line": 101,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "content",
+        "line": 102,
         "kind": "FunctionDef"
       }
     ],
@@ -10427,7 +11887,19 @@
       },
       {
         "name": "verify",
-        "line": 213,
+        "line": 219,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/osm_pbf.py": [
+      {
+        "name": "project_pbf",
+        "line": 15,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_pbf_evidence",
+        "line": 48,
         "kind": "FunctionDef"
       }
     ],
@@ -10496,12 +11968,12 @@
       },
       {
         "name": "ProviderBatch",
-        "line": 157,
+        "line": 170,
         "kind": "ClassDef"
       },
       {
         "name": "run_offline_query",
-        "line": 224,
+        "line": 240,
         "kind": "FunctionDef"
       },
       {
@@ -10526,7 +11998,7 @@
       },
       {
         "name": "consistent_origin",
-        "line": 172,
+        "line": 185,
         "kind": "FunctionDef"
       }
     ],
@@ -10843,6 +12315,13 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/lead_collection/trial_status.py": [
+      {
+        "name": "trial_status",
+        "line": 22,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/management/__init__.py": [],
     "src/verdantrock_leads/management/compilation.py": [
       {
@@ -11132,77 +12611,77 @@
       },
       {
         "name": "draft",
-        "line": 126,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "validate",
-        "line": 133,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "decide",
-        "line": 142,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "read",
-        "line": 159,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "publish",
-        "line": 186,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "reconcile",
-        "line": 198,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "handoff",
-        "line": 228,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "revoke_request",
-        "line": 258,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "work",
-        "line": 128,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "work",
         "line": 134,
         "kind": "FunctionDef"
       },
       {
+        "name": "validate",
+        "line": 141,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "decide",
+        "line": 150,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read",
+        "line": 167,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "publish",
+        "line": 194,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "reconcile",
+        "line": 206,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "handoff",
+        "line": 236,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "revoke_request",
+        "line": 266,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "work",
-        "line": 144,
+        "line": 136,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 142,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 152,
         "kind": "FunctionDef"
       },
       {
         "name": "intent",
-        "line": 187,
+        "line": 195,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 210,
+        "line": 218,
         "kind": "FunctionDef"
       },
       {
         "name": "intent",
-        "line": 232,
+        "line": 240,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 254,
+        "line": 262,
         "kind": "FunctionDef"
       }
     ],
@@ -13412,6 +14891,155 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/worker/autonomy.py": [
+      {
+        "name": "check_run",
+        "line": 148,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_reservation",
+        "line": 189,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "CollectionControlService",
+        "line": 226,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "operation",
+        "line": 318,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "issue_grant",
+        "line": 336,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "revoke_grant",
+        "line": 351,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "task",
+        "line": 415,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "tasks",
+        "line": 422,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "create_task",
+        "line": 445,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "action",
+        "line": 480,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "emergency",
+        "line": 551,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "catalog",
+        "line": 561,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 339,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 352,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 447,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 485,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 553,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "configured",
+        "line": 565,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/autonomy_contracts.py": [
+      {
+        "name": "CollectionSchedule",
+        "line": 14,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "CountryTarget",
+        "line": 36,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "TaskDefinition",
+        "line": 41,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "OfflineGrant",
+        "line": 64,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "TaskAction",
+        "line": 88,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "ReasonBody",
+        "line": 93,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "EmergencyBody",
+        "line": 97,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "zone",
+        "line": 21,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "times",
+        "line": 28,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "unique",
+        "line": 55,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scope",
+        "line": 78,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/worker/batch_commit.py": [
       {
         "name": "commit_batch",
@@ -13474,47 +15102,79 @@
     "src/verdantrock_leads/worker/contracts.py": [
       {
         "name": "WorkerError",
-        "line": 22,
+        "line": 23,
         "kind": "ClassDef"
       },
       {
         "name": "DailySchedule",
-        "line": 28,
+        "line": 29,
         "kind": "ClassDef"
       },
       {
         "name": "TaskSpec",
-        "line": 51,
+        "line": 67,
         "kind": "ClassDef"
       },
       {
         "name": "StandingAuthorization",
-        "line": 82,
+        "line": 98,
         "kind": "ClassDef"
       },
       {
         "name": "task_hash",
-        "line": 108,
+        "line": 124,
         "kind": "FunctionDef"
       },
       {
         "name": "known_zone",
-        "line": 38,
+        "line": 40,
         "kind": "FunctionDef"
       },
       {
         "name": "valid_time",
-        "line": 45,
+        "line": 47,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "valid_times",
+        "line": 54,
         "kind": "FunctionDef"
       },
       {
         "name": "exact_provider",
-        "line": 67,
+        "line": 83,
         "kind": "FunctionDef"
       },
       {
         "name": "expiration",
-        "line": 102,
+        "line": 118,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/csv_acra_provider.py": [
+      {
+        "name": "CsvAcraProvider",
+        "line": 11,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "CsvAcraRegistry",
+        "line": 23,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "permission_version",
+        "line": 18,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate",
+        "line": 27,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "authorize_plan",
+        "line": 28,
         "kind": "FunctionDef"
       }
     ],
@@ -13646,6 +15306,43 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/worker/received_acra_provider.py": [
+      {
+        "name": "ReceivedAcraProvider",
+        "line": 13,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "ReceivedAcraRegistry",
+        "line": 43,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "permission_version",
+        "line": 20,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate",
+        "line": 28,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "execute",
+        "line": 34,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate",
+        "line": 47,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "authorize_plan",
+        "line": 48,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/worker/retained_provider.py": [
       {
         "name": "RetainedAcraProvider",
@@ -13753,224 +15450,244 @@
       },
       {
         "name": "latest_due",
-        "line": 23,
+        "line": 24,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/worker/service.py": [
       {
         "name": "encoded",
-        "line": 18,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "stamp",
         "line": 19,
         "kind": "FunctionDef"
       },
       {
+        "name": "stamp",
+        "line": 20,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "WorkerService",
-        "line": 22,
+        "line": 23,
         "kind": "ClassDef"
       },
       {
         "name": "provider_status",
-        "line": 44,
+        "line": 49,
         "kind": "FunctionDef"
       },
       {
         "name": "management_command",
-        "line": 48,
+        "line": 53,
         "kind": "FunctionDef"
       },
       {
         "name": "publication_gate",
-        "line": 54,
+        "line": 59,
         "kind": "FunctionDef"
       },
       {
         "name": "application_receipt",
-        "line": 58,
+        "line": 63,
         "kind": "FunctionDef"
       },
       {
         "name": "publication_authority_command",
-        "line": 62,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "create",
         "line": 67,
         "kind": "FunctionDef"
       },
       {
+        "name": "create",
+        "line": 72,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "emergency_state",
+        "line": 91,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "control_emergency",
+        "line": 105,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "create_plan",
-        "line": 76,
+        "line": 129,
         "kind": "FunctionDef"
       },
       {
         "name": "plan",
-        "line": 88,
+        "line": 141,
         "kind": "FunctionDef"
       },
       {
         "name": "plans",
-        "line": 93,
+        "line": 146,
         "kind": "FunctionDef"
       },
       {
         "name": "update_plan",
-        "line": 98,
+        "line": 151,
         "kind": "FunctionDef"
       },
       {
         "name": "set_enabled",
-        "line": 111,
+        "line": 164,
         "kind": "FunctionDef"
       },
       {
         "name": "install_authorization",
-        "line": 121,
+        "line": 174,
         "kind": "FunctionDef"
       },
       {
         "name": "authorization",
-        "line": 131,
+        "line": 184,
         "kind": "FunctionDef"
       },
       {
         "name": "authorizations",
-        "line": 137,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "bind_authorization",
-        "line": 145,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "revoke_authorization",
-        "line": 153,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "set_source_policy",
-        "line": 158,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "trigger",
-        "line": 180,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "tick",
         "line": 190,
         "kind": "FunctionDef"
       },
       {
+        "name": "bind_authorization",
+        "line": 198,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "revoke_authorization",
+        "line": 206,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "set_source_policy",
+        "line": 211,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "trigger",
+        "line": 234,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "tick",
+        "line": 244,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "check",
-        "line": 238,
+        "line": 313,
         "kind": "FunctionDef"
       },
       {
         "name": "compiled_result",
-        "line": 241,
+        "line": 316,
         "kind": "FunctionDef"
       },
       {
         "name": "claim",
-        "line": 281,
+        "line": 366,
         "kind": "FunctionDef"
       },
       {
         "name": "heartbeat",
-        "line": 301,
+        "line": 387,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_step",
-        "line": 306,
+        "line": 392,
         "kind": "FunctionDef"
       },
       {
         "name": "effects",
-        "line": 323,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "lock_version",
-        "line": 326,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "ledger",
-        "line": 335,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "request_limits",
-        "line": 355,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "acknowledge_request",
-        "line": 361,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "finish",
-        "line": 401,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "release",
         "line": 409,
         "kind": "FunctionDef"
       },
       {
+        "name": "lock_version",
+        "line": 412,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "ledger",
+        "line": 421,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "request_limits",
+        "line": 448,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "acknowledge_request",
+        "line": 454,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "finish",
+        "line": 496,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "pause_run",
+        "line": 514,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "continue_run",
+        "line": 528,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "release",
+        "line": 542,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "recover",
-        "line": 416,
+        "line": 549,
         "kind": "FunctionDef"
       },
       {
         "name": "cancel",
-        "line": 430,
+        "line": 564,
         "kind": "FunctionDef"
       },
       {
         "name": "resume",
-        "line": 437,
+        "line": 576,
         "kind": "FunctionDef"
       },
       {
         "name": "run",
-        "line": 444,
+        "line": 590,
         "kind": "FunctionDef"
       },
       {
         "name": "prior_version",
-        "line": 453,
+        "line": 597,
         "kind": "FunctionDef"
       },
       {
         "name": "history",
-        "line": 458,
+        "line": 602,
         "kind": "FunctionDef"
       },
       {
         "name": "logs",
-        "line": 465,
+        "line": 609,
         "kind": "FunctionDef"
       },
       {
         "name": "budget",
-        "line": 471,
+        "line": 615,
         "kind": "FunctionDef"
       },
       {
         "name": "guard",
-        "line": 336,
+        "line": 422,
         "kind": "FunctionDef"
       }
     ],

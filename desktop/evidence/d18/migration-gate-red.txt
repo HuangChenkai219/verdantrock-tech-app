@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_worker_schema_migrations_are_reviewed_change_surfaces __________
+
+    def test_worker_schema_migrations_are_reviewed_change_surfaces():
+        paths={p.relative_to(coverage.ROOT).as_posix() for p in coverage.source_extras(coverage.ROOT)}
+>       assert {'worker_migrations/env.py','worker_migrations/versions/worker0004_safe_controls.py',
+            'worker_migrations/versions/worker0005_collection_control.py'}<=paths
+E       AssertionError: assert {'worker_migr...n_control.py'} <= {'config/acra...rs.yaml', ...}
+E         
+E         Extra items in the left set:
+E         'worker_migrations/versions/worker0004_safe_controls.py'
+E         'worker_migrations/versions/worker0005_collection_control.py'
+E         'worker_migrations/env.py'
+
+tests\test_feature_coverage.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_coverage.py::test_worker_schema_migrations_are_reviewed_change_surfaces
+1 failed in 0.53s

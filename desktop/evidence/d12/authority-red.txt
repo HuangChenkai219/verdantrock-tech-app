@@ -1,0 +1,32 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_invalid_capture_never_creates_a_seal[real_review_without_authority] ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001A4C3CE5E80>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+case = 'real_review_without_authority'
+
+    @pytest.mark.parametrize('case',['hash','version','schema','too_many','body','url','unknown','bytes','expired','real_flag','real_review_without_authority'])
+    def test_invalid_capture_never_creates_a_seal(publication,case):
+        p=publication;raw,policy=packet()
+        if case=='hash':raw[-1]+=b' '
+        if case=='version':
+            raw[4]=wire('2026-10-15T00:00:00Z')[0][1];policy['receipts'][4].update(sha256=sha256(raw[4]).hexdigest(),response_bytes=len(raw[4]))
+        if case=='schema':
+            value=json.loads(raw[1]);value['data']['datasetId']='d_'+'0'*32;raw[1]=json.dumps(value).encode();policy['receipts'][1].update(sha256=sha256(raw[1]).hexdigest(),response_bytes=len(raw[1]))
+        if case=='too_many':
+            csv=payload();raw[-1]=csv+csv.splitlines(keepends=True)[1]*10;policy['receipts'][-1].update(sha256=sha256(raw[-1]).hexdigest(),response_bytes=len(raw[-1]))
+        if case=='body':policy['receipts'][2]['body_hash']='0'*64
+        if case=='url':policy['receipts'][-1]['url_sha256']='0'*64
+        if case=='unknown':policy['receipts'][3]['complete']=False
+        if case=='bytes':raw[-1]=b'x'*2097153
+        if case=='expired':policy['expires_at']=datetime.now(timezone.utc)-timedelta(seconds=1)
+        if case=='real_flag':policy['synthetic']=False  # cannot relabel the synthetic protocol review
+        if case=='real_review_without_authority':policy.update(synthetic=False,protocol_review='current_official_verified')
+>       with pytest.raises(ValueError):receive(p,raw=raw,policy=policy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_d12_reception.py:66: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d12_reception.py::test_invalid_capture_never_creates_a_seal[real_review_without_authority]
+1 failed in 6.23s

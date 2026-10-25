@@ -1,0 +1,45 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____________ test_expired_schema_details_not_returned_by_status ______________
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d15-proof-red/test_expired_schema_details_no0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A97F0E8180>
+
+    def test_expired_schema_details_not_returned_by_status(tmp_path,monkeypatch):
+        from test_d14_capture import successful_capture
+        value=payload();value['success']=False
+        h,result,_,_=successful_capture(tmp_path,monkeypatch,raw=json.dumps(value).encode())
+        result['schema_diagnostic']['retention_until']='2000-01-01T00:00:00+00:00'
+        (h.OUT/'result.json').write_text(json.dumps(result))
+        result=h.status()
+>       assert result['schema_diagnostic']=={'status':'expired_withheld'}
+E       AssertionError: assert {'access_scop...: 'S002', ...} == {'status': 'expired_withheld'}
+E         
+E         Left contains 25 more items:
+E         {'access_scope': 'existing_host_status_rbac; no row values',
+E          'actual_type': 'boolean',
+E          'captured_at': '2026-10-23T12:41:35.642335+00:00',
+E          'check_id': 'S002',
+E          'field_count': 6,...
+E         
+E         ...Full output truncated (68 lines hidden), use '-vv' to show
+
+tests\test_d15_datastore.py:140: AssertionError
+_____ test_pending_handoff_is_hash_bound_not_a_seal_or_business_approval ______
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d15-proof-red/test_pending_handoff_is_hash_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A97F0E9940>
+
+    def test_pending_handoff_is_hash_bound_not_a_seal_or_business_approval(tmp_path,monkeypatch):
+        from test_d14_capture import successful_capture
+        h,result,_,_=successful_capture(tmp_path,monkeypatch)
+        before={p.name:p.read_bytes() for p in h.OUT.iterdir() if p.is_file()}
+>       manifest=h.pending_review_manifest()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'verdantrock_leads.lead_collection.acra_capture_host' has no attribute 'pending_review_manifest'
+
+tests\test_d15_datastore.py:148: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_expired_schema_details_not_returned_by_status
+FAILED tests/test_d15_datastore.py::test_pending_handoff_is_hash_bound_not_a_seal_or_business_approval
+2 failed, 33 deselected in 5.51s

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_processing_hash_covers_domain_adapter_and_rights_code __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D27E3A0770>
+
+    def test_processing_hash_covers_domain_adapter_and_rights_code(monkeypatch):
+        from pathlib import Path
+        from verdantrock_leads.lead_collection import acra_projection as b
+        before=b.processing_sha();old=Path.read_bytes
+        for suffix in ('b2b_sources/acra/adapter.py','b2b_sources/acra/service.py','b2b_sources/acra/config.py'):
+            with monkeypatch.context() as patch:
+                patch.setattr(Path,'read_bytes',lambda p:old(p)+(b'\n# synthetic drift' if p.as_posix().endswith(suffix) else b''))
+>               assert b.processing_sha()!=before,suffix
+E               AssertionError: b2b_sources/acra/adapter.py
+E               assert 'd77fcdcfd47df06855923c10a735dddf446a1d342d58cd886898472144422526' != 'd77fcdcfd47df06855923c10a735dddf446a1d342d58cd886898472144422526'
+E                +  where 'd77fcdcfd47df06855923c10a735dddf446a1d342d58cd886898472144422526' = <function processing_sha at 0x000001D27E3ACD50>()
+E                +    where <function processing_sha at 0x000001D27E3ACD50> = <module 'verdantrock_leads.lead_collection.acra_projection' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\src\\verdantrock_leads\\lead_collection\\acra_projection.py'>.processing_sha
+
+tests\test_d16_projection.py:245: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_processing_hash_covers_domain_adapter_and_rights_code
+1 failed, 22 deselected in 4.60s

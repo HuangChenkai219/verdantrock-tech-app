@@ -140,19 +140,21 @@ def test_official_poll_can_delegate_to_documented_s3_path_style_url():
 
 def test_oversized_file_refused_without_reading_body_or_persisting_url():
     response = Response(200, b'PRIVATE', {'Content-Length': '43600000'})
-    transport = Transport(response)
+    transport = Transport(Response(201,b'{"code":0,"data":{"status":"SUCCESS","url":"https://data.gov.sg/filtered.csv"}}'),response)
     value, ledger = client(transport)
+    assert value.poll()=='https://data.gov.sg/filtered.csv'
     with pytest.raises(FilteredDownloadError, match='byte_limit'):
         value.download('https://data.gov.sg/filtered.csv')
     assert response.raw.tell() == 0 and response.closed
     assert 'https://' not in json.dumps(ledger)
-    assert ledger[0]['response_bytes'] == 0
+    assert ledger[-1]['response_bytes'] == 0
 
 
 def test_unsafe_header_stops_before_second_line():
     content = ','.join(CANDIDATE_COLUMNS.values()) + ',street_name\nSECRET\n'
-    transport = Transport(Response(200, content.encode()))
+    transport = Transport(Response(201,b'{"code":0,"data":{"status":"SUCCESS","url":"https://data.gov.sg/filtered.csv"}}'),Response(200, content.encode()))
     value, _ = client(transport)
+    assert value.poll()=='https://data.gov.sg/filtered.csv'
     with pytest.raises(FilteredDownloadError, match='unsafe_projection'):
         value.download('https://data.gov.sg/filtered.csv')
 

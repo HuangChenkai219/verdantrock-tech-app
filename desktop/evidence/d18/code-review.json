@@ -1,0 +1,207 @@
+{
+  "review": "D18 fresh final security and code review",
+  "generated_at": "2026-10-25T04:23:18.726727+00:00",
+  "verdict": "no_actionable_p0_p1_found_in_reviewed_scope",
+  "completed": true,
+  "findings": [],
+  "fixed_prior_findings": [
+    {
+      "priority": "P1",
+      "issue": "Country-limited administrator could operate provider/global emergency gate",
+      "verification": "Current _emergency_countries requires all enabled configured countries plus all persisted original Worker plan countries. emergency checks this inside command transaction; catalog capability follows same rule. tests/test_d18_autonomy.py::test_country_limited_admin_cannot_change_global_emergency_gate checks stop and reopen denial.",
+      "status": "fixed_in_current_source"
+    },
+    {
+      "priority": "P1",
+      "issue": "Stored command receipt or same-key replay could bypass a later employee country-scope reduction",
+      "verification": "Current _actor validates persisted employee and principal. _receipt_scope rechecks current task ownership/country scope and receipt countries for operation lookup and same-key committed replay. tests/test_d18_autonomy.py::test_receipt_replay_rechecks_current_country_scope covers both paths.",
+      "status": "fixed_in_current_source"
+    }
+  ],
+  "checks": [
+    "Actor-owned durable command keys, digest conflict detection, If-Match preconditions, transactional mutation plus receipt and audit; rejection receipts never replace earlier committed command.",
+    "Current persisted enabled employee, role and country scope; offline grant owner/provider/validity/revocation/budget checked in API and independent original Worker.",
+    "Original Worker cooperative pause/continue preserves run ID and checkpoint; cancellation waits for known in-flight request settlement and unknown external_pending becomes needs_reconciliation.",
+    "Original UsageLedger BEGIN IMMEDIATE encloses current authorization, shared task/grant request and cost checks, external_pending flag and actual usage reservation; reserved and unknown usage are included.",
+    "Legacy task hash removes unset local_times; multi-slot scheduling uses timestamp occurrence identity; automatic flag and manual execution gates are separate.",
+    "Closed Pydantic payloads reject extra identity/path fields; SQL values parameterized; only server-persisted management binding is opened read-only.",
+    "Closed Rust collection operation/action enums, fixed routes, validated identifiers and revision, fixed loopback port, no redirects/proxy/retries, bounded responses, once-per-key dispatch.",
+    "Frontend persists reconciliation identity before write, locks uncertain operation across reload, only queries original key, verifies receipt type/resource/revision/state, and separates requested pause/stop from actual run state.",
+    "D18 explicit offline manifest composition, fresh workspace preparation without old-workspace migration, fixed launcher API write allowlist, standalone Worker composition."
+  ],
+  "validation": {
+    "new_tests_executed_by_this_reviewer": false,
+    "reason": "Read-only review assignment; final tests and native acceptance are performed independently by the root agent.",
+    "existing_logs_read": [
+      {
+        "path": "desktop/evidence/d18/autonomy-final.txt",
+        "observed": "24 passed in 19.85s"
+      },
+      {
+        "path": "desktop/evidence/d18/autonomy-backend-tests.txt",
+        "observed": "73 passed in 92.16s"
+      }
+    ],
+    "log_limit": "Existing log content was inspected, not treated as a new independent run or as proof of unchanged source at test time."
+  },
+  "limits": [
+    "Static source review plus test-source inspection, not a claim of native UI acceptance or production readiness.",
+    "Real external providers, external source permissions, production data and production execution remain blocked and unverified.",
+    "Low-risk bounded task/catalog pagination and large-history usability are outside this security review and do not receive acceptance by this verdict.",
+    "Preexisting D10-D17 dirty work was not reset, committed or attributed to D18. No Git mutation, network call, business command, formal database or template write was performed.",
+    "Only desktop/evidence/d18/code-review.json was written by this review. Formal database and original-template integrity must use root independent before/after evidence.",
+    "Release remains Deferred / Pending Owner Approval."
+  ],
+  "checked_files": [
+    {
+      "path": "docs/d18/PLAN.md",
+      "sha256": "1bcb331c30671eff951ff0687035c6f2fc3f0859fae8f4ddce9d09295ee1158d",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "docs/coverage/SYNC_PROCESS.md",
+      "sha256": "b3877e1fc7c1274fb36d22e75bda74204d86a5e17648638e231f1838cf405573",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/service.py",
+      "sha256": "9b82de91a5cddbd0a6a65c040a0d9dc72ea8ae44356f654a4fc47319696dafc5",
+      "inspection": "targeted_D18_integration_and_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/runtime.py",
+      "sha256": "206224489819f46e6783f801f0a4bceac4613034da13534e6a7c6f43dee572e9",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/management.py",
+      "sha256": "c21bb957f66dbf09ba43d7b5bfdb9cab51f52a6bac4ed30f2000faa537197263",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/contracts.py",
+      "sha256": "307c58deb73140c7daae46a336221ee2539dd164b4395cd6b9da553623bd25c5",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/store.py",
+      "sha256": "668dd92ee489ade61ea9657ad4b89df54adf9d3cbec986de9a22141f8b9a5015",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/schedule.py",
+      "sha256": "d0603515611f77b39a86501b1440a30d59bd50075d508f2cc25835f2d55239cb",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/autonomy.py",
+      "sha256": "5fc54e06b5d6a5a77c4c4e4d2d83001197877e825838d61c15a555a69fc5d1c0",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/worker/autonomy_contracts.py",
+      "sha256": "3628301dadfad755d4b3abe279b30b419304654cbd65b6c48f31f1cf7019de4f",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "worker_migrations/versions/worker0004_safe_controls.py",
+      "sha256": "5fa9250c8ab5e22066e089308188e163b8fa911e6912e2dcdcd4bec58f5fb72b",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "worker_migrations/versions/worker0005_collection_control.py",
+      "sha256": "26b49a61c42d8a8b6aa690db6454b3781b358a6013f16151615bc5984364a7a5",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/api/collection_control_routes.py",
+      "sha256": "6af57cf89c87869cc816de37480584549294e2362420a9b956b723c2aa467806",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/api/auth.py",
+      "sha256": "3fe737f1c4f68da6809c65bfbbe5394275bac3edd506e102e7eec11d553412e2",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/api/app.py",
+      "sha256": "cf8857c5cd16c06a3def530efd9bf279aaa3be7c374679f0b41af712aca45bd3",
+      "inspection": "targeted_D18_integration_and_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/b2b_sources/models.py",
+      "sha256": "3d9e2a2fc9b524438b6eeaf75de1f09f1fc718f398c99f39c6fe9eac6f0526e0",
+      "inspection": "targeted_D18_integration_and_security_paths"
+    },
+    {
+      "path": "src/verdantrock_leads/multi_source/usage.py",
+      "sha256": "832383e09945afcf3f2bfe19c3aefe408938cff6ae9ea5012c4c53f6c0d44e07",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "desktop/src/api/CollectionControlPanel.tsx",
+      "sha256": "517734a632eec8216693697414611934c34b5ae17f373d063c0e075ad8d809d6",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "desktop/src/api/collection-control.ts",
+      "sha256": "5e179c9430f1cbce2a97fd8c19176811b6813bcc1ab2dbbbcd69c730393ffc70",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "desktop/src/api/pending-storage.ts",
+      "sha256": "326024bc7e8ecf8a68387612a720aaf10a8fa7e758a2d66b35ccd819eb254d52",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "desktop/src-tauri/src/controls.rs",
+      "sha256": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "desktop/src-tauri/src/bridge.rs",
+      "sha256": "5e129596b17e25af2231943142770a7e6a4d9c5744121990a6d793d1983c8537",
+      "inspection": "targeted_D18_integration_and_security_paths"
+    },
+    {
+      "path": "scripts/d18_environment.py",
+      "sha256": "f82f2cbabee63b4e3d68fd9a383811b1145553b9a950473662408d2c288784f3",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "scripts/d18_prepare.py",
+      "sha256": "f4b68cc0803f3b93adc8db3ceecd71fcbd969753d5dca63259f6bf6850c85e93",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "scripts/d1_3_desktop.py",
+      "sha256": "d6e47cac4c757e67fc0e844702b4fc1f26fc544884a1653334b27c5da442760a",
+      "inspection": "targeted_D18_integration_and_security_paths"
+    },
+    {
+      "path": "scripts/d4_workspaces.py",
+      "sha256": "b301aa423ba478786f5a99a05d403a39ad9133f197a7deaf2455b4eb429a2cf2",
+      "inspection": "targeted_D18_integration_and_security_paths"
+    },
+    {
+      "path": "tests/test_d18_worker.py",
+      "sha256": "68c3921d6a1143dfd0daf48bf5c0a9622f2663049095c1bbc5e4d54fe9e2040e",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "tests/test_d18_autonomy.py",
+      "sha256": "228a56eb1832c802c65dc42a7fcfcadd38af617dbd295e6ad42c9fe5ca43befc",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "tests/test_d18_environment.py",
+      "sha256": "fc63295773febd583915c3f2d60682627d7b055a3ca289684d981261720777f1",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    },
+    {
+      "path": "desktop/tests/collection-control.test.mjs",
+      "sha256": "44a19a2978f288a77e96319cd1d135768478e89a75758f01517e5bbedaa4c89d",
+      "inspection": "full_file_or_targeted_D18_security_paths"
+    }
+  ]
+}

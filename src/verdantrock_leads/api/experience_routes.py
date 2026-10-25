@@ -36,12 +36,42 @@ def install(app,*,require,ok,view,registry,relationship,key_revision):
         return items,partial
     def router():return CountrySourceRouter(app.state.settings.config_dir,app.state.settings.database)
 
+    @app.get('/v1/experience/acra-reception',response_model=Envelope[dict])
+    def acra_reception(request:Request,principal=Depends(require('tasks_read'))):
+        from ..worker.received_acra_provider import ReceivedAcraRegistry
+        from ..lead_collection.acra_datastore import request_plan
+        from ..lead_collection.acra_capture_host import status as capture_status
+        scoped(principal,'SG');worker=app.state.worker
+        try:execution_host=capture_status()
+        except (ValueError,OSError):raise ApiError('acra_capture_evidence_unavailable',503) from None
+        result=dict(status='NO_SEALED_OBSERVATION',can_execute=False,external_authorization_installed=False,
+            execution_host=execution_host,
+            protocol_semantics='Datastore: documented GET query parameters, actual schema/filter pending independently approved response; Filtered Download: documented GET JSON body',
+            datastore=request_plan(),
+            bbbike=dict(status='READY_PENDING_ASSET_AND_OWNER_APPROVAL',directory='https://download.bbbike.org/osm/bbbike/Singapore/',
+                custom_extract='https://extract.bbbike.org/',directory_reviewed_on='2026-10-23',listed_pbf_size='37 MB (rounded directory display)',
+                maximum_file_bytes=33554432,exact_file_bytes=None,file_updated_at=None,file_sha256=None,qualified_local_asset=False,
+                parser_bridge='implemented_file_provenance_not_overpass_wire',can_download=False,can_submit_extract=False),
+            proposed_limits=request_plan(),
+            seal=None,runs=[],production_authorized=False,new_external_requests=0)
+        if type(worker.provider_registry) is ReceivedAcraRegistry:
+            try:
+                result.update(status='SYNTHETIC_SEAL_VERIFIED' if worker.provider_registry.adapter.source.synthetic else 'REVIEWED_SEAL_PRESENT',
+                    seal=worker.provider_registry.adapter.source.summary())
+                for run in worker.history(limit=10):
+                    if run['spec']['scope']['country_code']=='SG' and run['spec']['provider']=='sg_acra' and run['spec']['handler']=='provider':
+                        result['runs'].append(dict(execution_id=run['execution_id'],plan_id=run['plan_id'],status=run['status'],error_code=run['error_code'],
+                            result=worker.compiled_result(run['execution_id'])))
+            except (ValueError,OSError):raise ApiError('acra_reception_unavailable',503) from None
+        return ok(request,result)
+
     @app.get('/v1/experience/osm-trial',response_model=Envelope[dict])
     def osm_trial(request:Request,principal=Depends(require('tasks_read'))):
-        from ..lead_collection.osm_package import trial_proposal
+        from ..lead_collection.trial_status import trial_status
         scoped(principal,'SG')
-        try:return ok(request,trial_proposal(app.state.settings.config_dir))
-        except (ValueError,OSError):raise ApiError('geography_evidence_required',503) from None
+        try:state=trial_status()
+        except ValueError:raise ApiError('trial_evidence_unavailable',503) from None
+        return ok(request,state)
 
     @app.get('/v1/experience/retained-sources',response_model=Envelope[dict])
     def retained_sources(request:Request,country_code:Annotated[str,Query(pattern='^[A-Z]{2}$')],principal=Depends(require('tasks_read'))):

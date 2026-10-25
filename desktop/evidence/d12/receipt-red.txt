@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_original_receive_key_query_never_resubmits_after_rights_expiry _____
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x00000163705DFCB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001637146B490>
+
+    def test_original_receive_key_query_never_resubmits_after_rights_expiry(publication,monkeypatch):
+        from verdantrock_leads.lead_collection import acra_reception
+        p=publication;source,row=receive(p)
+        original=acra_reception.rights_for
+        monkeypatch.setattr(acra_reception,'rights_for',lambda *args:original(*args).model_copy(update={'expires_at':datetime.now(timezone.utc)-timedelta(seconds=1)}))
+        assert source.summary()['allowed_fields']==[]
+        monkeypatch.setattr(p['m'],'_command',lambda *a,**k:pytest.fail('must never replay seal command'))
+>       receipt=acra_reception.capture_receipt(p['m'],p['actors']['admin'],'d12-receive')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'verdantrock_leads.lead_collection.acra_reception' has no attribute 'capture_receipt'
+
+tests\test_d12_reception.py:96: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_d12_reception.py::test_original_receive_key_query_never_resubmits_after_rights_expiry
+1 failed in 6.19s

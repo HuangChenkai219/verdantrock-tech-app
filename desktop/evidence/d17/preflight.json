@@ -1,0 +1,143 @@
+{
+  "stage": "D17",
+  "checked_at": "2026-10-24T10:49:52.334171+00:00",
+  "status": "READY_PENDING_OWNER_AND_NETWORK_APPROVAL",
+  "can_execute": false,
+  "previous_d16_preflight_sha256": "0e7a0bb0aa62a03cdd0219c210a6fcca4d0af1ca65e3086b6f0ede580f80f26d",
+  "reviewed_binding_matches_d16": true,
+  "preflight": {
+    "status": "READY_PENDING_OWNER_APPROVAL",
+    "can_execute": false,
+    "proposal_sha256": "c30b95df9799359cd6e4ce2e53907e7a441797c4f9a74b1fe0fafe00852a4894",
+    "url_sha256": "11abaed12abeac4888a44344a03ba60fae0622041ab80d0a45684a1a9d7a741f",
+    "capture_code_sha256": "2e302bba96e9bf4039b2aabe54c39843e5ba8f00eaa6de1d5466af0c6456af1c",
+    "projection_processing_code_sha256": "694a6706415e9fc786c2a0d58613a861ff8f692a9e97801776594cdbec69bfd8",
+    "request_scope_unchanged": true,
+    "limits": {
+      "maximum_requests": 1,
+      "maximum_records": 10,
+      "maximum_response_bytes": 262144,
+      "timeout_seconds": 30,
+      "wall_timeout_seconds": 35,
+      "cost_usd": "0",
+      "retries": 0,
+      "redirects": false,
+      "pagination": false,
+      "fallback": false
+    },
+    "fresh_owner_approval_installed": false,
+    "independent_windows_network_permission_installed": false,
+    "new_request_intent": false,
+    "real_capture_available": false,
+    "seal_approval_installed": false,
+    "worker_write_approval_installed": false,
+    "d14_authorization_consumed": true,
+    "external_requests_by_preflight": 0,
+    "next_steps": [
+      "Explicit approval of the exact D15 proposal file",
+      "Independent Windows egress permission and fresh one-hour window",
+      "One existing-host GET only; no retries even if unknown",
+      "Only if valid pending capture exists: create hash-bound subject and NEW independent business seal review",
+      "Existing separate Worker configuration/publication/authority checks; no auto dispatch",
+      "Windows query/detail/source/restart evidence after separately permitted isolated commit"
+    ]
+  },
+  "host_status": {
+    "status": "READY_PENDING_OWNER_AND_NETWORK_APPROVAL",
+    "can_execute": false,
+    "attempt_consumed": false,
+    "owner_approval_installed": false,
+    "network_permission_installed": false,
+    "proposal_sha256": "c30b95df9799359cd6e4ce2e53907e7a441797c4f9a74b1fe0fafe00852a4894",
+    "request_sha256": "11abaed12abeac4888a44344a03ba60fae0622041ab80d0a45684a1a9d7a741f",
+    "host_sha256": "2e302bba96e9bf4039b2aabe54c39843e5ba8f00eaa6de1d5466af0c6456af1c",
+    "result": null,
+    "production_authorized": false,
+    "maximum_requests": 1,
+    "next_trial": {
+      "status": "READY_PENDING_OWNER_AND_NETWORK_APPROVAL",
+      "can_execute": false,
+      "attempt_consumed": false,
+      "request_sha256": "11abaed12abeac4888a44344a03ba60fae0622041ab80d0a45684a1a9d7a741f",
+      "production_authorized": false
+    }
+  },
+  "expected_trial_artifacts": {
+    "owner-approval.json": false,
+    "network-permission.json": false,
+    "intent.json": false,
+    "attempt.json": false,
+    "result.json": false,
+    "progress.jsonl": false
+  },
+  "fixed_projection_directory_exists": false,
+  "existing_host_preflight_denial": "owner_approval_required",
+  "environment": {
+    "platform": "nt",
+    "windows": true,
+    "tls_certificate_validation": true,
+    "tls_hostname_validation": true,
+    "outbound_connectivity_tested": false,
+    "independent_windows_network_permission_verified": false,
+    "reason": "No independent Windows egress permission installed; no DNS/socket/HTTP probe performed."
+  },
+  "local_source_review": {
+    "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+    "config_sha256": "746b5165aa8676f95bba72d187baeb084649fa938c0a9472f928a21b6e7108a3",
+    "ssic_version": "2025",
+    "rights_grant": {
+      "provider_id": "sg_acra",
+      "product_id": "corporate_entities",
+      "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+      "contract_reference": "Singapore Open Data Licence 1.0; non-personal corporate fields only",
+      "license_url": "https://data.gov.sg/open-data-licence",
+      "countries": [
+        "SG"
+      ],
+      "identity_kinds": [
+        "legal_entity"
+      ],
+      "fields": [
+        "company_name"
+      ],
+      "commercial_internal": "permitted",
+      "b2b_prospecting": "permitted",
+      "crm_storage": "permitted",
+      "csv_export": "permitted",
+      "retention": "permitted",
+      "retention_note": "Non-personal corporate registration fields only; attribution required; no addresses or individual records; sales approval independent.",
+      "restricted_for_marketing": false,
+      "reviewer": "Task5.2 official documentation review",
+      "reviewed_at": "2026-10-12T00:00:00Z",
+      "expires_at": null
+    },
+    "rights_grant_sha256": "cd34a089422cd3d1fa7cd93ac265c16f265f2ab5d47f8fb438102bac4b6b7d85",
+    "current_official_license_revalidated_online": false,
+    "scope": "Existing local rights only; no rights expansion or processing approval; real observation and independent business review still required."
+  },
+  "approvals": {
+    "owner_get": "MISSING",
+    "windows_network": "MISSING",
+    "fresh_one_hour_window": "NOT_CREATED",
+    "request_intent": "NOT_CREATED",
+    "seal_review_subject": "NOT_AVAILABLE_NO_REAL_PROJECTION",
+    "independent_reviewer": "NOT_IDENTIFIED_OR_VALIDATED_FOR_THIS_CAPTURE",
+    "seal": "NOT_REQUESTED_NO_REAL_SUBJECT",
+    "worker_write": "NOT_GRANTED_OR_VALIDATED_FOR_THIS_CAPTURE"
+  },
+  "current_stage_results": {
+    "real_get_attempts": 0,
+    "http_status": null,
+    "records_returned": null,
+    "schema_passed": null,
+    "valid_records": null,
+    "pending_real_projection_records": 0,
+    "formal_sealed_real_records": 0,
+    "worker_real_committed_records": 0,
+    "native_real_records_verified": 0,
+    "native_restart_readback_verified": false
+  },
+  "synthetic_execution_this_stage": false,
+  "new_grants_issued": false,
+  "production_authorized": false
+}

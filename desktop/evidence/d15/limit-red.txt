@@ -1,0 +1,50 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_documented_protocol_compatibility_projects_only_requested_fields[server_clamped_limit] _
+
+case = 'server_clamped_limit'
+
+    @pytest.mark.parametrize('case',['base','system_id','optional_missing','order','descriptor_metadata','extra_declared','server_clamped_limit'])
+    def test_documented_protocol_compatibility_projects_only_requested_fields(case):
+        from verdantrock_leads.lead_collection.acra_datastore import COLUMNS
+        value=payload();result=value['result']
+        if case=='system_id':
+            result['fields'].insert(0,dict(id='_id',type='int4'));result['records'][0]['_id']=17
+        if case=='optional_missing':
+            result.pop('limit');result.pop('total')
+        if case=='order':
+            result['fields'].reverse();result['records'][0]=dict(reversed(list(result['records'][0].items())))
+        if case=='descriptor_metadata':
+            result['fields'][0].update(type='varchar',label='ignored descriptor extension',info={'notes':'not projected'})
+            value['help']='ignored';result['_links']={'next':'https://never-follow.invalid/'}
+        if case=='extra_declared':
+            result['fields'].append(dict(id='phone',type='text'));result['records'][0]['phone']='UNAPPROVED VALUE'
+        if case=='server_clamped_limit':result['limit']=1
+>       projected,rows,stats,_=validate(value)
+                               ^^^^^^^^^^^^^^^
+
+tests\test_d15_datastore.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d15_datastore.py:15: in validate
+    return validate_response(json.dumps(value).encode(),synthetic=True,
+src\verdantrock_leads\lead_collection\acra_datastore.py:83: in validate_response
+    value=validate_envelope(raw);result=value['result'];records=result['records']
+          ^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\lead_collection\acra_datastore_schema.py:110: in validate_envelope
+    if 'limit' in result and (type(result['limit']) is not int or result['limit']!=10):fail('S009','$.result.limit',result['limit'],value)
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+check = 'S009', path = '$.result.limit', actual = 1
+value = {'success': True, 'result': {'resource_id': 'd_c0650f23e94c42e7a20921f4c5b75c24', 'fields': [{'id': 'uen'}, {'id': 'en...LTD', 'entity_type_description': 'Local Company', 'entity_status_description': 'Live Company', ...}], 'limit': 1, ...}}
+code = 'datastore_schema_or_limit'
+
+    def fail(check,path,actual,value=None,code='datastore_schema_or_limit'):
+>       raise DatastoreValidationError(code,check,path,actual,raw=raw if type(raw) is bytes else b'',value=value,
+            official_schema_valid=official_base_schema(value))
+E       verdantrock_leads.lead_collection.acra_datastore_schema.DatastoreValidationError: datastore_schema_or_limit
+
+src\verdantrock_leads\lead_collection\acra_datastore_schema.py:77: DatastoreValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_d15_datastore.py::test_documented_protocol_compatibility_projects_only_requested_fields[server_clamped_limit]
+1 failed, 47 deselected in 7.03s

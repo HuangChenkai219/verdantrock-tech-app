@@ -1,0 +1,41 @@
+{
+  "review": "independent spec and code review of ACRA CSV task scope",
+  "result": "no_P0_P1",
+  "tests_rerun": false,
+  "network_used": false,
+  "findings": [
+    {
+      "priority": "P2",
+      "path": "desktop/src/api/acra-csv.ts",
+      "line": 30,
+      "title": "Definitive native pre-upload failures leave an unrecoverable durable lock",
+      "detail": "The native command emits file_dialog_failed/503 before upload, and spawn_blocking read/join failures may also return 503 before any request. CsvFlow only clears typed 400/401/403/413/422/428, then reconciles. The server correctly returns not_found because no upload occurred, but reconcile never clears not_found. Both current page and reload remain blocked through localStorage with no recovery control. Preserve unknown upload locks, but return a distinct known-not-dispatched outcome from the native bridge and clear only those definitive failures.",
+      "related": "desktop/src-tauri/src/acra_csv.rs:70-74; desktop/src/api/acra-csv.ts:16-17"
+    }
+  ],
+  "checked_boundaries": [
+    "fixed C dataset/source/licence metadata and explicit synthetic versus attested claim",
+    "full-file streaming SHA separate from projection SHA; no invented wire or authenticity proof",
+    "allowlisted six-field pending projection; unknown values transient; bounded SQLite digest index cleanup",
+    "current admin/SG checks before body and again at transaction admission",
+    "independent existing authorization request/reviewer, revision, zero-network scope, processing/config/rights/retention binding",
+    "CSV exact-type gates in PublicationService, WorkerService and BusinessIngress; existing transaction and receipts reused",
+    "review revocation serialization with target commit and synthetic storage partition separation",
+    "closed renderer enum with native file chooser and no renderer file paths, URL or bytes",
+    "fixed loopback upload and bounded native FileBody; parent concurrent threadpool scan correction observed",
+    "native command main/build/capability registration and MultiSourcePanel mounting"
+  ],
+  "evidence_read": [
+    "docs/acra_csv/PLAN.md",
+    "AGENTS.md",
+    "desktop/evidence/acra_csv/domain-report.md (reports 24 domain tests passed; reviewer did not rerun)",
+    "desktop/evidence/acra_csv/frontend-tests.txt (4 passed; reviewer did not rerun)",
+    "desktop/evidence/acra_csv/rust-tests2.txt (37 passed; reviewer did not rerun)"
+  ],
+  "limitations": [
+    "No real file or real independent approval assessed.",
+    "No native UI interaction performed by reviewer.",
+    "API fixture and evidence were still being completed by parent; absence was not treated as a defect.",
+    "Changes were actively being finalized, so review reflects inspected task-scoped source at review time."
+  ]
+}

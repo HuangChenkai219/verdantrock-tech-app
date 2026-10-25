@@ -1,0 +1,200 @@
+FFFFFFFFFFFFFFF                                                          [100%]
+================================== FAILURES ===================================
+________ test_projection_has_real_canonical_seal_and_same_key_receipt _________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F703BC81A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_projection_has_real_canonical_seal_and_same_key_receipt(publication):
+>       from verdantrock_leads.lead_collection.acra_projection import receive_synthetic_projection
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_projection'
+
+tests\test_d16_projection.py:46: ModuleNotFoundError
+_____________ test_invalid_projection_or_review_never_seals[hash] _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F70475F250>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F7053DD6E0>
+case = 'hash'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+___________ test_invalid_projection_or_review_never_seals[dataset] ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7053DEFD0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F7045B9CD0>
+case = 'dataset'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+___________ test_invalid_projection_or_review_never_seals[request] ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F704038D10>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F705DC0CB0>
+case = 'request'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+_______ test_invalid_projection_or_review_never_seals[expired_capture] ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7054A4150>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F707818490>
+case = 'expired_capture'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+____________ test_invalid_projection_or_review_never_seals[field] _____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F707884050>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F7040009E0>
+case = 'field'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+________ test_invalid_projection_or_review_never_seals[wrong_revision] ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7041F25F0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F70447BB50>
+case = 'wrong_revision'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+_______ test_invalid_projection_or_review_never_seals[expired_approval] _______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7048064E0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F70447A850>
+case = 'expired_approval'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+________ test_invalid_projection_or_review_never_seals[wrong_reviewer] ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7058277D0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F703DEEE40>
+case = 'wrong_reviewer'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+_________ test_invalid_projection_or_review_never_seals[unauthorized] _________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F70537EFC0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F703A6B4D0>
+case = 'unauthorized'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+_______ test_invalid_projection_or_review_never_seals[unknown_capture] ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F6B0303BB0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F7080C8AD0>
+case = 'unknown_capture'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+____________ test_invalid_projection_or_review_never_seals[rights] ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F70528CF50>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F706349C50>
+case = 'rights'
+
+    @pytest.mark.parametrize('case',['hash','dataset','request','expired_capture','field','wrong_revision','expired_approval','wrong_reviewer','unauthorized','unknown_capture','rights'])
+    def test_invalid_projection_or_review_never_seals(publication,monkeypatch,case):
+>       from verdantrock_leads.lead_collection import acra_projection as b
+E       ImportError: cannot import name 'acra_projection' from 'verdantrock_leads.lead_collection' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\lead_collection\__init__.py)
+
+tests\test_d16_projection.py:63: ImportError
+______________ test_transaction_rollback_and_original_key_lookup ______________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7064DB2A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F7080858B0>
+
+    def test_transaction_rollback_and_original_key_lookup(publication,monkeypatch):
+>       from verdantrock_leads.lead_collection.acra_projection import receive_synthetic_projection
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_projection'
+
+tests\test_d16_projection.py:86: ModuleNotFoundError
+________ test_revocation_blocks_existing_seal_but_receipt_is_readable _________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F704288670>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_revocation_blocks_existing_seal_but_receipt_is_readable(publication):
+        from verdantrock_leads.management.contracts import ApprovalDecision
+        from verdantrock_leads.lead_collection.acra_reception import AcraReception,capture_receipt
+>       p=publication;row,_,_,a=seal(p)
+                                ^^^^^^^
+
+tests\test_d16_projection.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F704288670>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+raw = None, proof = None, key = 'd16-seal'
+
+    def seal(p,raw=None,proof=None,key='d16-seal'):
+>       from verdantrock_leads.lead_collection.acra_projection import receive_synthetic_projection
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_projection'
+
+tests\test_d16_projection.py:37: ModuleNotFoundError
+________________ test_real_entry_without_a_capture_cannot_seal ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001F7054B39A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_real_entry_without_a_capture_cannot_seal(publication):
+>       from verdantrock_leads.lead_collection.acra_projection import receive_pending_projection
+E       ModuleNotFoundError: No module named 'verdantrock_leads.lead_collection.acra_projection'
+
+tests\test_d16_projection.py:111: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d16_projection.py::test_projection_has_real_canonical_seal_and_same_key_receipt
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[hash]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[dataset]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[request]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[expired_capture]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[field]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[wrong_revision]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[expired_approval]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[wrong_reviewer]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[unauthorized]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[unknown_capture]
+FAILED tests/test_d16_projection.py::test_invalid_projection_or_review_never_seals[rights]
+FAILED tests/test_d16_projection.py::test_transaction_rollback_and_original_key_lookup
+FAILED tests/test_d16_projection.py::test_revocation_blocks_existing_seal_but_receipt_is_readable
+FAILED tests/test_d16_projection.py::test_real_entry_without_a_capture_cannot_seal
+15 failed in 41.71s

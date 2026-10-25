@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {CollectionControlPanel} from './CollectionControlPanel';
 import {useSearchParams} from 'react-router-dom';
 import {Tag} from '../components/ui/Tag';
 import {Table,type Column} from '../components/ui/Table';
@@ -91,6 +92,7 @@ function ConfigurationPage(){
   </div>},
  ];
  return <div className="page">
+  <CollectionControlPanel compact/>
   <header className="page__header"><div><div className="page__title">采集配置</div><div className="page__subtitle">隔离真实配置草稿 · 保存不发布，不改变Worker运行配置或采集授权</div></div>
    <button className="btn btn--primary" data-config-add disabled={blocked||tab==='dedup'} onClick={()=>add()}><PlusIcon size={14}/>新增配置</button>
   </header>

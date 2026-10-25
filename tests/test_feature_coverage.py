@@ -100,6 +100,16 @@ def test_desktop_launcher_native_harness_and_permissions_are_change_surfaces():
             'desktop/src-tauri/Cargo.lock','desktop/package-lock.json'} <= paths
 
 
+def test_worker_schema_migrations_are_reviewed_change_surfaces():
+    paths={p.relative_to(coverage.ROOT).as_posix() for p in coverage.source_extras(coverage.ROOT)}
+    assert {'worker_migrations/env.py','worker_migrations/versions/worker0004_safe_controls.py',
+        'worker_migrations/versions/worker0005_collection_control.py'}<=paths
+    c,l=fixture();name='worker_migrations/versions/worker0005_collection_control.py'
+    c['sources'][name]={'features':['LEAD-READ'],'signature':'reviewed'}
+    l['sources'][name]='unreviewed migration change'
+    assert any('sources' in e and name in e for e in check(c,l))
+
+
 def test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name():
     live=coverage.inventory()
     fields=[c for c in live['controls'] if c['scope']=='desktop' and c['file']=='src/api/ConfigurationForm.tsx' and c['tag'] in {'input','select','textarea'}]

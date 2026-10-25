@@ -1,0 +1,17 @@
+..............F.....                                                     [100%]
+================================== FAILURES ===================================
+____________________ test_hardlinked_store_is_never_opened ____________________
+
+managed = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d19-start-green/test_hardlinked_store_is_never0/pr...8-0c8e-4e46-8bf5-29e11cb73fda'), <verdantrock_leads.management.service.ManagementService object at 0x000001CDF9ACBE10>)
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d19-start-green/test_hardlinked_store_is_never0')
+
+    def test_hardlinked_store_is_never_opened(managed,tmp_path):
+        import os
+        directory,_=managed
+>       os.link(directory/'crm.sqlite3',tmp_path/'linked.sqlite3')
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d19-start-green\\test_hardlinked_store_is_never0\\project\\data\\test_tmp\\d1_3_46339338-0c8e-4e46-8bf5-29e11cb73fda\\crm.sqlite3' -> 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d19-start-green\\test_hardlinked_store_is_never0\\linked.sqlite3'
+
+tests\test_d4_workspaces.py:128: PermissionError
+=========================== short test summary info ===========================
+FAILED tests/test_d4_workspaces.py::test_hardlinked_store_is_never_opened - P...
+1 failed, 19 passed in 34.61s

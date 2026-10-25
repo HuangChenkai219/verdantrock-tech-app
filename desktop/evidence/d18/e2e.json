@@ -1,0 +1,50 @@
+{
+  "stage": "D18",
+  "completed": true,
+  "checks": {
+    "native_identity_and_connection": true,
+    "native_scoped_grant": true,
+    "native_multicountry_create": true,
+    "native_run_pause_checkpoint": true,
+    "native_continue_same_runs_no_double_count": true,
+    "synthetic_not_net_new": true,
+    "native_auto_off_manual_still_allowed": true,
+    "native_stop_safe": true,
+    "native_emergency_stop": true,
+    "native_emergency_reopen": true,
+    "native_grant_permission_denied": true,
+    "entry:/leads/logs": true,
+    "entry:/leads/config": true,
+    "entry:/leads/sources": true,
+    "entry:/settings/module/leads": true,
+    "native_window_restart_readback": true,
+    "native_backend_restart_readback": true,
+    "no_page_runtime_errors": true,
+    "native_actual_scheduled_dispatch": true,
+    "native_unknown_write_original_receipt_no_resend": true,
+    "native_schedule_edit_hash_binding": true
+  },
+  "evidence_runs": {
+    "primary": "desktop/evidence/d18/native-2026-10-25T04-27-34-100Z.json",
+    "supplement": "desktop/evidence/d18/native-2026-10-25T04-40-47-096Z.json"
+  },
+  "primary_exe_sha256": "d65293ef56c4bf9028de5cf0d5ba9c744d1a8118fbc76b98e9980a982334d4ed",
+  "final_exe_sha256": "746b2a10c190d221a2ca71c94e4409fecbddeeffcd23e8e4fe6ac0a35b02eb13",
+  "records": {
+    "primary": {
+      "grant_id": "d89bd7bd-e08c-4e85-bad8-a16818cae002",
+      "employee_id": "7b721d50-1b1e-4535-b2f3-a3dbd4017e88",
+      "task_id": "70f67600-e738-4a82-ba4d-6d688993ef23"
+    },
+    "supplement": {
+      "task_id": "3b5dd1ae-b8f5-4e6a-884f-3f71bc879b18",
+      "fault_operation_id": "e66e6f65-f9ef-4c52-9298-9c7bed971115",
+      "supplement_task_id": "3b5dd1ae-b8f5-4e6a-884f-3f71bc879b18"
+    }
+  },
+  "native_evidence_scope": "Primary operations on earlier development EXE; only affected scheduler/metrics/unknown receipt rerun on final EXE. Unchanged actions reuse their explicit prior evidence; no full-page rerun claim.",
+  "real_provider_executions": 0,
+  "real_new_leads": 0,
+  "production_authorized": false,
+  "pageErrors": []
+}

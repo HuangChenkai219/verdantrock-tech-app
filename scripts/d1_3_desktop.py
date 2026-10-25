@@ -124,13 +124,16 @@ def prepare(*,review_writes=False,export_writes=False,configuration_writes=False
     return directory
 
 
-def api_child(directory, *, locked=False, stop_file=None):
+def api_child(directory, *, locked=False, stop_file=None, read_only_mode=False, startup_progress=None):
+    progress=startup_progress or (lambda stage:None)
+    progress('api_import_begin')
     import asyncio
     import uvicorn
     from starlette.responses import JSONResponse
     from verdantrock_leads.api.app import create_app
     from verdantrock_leads.api.contracts import ApiSettings
     from verdantrock_leads.api.auth import DevelopmentIdentity
+    progress('api_import_complete')
     settings=(ApiSettings(port=json.loads((directory/'desktop-connection.json').read_text())['port']) if locked else ApiSettings.model_validate_json((directory/'settings.json').read_text()))
     ids=[] if locked else [DevelopmentIdentity.model_validate(v) for v in json.loads((directory/'identities.json').read_text())]
     export_writes=not locked and json.loads((directory/'desktop-connection.json').read_text()).get('export_writes',False)
@@ -150,6 +153,10 @@ def api_child(directory, *, locked=False, stop_file=None):
             from d8_environment import compose
         if json.loads((directory/'d13-manifest.json').read_text()).get('d10_mode')=='approved_osm_package':
             from d10_environment import compose
+        if json.loads((directory/'d13-manifest.json').read_text()).get('d12_mode')=='received_acra_synthetic_test':
+            from d12_environment import compose
+        if json.loads((directory/'d13-manifest.json').read_text()).get('d18_mode')=='collection_control_offline':
+            from d18_environment import compose
         from verdantrock_leads.management.publication import PublicationService
         publication=PublicationService(management,compose(directory),isolated_root=directory)
     crm_writes=not locked and json.loads((directory/'desktop-connection.json').read_text()).get('crm_writes',False)
@@ -183,11 +190,15 @@ def api_child(directory, *, locked=False, stop_file=None):
                 if page['next_offset'] is None:return values
             raise ValueError('employee_directory_unavailable')
         material=MaterialService(MaterialRepository(directory/'material.sqlite3',isolated_root=directory),employee_directory=material_employees)
+    progress('services_composed')
     app=create_app(settings,identities=ids,management=management,identity_adapter=FixtureIdentityAdapter() if management else None,publication=publication,crm=crm,material=material)
+    progress('routes_created')
     review_writes=not locked and json.loads((directory/'desktop-connection.json').read_text()).get('review_writes',False)
     system_writes=not locked and json.loads((directory/'desktop-connection.json').read_text()).get('system_writes',False)
     @app.middleware('http')
     async def read_only(request,call_next):
+        if read_only_mode and request.method!='GET':
+            return JSONResponse({'api_version':'lead-http.v1','error':{'code':'d11_read_only','fields':[]},'request_id':str(uuid4())},status_code=403)
         if request.method!='GET':
             permitted=review_writes and request.method=='POST' and re.fullmatch(r'/v1/reviews/registrations/[0-9a-f-]{36}',request.url.path)
             if permitted:
@@ -210,6 +221,11 @@ def api_child(directory, *, locked=False, stop_file=None):
                     re.fullmatch(r'/v1/publications/[0-9a-f-]{36}/(validate|decision|publish|handoff|reconcile)',request.url.path) or
                     re.fullmatch(r'/v1/authorization-requests/[0-9a-f-]{36}/decision',request.url.path))) or
                     (request.method=='PUT' and re.fullmatch(r'/v1/worker/plans/[0-9a-f-]{36}',request.url.path))):permitted=True
+            if control_writes and request.method=='POST' and request.url.path=='/v1/experience/acra-csv/receive':permitted=True
+            if (control_writes and json.loads((directory/'d13-manifest.json').read_text()).get('d18_mode')=='collection_control_offline'
+                    and request.method=='POST' and (request.url.path in {'/v1/collection-control/tasks','/v1/collection-control/grants','/v1/collection-control/emergency'}
+                    or re.fullmatch(r'/v1/collection-control/tasks/[0-9a-f-]{36}/actions/(start|auto_enable|auto_disable|pause|continue|stop)',request.url.path)
+                    or re.fullmatch(r'/v1/collection-control/grants/[0-9a-f-]{36}/revoke',request.url.path))):permitted=True
             if crm_writes and ((request.method=='POST' and (request.url.path in {'/v1/crm/customers','/v1/crm/followups','/v1/crm/opportunities','/v1/crm/exports','/v1/crm/lead-links','/v1/crm/lead-links/preview'} or re.fullmatch(r'/v1/crm/lead-links/[0-9a-f-]{36}/unlink',request.url.path))) or (request.method=='PUT' and re.fullmatch(r'/v1/crm/(customers|opportunities)/[0-9a-f-]{36}',request.url.path))):permitted=True
             if material_writes and ((request.method=='POST' and (re.fullmatch(r'/v1/material/(products|projects|templates|formulas|trials|folders|plans|results|files)',request.url.path) or re.fullmatch(r'/v1/material/files/[0-9a-f-]{36}/versions',request.url.path))) or
                     (request.method=='PUT' and re.fullmatch(r'/v1/material/(products|projects|templates|formulas|trials|folders|plans|results|files)/[0-9a-f-]{36}',request.url.path))):permitted=True
@@ -221,7 +237,7 @@ def api_child(directory, *, locked=False, stop_file=None):
             operation=request.headers.get('idempotency-key','')
             is_export=request.url.path=='/v1/exports'
             is_configuration=request.url.path.startswith('/v1/configurations')
-            is_control=request.url.path.startswith(('/v1/worker/','/v1/publications','/v1/authorization-requests'))
+            is_control=request.url.path.startswith(('/v1/worker/','/v1/publications','/v1/authorization-requests','/v1/collection-control/'))
             with (directory/('control-transport.jsonl' if is_control else 'configuration-transport.jsonl' if is_configuration else 'export-transport.jsonl' if is_export else 'review-transport.jsonl')).open('a',encoding='utf-8') as log:
                 log.write(json.dumps({'operation_id':operation,'status':response.status_code})+'\n')
             faults=directory/('d14c-faults.json' if is_control else 'd14c1-faults.json' if is_configuration else 'd14b-faults.json' if is_export else 'd14a-faults.json')
@@ -236,9 +252,14 @@ def api_child(directory, *, locked=False, stop_file=None):
     server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=settings.port,access_log=False,
         log_level='error',proxy_headers=False,server_header=False))
     def stop():
+        while not server.started and not server.should_exit and not (stop_file or directory/'api.stop').exists():time.sleep(.05)
+        if server.started:
+            import faulthandler
+            faulthandler.cancel_dump_traceback_later()
+            progress('listener_started')
         while not (stop_file or directory/'api.stop').exists():time.sleep(.2)
         server.should_exit=True
-    threading.Thread(target=stop,daemon=True).start();server.run()
+    threading.Thread(target=stop,daemon=True).start();progress('event_loop_begin');server.run()
 
 
 def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
@@ -264,6 +285,10 @@ def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
             from d8_environment import compose
         if manifest.get('d10_mode')=='approved_osm_package':
             from d10_environment import compose
+        if manifest.get('d12_mode')=='received_acra_synthetic_test':
+            from d12_environment import compose
+        if manifest.get('d18_mode')=='collection_control_offline':
+            from d18_environment import compose
         service=compose(directory)
         if initialize:waiting_fixtures(service,directory)
     stop=threading.Event()
@@ -272,7 +297,7 @@ def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
         stop.set()
     threading.Thread(target=watch,daemon=True).start()
     # No provider registry exists. Only unconsumed fixture work could run; no real HTTP handler can execute.
-    if idle and manifest.get('d6_mode')!='offline_compiled' and manifest.get('d8_mode')!='retained_acra_replay' and manifest.get('d10_mode')!='approved_osm_package':
+    if idle and manifest.get('d6_mode')!='offline_compiled' and manifest.get('d8_mode')!='retained_acra_replay' and manifest.get('d10_mode')!='approved_osm_package' and manifest.get('d12_mode')!='received_acra_synthetic_test' and manifest.get('d18_mode')!='collection_control_offline':
         stop.wait();result={'worker_state':'paused_by_workspace_policy','automatic_execution':False}
     else:result=Worker(service,stop_event=stop).serve(poll_seconds=.3)
     ((stop_file.parent if stop_file else directory)/'worker-receipt.json').write_text(json.dumps(result|{'external_http_requests':0,'synthetic':True}),encoding='utf-8')

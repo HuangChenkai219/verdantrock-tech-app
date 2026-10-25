@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_country_limited_admin_cannot_change_global_emergency_gate ________
+
+env = {'worker': <verdantrock_leads.worker.service.WorkerService object at 0x0000019E5D8F38C0>, 'management': <verdantrock_l...rcher': Principal(employee_id='6ee41e66-f2ae-4495-8649-66e5c95509dd', role='researcher', countries=['SG', 'MY'])}, ...}
+
+    def test_country_limited_admin_cannot_change_global_emergency_gate(env):
+        from verdantrock_leads.worker.autonomy_contracts import EmergencyBody
+        row=env['management'].bootstrap_employee(EmployeeWrite(issuer='https://fixture.invalid',subject='limited-admin',
+            display_name='SG limited admin',role='admin',countries=['SG']))
+        actor=Principal(employee_id=row['id'],role='admin',countries=['SG'])
+>       assert env['control'].catalog(actor)['capabilities']['can_emergency'] is False
+E       assert True is False
+
+tests\test_d18_autonomy.py:228: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_autonomy.py::test_country_limited_admin_cannot_change_global_emergency_gate
+1 failed in 8.14s

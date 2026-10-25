@@ -11,7 +11,7 @@ pub(crate) fn fault(code:&str,status:u16)->Fault { Fault {status,code:code.into(
 struct Connection { port:u16, token:String, expires_at:String, development_only:bool, #[serde(default)] review_writes:bool, #[serde(default)] export_writes:bool, #[serde(default)] configuration_writes:bool, #[serde(default)] control_writes:bool, #[serde(default)] crm_writes:bool, #[serde(default)] material_writes:bool, #[serde(default)] system_writes:bool }
 pub struct Bridge { connection:Result<Connection, String>, client:reqwest::Client, dispatched:Mutex<HashSet<String>>, pub(crate) saves:Mutex<std::collections::HashMap<String,Value>> }
 
-fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Result<(),Fault>{
+pub(crate) fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Result<(),Fault>{
     let mut keys=dispatched.lock().map_err(|_|fault("review_delivery_unavailable",503))?;
     if keys.contains(key){return Err(fault("review_result_query_required",0));}
     if keys.len()>=1000{return Err(fault("review_delivery_limit",503));}
@@ -158,7 +158,7 @@ impl Bridge {
                 if !config.configuration_writes{return Err(fault("configuration_writes_disabled",403));}
                 let mut request=if revision.is_empty(){self.client.post(url)}else{self.client.put(url).header("If-Match",format!("\"{revision}\""))};
                 request=request.header("Idempotency-Key",key).json(&body);request
-            }else if path.starts_with("/v1/experience/") || path.starts_with("/v1/reviews/relationships/") || path.starts_with("/v1/worker/") || path=="/v1/publications" || path.starts_with("/v1/publications/") || path=="/v1/authorization-requests" || path.starts_with("/v1/authorization-requests/") {
+            }else if path.starts_with("/v1/collection-control/") || path.starts_with("/v1/experience/") || path.starts_with("/v1/reviews/relationships/") || path.starts_with("/v1/worker/") || path=="/v1/publications" || path.starts_with("/v1/publications/") || path=="/v1/authorization-requests" || path.starts_with("/v1/authorization-requests/") {
                 if !config.control_writes{return Err(fault("control_writes_disabled",403));}
                 let update=path.strip_prefix("/v1/worker/plans/").is_some_and(|id|identifier(id).is_ok());
                 let mut request=if update{self.client.put(url)}else{self.client.post(url)};
@@ -215,6 +215,37 @@ impl Bridge {
     }
     pub(crate) fn reserve_control(&self,key:&str)->Result<(),Fault>{
         reserve_delivery(&self.dispatched,&format!("control:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("control_result_query_required",0)}else{e})
+    }
+    pub(crate) fn csv_identity_fingerprint(&self)->Result<String,Fault>{
+        use sha2::{Digest,Sha256};
+        let c=self.connection.as_ref().map_err(|code|fault(code,503))?;
+        Ok(format!("{:x}",Sha256::digest(format!("{}:{}:{}:{}:{}",c.port,c.token,c.expires_at,c.development_only,c.control_writes).as_bytes())))
+    }
+    pub(crate) fn ensure_csv_write(&self)->Result<(),Fault>{
+        let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
+        if !config.control_writes{return Err(fault("control_writes_disabled",403));}
+        let expires=chrono::DateTime::parse_from_rfc3339(&config.expires_at).map_err(|_|fault("connection_config_invalid",503))?;
+        if expires<=chrono::Utc::now(){return Err(fault("development_session_expired",401));}Ok(())
+    }
+    pub(crate) async fn upload_acra_csv(&self,key:&str,metadata:&crate::acra_csv::Metadata,size:u64,sha:&str,body:reqwest::Body)->Result<Value,Fault>{
+        self.ensure_csv_write()?;identifier(key)?;crate::acra_csv::checked_metadata(metadata)?;
+        if size==0||size>crate::acra_csv::MAXIMUM{return Err(fault("file_size_invalid",422));}
+        let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
+        let header=serde_json::to_string(metadata).map_err(|_|fault("invalid_csv_metadata",422))?;
+        let url=format!("http://127.0.0.1:{}/v1/experience/acra-csv/receive",config.port);
+        let mut response=self.client.post(url).bearer_auth(&config.token).header("Idempotency-Key",key)
+            .header("Content-Type","text/csv").header("Content-Length",size).header("X-Content-SHA256",sha)
+            .header("X-ACRA-CSV-Metadata",header).timeout(Duration::from_secs(150)).body(body)
+            .send().await.map_err(|e|fault(if e.is_timeout(){"csv_result_unknown"}else{"api_disconnected"},0))?;
+        let status=response.status().as_u16();let mut bytes=Vec::new();
+        while let Some(chunk)=response.chunk().await.map_err(|_|fault("csv_result_unknown",0))?{
+            if bytes.len()+chunk.len()>65536{return Err(fault("response_too_large",502));}bytes.extend_from_slice(&chunk);
+        }
+        let value:Value=serde_json::from_slice(&bytes).map_err(|_|fault("invalid_api_response",502))?;
+        if value["api_version"]!="lead-http.v1"{return Err(fault("contract_mismatch",502));}
+        if !matches!(status,200|201){let code=value["error"]["code"].as_str().filter(|v|v.len()<=80&&v.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||c==b'_')).unwrap_or("api_error");return Err(fault(code,status));}
+        if value["data"]["operation_id"]!=key||value["data"]["file_sha256"]!=sha||value["data"]["state"]!="PENDING_INDEPENDENT_SOURCE_REVIEW"{return Err(fault("csv_result_unknown",0));}
+        Ok(value)
     }
     pub(crate) fn reserve_system(&self,key:&str)->Result<(),Fault>{
         reserve_delivery(&self.dispatched,&format!("system:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("system_result_query_required",0)}else{e})

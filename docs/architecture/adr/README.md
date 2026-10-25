@@ -30,3 +30,9 @@ ADR-0001–0006从Proposed变为Accepted，创建日期、背景、决策正文�
 一般基线内业务任务不必重新批准整个架构。重大变更先作影响评估，新增ADR或记录Supersedes关系；经批准后旧ADR可标Superseded并指向替代记录，正文与历史不可直接覆盖。详细触发条件和基线版本规则见 [基线](../ARCHITECTURE_BASELINE.md)。
 
 返回 [设计报告](../README.md)；[正式批准验收](../ARCHITECTURE_ACCEPTANCE_REPORT.md)。
+
+## 2026-10-24 决策澄清：日常采集与开发试运行
+
+负责人新增的[长期运行产品要求](../../product/LEAD_COLLECTION_DAILY_OPERATIONS.md)落实ADR-0003已接受的Standing Execution Authorization，并沿用现有模块化API、来源许可、统一存储/审计及独立Worker。管理员集中批准范围，获授权员工范围内常规执行不需逐次负责人批准；单次GET批准仅为开发试运行。
+
+这是基线内产品细化及待开发安排，不新增或替换六项Accepted ADR，不更改其正文、批准日期或基线哈希，不签发常设/生产授权。D16现有精确请求、独立联网、封存和Worker审批仍有效；来源稳定后的集中业务阶段才实现并统一验收日常采集控制，正式身份与未来部署保持原边界。

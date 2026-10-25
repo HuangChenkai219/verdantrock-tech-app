@@ -38,6 +38,8 @@ class PublicationService:
         from ..worker.compiled_provider import OfflineCompiledRegistry,OfflineCompiledProvider
         from ..worker.retained_provider import RetainedRegistry,RetainedAcraProvider
         from ..worker.osm_package_provider import OsmPackageRegistry,OsmPackageProvider
+        from ..worker.received_acra_provider import ReceivedAcraRegistry,ReceivedAcraProvider
+        from ..worker.csv_acra_provider import CsvAcraRegistry,CsvAcraProvider
         root=Path(isolated_root).resolve()
         acra=(type(worker.provider_registry) is ProviderRegistry and type(worker.provider_registry.adapter) is AcraProvider and
             type(worker.provider_registry.adapter.transport) is OfflineAcraTransport)
@@ -45,7 +47,9 @@ class PublicationService:
             worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
         retained=(type(worker.provider_registry) is RetainedRegistry and type(worker.provider_registry.adapter) is RetainedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
         osm_package=(type(worker.provider_registry) is OsmPackageRegistry and type(worker.provider_registry.adapter) is OsmPackageProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
-        if not acra and not compiled and not retained and not osm_package:
+        received=(type(worker.provider_registry) is ReceivedAcraRegistry and type(worker.provider_registry.adapter) is ReceivedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        csv_received=(type(worker.provider_registry) is CsvAcraRegistry and type(worker.provider_registry.adapter) is CsvAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        if not acra and not compiled and not retained and not osm_package and not received and not csv_received:
             raise ApiError('real_network_disabled',403)
         adapter=worker.provider_registry.adapter
         paths=(management.path,worker.path,adapter.database)+( (adapter.store.path,) if acra else ())
@@ -84,6 +88,10 @@ class PublicationService:
             mode='isolated_acra_protocol'
             from ..worker.retained_provider import RetainedAcraProvider
             if type(self.adapter) is RetainedAcraProvider:mode='isolated_retained_acra_replay'
+            from ..worker.received_acra_provider import ReceivedAcraProvider
+            if type(self.adapter) is ReceivedAcraProvider:mode='isolated_received_acra_test' if self.adapter.source.synthetic else 'isolated_received_acra_observation'
+            from ..worker.csv_acra_provider import CsvAcraProvider
+            if type(self.adapter) is CsvAcraProvider:mode='isolated_reviewed_csv_test' if self.adapter.source.synthetic else 'isolated_reviewed_csv_observation'
         else:
             from ..worker.compiled_provider import OfflineCompiledProvider
             from ..worker.osm_package_provider import OsmPackageProvider

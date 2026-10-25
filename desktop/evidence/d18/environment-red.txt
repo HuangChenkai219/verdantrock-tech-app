@@ -1,0 +1,52 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+__ test_composition_rejects_wrong_mode_before_opening_any_database[change0] ___
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d18-environment-red/test_composition_rejects_wrong0')
+change = {'d18_mode': 'other'}
+
+    @pytest.mark.parametrize('change',[{'d18_mode':'other'},{'real_network_enabled':True},{'control_writes':False},{'directory':'wrong'}])
+    def test_composition_rejects_wrong_mode_before_opening_any_database(tmp_path,change):
+>       from d18_environment import compose
+E       ModuleNotFoundError: No module named 'd18_environment'
+
+tests\test_d18_environment.py:12: ModuleNotFoundError
+__ test_composition_rejects_wrong_mode_before_opening_any_database[change1] ___
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d18-environment-red/test_composition_rejects_wrong1')
+change = {'real_network_enabled': True}
+
+    @pytest.mark.parametrize('change',[{'d18_mode':'other'},{'real_network_enabled':True},{'control_writes':False},{'directory':'wrong'}])
+    def test_composition_rejects_wrong_mode_before_opening_any_database(tmp_path,change):
+>       from d18_environment import compose
+E       ModuleNotFoundError: No module named 'd18_environment'
+
+tests\test_d18_environment.py:12: ModuleNotFoundError
+__ test_composition_rejects_wrong_mode_before_opening_any_database[change2] ___
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d18-environment-red/test_composition_rejects_wrong2')
+change = {'control_writes': False}
+
+    @pytest.mark.parametrize('change',[{'d18_mode':'other'},{'real_network_enabled':True},{'control_writes':False},{'directory':'wrong'}])
+    def test_composition_rejects_wrong_mode_before_opening_any_database(tmp_path,change):
+>       from d18_environment import compose
+E       ModuleNotFoundError: No module named 'd18_environment'
+
+tests\test_d18_environment.py:12: ModuleNotFoundError
+__ test_composition_rejects_wrong_mode_before_opening_any_database[change3] ___
+
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d18-environment-red/test_composition_rejects_wrong3')
+change = {'directory': 'wrong'}
+
+    @pytest.mark.parametrize('change',[{'d18_mode':'other'},{'real_network_enabled':True},{'control_writes':False},{'directory':'wrong'}])
+    def test_composition_rejects_wrong_mode_before_opening_any_database(tmp_path,change):
+>       from d18_environment import compose
+E       ModuleNotFoundError: No module named 'd18_environment'
+
+tests\test_d18_environment.py:12: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_d18_environment.py::test_composition_rejects_wrong_mode_before_opening_any_database[change0]
+FAILED tests/test_d18_environment.py::test_composition_rejects_wrong_mode_before_opening_any_database[change1]
+FAILED tests/test_d18_environment.py::test_composition_rejects_wrong_mode_before_opening_any_database[change2]
+FAILED tests/test_d18_environment.py::test_composition_rejects_wrong_mode_before_opening_any_database[change3]
+4 failed in 1.08s

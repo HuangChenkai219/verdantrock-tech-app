@@ -1,5 +1,6 @@
 """Durable M3 application boundary. All mutating operations are isolated-only."""
 from datetime import datetime,timedelta,timezone
+from contextlib import contextmanager
 import json
 import sqlite3
 from pathlib import Path
@@ -31,6 +32,10 @@ class WorkerService:
         from .compiled_provider import OfflineCompiledRegistry
         from .retained_provider import RetainedRegistry
         from .osm_package_provider import OsmPackageRegistry
+        from .received_acra_provider import ReceivedAcraRegistry
+        from .csv_acra_provider import CsvAcraRegistry
+        if spec.handler=='provider' and type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry}:
+            self.provider_registry.validate(spec,self.path);return
         if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
             self.provider_registry.validate(spec,self.path);return
         if spec.handler=='provider' and type(self.provider_registry) is RetainedRegistry:
@@ -72,6 +77,54 @@ class WorkerService:
         if code not in CODES and code not in {'queued','claimed','heartbeat','checkpoint','recovered','paused','enabled','authorized','revoked','version_locked','request_reserved','resumed'}:
             code='handler_failed'
         con.execute('INSERT INTO worker_events(run_id,code,created_at) VALUES(?,?,?)',(identity,code,stamp(self.clock())))
+
+    @contextmanager
+    def _control_connection(self,connection=None):
+        if connection is not None:yield connection
+        else:
+            with self.store.connect(True) as con:yield con
+
+    def _require_controls(self,con):
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='worker_emergency'").fetchone():
+            raise WorkerError('schema_version')
+
+    def emergency_state(self,provider='*',*,connection=None):
+        self._validate_emergency_provider(provider)
+        if connection is None:
+            with self.store.connect() as con:return self.emergency_state(provider,connection=con)
+        self._require_controls(connection)
+        row=connection.execute('SELECT * FROM worker_emergency WHERE provider=?',(provider,)).fetchone()
+        if not row:return dict(provider=provider,stopped=False,revision=0,actor=None,reason=None,updated_at=None)
+        value=dict(row);value['stopped']=bool(value['stopped']);return value
+
+    @staticmethod
+    def _validate_emergency_provider(provider):
+        import re
+        if not isinstance(provider,str) or not re.fullmatch(r'\*|[a-z0-9_-]{1,60}',provider):raise WorkerError('invalid_input')
+
+    def control_emergency(self,provider,stopped,actor,reason,expected_revision,*,connection=None):
+        self._validate_emergency_provider(provider)
+        if (type(stopped) is not bool or type(expected_revision) is not int or expected_revision<0 or
+            not isinstance(actor,str) or not 1<=len(actor.strip())<=120 or
+            not isinstance(reason,str) or not 1<=len(reason.strip())<=500 or
+            any(ord(c)<32 for c in actor+reason)):raise WorkerError('invalid_input')
+        with self._control_connection(connection) as con:
+            state=self.emergency_state(provider,connection=con)
+            if state['revision']!=expected_revision:raise WorkerError('revision_conflict')
+            revision=expected_revision+1;now=stamp(self.clock())
+            con.execute('''INSERT INTO worker_emergency VALUES(?,?,?,?,?,?)
+                ON CONFLICT(provider) DO UPDATE SET stopped=excluded.stopped,revision=excluded.revision,
+                actor=excluded.actor,reason=excluded.reason,updated_at=excluded.updated_at''',
+                (provider,int(stopped),revision,actor,reason,now))
+            con.execute('INSERT INTO worker_control_audit(provider,stopped,revision,actor,reason,created_at) VALUES(?,?,?,?,?,?)',
+                (provider,int(stopped),revision,actor,reason,now))
+            return self.emergency_state(provider,connection=con)
+
+    def _emergency_gate(self,con,provider):
+        # Legacy authorities remain readable without implicit migration.
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='worker_emergency'").fetchone():return
+        if con.execute('SELECT 1 FROM worker_emergency WHERE provider IN (?,?) AND stopped=1',('*',provider)).fetchone():
+            raise WorkerError('emergency_stopped')
 
     def create_plan(self,spec:TaskSpec,*,enabled=False):
         spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
@@ -173,6 +226,7 @@ class WorkerService:
         if old:
             if kind!='schedule' and old['scope_hash']!=p['scope_hash']:raise WorkerError('operation_conflict')
             return identity
+        self._emergency_gate(con,TaskSpec.model_validate_json(p['spec_json']).provider)
         con.execute('INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,authorization_id,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)',
             (identity,p['id'],key,kind,p['spec_json'],p['scope_hash'],p['authorization_id'],'queued',stamp(self.clock())))
         self._event(con,identity,'queued');return identity
@@ -193,16 +247,33 @@ class WorkerService:
             plans=con.execute('SELECT * FROM worker_plans WHERE enabled=1 AND next_run_at<=? ORDER BY next_run_at',(stamp(now),)).fetchall()
             for p in plans:
                 spec=TaskSpec.model_validate_json(p['spec_json']);due=datetime.fromisoformat(p['next_run_at'])
+                try:self._emergency_gate(con,spec.provider)
+                except WorkerError as error:
+                    if error.code=='emergency_stopped':continue
+                    raise
                 if spec.schedule.missed_policy=='coalesce':due=latest_due(spec.schedule,due,now)
                 if spec.schedule.missed_policy=='coalesce' or (now-due).total_seconds()<=spec.schedule.grace_seconds:
                     day=due.astimezone(__import__('zoneinfo').ZoneInfo(spec.schedule.timezone)).date().isoformat()
-                    ids.append(self._enqueue(con,p,'daily:'+day,'schedule'))
+                    slot=stamp(due) if spec.schedule.local_times is not None else day
+                    ids.append(self._enqueue(con,p,'daily:'+slot,'schedule'))
                 con.execute('UPDATE worker_plans SET next_run_at=? WHERE id=?',(stamp(next_occurrence(spec.schedule,now)),p['id']))
         return ids
 
     def _authorization(self,con,row,*,starting=False):
+        spec=TaskSpec.model_validate_json(row['spec_json'])
+        self._emergency_gate(con,spec.provider)
+        try:
+            from .autonomy import check_run
+        except ImportError:
+            # A missing control service can never turn a delegated D18 run into
+            # a legacy-only grant. Both scheduled and manual child runs belong
+            # to their persisted child plan.
+            if con.execute("SELECT 1 FROM sqlite_master WHERE name='worker_collection_children'").fetchone():
+                if con.execute('SELECT 1 FROM worker_collection_children WHERE plan_id=? OR run_id=?',
+                    (row['plan_id'],row['id'])).fetchone():raise WorkerError('authorization_missing')
+        else:check_run(self,con,row)
         p=con.execute('SELECT * FROM worker_plans WHERE id=?',(row['plan_id'],)).fetchone()
-        if not p['enabled']:raise WorkerError('plan_paused')
+        if not p:raise WorkerError('not_found')
         if p['scope_hash']!=row['scope_hash']:raise WorkerError('scope_changed')
         if con.execute("SELECT 1 FROM worker_runs WHERE scope_hash=? AND id!=? AND status='needs_reconciliation'",(row['scope_hash'],row['id'])).fetchone():
             raise WorkerError('unsafe_resume')
@@ -231,7 +302,11 @@ class WorkerService:
         if not r:raise WorkerError('not_found')
         if r['deadline'] is not None and self.clock().timestamp()>=r['deadline']:raise WorkerError('task_timeout')
         if r['status']!='running' or r['lease_token']!=token or r['lease_until']<=self.clock().timestamp():raise WorkerError('lease_lost')
-        if r['cancel_requested']:raise WorkerError('cancelled')
+        # A known response may still settle its existing transaction. No new
+        # request can reserve while external_pending remains set.
+        if not r['external_pending']:
+            if r['cancel_requested']:raise WorkerError('cancelled')
+            if 'pause_requested' in r.keys() and r['pause_requested']:raise WorkerError('run_paused')
         self._authorization(con,r)
         return r
 
@@ -243,6 +318,16 @@ class WorkerService:
         row=self.run(identity);spec=TaskSpec.model_validate(row['spec'])
         from .retained_provider import RetainedRegistry
         from .osm_package_provider import OsmPackageRegistry
+        from .received_acra_provider import ReceivedAcraRegistry
+        from .csv_acra_provider import CsvAcraRegistry
+        if spec.handler=='provider' and type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry}:
+            adapter=self.provider_registry.adapter;receipt=adapter.ingress.receipt(spec.provider,identity)
+            synthetic=receipt['synthetic'] if receipt else adapter.source.synthetic
+            return dict(execution_id=identity,worker_status=row['status'],synthetic=synthetic,
+                storage_scope='synthetic_test' if synthetic else 'isolated_business',production_authorized=False,
+                input_origin=receipt['input_origin'] if receipt else None,new_collection=bool(receipt and receipt['new_collection']),
+                ingested=bool(receipt and receipt['ingested']),business_ingested=bool(receipt and receipt['business_ingested']),
+                persistence=receipt,records=[],blocked_reason=None if receipt else 'no_committed_target_receipt')
         if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
             # Original durable receipts remain queryable after execution permission expires.
             from ..lead_collection.osm_ingress import OsmIngress
@@ -281,11 +366,12 @@ class WorkerService:
     def claim(self,worker_id,*,lease_seconds=30):
         if not 1<=lease_seconds<=300:raise WorkerError('invalid_input')
         with self.store.connect(True) as con:
-            rows=con.execute('SELECT r.* FROM worker_runs r JOIN worker_plans p ON r.plan_id=p.id WHERE r.status=? AND p.enabled=1 ORDER BY r.created_at LIMIT 1000',('queued',)).fetchall()
+            rows=con.execute('SELECT r.* FROM worker_runs r WHERE r.status=? ORDER BY r.created_at LIMIT 1000',('queued',)).fetchall()
             for r in rows:
                 if con.execute("SELECT 1 FROM worker_runs WHERE plan_id=? AND status='running'",(r['plan_id'],)).fetchone():continue
                 try:self._authorization(con,r,starting=True)
                 except WorkerError as e:
+                    if e.code=='emergency_stopped':continue
                     self._terminal(con,r,'blocked',e.code);continue
                 now=self.clock();spec=TaskSpec.model_validate_json(r['spec_json']);token=str(uuid4())
                 deadline=r['deadline'] or now.timestamp()+spec.timeout_seconds
@@ -349,6 +435,13 @@ class WorkerService:
             if used[0]>=g.maximum_requests or per_run>=min(g.maximum_requests_per_run,spec.limits.max_requests) or daily>=g.maximum_requests_per_day:raise WorkerError('request_budget')
             if used[1]+cost>g.maximum_cost_microusd:raise WorkerError('cost_budget')
             if r['external_pending']:raise WorkerError('unsafe_resume')
+            try:
+                from .autonomy import check_reservation
+            except ImportError:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='worker_collection_children'").fetchone():
+                    if con.execute('SELECT 1 FROM worker_collection_children WHERE plan_id=? OR run_id=?',
+                        (r['plan_id'],r['id'])).fetchone():raise WorkerError('authorization_missing')
+            else:check_reservation(self,con,r,provider,operation,cost)
             con.execute('UPDATE worker_runs SET external_pending=1 WHERE id=?',(identity,));self._event(con,identity,'request_reserved')
         return UsageLedger(self.path,initialize=False,reservation_guard=guard,clock=self.clock)
 
@@ -379,6 +472,8 @@ class WorkerService:
     def _terminal(self,con,r,status,code):
         from .retained_provider import RetainedRegistry
         from .osm_package_provider import OsmPackageRegistry
+        from .received_acra_provider import ReceivedAcraRegistry
+        from .csv_acra_provider import CsvAcraRegistry
         spec=TaskSpec.model_validate_json(r['spec_json'])
         osm_real=False
         if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
@@ -392,19 +487,57 @@ class WorkerService:
             actual_requests=used,processed_records=count,known_total_records=None,
             synthetic=spec.handler!='local_query' and not (
                 spec.handler=='provider' and (spec.provider=='sg_acra' and type(self.provider_registry) is RetainedRegistry
-                or osm_real)))
+                or osm_real or type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry} and not self.provider_registry.adapter.source.synthetic)))
         con.execute('UPDATE worker_runs SET status=?,error_code=?,receipt_json=?,ended_at=?,lease_token=NULL,lease_until=NULL WHERE id=?',
             (status,code if code in CODES else 'handler_failed',receipt.model_dump_json(),stamp(self.clock()),r['id']))
         self._event(con,r['id'],code)
         if status in {'completed','skip_unchanged'}:con.execute('UPDATE worker_plans SET last_success_at=? WHERE id=?',(stamp(self.clock()),r['plan_id']))
 
     def finish(self,identity,token,status,code='completed'):
-        if status not in {'completed','partial','waiting','skip_unchanged','failed','blocked','cancelled','needs_reconciliation'}:raise WorkerError('invalid_input')
+        if status not in {'completed','partial','waiting','skip_unchanged','failed','blocked','cancelled','needs_reconciliation','paused'}:raise WorkerError('invalid_input')
         with self.store.connect(True) as con:
             r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
             if not r or r['lease_token']!=token or r['status']!='running' or r['lease_until']<=self.clock().timestamp():raise WorkerError('lease_lost')
             if r['external_pending']:status='needs_reconciliation';code='unsafe_resume'
+            elif r['cancel_requested']:status='cancelled';code='cancelled'
+            elif 'pause_requested' in r.keys() and r['pause_requested']:
+                self._pause_at_checkpoint(con,r);return
+            elif status=='paused':raise WorkerError('unsafe_resume')
             self._terminal(con,r,status,code)
+
+    def _pause_at_checkpoint(self,con,row):
+        con.execute("""UPDATE worker_runs SET status='paused',paused_at=?,pause_requested=1,
+            lease_token=NULL,lease_until=NULL,ended_at=NULL,error_code='run_paused',receipt_json=NULL WHERE id=?""",
+            (stamp(self.clock()),row['id']))
+        self._event(con,row['id'],'run_paused')
+
+    def pause_run(self,identity,*,connection=None):
+        with self._control_connection(connection) as con:
+            self._require_controls(con)
+            r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+            if not r:raise WorkerError('not_found')
+            if r['status'] in {'queued','waiting'}:
+                if r['external_pending']:self._terminal(con,r,'needs_reconciliation','unsafe_resume')
+                else:self._pause_at_checkpoint(con,r)
+            elif r['status']=='running':
+                con.execute('UPDATE worker_runs SET pause_requested=1 WHERE id=?',(identity,))
+                self._event(con,identity,'run_paused')
+            elif r['status']!='paused':raise WorkerError('unsafe_resume')
+            return self._run_value(con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone())
+
+    def continue_run(self,identity,*,connection=None):
+        with self._control_connection(connection) as con:
+            self._require_controls(con)
+            r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+            if not r or r['status']!='paused' or r['external_pending'] or r['cancel_requested']:
+                raise WorkerError('unsafe_resume')
+            self._authorization(con,r)
+            elapsed=max(0,(self.clock()-datetime.fromisoformat(r['paused_at'])).total_seconds()) if r['paused_at'] else 0
+            con.execute("""UPDATE worker_runs SET status='queued',pause_requested=0,paused_at=NULL,
+                ended_at=NULL,error_code=NULL,receipt_json=NULL,deadline=CASE WHEN deadline IS NULL THEN NULL ELSE deadline+? END
+                WHERE id=?""",(elapsed,identity))
+            self._event(con,identity,'resumed')
+            return self._run_value(con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone())
 
     def release(self,identity,token):
         with self.store.connect(True) as con:
@@ -421,18 +554,24 @@ class WorkerService:
                 pending=con.execute("SELECT 1 FROM provider_usage WHERE run_id=? AND status='reserved'",(r['id'],)).fetchone()
                 if r['external_pending'] or pending:self._terminal(con,r,'needs_reconciliation','unsafe_resume')
                 elif r['cancel_requested']:self._terminal(con,r,'cancelled','cancelled')
+                elif 'pause_requested' in r.keys() and r['pause_requested']:self._pause_at_checkpoint(con,r)
                 elif r['deadline']<=self.clock().timestamp():self._terminal(con,r,'failed','task_timeout')
                 else:
                     con.execute("UPDATE worker_runs SET status='queued',lease_token=NULL,lease_until=NULL WHERE id=?",(r['id'],));self._event(con,r['id'],'recovered')
                 count+=1
         return count
 
-    def cancel(self,identity):
-        with self.store.connect(True) as con:
+    def cancel(self,identity,*,connection=None):
+        with self._control_connection(connection) as con:
             r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
             if not r:raise WorkerError('not_found')
-            if r['status'] in {'queued','waiting'}:self._terminal(con,r,'cancelled','cancelled')
-            elif r['status']=='running':con.execute('UPDATE worker_runs SET cancel_requested=1 WHERE id=?',(identity,))
+            if r['status'] in {'queued','waiting','paused'}:
+                if r['external_pending']:self._terminal(con,r,'needs_reconciliation','unsafe_resume')
+                else:self._terminal(con,r,'cancelled','cancelled')
+            elif r['status']=='running':
+                con.execute('UPDATE worker_runs SET cancel_requested=1 WHERE id=?',(identity,))
+                self._event(con,identity,'cancelled')
+            return self._run_value(con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone())
 
     def resume(self,identity):
         with self.store.connect(True) as con:
@@ -441,12 +580,17 @@ class WorkerService:
             self._authorization(con,r)
             con.execute("UPDATE worker_runs SET status='queued',ended_at=NULL WHERE id=?",(identity,));self._event(con,identity,'resumed')
 
-    def run(self,identity,*,internal=False):
-        with self.store.connect() as con:r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
-        if not r:raise WorkerError('not_found')
+    @staticmethod
+    def _run_value(r,*,internal=False):
         v=dict(r);v['execution_id']=v.pop('id')
         for source,dest in [('spec_json','spec'),('checkpoint_json','checkpoint'),('receipt_json','receipt')]:v[dest]=json.loads(v.pop(source)) if v[source] else None
         if not internal:v.pop('lease_token',None)
+        return v
+
+    def run(self,identity,*,internal=False):
+        with self.store.connect() as con:r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        if not r:raise WorkerError('not_found')
+        v=self._run_value(r,internal=internal)
         if v['spec']['handler']=='provider':v['provider_execution']=self.provider_status(identity)
         return v
 

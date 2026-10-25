@@ -151,7 +151,11 @@ class OsmPackage:
         if data.get('remark') or not isinstance(data.get('elements'),list) or len(data['elements'])>20:raise ValueError('osm_incomplete_or_record_limit')
         base=date(data.get('osm3s',{}).get('timestamp_osm_base'))
         if base>datetime.now(timezone.utc):raise ValueError('osm_future_version')
-        if not synthetic and (data.get('capture',{}).get('projection')!='d10.osm.v1' or not re.fullmatch('[a-f0-9]{64}',data.get('capture',{}).get('wire_sha256',''))):raise ValueError('osm_capture_evidence_required')
+        pbf=data.get('capture',{}).get('projection')=='d13.pbf.v1'
+        if pbf:
+            from .osm_pbf import validate_pbf_evidence
+            validate_pbf_evidence(data['capture'],base)
+        elif not synthetic and (data.get('capture',{}).get('projection')!='d10.osm.v1' or not re.fullmatch('[a-f0-9]{64}',data.get('capture',{}).get('wire_sha256',''))):raise ValueError('osm_capture_evidence_required')
         boundary=self.boundary
         w,s,e,n=p.bbox;records=[];seen={};duplicates=0
         for raw_row in data['elements']:
@@ -166,6 +170,8 @@ class OsmPackage:
             if c.latitude is None or c.longitude is None or not (w<=c.longitude<=e and s<=c.latitude<=n) or not boundary.covers(Point(c.longitude,c.latitude)):raise ValueError('osm_country_scope_denied')
             if not c.taxonomy:raise ValueError('osm_industry_selector_mismatch')
             c.metadata.update(synthetic=synthetic,package_sha256=p.package_sha256,snapshot_base=base.isoformat(),source_kind=p.source_kind)
+            if pbf:
+                c.metadata.update(file_provenance=data['capture'],coordinate_kind='node' if row['type']=='node' else 'in_scope_geometry_representative_point')
             fields={}
             for key,value in [('company_name',c.company_name),('address',c.address),('industry_category',c.basic_category)]:
                 if key in p.grant.fields and value:fields[key]=value

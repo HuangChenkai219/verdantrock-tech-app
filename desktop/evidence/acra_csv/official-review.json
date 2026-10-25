@@ -1,0 +1,30 @@
+{
+  "checked_on": "2026-10-25",
+  "historical_as_of_2026_10_24_snapshot_reconstructed": false,
+  "source_requests_executed": 0,
+  "download_requests_executed": 0,
+  "d14_body_available": false,
+  "d14_exact_failed_condition": "UNPROVEN",
+  "sources": [
+    {
+      "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset",
+      "finding": "success boolean; successful result requires resource_id/fields/records. fields and records items are objects; limit/total optional. Descriptor metadata is not a business row type."
+    },
+    {
+      "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset",
+      "finding": "Filtered initiate/poll documented GET with optional JSON filtering body; CSV manual download needs no invented six HTTP receipts."
+    },
+    {
+      "url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+      "finding": "C is name-letter shard. Page reports 2026-10-14 update and 53 columns; Local Company field is entity type, primary SSIC field is separate. CSV byte/hash evidence comes from actual user-selected file, not page rounding."
+    },
+    {
+      "url": "https://data.gov.sg/collections/2/view",
+      "finding": "27 CSV shards A-Z and Others, monthly updates. Current code config includes only C and Others; current accepted CSV C only. Remaining shards require verified identifiers/schema/rights and individual provenance."
+    },
+    {
+      "url": "https://data.gov.sg/open-data-licence",
+      "finding": "Reuse subject to Singapore Open Data Licence 1.0, attribution/source/date/licence link, no endorsement; personal and unlicensed third-party rights excluded. Public licence is not internal RBAC/Sales/production approval."
+    }
+  ]
+}

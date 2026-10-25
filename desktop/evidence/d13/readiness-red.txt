@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_current_readiness_has_one_authoritative_datastore_proposal _______
+
+    def test_current_readiness_has_one_authoritative_datastore_proposal():
+        from verdantrock_leads.lead_collection.collection_readiness import readiness
+        from verdantrock_leads.lead_collection.acra_datastore import request_plan
+        route=readiness('SG')['routes'][0];plan=request_plan()
+>       assert route['endpoints']==[plan['endpoint']]
+E       AssertionError: assert ['https://dat...oll-download'] == ['https://dat...store_search']
+E         
+E         At index 0 diff: 'https://data.gov.sg/open-data-licence' != 'https://data.gov.sg/api/action/datastore_search'
+E         Left contains 3 more items, first extra item: 'https://api-production.data.gov.sg/v2/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/metadata'
+E         Use -v to get more diff
+
+tests\test_d13_datastore.py:80: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d13_datastore.py::test_current_readiness_has_one_authoritative_datastore_proposal
+1 failed in 3.99s

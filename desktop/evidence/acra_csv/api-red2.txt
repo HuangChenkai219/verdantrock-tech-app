@@ -1,0 +1,144 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_______ test_csv_catalog_is_real_read_contract_not_an_execution_permit ________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001A274E35A90>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_catalog_is_real_read_contract_not_an_execution_permit(publication):
+>       client,headers=client_for(publication)
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d19_csv_api.py:16: in client_for
+    return TestClient(create_app(settings,management=p['m'])),{'Authorization':'Bearer '+p['tokens'][role]}
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\api\app.py:140: in create_app
+    _check_settings(settings)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+settings = ApiSettings(mode='development', isolated_root=WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/csv-a...dowsPath('config'), host='127.0.0.1', port=8765, overture_map_permission=None, review_writes=False, test_ingress=False)
+
+    def _check_settings(settings: ApiSettings):
+        if settings.mode != 'development':
+            return
+        if not settings.isolated_root:
+            raise ValueError('isolated_root_required')
+        root = settings.isolated_root.resolve()
+        # Explicit test root must not encompass the production data directory.
+        if (ROOT/'data').is_relative_to(root):
+            raise ValueError('protected_database')
+        for path in (settings.database,settings.osm_database,settings.worker_database):
+            if path is None or not path.resolve().is_relative_to(root) or not path.is_file():
+>               raise ValueError('isolated_database_required')
+E               ValueError: isolated_database_required
+
+src\verdantrock_leads\api\app.py:55: ValueError
+____________ test_csv_upload_requires_identity_before_reading_body ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001A27518F110>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_upload_requires_identity_before_reading_body(publication):
+>       client,_=client_for(publication)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d19_csv_api.py:16: in client_for
+    return TestClient(create_app(settings,management=p['m'])),{'Authorization':'Bearer '+p['tokens'][role]}
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\api\app.py:140: in create_app
+    _check_settings(settings)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+settings = ApiSettings(mode='development', isolated_root=WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/csv-a...dowsPath('config'), host='127.0.0.1', port=8765, overture_map_permission=None, review_writes=False, test_ingress=False)
+
+    def _check_settings(settings: ApiSettings):
+        if settings.mode != 'development':
+            return
+        if not settings.isolated_root:
+            raise ValueError('isolated_root_required')
+        root = settings.isolated_root.resolve()
+        # Explicit test root must not encompass the production data directory.
+        if (ROOT/'data').is_relative_to(root):
+            raise ValueError('protected_database')
+        for path in (settings.database,settings.osm_database,settings.worker_database):
+            if path is None or not path.resolve().is_relative_to(root) or not path.is_file():
+>               raise ValueError('isolated_database_required')
+E               ValueError: isolated_database_required
+
+src\verdantrock_leads\api\app.py:55: ValueError
+___________ test_csv_readonly_cannot_import_or_read_another_receipt ___________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001A2769C62C0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_readonly_cannot_import_or_read_another_receipt(publication):
+>       client,headers=client_for(publication,'readonly')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d19_csv_api.py:16: in client_for
+    return TestClient(create_app(settings,management=p['m'])),{'Authorization':'Bearer '+p['tokens'][role]}
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\api\app.py:140: in create_app
+    _check_settings(settings)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+settings = ApiSettings(mode='development', isolated_root=WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/csv-a...dowsPath('config'), host='127.0.0.1', port=8765, overture_map_permission=None, review_writes=False, test_ingress=False)
+
+    def _check_settings(settings: ApiSettings):
+        if settings.mode != 'development':
+            return
+        if not settings.isolated_root:
+            raise ValueError('isolated_root_required')
+        root = settings.isolated_root.resolve()
+        # Explicit test root must not encompass the production data directory.
+        if (ROOT/'data').is_relative_to(root):
+            raise ValueError('protected_database')
+        for path in (settings.database,settings.osm_database,settings.worker_database):
+            if path is None or not path.resolve().is_relative_to(root) or not path.is_file():
+>               raise ValueError('isolated_database_required')
+E               ValueError: isolated_database_required
+
+src\verdantrock_leads\api\app.py:55: ValueError
+____________ test_csv_api_does_not_accept_paths_or_general_uploads ____________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001A2759227A0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_api_does_not_accept_paths_or_general_uploads(publication):
+>       client,headers=client_for(publication)
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d19_csv_api.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d19_csv_api.py:16: in client_for
+    return TestClient(create_app(settings,management=p['m'])),{'Authorization':'Bearer '+p['tokens'][role]}
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\api\app.py:140: in create_app
+    _check_settings(settings)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+settings = ApiSettings(mode='development', isolated_root=WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/csv-a...dowsPath('config'), host='127.0.0.1', port=8765, overture_map_permission=None, review_writes=False, test_ingress=False)
+
+    def _check_settings(settings: ApiSettings):
+        if settings.mode != 'development':
+            return
+        if not settings.isolated_root:
+            raise ValueError('isolated_root_required')
+        root = settings.isolated_root.resolve()
+        # Explicit test root must not encompass the production data directory.
+        if (ROOT/'data').is_relative_to(root):
+            raise ValueError('protected_database')
+        for path in (settings.database,settings.osm_database,settings.worker_database):
+            if path is None or not path.resolve().is_relative_to(root) or not path.is_file():
+>               raise ValueError('isolated_database_required')
+E               ValueError: isolated_database_required
+
+src\verdantrock_leads\api\app.py:55: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_d19_csv_api.py::test_csv_catalog_is_real_read_contract_not_an_execution_permit
+FAILED tests/test_d19_csv_api.py::test_csv_upload_requires_identity_before_reading_body
+FAILED tests/test_d19_csv_api.py::test_csv_readonly_cannot_import_or_read_another_receipt
+FAILED tests/test_d19_csv_api.py::test_csv_api_does_not_accept_paths_or_general_uploads
+4 failed in 25.34s

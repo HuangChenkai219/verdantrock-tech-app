@@ -87,7 +87,7 @@ class OsmIngress:
                     # A package hash is a transport observation, not object content.
                     def object_content(value):
                         value=json.loads(json.dumps(value));m=value.get('metadata',{})
-                        for key in ('package_sha256','snapshot_base'):m.pop(key,None)
+                        for key in ('package_sha256','snapshot_base','file_provenance'):m.pop(key,None)
                         return value
                     if prior['source_version']==candidate.source_version and fingerprint(object_content(prior))!=fingerprint(object_content(candidate.model_dump(mode='json'))):
                         raise ValueError('osm_same_version_content_conflict')

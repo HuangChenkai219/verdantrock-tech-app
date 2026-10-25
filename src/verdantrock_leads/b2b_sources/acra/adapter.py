@@ -163,7 +163,7 @@ class ACRAAdapter:
                     if not status or status.casefold() not in {s.casefold() for s in self.config.active_statuses}:
                         stats['inactive_excluded']+=1;continue
                     for field in ('primary_ssic_code','secondary_ssic_code'):
-                        if values[field] and not re.fullmatch(r'\d{5}',values[field]):raise ValueError('Invalid SSIC')
+                        if values.get(field) and not re.fullmatch(r'\d{5}',values[field]):raise ValueError('Invalid SSIC')
                     incorporation=date.fromisoformat(values['incorporation_date']) if values.get('incorporation_date') else None
                     url=f'https://data.gov.sg/datasets/{schema.dataset_id}/view'
                     attrs={k:values[k] for k in ('primary_ssic_code','primary_ssic_description','secondary_ssic_code','secondary_ssic_description') if k in values}
