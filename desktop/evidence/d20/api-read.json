@@ -1,0 +1,162 @@
+{
+  "observed_at": "2026-10-26T04:15:15.182905+00:00",
+  "fixed_localhost": true,
+  "results": {
+    "/v1/health": {
+      "http_status": 200,
+      "response": {
+        "api_version": "lead-http.v1",
+        "data": {
+          "status": "ok",
+          "api_version": "lead-http.v1",
+          "lead_contract": "lead-collection.v1",
+          "worker_contract": "lead-worker.v1",
+          "mode": "development",
+          "production_auth_configured": false,
+          "real_network_enabled": false
+        },
+        "request_id": "ba53b04d-ee61-4299-a593-a90e9b26a553"
+      }
+    },
+    "/v1/session": {
+      "http_status": 200,
+      "response": {
+        "api_version": "lead-http.v1",
+        "data": {
+          "employee_id": "d3b322ce-8724-4494-b604-16ed221782a6",
+          "role": "admin",
+          "countries": [
+            "SG",
+            "MY"
+          ]
+        },
+        "request_id": "4b0b6b6b-4402-4874-b95e-daf5a3e4fab6"
+      }
+    },
+    "/v1/experience/acra-csv/catalog": {
+      "http_status": 200,
+      "response": {
+        "api_version": "lead-http.v1",
+        "data": {
+          "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+          "source_url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+          "license_url": "https://data.gov.sg/open-data-licence",
+          "maximum_file_bytes": 134217728,
+          "maximum_rows": 1000000,
+          "maximum_candidates": 10,
+          "encoding": "UTF-8 / UTF-8 BOM",
+          "internal_identity_fields": [
+            "uen",
+            "entity_name",
+            "entity_type_description",
+            "entity_status_description",
+            "registration_incorporation_date",
+            "primary_ssic_code"
+          ],
+          "allowed_business_fields": [
+            "company_name"
+          ],
+          "registered_asset": {
+            "size": 45802100,
+            "sha256": "f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+            "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+            "source_url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+            "source_version": "2026-10-14",
+            "downloaded_at": "2026-10-25T05:17:00Z",
+            "license_url": "https://data.gov.sg/open-data-licence",
+            "classification": "real_official_csv",
+            "download_time_precision": "minute",
+            "basis": "owner_confirmed_official_file_D19",
+            "business_seal_authorized": false,
+            "worker_write_authorized": false
+          },
+          "can_receive_real": true,
+          "can_download": false,
+          "can_auto_seal": false,
+          "production_authorized": false,
+          "required_next_steps": [
+            "independent_source_and_rights_review",
+            "new_business_seal_approval",
+            "existing_worker_publication_and_authority"
+          ]
+        },
+        "request_id": "804078bd-7d08-455f-8f00-41d0f0e39497"
+      }
+    },
+    "/v1/experience/acra-csv/imports/7a19d2d5-013a-4d61-9885-bc42ddd7bda4": {
+      "http_status": 200,
+      "response": {
+        "api_version": "lead-http.v1",
+        "data": {
+          "id": "7a19d2d5-013a-4d61-9885-bc42ddd7bda4",
+          "revision": "0",
+          "kind": "acra_csv_pending",
+          "sha256": "cfaf9dd5c67b24f5f9129679509fb4cc92ac5ec3facb5d620ad75b97a25d623d",
+          "file_sha256": "f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+          "projection_sha256": "f64a4c77127717f01c3660f001a6341842c1c6ee2fc71cbfedf658cc343fa135",
+          "statistics": {
+            "scanned": 141022,
+            "valid_candidates": 3,
+            "invalid": 0,
+            "inactive_excluded": 4,
+            "personal_scope_excluded": 0,
+            "out_of_scope": 141015,
+            "duplicates": 0,
+            "conflicts": 0,
+            "unknown_columns": 47,
+            "selected": 3,
+            "sample_truncated": false,
+            "server_total": null
+          },
+          "metadata": {
+            "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+            "source_url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+            "downloaded_at": "2026-10-25T05:17:00Z",
+            "source_version": "2026-10-14",
+            "license_url": "https://data.gov.sg/open-data-licence",
+            "classification": "real_official_csv"
+          },
+          "synthetic": false,
+          "source_version": "csv-observation-sha256:f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+          "retention_until": "2026-11-25T04:04:38.076735+00:00",
+          "state": "PENDING_INDEPENDENT_SOURCE_REVIEW",
+          "sealed": false,
+          "worker_submitted": false,
+          "authenticity": "user_attested_not_independently_verified",
+          "production_authorized": false,
+          "review": {
+            "subject": {
+              "version": 1,
+              "kind": "acra_csv_business_review",
+              "pending_id": "7a19d2d5-013a-4d61-9885-bc42ddd7bda4",
+              "pending_sha256": "cfaf9dd5c67b24f5f9129679509fb4cc92ac5ec3facb5d620ad75b97a25d623d",
+              "synthetic": false,
+              "source_version": "csv-observation-sha256:f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+              "file_sha256": "f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+              "projection_sha256": "f64a4c77127717f01c3660f001a6341842c1c6ee2fc71cbfedf658cc343fa135",
+              "metadata": {
+                "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+                "source_url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+                "downloaded_at": "2026-10-25T05:17:00Z",
+                "source_version": "2026-10-14",
+                "license_url": "https://data.gov.sg/open-data-licence",
+                "classification": "real_official_csv"
+              },
+              "received_at": "2026-10-26T04:04:38.076735+00:00",
+              "retention_until": "2026-11-25T04:04:38.076735+00:00",
+              "rights_sha256": "cd34a089422cd3d1fa7cd93ac265c16f265f2ab5d47f8fb438102bac4b6b7d85",
+              "processing_code_sha256": "1dd305d7827e8bbf52268c1369d4f017c8821ae88c3c6efd27a15a1abea6eb00",
+              "configuration_sha256": "746b5165aa8676f95bba72d187baeb084649fa938c0a9472f928a21b6e7108a3"
+            },
+            "sha256": "0f0cde22daf472be7ff2fbdc3ef36700caae8b6544d40b92dc9a38b0336ced49",
+            "source_version": "csv-observation-sha256:f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+            "can_seal": false,
+            "approval_installed": false,
+            "worker_authorized": false
+          }
+        },
+        "request_id": "ca35d379-c7a2-4a7a-90d4-7a404ba3fa64"
+      }
+    }
+  }
+}

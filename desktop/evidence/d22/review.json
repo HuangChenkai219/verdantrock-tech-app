@@ -1,0 +1,31 @@
+{
+  "scope": "D22 current Owner/native/CSV/publication/Worker paths only",
+  "external_requests": 0,
+  "actual_owner_actions_performed_by_agent": 0,
+  "findings_fixed": [
+    "Worker decision pins exact saved configuration IDs and revisions",
+    "SG scope removal invalidates current policy and Owner publication request",
+    "Business and Owner command receipts use separate deterministic keys",
+    "Worker execution decision is revalidated in final locked ingress guard",
+    "Native authorization read accepts only the two named UUID prefixes",
+    "Policy reactivation requires current revision in UI and server",
+    "Persistent action intent plus read-only original receipt recovery; no side-effect replay",
+    "Pure validation rejection is a durable terminal receipt, not success or indefinite unknown",
+    "Expired/revoked seal decision renewal creates a new seal and preserves the old seal",
+    "Concurrent same-key reauthentication returns original session before any revocation or minting",
+    "Recovered business command must match the exact original digest",
+    "Actual Owner route does not inherit unrelated review-dimension validation"
+  ],
+  "targeted_tests": {
+    "new_python_post_review": {"passed": 26, "path": "desktop/evidence/d22/targeted-post-review.txt"},
+    "affected_existing_csv_and_composition": {"passed": 46, "path": "desktop/evidence/d22/business-tests.txt", "overlaps_new_tests": true},
+    "frontend": {"passed": 29, "path": "desktop/evidence/d22/frontend-final.txt"},
+    "rust": {"passed": 49, "command": "CARGO_NET_OFFLINE=true; desktop/scripts/windows.ps1 rust-test", "verified_by": "native implementation task", "not_business_evidence": true}
+  },
+  "native_window_discovered": true,
+  "native_window_executable": "desktop/artifacts/windows/verdantrock-desktop-d22.exe",
+  "native_ui_interaction_verified": false,
+  "native_ui_blocker": "Computer Use app approval timed out",
+  "real_business_loop_verified": false,
+  "production_authorized": false
+}

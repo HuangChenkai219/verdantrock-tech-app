@@ -27,8 +27,8 @@
 | DATA-RETENTION 统一保留期、删除与跨库数据生命周期 | 现有保护/来源保留政策不是统一员工数据删除业务API；架构演进项，未批准执行生产删除 | 无完整页面 建议管理员数据管理Drawer | P3 / 数据治理后续评审 |
 | RELEASE 正式安装、签名、自动更新与macOS实机 | Deferred / Pending Owner Approval；当前只Windows本地开发；macOS未经实测 | 现有22页保持 无需新增业务按钮 | P3 / Release（Deferred / Pending Owner Approval） |
 | MASTER-ENTITY 法人/集团/分支/多工厂与可撤销主数据合并 | 登记/地点、UEN和关系服务已有；完整集团/法人/工厂主数据体系、共址不同公司/多工厂治理未完成，不把旧Company视为已解析主档。 | /leads/database；/customers/database 建议现有详情Drawer显示实体类型和来源关系 | P3 / 主数据治理独立模块 |
-| SOURCE-COMMERCIAL 获合同授权的真实商业名录客户端 | 供应商目录、DTO、RightsGrant与offline示例已有；没有已授权商业客户端；购买API不等于长期存储/联系人/CRM使用许可。 | /leads/sources 建议供应商Drawer → 合同用途与能力 | P3 / 商业来源单独准入 |
-| SOURCE-CN 中国地图与登记来源能力核实 | 高德/百度等仍是未来研究与合同准入，不属于已接通适配器；不得自动启用或产生费用。 | /leads/sources 未来复用来源卡与准入Drawer | P3 / 中国来源独立批准 |
+| SOURCE-COMMERCIAL 获合同授权的真实商业名录客户端 | 供应商目录、DTO、RightsGrant与offline示例已有；没有已授权商业客户端；购买API不等于长期存储/联系人/CRM使用许可。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 | /leads/sources 建议供应商Drawer → 合同用途与能力 | P3 / 商业来源单独准入 |
+| SOURCE-CN 中国地图与登记来源能力核实 | 高德/百度等仍是未来研究与合同准入，不属于已接通适配器；不得自动启用或产生费用。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 | /leads/sources 未来复用来源卡与准入Drawer | P3 / 中国来源独立批准 |
 | MARKET-ANALYSIS 市场分析/营销业务模块 | 架构预留不是已批准详细需求或已开发服务；不以线索Mock统计冒充市场模块。 | 无现有独立页面 需要独立业务目标后复用导航/组件 | P3 / 独立需求定义与批准 |
 | WORKFLOW 公司审核步骤库与业务工作流 | 仅架构演进要求；无真实业务流程服务/UI，不允许任意用户脚本或自动开发邮件。 | 无现有独立页面 未来独立模块，沿用Table/Drawer和Worker接口 | P3 / 独立需求定义与批准 |
 | DATA-EVOLUTION 共享存储演进、最小缓存与跨模块数据接口 | PostgreSQL迁移/独立模块接口与事件演进尚未实施；并非当前Windows开发前置；物理部署仍Undecided，不授权迁移或部署。 | 系统设置未来维护入口 架构能力无需为每个内部函数加按钮 | P3 / 架构演进按需独立批准 |

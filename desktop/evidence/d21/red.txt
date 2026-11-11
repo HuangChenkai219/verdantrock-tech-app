@@ -1,0 +1,313 @@
+FFFFFFFFFFFFFFFFF                                                        [100%]
+================================== FAILURES ===================================
+__________ test_proposed_policy_cannot_be_activated_or_include_sales __________
+
+    def test_proposed_policy_cannot_be_activated_or_include_sales():
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:21: ModuleNotFoundError
+___________ test_rule_simulation_never_issues_executable_authority ____________
+
+    def test_rule_simulation_never_issues_executable_authority():
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:27: ModuleNotFoundError
+_ test_owner_cannot_override_mandatory_blocks[change0-real_owner_identity_required] _
+
+change = {'fixture_identity': True}, reason = 'real_owner_identity_required'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_ test_owner_cannot_override_mandatory_blocks[change1-real_owner_identity_required] _
+
+change = {'identity_verified': False}, reason = 'real_owner_identity_required'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+______ test_owner_cannot_override_mandatory_blocks[change2-scope_denied] ______
+
+change = {'scope_permitted': False}, reason = 'scope_denied'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_____ test_owner_cannot_override_mandatory_blocks[change3-rights_denied] ______
+
+change = {'rights_permitted': False}, reason = 'rights_denied'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_ test_owner_cannot_override_mandatory_blocks[change4-external_dual_review_required] _
+
+change = {'external_review': 'dual_required'}
+reason = 'external_dual_review_required'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_ test_owner_cannot_override_mandatory_blocks[change5-external_requirement_unknown] _
+
+change = {'external_review': 'unknown'}, reason = 'external_requirement_unknown'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+___ test_owner_cannot_override_mandatory_blocks[change6-emergency_stopped] ____
+
+change = {'emergency_stopped': True}, reason = 'emergency_stopped'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+________ test_owner_cannot_override_mandatory_blocks[change7-revoked] _________
+
+change = {'revoked': True}, reason = 'revoked'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_ test_owner_cannot_override_mandatory_blocks[change8-reconcile_original_receipt_required] _
+
+change = {'unknown_result': True}
+reason = 'reconcile_original_receipt_required'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_____ test_owner_cannot_override_mandatory_blocks[change9-request_budget] _____
+
+change = {'requests_remaining': 0, 'requested_requests': 1}
+reason = 'request_budget'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+______ test_owner_cannot_override_mandatory_blocks[change10-cost_budget] ______
+
+change = {'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}
+reason = 'cost_budget'
+
+    @pytest.mark.parametrize('change,reason', [
+        ({'fixture_identity': True}, 'real_owner_identity_required'),
+        ({'identity_verified': False}, 'real_owner_identity_required'),
+        ({'scope_permitted': False}, 'scope_denied'),
+        ({'rights_permitted': False}, 'rights_denied'),
+        ({'external_review': 'dual_required'}, 'external_dual_review_required'),
+        ({'external_review': 'unknown'}, 'external_requirement_unknown'),
+        ({'emergency_stopped': True}, 'emergency_stopped'),
+        ({'revoked': True}, 'revoked'),
+        ({'unknown_result': True}, 'reconcile_original_receipt_required'),
+        ({'requests_remaining': 0, 'requested_requests': 1}, 'request_budget'),
+        ({'cost_remaining_microusd': 0, 'requested_cost_microusd': 1}, 'cost_budget'),
+    ])
+    def test_owner_cannot_override_mandatory_blocks(change, reason):
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:48: ModuleNotFoundError
+_______ test_failed_technical_checks_expiry_and_action_remain_separate ________
+
+    def test_failed_technical_checks_expiry_and_action_remain_separate():
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, simulate
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:55: ModuleNotFoundError
+__________ test_new_subject_derives_without_mutating_legacy_subject ___________
+
+    def test_new_subject_derives_without_mutating_legacy_subject():
+>       from verdantrock_leads.management.single_owner import SingleOwnerProposal, derive_subject
+E       ModuleNotFoundError: No module named 'verdantrock_leads.management.single_owner'
+
+tests\test_d21_governance.py:65: ModuleNotFoundError
+__ test_csv_factory_initializes_original_metadata_and_reopens_without_grant ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x00000201913E0AD0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_factory_initializes_original_metadata_and_reopens_without_grant(publication):
+>       from verdantrock_leads.worker.csv_composition import compose_csv
+E       ModuleNotFoundError: No module named 'verdantrock_leads.worker.csv_composition'
+
+tests\test_d21_composition.py:8: ModuleNotFoundError
+________ test_real_source_is_closed_while_governance_is_not_activated _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002019222E520>
+
+    def test_real_source_is_closed_while_governance_is_not_activated(monkeypatch):
+>       from verdantrock_leads.worker import csv_composition
+E       ImportError: cannot import name 'csv_composition' from 'verdantrock_leads.worker' (D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\worker\__init__.py)
+
+tests\test_d21_composition.py:32: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_d21_governance.py::test_proposed_policy_cannot_be_activated_or_include_sales
+FAILED tests/test_d21_governance.py::test_rule_simulation_never_issues_executable_authority
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change0-real_owner_identity_required]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change1-real_owner_identity_required]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change2-scope_denied]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change3-rights_denied]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change4-external_dual_review_required]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change5-external_requirement_unknown]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change6-emergency_stopped]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change7-revoked]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change8-reconcile_original_receipt_required]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change9-request_budget]
+FAILED tests/test_d21_governance.py::test_owner_cannot_override_mandatory_blocks[change10-cost_budget]
+FAILED tests/test_d21_governance.py::test_failed_technical_checks_expiry_and_action_remain_separate
+FAILED tests/test_d21_governance.py::test_new_subject_derives_without_mutating_legacy_subject
+FAILED tests/test_d21_composition.py::test_csv_factory_initializes_original_metadata_and_reopens_without_grant
+FAILED tests/test_d21_composition.py::test_real_source_is_closed_while_governance_is_not_activated
+17 failed in 15.40s

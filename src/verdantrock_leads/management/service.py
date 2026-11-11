@@ -19,6 +19,7 @@ from ..api.auth import ApiError, Principal
 from ..lead_collection.contracts import fingerprint
 from ..worker.store import protect
 from .contracts import EmployeeWrite, ConfigurationWrite, ExportRequest
+from .standing_contracts import STANDING_REVISION_KINDS
 
 REVISION = 'management0001'
 SCHEMA = '''
@@ -128,6 +129,15 @@ class ManagementService:
         con.execute('UPDATE objects SET value=?, revision=revision+1, updated_at=? WHERE id=?',
             (json.dumps(value,ensure_ascii=False),stamp(),row['id']))
         return self.get(row['id'],con=con)
+
+    def install_standing_revision_guards(self):
+        """Opt-in additive M3 migration. The default service startup does not run it."""
+        with self.connect(True) as con:
+            kinds = ', '.join(f"'{kind}'" for kind in STANDING_REVISION_KINDS)
+            for event in ('UPDATE', 'DELETE'):
+                con.execute(f"""CREATE TRIGGER IF NOT EXISTS standing_revision_no_{event.lower()}
+                    BEFORE {event} ON objects WHEN OLD.kind IN ({kinds})
+                    BEGIN SELECT RAISE(ABORT, 'standing_revision_immutable'); END""")
 
     def _actor(self, con, actor, *, admin=False):
         row=self.get(actor.employee_id,con=con)

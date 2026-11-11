@@ -28,7 +28,8 @@ class BusinessIngress:
             if received_source is not None:
                 from .acra_reception import AcraReception
                 from .acra_csv import CsvReception
-                if type(received_source) not in {AcraReception,CsvReception} or received_source.root!=database.parent or received_source.snapshot_id!=snapshot_id:
+                from .owner_csv import OwnerCsvReception
+                if type(received_source) not in {AcraReception,CsvReception,OwnerCsvReception} or received_source.root!=database.parent or received_source.snapshot_id!=snapshot_id:
                     raise ValueError('received_isolated_source_required')
                 if any(s.execute(text('SELECT count(*) FROM '+table)).scalar() for table in ('companies','acra_candidates','acra_observations')):
                     raise ValueError('new_empty_received_store_required')
@@ -50,7 +51,8 @@ class BusinessIngress:
         if len(row)!=1 or tuple(row[0])!=(1,str(self.database),self.source.snapshot_id):raise ValueError('business_ingress_schema')
         from .acra_reception import AcraReception
         from .acra_csv import CsvReception
-        if type(self.source) in {AcraReception,CsvReception}:
+        from .owner_csv import OwnerCsvReception
+        if type(self.source) in {AcraReception,CsvReception,OwnerCsvReception}:
             mode=s.execute(text('SELECT mode FROM business_ingress_source_mode')).all()
             if len(mode)!=1 or mode[0][0]!=('synthetic_test' if self.source.synthetic else 'reviewed_real'):
                 raise ValueError('received_storage_origin_mismatch')
@@ -64,7 +66,8 @@ class BusinessIngress:
     def persist(self,batch,*,execution_id,plan_id,actor,countries,guard=None,failpoint=None):
         from .acra_reception import AcraReception
         from .acra_csv import CsvReception
-        admission=self.source.admission_guard() if type(self.source) in {AcraReception,CsvReception} else nullcontext()
+        from .owner_csv import OwnerCsvReception
+        admission=self.source.admission_guard() if type(self.source) in {AcraReception,CsvReception,OwnerCsvReception} else nullcontext()
         with admission:
             return self._persist(batch,execution_id=execution_id,plan_id=plan_id,actor=actor,countries=countries,guard=guard,failpoint=failpoint)
 
@@ -72,7 +75,8 @@ class BusinessIngress:
         batch=ProviderBatch.model_validate(batch.model_dump())
         from .acra_reception import AcraReception
         from .acra_csv import CsvReception
-        received=type(self.source) in {AcraReception,CsvReception}
+        from .owner_csv import OwnerCsvReception
+        received=type(self.source) in {AcraReception,CsvReception,OwnerCsvReception}
         synthetic=received and self.source.synthetic
         if batch.provider!='sg_acra' or (received and (batch.strategy!='approved_acra_observation' or batch.synthetic!=synthetic)) or (
                 not received and (batch.synthetic or batch.strategy!='retained_registry_snapshot')):raise ValueError('real_retained_required')

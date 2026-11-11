@@ -12,6 +12,19 @@ def timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def insert_usage(con, provider, run_id, created_at, operation, sku, cost, scheduled_at):
+    """The original request fact, shared by both legacy and governed reservation."""
+    return con.execute("""INSERT INTO provider_usage
+        (provider,run_id,created_at,operation,sku,cost_microusd,status,scheduled_at)
+        VALUES (?,?,?,?,?,?,'reserved',?)""",
+        (provider,run_id,created_at,operation,sku,cost,scheduled_at)).lastrowid
+
+
+def _require_legacy_writer(con):
+    if con.execute("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='usage_governed_insert'").fetchone():
+        raise ProviderError('usage_governed_writer_required')
+
+
 class UsageLedger:
     def __init__(self, path: Path, initialize: bool = True, reservation_guard=None, clock=None,
                  reservation_recorder=None):
@@ -38,6 +51,7 @@ class UsageLedger:
         now = self.clock().astimezone(timezone.utc).isoformat() if self.clock else timestamp()
         with self.connect() as con:
             con.execute("BEGIN IMMEDIATE")
+            _require_legacy_writer(con)
             # Optional owning application gate shares this reservation transaction.
             # Legacy providers retain their existing behavior when no gate is set.
             if self.reservation_guard is not None:
@@ -58,11 +72,10 @@ class UsageLedger:
             scheduled = max(time.time(),previous_slot + limits.min_interval_seconds)
             if scheduled-time.time() > 60:
                 raise ProviderError("rate_limit_busy")
-            cursor = con.execute("INSERT INTO provider_usage(provider,run_id,created_at,operation,sku,cost_microusd,status,scheduled_at) VALUES (?,?,?,?,?,?,?,?)",
-                                 (provider, run_id, now, operation, sku, cost, "reserved",scheduled))
+            ticket = insert_usage(con,provider,run_id,now,operation,sku,cost,scheduled)
             if self.reservation_recorder is not None:
-                self.reservation_recorder(con,cursor.lastrowid)
-            return cursor.lastrowid
+                self.reservation_recorder(con,ticket)
+            return ticket
 
     def wait_seconds(self, reservation: int) -> float:
         with self.connect() as con:
@@ -73,6 +86,8 @@ class UsageLedger:
         if status not in {"ok", "http_error", "network_error", "format_error", "response_limit"}:
             raise ProviderError("invalid_usage_status")
         with self.connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            _require_legacy_writer(con)
             con.execute("UPDATE provider_usage SET status=? WHERE id=?", (status, reservation))
 
     def summary(self, provider: str | None = None, run_id: str | None = None) -> dict:

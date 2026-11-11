@@ -50,14 +50,18 @@ def install(app, *, require, ok):
         from ..b2b_sources.acra.adapter import rights_for
         from datetime import datetime,timezone
         grant=rights_for(load_acra(app.state.settings.config_dir),DATASET_ID)
-        can_receive=(set(grant.fields)=={'company_name'} and grant.retention=='permitted' and
+        rights_allowed=(set(grant.fields)=={'company_name'} and grant.retention=='permitted' and
             grant.commercial_internal=='permitted' and grant.reviewed_at<=datetime.now(timezone.utc) and
             (grant.expires_at is None or datetime.now(timezone.utc)<grant.expires_at))
+        enabled=getattr(app.state,'acra_csv_workspace_enabled',False)
         return ok(request,dict(dataset_id=DATASET_ID,source_url=f'https://data.gov.sg/datasets/{DATASET_ID}/view',
             license_url='https://data.gov.sg/open-data-licence',maximum_file_bytes=MAXIMUM,
             maximum_rows=1000000,maximum_candidates=10,encoding='UTF-8 / UTF-8 BOM',
             internal_identity_fields=list(COLUMNS.values()),allowed_business_fields=['company_name'],
-            registered_asset=registered_asset(),can_receive_real=can_receive,
+            registered_asset=registered_asset(),can_receive_real=rights_allowed and enabled,
+            reception=dict(rights_allowed=rights_allowed,workspace_enabled=enabled,session_allowed=True,
+                service_configured=True,blocked_reason='csv_workspace_write_disabled' if not enabled else
+                    'csv_source_rights_insufficient' if not rights_allowed else None),
             can_download=False,can_auto_seal=False,production_authorized=False,
             required_next_steps=['independent_source_and_rights_review','new_business_seal_approval','existing_worker_publication_and_authority']))
 
@@ -88,6 +92,8 @@ def install(app, *, require, ok):
             {'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','format':'uuid'}}]})
     async def receive(request:Request,principal=admin):
         service=management(principal)  # Authentication/current RBAC before body consumption.
+        if not getattr(app.state,'acra_csv_workspace_enabled',False):
+            raise ApiError('csv_workspace_write_disabled',403)
         from ..lead_collection.acra_csv import CsvMetadata,receive_csv,registered_asset,validate_registered_asset
         try:key=str(UUID(request.headers.get('idempotency-key','')))
         except ValueError:raise ApiError('idempotency_key_required',428) from None

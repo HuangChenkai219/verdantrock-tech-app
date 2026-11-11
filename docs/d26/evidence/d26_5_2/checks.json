@@ -1,0 +1,564 @@
+{
+  "scope": "DEV_LOCAL independent synthetic acceptance, no production authority",
+  "checks": {
+    "a_native_pause_inflight": true,
+    "a_native_pause_persisted": true,
+    "a_native_continue_same_run": true,
+    "a_native_stop_same_run": true,
+    "a_native_final_reopened": true,
+    "a_usage_not_duplicated": true,
+    "c_native_a_stop": true,
+    "c_native_a_rejected": true,
+    "c_native_b_completed": true,
+    "c_native_a_reopened": true,
+    "b_native_global_stop": true,
+    "b_native_manual_rejected": true,
+    "b_due_slot_blocked": true,
+    "b_pending_preserved": true,
+    "b_native_unknown_reopened": true,
+    "b_native_reopened": true,
+    "b_schedule_once": true,
+    "gates_native_reopened": true,
+    "scheduler_arrived_under_global_stop": true,
+    "no_external_attempt": true,
+    "native_commands_http_bound": true,
+    "sources_disabled": true
+  },
+  "same_run_id": "345e6844-f543-5737-8906-75808d670ea7",
+  "same_run_usage_ids": [
+    1
+  ],
+  "pending_run_id": "21561999-b5b7-5958-b494-5ce906ef718a",
+  "pending_usage_ids": [
+    4
+  ],
+  "native_commands": [
+    {
+      "operation_id": "8934aa9c-ec94-4d89-87ff-9e2c1497a9a6",
+      "resource": {
+        "automatic_enabled": false,
+        "blocked_reasons": [],
+        "children": [
+          {
+            "country_code": "SG",
+            "ended_at": null,
+            "error_code": null,
+            "external_pending": false,
+            "heartbeat_at": "2030-01-02T08:59:50.000000+00:00",
+            "pause_requested": true,
+            "plan_id": "1ef0a7c1-8872-4b83-b725-6233d9541b1b",
+            "processed_records": 1,
+            "region_id": "48de52d9-e4ea-4457-8ac6-3bbc33740cb4",
+            "run_id": "345e6844-f543-5737-8906-75808d670ea7",
+            "started_at": "2030-01-02T08:59:50.000000+00:00",
+            "status": "running"
+          }
+        ],
+        "configuration_revisions": {
+          "01cc9690-f704-4715-bacf-df58ef02e8ce": "0",
+          "48de52d9-e4ea-4457-8ac6-3bbc33740cb4": "0",
+          "79df6c5f-a042-4cf0-be17-7615f0f75f58": "0"
+        },
+        "counts": {
+          "in_flight": 0,
+          "offline_processed": 1,
+          "processed_records": 1,
+          "real_net_new": 0,
+          "synthetic_generated": 1,
+          "unknown": 0
+        },
+        "created_at": "2030-01-02T08:59:50.000000+00:00",
+        "definition": {
+          "daily_max_cost_microusd": 0,
+          "daily_max_requests": 10,
+          "industry_id": "79df6c5f-a042-4cf0-be17-7615f0f75f58",
+          "keyword_ids": [],
+          "max_cost_microusd": 0,
+          "max_requests": 10,
+          "name": "D2652 A same Run",
+          "provider_ids": [
+            "fixture"
+          ],
+          "schedule": {
+            "enabled": false,
+            "local_times": [
+              "09:00:00"
+            ],
+            "timezone": "UTC"
+          },
+          "target_new_valid": 3,
+          "targets": [
+            {
+              "country_code": "SG",
+              "regions": [
+                "48de52d9-e4ea-4457-8ac6-3bbc33740cb4"
+              ]
+            }
+          ]
+        },
+        "grant_id": "c97516cf-aca2-429e-ae82-7f07c90d368e",
+        "next_run_at": null,
+        "owner": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "plans": [
+          {
+            "enabled": 0,
+            "id": "1ef0a7c1-8872-4b83-b725-6233d9541b1b",
+            "next_run_at": "2030-01-02T09:00:00.000000+00:00",
+            "revision": 1
+          }
+        ],
+        "quantities": {
+          "duplicates": 0,
+          "failed_records": null,
+          "failed_runs": 0,
+          "invalid": null,
+          "review_pending": null,
+          "skipped_records": null,
+          "skipped_runs": 0,
+          "unknown_records": null
+        },
+        "recent_error": null,
+        "reconciliation_required": false,
+        "requested_state": "paused",
+        "resource_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+        "revision": "2",
+        "started_at": "2030-01-02T08:59:50.000000+00:00",
+        "status": "pausing",
+        "synthetic": true,
+        "target_satisfied": false,
+        "task_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+        "updated_at": "2030-01-02T08:59:50.000000+00:00",
+        "usage": {
+          "actual_external_requests": 0,
+          "estimated_cost_microusd": 0,
+          "settled_estimate_microusd": 0,
+          "simulated_requests": 1,
+          "unresolved_reservations": 0
+        }
+      },
+      "resource_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+      "revision": "2",
+      "status": "committed",
+      "type": "task_pause"
+    },
+    {
+      "operation_id": "32f6820d-45a0-4686-b700-c43a781168b3",
+      "resource": {
+        "automatic_enabled": false,
+        "blocked_reasons": [],
+        "children": [
+          {
+            "country_code": "SG",
+            "ended_at": null,
+            "error_code": null,
+            "external_pending": false,
+            "heartbeat_at": "2030-01-02T08:59:50.000000+00:00",
+            "pause_requested": false,
+            "plan_id": "1ef0a7c1-8872-4b83-b725-6233d9541b1b",
+            "processed_records": 1,
+            "region_id": "48de52d9-e4ea-4457-8ac6-3bbc33740cb4",
+            "run_id": "345e6844-f543-5737-8906-75808d670ea7",
+            "started_at": "2030-01-02T08:59:50.000000+00:00",
+            "status": "queued"
+          }
+        ],
+        "configuration_revisions": {
+          "01cc9690-f704-4715-bacf-df58ef02e8ce": "0",
+          "48de52d9-e4ea-4457-8ac6-3bbc33740cb4": "0",
+          "79df6c5f-a042-4cf0-be17-7615f0f75f58": "0"
+        },
+        "counts": {
+          "in_flight": 0,
+          "offline_processed": 1,
+          "processed_records": 1,
+          "real_net_new": 0,
+          "synthetic_generated": 1,
+          "unknown": 0
+        },
+        "created_at": "2030-01-02T08:59:50.000000+00:00",
+        "definition": {
+          "daily_max_cost_microusd": 0,
+          "daily_max_requests": 10,
+          "industry_id": "79df6c5f-a042-4cf0-be17-7615f0f75f58",
+          "keyword_ids": [],
+          "max_cost_microusd": 0,
+          "max_requests": 10,
+          "name": "D2652 A same Run",
+          "provider_ids": [
+            "fixture"
+          ],
+          "schedule": {
+            "enabled": false,
+            "local_times": [
+              "09:00:00"
+            ],
+            "timezone": "UTC"
+          },
+          "target_new_valid": 3,
+          "targets": [
+            {
+              "country_code": "SG",
+              "regions": [
+                "48de52d9-e4ea-4457-8ac6-3bbc33740cb4"
+              ]
+            }
+          ]
+        },
+        "grant_id": "c97516cf-aca2-429e-ae82-7f07c90d368e",
+        "next_run_at": null,
+        "owner": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "plans": [
+          {
+            "enabled": 0,
+            "id": "1ef0a7c1-8872-4b83-b725-6233d9541b1b",
+            "next_run_at": "2030-01-02T09:00:00.000000+00:00",
+            "revision": 1
+          }
+        ],
+        "quantities": {
+          "duplicates": 0,
+          "failed_records": null,
+          "failed_runs": 0,
+          "invalid": null,
+          "review_pending": null,
+          "skipped_records": null,
+          "skipped_runs": 0,
+          "unknown_records": null
+        },
+        "recent_error": null,
+        "reconciliation_required": false,
+        "requested_state": "active",
+        "resource_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+        "revision": "3",
+        "started_at": "2030-01-02T08:59:50.000000+00:00",
+        "status": "queued",
+        "synthetic": true,
+        "target_satisfied": false,
+        "task_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+        "updated_at": "2030-01-02T08:59:50.000000+00:00",
+        "usage": {
+          "actual_external_requests": 0,
+          "estimated_cost_microusd": 0,
+          "settled_estimate_microusd": 0,
+          "simulated_requests": 1,
+          "unresolved_reservations": 0
+        }
+      },
+      "resource_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+      "revision": "3",
+      "status": "committed",
+      "type": "task_continue"
+    },
+    {
+      "operation_id": "915e42e5-c283-4d2b-a1d6-7b59733c77da",
+      "resource": {
+        "automatic_enabled": false,
+        "blocked_reasons": [],
+        "children": [
+          {
+            "country_code": "SG",
+            "ended_at": null,
+            "error_code": null,
+            "external_pending": false,
+            "heartbeat_at": "2030-01-02T08:59:50.000000+00:00",
+            "pause_requested": false,
+            "plan_id": "1ef0a7c1-8872-4b83-b725-6233d9541b1b",
+            "processed_records": 2,
+            "region_id": "48de52d9-e4ea-4457-8ac6-3bbc33740cb4",
+            "run_id": "345e6844-f543-5737-8906-75808d670ea7",
+            "started_at": "2030-01-02T08:59:50.000000+00:00",
+            "status": "running"
+          }
+        ],
+        "configuration_revisions": {
+          "01cc9690-f704-4715-bacf-df58ef02e8ce": "0",
+          "48de52d9-e4ea-4457-8ac6-3bbc33740cb4": "0",
+          "79df6c5f-a042-4cf0-be17-7615f0f75f58": "0"
+        },
+        "counts": {
+          "in_flight": 0,
+          "offline_processed": 2,
+          "processed_records": 2,
+          "real_net_new": 0,
+          "synthetic_generated": 2,
+          "unknown": 0
+        },
+        "created_at": "2030-01-02T08:59:50.000000+00:00",
+        "definition": {
+          "daily_max_cost_microusd": 0,
+          "daily_max_requests": 10,
+          "industry_id": "79df6c5f-a042-4cf0-be17-7615f0f75f58",
+          "keyword_ids": [],
+          "max_cost_microusd": 0,
+          "max_requests": 10,
+          "name": "D2652 A same Run",
+          "provider_ids": [
+            "fixture"
+          ],
+          "schedule": {
+            "enabled": false,
+            "local_times": [
+              "09:00:00"
+            ],
+            "timezone": "UTC"
+          },
+          "target_new_valid": 3,
+          "targets": [
+            {
+              "country_code": "SG",
+              "regions": [
+                "48de52d9-e4ea-4457-8ac6-3bbc33740cb4"
+              ]
+            }
+          ]
+        },
+        "grant_id": "c97516cf-aca2-429e-ae82-7f07c90d368e",
+        "next_run_at": null,
+        "owner": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "plans": [
+          {
+            "enabled": 0,
+            "id": "1ef0a7c1-8872-4b83-b725-6233d9541b1b",
+            "next_run_at": "2030-01-02T09:00:00.000000+00:00",
+            "revision": 1
+          }
+        ],
+        "quantities": {
+          "duplicates": 0,
+          "failed_records": null,
+          "failed_runs": 0,
+          "invalid": null,
+          "review_pending": null,
+          "skipped_records": null,
+          "skipped_runs": 0,
+          "unknown_records": null
+        },
+        "recent_error": null,
+        "reconciliation_required": false,
+        "requested_state": "stopped",
+        "resource_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+        "revision": "4",
+        "started_at": "2030-01-02T08:59:50.000000+00:00",
+        "status": "stopping",
+        "synthetic": true,
+        "target_satisfied": false,
+        "task_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+        "updated_at": "2030-01-02T08:59:50.000000+00:00",
+        "usage": {
+          "actual_external_requests": 0,
+          "estimated_cost_microusd": 0,
+          "settled_estimate_microusd": 0,
+          "simulated_requests": 1,
+          "unresolved_reservations": 0
+        }
+      },
+      "resource_id": "f0331de7-15bc-424d-8143-a2f34bf3552e",
+      "revision": "4",
+      "status": "committed",
+      "type": "task_stop"
+    },
+    {
+      "operation_id": "e55ae391-3280-4088-babe-43adb8735e2e",
+      "resource": {
+        "actor": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "provider": "fixture",
+        "reason": "D2652 native Fixture A emergency stop",
+        "resource_id": "fixture",
+        "revision": "1",
+        "stopped": true,
+        "updated_at": "2030-01-02T08:59:50.000000+00:00"
+      },
+      "resource_id": "fixture",
+      "revision": "1",
+      "status": "committed",
+      "type": "emergency"
+    },
+    {
+      "error": {
+        "code": "emergency_stopped",
+        "status": 403
+      },
+      "operation_id": "c4d2f69c-0cb6-432f-b838-704982698a3b",
+      "resource": null,
+      "resource_id": null,
+      "revision": null,
+      "status": "rejected",
+      "type": "task_create"
+    },
+    {
+      "operation_id": "61f36ee4-1ef8-495c-be96-c0560242e8c1",
+      "resource": {
+        "automatic_enabled": false,
+        "blocked_reasons": [
+          "emergency_stopped"
+        ],
+        "children": [
+          {
+            "country_code": "SG",
+            "ended_at": null,
+            "error_code": null,
+            "external_pending": false,
+            "heartbeat_at": null,
+            "pause_requested": false,
+            "plan_id": "7a3ff155-1c0a-4fe5-a228-45a7b1a58307",
+            "processed_records": 0,
+            "region_id": "48de52d9-e4ea-4457-8ac6-3bbc33740cb4",
+            "run_id": "5bedc7ae-13ce-59da-943c-e1ff89b1e304",
+            "started_at": null,
+            "status": "queued"
+          }
+        ],
+        "configuration_revisions": {
+          "01cc9690-f704-4715-bacf-df58ef02e8ce": "0",
+          "48de52d9-e4ea-4457-8ac6-3bbc33740cb4": "0",
+          "79df6c5f-a042-4cf0-be17-7615f0f75f58": "0"
+        },
+        "counts": {
+          "in_flight": 0,
+          "offline_processed": 0,
+          "processed_records": 0,
+          "real_net_new": 0,
+          "synthetic_generated": 0,
+          "unknown": 0
+        },
+        "created_at": "2030-01-02T08:59:50.000000+00:00",
+        "definition": {
+          "daily_max_cost_microusd": 0,
+          "daily_max_requests": 10,
+          "industry_id": "79df6c5f-a042-4cf0-be17-7615f0f75f58",
+          "keyword_ids": [],
+          "max_cost_microusd": 0,
+          "max_requests": 10,
+          "name": "D2652 native source isolation",
+          "provider_ids": [
+            "fixture_b"
+          ],
+          "schedule": {
+            "enabled": false,
+            "local_times": [
+              "09:00:00"
+            ],
+            "timezone": "Asia/Singapore"
+          },
+          "target_new_valid": 10,
+          "targets": [
+            {
+              "country_code": "SG",
+              "regions": [
+                "48de52d9-e4ea-4457-8ac6-3bbc33740cb4"
+              ]
+            }
+          ]
+        },
+        "grant_id": "c97516cf-aca2-429e-ae82-7f07c90d368e",
+        "next_run_at": null,
+        "owner": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "plans": [
+          {
+            "enabled": 0,
+            "id": "7a3ff155-1c0a-4fe5-a228-45a7b1a58307",
+            "next_run_at": "2030-01-03T01:00:00.000000+00:00",
+            "revision": 1
+          }
+        ],
+        "quantities": {
+          "duplicates": 0,
+          "failed_records": null,
+          "failed_runs": 0,
+          "invalid": null,
+          "review_pending": null,
+          "skipped_records": null,
+          "skipped_runs": 0,
+          "unknown_records": null
+        },
+        "recent_error": null,
+        "reconciliation_required": false,
+        "requested_state": "active",
+        "resource_id": "e01a645c-1e19-4527-8cba-8c657baac319",
+        "revision": "1",
+        "started_at": null,
+        "status": "blocked",
+        "synthetic": true,
+        "target_satisfied": false,
+        "task_id": "e01a645c-1e19-4527-8cba-8c657baac319",
+        "updated_at": "2030-01-02T08:59:50.000000+00:00",
+        "usage": {
+          "actual_external_requests": 0,
+          "estimated_cost_microusd": 0,
+          "settled_estimate_microusd": 0,
+          "simulated_requests": 0,
+          "unresolved_reservations": 0
+        }
+      },
+      "resource_id": "e01a645c-1e19-4527-8cba-8c657baac319",
+      "revision": "1",
+      "status": "committed",
+      "type": "task_create"
+    },
+    {
+      "operation_id": "42e4c50e-f2ea-45de-9368-9fd6c6587840",
+      "resource": {
+        "actor": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "provider": "fixture",
+        "reason": "D2652 native reopen Fixture A after B completed",
+        "resource_id": "fixture",
+        "revision": "2",
+        "stopped": false,
+        "updated_at": "2030-01-02T08:59:50.000000+00:00"
+      },
+      "resource_id": "fixture",
+      "revision": "2",
+      "status": "committed",
+      "type": "emergency"
+    },
+    {
+      "operation_id": "e7f9a98f-4dd9-4069-acf4-5db7f3f900b6",
+      "resource": {
+        "actor": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "provider": "*",
+        "reason": "D2652 native global stop with pending handoff and due slot",
+        "resource_id": "*",
+        "revision": "1",
+        "stopped": true,
+        "updated_at": "2030-01-02T08:59:50.000000+00:00"
+      },
+      "resource_id": "*",
+      "revision": "1",
+      "status": "committed",
+      "type": "emergency"
+    },
+    {
+      "error": {
+        "code": "emergency_stopped",
+        "status": 403
+      },
+      "operation_id": "63f69041-ffd2-4334-943c-d64e6e0cbbfb",
+      "resource": null,
+      "resource_id": "e01a645c-1e19-4527-8cba-8c657baac319",
+      "revision": "1",
+      "status": "rejected",
+      "type": "task_start"
+    },
+    {
+      "operation_id": "981cc005-0d4c-4828-808f-bebaa26e9bb9",
+      "resource": {
+        "actor": "1abc152f-8f5d-4df9-b4bf-5322167c5b34",
+        "provider": "*",
+        "reason": "D2652 native global reopen preserve UNKNOWN and original slot",
+        "resource_id": "*",
+        "revision": "2",
+        "stopped": false,
+        "updated_at": "2030-01-02T09:00:01.000000+00:00"
+      },
+      "resource_id": "*",
+      "revision": "2",
+      "status": "committed",
+      "type": "emergency"
+    }
+  ],
+  "runtime_pids": [
+    5488,
+    44896
+  ],
+  "events_sha256": "8a4cb2c2a860158dc9a553157e61278a46259393f623f3765fed19a03bf42ce8"
+}

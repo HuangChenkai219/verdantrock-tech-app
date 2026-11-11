@@ -20,7 +20,8 @@ def install(app, *, require, ok, plan_view, run_view, restrict_plan, restrict_ru
         return ok(request,dict(plan=PlanBody.model_json_schema(),authorization=AuthorizationRequest.model_json_schema(),
             decision=ApprovalDecision.model_json_schema(),publication=PublicationDraft.model_json_schema(),
             publication_decision=PublicationDecision.model_json_schema(),capabilities=dict(
-                administration='administration' in PERMISSIONS[principal.role],task_write='tasks_write' in PERMISSIONS[principal.role])))
+                administration='administration' in PERMISSIONS[principal.role],
+                task_write=getattr(app.state,'dev_local_collection',None) is None and 'tasks_write' in PERMISSIONS[principal.role])))
 
     @app.get('/v1/worker/operations/{operation_id}',response_model=Envelope[dict])
     def worker_receipt(operation_id:UUID,request:Request,principal=read):

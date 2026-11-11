@@ -40,6 +40,7 @@ class PublicationService:
         from ..worker.osm_package_provider import OsmPackageRegistry,OsmPackageProvider
         from ..worker.received_acra_provider import ReceivedAcraRegistry,ReceivedAcraProvider
         from ..worker.csv_acra_provider import CsvAcraRegistry,CsvAcraProvider
+        from ..worker.owner_csv_provider import OwnerCsvRegistry,OwnerCsvProvider
         root=Path(isolated_root).resolve()
         acra=(type(worker.provider_registry) is ProviderRegistry and type(worker.provider_registry.adapter) is AcraProvider and
             type(worker.provider_registry.adapter.transport) is OfflineAcraTransport)
@@ -49,7 +50,8 @@ class PublicationService:
         osm_package=(type(worker.provider_registry) is OsmPackageRegistry and type(worker.provider_registry.adapter) is OsmPackageProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
         received=(type(worker.provider_registry) is ReceivedAcraRegistry and type(worker.provider_registry.adapter) is ReceivedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
         csv_received=(type(worker.provider_registry) is CsvAcraRegistry and type(worker.provider_registry.adapter) is CsvAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
-        if not acra and not compiled and not retained and not osm_package and not received and not csv_received:
+        owner_csv=(type(worker.provider_registry) is OwnerCsvRegistry and type(worker.provider_registry.adapter) is OwnerCsvProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        if not acra and not compiled and not retained and not osm_package and not received and not csv_received and not owner_csv:
             raise ApiError('real_network_disabled',403)
         adapter=worker.provider_registry.adapter
         paths=(management.path,worker.path,adapter.database)+( (adapter.store.path,) if acra else ())
@@ -63,6 +65,15 @@ class PublicationService:
 
     def _request(self,con,identity,actor):
         row=self.management.get(str(identity),con=con)
+        if row['kind']=='owner_worker_request':
+            from ..worker.owner_csv_provider import OwnerCsvProvider
+            if type(self.adapter) is not OwnerCsvProvider:raise ApiError('business_approval_required',403)
+            v=row['value'];self.adapter.source.runtime.validate_decision(con,v['decision_id'],'worker_execution',v['subject_sha256'],actor)
+            request=v['request']
+            if (request['scope']['country_code']!='SG' or 'SG' not in actor.countries or request['maximum_requests']!=0 or request['maximum_daily_requests']!=0
+                    or request['maximum_cost_microusd']!=0 or not datetime.fromisoformat(request['valid_from'])<=self.worker.clock()<datetime.fromisoformat(request['valid_until'])):
+                raise ApiError('authorization_scope',403)
+            return row,request
         if row['kind']!='authorization_request' or row['value']['status']!='approved_non_executable':
             raise ApiError('business_approval_required',403)
         request=row['value']['request']
@@ -92,6 +103,8 @@ class PublicationService:
             if type(self.adapter) is ReceivedAcraProvider:mode='isolated_received_acra_test' if self.adapter.source.synthetic else 'isolated_received_acra_observation'
             from ..worker.csv_acra_provider import CsvAcraProvider
             if type(self.adapter) is CsvAcraProvider:mode='isolated_reviewed_csv_test' if self.adapter.source.synthetic else 'isolated_reviewed_csv_observation'
+            from ..worker.owner_csv_provider import OwnerCsvProvider
+            if type(self.adapter) is OwnerCsvProvider:mode='isolated_owner_csv_test' if self.adapter.source.synthetic else 'isolated_owner_csv_observation'
         else:
             from ..worker.compiled_provider import OfflineCompiledProvider
             from ..worker.osm_package_provider import OsmPackageProvider
@@ -113,6 +126,11 @@ class PublicationService:
         for task in router['tasks']:
             task.update(priority=provider['priority'],priority_rule='published_configuration')
         approval,request=self._request(con,draft.authorization_request_id,actor)
+        if approval['kind']=='owner_worker_request':
+            if draft.limits.max_requests!=0 or draft.limits.max_cost_usd!=0:raise ApiError('authorization_scope',403)
+            # Restrictive publication projection only: saved configuration is
+            # preserved; this approved local-file snapshot cannot make HTTP.
+            policy=dict(policy,requests_per_run=0,requests_per_day=0,budget_microusd=0)
         if request['scope']!=scope.model_dump(mode='json'): raise ApiError('authorization_scope',403)
         period=policy['schedule']['every_days']*86400
         if (draft.limits.max_requests>policy['requests_per_run'] or
@@ -129,7 +147,8 @@ class PublicationService:
             request=request,router_snapshot=router,worker_spec=spec.model_dump(mode='json'),
             worker_scope_hash=task_hash(spec),source_permission_version=permission,
             configuration_hash=fingerprint({r['id']:dict(revision=r['revision'],value=r['value']) for r in configs}),
-            compilation=compilation,execution_mode=mode,real_network_enabled=False)
+            compilation=compilation,execution_mode=mode,real_network_enabled=False,
+            **({'owner_effective_policy':policy} if approval['kind']=='owner_worker_request' else {}))
 
     def draft(self,actor,key,body):
         if actor.role not in {'admin','researcher'}: raise ApiError('forbidden',403)
@@ -151,7 +170,9 @@ class PublicationService:
         body=PublicationDecision(action=action,reason=reason)
         def work(con,row):
             self._visible(row,actor)
-            if row['owner']==actor.employee_id: raise ApiError('self_approval_denied',403)
+            if row['owner']==actor.employee_id:
+                request,_=self._request(con,row['value']['draft']['authorization_request_id'],actor)
+                if request['kind']!='owner_worker_request':raise ApiError('self_approval_denied',403)
             if row['value']['status']!='validated': raise ApiError('invalid_transition',409)
             current=self._compile(con,PublicationDraft.model_validate(row['value']['draft']),actor)
             if fingerprint(current)!=row['value']['snapshot_hash']: raise ApiError('configuration_changed',409)
@@ -222,9 +243,11 @@ class PublicationService:
 
     def _grant(self,row,request):
         snapshot=row['value']['snapshot'];policy=next(r['value'] for r in snapshot['configurations'] if r['kind']=='configuration:execution_policy')
+        policy=snapshot.get('owner_effective_policy',policy)
         interval=max(request['minimum_interval_seconds'],policy['schedule']['every_days']*86400)
         begin=datetime.fromisoformat(request['valid_from']);end=datetime.fromisoformat(request['valid_until'])
-        return StandingAuthorization(authorization_id='m2_fixture_'+stable_id('m32-approved-request',self.worker.authority_id,snapshot['authorization_request_id']),
+        prefix='m2_owner_' if 'owner_effective_policy' in snapshot else 'm2_fixture_'
+        return StandingAuthorization(authorization_id=prefix+stable_id('m32-approved-request',self.worker.authority_id,snapshot['authorization_request_id']),
             authority_id=self.worker.authority_id,scope_hash=snapshot['worker_scope_hash'],valid_from=begin,valid_until=end,
             minimum_interval_seconds=interval,maximum_runs=1 if request['kind']=='one_time' else min(100000,int((end-begin).total_seconds()//interval)+1),
             maximum_requests=request['maximum_requests'],maximum_requests_per_run=policy['requests_per_run'],

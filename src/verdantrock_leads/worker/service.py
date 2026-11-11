@@ -10,7 +10,7 @@ from ..lead_collection.contracts import ExecutionReceipt,stable_id,fingerprint
 from ..multi_source.usage import UsageLedger
 from ..multi_source.config import Limits
 from .contracts import TaskSpec,StandingAuthorization,WorkerError,task_hash,CODES
-from .schedule import next_occurrence,latest_due
+from .schedule import next_occurrence,dispatch_due,DEV_LOCAL_CATCH_UP_SECONDS
 from .store import Store
 
 UTC=timezone.utc
@@ -22,10 +22,18 @@ def stamp(value):return value.astimezone(UTC).isoformat(timespec='microseconds')
 
 class WorkerService:
     """No direct DB access is required by M3. Clock injection is for isolated tests."""
-    def __init__(self,path,*,clock=None,provider_registry=None):
+    def __init__(self,path,*,clock=None,provider_registry=None,collection_only=False):
         self.store=Store(path);self.path=self.store.path;self.authority_id=self.store.authority_id
         self.clock=clock or (lambda:datetime.now(UTC))
         self.provider_registry=provider_registry
+        self.collection_only=collection_only
+        self.execution_fence=None
+
+    @staticmethod
+    def _governed(con):
+        from .usage_governance_schema import INACTIVE, MODE_KEY
+        mode=con.execute('SELECT value FROM worker_meta WHERE key=?',(MODE_KEY,)).fetchone()
+        return mode is not None and mode[0]!=INACTIVE
 
     def _provider_gate(self,spec):
         from .acra_provider import ProviderRegistry
@@ -34,7 +42,8 @@ class WorkerService:
         from .osm_package_provider import OsmPackageRegistry
         from .received_acra_provider import ReceivedAcraRegistry
         from .csv_acra_provider import CsvAcraRegistry
-        if spec.handler=='provider' and type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry}:
+        from .owner_csv_provider import OwnerCsvRegistry
+        if spec.handler=='provider' and type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry,OwnerCsvRegistry}:
             self.provider_registry.validate(spec,self.path);return
         if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
             self.provider_registry.validate(spec,self.path);return
@@ -131,12 +140,18 @@ class WorkerService:
         if spec.handler=='offline_compiled' or spec.handler=='provider' and spec.provider=='osm':
             self._provider_gate(spec);self.provider_registry.authorize_plan(spec,self.path)
         if enabled and spec.handler=='provider':self._provider_gate(spec)
-        identity=str(uuid4());now=self.clock()
         with self.store.connect(True) as con:
-            if con.execute('SELECT count(*) FROM worker_plans').fetchone()[0]>=1000:raise WorkerError('resource_limit')
-            con.execute('INSERT INTO worker_plans(id,spec_json,scope_hash,revision,enabled,next_run_at) VALUES(?,?,?,?,?,?)',
-                (identity,spec.model_dump_json(),task_hash(spec),1,int(enabled),stamp(next_occurrence(spec.schedule,now,inclusive=True))))
+            if self._governed(con):raise WorkerError('real_network_disabled')
+            identity=self._insert_plan(con,spec,enabled)
         return self.plan(identity)
+
+    def _insert_plan(self,con,spec,enabled):
+        identity=str(uuid4())
+        if con.execute('SELECT count(*) FROM worker_plans').fetchone()[0]>=1000:raise WorkerError('resource_limit')
+        con.execute('INSERT INTO worker_plans(id,spec_json,scope_hash,revision,enabled,next_run_at) VALUES(?,?,?,?,?,?)',
+            (identity,spec.model_dump_json(),task_hash(spec),1,int(enabled),
+             stamp(next_occurrence(spec.schedule,self.clock(),inclusive=True))))
+        return identity
 
     def plan(self,identity):
         with self.store.connect() as con:r=con.execute('SELECT * FROM worker_plans WHERE id=?',(identity,)).fetchone()
@@ -153,6 +168,7 @@ class WorkerService:
         if spec.handler=='offline_compiled' or spec.handler=='provider' and spec.provider=='osm':
             self._provider_gate(spec);self.provider_registry.authorize_plan(spec,self.path)
         with self.store.connect(True) as con:
+            if self._governed(con):raise WorkerError('configuration_changed')
             r=con.execute('SELECT * FROM worker_plans WHERE id=?',(identity,)).fetchone()
             if not r:raise WorkerError('not_found')
             if r['revision']!=expected_revision:raise WorkerError('revision_conflict')
@@ -211,9 +227,12 @@ class WorkerService:
     def set_source_policy(self,provider,*,approved,license_version):
         # This is a test authority; no real Provider can be enabled here.
         if provider not in {'fixture','sg_acra'}:
+            from .autonomy import _fixture_providers
             from .compiled_provider import OfflineCompiledRegistry
             from .osm_package_provider import OsmPackageRegistry
-            if (provider not in {'osm','overture'} or not (type(self.provider_registry) is OfflineCompiledRegistry or provider=='osm' and type(self.provider_registry) is OsmPackageRegistry) or
+            with self.store.connect() as con:
+                synthetic_b=provider=='fixture_b' and provider in _fixture_providers(con) and license_version=='fixture-v1'
+            if not synthetic_b and (provider not in {'osm','overture'} or not (type(self.provider_registry) is OfflineCompiledRegistry or provider=='osm' and type(self.provider_registry) is OsmPackageRegistry) or
                     license_version!=self.provider_registry.adapter.permission_version):raise WorkerError('real_network_disabled')
         if not license_version or len(license_version)>100:raise WorkerError('invalid_input')
         with self.store.connect(True) as con:
@@ -227,6 +246,9 @@ class WorkerService:
             if kind!='schedule' and old['scope_hash']!=p['scope_hash']:raise WorkerError('operation_conflict')
             return identity
         self._emergency_gate(con,TaskSpec.model_validate_json(p['spec_json']).provider)
+        if self._governed(con):
+            if self.execution_fence is None:raise WorkerError('real_network_disabled')
+            self.execution_fence.authorize_plan(con,p)
         con.execute('INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,authorization_id,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)',
             (identity,p['id'],key,kind,p['spec_json'],p['scope_hash'],p['authorization_id'],'queued',stamp(self.clock())))
         self._event(con,identity,'queued');return identity
@@ -244,22 +266,42 @@ class WorkerService:
     def tick(self):
         now=self.clock();ids=[]
         with self.store.connect(True) as con:
-            plans=con.execute('SELECT * FROM worker_plans WHERE enabled=1 AND next_run_at<=? ORDER BY next_run_at',(stamp(now),)).fetchall()
+            governed=self._governed(con)
+            if governed and self.execution_fence is None:raise WorkerError('real_network_disabled')
+            if (self.collection_only or governed) and not self.automatic_gate(con)['automatic_enabled']:return ids
+            plans=con.execute('SELECT * FROM worker_plans WHERE enabled=1 AND next_run_at<=? '
+                +self._collection_filter('worker_plans.id')+' ORDER BY next_run_at',(stamp(now),)).fetchall()
             for p in plans:
                 spec=TaskSpec.model_validate_json(p['spec_json']);due=datetime.fromisoformat(p['next_run_at'])
                 try:self._emergency_gate(con,spec.provider)
                 except WorkerError as error:
                     if error.code=='emergency_stopped':continue
                     raise
-                if spec.schedule.missed_policy=='coalesce':due=latest_due(spec.schedule,due,now)
-                if spec.schedule.missed_policy=='coalesce' or (now-due).total_seconds()<=spec.schedule.grace_seconds:
-                    day=due.astimezone(__import__('zoneinfo').ZoneInfo(spec.schedule.timezone)).date().isoformat()
-                    slot=stamp(due) if spec.schedule.local_times is not None else day
-                    ids.append(self._enqueue(con,p,'daily:'+slot,'schedule'))
+                selected=dispatch_due(spec.schedule,due,now,
+                    catch_up_limit=DEV_LOCAL_CATCH_UP_SECONDS if self.collection_only else None)
+                if selected is not None:
+                    day=selected.astimezone(__import__('zoneinfo').ZoneInfo(spec.schedule.timezone)).date().isoformat()
+                    slot=stamp(selected) if spec.schedule.local_times is not None else day
+                    try:
+                        ids.append(self._enqueue(con,p,'daily:'+slot,'schedule'))
+                    except WorkerError as exc:
+                        if not governed:raise
+                        self._event(con,None,exc.code)
+                elif self.collection_only:
+                    con.execute('INSERT INTO worker_collection_audit(actor,target,action,result,reason,created_at) VALUES(?,?,?,?,?,?)',
+                        ('scheduler',p['id'],'automatic_slot','expired',stamp(due),stamp(now)))
                 con.execute('UPDATE worker_plans SET next_run_at=? WHERE id=?',(stamp(next_occurrence(spec.schedule,now)),p['id']))
         return ids
 
+    @staticmethod
+    def automatic_gate(con):
+        row=con.execute("SELECT value FROM worker_meta WHERE key='collection_automatic_gate'").fetchone()
+        return json.loads(row[0]) if row else dict(automatic_enabled=True,revision='0')
+
     def _authorization(self,con,row,*,starting=False):
+        if self._governed(con):
+            if self.execution_fence is None:raise WorkerError('real_network_disabled')
+            return self.execution_fence.authorize_run(con,row)
         spec=TaskSpec.model_validate_json(row['spec_json'])
         self._emergency_gate(con,spec.provider)
         try:
@@ -271,7 +313,9 @@ class WorkerService:
             if con.execute("SELECT 1 FROM sqlite_master WHERE name='worker_collection_children'").fetchone():
                 if con.execute('SELECT 1 FROM worker_collection_children WHERE plan_id=? OR run_id=?',
                     (row['plan_id'],row['id'])).fetchone():raise WorkerError('authorization_missing')
-        else:check_run(self,con,row)
+        else:
+            checked=check_run(self,con,row)
+            if self.collection_only and checked is not True:raise WorkerError('authorization_missing')
         p=con.execute('SELECT * FROM worker_plans WHERE id=?',(row['plan_id'],)).fetchone()
         if not p:raise WorkerError('not_found')
         if p['scope_hash']!=row['scope_hash']:raise WorkerError('scope_changed')
@@ -286,6 +330,8 @@ class WorkerService:
         spec=TaskSpec.model_validate_json(row['spec_json'])
         if spec.handler in {'provider','offline_compiled'}:
             self._provider_gate(spec)
+            from .owner_csv_provider import OwnerCsvRegistry
+            if type(self.provider_registry) is OwnerCsvRegistry:self.provider_registry.authorize_run(row)
             if grant.license_version!=self.provider_registry.adapter.permission_version:raise WorkerError('source_rights')
         source=con.execute('SELECT * FROM worker_sources WHERE provider=?',(spec.provider,)).fetchone()
         if not source or not source['approved'] or source['license_version']!=grant.license_version:raise WorkerError('source_rights')
@@ -297,7 +343,7 @@ class WorkerService:
                 raise WorkerError('frequency_limit')
         return grant
 
-    def _checked(self,con,identity,token):
+    def _leased_run(self,con,identity,token):
         r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
         if not r:raise WorkerError('not_found')
         if r['deadline'] is not None and self.clock().timestamp()>=r['deadline']:raise WorkerError('task_timeout')
@@ -307,8 +353,12 @@ class WorkerService:
         if not r['external_pending']:
             if r['cancel_requested']:raise WorkerError('cancelled')
             if 'pause_requested' in r.keys() and r['pause_requested']:raise WorkerError('run_paused')
-        self._authorization(con,r)
         return r
+
+    def _checked(self,con,identity,token):
+        row=self._leased_run(con,identity,token)
+        self._authorization(con,row)
+        return row
 
     def check(self,identity,token):
         with self.store.connect() as con:self._checked(con,identity,token)
@@ -320,7 +370,8 @@ class WorkerService:
         from .osm_package_provider import OsmPackageRegistry
         from .received_acra_provider import ReceivedAcraRegistry
         from .csv_acra_provider import CsvAcraRegistry
-        if spec.handler=='provider' and type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry}:
+        from .owner_csv_provider import OwnerCsvRegistry
+        if spec.handler=='provider' and type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry,OwnerCsvRegistry}:
             adapter=self.provider_registry.adapter;receipt=adapter.ingress.receipt(spec.provider,identity)
             synthetic=receipt['synthetic'] if receipt else adapter.source.synthetic
             return dict(execution_id=identity,worker_status=row['status'],synthetic=synthetic,
@@ -363,15 +414,23 @@ class WorkerService:
         return dict(batch.model_dump(mode='json'),execution_id=identity,compile_hash=spec.compile_hash,
             projection='recomputed_from_hash_bound_synthetic_fixture',ingested=False)
 
+    def _collection_filter(self, plan_column):
+        if not self.collection_only:return ''
+        return (' AND EXISTS (SELECT 1 FROM worker_collection_children child WHERE child.plan_id='
+                +plan_column+')')
+
     def claim(self,worker_id,*,lease_seconds=30):
         if not 1<=lease_seconds<=300:raise WorkerError('invalid_input')
         with self.store.connect(True) as con:
-            rows=con.execute('SELECT r.* FROM worker_runs r WHERE r.status=? ORDER BY r.created_at LIMIT 1000',('queued',)).fetchall()
+            governed=self._governed(con)
+            if governed and self.execution_fence is None:raise WorkerError('real_network_disabled')
+            rows=con.execute('SELECT r.* FROM worker_runs r WHERE r.status=? '
+                +self._collection_filter('r.plan_id')+' ORDER BY r.created_at LIMIT 1000',('queued',)).fetchall()
             for r in rows:
                 if con.execute("SELECT 1 FROM worker_runs WHERE plan_id=? AND status='running'",(r['plan_id'],)).fetchone():continue
                 try:self._authorization(con,r,starting=True)
                 except WorkerError as e:
-                    if e.code=='emergency_stopped':continue
+                    if e.code=='emergency_stopped' or governed and e.code in {'authorization_paused','plan_paused'}:continue
                     self._terminal(con,r,'blocked',e.code);continue
                 now=self.clock();spec=TaskSpec.model_validate_json(r['spec_json']);token=str(uuid4())
                 deadline=r['deadline'] or now.timestamp()+spec.timeout_seconds
@@ -474,20 +533,21 @@ class WorkerService:
         from .osm_package_provider import OsmPackageRegistry
         from .received_acra_provider import ReceivedAcraRegistry
         from .csv_acra_provider import CsvAcraRegistry
+        from .owner_csv_provider import OwnerCsvRegistry
         spec=TaskSpec.model_validate_json(r['spec_json'])
         osm_real=False
         if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
             from ..lead_collection.osm_ingress import OsmIngress
             receipt=OsmIngress.read_receipt(self.provider_registry.adapter.database,r['id'])
             osm_real=bool(receipt and not receipt['synthetic'])
-        used=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(r['id'],)).fetchone()[0]
+        used=0 if self._governed(con) else con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(r['id'],)).fetchone()[0]
         count=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(r['id'],)).fetchone()[0]
         receipt=ExecutionReceipt(execution_id=r['id'],task_id=r['plan_id'],plan_id=r['plan_id'],scope_hash=r['scope_hash'],
             authorization_id=r['authorization_id'] or 'missing',status=status if status in {'completed','waiting','partial','skip_unchanged','failed','cancelled'} else 'blocked',
             actual_requests=used,processed_records=count,known_total_records=None,
             synthetic=spec.handler!='local_query' and not (
                 spec.handler=='provider' and (spec.provider=='sg_acra' and type(self.provider_registry) is RetainedRegistry
-                or osm_real or type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry} and not self.provider_registry.adapter.source.synthetic)))
+                or osm_real or type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry,OwnerCsvRegistry} and not self.provider_registry.adapter.source.synthetic)))
         con.execute('UPDATE worker_runs SET status=?,error_code=?,receipt_json=?,ended_at=?,lease_token=NULL,lease_until=NULL WHERE id=?',
             (status,code if code in CODES else 'handler_failed',receipt.model_dump_json(),stamp(self.clock()),r['id']))
         self._event(con,r['id'],code)
@@ -498,7 +558,9 @@ class WorkerService:
         with self.store.connect(True) as con:
             r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
             if not r or r['lease_token']!=token or r['status']!='running' or r['lease_until']<=self.clock().timestamp():raise WorkerError('lease_lost')
-            if r['external_pending']:status='needs_reconciliation';code='unsafe_resume'
+            if r['external_pending']:
+                if self.execution_fence is not None:self.execution_fence.recover(con,r)
+                status='needs_reconciliation';code='unsafe_resume'
             elif r['cancel_requested']:status='cancelled';code='cancelled'
             elif 'pause_requested' in r.keys() and r['pause_requested']:
                 self._pause_at_checkpoint(con,r);return
@@ -549,9 +611,17 @@ class WorkerService:
     def recover(self):
         count=0
         with self.store.connect(True) as con:
-            rows=con.execute("SELECT * FROM worker_runs WHERE status='running' AND lease_until<=?",(self.clock().timestamp(),)).fetchall()
+            if self._governed(con) and self.execution_fence is None:raise WorkerError('real_network_disabled')
+            rows=con.execute("SELECT * FROM worker_runs WHERE status='running' AND lease_until<=? "
+                +self._collection_filter('worker_runs.plan_id'),(self.clock().timestamp(),)).fetchall()
             for r in rows:
-                pending=con.execute("SELECT 1 FROM provider_usage WHERE run_id=? AND status='reserved'",(r['id'],)).fetchone()
+                if self.execution_fence is not None:
+                    outcome=self.execution_fence.recover(con,r)
+                    if outcome is not None:
+                        self._terminal(con,r,*outcome);count+=1;continue
+                    pending=False
+                else:
+                    pending=con.execute("SELECT 1 FROM provider_usage WHERE run_id=? AND status='reserved'",(r['id'],)).fetchone()
                 if r['external_pending'] or pending:self._terminal(con,r,'needs_reconciliation','unsafe_resume')
                 elif r['cancel_requested']:self._terminal(con,r,'cancelled','cancelled')
                 elif 'pause_requested' in r.keys() and r['pause_requested']:self._pause_at_checkpoint(con,r)
@@ -612,9 +682,25 @@ class WorkerService:
             return [dict(r) for r in con.execute('SELECT * FROM worker_events WHERE id>? '+('AND run_id=? ' if identity else '')+'ORDER BY id LIMIT ?',
                 (after_id,identity,limit) if identity else (after_id,limit))]
 
-    def budget(self,authorization_id=None):
+    def budget(self,authorization_id=None,*,dimension=None,key=None,countries=None):
+        if dimension is not None:
+            return self.store.governed_usage(clock=self.clock).summary(dimension,key,countries=countries)
+        from .usage_governance_schema import INACTIVE, MODE_KEY
         with self.store.connect() as con:
             sql='SELECT count(*),coalesce(sum(u.cost_microusd),0) FROM provider_usage u'
-            if authorization_id:sql+=' JOIN worker_runs r ON u.run_id=r.id WHERE r.authorization_id=?'
+            where=[]
+            if authorization_id:
+                sql+=' JOIN worker_runs r ON u.run_id=r.id'
+                where.append('r.authorization_id=?')
+            mode=con.execute('SELECT value FROM worker_meta WHERE key=?',(MODE_KEY,)).fetchone()
+            governed=mode is not None and mode[0]!=INACTIVE
+            if governed:
+                where.append('NOT EXISTS (SELECT 1 FROM usage_request_context c WHERE c.usage_id=u.id)')
+            if where:
+                sql+=' WHERE '+' AND '.join(where)
             row=con.execute(sql,(authorization_id,) if authorization_id else ()).fetchone()
-        return dict(requests=row[0],estimated_cost_microusd=row[1],authority_id=self.authority_id,synthetic=True,real_network_enabled=False)
+        result=dict(requests=row[0],estimated_cost_microusd=row[1],authority_id=self.authority_id,
+                    synthetic=True,real_network_enabled=False)
+        if governed:
+            result['governed_view_available']=True
+        return result

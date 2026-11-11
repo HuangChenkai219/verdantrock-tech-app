@@ -1,0 +1,111 @@
+{
+  "observed_at": "2026-11-09T16:11:06.820545+00:00",
+  "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+  "desktop_before_pid": 42740,
+  "desktop_reopened_pid": 40232,
+  "build_sha256": "c08c7f37956af5529e151f32b18481b3b083df5473fdeeec6715528f1f42cd76",
+  "supervisor_run_id": "da503834-e744-4f34-8d90-b5c73cc7766b",
+  "children": {
+    "api": 35048,
+    "worker": 43792
+  },
+  "child_restarts": {
+    "api": 1,
+    "worker": 2
+  },
+  "execution_mode": "synthetic_only",
+  "health": "healthy",
+  "native_observations": [
+    "Reopened via the existing launcher and observed the original task list in the native WebView.",
+    "Selected the reconciliation task and observed the unchanged run ID, needs_reconciliation, and unsafe_resume.",
+    "Disabled and re-enabled the future automatic dispatch gate in the native UI. The manual action remained enabled when automatic dispatch was off."
+  ],
+  "reconciliation": {
+    "task_id": "01e19631-a99c-4da2-a32e-0c3209eeee21",
+    "run_id": "645191f9-c345-517f-85f1-a1e389b9691f",
+    "state": "needs_reconciliation"
+  },
+  "automatic_gate": {
+    "automatic_enabled": true,
+    "revision": "2"
+  },
+  "automatic_receipts": [
+    {
+      "operation_id": "d7038f23-e4c2-40e1-8bb0-c2b650778797",
+      "resource": {
+        "automatic_enabled": false,
+        "resource_id": "00000000-0000-0000-0000-000000000025",
+        "revision": "1",
+        "task_id": "00000000-0000-0000-0000-000000000025"
+      },
+      "resource_id": "00000000-0000-0000-0000-000000000025",
+      "revision": "1",
+      "status": "committed",
+      "type": "task_auto_disable"
+    },
+    {
+      "operation_id": "1c1ae3ce-157b-49ec-b9eb-414eb7dbdb92",
+      "resource": {
+        "automatic_enabled": true,
+        "resource_id": "00000000-0000-0000-0000-000000000025",
+        "revision": "2",
+        "task_id": "00000000-0000-0000-0000-000000000025"
+      },
+      "resource_id": "00000000-0000-0000-0000-000000000025",
+      "revision": "2",
+      "status": "committed",
+      "type": "task_auto_enable"
+    }
+  ],
+  "legacy_plans": [
+    [
+      "7ebf6e23-994c-48e0-a95b-c417986d7844",
+      1,
+      "2026-11-10T01:00:00.000000+00:00"
+    ],
+    [
+      "bff41388-387b-4301-81fe-150f1e64aeb6",
+      1,
+      "2026-11-10T01:00:00.000000+00:00"
+    ],
+    [
+      "dd745244-3e8f-4a74-807d-42a4c08111a9",
+      1,
+      "2026-11-10T01:00:00.000000+00:00"
+    ]
+  ],
+  "legacy_runs": [
+    [
+      "3cb88d32-43a2-5880-9c41-fea39cb014f8",
+      "queued",
+      "{}"
+    ],
+    [
+      "a20bb46d-cc28-5466-b780-fd8debd0706d",
+      "queued",
+      "{}"
+    ]
+  ],
+  "usage_rows": [
+    [
+      "fixture",
+      "offline_simulation",
+      "reserved",
+      0
+    ]
+  ],
+  "provider_call_rows": 0,
+  "isolated_business_candidate_count": 0,
+  "protected_files_checked": 499,
+  "real_csv_blocked_reason": "csv_workspace_write_disabled",
+  "checks": {
+    "native_reopen_and_original_state": true,
+    "api_restart_kept_worker": true,
+    "worker_restart_recovered_once": true,
+    "native_unknown_reconciliation": true,
+    "native_automatic_gate": true,
+    "legacy_preserved": true,
+    "protected_unchanged": true,
+    "zero_external": true
+  }
+}

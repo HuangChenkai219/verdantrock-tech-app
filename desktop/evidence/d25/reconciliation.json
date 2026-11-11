@@ -1,0 +1,109 @@
+{
+  "task_id": "01e19631-a99c-4da2-a32e-0c3209eeee21",
+  "operation_id": "df5847b7-ce9c-443c-8455-48ecb0c884c7",
+  "run_id": "645191f9-c345-517f-85f1-a1e389b9691f",
+  "simulated_ticket": 1,
+  "task": {
+    "task_id": "01e19631-a99c-4da2-a32e-0c3209eeee21",
+    "resource_id": "01e19631-a99c-4da2-a32e-0c3209eeee21",
+    "revision": "1",
+    "owner": "205f6009-3740-4014-b4ea-c3cca8d2facc",
+    "grant_id": "fd7b18d7-c7b7-44df-8fdd-029e4b516c1a",
+    "definition": {
+      "daily_max_cost_microusd": 0,
+      "daily_max_requests": 1,
+      "industry_id": "5822d6b4-c8d2-44eb-abf2-aa39e9104d06",
+      "keyword_ids": [],
+      "max_cost_microusd": 0,
+      "max_requests": 1,
+      "name": "D25 未知结果演练",
+      "provider_ids": [
+        "fixture"
+      ],
+      "schedule": {
+        "enabled": false,
+        "local_times": [
+          "09:00:00"
+        ],
+        "timezone": "Asia/Singapore"
+      },
+      "target_new_valid": 2,
+      "targets": [
+        {
+          "country_code": "SG",
+          "regions": [
+            "c08c6cd8-ba64-46d1-90ef-bdb4d8ca4b98"
+          ]
+        }
+      ]
+    },
+    "automatic_enabled": false,
+    "next_run_at": null,
+    "plans": [
+      {
+        "id": "2eed0527-c5cf-4249-9cba-8d9b191d2cf1",
+        "enabled": 0,
+        "next_run_at": "2026-11-10T01:00:00.000000+00:00",
+        "revision": 1
+      }
+    ],
+    "configuration_revisions": {
+      "5822d6b4-c8d2-44eb-abf2-aa39e9104d06": "0",
+      "bfdf3f83-9994-4a0e-8f0a-bcf86551b1f6": "0",
+      "c08c6cd8-ba64-46d1-90ef-bdb4d8ca4b98": "0"
+    },
+    "recent_error": "unsafe_resume",
+    "reconciliation_required": true,
+    "children": [
+      {
+        "plan_id": "2eed0527-c5cf-4249-9cba-8d9b191d2cf1",
+        "run_id": "645191f9-c345-517f-85f1-a1e389b9691f",
+        "country_code": "SG",
+        "region_id": "c08c6cd8-ba64-46d1-90ef-bdb4d8ca4b98",
+        "status": "needs_reconciliation",
+        "processed_records": 0,
+        "error_code": "unsafe_resume",
+        "started_at": "2026-11-09T15:54:51.951439+00:00",
+        "ended_at": "2026-11-09T15:54:52.065937+00:00",
+        "external_pending": true,
+        "pause_requested": false,
+        "heartbeat_at": "2026-11-09T15:54:51.951439+00:00"
+      }
+    ],
+    "counts": {
+      "real_net_new": 0,
+      "offline_processed": 0,
+      "processed_records": 0,
+      "synthetic_generated": 0,
+      "unknown": 1,
+      "in_flight": 0
+    },
+    "status": "needs_reconciliation",
+    "requested_state": "active",
+    "blocked_reasons": [
+      "unsafe_resume"
+    ],
+    "target_satisfied": false,
+    "synthetic": true,
+    "quantities": {
+      "duplicates": 0,
+      "invalid": null,
+      "review_pending": null,
+      "unknown_records": null,
+      "skipped_records": null,
+      "failed_records": null,
+      "failed_runs": 0,
+      "skipped_runs": 0
+    },
+    "usage": {
+      "simulated_requests": 1,
+      "actual_external_requests": 0,
+      "estimated_cost_microusd": 0,
+      "unresolved_reservations": 1,
+      "settled_estimate_microusd": 0
+    },
+    "started_at": "2026-11-09T15:54:51.951439+00:00",
+    "created_at": "2026-11-09T15:54:51.882323+00:00",
+    "updated_at": "2026-11-09T15:54:52.067643+00:00"
+  }
+}

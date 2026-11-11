@@ -33,6 +33,50 @@ def worker(tmp_path):
     return service, now, spec, plan
 
 
+def test_d25_dst_gap_fold_and_local_time_identity():
+    def schedule(zone, day, clock):
+        return DailySchedule(timezone=zone, anchor_date=day, local_times=[clock])
+    spring=date(2026,3,8)
+    fall=date(2026,11,1)
+    assert next_occurrence(schedule('America/New_York',spring,'02:30:00'),datetime(2026,3,8,tzinfo=UTC))==datetime(2026,3,9,6,30,tzinfo=UTC)
+    repeated=schedule('America/New_York',fall,'01:30:00')
+    first=next_occurrence(repeated,datetime(2026,11,1,tzinfo=UTC))
+    assert first==datetime(2026,11,1,5,30,tzinfo=UTC)
+    assert next_occurrence(repeated,first)==datetime(2026,11,2,6,30,tzinfo=UTC)
+    assert next_occurrence(schedule('Asia/Singapore',fall,'01:30:00'),datetime(2026,11,1,tzinfo=UTC))==datetime(2026,11,1,17,30,tzinfo=UTC)
+
+
+@pytest.mark.parametrize('has_checkpoint',[False,True])
+def test_d25_lease_expiry_fences_old_worker_and_preserves_run(worker,has_checkpoint):
+    s, now, _, plan=worker
+    run=s.trigger(plan['plan_id'],'d25-expired')
+    claimed=s.claim('old',lease_seconds=3)
+    if has_checkpoint:
+        s.commit_step(run['execution_id'],claimed['lease_token'],'one',{'step':1},1)
+    other=WorkerService(s.path,clock=lambda:now[0])
+    assert other.recover()==0
+    now[0]+=timedelta(seconds=4)
+    assert other.recover()==1
+    with pytest.raises(WorkerError,match='lease_lost'):
+        s.commit_step(run['execution_id'],claimed['lease_token'],'stale',{'step':2},1)
+    assert other.run(run['execution_id'])['checkpoint']==({'step':1} if has_checkpoint else {})
+    assert Worker(other).run_once()
+    assert other.run(run['execution_id'])['receipt']['processed_records']==3
+    assert len(other.history())==1 and other.effects(run['execution_id'])==3
+
+
+def test_dev_local_dispatch_preserves_legacy_queue_and_schedule(worker):
+    service, now, _, plan = worker
+    run = service.trigger(plan['plan_id'], 'legacy-queued')
+    now[0] += timedelta(days=1)
+    scoped = WorkerService(service.path, clock=lambda: now[0], collection_only=True)
+    assert scoped.tick() == []
+    assert scoped.claim('dev-local') is None
+    assert scoped.recover() == 0
+    assert service.run(run['execution_id'])['status'] == 'queued'
+    assert service.plan(plan['plan_id'])['next_run_at'] == plan['next_run_at']
+
+
 def test_pause_continue_persists_original_id_and_checkpoint(worker):
     s, now, spec, plan = worker
     run = s.trigger(plan['plan_id'], 'pause')

@@ -8,7 +8,7 @@ pub(crate) fn fault(code:&str,status:u16)->Fault { Fault {status,code:code.into(
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Connection { port:u16, token:String, expires_at:String, development_only:bool, #[serde(default)] review_writes:bool, #[serde(default)] export_writes:bool, #[serde(default)] configuration_writes:bool, #[serde(default)] control_writes:bool, #[serde(default)] crm_writes:bool, #[serde(default)] material_writes:bool, #[serde(default)] system_writes:bool }
+struct Connection { port:u16, token:String, expires_at:String, development_only:bool, #[serde(default)] review_writes:bool, #[serde(default)] export_writes:bool, #[serde(default)] configuration_writes:bool, #[serde(default)] control_writes:bool, #[serde(default)] synthetic_collection_writes:bool, #[serde(default)] crm_writes:bool, #[serde(default)] material_writes:bool, #[serde(default)] system_writes:bool }
 pub struct Bridge { connection:Result<Connection, String>, client:reqwest::Client, dispatched:Mutex<HashSet<String>>, pub(crate) saves:Mutex<std::collections::HashMap<String,Value>> }
 
 pub(crate) fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Result<(),Fault>{
@@ -25,8 +25,13 @@ pub enum ReadRequest {
     Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String,offset:Option<u32>}, MapPlaces{provider:MapProvider,country_code:Option<String>,offset:Option<u32>},
     RegistrationHistory{id:String,offset:Option<u32>}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {offset:Option<u32>}, Relationships {offset:Option<u32>}, Plans {offset:Option<u32>}, Plan{id:String},
     History {offset:Option<u32>,plan_id:Option<String>}, Run{id:String}, WorkerAuthorization{id:String}, Logs{execution_id:Option<String>,after_id:Option<u64>}, Budget {},
+    OwnerDesktopStatus {}, DesktopBudget {dimension:BudgetDimension,key:Option<String>}, RunExecutionEvidence {id:String},
     ExportCapabilities {}, Exports{offset:Option<u32>}, ExportHistory{offset:Option<u32>}, ExportDetail{id:String}, ExportAudit{id:String}, ExportOperation{operation_id:String},
 }
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum BudgetDimension { Company, Provider, Account, Dataset, Country, Region, Employee, Grant, GrantRevision, Task, Run, Plan, Usage, Operation }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all="snake_case")]
@@ -96,9 +101,20 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::Reviews{offset}=>{if offset.unwrap_or(0)>10000{return Err(fault("invalid_offset",422));}query.push(("offset".into(),offset.unwrap_or(0).to_string()));"/v1/reviews".into()},ReadRequest::Relationships{offset}=>{page_offset(&mut query,*offset)?;"/v1/relationships".into()},
         ReadRequest::Plans{offset}=>{page_offset(&mut query,*offset)?;"/v1/worker/plans".into()},ReadRequest::Plan{id}=>format!("/v1/worker/plans/{}",identifier(id)?),
         ReadRequest::History{offset,plan_id}=>{page_offset(&mut query,*offset)?;if let Some(id)=plan_id{query.push(("plan_id".into(),identifier(id)?.into()));}"/v1/worker/history".into()},ReadRequest::Run{id}=>format!("/v1/worker/runs/{}",identifier(id)?),
-        ReadRequest::WorkerAuthorization{id}=>{identifier(id.strip_prefix("m2_fixture_").ok_or_else(||fault("invalid_identifier",422))?)?;format!("/v1/worker/authorizations/{id}")},
+        ReadRequest::WorkerAuthorization{id}=>{identifier(id.strip_prefix("m2_fixture_").or_else(||id.strip_prefix("m2_owner_")).ok_or_else(||fault("invalid_identifier",422))?)?;format!("/v1/worker/authorizations/{id}")},
         ReadRequest::Logs{execution_id,after_id}=>{if let Some(id)=execution_id{query.push(("execution_id".into(),identifier(id)?.into()));}query.push(("after_id".into(),after_id.unwrap_or(0).to_string()));"/v1/worker/logs".into()},
         ReadRequest::Budget{}=>"/v1/worker/budget".into(),
+        ReadRequest::OwnerDesktopStatus{}=>return Ok(("/v1/owner/desktop-status".into(),query)),
+        ReadRequest::DesktopBudget{dimension,key}=>{
+            if let Some(value)=key {
+                if value.is_empty() || value.len()>240 || !value.bytes().all(|c|c.is_ascii_alphanumeric()||b"-_.:/".contains(&c)) {return Err(fault("invalid_input",422));}
+                query.push(("key".into(),value.clone()));
+            } else if !matches!(dimension,BudgetDimension::Company) {return Err(fault("invalid_input",422));}
+            let value=serde_json::to_value(dimension).map_err(|_|fault("invalid_input",422))?;
+            query.push(("dimension".into(),value.as_str().ok_or_else(||fault("invalid_input",422))?.into()));
+            return Ok(("/v1/worker/desktop-budget".into(),query));
+        },
+        ReadRequest::RunExecutionEvidence{id}=>return Ok((format!("/v1/worker/runs/{}/execution-evidence",identifier(id)?),query)),
         ReadRequest::ExportCapabilities{}=>"/v1/exports/capabilities".into(),
         ReadRequest::Exports{offset}|ReadRequest::ExportHistory{offset}=>{
             if offset.unwrap_or(0)>10000{return Err(fault("invalid_offset",422));}
@@ -127,6 +143,25 @@ fn load_connection()->Result<Connection,String> {
 }
 
 impl Bridge {
+    pub(crate) fn reserve_owner(&self,key:&str)->Result<(),Fault>{reserve_delivery(&self.dispatched,&format!("owner:{key}")).map_err(|e|if e.code=="review_result_query_required"{fault("owner_result_query_required",0)}else{e})}
+    fn auth_token(&self)->Result<String,Fault>{
+        if let Some(token)=crate::owner::preferred_bearer()?{return Ok(token);}
+        Ok(self.connection.as_ref().map_err(|code|fault(code,503))?.token.clone())
+    }
+    pub(crate) async fn owner_transport(&self,body:Value,key:&[u8],bearer:Option<&str>,mutation:bool)->Result<Value,Fault>{
+        let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
+        if !config.development_only{return Err(fault("isolation_required",503));}
+        let bytes=serde_json::to_vec(&body).map_err(|_|fault("invalid_owner_payload",422))?;
+        let signature=crate::owner::signature(key,&bytes);
+        let mut request=self.client.post(format!("http://127.0.0.1:{}/v1/owner/control",config.port)).header("Content-Type","application/json").header("X-Owner-Host-Signature",signature).body(bytes);
+        if let Some(token)=bearer{request=request.bearer_auth(token);}
+        let mut response=request.send().await.map_err(|_|fault(if mutation{"owner_result_unknown"}else{"api_disconnected"},0))?;
+        let status=response.status().as_u16();let mut bytes=Vec::new();
+        while let Some(chunk)=response.chunk().await.map_err(|_|fault(if mutation{"owner_result_unknown"}else{"api_disconnected"},0))?{if bytes.len()+chunk.len()>524288{return Err(fault(if mutation{"owner_result_unknown"}else{"response_too_large"},502));}bytes.extend_from_slice(&chunk);}
+        let value:Value=serde_json::from_slice(&bytes).map_err(|_|fault(if mutation{"owner_result_unknown"}else{"invalid_api_response"},502))?;
+        if value["api_version"]!="lead-http.v1"||value.get("data").is_none()&&matches!(status,200|201|202){return Err(fault(if mutation{"owner_result_unknown"}else{"contract_mismatch"},502));}
+        if !matches!(status,200|201|202){let code=value["error"]["code"].as_str().filter(|v|v.len()<=80&&v.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||c==b'_')).unwrap_or("api_error");let mut error=fault(code,status);error.request_id=value["request_id"].as_str().filter(|id|id.len()<=80&&id.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'-')).unwrap_or("").to_owned();return Err(error);}Ok(value)
+    }
     pub fn new()->Self {Self {connection:load_connection(),dispatched:Mutex::new(HashSet::new()),saves:Mutex::new(std::collections::HashMap::new()),client:reqwest::Client::builder().no_proxy()
         .retry(reqwest::retry::never())
         .redirect(reqwest::redirect::Policy::none()).connect_timeout(Duration::from_secs(1))
@@ -159,7 +194,7 @@ impl Bridge {
                 let mut request=if revision.is_empty(){self.client.post(url)}else{self.client.put(url).header("If-Match",format!("\"{revision}\""))};
                 request=request.header("Idempotency-Key",key).json(&body);request
             }else if path.starts_with("/v1/collection-control/") || path.starts_with("/v1/experience/") || path.starts_with("/v1/reviews/relationships/") || path.starts_with("/v1/worker/") || path=="/v1/publications" || path.starts_with("/v1/publications/") || path=="/v1/authorization-requests" || path.starts_with("/v1/authorization-requests/") {
-                if !config.control_writes{return Err(fault("control_writes_disabled",403));}
+                if !(config.control_writes || (config.synthetic_collection_writes && path.starts_with("/v1/collection-control/"))){return Err(fault("control_writes_disabled",403));}
                 let update=path.strip_prefix("/v1/worker/plans/").is_some_and(|id|identifier(id).is_ok());
                 let mut request=if update{self.client.put(url)}else{self.client.post(url)};
                 if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
@@ -172,7 +207,7 @@ impl Bridge {
                 self.client.post(url).header("Idempotency-Key",key).header("If-Match",format!("\"{revision}\"")).json(&body)
             }
         } else {self.client.get(url).query(query)};
-        if authenticated && !config.token.is_empty(){request=request.bearer_auth(&config.token);}
+        if authenticated {let token=self.auth_token()?;if !token.is_empty(){request=request.bearer_auth(token);}}
         let mut response=request.send().await.map_err(|e|fault(if e.is_connect(){"api_disconnected"}else if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
         let status=response.status().as_u16();
         let mut bytes=Vec::new();
@@ -233,7 +268,7 @@ impl Bridge {
         let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
         let header=serde_json::to_string(metadata).map_err(|_|fault("invalid_csv_metadata",422))?;
         let url=format!("http://127.0.0.1:{}/v1/experience/acra-csv/receive",config.port);
-        let mut response=self.client.post(url).bearer_auth(&config.token).header("Idempotency-Key",key)
+        let mut response=self.client.post(url).bearer_auth(self.auth_token()?).header("Idempotency-Key",key)
             .header("Content-Type","text/csv").header("Content-Length",size).header("X-Content-SHA256",sha)
             .header("X-ACRA-CSV-Metadata",header).timeout(Duration::from_secs(150)).body(body)
             .send().await.map_err(|e|fault(if e.is_timeout(){"csv_result_unknown"}else{"api_disconnected"},0))?;
@@ -275,7 +310,7 @@ impl Bridge {
         identifier(id)?;identifier(revision)?;identifier(key)?;self.isolated_health().await?;
         let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
         let mut response=self.client.get(format!("http://127.0.0.1:{}/v1/material/files/{id}/download",config.port))
-            .query(&[("revision",revision)]).bearer_auth(&config.token).header("Idempotency-Key",key).send().await
+            .query(&[("revision",revision)]).bearer_auth(self.auth_token()?).header("Idempotency-Key",key).send().await
             .map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
         let status=response.status().as_u16();let headers=response.headers().clone();let mut bytes=vec![];
         while let Some(chunk)=response.chunk().await.map_err(|_|fault("api_timeout",0))?{
@@ -307,7 +342,7 @@ impl Bridge {
         if !crm&&!config.export_writes{return Err(fault("export_writes_disabled",403));}
         let prefix=if crm{"/v1/crm/exports"}else{"/v1/exports"};
         let mut response=self.client.get(format!("http://127.0.0.1:{}{prefix}/{id}/download",config.port))
-            .bearer_auth(&config.token).header("Idempotency-Key",key).send().await
+            .bearer_auth(self.auth_token()?).header("Idempotency-Key",key).send().await
             .map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
         let status=response.status().as_u16();let headers=response.headers().clone();let mut bytes=vec![];
         while let Some(chunk)=response.chunk().await.map_err(|_|fault("api_timeout",0))?{
@@ -424,6 +459,15 @@ mod tests {
     }
     #[test] fn renderer_cannot_supply_url_method_headers_or_write_operation(){
         for input in [json!({"operation":"fetch","url":"https://example.com"}),json!({"operation":"leads","url":"http://evil"}),json!({"operation":"session","token":"fake"}),json!({"operation":"plans","method":"POST"})]{assert!(serde_json::from_value::<ReadRequest>(input).is_err());}
+    }
+    #[test] fn d22_worker_authorization_accepts_only_named_prefixes_and_canonical_uuids(){
+        for id in ["m2_fixture_12345678-1234-4234-8234-123456789abc","m2_owner_12345678-1234-4234-8234-123456789abc"]{
+            let (path,query)=endpoint(&ReadRequest::WorkerAuthorization{id:id.into()}).unwrap();
+            assert_eq!(path,format!("/v1/worker/authorizations/{id}"));assert!(query.is_empty());
+        }
+        for id in ["12345678-1234-4234-8234-123456789abc","m2_other_12345678-1234-4234-8234-123456789abc","m2_owner_../plans","m2_owner_12345678-1234-4234-8234-123456789ABC","m2_owner_m2_fixture_12345678-1234-4234-8234-123456789abc","m2_owner_12345678-1234-4234-8234-123456789abc?actor=fixture"]{
+            assert_eq!(endpoint(&ReadRequest::WorkerAuthorization{id:id.into()}).unwrap_err().code,"invalid_identifier");
+        }
     }
     #[test] fn rejects_identifier_traversal_and_large_pages(){
         assert!(endpoint(&ReadRequest::Lead{id:"../worker/budget".into()}).is_err());

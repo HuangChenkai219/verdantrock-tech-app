@@ -1,0 +1,37 @@
+✔ selection and cancelled picker never create a durable upload lock (25.9705ms)
+✔ confirm requires exact displayed selection and digest (1.4653ms)
+✔ unknown confirmation only queries original receipt and never reuses token (12.6661ms)
+✔ expired selection denied before storage or dispatch (0.8406ms)
+✔ storage failure prevents confirmation dispatch (0.9647ms)
+✔ cancelled picker does not create a selection or pending operation (0.8124ms)
+✔ native session change rejection clears operation without second dispatch (4.3957ms)
+✔ successful confirm verifies the displayed digest against the business receipt (4.1251ms)
+✔ duplicate native delivery preserves the original key until a completed receipt (15.757ms)
+✔ native Owner transport rejects a malformed envelope rather than trusting HTTP success (11.8594ms)
+✔ Owner transport forbids renderer supplied authority and unexpected operations (1.9733ms)
+✔ unknown Owner mutation survives reopen and queries only its original receipt (6.1476ms)
+✔ Owner receipt verifies action and operation before unlocking or displaying a result (9.2499ms)
+✔ an explicit completed Owner receipt unlocks the exact mutation without inferring business success (1.2615ms)
+✔ durable Owner storage failure blocks native dispatch (0.7101ms)
+✔ only an explicit native cancellation can clear a mutation without a business receipt (0.6587ms)
+✔ source decision payload binds current authenticated materials and requires manual declarations (4.0284ms)
+✔ activation binds server document hash and refuses absent current material action (1.035ms)
+✔ Owner decisions cannot outlive policy and activation is bounded to thirty days (1.0868ms)
+✔ defensive Owner parsing closes malformed nested rows and unknown material actions (1.189ms)
+✔ Owner native response with a nested bearer is rejected before private rendering (1.3972ms)
+✔ native verification cancellation clears safely but unknown verification failure remains recoverable (1.2837ms)
+✔ separate auth recovery renews credentials without replacing or reissuing the original business mutation (1.1003ms)
+✔ business UI availability closes on revoked expired or changed policy code binding (0.6964ms)
+✔ exact terminal rejected receipt clears uncertainty and displays its error without success (21.2155ms)
+✔ mismatched or malformed rejected receipt cannot unlock an unknown operation (1.2655ms)
+✔ pending IDs survive a new window and clear only after authoritative completion (14.0483ms)
+✔ legacy pending migrates without dropping the lock; conflicts fail closed (1.0855ms)
+✔ denied durable storage never falls back to an ephemeral write (0.6036ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1045.3911

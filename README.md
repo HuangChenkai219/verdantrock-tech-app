@@ -1,4 +1,8 @@
-> ACRA官方CSV接收已接线；本轮真实封存/业务提交仍未授权。参见 [统一验收](desktop/ACRA_CSV_ACCEPTANCE.md)。开发启动：`./desktop/scripts/launch-acra-csv.ps1`。原D15/D17申请和已消耗证据不变，当前处理代码需重新审核绑定。
+## Windows 日常开发
+
+双击 [Windows 开发启动器](desktop/scripts/launch-windows-dev.cmd)，进入 `DEV_LOCAL`。首次建立合成测试工作区，后续复用。API、隔离会话和桌面窗口均通过检查后结束启动。三种运行模式、受信 Owner 启动边界和验收节奏见 [单人开发政策](docs/development/WINDOWS_DEVELOPMENT_POLICY.md)。下方为各阶段历史记录。
+
+> ACRA官方CSV接收已接线；本轮真实封存/业务提交仍未授权。参见 [统一验收](desktop/ACRA_CSV_ACCEPTANCE.md)。历史开发启动：`./desktop/scripts/launch-acra-csv.ps1`。原D15/D17申请和已消耗证据不变，当前处理代码需重新审核绑定。
 
 ## 2026-10-25 D18：自主采集控制隔离开发版
 
@@ -362,3 +366,9 @@ ACRA Datastore 已分离协议结构与业务准入校验，增加无行值结�
 D16（2026-10-24）：专用受审投影封存契约已接原管理事务/Provider/Worker；独立当前审批、双摘要、代码/配置绑定、拒绝审计及撤权提交串行保护仅做synthetic技术验证。本轮新GET/真实封存/业务提交均未执行，复用D15原申请停在负责人及Windows联网许可边界。见 [D16统一报告](desktop/D16_ACCEPTANCE.md)。
 
 D19（2026-10-25）：最终Windows开发版已修复所属API启动/清理反馈，并增加官方CSV“用户选择、实际摘要展示、独立确认”两步接收。运行 `./desktop/scripts/launch-d19.ps1`；[统一报告](desktop/D19_ACCEPTANCE.md)。原synthetic资料不晋升；新真实接收等待用户主动选择确认，封存与Worker业务提交仍需独立当前批准。原生只读及重启证据不代表真实新增入库。Release仍Deferred / Pending Owner Approval。
+
+D20（2026-10-26）：新回执 `7a19d2d5-013a-4d61-9885-bc42ddd7bda4` 已确认为独立 `real_official_csv`，本次3条有效待审观察中2条UEN已见于历史库。未重复接收；审核材料已绑定真实摘要，独立批准、封存及Worker提交仍为0。完整行值材料保留在原隔离工作区，见 [D20统一报告](desktop/D20_ACCEPTANCE.md)。D5窗口标题是静态保留文案，不代表运行了旧EXE或迁移工作区。
+
+D21（2026-10-26）：[单一负责人治理修订方案](docs/d21/SINGLE_OWNER_GOVERNANCE_PROPOSAL.md)待确认，不再默认要求增加第二名真实管理员。版本化提议契约和原CSV装配工厂已完成18项synthetic定向验证，均未激活真实执行；原D20 Subject、草稿和审批规则保持不变。真实Owner绑定、决定持久化/UI接线及迁移在制度确认后集中实施，见 [D21统一报告](desktop/D21_ACCEPTANCE.md)。
+
+D22（2026-10-26）：已按确认制度实现Windows本机Owner登记、版本化政策、分动作审批/撤销、原回执恢复及原Worker接线。运行 `./.venv/Scripts/python.exe -I -X utf8 scripts/d22_windows.py`；仅启动固定原隔离工作区和开发EXE。当前Owner/政策/真实批准/seal/Worker业务提交均未发生；本人须在系统设置→账号管理完成操作。26项新增定向合成测试通过、原API实际就绪，原生交互受应用控制授权超时限制，不能据此宣称真实入库成功。见[D22统一报告](desktop/D22_ACCEPTANCE.md)。Release仍Deferred / Pending Owner Approval。

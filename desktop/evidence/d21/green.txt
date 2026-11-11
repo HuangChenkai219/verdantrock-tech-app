@@ -1,0 +1,64 @@
+...............F.                                                        [100%]
+================================== FAILURES ===================================
+__ test_csv_factory_initializes_original_metadata_and_reopens_without_grant ___
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000001128D2B4440>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_csv_factory_initializes_original_metadata_and_reopens_without_grant(publication):
+        from verdantrock_leads.worker.csv_composition import compose_csv
+        from verdantrock_leads.config import load_config
+        from verdantrock_leads.multi_source.service import migrate
+        from verdantrock_leads.management.contracts import ApprovalDecision
+        p = publication; row, approval = seal(p); root = p['e']['tmp']; database = root / 'leads.sqlite3'
+        config = load_config('config'); config.app.database_url = 'sqlite:///' + database.as_posix(); migrate(config)
+        args = dict(management=p['m'], worker_path=p['e']['service'].path, database=database,
+            config_dir='config', capture_id=row['id'])
+        built = compose_csv(**args, initialize=True)
+        assert built['worker'].path == p['e']['service'].path and built['adapter'].source.synthetic
+        assert not built['writes_authorized'] and not built['external_requests_enabled']
+        with sqlite3.connect(database) as con:
+            assert con.execute('SELECT mode FROM business_ingress_source_mode').fetchone()[0] == 'synthetic_test'
+            before = con.execute('SELECT * FROM business_ingress_meta').fetchall()
+            assert con.execute('SELECT count(*) FROM acra_candidates').fetchone()[0] == 0
+        reopened = compose_csv(**args, initialize=True)
+        assert reopened['adapter'].source.observation_id == built['adapter'].source.observation_id
+        with sqlite3.connect(database) as con: assert con.execute('SELECT * FROM business_ingress_meta').fetchall() == before
+        p['m'].decision(p['actors']['admin'], 'd21-revoke', approval['revision'], approval['id'],
+            ApprovalDecision(action='revoke', reason='SYNTHETIC D21 revoke before composition'))
+>       with pytest.raises(ValueError): compose_csv(**args)
+                                        ^^^^^^^^^^^^^^^^^^^
+
+tests\test_d21_composition.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\worker\csv_composition.py:28: in compose_csv
+    with source.admission_guard():
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\verdantrock_leads\lead_collection\acra_csv.py:331: in admission_guard
+    self._validate(con);self._admission_con=con
+    ^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\lead_collection\acra_csv.py:320: in _validate
+    csv_authority(self.management,p['sealed_by'],p['review_subject'],review['authorization_id'],review['revision'],con=con,config_dir=self.config_dir)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+management = <verdantrock_leads.management.service.ManagementService object at 0x000001128D2B6900>
+sealed_by = 'cd4fe65a-c9d8-4723-9bc2-22f815eeb84c'
+subject = {'version': 1, 'kind': 'acra_csv_business_review', 'pending_id': '49d3df54-0057-4d2f-bb76-7aa6058da68d', 'pending_sha256': 'b894125516946705fe1c04b6d6d5ea93ae1cda08ca6ec3a6d3ca606fcc66dfd0', ...}
+authorization_id = '482e0e7f-8301-45a9-9aeb-2f1bf500e845', revision = '1'
+con = <sqlite3.Connection object at 0x000001128D4C75B0>
+config_dir = WindowsPath('config')
+
+    def csv_authority(management,sealed_by,subject,authorization_id,revision,*,con,config_dir):
+        row,value=_pending(management,subject['pending_id'],con)
+        if subject!=_subject(row,value,config_dir):raise ValueError('csv_review_subject_changed')
+        approval=management.get(str(UUID(str(authorization_id))),con=con);v=approval['value'];request=v.get('request',{});now=utcnow()
+>       if approval['revision']!=str(revision):raise ApiError('revision_conflict',409)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       verdantrock_leads.api.auth.ApiError: revision_conflict
+
+src\verdantrock_leads\lead_collection\acra_csv.py:261: ApiError
+=========================== short test summary info ===========================
+FAILED tests/test_d21_composition.py::test_csv_factory_initializes_original_metadata_and_reopens_without_grant
+1 failed, 16 passed in 18.03s

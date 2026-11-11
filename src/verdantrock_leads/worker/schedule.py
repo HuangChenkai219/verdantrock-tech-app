@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from .contracts import DailySchedule
 
 UTC=timezone.utc
+DEV_LOCAL_CATCH_UP_SECONDS=3600
 
 
 def next_occurrence(schedule:DailySchedule,after:datetime,*,inclusive=False)->datetime:
@@ -35,3 +36,14 @@ def latest_due(schedule:DailySchedule,after:datetime,now:datetime)->datetime:
             if candidate.astimezone(zone).replace(tzinfo=None)!=wall:continue
             if after<=candidate<=now:return candidate
     return after
+
+
+def dispatch_due(schedule:DailySchedule, first_due:datetime, now:datetime, *, catch_up_limit:int|None=None):
+    """Choose at most one slot. The limit is an optional runtime policy for DEV_LOCAL."""
+    if schedule.missed_policy == 'coalesce':
+        due = latest_due(schedule,first_due,now)
+        if catch_up_limit is None or (now-due).total_seconds() <= catch_up_limit:
+            return due
+    elif (now-first_due).total_seconds() <= schedule.grace_seconds:
+        return first_due
+    return None

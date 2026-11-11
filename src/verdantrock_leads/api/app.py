@@ -18,6 +18,7 @@ from starlette.exceptions import HTTPException
 from ..lead_collection.contracts import LeadQuery, RegistrationReviewCommand, RelationshipCommand
 from ..lead_collection.errors import LeadError
 from ..lead_collection.service import LeadCollectionService
+from ..multi_source.types import ProviderError
 from ..worker.contracts import TaskSpec, WorkerError
 from ..worker.management import management_revision
 from ..worker.service import WorkerService
@@ -134,7 +135,8 @@ def _run(row) -> RunResource:
 
 
 def create_app(settings: ApiSettings | None = None, *, identities: list[DevelopmentIdentity] | None = None,
-        management=None, identity_adapter=None, publication=None, identity_flow=None, wecom_flow=None, crm=None, material=None) -> FastAPI:
+        management=None, identity_adapter=None, publication=None, identity_flow=None, wecom_flow=None, crm=None, material=None,
+        owner_runtime=None) -> FastAPI:
     """Default production mode starts locked. Dev identities require isolated stores."""
     settings = settings or ApiSettings()
     _check_settings(settings)
@@ -165,6 +167,12 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
             raise ValueError('material_employee_authority_required')
         app.state.material=material
     app.state.management = management if settings.mode=='development' else None
+    app.state.owner_runtime = None
+    if owner_runtime is not None and settings.mode=='development':
+        from ..management.owner_runtime import OwnerRuntime
+        if type(owner_runtime) is not OwnerRuntime or owner_runtime.service is not management:
+            raise ValueError('owner_management_authority_required')
+        app.state.owner_runtime = owner_runtime
     app.state.identity_adapter = identity_adapter if settings.mode=='development' else None
     app.state.publication = None
     app.state.identity_flow = identity_flow if settings.mode=='development' else None
@@ -644,8 +652,18 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
             next_after_id=batch[-1]['id'] if batch else None))
 
     @app.get('/v1/worker/budget',response_model=Envelope[dict])
-    def budget(request:Request,principal=budget_read):
-        return ok(request,app.state.worker.budget())
+    def budget(request:Request,principal=budget_read,dimension:Annotated[str|None,Query(max_length=32)]=None,
+               key:Annotated[str|None,Query(max_length=240)]=None):
+        if (dimension is None)!=(key is None):
+            raise ApiError('invalid_input',422)
+        if dimension is None:
+            return ok(request,app.state.worker.budget())
+        try:
+            result=app.state.worker.budget(dimension=dimension,key=key,countries=principal.countries)
+        except ProviderError as error:
+            statuses={'usage_governance_unconfigured':503,'budget_scope_denied':403,'usage_not_found':404}
+            raise ApiError(error.code,statuses.get(error.code,422)) from None
+        return ok(request,result)
 
     @app.get('/v1/worker/authorizations/{id}',response_model=Envelope[dict])
     def authorization(id:str,request:Request,principal=budget_read):
@@ -683,14 +701,21 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     install_material(app,require=require,ok=ok,key_revision=key_revision)
     from .collection_control_routes import install as install_collection_control
     install_collection_control(app,require=require,ok=ok)
+    from .desktop_governance_routes import install as install_desktop_governance
+    install_desktop_governance(app,require=require,ok=ok)
     from .acra_csv_routes import install as install_csv
     install_csv(app,require=require,ok=ok)
+    from .owner_routes import install as install_owner
+    install_owner(app,ok=ok)
     original_openapi=app.openapi
 
     def documented_openapi():
         schema=original_openapi()
         for path,operations in schema['paths'].items():
             for method,operation in operations.items():
+                # Owner preconditions and operation UUID are covered by its signed body.
+                if path=='/v1/owner/control':
+                    continue
                 if method not in {'post','put'} or path in {'/v1/crm/lead-links/preview','/v1/experience/eteams-preview','/v1/experience/compile','/v1/experience/preview','/v1/auth/login','/v1/auth/callback','/v1/auth/oidc/start','/v1/auth/oidc/callback','/v1/auth/wecom/start','/v1/auth/wecom/callback'}:
                     continue
                 parameters=operation.setdefault('parameters',[])

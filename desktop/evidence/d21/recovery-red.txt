@@ -1,0 +1,30 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_recovery_block_rejects_before_any_target_metadata_is_created ______
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000019EF890CAD0>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+
+    def test_recovery_block_rejects_before_any_target_metadata_is_created(publication):
+        from verdantrock_leads.worker.csv_composition import compose_csv
+        from verdantrock_leads.config import load_config
+        from verdantrock_leads.multi_source.service import migrate
+        p = publication; row, _ = seal(p); database = p['e']['tmp'] / 'leads.sqlite3'
+        config = load_config('config'); config.app.database_url = 'sqlite:///' + database.as_posix(); migrate(config)
+        with p['m'].connect(True) as con:
+            p['m']._insert(con, 'lifecycle_recovery', p['actors']['admin'].employee_id,
+                {'reason': 'SYNTHETIC pending reconciliation'}, natural='synthetic-d21-recovery')
+        with pytest.raises(ApiError, match='management_recovery_required'):
+            compose_csv(management=p['m'], worker_path=p['e']['service'].path, database=database,
+                config_dir='config', capture_id=row['id'], initialize=True)
+        with sqlite3.connect(database) as con:
+>           assert not con.execute("SELECT 1 FROM sqlite_master WHERE name='business_ingress_meta'").fetchone()
+E           assert not (1,)
+E            +  where (1,) = <built-in method fetchone of sqlite3.Cursor object at 0x0000019EF96E7140>()
+E            +    where <built-in method fetchone of sqlite3.Cursor object at 0x0000019EF96E7140> = <sqlite3.Cursor object at 0x0000019EF96E7140>.fetchone
+E            +      where <sqlite3.Cursor object at 0x0000019EF96E7140> = <built-in method execute of sqlite3.Connection object at 0x0000019EF8F3FA60>("SELECT 1 FROM sqlite_master WHERE name='business_ingress_meta'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x0000019EF8F3FA60> = <sqlite3.Connection object at 0x0000019EF8F3FA60>.execute
+
+tests\test_d21_composition.py:55: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d21_composition.py::test_recovery_block_rejects_before_any_target_metadata_is_created
+1 failed in 14.79s

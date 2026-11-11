@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from test_d12_reception import publication, environment
 
 
-def client_for(p, role='admin'):
+def client_for(p, role='admin', *, receive_enabled=True):
     from verdantrock_leads.api.app import create_app
     from verdantrock_leads.api.contracts import ApiSettings
     from verdantrock_leads.config import load_config
@@ -18,7 +18,9 @@ def client_for(p, role='admin'):
     settings=ApiSettings(mode='development',database=p['e']['tmp']/'leads.sqlite3',
         osm_database=p['e']['tmp']/'osm.sqlite3',worker_database=p['e']['service'].path,
         isolated_root=p['e']['tmp'],config_dir='config')
-    return TestClient(create_app(settings,management=p['m'])),{'Authorization':'Bearer '+p['tokens'][role]}
+    app=create_app(settings,management=p['m'])
+    app.state.acra_csv_workspace_enabled=receive_enabled
+    return TestClient(app),{'Authorization':'Bearer '+p['tokens'][role]}
 
 
 def metadata():
@@ -43,6 +45,18 @@ def test_csv_upload_requires_identity_before_reading_body(publication):
         headers={'Content-Type':'text/csv','X-ACRA-CSV-Metadata':json.dumps(metadata())})
     assert r.status_code==401
     assert 'private business' not in r.text
+
+
+def test_csv_readable_but_workspace_blocks_receiving(publication):
+    client, headers=client_for(publication,receive_enabled=False)
+    data=client.get('/v1/experience/acra-csv/catalog',headers=headers).json()['data']
+    assert data['can_receive_real'] is False
+    assert data['reception']['blocked_reason']=='csv_workspace_write_disabled'
+    assert data['reception']['workspace_enabled'] is False and data['reception']['session_allowed'] is True
+    result=client.post('/v1/experience/acra-csv/receive',content=b'not read',
+        headers={**headers,'Content-Type':'text/csv'})
+    assert result.status_code==403 and result.json()['error']['code']=='csv_workspace_write_disabled'
+    assert publication['m'].list('acra_csv_pending')['items']==[]
 
 
 def test_csv_readonly_cannot_import_or_read_another_receipt(publication):

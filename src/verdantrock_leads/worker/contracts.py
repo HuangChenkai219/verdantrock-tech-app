@@ -17,7 +17,8 @@ CODES = {'not_found','invalid_input','protected_database','authority_path_mismat
     'lease_lost','cancelled','task_timeout','unsafe_resume','handler_failed','waiting','completed',
     'interrupted','worker_stopped','step_conflict','operation_conflict','resource_limit','schema_version',
     'provider_error','provider_request_mapped','provider_checkpoint','provider_completed',
-    'run_paused','emergency_stopped'}
+    'run_paused','emergency_stopped','configuration_changed','configuration_unpinned',
+    'authorization_paused','price_unapproved','concurrency_budget','rate_limit_busy'}
 
 
 class WorkerError(Exception):
@@ -82,7 +83,7 @@ class TaskSpec(SafeModel):
     @model_validator(mode='after')
     def exact_provider(self):
         if self.scope.providers != [self.provider]:raise ValueError('explicit_single_provider_required')
-        if self.handler=='offline_fixture' and self.provider!='fixture':raise ValueError('fixture_provider_required')
+        if self.handler=='offline_fixture' and self.provider not in {'fixture','fixture_b'}:raise ValueError('fixture_provider_required')
         if self.handler=='local_query' and (self.provider!='sg_acra' or not self.source_database or not self.osm_database):
             raise ValueError('registry_read_paths_required')
         if self.handler=='offline_compiled' or self.handler=='provider' and self.provider=='osm':
@@ -96,7 +97,7 @@ class TaskSpec(SafeModel):
 
 
 class StandingAuthorization(SafeModel):
-    authorization_id: str = Field(default_factory=lambda:'m2_fixture_'+str(uuid4()),pattern=r'^m2_fixture_[a-f0-9-]{36}$')
+    authorization_id: str = Field(default_factory=lambda:'m2_fixture_'+str(uuid4()),pattern=r'^m2_(?:fixture|owner)_[a-f0-9-]{36}$')
     authority_id: str
     scope_hash: str = Field(pattern=r'^[a-f0-9]{64}$')
     valid_from: datetime

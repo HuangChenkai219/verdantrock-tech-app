@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="32" time="147.417" timestamp="2026-11-11T11:45:19.498432+08:00" hostname="HUANG219"><testcase classname="tests.test_d26_4_fence" name="test_worker_executes_original_run_and_replay_only_reads" time="4.709" /><testcase classname="tests.test_d26_4_fence" name="test_owner_revoke_between_intent_and_handoff_never_reaches_transport" time="6.790" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_timeout_reopens_with_original_usage" time="5.287" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[pause-authorization_paused]" time="3.789" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[revoke-authorization_revoked]" time="5.041" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[expire-authorization_expired]" time="6.529" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[decision-authorization_revoked]" time="6.091" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[policy-authorization_revoked]" time="4.966" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[publication-configuration_changed]" time="4.231" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[evidence-configuration_changed]" time="1.948" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[employee-authorization_scope]" time="1.639" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[source-source_rights]" time="1.658" /><testcase classname="tests.test_d26_4_fence" name="test_current_authority_change_blocks_new_enqueue[price-price_unapproved]" time="1.741" /><testcase classname="tests.test_d26_4_fence" name="test_unapproved_plan_scope_rolls_back_creation[changes0-authorization_scope]" time="1.576" /><testcase classname="tests.test_d26_4_fence" name="test_unapproved_plan_scope_rolls_back_creation[changes1-authorization_scope]" time="1.456" /><testcase classname="tests.test_d26_4_fence" name="test_unapproved_plan_scope_rolls_back_creation[changes2-real_network_disabled]" time="2.186" /><testcase classname="tests.test_d26_4_fence" name="test_budget_blocks_before_original_fact_exists[limits0-request_budget]" time="1.882" /><testcase classname="tests.test_d26_4_fence" name="test_budget_blocks_before_original_fact_exists[limits1-concurrency_budget]" time="1.634" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_revalidates_after_intent[price-price_unapproved]" time="1.806" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_revalidates_after_intent[budget-request_budget]" time="2.005" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_revalidates_after_intent[plan-plan_paused]" time="1.577" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_revalidates_after_intent[worker-run_paused]" time="1.694" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_revalidates_after_intent[tamper-unsafe_resume]" time="2.170" /><testcase classname="tests.test_d26_4_fence" name="test_existing_pause_resume_and_auto_toggle_share_budget_without_owner_prompt" time="2.378" /><testcase classname="tests.test_d26_4_fence" name="test_committed_handoff_survives_revoke_and_confirms_only_original" time="2.056" /><testcase classname="tests.test_d26_4_fence" name="test_handoff_serializes_concurrent_revocation_and_ticket_replay" time="1.886" /><testcase classname="tests.test_d26_4_fence" name="test_interruption_after_intent_requires_reconciliation_not_resend" time="1.812" /><testcase classname="tests.test_d26_4_fence" name="test_reserved_only_recovery_uses_same_usage" time="2.185" /><testcase classname="tests.test_d26_4_fence" name="test_two_worker_instances_share_leases_and_authority" time="2.078" /><testcase classname="tests.test_d26_4_fence" name="test_untrusted_transport_and_second_ledger_fail_closed" time="2.241" /><testcase classname="tests.test_d26_4_fence" name="test_independent_worker_processes_cannot_duplicate_handoff" time="34.103"><failure message="_queue.Empty">env = (&lt;test_d26_2_standing.Harness object at 0x000001A8D5F17B70&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...f6dae42d52443e0d9240fbbfea37775'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_independent_worker_processes_cannot_duplicate_handoff(env):
+        m,service,fence,_,plan,_=env
+        run=service.trigger(plan,'single-process-shared-occurrence')
+        ctx=multiprocessing.get_context('spawn')
+        barrier,results=ctx.Barrier(2),ctx.Queue()
+        workers=[ctx.Process(target=_isolated_worker,
+            args=(service.path,m.host,m.manifest,fence.route,m.now,barrier,results)) for _ in range(2)]
+        for worker in workers:
+            worker.start()
+        try:
+&gt;           actual=[results.get(timeout=30) for _ in workers]
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26_4_fence.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;multiprocessing.queues.Queue object at 0x000001A8D5D48980&gt;, block = True
+timeout = 29.999988399911672
+
+    def get(self, block=True, timeout=None):
+        if self._closed:
+            raise ValueError(f"Queue {self!r} is closed")
+        if block and timeout is None:
+            with self._rlock:
+                res = self._recv_bytes()
+            self._sem.release()
+        else:
+            if block:
+                deadline = time.monotonic() + timeout
+            if not self._rlock.acquire(block, timeout):
+                raise Empty
+            try:
+                if block:
+                    timeout = deadline - time.monotonic()
+                    if not self._poll(timeout):
+&gt;                       raise Empty
+E                       _queue.Empty
+
+D:\Python\Lib\multiprocessing\queues.py:112: Empty</failure></testcase><testcase classname="tests.test_d26_4_fence" name="test_ungoverned_worker_cannot_change_prepared_queue" time="2.000" /></testsuite></testsuites>

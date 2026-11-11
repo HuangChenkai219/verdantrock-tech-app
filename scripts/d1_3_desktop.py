@@ -191,7 +191,14 @@ def api_child(directory, *, locked=False, stop_file=None, read_only_mode=False, 
             raise ValueError('employee_directory_unavailable')
         material=MaterialService(MaterialRepository(directory/'material.sqlite3',isolated_root=directory),employee_directory=material_employees)
     progress('services_composed')
-    app=create_app(settings,identities=ids,management=management,identity_adapter=FixtureIdentityAdapter() if management else None,publication=publication,crm=crm,material=material)
+    from d22_environment import compose_owner
+    owner_runtime=compose_owner(directory,management) if management is not None and not locked else None
+    app=create_app(settings,identities=ids,management=management,identity_adapter=FixtureIdentityAdapter() if management else None,publication=publication,crm=crm,material=material,owner_runtime=owner_runtime)
+    from d24_environment import registered,compose
+    synthetic_collection=not (locked or read_only_mode) and registered(directory)
+    if synthetic_collection:
+        app.state.dev_local_collection=compose(directory)
+    app.state.acra_csv_workspace_enabled=bool(control_writes and not read_only_mode)
     progress('routes_created')
     review_writes=not locked and json.loads((directory/'desktop-connection.json').read_text()).get('review_writes',False)
     system_writes=not locked and json.loads((directory/'desktop-connection.json').read_text()).get('system_writes',False)
@@ -222,13 +229,14 @@ def api_child(directory, *, locked=False, stop_file=None, read_only_mode=False, 
                     re.fullmatch(r'/v1/authorization-requests/[0-9a-f-]{36}/decision',request.url.path))) or
                     (request.method=='PUT' and re.fullmatch(r'/v1/worker/plans/[0-9a-f-]{36}',request.url.path))):permitted=True
             if control_writes and request.method=='POST' and request.url.path=='/v1/experience/acra-csv/receive':permitted=True
-            if (control_writes and json.loads((directory/'d13-manifest.json').read_text()).get('d18_mode')=='collection_control_offline'
+            if ((synthetic_collection or (control_writes and json.loads((directory/'d13-manifest.json').read_text()).get('d18_mode')=='collection_control_offline'))
                     and request.method=='POST' and (request.url.path in {'/v1/collection-control/tasks','/v1/collection-control/grants','/v1/collection-control/emergency'}
                     or re.fullmatch(r'/v1/collection-control/tasks/[0-9a-f-]{36}/actions/(start|auto_enable|auto_disable|pause|continue|stop)',request.url.path)
                     or re.fullmatch(r'/v1/collection-control/grants/[0-9a-f-]{36}/revoke',request.url.path))):permitted=True
             if crm_writes and ((request.method=='POST' and (request.url.path in {'/v1/crm/customers','/v1/crm/followups','/v1/crm/opportunities','/v1/crm/exports','/v1/crm/lead-links','/v1/crm/lead-links/preview'} or re.fullmatch(r'/v1/crm/lead-links/[0-9a-f-]{36}/unlink',request.url.path))) or (request.method=='PUT' and re.fullmatch(r'/v1/crm/(customers|opportunities)/[0-9a-f-]{36}',request.url.path))):permitted=True
             if material_writes and ((request.method=='POST' and (re.fullmatch(r'/v1/material/(products|projects|templates|formulas|trials|folders|plans|results|files)',request.url.path) or re.fullmatch(r'/v1/material/files/[0-9a-f-]{36}/versions',request.url.path))) or
                     (request.method=='PUT' and re.fullmatch(r'/v1/material/(products|projects|templates|formulas|trials|folders|plans|results|files)/[0-9a-f-]{36}',request.url.path))):permitted=True
+            if owner_runtime is not None and request.method=='POST' and request.url.path=='/v1/owner/control':permitted=True
             if not permitted:
                 return JSONResponse({'api_version':'lead-http.v1','error':{'code':'d14a_write_not_allowed' if review_writes else 'd13_read_only','fields':[]},'request_id':str(uuid4())},status_code=403)
         response=await call_next(request)
@@ -266,7 +274,11 @@ def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
     from verdantrock_leads.worker.service import WorkerService
     from verdantrock_leads.worker.runtime import Worker,ExecutionContext
     manifest=json.loads((directory/'d13-manifest.json').read_text())
-    service=WorkerService(directory/'worker.sqlite3')
+    from d24_environment import registered,compose
+    synthetic_collection=registered(directory)
+    if synthetic_collection and (initialize or not idle or stop_file is None):
+        raise ValueError('dev_local_collection_owned_supervisor_required')
+    service=compose(directory)[0].worker if synthetic_collection else WorkerService(directory/'worker.sqlite3')
     worker=Worker(service,lease_seconds=3,heartbeat_seconds=.5)
     # Exactly the two synthetic, no-network fixture runs prepared by this supervisor.
     if initialize:
@@ -297,9 +309,18 @@ def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
         stop.set()
     threading.Thread(target=watch,daemon=True).start()
     # No provider registry exists. Only unconsumed fixture work could run; no real HTTP handler can execute.
-    if idle and manifest.get('d6_mode')!='offline_compiled' and manifest.get('d8_mode')!='retained_acra_replay' and manifest.get('d10_mode')!='approved_osm_package' and manifest.get('d12_mode')!='received_acra_synthetic_test' and manifest.get('d18_mode')!='collection_control_offline':
+    if synthetic_collection:
+        result=Worker(service,stop_event=stop).serve(poll_seconds=.3)
+    elif idle and manifest.get('d6_mode')!='offline_compiled' and manifest.get('d8_mode')!='retained_acra_replay' and manifest.get('d10_mode')!='approved_osm_package' and manifest.get('d12_mode')!='received_acra_synthetic_test' and manifest.get('d18_mode')!='collection_control_offline':
         stop.wait();result={'worker_state':'paused_by_workspace_policy','automatic_execution':False}
-    else:result=Worker(service,stop_event=stop).serve(poll_seconds=.3)
+    else:
+        from d22_environment import compose_owner
+        owner_runtime=compose_owner(directory)
+        def refresh_owner_registry():
+            if owner_runtime is not None:
+                registry=owner_runtime.business.worker_registry()
+                if registry is not None:service.provider_registry=registry
+        result=Worker(service,stop_event=stop,before_poll=refresh_owner_registry).serve(poll_seconds=.3)
     ((stop_file.parent if stop_file else directory)/'worker-receipt.json').write_text(json.dumps(result|{'external_http_requests':0,'synthetic':True}),encoding='utf-8')
 
 

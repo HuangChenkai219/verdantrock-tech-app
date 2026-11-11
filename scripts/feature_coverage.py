@@ -37,9 +37,10 @@ def source_extras(root):
             *(root/'desktop/src-tauri/permissions').rglob('*.toml'),
             root/'desktop/src-tauri/tauri.conf.json',root/'desktop/src-tauri/build.rs',
             *(root/'scripts').glob('*.py'),*(root/'scripts').glob('*.ps1'),
-            *(root/'scripts').glob('*.mjs'),
+            *(root/'scripts').glob('*.mjs'),*(root/'scripts').glob('*.cmd'),
             *(root/'desktop/scripts').glob('*.py'),*(root/'desktop/scripts').glob('*.ps1'),
-            *(root/'desktop/scripts').glob('*.mjs'),*(root/'desktop/tests').glob('*.test.mjs'),
+            *(root/'desktop/scripts').glob('*.mjs'),*(root/'desktop/scripts').glob('*.cmd'),
+            *(root/'desktop/tests').glob('*.test.mjs'),
             *(root/'tests').glob('test_d*.py'),root/'tests/test_feature_coverage.py',root/'tests/test_m2_worker.py',
             *(root/'worker_migrations').rglob('*.py'),
             root/'pyproject.toml',root/'desktop/package.json',root/'desktop/package-lock.json',root/'desktop/src-tauri/Cargo.toml',root/'desktop/src-tauri/Cargo.lock']

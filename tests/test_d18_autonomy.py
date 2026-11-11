@@ -55,6 +55,52 @@ def create(e, key='task-create', **updates):
         TaskDefinition(**dict(e['definition'], **updates)))
 
 
+def test_d25_overdue_slot_expires_and_concurrent_recent_ticks_coalesce(env):
+    grant(env)
+    env['worker'].collection_only = True
+    task = create(env, schedule=dict(enabled=True, timezone='UTC', local_times=['09:00:00','09:30:00']))['resource']
+    env['now'][0] += timedelta(hours=10)
+    assert env['worker'].tick() == []
+    assert len(env['control'].task(env['actors']['researcher'],task['task_id'])['children']) == 2
+    env['now'][0] += timedelta(hours=22, minutes=31)
+    with ThreadPoolExecutor(4) as pool:
+        batches=list(pool.map(lambda _: WorkerService(env['worker'].path,clock=lambda:env['now'][0],
+            collection_only=True).tick(), range(4)))
+    assert sum(map(len,batches))==2
+    assert env['worker'].tick()==[]
+
+
+def test_d25_configuration_revision_drift_blocks_existing_plan(env):
+    grant(env)
+    env['worker'].collection_only = True
+    task = create(env)['resource']
+    actor=env['actors']['admin']
+    row=env['management'].get(env['definition']['industry_id'])
+    env['management'].configuration(actor,'d25-industry-revision',[ConfigurationWrite(kind='industry',
+        value=dict(row['value'],name='Revised concrete'))],row['id'],row['revision'])
+    assert Worker(env['worker']).run_once() is False
+    assert {env['worker'].run(child['run_id'])['error_code'] for child in task['children']} == {'configuration_changed'}
+    assert create(env) == env['control'].operation(env['actors']['researcher'],'task-create')
+
+
+def test_d25_workspace_auto_gate_does_not_change_manual_or_replay_disabled_slots(env):
+    from verdantrock_leads.worker.autonomy import AUTOMATIC_GATE_ID
+    from verdantrock_leads.worker.autonomy_contracts import TaskAction
+    grant(env)
+    worker=env['worker']; worker.collection_only=True
+    control=env['control']; actor=env['actors']['admin']; why=TaskAction(reason='D25 fixed clock')
+    task=create(env,schedule=dict(enabled=True,timezone='UTC',local_times=['09:00:00']))['resource']
+    disabled=control.action(actor,'global-off',AUTOMATIC_GATE_ID,'0','auto_disable',why)
+    env['now'][0]+=timedelta(hours=8,minutes=5)
+    assert worker.tick()==[] and Worker(worker).run_once() and Worker(worker).run_once()
+    assert control.action(actor,'global-off',AUTOMATIC_GATE_ID,'0','auto_disable',why)==disabled
+    assert control.task(env['actors']['researcher'],task['task_id'])['next_run_at'] is None
+    with pytest.raises(ApiError,match='revision_conflict'):
+        control.action(actor,'stale',AUTOMATIC_GATE_ID,'0','auto_enable',why)
+    control.action(actor,'global-on',AUTOMATIC_GATE_ID,'1','auto_enable',why)
+    assert worker.tick()==[] and len(worker.history())==2
+
+
 def test_missing_grant_and_real_provider_fail_closed(env):
     with pytest.raises(ApiError, match='authorization_missing'): create(env)
     grant(env)
@@ -73,7 +119,9 @@ def test_parent_children_original_worker_receipt_and_synthetic_counts(env):
         env['control'].operation(env['actors']['admin'], 'task-create')
     assert Worker(env['worker']).run_once() and Worker(env['worker']).run_once()
     task=env['control'].task(env['actors']['researcher'], task['task_id'])
-    assert task['counts'] == dict(real_net_new=0, offline_processed=6, processed_records=6, unknown=0)
+    assert task['counts'] == dict(real_net_new=0, offline_processed=6, processed_records=6,
+        synthetic_generated=6, unknown=0, in_flight=0)
+    assert task['quantities']['duplicates'] == task['quantities']['failed_runs'] == task['quantities']['skipped_runs'] == 0
     assert task['status'] == 'target_shortfall'
 
 
@@ -355,7 +403,10 @@ def test_api_closed_scope_rbac_receipt_and_default_unconfigured(env,stores):
                 env['actors'][role].employee_id,(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()))
     settings=ApiSettings(mode='development',isolated_root=env['root'],database=stores['database'],
         osm_database=stores['osm_database'],worker_database=env['worker'].path)
-    app=create_app(settings,management=management); client=TestClient(app,raise_server_exceptions=False)
+    app=create_app(settings,management=management)
+    # The existing delegation fixture uses a fixed clock, independent of host date.
+    app.state.worker.clock=env['worker'].clock
+    client=TestClient(app,raise_server_exceptions=False)
     def headers(role='researcher',key=None,revision=None):
         result={'Authorization':'Bearer '+tokens[role]}
         if key: result['Idempotency-Key']=key

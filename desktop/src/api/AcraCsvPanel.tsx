@@ -12,26 +12,32 @@ const api={async execute<T>(request:CsvRequest):Promise<Envelope<T>>{
  }catch(e){const f=normalizeFault(e);if(f.status===401)window.dispatchEvent(new CustomEvent('d13:identity-invalid',{detail:f}));throw f;}
 }};
 const DATASET='d_c0650f23e94c42e7a20921f4c5b75c24';
+type CsvCapability={can_receive_real:boolean;reception?:{rights_allowed:boolean;workspace_enabled:boolean;session_allowed:boolean;service_configured:boolean}};
 export function AcraCsvPanel(){
  const c=useConnection(),[tick,setTick]=useState(0),[open,setOpen]=useState(false),[rows,setRows]=useState<CsvPending[]>([]),[readError,setReadError]=useState<ReturnType<typeof normalizeFault>|null>(null);
  const [confirmed,setConfirmed]=useState(false);
  const [review,setReview]=useState<unknown|null>(null);
+ const [capability,setCapability]=useState<{context:string;value:CsvCapability}|null>(null);
  const employee=c.session?.employee_id||'disconnected';
  const contextKey=JSON.stringify([employee,c.generation,c.session?.role,c.session?.countries,c.error?.code||null]);
  const currentContext=useRef(contextKey);currentContext.current=contextKey;
  const flow=useMemo(()=>new CsvFlow(api,{read:()=>localStorage.getItem('acra-csv-pending:'+employee),save:v=>v===null?localStorage.removeItem('acra-csv-pending:'+employee):localStorage.setItem('acra-csv-pending:'+employee,v)}),[employee,c.generation]);
- useEffect(()=>{let closed=false;setRows([]);setReadError(null);setReview(null);if(!c.session||c.error)return;
+ useEffect(()=>{let closed=false;setRows([]);setReadError(null);setReview(null);setCapability(null);if(!c.session||c.error)return;
+ api.execute<CsvCapability>({operation:'catalog'}).then(r=>{if(!closed)setCapability({context:contextKey,value:r.data});}).catch(e=>{if(!closed)setReadError(normalizeFault(e));});
  api.execute<{items:CsvPending[]}>({operation:'imports'}).then(r=>{if(!closed){if(!Array.isArray(r.data.items))throw fault('invalid_api_response');setRows(r.data.items);}}).catch(e=>{if(!closed)setReadError(normalizeFault(e));});
  return()=>{closed=true;};},[contextKey,c.error,tick]);
- const locked=c.session?.role!=='admin'||!!c.error||!!readError||flow.busy||!!flow.pending||flow.error?.code==='csv_storage_unavailable';
+ const available=capability?.context===contextKey?capability.value:null;
+ const receive=available?.reception;
+ const locked=c.session?.role!=='admin'||!!c.error||!!readError||available?.can_receive_real!==true||flow.busy||!!flow.pending||flow.error?.code==='csv_storage_unavailable';
  const metadata:CsvMetadata={dataset_id:DATASET,source_url:`https://data.gov.sg/datasets/${DATASET}/view`,downloaded_at:'2026-10-25T05:17:00Z',source_version:'2026-10-14',license_url:'https://data.gov.sg/open-data-licence',classification:'real_official_csv'};
- async function select(){const task=flow.select(metadata);setTick(n=>n+1);await task;setConfirmed(false);setTick(n=>n+1);}
- async function confirm(){if(!flow.selection||!confirmed)return;const task=flow.confirm(crypto.randomUUID(),flow.selection.selection_id,flow.selection.sha256);setTick(n=>n+1);await task;setTick(n=>n+1);if(flow.result)setOpen(false);}
+ async function select(){if(locked)return;const task=flow.select(metadata);setTick(n=>n+1);await task;setConfirmed(false);setTick(n=>n+1);}
+ async function confirm(){if(locked||!flow.selection||!confirmed)return;const task=flow.confirm(crypto.randomUUID(),flow.selection.selection_id,flow.selection.sha256);setTick(n=>n+1);await task;setTick(n=>n+1);if(flow.result)setOpen(false);}
  async function cancel(){if(flow.busy)return;await flow.cancel();setOpen(false);setTick(n=>n+1);}
  async function showReview(id:string){const expected=contextKey;try{const value=(await api.execute({operation:'detail',id})).data;if(currentContext.current===expected)setReview(value);}catch(e){if(currentContext.current===expected)setReadError(normalizeFault(e));}}
  return <section className="drawer-section" data-acra-csv><h3>官方 ACRA CSV 接收</h3>
   <p>C 是企业名称字母分片，不是混凝土行业全量。请自行从官方页面下载CSV，再选择文件。这里不联网、不封存、不启动Worker。</p>
   <p>支持UTF-8/BOM，最大128MiB；流式扫描后最多保留10条23951 / Local Company待审候选。原文件不改写；未知列及地址等未许可值不保存。</p>
+  <p role="status">{receive?(`来源许可 ${receive.rights_allowed?'满足':'不满足'} · 当前工作区 ${receive.workspace_enabled?'支持接收':'禁止接收真实 CSV'} · 会话 ${receive.session_allowed?'权限有效':'无操作权限'} · 服务 ${receive.service_configured?'已装配':'未装配'}`):'尚未验证 CSV 接收能力。'}</p>
   <div className="toolbar"><button className="btn btn--primary" disabled={locked} onClick={()=>{setConfirmed(false);setOpen(true);}}>接收官方CSV</button><button className="btn" disabled={flow.busy} onClick={()=>setTick(n=>n+1)}>刷新CSV接收记录</button>{flow.pending&&<button className="btn" disabled={flow.busy} onClick={async()=>{const task=flow.reconcile();setTick(n=>n+1);await task;setTick(n=>n+1);}}>查询原CSV回执</button>}</div>
   <ErrorNotice error={readError||flow.error}/>{flow.pending&&<p role="status">结果尚未确认，操作 {flow.pending} 已锁定；只查询原回执，不重复上传。</p>}
   {flow.result&&<p role="status">已收到待审保存回执：{flow.result.id||flow.result.pending_id}。尚未正式封存或业务入库。</p>}

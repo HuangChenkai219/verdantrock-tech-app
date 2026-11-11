@@ -475,6 +475,30 @@
           "line": 73,
           "record": "| DI-003 / M2 / P1 | 真实 Provider 每日自动采集尚未业务验收，无正式常设授权 | M2.1 Mock ACRA 受控引擎接线、权威预算、故障/对账恢复；本轮重跑子进程 | real_network_enabled=false；不能从客户端翻开 isolated_only；不自动恢复未知请求 | 来源准入、可信执行环境、有界真实授权/唯一账本验收；M4-Production 前 |",
           "historical_only": true
+        },
+        {
+          "stage": "D26.2",
+          "source": "user:D26.2",
+          "evidence": "docs/d26/D26.2_ACCEPTANCE_REPORT.md",
+          "record": "D26.2 通过原 M3 和 Owner 命令建立合成管理生命周期。真实来源激活、共享账本与 Worker 出站围栏尚未取得对应权利和验收，历史状态保持。"
+        },
+        {
+          "stage": "D26.3",
+          "source": "user:D26.3",
+          "evidence": "docs/d26/D26.3_ACCEPTANCE_REPORT.md",
+          "record": "D26.3 已在原 Worker 库合成验证共享账户、地域父链、授权累计、预留与对账。真实 Provider 装配、发送围栏、历史可信归属及正式批准待后续。"
+        },
+        {
+          "stage": "D26.4",
+          "source": "user:D26.4",
+          "evidence": "docs/d26/D26.4_ACCEPTANCE_REPORT.md",
+          "record": "D26.4 已验证原队列、D22/D26.2 与原 UsageLedger 的合成围栏。实际出站未装配；历史归属及正式迁移仍待证据和授权。"
+        },
+        {
+          "stage": "D26.5",
+          "source": "user:D26.5",
+          "evidence": "docs/d26/D26.5_ACCEPTANCE_REPORT.md",
+          "record": "D26.5 六国禁用候选材料和原预算读视图。真实来源准入、费用和迁移均无新增批准。"
         }
       ],
       "module": "真实常设采集",
@@ -495,7 +519,9 @@
         {
           "path": "desktop/evidence/d6/backend-tests.txt",
           "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
-        }
+        },
+        "docs/d26/D26.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.3_ACCEPTANCE_REPORT.md"
       ],
       "remaining": "真实联网、常设授权、唯一账本和来源范围须单独批准。",
       "scope": "leads_or_shared_boundary"
@@ -572,6 +598,12 @@
           "line": 76,
           "record": "| DI-006 / 来源扩展 / P1 | 未验收国家和 Google/高德/百度等范围不具完整业务证据；OSM 端点政策待确认 | 既有各 Provider、Router、许可和预算研究/有界历史请求保留 | 按具体范围 disabled/conditional；不是所有 Provider 接口都缺实现 | 每国/产品/用途有界真实验证，不要求先接齐全球；Post-Shell |",
           "historical_only": true
+        },
+        {
+          "stage": "D26.2",
+          "source": "user:D26.2",
+          "evidence": "docs/d26/D26.2_ACCEPTANCE_REPORT.md",
+          "record": "D26.2 模型支持显式多国家、地域及 Provider 判别范围，现行 D22 v1 治理仅 SG，登记和地点权利只用合成数据测试。未取得新国家、产品或来源许可证据。"
         }
       ],
       "module": "多国来源准入",
@@ -588,7 +620,9 @@
         "权限/数据/异常保护已核验，原生声明须有独立动作证据",
         "外部许可、联网与生产授权分别取得，不能用fixture替代"
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/d26/D26.2_ACCEPTANCE_REPORT.md"
+      ],
       "remaining": "尚无所有国家/Google/高德/登记来源合法实际业务证据。",
       "scope": "leads_or_shared_boundary"
     },
@@ -2475,6 +2509,30 @@
           "line": 130,
           "record": "- DI-C-04 / P0门禁保持：真实Provider、生产配置与正式授权、员工SSO和Sales正向准入未获批准；现有exact Offline类型限制保留。Release仍Deferred / Pending Owner Approval。",
           "historical_only": true
+        },
+        {
+          "stage": "D26.2",
+          "source": "user:D26.2",
+          "evidence": "docs/d26/D26.2_ACCEPTANCE_REPORT.md",
+          "record": "D26.2 的常设操作只在合成测试装配启用。真实 Owner 未登记、政策未激活，真实 Provider、员工 SSO、Sales 及正式业务继续按原门禁。"
+        },
+        {
+          "stage": "D26.3",
+          "source": "user:D26.3",
+          "evidence": "docs/d26/D26.3_ACCEPTANCE_REPORT.md",
+          "record": "D26.3 仅启用合成预算试验库，未启用真实来源、真实 Owner、正式业务或出站。实际审批与权限门禁保持。"
+        },
+        {
+          "stage": "D26.4",
+          "source": "user:D26.4",
+          "evidence": "docs/d26/D26.4_ACCEPTANCE_REPORT.md",
+          "record": "D26.4 新增合成执行引用和交接前复核；未启用真实 Owner、授权、传输或生产，既有权限不扩大。"
+        },
+        {
+          "stage": "D26.5",
+          "source": "user:D26.5",
+          "evidence": "docs/d26/D26.5_ACCEPTANCE_REPORT.md",
+          "record": "D26.5 接线只读 Owner 状态及常设操作；DEV_LOCAL 没有 Owner 宿主及真实生产权限。"
         }
       ],
       "module": "P0授权门禁",
@@ -2495,7 +2553,9 @@
         {
           "path": "desktop/evidence/d6/backend-tests.txt",
           "scope": "D6 isolated focused suite; see named tests, not file-presence proof"
-        }
+        },
+        "docs/d26/D26.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.3_ACCEPTANCE_REPORT.md"
       ],
       "remaining": "功能安全关闭不是生产许可或真实业务已通过。",
       "scope": "leads_or_shared_boundary",
@@ -3391,19 +3451,37 @@
           "source": "user:D19",
           "result": "启动/两步确认/登记文件准入技术修复及原生只读通过；观察窗口未产生新真实回执，封存与Worker仍0；旧synthetic不晋升。",
           "evidence": "desktop/D19_ACCEPTANCE.md"
+        },
+        {
+          "stage": "D20",
+          "source": "user:D20",
+          "result": "新独立real_official_csv回执和3条观察已核验，2条历史同UEN。无重复接收，无服务器审批、seal或Worker业务提交；完整闭环仍待独立批准。",
+          "evidence": "desktop/D20_ACCEPTANCE.md"
+        },
+        {
+          "stage": "D21-SINGLE-OWNER",
+          "source": "user:D21-SINGLE-OWNER",
+          "result": "不再默认增加第二管理员；提议契约/模拟及synthetic原CSV装配已实现，制度待确认。旧Subject/草稿不改。实际Owner/决定/迁移/UI未实现，真实源工厂阻断；父项不计为技术全就绪。",
+          "evidence": "desktop/D21_ACCEPTANCE.md"
+        },
+        {
+          "stage": "D22",
+          "source": "user:D22",
+          "result": "制度已确认并实现Windows本机Owner登记、版本化政策/决定/撤销/回执、新Subject和原CSV/Publication/Worker受控接线。API实际就绪及26项新增定向合成测试通过；未代为登记或批准，实际Owner/政策/来源审核/seal/业务提交仍0。原生窗口已打开但应用控制授权超时，交互与真实业务闭环尚未验收。",
+          "evidence": "desktop/D22_ACCEPTANCE.md"
         }
       ],
       "module": "ACRA官方CSV与业务准入",
       "implementation_class": "verification_or_compatibility_gap",
-      "status": "READY_PENDING_EXTERNAL_APPROVAL",
-      "actual_cause": "官方CSV已由负责人手动选择并确认来源/时间/版本，但原接收为synthetic_fixture测试表单；不能翻转旧分类或复用测试回执作为真实来源。尚缺正确真实分类接收和独立来源/封存/Worker批准。",
-      "impact": "3条待审投影不能宣称新增真实业务候选；真实封存与提交均0。",
+      "status": "UNRESOLVED",
+      "actual_cause": "D22已实现经确认的单一负责人治理及原业务服务接线。当前尚无本人完成的真实Owner登记、政策激活及逐对象来源/封存/Worker决定，故真实目标不能初始化或提交。原生交互自动核验因应用控制授权超时未获证据；不得以合成测试代替本人决定或真实入库。",
+      "impact": "3条真实待审来源观察不能作为已正式封存或业务入库；Windows新增记录/重启回读尚无本次业务提交可验收。",
       "code_locations": [
         "src/verdantrock_leads/lead_collection/acra_csv.py",
         "src/verdantrock_leads/worker/csv_acra_provider.py",
         "desktop/src/api/AcraCsvPanel.tsx"
       ],
-      "repair_plan": "D19已实现登记文件精确比对、用户选择/摘要展示/确认及原Key未知恢复；保留旧synthetic与历史失败。新真实回执产生后，按实际ID/revision/双摘要/权利生成review subject，取得独立当前封存/原发布/Worker批准后再业务提交与Windows回读。",
+      "repair_plan": "使用D22系统设置账号管理的Single Owner面板，本人验证Windows身份、激活当前政策并逐对象决定；新Subject引用旧证据，不改历史。批准后原Management/Publication/Worker/BusinessIngress处理，分别核对3条观察、2家历史已知、1家本轮未见及目标实际新增；最后Windows真实回读。",
       "close_conditions": [
         "真实分类证据与当前合法来源/字段用途审查通过",
         "独立封存与Worker批准有效",
@@ -3416,10 +3494,160 @@
         "desktop/D19_ACCEPTANCE.md",
         "desktop/evidence/d19/native-read.json",
         "desktop/evidence/d19/manual-receive.json",
-        "desktop/evidence/d19/integrity.json"
+        "desktop/evidence/d19/integrity.json",
+        "desktop/D20_ACCEPTANCE.md",
+        "desktop/evidence/d20/receipt-review.json",
+        "desktop/evidence/d20/approval-draft-index.json",
+        "desktop/evidence/d20/runtime-and-dedup.json",
+        "desktop/evidence/d20/validation-checks.json",
+        "desktop/evidence/d20/final-readback.json",
+        "desktop/evidence/d20/integrity.json",
+        "docs/d21/SINGLE_OWNER_GOVERNANCE_PROPOSAL.md",
+        "desktop/D21_ACCEPTANCE.md",
+        "desktop/evidence/d21/actual-state.json",
+        "desktop/evidence/d21/tests-final.txt",
+        "desktop/evidence/d21/governance-proposal-index.json",
+        "desktop/evidence/d21/integrity.json",
+        "desktop/D22_ACCEPTANCE.md",
+        "desktop/evidence/d22/actual-state.json",
+        "desktop/evidence/d22/targeted-post-review.txt",
+        "desktop/evidence/d22/integrity.json"
       ],
-      "remaining": "原生精确测试样本上传重跑被自动审批拒绝；不绕过。纯只读原生回读通过；真实来源待准入，不计业务完全通过。 最终API后台重载发生workspace_start_timeout/owned_shutdown_incomplete，最新审核材料只读原生补验未通过；先前同阶段pending读取/窗口重启证据仍有效。 D19：历史最终EXE启动阻塞已定向修复并以新EXE完成原生只读审查按钮/重启验证。新真实接收需用户主动选择同一已登记文件并显式确认；其后实际候选核验、独立封存和Worker业务批准仍未完成，未关闭父项。",
-      "scope": "ACRA-CSV-REPAIR"
+      "remaining": "真实Owner本机登记、政策激活、来源/封存/Worker逐对象决定及获准后的真实Windows提交/重启回读；没有第二管理员默认依赖。不重复接收CSV或新建并行Worker，外部强制双人及硬许可拒绝继续有效。长期真实授权与受控EXE更换迁移未开放。",
+      "scope": "D22"
+    },
+    {
+      "id": "D23-01",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "D23",
+          "source": "docs/coverage/d23/D23_AUDIT.md"
+        },
+        {
+          "stage": "D24",
+          "source": "user:D24",
+          "evidence": "desktop/D24_ACCEPTANCE.md"
+        },
+        {
+          "stage": "D25",
+          "source": "user:D25",
+          "evidence": "desktop/D25_ACCEPTANCE.md"
+        }
+      ],
+      "module": "自主采集合成装配",
+      "implementation_class": "technical",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "DEV_LOCAL未装配控制器或执行循环",
+      "impact": "catalog/tasks返回503",
+      "code_locations": [
+        "scripts/d24_environment.py",
+        "scripts/d1_3_desktop.py",
+        "worker/service.py"
+      ],
+      "repair_plan": "仅装配经过登记与验证的合成任务",
+      "close_conditions": "原生手动/自动/暂停/继续/停止/重开与原回执；旧计划/队列无变化",
+      "evidence": [
+        "desktop/D24_ACCEPTANCE.md",
+        "desktop/evidence/d24/e2e.json",
+        "desktop/evidence/d25/windows-e2e.json",
+        "desktop/evidence/d25/process-recovery.json"
+      ],
+      "remaining": "原 DEV_LOCAL 的 API/Worker 独立恢复、GUI 回读、固定时钟漏时隙及并发保护已验证。正式来源执行仍受原门禁。",
+      "scope": "D24"
+    },
+    {
+      "id": "D23-02",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "D23",
+          "source": "docs/coverage/d23/D23_AUDIT.md"
+        },
+        {
+          "stage": "D24",
+          "source": "user:D24",
+          "evidence": "desktop/D24_ACCEPTANCE.md"
+        }
+      ],
+      "module": "真实CSV能力提示",
+      "implementation_class": "technical",
+      "status": "CLOSED_IMPLEMENTED",
+      "actual_cause": "目录仅以RightsGrant计算可接收",
+      "impact": "界面允许选择但当前工作区写门禁拒绝",
+      "code_locations": [
+        "api/acra_csv_routes.py",
+        "desktop/src-tauri/src/acra_csv.rs",
+        "desktop/src/api/AcraCsvPanel.tsx"
+      ],
+      "repair_plan": "工作区/许可/会话/服务分列",
+      "close_conditions": "原生选择禁用、直接POST拒绝",
+      "evidence": [
+        "desktop/D24_ACCEPTANCE.md",
+        "desktop/evidence/d24/e2e.json"
+      ],
+      "remaining": "真实CSV准入仍单独受控",
+      "scope": "D24"
+    },
+    {
+      "id": "D23-03",
+      "original_id": null,
+      "history": [
+        {
+          "stage": "D23",
+          "source": "docs/coverage/d23/D23_AUDIT.md"
+        },
+        {
+          "stage": "D24",
+          "source": "user:D24",
+          "evidence": "desktop/D24_ACCEPTANCE.md"
+        },
+        {
+          "stage": "D25",
+          "source": "user:D25",
+          "evidence": "desktop/D25_ACCEPTANCE.md"
+        },
+        {
+          "stage": "D26.3",
+          "source": "user:D26.3",
+          "evidence": "docs/d26/D26.3_ACCEPTANCE_REPORT.md",
+          "record": "D26.3 合成预算查询分开预留、交接、确认、未知和费用。真实净新增、真实发票及生产质量尚待后续验收。"
+        },
+        {
+          "stage": "D26.4",
+          "source": "user:D26.4",
+          "evidence": "docs/d26/D26.4_ACCEPTANCE_REPORT.md",
+          "record": "D26.4 交接与未决合成证据以原 Usage ID 保存；原 DEV_LOCAL 有 1 条历史合成未决，账本归属不猜测、不回填。"
+        },
+        {
+          "stage": "D26.5",
+          "source": "user:D26.5",
+          "evidence": "docs/d26/D26.5_ACCEPTANCE_REPORT.md",
+          "record": "D26.5 统一投影区分旧预留与合成 UNKNOWN，保持历史归属与原始回执。"
+        }
+      ],
+      "module": "采集状态与计量",
+      "implementation_class": "technical",
+      "status": "UNRESOLVED",
+      "actual_cause": "进程健康与业务可用性混淆，真实来源计数缺实证",
+      "impact": "容易误读采集状态及结果",
+      "code_locations": [
+        "api/collection_control_routes.py",
+        "worker/autonomy.py",
+        "desktop/src/api/CollectionControlPanel.tsx"
+      ],
+      "repair_plan": "D24区分进程/执行能力/来源权限，补合成账；D25/D27补实际计量",
+      "close_conditions": "真实合格来源闭环，范围及账本证据独立可核",
+      "evidence": [
+        "desktop/D24_ACCEPTANCE.md",
+        "desktop/evidence/d24/e2e.json",
+        "desktop/evidence/d25/windows-e2e.json",
+        "desktop/evidence/d25/process-recovery.json",
+        "desktop/evidence/d25/reconciliation.json",
+        "docs/d26/D26.3_ACCEPTANCE_REPORT.md"
+      ],
+      "remaining": "DEV_LOCAL 已验证运行恢复、合成预算、未知对账和原生展示。真实来源记录级统计、质量和正式入库仍待合法来源与 D26/D27。",
+      "scope": "D24"
     }
   ],
   "reviewed_against": [
@@ -3436,17 +3664,17 @@
     "M4_LITE_ACCEPTANCE_REPORT.md"
   ],
   "counts": {
-    "CLOSED_IMPLEMENTED": 8,
+    "READY_PENDING_EXTERNAL_APPROVAL": 10,
+    "UNRESOLVED": 65,
     "CLOSED_REPLACED": 4,
-    "READY_PENDING_EXTERNAL_APPROVAL": 11,
-    "UNRESOLVED": 63
+    "CLOSED_IMPLEMENTED": 10
   },
   "native_evidence": "desktop/evidence/d6/e2e.json",
   "integrity_evidence": "desktop/evidence/d6/integrity.json",
   "acceptance": "PARTIAL_ISOLATED_TECHNICAL_ACCEPTANCE_NOT_ZERO_ISSUES",
   "production_ready": false,
-  "latest_review_stage": "D19",
-  "latest_review_date": "2026-10-25",
-  "last_scoped_review": "D19 native startup and user-controlled real CSV admission; no new external request, real receipt, seal, Worker business commit or production authority.",
-  "latest_review": "D19"
+  "latest_review_stage": "D26.5",
+  "latest_review_date": "2026-11-10",
+  "last_scoped_review": "D26.5 Windows 接线、旧账本及合成围栏只读投影、六国禁用来源材料。89 项原状态不变。",
+  "latest_review": "D26.5"
 }

@@ -26,7 +26,12 @@ class ProviderError(Exception):
                  "network_dns_error", "network_timeout", "network_connection_interrupted", "network_connection_error",
                  "local_manifest_invalid", "local_file_limit", "local_hash_mismatch", "local_pbf_invalid", "local_country_mismatch",
                  "local_dependency_missing", "local_pbf_parse_failed", "local_time_limit", "local_memory_limit", "synthetic_import_denied",
-                 "local_boundary_required"}
+                 "local_boundary_required",
+                 "usage_governance_unconfigured","usage_governed_writer_required","invalid_budget_input","budget_scope_denied",
+                 "budget_policy_missing","request_budget","cost_budget","concurrency_budget",
+                 "price_unapproved","budget_definition_conflict","operation_conflict",
+                 "request_already_recorded","unresolved_request","usage_not_found",
+                 "usage_transition_denied","release_evidence_required","usage_evidence_required"}
         self.code = code if code in codes or re.fullmatch(r"api_http_[1-5][0-9]{2}", code) else "adapter_error"
         self.diagnostics = safe_diagnostics(diagnostics) if diagnostics is not None else None
         super().__init__(self.code)

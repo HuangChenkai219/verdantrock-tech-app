@@ -1,0 +1,146 @@
+{
+  "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+  "api_run_id": "08a6680c-a380-4fda-9705-412dcfad2d92",
+  "scope": "DEV_LOCAL synthetic_only",
+  "task_id": "8688af3b-78b5-47fb-a9b5-d80710d4f654",
+  "name": "D24 SG-MY 原生验收",
+  "target": 4,
+  "counts": {
+    "real_net_new": 0,
+    "offline_processed": 6,
+    "processed_records": 12,
+    "synthetic_generated": 12,
+    "unknown": 0
+  },
+  "quantities": {
+    "duplicates": 6,
+    "invalid": null,
+    "review_pending": null,
+    "failed_runs": 0,
+    "skipped_runs": 2
+  },
+  "usage": {
+    "simulated_requests": 0,
+    "actual_external_requests": 0,
+    "estimated_cost_microusd": 0
+  },
+  "runs": [
+    {
+      "id": "d7270307-2cb2-51ab-885d-a75674de3f73",
+      "plan_id": "0d5d1679-f43b-469f-aeff-f52193bf8cba",
+      "trigger": "manual",
+      "occurrence_key": "manual:d18:5f3f3625-4b07-4397-8f9b-bede0d20917e",
+      "status": "completed"
+    },
+    {
+      "id": "92c6ad43-57da-5798-a0eb-f0f357259795",
+      "plan_id": "24953ff5-ac14-4253-97e1-8595983cafbe",
+      "trigger": "manual",
+      "occurrence_key": "manual:d18:5f3f3625-4b07-4397-8f9b-bede0d20917e",
+      "status": "completed"
+    },
+    {
+      "id": "3fd08ef5-c012-5bb8-b064-1d102fcfe4aa",
+      "plan_id": "0d5d1679-f43b-469f-aeff-f52193bf8cba",
+      "trigger": "schedule",
+      "occurrence_key": "daily:2026-11-09T12:39:07.000000+00:00",
+      "status": "completed"
+    },
+    {
+      "id": "c317f2ea-8364-57bd-b51c-e0873b8cefbd",
+      "plan_id": "24953ff5-ac14-4253-97e1-8595983cafbe",
+      "trigger": "schedule",
+      "occurrence_key": "daily:2026-11-09T12:39:07.000000+00:00",
+      "status": "completed"
+    },
+    {
+      "id": "41591037-adc2-594a-9012-a0d62089e275",
+      "plan_id": "0d5d1679-f43b-469f-aeff-f52193bf8cba",
+      "trigger": "manual",
+      "occurrence_key": "manual:d18:98ca1990-7ed7-48a2-8d05-9aeff9153004",
+      "status": "cancelled"
+    },
+    {
+      "id": "667f0031-69ef-5069-8f48-831a2506742a",
+      "plan_id": "24953ff5-ac14-4253-97e1-8595983cafbe",
+      "trigger": "manual",
+      "occurrence_key": "manual:d18:98ca1990-7ed7-48a2-8d05-9aeff9153004",
+      "status": "cancelled"
+    }
+  ],
+  "receipts": {
+    "grant_create": {
+      "operation_id": "dev_local_fixture_v1-grant",
+      "status": "committed",
+      "revision": "1"
+    },
+    "task_create": {
+      "operation_id": "5f3f3625-4b07-4397-8f9b-bede0d20917e",
+      "status": "committed",
+      "revision": "1"
+    },
+    "task_auto_enable": {
+      "operation_id": "fd1d72d1-61e3-463a-b943-531822052cc2",
+      "status": "committed",
+      "revision": "2"
+    },
+    "task_auto_disable": {
+      "operation_id": "07ee5fda-cee1-48e3-a960-9371cc2d2a93",
+      "status": "committed",
+      "revision": "3"
+    },
+    "task_start": {
+      "operation_id": "98ca1990-7ed7-48a2-8d05-9aeff9153004",
+      "status": "committed",
+      "revision": "4"
+    },
+    "task_pause": {
+      "operation_id": "595398eb-69e3-42d6-ab84-494bd4f13bc4",
+      "status": "committed",
+      "revision": "5"
+    },
+    "task_continue": {
+      "operation_id": "c25a193f-52a8-4055-8ce5-5ed84178ca7b",
+      "status": "committed",
+      "revision": "6"
+    },
+    "task_stop": {
+      "operation_id": "df139475-e032-436c-a7dd-9a31cf23bbaa",
+      "status": "committed",
+      "revision": "7"
+    }
+  },
+  "checks": {
+    "native_manual_and_receipt": true,
+    "native_auto_and_independent_manual": true,
+    "native_pause_continue_stop": true,
+    "native_window_reopened_and_history_read": true,
+    "native_csv_disabled": true,
+    "legacy_queue_preserved": true,
+    "original_create_idempotent": true,
+    "synthetic_source_only": true,
+    "zero_business_candidates": true,
+    "zero_external_requests": true,
+    "csv_workspace_rejected": true,
+    "owner_write_rejected": true,
+    "protected_files_unchanged": true,
+    "final_build_stopped_actions_disabled": true
+  },
+  "protected_files": 499,
+  "blocked_post_status": {
+    "/v1/experience/acra-csv/receive": 403,
+    "/v1/owner/control": 403,
+    "/v1/configurations": 403,
+    "/v1/publications": 403,
+    "/v1/worker/plans": 403
+  },
+  "csv_reception": {
+    "rights_allowed": true,
+    "workspace_enabled": false,
+    "session_allowed": true,
+    "service_configured": true,
+    "blocked_reason": "csv_workspace_write_disabled"
+  },
+  "tested_gui_artifact_sha256": "fddbb25fda0770653c450c0e9a88bb090298e77d11efd096c097b48c18db75a4",
+  "final_gui_artifact_sha256": "ada7132e1bc1f03a9e94e8733791f569b4e506f9f50a7713d31ee98c4308841b"
+}

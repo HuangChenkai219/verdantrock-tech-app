@@ -46,10 +46,11 @@ class ExecutionContext:
 
 
 class Worker:
-    def __init__(self,service,*,worker_id=None,lease_seconds=15,heartbeat_seconds=2,stop_event=None):
+    def __init__(self,service,*,worker_id=None,lease_seconds=15,heartbeat_seconds=2,stop_event=None,before_poll=None):
         if not 0<heartbeat_seconds<lease_seconds:raise WorkerError('invalid_input')
         self.service=service;self.worker_id=worker_id or str(uuid4());self.lease_seconds=lease_seconds
         self.heartbeat_seconds=heartbeat_seconds;self.stop=stop_event or threading.Event()
+        self.before_poll=before_poll
 
     def run_once(self):
         self.service.recover()
@@ -68,7 +69,7 @@ class Worker:
             try:
                 if e.code=='interrupted':self.service.release(run['execution_id'],run['lease_token'])
                 else:self.service.finish(run['execution_id'],run['lease_token'],
-                    'needs_reconciliation' if e.code=='unsafe_resume' else 'paused' if e.code=='run_paused' else 'cancelled' if e.code=='cancelled' else 'waiting' if e.code in {'plan_paused','emergency_stopped'} else 'blocked' if e.code in {'source_rights','source_version_changed','scope_changed','authorization_expired','authorization_revoked'} else 'failed',e.code)
+                    'needs_reconciliation' if e.code=='unsafe_resume' else 'paused' if e.code=='run_paused' else 'cancelled' if e.code=='cancelled' else 'waiting' if e.code in {'plan_paused','emergency_stopped','authorization_paused','rate_limit_busy'} else 'blocked' if e.code in {'source_rights','source_version_changed','scope_changed','authorization_expired','authorization_revoked','authorization_scope','configuration_changed','price_unapproved','request_budget','cost_budget','concurrency_budget'} else 'failed',e.code)
             except WorkerError:pass  # A fenced/expired owner cannot finalize another worker's run.
         except Exception:
             try:self.service.finish(run['execution_id'],run['lease_token'],'failed','handler_failed')
@@ -79,6 +80,9 @@ class Worker:
 
     def execute(self,context):
         spec=TaskSpec.model_validate(context.run['spec']);context.check()
+        if self.service.execution_fence is not None:
+            outcome=self.service.execution_fence.execute(context)
+            return ResultEnvelope('completed',0) if outcome=='success' else ResultEnvelope('failed',0,error_code='provider_error')
         if spec.handler in {'provider','offline_compiled'}:
             self.service._provider_gate(spec)
             return self.service.provider_registry.adapter.execute(context)
@@ -112,6 +116,7 @@ class Worker:
         if not .05<=poll_seconds<=60 or max_seconds is not None and max_seconds<=0:raise WorkerError('invalid_input')
         start=time.monotonic();executed=0
         while not self.stop.is_set() and (max_seconds is None or time.monotonic()-start<max_seconds):
+            if self.before_poll is not None:self.before_poll()
             self.service.tick()
             if self.run_once():executed+=1
             else:self.stop.wait(poll_seconds)

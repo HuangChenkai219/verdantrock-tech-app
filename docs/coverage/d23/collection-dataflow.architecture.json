@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "全球线索采集现有数据流",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "docs/coverage/d23/collection-dataflow.html",
+    "repository": {
+      "url": "https://github.com/HuangChenkai219/verdantrock-tech-app.git",
+      "revision": "bc68711db4c53385f41844e71fd4bc2c710aaa35",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {"id":"ui","type":"frontend","label":"采集桌面","sublabel":"一键采集、配置、查询","pos":[40,55],"size":[195,66],"sources":[{"path":"desktop/src/api/ConnectedWorkerPage.tsx","line":77},{"path":"desktop/src/api/CollectionControlPanel.tsx","line":27}]},
+    {"id":"bridge","type":"security","label":"Rust 固定原生桥","sublabel":"枚举、回执与本机 API","pos":[360,55],"size":[195,66],"sources":[{"path":"desktop/src-tauri/src/controls.rs","line":47,"end_line":68}]},
+    {"id":"api","type":"backend","label":"Python 控制 API","sublabel":"会话、范围、服务装配","pos":[680,55],"size":[195,66],"sources":[{"path":"src/verdantrock_leads/api/collection_control_routes.py","line":12,"end_line":55}]},
+    {"id":"queue","type":"database","label":"Worker 队列","sublabel":"计划、运行、租约与账本","pos":[1000,55],"size":[195,66],"sources":[{"path":"worker_migrations/versions/worker0001.py","line":12,"end_line":28},{"path":"worker_migrations/versions/worker0005_collection_control.py","line":12,"end_line":27}]},
+    {"id":"schedule","type":"backend","label":"每日计划时隙","sublabel":"时区与有效计划开关","pos":[1000,242],"size":[195,66],"sources":[{"path":"src/verdantrock_leads/worker/schedule.py","line":9,"end_line":28},{"path":"src/verdantrock_leads/worker/autonomy.py","line":148,"end_line":160}]},
+    {"id":"worker","type":"backend","label":"所属 Worker","sublabel":"检查点、重验权利与预算","pos":[1000,430],"size":[195,66],"sources":[{"path":"src/verdantrock_leads/worker/autonomy.py","line":148,"end_line":189},{"path":"src/verdantrock_leads/worker/batch_commit.py","line":6,"end_line":20}]},
+    {"id":"provider","type":"external","label":"来源适配器","sublabel":"已装配的测试或受控来源","pos":[680,430],"size":[195,66],"sources":[{"path":"src/verdantrock_leads/worker/compiled_provider.py","line":69,"end_line":84},{"path":"src/verdantrock_leads/worker/received_acra_provider.py","line":34,"end_line":42}]},
+    {"id":"ingress","type":"security","label":"校验与入库事务","sublabel":"测试、业务、ODbL 分区","pos":[1000,618],"size":[195,66],"sources":[{"path":"src/verdantrock_leads/worker/batch_commit.py","line":6,"end_line":20},{"path":"src/verdantrock_leads/lead_collection/osm_ingress.py","line":71,"end_line":80},{"path":"src/verdantrock_leads/lead_collection/test_ingress.py","line":124,"end_line":131}]},
+    {"id":"leads","type":"database","label":"线索库与地点分区","sublabel":"身份、证据、候选与复核","pos":[680,618],"size":[195,66],"sources":[{"path":"src/verdantrock_leads/models.py","line":54,"end_line":99},{"path":"src/verdantrock_leads/lead_collection/service.py","line":92,"end_line":119}]},
+    {"id":"crm","type":"backend","label":"受控 CRM 关联","sublabel":"预检许可、资格与证据","pos":[360,618],"size":[195,66],"sources":[{"path":"src/verdantrock_crm/service.py","line":244,"end_line":289},{"path":"src/verdantrock_crm/repository.py","line":14}]}
+  ],
+  "connections": [
+    {"id":"ui-bridge","from":"ui","to":"bridge","label":"操作与回执","variant":"emphasis"},
+    {"id":"bridge-api","from":"bridge","to":"api","label":"localhost 固定路由"},
+    {"id":"api-queue","from":"api","to":"queue","label":"手动任务或计划","variant":"emphasis"},
+    {"id":"schedule-queue","from":"schedule","to":"queue","label":"启用后派发时隙","variant":"dashed"},
+    {"id":"queue-worker","from":"queue","to":"worker","label":"认领与持久状态","variant":"dashed","fromSide":"right","toSide":"right"},
+    {"id":"worker-provider","from":"worker","to":"provider","label":"有权才调用","variant":"security"},
+    {"id":"worker-ingress","from":"worker","to":"ingress","label":"来源批次与原回执","variant":"security"},
+    {"id":"ingress-leads","from":"ingress","to":"leads","label":"按分区提交"},
+    {"id":"leads-crm","from":"leads","to":"crm","label":"许可内候选投影"},
+    {"id":"leads-api","from":"leads","to":"api","label":"有界查询与证据","fromSide":"left","toSide":"bottom","variant":"emphasis"}
+  ],
+  "cards": [
+    {"dot":"amber","title":"当前 DEV_LOCAL","items":["所属 API 与 Worker 进程可读。执行循环处于隔离暂停策略。","自主采集目录未装配，现有计划与排队记录可以查询。"]},
+    {"dot":"emerald","title":"两个触发入口","items":["自动计划按时隙入队，手动按操作键入队，两者复用原 Worker。","D18 历史跑通仅覆盖 fixture 采集和范围化离线委托。"]},
+    {"dot":"violet","title":"证据边界","items":["原始响应、待审、封存、入库和 CRM 关联各有单独门禁。","图中提交箭头表达源码支持的条件路径，当前 DEV_LOCAL 没有真实来源写入。"]}
+  ]
+}

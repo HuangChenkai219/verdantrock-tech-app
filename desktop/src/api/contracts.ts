@@ -14,7 +14,10 @@ export interface HealthDto { status: string; api_version: string; lead_contract:
 export interface SessionDto { employee_id: string; role: string; countries: string[] }
 export interface PlanDto { plan_id: string; revision: string; enabled: boolean; spec: {provider:string;handler:string;scope:{country_code:string;region:string;industries:string[]};schedule:{timezone:string;local_time:string}}; next_run_at:string;last_attempt_at:string|null;last_success_at:string|null;authorization_id:string|null;execution_mode:string }
 export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
+export type BudgetDimension = 'company'|'provider'|'account'|'dataset'|'country'|'region'|'employee'|'grant'|'grant_revision'|'task'|'run'|'plan'|'usage'|'operation';
 export type ReadRequest =
+  | {operation:'owner_desktop_status'} | {operation:'run_execution_evidence';id:string}
+  | {operation:'desktop_budget';dimension:BudgetDimension;key?:string}
   | {operation:"health"|"session"|"budget"}|{operation:"reviews"|"relationships"|"plans";offset?:number}
   | {operation:"history";offset?:number;plan_id?:string}
   | {operation:"leads";provider?:'sg_acra'|'osm'|'overture'|'all';country_code?:string;text?:string;offset?:number;region?:string;industry?:string;review_status?:string;sort_by?:"id"|"company_name";sort_order?:"asc"|"desc"}

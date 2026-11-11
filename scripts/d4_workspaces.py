@@ -25,8 +25,8 @@ ROLES={'researcher','admin','readonly','sales'}
 FLAGS=('review_writes','export_writes','configuration_writes','control_writes','crm_writes','material_writes')
 # Includes complete existing tree/database validation and cold Python imports.
 # This is bounded waiting, not a reduced integrity or ownership requirement.
-CHILD_START_TIMEOUT=60
-MANAGER_START_TIMEOUT=90
+CHILD_START_TIMEOUT=180
+MANAGER_START_TIMEOUT=210
 MANAGER_STOP_TIMEOUT=25
 
 
@@ -463,14 +463,38 @@ def supervise(identity,run_id):
     directory=workspace_path(identity);canonical_uuid(run_id);validate_workspace(directory)
     run_path=safe_path(directory/'d4-runs'/run_id)
     if not run_path.is_dir():raise WorkspaceError('run_missing')
+    from d24_environment import registered
+    recover_children=registered(directory)
     children=[];run={'pid':os.getpid(),'create_time':psutil.Process().create_time(),'run_id':run_id,'state':'starting','created':now()}
+    def spawn(mode,log):
+        return subprocess.Popen([sys.executable,'-B',str(SCRIPT),'--internal-'+mode,'--id',identity,'--run',run_id],
+            cwd=ROOT,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+
+    def restart(index,mode,process,log):
+        # A dead venv redirector can leave an interpreter alive. Never start an
+        # overlapping component or terminate an unverified PID.
+        expected=['--internal-'+mode,'--id',identity,'--run',run_id]
+        for candidate in psutil.process_iter(['cmdline']):
+            args=candidate.info['cmdline'] or []
+            if len(args)>=6 and args[-5:]==expected and args[-6]==str(SCRIPT):
+                raise WorkspaceError('owned_child_still_present')
+        attempts=run.setdefault('child_restarts',{})
+        if attempts.get(mode,0)>=3:raise WorkspaceError('owned_child_restart_limit')
+        attempts[mode]=attempts.get(mode,0)+1
+        log.write(json.dumps(dict(component=mode,stage='restart_after_exit',exit_code=process.returncode,at=now()))+'\n');log.flush()
+        replacement=spawn(mode,log)
+        children[index]=(mode,replacement,log)
+        run['children'][mode]=replacement.pid
+        run['heartbeat']=now()
+        atomic_json(directory/'d4-run.json',run)
+
     with file_lock(directory/'d4-run.lock'):
         if foreign_running(directory):raise WorkspaceError('shared_running_requires_stop')
         atomic_json(directory/'d4-run.json',run)
         try:
             for mode in ('api','worker'):
                 log=(run_path/(mode+'.log')).open('a',encoding='utf-8')
-                process=subprocess.Popen([sys.executable,'-B',str(SCRIPT),'--internal-'+mode,'--id',identity,'--run',run_id],cwd=ROOT,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                process=spawn(mode,log)
                 children.append((mode,process,log))
             run['children']={mode:process.pid for mode,process,_ in children};atomic_json(directory/'d4-run.json',run)
             deadline=time.monotonic()+CHILD_START_TIMEOUT
@@ -482,7 +506,11 @@ def supervise(identity,run_id):
             run['state']='running';run['heartbeat']=now();atomic_json(directory/'d4-run.json',run)
             next_heartbeat=time.monotonic()+2
             while not (run_path/'stop').exists():
-                if any(process.poll() is not None for _,process,_ in children):raise WorkspaceError('owned_child_exited')
+                for index,(mode,process,log) in enumerate(children):
+                    if process.poll() is None:continue
+                    if not recover_children:raise WorkspaceError('owned_child_exited')
+                    if (run_path/'stop').exists():break
+                    restart(index,mode,process,log)
                 if time.monotonic()>=next_heartbeat:
                     run['heartbeat']=now();run['child_exits']={mode:process.poll() for mode,process,_ in children}
                     atomic_json(directory/'d4-run.json',run);next_heartbeat=time.monotonic()+2

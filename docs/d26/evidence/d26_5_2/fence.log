@@ -1,0 +1,48 @@
+..............................F.                                         [100%]
+================================== FAILURES ===================================
+_________ test_independent_worker_processes_cannot_duplicate_handoff __________
+
+env = (<test_d26_2_standing.Harness object at 0x000001A8D5F17B70>, <verdantrock_leads.worker.service.WorkerService object at...f6dae42d52443e0d9240fbbfea37775'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_independent_worker_processes_cannot_duplicate_handoff(env):
+        m,service,fence,_,plan,_=env
+        run=service.trigger(plan,'single-process-shared-occurrence')
+        ctx=multiprocessing.get_context('spawn')
+        barrier,results=ctx.Barrier(2),ctx.Queue()
+        workers=[ctx.Process(target=_isolated_worker,
+            args=(service.path,m.host,m.manifest,fence.route,m.now,barrier,results)) for _ in range(2)]
+        for worker in workers:
+            worker.start()
+        try:
+>           actual=[results.get(timeout=30) for _ in workers]
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26_4_fence.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <multiprocessing.queues.Queue object at 0x000001A8D5D48980>, block = True
+timeout = 29.999988399911672
+
+    def get(self, block=True, timeout=None):
+        if self._closed:
+            raise ValueError(f"Queue {self!r} is closed")
+        if block and timeout is None:
+            with self._rlock:
+                res = self._recv_bytes()
+            self._sem.release()
+        else:
+            if block:
+                deadline = time.monotonic() + timeout
+            if not self._rlock.acquire(block, timeout):
+                raise Empty
+            try:
+                if block:
+                    timeout = deadline - time.monotonic()
+                    if not self._poll(timeout):
+>                       raise Empty
+E                       _queue.Empty
+
+D:\Python\Lib\multiprocessing\queues.py:112: Empty
+=========================== short test summary info ===========================
+FAILED tests/test_d26_4_fence.py::test_independent_worker_processes_cannot_duplicate_handoff
+1 failed, 31 passed in 147.45s (0:02:27)

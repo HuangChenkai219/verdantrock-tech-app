@@ -210,8 +210,12 @@
 | POST /v1/collection-control/grants | COLLECT-STANDING-DELEGATION |
 | POST /v1/collection-control/grants/{id}/revoke | COLLECT-STANDING-DELEGATION |
 | POST /v1/collection-control/emergency | WORKER-EMERGENCY-STOP |
+| GET /v1/owner/desktop-status | GOVERNANCE-SINGLE-OWNER |
+| GET /v1/worker/desktop-budget | WORKER-BUDGET, SOURCE-USAGE |
+| GET /v1/worker/runs/{id}/execution-evidence | WORKER-CHECKPOINT, WORKER-HISTORY, WORKER-LOGS, WORKER-AUTHORITY |
 | GET /v1/experience/acra-csv/catalog | SOURCE-ACRA-CSV |
 | GET /v1/experience/acra-csv/imports | SOURCE-ACRA-CSV |
 | GET /v1/experience/acra-csv/imports/{id} | SOURCE-ACRA-CSV |
 | GET /v1/experience/acra-csv/operations/{key} | SOURCE-ACRA-CSV |
 | POST /v1/experience/acra-csv/receive | SOURCE-ACRA-CSV |
+| POST /v1/owner/control | GOVERNANCE-SINGLE-OWNER, SOURCE-ACRA-CSV |

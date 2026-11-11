@@ -95,5 +95,5 @@ class ReasonBody(SafeModel):
 
 
 class EmergencyBody(ReasonBody):
-    provider: str = Field(default='*', pattern=r'^(\*|fixture|sg_acra|osm|overture|google_places)$')
+    provider: str = Field(default='*', pattern=r'^(\*|fixture|fixture_b|sg_acra|osm|overture|google_places)$')
     stopped: bool

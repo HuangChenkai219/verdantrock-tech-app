@@ -1,0 +1,349 @@
+{
+  "schema": "d26.6.0-approved-completion.v1",
+  "observed_at_utc": "2026-11-11T11:48:40.121625+00:00",
+  "preimplementation_ready": true,
+  "D26_6_entire_stage_accepted": false,
+  "D26_6_1_started": false,
+  "D27_started": false,
+  "approval_scope": "Exact EOL restoration plus one test-format signature; no business authorization",
+  "head": "bc68711db4c53385f41844e71fd4bc2c710aaa35",
+  "head_unchanged": true,
+  "branch": "codex/d18-collection-controls",
+  "git_status_before": " M AGENTS.md\n M README.md\n M architecture/docs/settings.md\n M desktop/src-tauri/Cargo.toml\n M desktop/src-tauri/build.rs\n M desktop/src-tauri/capabilities/main.json\n M desktop/src-tauri/src/acra_csv.rs\n M desktop/src-tauri/src/bridge.rs\n M desktop/src-tauri/src/main.rs\n M desktop/src/api/AcraCsvPanel.tsx\n M desktop/src/api/CollectionControlPanel.tsx\n M desktop/src/api/ConnectedWorkerPage.tsx\n M desktop/src/api/collection-control.ts\n M desktop/src/api/contracts.ts\n M desktop/src/pages/settings/AccountPage.tsx\n M docs/coverage/API_MAP.md\n M docs/coverage/BACKEND_UI_GAPS.md\n M docs/coverage/CONTROL_MATRIX.csv\n M docs/coverage/FEATURE_MATRIX.csv\n M docs/coverage/FEATURE_MATRIX.md\n M docs/coverage/PRIORITIES.md\n M docs/coverage/REQUIREMENTS_INDEX.md\n M docs/coverage/REQUIREMENT_GAPS.md\n M docs/coverage/SOURCE_MAP.json\n M docs/coverage/UI_UNWIRED.md\n M docs/coverage/check-result.json\n M docs/coverage/features.json\n M docs/coverage/inventory.json\n M docs/d6/issues.json\n M scripts/d1_3_desktop.py\n M scripts/d4_workspaces.py\n M scripts/feature_coverage.py\n M src/verdantrock_leads/api/acra_csv_routes.py\n M src/verdantrock_leads/api/app.py\n M src/verdantrock_leads/api/collection_control_routes.py\n M src/verdantrock_leads/api/control_routes.py\n M src/verdantrock_leads/lead_collection/business_ingress.py\n M src/verdantrock_leads/management/publication.py\n M src/verdantrock_leads/management/service.py\n M src/verdantrock_leads/multi_source/types.py\n M src/verdantrock_leads/multi_source/usage.py\n M src/verdantrock_leads/worker/autonomy.py\n M src/verdantrock_leads/worker/autonomy_contracts.py\n M src/verdantrock_leads/worker/contracts.py\n M src/verdantrock_leads/worker/runtime.py\n M src/verdantrock_leads/worker/schedule.py\n M src/verdantrock_leads/worker/service.py\n M src/verdantrock_leads/worker/store.py\n M tests/test_d18_autonomy.py\n M tests/test_d18_worker.py\n M tests/test_d19_csv_api.py\n?? config/source_admission.disabled.json\n?? config/windows_dev.json\n?? desktop/D20_ACCEPTANCE.md\n?? desktop/D21_ACCEPTANCE.md\n?? desktop/D22_ACCEPTANCE.md\n?? desktop/D22_FIX_ACCEPTANCE.md\n?? desktop/D24_ACCEPTANCE.md\n?? desktop/D25_ACCEPTANCE.md\n?? desktop/WINDOWS_DEVELOPMENT_ACCEPTANCE.md\n?? desktop/evidence/d20/api-read.json\n?? desktop/evidence/d20/approval-draft-index.json\n?? desktop/evidence/d20/before.json\n?? desktop/evidence/d20/coverage-check.txt\n?? desktop/evidence/d20/coverage-inventory.txt\n?? desktop/evidence/d20/coverage-render.txt\n?? desktop/evidence/d20/final-readback.json\n?? desktop/evidence/d20/integrity.json\n?? desktop/evidence/d20/receipt-review.json\n?? desktop/evidence/d20/runtime-and-dedup.json\n?? desktop/evidence/d20/validation-checks.json\n?? desktop/evidence/d21/actual-state.json\n?? desktop/evidence/d21/before.json\n?? desktop/evidence/d21/coverage-check.txt\n?? desktop/evidence/d21/coverage-inventory.txt\n?? desktop/evidence/d21/coverage-render.txt\n?? desktop/evidence/d21/governance-proposal-index.json\n?? desktop/evidence/d21/green-final.txt\n?? desktop/evidence/d21/green.txt\n?? desktop/evidence/d21/integrity.json\n?? desktop/evidence/d21/proposed-subject.json\n?? desktop/evidence/d21/recovery-red.txt\n?? desktop/evidence/d21/red.txt\n?? desktop/evidence/d21/review.md\n?? desktop/evidence/d21/test-result.json\n?? desktop/evidence/d21/tests-final.txt\n?? desktop/evidence/d22/actual-state.json\n?? desktop/evidence/d22/before.json\n?? desktop/evidence/d22/business-recovery.txt\n?? desktop/evidence/d22/business-tests.txt\n?? desktop/evidence/d22/coverage-check-final.txt\n?? desktop/evidence/d22/coverage-inventory.txt\n?? desktop/evidence/d22/coverage-mapping-final.txt\n?? desktop/evidence/d22/coverage-mapping-reviewed.txt\n?? desktop/evidence/d22/coverage-mapping.txt\n?? desktop/evidence/d22/coverage-render-final.txt\n?? desktop/evidence/d22/coverage-render.txt\n?? desktop/evidence/d22/coverage-review-final.json\n?? desktop/evidence/d22/coverage-review.json\n?? desktop/evidence/d22/diff-check.txt\n?? desktop/evidence/d22/frontend-final.txt\n?? desktop/evidence/d22/integrity-final.txt\n?? desktop/evidence/d22/integrity.json\n?? desktop/evidence/d22/review.json\n?? desktop/evidence/d22/startup-cold-verified-error.txt\n?? desktop/evidence/d22/startup-cold-verified.json\n?? desktop/evidence/d22/startup-error.txt\n?? desktop/evidence/d22/startup-final-error.txt\n?? desktop/evidence/d22/startup-final.json\n?? desktop/evidence/d22/startup-ready-error.txt\n?? desktop/evidence/d22/startup-ready.json\n?? desktop/evidence/d22/startup-retry-error.txt\n?? desktop/evidence/d22/startup-retry.json\n?? desktop/evidence/d22/startup-verified-error.txt\n?? desktop/evidence/d22/startup-verified.json\n?? desktop/evidence/d22/startup.json\n?? desktop/evidence/d22/targeted-final.txt\n?? desktop/evidence/d22/targeted-post-review.txt\n?? desktop/evidence/d22/windows-build-final.txt\n?? desktop/evidence/d22/windows-build.txt\n?? desktop/evidence/d22/workspace-before.json\n?? desktop/evidence/d24/e2e.json\n?? desktop/evidence/d25/fixed-clock.xml\n?? desktop/evidence/d25/process-recovery.json\n?? desktop/evidence/d25/reconciliation.json\n?? desktop/evidence/d25/windows-e2e.json\n?? desktop/scripts/d22-launch-from-explorer.cmd\n?? desktop/scripts/launch-windows-dev.cmd\n?? desktop/src-tauri/permissions/autogenerated/api_owner.toml\n?? desktop/src-tauri/src/owner.rs\n?? desktop/src/api/OwnerGovernancePanel.tsx\n?? desktop/src/api/StandingGrantPanel.tsx\n?? desktop/src/api/WorkerEvidencePanel.tsx\n?? desktop/src/api/owner.ts\n?? desktop/tests/owner.test.mjs\n?? docs/coverage/d23/CONTROL_MATRIX.csv\n?? docs/coverage/d23/D23_AUDIT.md\n?? docs/coverage/d23/D24_D29_PLAN.md\n?? docs/coverage/d23/FEATURE_MATRIX.csv\n?? docs/coverage/d23/HISTORICAL_ISSUES.csv\n?? docs/coverage/d23/SOURCES.md\n?? docs/coverage/d23/collection-dataflow.architecture.json\n?? docs/coverage/d23/collection-dataflow.browser-check.json\n?? docs/coverage/d23/collection-dataflow.delivery.json\n?? docs/coverage/d23/collection-dataflow.finalize-summary.json\n?? docs/coverage/d23/collection-dataflow.finalize.json\n?? docs/coverage/d23/collection-dataflow.html\n?? docs/d21/SINGLE_OWNER_GOVERNANCE_PROPOSAL.md\n?? docs/d22/GOVERNANCE_POLICY.md\n?? docs/d22/IMPLEMENTATION_PLAN.md\n?? docs/d26/D26.2_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.2_DATA_MODEL.md\n?? docs/d26/D26.2_IMPLEMENTATION_REPORT.md\n?? docs/d26/D26.2_SECURITY_TEST_REPORT.md\n?? docs/d26/D26.3_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.3_BUDGET_RECONCILIATION_REPORT.md\n?? docs/d26/D26.3_IMPLEMENTATION_REPORT.md\n?? docs/d26/D26.3_LEDGER_SCHEMA.md\n?? docs/d26/D26.3_SECURITY_TEST_REPORT.md\n?? docs/d26/D26.4_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.4_EXECUTION_FENCE_ARCHITECTURE.md\n?? docs/d26/D26.4_IMPLEMENTATION_REPORT.md\n?? docs/d26/D26.4_LEGACY_USAGE_RECONCILIATION.md\n?? docs/d26/D26.4_SECURITY_TEST_REPORT.md\n?? docs/d26/D26.5.1_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.5.1_IMPLEMENTATION_REPORT.md\n?? docs/d26/D26.5.1_SECURITY_TEST_REPORT.md\n?? docs/d26/D26.5.2_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md\n?? docs/d26/D26.5.2_SECURITY_TEST_REPORT.md\n?? docs/d26/D26.5.3_UNIFIED_AUDIT_REPORT.md\n?? docs/d26/D26.5_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.5_EVIDENCE_INDEX.md\n?? docs/d26/D26.5_FINAL_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.5_IMPLEMENTATION_REPORT.md\n?? docs/d26/D26.5_SECURITY_TEST_REPORT.md\n?? docs/d26/D26.5_SOURCE_ADMISSION_REGISTER.md\n?? docs/d26/D26_AUTHORIZATION_ARCHITECTURE.md\n?? docs/d26/D26_BASELINE_AUDIT.md\n?? docs/d26/D26_IMPLEMENTATION_PLAN.md\n?? docs/d26/D26_RISK_REGISTER.md\n?? docs/d26/evidence/d26_3_targeted.xml\n?? docs/d26/evidence/d26_4_compatibility.xml\n?? docs/d26/evidence/d26_4_d22_recheck.xml\n?? docs/d26/evidence/d26_4_integrity.json\n?? docs/d26/evidence/d26_4_legacy_audit.json\n?? docs/d26/evidence/d26_4_targeted.xml\n?? docs/d26/evidence/d26_5_1_daily_readiness.json\n?? docs/d26/evidence/d26_5_1_global-stopped.json\n?? docs/d26/evidence/d26_5_1_integrity_and_receipts.json\n?? docs/d26/evidence/d26_5_1_launcher_tests.xml\n?? docs/d26/evidence/d26_5_1_ledger.json\n?? docs/d26/evidence/d26_5_1_native_continue.txt\n?? docs/d26/evidence/d26_5_1_native_controls_reopened.txt\n?? docs/d26/evidence/d26_5_1_native_global_reopen.txt\n?? docs/d26/evidence/d26_5_1_native_global_stop.txt\n?? docs/d26/evidence/d26_5_1_native_modern_budget.txt\n?? docs/d26/evidence/d26_5_1_native_modern_refresh.txt\n?? docs/d26/evidence/d26_5_1_native_modern_reopened.txt\n?? docs/d26/evidence/d26_5_1_native_modern_run.txt\n?? docs/d26/evidence/d26_5_1_native_modern_usage.txt\n?? docs/d26/evidence/d26_5_1_native_owner.txt\n?? docs/d26/evidence/d26_5_1_native_owner_refresh.txt\n?? docs/d26/evidence/d26_5_1_native_pause.txt\n?? docs/d26/evidence/d26_5_1_native_plan_enable.txt\n?? docs/d26/evidence/d26_5_1_native_plan_pause.txt\n?? docs/d26/evidence/d26_5_1_native_plan_saved.txt\n?? docs/d26/evidence/d26_5_1_native_source_reopen.txt\n?? docs/d26/evidence/d26_5_1_native_source_stop.txt\n?? docs/d26/evidence/d26_5_1_native_stop.txt\n?? docs/d26/evidence/d26_5_1_source-stopped.json\n?? docs/d26/evidence/d26_5_1_targeted.xml\n?? docs/d26/evidence/d26_5_2/a-continued.json\n?? docs/d26/evidence/d26_5_2/a-paused-reopened.json\n?? docs/d26/evidence/d26_5_2/a-paused.json\n?? docs/d26/evidence/d26_5_2/a-stopped.json\n?? docs/d26/evidence/d26_5_2/b-before-global-stop.json\n?? docs/d26/evidence/d26_5_2/b-due-slot-blocked.json\n?? docs/d26/evidence/d26_5_2/b-global-reopened.json\n?? docs/d26/evidence/d26_5_2/b-global-stopped.json\n?? docs/d26/evidence/d26_5_2/b-handoff-setup.json\n?? docs/d26/evidence/d26_5_2/b-manual-denied.json\n?? docs/d26/evidence/d26_5_2/barrier-restart.log\n?? docs/d26/evidence/d26_5_2/baseline-native.json\n?? docs/d26/evidence/d26_5_2/c-a-denied.json\n?? docs/d26/evidence/d26_5_2/c-a-reopened.json\n?? docs/d26/evidence/d26_5_2/c-a-stopped.json\n?? docs/d26/evidence/d26_5_2/c-b-executed.json\n?? docs/d26/evidence/d26_5_2/checks.json\n?? docs/d26/evidence/d26_5_2/coverage-check-final.log\n?? docs/d26/evidence/d26_5_2/coverage-check.log\n?? docs/d26/evidence/d26_5_2/coverage-render-final.log\n?? docs/d26/evidence/d26_5_2/coverage-render.log\n?? docs/d26/evidence/d26_5_2/daily-readiness.json\n?? docs/d26/evidence/d26_5_2/fence-process-recheck.log\n?? docs/d26/evidence/d26_5_2/fence-process-recheck.xml\n?? docs/d26/evidence/d26_5_2/fence.log\n?? docs/d26/evidence/d26_5_2/fence.xml\n?? docs/d26/evidence/d26_5_2/final-reopened.json\n?? docs/d26/evidence/d26_5_2/final-tests.log\n?? docs/d26/evidence/d26_5_2/final-tests.xml\n?? docs/d26/evidence/d26_5_2/final-verification.json\n?? docs/d26/evidence/d26_5_2/fixture-events.jsonl\n?? docs/d26/evidence/d26_5_2/integrity.json\n?? docs/d26/evidence/d26_5_2/launch.log\n?? docs/d26/evidence/d26_5_2/native-a-continued.txt\n?? docs/d26/evidence/d26_5_2/native-a-final-reopened.txt\n?? docs/d26/evidence/d26_5_2/native-a-paused-reopened.txt\n?? docs/d26/evidence/d26_5_2/native-a-paused.txt\n?? docs/d26/evidence/d26_5_2/native-a-running.txt\n?? docs/d26/evidence/d26_5_2/native-a-stopped.txt\n?? docs/d26/evidence/d26_5_2/native-b-global-reopened.txt\n?? docs/d26/evidence/d26_5_2/native-b-global-stopped.txt\n?? docs/d26/evidence/d26_5_2/native-b-handed-off.txt\n?? docs/d26/evidence/d26_5_2/native-b-manual-denied.txt\n?? docs/d26/evidence/d26_5_2/native-b-unknown.txt\n?? docs/d26/evidence/d26_5_2/native-c-a-denied.txt\n?? docs/d26/evidence/d26_5_2/native-c-a-reopened.txt\n?? docs/d26/evidence/d26_5_2/native-c-a-stopped.txt\n?? docs/d26/evidence/d26_5_2/native-c-b-completed.txt\n?? docs/d26/evidence/d26_5_2/native-c-b-created.txt\n?? docs/d26/evidence/d26_5_2/native-gates-final-reopened.txt\n?? docs/d26/evidence/d26_5_2/native-unknown-final-reopened.txt\n?? docs/d26/evidence/d26_5_2/new-tests.xml\n?? docs/d26/evidence/d26_5_2/openapi-review.json\n?? docs/d26/evidence/d26_5_2/regression.log\n?? docs/d26/evidence/d26_5_2/regression.xml\n?? docs/d26/evidence/d26_5_2/reopen-final.log\n?? docs/d26/evidence/d26_5_2/reopen-paused.log\n?? docs/d26/evidence/d26_5_control_regression.xml\n?? docs/d26/evidence/d26_5_frontend_build.log\n?? docs/d26/evidence/d26_5_frontend_test.log\n?? docs/d26/evidence/d26_5_http.xml\n?? docs/d26/evidence/d26_5_integrity_and_receipts.json\n?? docs/d26/evidence/d26_5_native_auto_off.txt\n?? docs/d26/evidence/d26_5_native_auto_on.txt\n?? docs/d26/evidence/d26_5_native_control.txt\n?? docs/d26/evidence/d26_5_native_launch_first.json\n?? docs/d26/evidence/d26_5_native_launch_reopened.json\n?? docs/d26/evidence/d26_5_native_owner.txt\n?? docs/d26/evidence/d26_5_native_reopened.txt\n?? docs/d26/evidence/d26_5_native_run.txt\n?? docs/d26/evidence/d26_5_rust_build.log\n?? docs/d26/evidence/d26_5_rust_test.log\n?? docs/d26/evidence/d26_5_targeted.xml\n?? docs/development/WINDOWS_DEVELOPMENT_POLICY.md\n?? scripts/d22_coverage.py\n?? scripts/d22_environment.py\n?? scripts/d22_fix_rebind.py\n?? scripts/d22_inspect.py\n?? scripts/d22_integrity.py\n?? scripts/d22_owner_host.py\n?? scripts/d22_state.py\n?? scripts/d22_windows.py\n?? scripts/d24_environment.py\n?? scripts/d2651_acceptance.py\n?? scripts/d2652_acceptance.py\n?? scripts/windows_dev.py\n?? src/verdantrock_leads/api/desktop_governance_routes.py\n?? src/verdantrock_leads/api/owner_routes.py\n?? src/verdantrock_leads/lead_collection/owner_csv.py\n?? src/verdantrock_leads/management/owner_business.py\n?? src/verdantrock_leads/management/owner_runtime.py\n?? src/verdantrock_leads/management/single_owner.py\n?? src/verdantrock_leads/management/standing.py\n?? src/verdantrock_leads/management/standing_catalog.py\n?? src/verdantrock_leads/management/standing_contracts.py\n?? src/verdantrock_leads/worker/csv_composition.py\n?? src/verdantrock_leads/worker/execution_fence.py\n?? src/verdantrock_leads/worker/owner_csv_provider.py\n?? src/verdantrock_leads/worker/usage_governance.py\n?? src/verdantrock_leads/worker/usage_governance_schema.py\n?? src/verdantrock_leads/worker/usage_policy.py\n?? tests/test_d21_composition.py\n?? tests/test_d21_governance.py\n?? tests/test_d22_business.py\n?? tests/test_d22_owner_host.py\n?? tests/test_d22_owner_runtime.py\n?? tests/test_d22_seal_renewal.py\n?? tests/test_d2651_acceptance.py\n?? tests/test_d2652_acceptance.py\n?? tests/test_d26_2_standing.py\n?? tests/test_d26_3_usage.py\n?? tests/test_d26_4_fence.py\n?? tests/test_d26_5_desktop_governance.py\n",
+  "git_status_after": " M AGENTS.md\n M README.md\n M architecture/docs/settings.md\nAM config/source_admission.disabled.json\nAM config/windows_dev.json\n M desktop/ACRA_CSV_ACCEPTANCE.md\n M desktop/D10_REAL_TRIAL_RESULT.md\n M desktop/D11_ACCEPTANCE.md\n M desktop/D12_ACCEPTANCE.md\n M desktop/D15_ACCEPTANCE.md\n M desktop/D16_ACCEPTANCE.md\n M desktop/D17_ACCEPTANCE.md\n M desktop/D18_ACCEPTANCE.md\nAM desktop/D20_ACCEPTANCE.md\nAM desktop/D21_ACCEPTANCE.md\nAM desktop/D22_ACCEPTANCE.md\nAM desktop/D22_FIX_ACCEPTANCE.md\nAM desktop/D24_ACCEPTANCE.md\nAM desktop/D25_ACCEPTANCE.md\nAM desktop/WINDOWS_DEVELOPMENT_ACCEPTANCE.md\n M desktop/evidence/acra_csv/delta-review.json\n M desktop/evidence/acra_csv/domain-report.md\n M desktop/evidence/acra_csv/final-review.json\n M desktop/evidence/acra_csv/native-2026-10-25T05-12-31-771Z.json\n M desktop/evidence/acra_csv/native-2026-10-25T05-12-55-574Z.json\n M desktop/evidence/acra_csv/native-2026-10-25T05-15-50-732Z.json\n M desktop/evidence/acra_csv/native-readonly-2026-10-25T05-32-55-040Z.json\n M desktop/evidence/acra_csv/native-readonly-failed-review-entry.json\n M desktop/evidence/acra_csv/native-readonly.json\n M desktop/evidence/acra_csv/review.json\n M desktop/evidence/d11/attempt-2026-10-23T05-53-43-534Z.json\n M desktop/evidence/d11/attempt-2026-10-23T06-01-37-406Z.json\n M desktop/evidence/d11/capture-before.py\n M desktop/evidence/d11/e2e-initial.json\n M desktop/evidence/d11/e2e.json\n M desktop/evidence/d11/next-trial-proposal.json\n M desktop/evidence/d12/attempt-2026-10-23T07-49-09-012Z.json\n M desktop/evidence/d12/attempt-2026-10-23T07-50-54-766Z.json\n M desktop/evidence/d12/attempt-2026-10-23T08-01-18-688Z.json\n M desktop/evidence/d12/e2e-initial.json\n M desktop/evidence/d12/e2e.json\n M desktop/evidence/d13/attempt-2026-10-23T10-09-30-703Z.json\n M desktop/evidence/d13/attempt-2026-10-23T10-10-58-046Z.json\n M desktop/evidence/d13/e2e.json\n M desktop/evidence/d16/acra_reception.before.py\n M desktop/evidence/d18/native-2026-10-25T04-23-57-305Z.json\n M desktop/evidence/d18/native-2026-10-25T04-25-53-664Z.json\n M desktop/evidence/d18/native-2026-10-25T04-27-34-100Z.json\n M desktop/evidence/d18/native-2026-10-25T04-33-10-718Z.json\n M desktop/evidence/d18/native-2026-10-25T04-40-47-096Z.json\n M desktop/evidence/d19/csv-flow-final.txt\n M desktop/evidence/d19/diagnostic-api.log\n M desktop/evidence/d19/file-confirm-report.md\n M desktop/evidence/d19/manual-receive.json\n M desktop/evidence/d19/native-read-2026-10-25T09-50-34-516Z.json\n M desktop/evidence/d19/native-read-2026-10-25T10-14-21-357Z.json\n M desktop/evidence/d19/native-read-2026-10-25T10-16-05-802Z.json\n M desktop/evidence/d19/native-read.json\n M desktop/evidence/d19/review.md\nA  desktop/evidence/d20/api-read.json\nA  desktop/evidence/d20/approval-draft-index.json\nA  desktop/evidence/d20/before.json\nA  desktop/evidence/d20/coverage-check.txt\nA  desktop/evidence/d20/coverage-inventory.txt\nA  desktop/evidence/d20/coverage-render.txt\nA  desktop/evidence/d20/final-readback.json\nA  desktop/evidence/d20/integrity.json\nA  desktop/evidence/d20/receipt-review.json\nA  desktop/evidence/d20/runtime-and-dedup.json\nA  desktop/evidence/d20/validation-checks.json\nA  desktop/evidence/d21/actual-state.json\nA  desktop/evidence/d21/before.json\nA  desktop/evidence/d21/coverage-check.txt\nA  desktop/evidence/d21/coverage-inventory.txt\nA  desktop/evidence/d21/coverage-render.txt\nA  desktop/evidence/d21/governance-proposal-index.json\nA  desktop/evidence/d21/green-final.txt\nA  desktop/evidence/d21/green.txt\nA  desktop/evidence/d21/integrity.json\nA  desktop/evidence/d21/proposed-subject.json\nA  desktop/evidence/d21/recovery-red.txt\nA  desktop/evidence/d21/red.txt\nA  desktop/evidence/d21/review.md\nA  desktop/evidence/d21/test-result.json\nA  desktop/evidence/d21/tests-final.txt\nA  desktop/evidence/d22/actual-state.json\nA  desktop/evidence/d22/before.json\nA  desktop/evidence/d22/business-recovery.txt\nA  desktop/evidence/d22/business-tests.txt\nA  desktop/evidence/d22/coverage-check-final.txt\nA  desktop/evidence/d22/coverage-inventory.txt\nA  desktop/evidence/d22/coverage-mapping-final.txt\nA  desktop/evidence/d22/coverage-mapping-reviewed.txt\nA  desktop/evidence/d22/coverage-mapping.txt\nA  desktop/evidence/d22/coverage-render-final.txt\nA  desktop/evidence/d22/coverage-render.txt\nA  desktop/evidence/d22/coverage-review-final.json\nA  desktop/evidence/d22/coverage-review.json\nA  desktop/evidence/d22/diff-check.txt\nA  desktop/evidence/d22/frontend-final.txt\nA  desktop/evidence/d22/integrity-final.txt\nA  desktop/evidence/d22/integrity.json\nAM desktop/evidence/d22/review.json\nA  desktop/evidence/d22/startup-cold-verified-error.txt\nA  desktop/evidence/d22/startup-cold-verified.json\nA  desktop/evidence/d22/startup-error.txt\nA  desktop/evidence/d22/startup-final-error.txt\nA  desktop/evidence/d22/startup-final.json\nA  desktop/evidence/d22/startup-ready-error.txt\nA  desktop/evidence/d22/startup-ready.json\nA  desktop/evidence/d22/startup-retry-error.txt\nA  desktop/evidence/d22/startup-retry.json\nA  desktop/evidence/d22/startup-verified-error.txt\nA  desktop/evidence/d22/startup-verified.json\nA  desktop/evidence/d22/startup.json\nA  desktop/evidence/d22/targeted-final.txt\nA  desktop/evidence/d22/targeted-post-review.txt\nA  desktop/evidence/d22/windows-build-final.txt\nA  desktop/evidence/d22/windows-build.txt\nA  desktop/evidence/d22/workspace-before.json\nAM desktop/evidence/d24/e2e.json\nA  desktop/evidence/d25/fixed-clock.xml\nA  desktop/evidence/d25/process-recovery.json\nA  desktop/evidence/d25/reconciliation.json\nAM desktop/evidence/d25/windows-e2e.json\nAM desktop/scripts/d22-launch-from-explorer.cmd\n M desktop/scripts/launch-acra-csv.ps1\n M desktop/scripts/launch-d18.ps1\nAM desktop/scripts/launch-windows-dev.cmd\n M desktop/scripts/verify-acra-csv-read.mjs\n M desktop/scripts/verify-acra-csv.mjs\n M desktop/src-tauri/Cargo.lock\n M desktop/src-tauri/Cargo.toml\n M desktop/src-tauri/build.rs\n M desktop/src-tauri/capabilities/main.json\n M desktop/src-tauri/permissions/autogenerated/api_acra_csv.toml\nAM desktop/src-tauri/permissions/autogenerated/api_owner.toml\n M desktop/src-tauri/src/acra_csv.rs\n M desktop/src-tauri/src/bridge.rs\n M desktop/src-tauri/src/main.rs\nAM desktop/src-tauri/src/owner.rs\n M desktop/src/api/AcraCsvPanel.tsx\n M desktop/src/api/CollectionControlPanel.tsx\n M desktop/src/api/ConnectedWorkerPage.tsx\nAM desktop/src/api/OwnerGovernancePanel.tsx\nAM desktop/src/api/StandingGrantPanel.tsx\nAM desktop/src/api/WorkerEvidencePanel.tsx\n M desktop/src/api/acra-capture-view.ts\n M desktop/src/api/acra-csv.ts\n M desktop/src/api/collection-control.css\n M desktop/src/api/collection-control.ts\n M desktop/src/api/contracts.ts\nAM desktop/src/api/owner.ts\n M desktop/src/pages/settings/AccountPage.tsx\n M desktop/src/pages/settings/LeadsSettingsPage.tsx\n M desktop/tests/acra-capture-view.test.mjs\n M desktop/tests/acra-csv.test.mjs\n M desktop/tests/collection-control.test.mjs\nAM desktop/tests/owner.test.mjs\n M docs/architecture/EVOLUTION_PLAN.md\n M docs/architecture/adr/README.md\n M docs/coverage/API_MAP.md\n M docs/coverage/BACKEND_UI_GAPS.md\n M docs/coverage/CONTROL_MATRIX.csv\n M docs/coverage/FEATURE_MATRIX.csv\n M docs/coverage/FEATURE_MATRIX.md\n M docs/coverage/PRIORITIES.md\n M docs/coverage/REQUIREMENTS_INDEX.md\n M docs/coverage/REQUIREMENT_GAPS.md\n M docs/coverage/SOURCE_MAP.json\n M docs/coverage/UI_UNWIRED.md\n M docs/coverage/check-result.json\nA  docs/coverage/d23/CONTROL_MATRIX.csv\nAM docs/coverage/d23/D23_AUDIT.md\nAM docs/coverage/d23/D24_D29_PLAN.md\nA  docs/coverage/d23/FEATURE_MATRIX.csv\nA  docs/coverage/d23/HISTORICAL_ISSUES.csv\nAM docs/coverage/d23/SOURCES.md\nAM docs/coverage/d23/collection-dataflow.architecture.json\nAM docs/coverage/d23/collection-dataflow.browser-check.json\nAM docs/coverage/d23/collection-dataflow.delivery.json\nAM docs/coverage/d23/collection-dataflow.finalize-summary.json\nAM docs/coverage/d23/collection-dataflow.finalize.json\nAM docs/coverage/d23/collection-dataflow.html\n M docs/coverage/features.json\n M docs/coverage/inventory.json\n M docs/d12/ACRA_RECEPTION.md\n M docs/d13/PLAN.md\n M docs/d13/SOURCE_REVIEW.md\n M docs/d15/IMPLEMENTATION_PLAN.md\n M docs/d16/PLAN.md\nAM docs/d21/SINGLE_OWNER_GOVERNANCE_PROPOSAL.md\nAM docs/d22/GOVERNANCE_POLICY.md\nAM docs/d22/IMPLEMENTATION_PLAN.md\nAM docs/d26/D26.2_ACCEPTANCE_REPORT.md\nAM docs/d26/D26.2_DATA_MODEL.md\nAM docs/d26/D26.2_IMPLEMENTATION_REPORT.md\nAM docs/d26/D26.2_SECURITY_TEST_REPORT.md\nAM docs/d26/D26.3_ACCEPTANCE_REPORT.md\nAM docs/d26/D26.3_BUDGET_RECONCILIATION_REPORT.md\nAM docs/d26/D26.3_IMPLEMENTATION_REPORT.md\nAM docs/d26/D26.3_LEDGER_SCHEMA.md\nAM docs/d26/D26.3_SECURITY_TEST_REPORT.md\nAM docs/d26/D26.4_ACCEPTANCE_REPORT.md\nAM docs/d26/D26.4_EXECUTION_FENCE_ARCHITECTURE.md\nAM docs/d26/D26.4_IMPLEMENTATION_REPORT.md\nAM docs/d26/D26.4_LEGACY_USAGE_RECONCILIATION.md\nAM docs/d26/D26.4_SECURITY_TEST_REPORT.md\nAM docs/d26/D26.5.1_ACCEPTANCE_REPORT.md\nAM docs/d26/D26.5.1_IMPLEMENTATION_REPORT.md\nAM docs/d26/D26.5.1_SECURITY_TEST_REPORT.md\nA  docs/d26/D26.5.2_ACCEPTANCE_REPORT.md\nA  docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md\nA  docs/d26/D26.5.2_SECURITY_TEST_REPORT.md\nAM docs/d26/D26.5.3_UNIFIED_AUDIT_REPORT.md\nAM docs/d26/D26.5_ACCEPTANCE_REPORT.md\nAM docs/d26/D26.5_EVIDENCE_INDEX.md\nAM docs/d26/D26.5_FINAL_ACCEPTANCE_REPORT.md\nAM docs/d26/D26.5_IMPLEMENTATION_REPORT.md\nAM docs/d26/D26.5_SECURITY_TEST_REPORT.md\nAM docs/d26/D26.5_SOURCE_ADMISSION_REGISTER.md\nAM docs/d26/D26_AUTHORIZATION_ARCHITECTURE.md\nAM docs/d26/D26_BASELINE_AUDIT.md\nAM docs/d26/D26_IMPLEMENTATION_PLAN.md\nAM docs/d26/D26_RISK_REGISTER.md\nA  docs/d26/evidence/d26_3_targeted.xml\nA  docs/d26/evidence/d26_4_compatibility.xml\nA  docs/d26/evidence/d26_4_d22_recheck.xml\nA  docs/d26/evidence/d26_4_integrity.json\nAM docs/d26/evidence/d26_4_legacy_audit.json\nA  docs/d26/evidence/d26_4_targeted.xml\nA  docs/d26/evidence/d26_5_1_daily_readiness.json\nA  docs/d26/evidence/d26_5_1_global-stopped.json\nA  docs/d26/evidence/d26_5_1_integrity_and_receipts.json\nA  docs/d26/evidence/d26_5_1_launcher_tests.xml\nA  docs/d26/evidence/d26_5_1_ledger.json\nAM docs/d26/evidence/d26_5_1_native_continue.txt\nAM docs/d26/evidence/d26_5_1_native_controls_reopened.txt\nAM docs/d26/evidence/d26_5_1_native_global_reopen.txt\nAM docs/d26/evidence/d26_5_1_native_global_stop.txt\nAM docs/d26/evidence/d26_5_1_native_modern_budget.txt\nAM docs/d26/evidence/d26_5_1_native_modern_refresh.txt\nAM docs/d26/evidence/d26_5_1_native_modern_reopened.txt\nAM docs/d26/evidence/d26_5_1_native_modern_run.txt\nAM docs/d26/evidence/d26_5_1_native_modern_usage.txt\nAM docs/d26/evidence/d26_5_1_native_owner.txt\nAM docs/d26/evidence/d26_5_1_native_owner_refresh.txt\nAM docs/d26/evidence/d26_5_1_native_pause.txt\nAM docs/d26/evidence/d26_5_1_native_plan_enable.txt\nAM docs/d26/evidence/d26_5_1_native_plan_pause.txt\nAM docs/d26/evidence/d26_5_1_native_plan_saved.txt\nAM docs/d26/evidence/d26_5_1_native_source_reopen.txt\nAM docs/d26/evidence/d26_5_1_native_source_stop.txt\nAM docs/d26/evidence/d26_5_1_native_stop.txt\nA  docs/d26/evidence/d26_5_1_source-stopped.json\nA  docs/d26/evidence/d26_5_1_targeted.xml\nA  docs/d26/evidence/d26_5_2/a-continued.json\nA  docs/d26/evidence/d26_5_2/a-paused-reopened.json\nA  docs/d26/evidence/d26_5_2/a-paused.json\nA  docs/d26/evidence/d26_5_2/a-stopped.json\nA  docs/d26/evidence/d26_5_2/b-before-global-stop.json\nA  docs/d26/evidence/d26_5_2/b-due-slot-blocked.json\nA  docs/d26/evidence/d26_5_2/b-global-reopened.json\nA  docs/d26/evidence/d26_5_2/b-global-stopped.json\nA  docs/d26/evidence/d26_5_2/b-handoff-setup.json\nA  docs/d26/evidence/d26_5_2/b-manual-denied.json\nA  docs/d26/evidence/d26_5_2/barrier-restart.log\nA  docs/d26/evidence/d26_5_2/baseline-native.json\nA  docs/d26/evidence/d26_5_2/c-a-denied.json\nA  docs/d26/evidence/d26_5_2/c-a-reopened.json\nA  docs/d26/evidence/d26_5_2/c-a-stopped.json\nA  docs/d26/evidence/d26_5_2/c-b-executed.json\nA  docs/d26/evidence/d26_5_2/checks.json\nA  docs/d26/evidence/d26_5_2/coverage-check-final.log\nA  docs/d26/evidence/d26_5_2/coverage-check.log\nA  docs/d26/evidence/d26_5_2/coverage-render-final.log\nA  docs/d26/evidence/d26_5_2/coverage-render.log\nA  docs/d26/evidence/d26_5_2/daily-readiness.json\nA  docs/d26/evidence/d26_5_2/fence-process-recheck.log\nA  docs/d26/evidence/d26_5_2/fence-process-recheck.xml\nA  docs/d26/evidence/d26_5_2/fence.log\nA  docs/d26/evidence/d26_5_2/fence.xml\nA  docs/d26/evidence/d26_5_2/final-reopened.json\nA  docs/d26/evidence/d26_5_2/final-tests.log\nA  docs/d26/evidence/d26_5_2/final-tests.xml\nA  docs/d26/evidence/d26_5_2/final-verification.json\nA  docs/d26/evidence/d26_5_2/fixture-events.jsonl\nA  docs/d26/evidence/d26_5_2/integrity.json\nA  docs/d26/evidence/d26_5_2/launch.log\nAM docs/d26/evidence/d26_5_2/native-a-continued.txt\nAM docs/d26/evidence/d26_5_2/native-a-final-reopened.txt\nAM docs/d26/evidence/d26_5_2/native-a-paused-reopened.txt\nAM docs/d26/evidence/d26_5_2/native-a-paused.txt\nAM docs/d26/evidence/d26_5_2/native-a-running.txt\nAM docs/d26/evidence/d26_5_2/native-a-stopped.txt\nAM docs/d26/evidence/d26_5_2/native-b-global-reopened.txt\nAM docs/d26/evidence/d26_5_2/native-b-global-stopped.txt\nAM docs/d26/evidence/d26_5_2/native-b-handed-off.txt\nAM docs/d26/evidence/d26_5_2/native-b-manual-denied.txt\nAM docs/d26/evidence/d26_5_2/native-b-unknown.txt\nAM docs/d26/evidence/d26_5_2/native-c-a-denied.txt\nAM docs/d26/evidence/d26_5_2/native-c-a-reopened.txt\nAM docs/d26/evidence/d26_5_2/native-c-a-stopped.txt\nAM docs/d26/evidence/d26_5_2/native-c-b-completed.txt\nAM docs/d26/evidence/d26_5_2/native-c-b-created.txt\nAM docs/d26/evidence/d26_5_2/native-gates-final-reopened.txt\nAM docs/d26/evidence/d26_5_2/native-unknown-final-reopened.txt\nA  docs/d26/evidence/d26_5_2/new-tests.xml\nA  docs/d26/evidence/d26_5_2/openapi-review.json\nA  docs/d26/evidence/d26_5_2/regression.log\nA  docs/d26/evidence/d26_5_2/regression.xml\nA  docs/d26/evidence/d26_5_2/reopen-final.log\nA  docs/d26/evidence/d26_5_2/reopen-paused.log\nA  docs/d26/evidence/d26_5_control_regression.xml\nA  docs/d26/evidence/d26_5_frontend_build.log\nA  docs/d26/evidence/d26_5_frontend_test.log\nA  docs/d26/evidence/d26_5_http.xml\nAM docs/d26/evidence/d26_5_integrity_and_receipts.json\nAM docs/d26/evidence/d26_5_native_auto_off.txt\nAM docs/d26/evidence/d26_5_native_auto_on.txt\nAM docs/d26/evidence/d26_5_native_control.txt\nA  docs/d26/evidence/d26_5_native_launch_first.json\nA  docs/d26/evidence/d26_5_native_launch_reopened.json\nAM docs/d26/evidence/d26_5_native_owner.txt\nAM docs/d26/evidence/d26_5_native_reopened.txt\nAM docs/d26/evidence/d26_5_native_run.txt\nA  docs/d26/evidence/d26_5_rust_build.log\nA  docs/d26/evidence/d26_5_rust_test.log\nA  docs/d26/evidence/d26_5_targeted.xml\nAM docs/d26/evidence/d26_6_0/baseline.json\nA  docs/d26/evidence/d26_6_0/coverage-tests.xml\n M docs/d6/issues.json\nAM docs/development/WINDOWS_DEVELOPMENT_POLICY.md\n M docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md\n M scripts/d10_trial_once.py\n M scripts/d11_readonly_api.py\n M scripts/d12_environment.py\n M scripts/d12_prepare.py\n M scripts/d13_sources_integrity.py\n M scripts/d14_acra_once.py\n M scripts/d14_integrity.py\n M scripts/d15_acra_once.py\n M scripts/d15_integrity.py\n M scripts/d16_integrity.py\n M scripts/d16_preflight.py\n M scripts/d18_environment.py\n M scripts/d18_prepare.py\n M scripts/d1_3_desktop.py\nAM scripts/d22_coverage.py\nAM scripts/d22_environment.py\nAM scripts/d22_fix_rebind.py\nAM scripts/d22_inspect.py\nAM scripts/d22_integrity.py\nAM scripts/d22_owner_host.py\nAM scripts/d22_state.py\nAM scripts/d22_windows.py\nAM scripts/d24_environment.py\nAM scripts/d2651_acceptance.py\nA  scripts/d2652_acceptance.py\n M scripts/d4_workspaces.py\n M scripts/feature_coverage.py\nAM scripts/windows_dev.py\n M src/verdantrock_leads/api/acra_csv_routes.py\n M src/verdantrock_leads/api/app.py\n M src/verdantrock_leads/api/collection_control_routes.py\n M src/verdantrock_leads/api/contracts.py\n M src/verdantrock_leads/api/control_routes.py\nAM src/verdantrock_leads/api/desktop_governance_routes.py\nAM src/verdantrock_leads/api/owner_routes.py\n M src/verdantrock_leads/b2b_sources/acra/adapter.py\n M src/verdantrock_leads/lead_collection/acra_capture_host.py\n M src/verdantrock_leads/lead_collection/acra_datastore_schema.py\n M src/verdantrock_leads/lead_collection/acra_projection.py\n M src/verdantrock_leads/lead_collection/acra_reception.py\n M src/verdantrock_leads/lead_collection/business_ingress.py\n M src/verdantrock_leads/lead_collection/osm_ingress.py\n M src/verdantrock_leads/lead_collection/osm_package.py\n M src/verdantrock_leads/lead_collection/osm_pbf.py\nAM src/verdantrock_leads/lead_collection/owner_csv.py\n M src/verdantrock_leads/lead_collection/provider_protocol.py\n M src/verdantrock_leads/lead_collection/trial_status.py\nAM src/verdantrock_leads/management/owner_business.py\nAM src/verdantrock_leads/management/owner_runtime.py\n M src/verdantrock_leads/management/publication.py\n M src/verdantrock_leads/management/service.py\nAM src/verdantrock_leads/management/single_owner.py\nAM src/verdantrock_leads/management/standing.py\nAM src/verdantrock_leads/management/standing_catalog.py\nAM src/verdantrock_leads/management/standing_contracts.py\n M src/verdantrock_leads/multi_source/types.py\n M src/verdantrock_leads/multi_source/usage.py\n M src/verdantrock_leads/worker/autonomy.py\n M src/verdantrock_leads/worker/autonomy_contracts.py\n M src/verdantrock_leads/worker/contracts.py\n M src/verdantrock_leads/worker/csv_acra_provider.py\nAM src/verdantrock_leads/worker/csv_composition.py\nAM src/verdantrock_leads/worker/execution_fence.py\n M src/verdantrock_leads/worker/management.py\n M src/verdantrock_leads/worker/osm_package_provider.py\nAM src/verdantrock_leads/worker/owner_csv_provider.py\n M src/verdantrock_leads/worker/received_acra_provider.py\n M src/verdantrock_leads/worker/runtime.py\n M src/verdantrock_leads/worker/schedule.py\n M src/verdantrock_leads/worker/service.py\n M src/verdantrock_leads/worker/store.py\nAM src/verdantrock_leads/worker/usage_governance.py\nAM src/verdantrock_leads/worker/usage_governance_schema.py\nAM src/verdantrock_leads/worker/usage_policy.py\n M tests/test_d10_api.py\n M tests/test_d10_capture.py\n M tests/test_d11_capture_trace.py\n M tests/test_d11_trial_status.py\n M tests/test_d12_api.py\n M tests/test_d12_authority.py\n M tests/test_d12_reception.py\n M tests/test_d12_transport.py\n M tests/test_d12_worker.py\n M tests/test_d13_datastore.py\n M tests/test_d13_pbf.py\n M tests/test_d14_api.py\n M tests/test_d14_capture.py\n M tests/test_d15_datastore.py\n M tests/test_d16_projection.py\n M tests/test_d18_autonomy.py\n M tests/test_d18_environment.py\n M tests/test_d18_worker.py\n M tests/test_d19_csv_api.py\n M tests/test_d19_datastore_schema.py\n M tests/test_d19_real_admission.py\n M tests/test_d19_startup.py\nAM tests/test_d21_composition.py\nAM tests/test_d21_governance.py\nAM tests/test_d22_business.py\nAM tests/test_d22_owner_host.py\nAM tests/test_d22_owner_runtime.py\nAM tests/test_d22_seal_renewal.py\nAM tests/test_d2651_acceptance.py\nAM tests/test_d2652_acceptance.py\nAM tests/test_d26_2_standing.py\nAM tests/test_d26_3_usage.py\nAM tests/test_d26_4_fence.py\nAM tests/test_d26_5_desktop_governance.py\n M tests/test_feature_coverage.py\n M tests/test_m2_worker.py\n M tests/test_task5_2_4_filtered_transport.py\n M worker_migrations/versions/worker0004_safe_controls.py\n M worker_migrations/versions/worker0005_collection_control.py\n?? docs/d26/D26.5_CARRYOVER_DISPOSITION.md\n?? docs/d26/D26.6.0_CATALOG_SYNC_RECORD.md\n?? docs/d26/D26.6.0_INTEGRITY_REPORT.md\n?? docs/d26/D26.6.0_PREIMPLEMENTATION_REVIEW.md\n?? docs/d26/D26.6_ACCEPTANCE_MATRIX.md\n?? docs/d26/D26.6_IMPLEMENTATION_PLAN.md\n?? docs/d26/evidence/d26_6_0/catalog-review.json\n?? docs/d26/evidence/d26_6_0/completion-integrity.json\n?? docs/d26/evidence/d26_6_0/coverage-before.log\n?? docs/d26/evidence/d26_6_0/coverage-final-restored.log\n?? docs/d26/evidence/d26_6_0/coverage-final.log\n?? docs/d26/evidence/d26_6_0/coverage-render-first-failed.json\n?? docs/d26/evidence/d26_6_0/coverage-render-first-failed.log\n?? docs/d26/evidence/d26_6_0/coverage-render-restored.log\n?? docs/d26/evidence/d26_6_0/coverage-tests-restored.log\n?? docs/d26/evidence/d26_6_0/coverage-tests-restored.xml\n?? docs/d26/evidence/d26_6_0/coverage-tests.log\n?? docs/d26/evidence/d26_6_0/eol-before-restoration.zip\n?? docs/d26/evidence/d26_6_0/eol-candidate-rules.json\n?? docs/d26/evidence/d26_6_0/eol-remediation-proposal.json\n?? docs/d26/evidence/d26_6_0/final-integrity.json\n?? docs/d26/evidence/d26_6_0/restoration-events.jsonl\n?? docs/d26/evidence/d26_6_0/restoration-result.json\n?? docs/d26/evidence/d26_6_0/resume-review.json\n?? docs/d26/evidence/d26_6_0/source-format-review.json\n?? docs/d26/evidence/d26_6_0/unexpected-drift.json\n",
+  "status_paths_before": 325,
+  "status_paths_after": 473,
+  "index_entries_sha256": "90451349344f5ae49fbbba7e2f19e9e87fdcf90dd03f418cb1945909e3504525",
+  "index_unchanged": true,
+  "original_repository_file_count": 2249,
+  "existing_changes": [
+    {
+      "path": "docs/coverage/REQUIREMENTS_INDEX.md",
+      "before_sha256": "f296405212dfe79824595f1bfb6c62b89bb871869632de65edfd0b8af3b022d2",
+      "current_sha256": "2aee40c17deac9ff73b486646d9a0b771051a0bfe713b7af83f070cf7eda2ed3",
+      "allowed": true
+    },
+    {
+      "path": "docs/coverage/SOURCE_MAP.json",
+      "before_sha256": "5832cd7075878ae3a03127cf282203d9c24e824efa6b1c6fd550ee85e688b738",
+      "current_sha256": "18a4e1999559236f4ef1600fc0d6766b487abbba1ae4e0095bf5ccb0b9d44514",
+      "allowed": true
+    },
+    {
+      "path": "docs/coverage/check-result.json",
+      "before_sha256": "20d25723fb65ecd7f3844d797cbdea32912979cc33cd70527e389fd08f7f384d",
+      "current_sha256": "52bdadcb9104b7a78888b981d094b816464ee8c5199ff46962b1cb9c3fc96570",
+      "allowed": true
+    },
+    {
+      "path": "docs/coverage/features.json",
+      "before_sha256": "88b7b030301efc138478d11d2dd1a450d15819bef9ef6d3816bceae730d0b453",
+      "current_sha256": "bdbb31775739910d9d8159ca57cd420664bc6be745823c2c46f7a5c6412e2af5",
+      "allowed": true
+    },
+    {
+      "path": "docs/coverage/inventory.json",
+      "before_sha256": "db293296b81c224ab327585a3a93d88766299ffb950836a1c98ead2c49b95997",
+      "current_sha256": "65fe722d5e071e317e9ffe78621416349c6bba4c03dc37f600e4fe84f40f8498",
+      "allowed": true
+    },
+    {
+      "path": "tests/test_d19_csv.py",
+      "before_sha256": "1a0b8d8ccfe0b91208c1c9e65efa9ee0e02a6cee637482cb33ab2ff6c7159965",
+      "current_sha256": "e45bb6630025d94d611cd7eb76f6fee0357abcd1c91b2c7261e57987136dedce",
+      "allowed": true
+    }
+  ],
+  "missing_existing_files": [],
+  "unexpected_existing_changes": [],
+  "protected499": {
+    "count": 499,
+    "mismatches": []
+  },
+  "baseline39": {
+    "count": 39,
+    "mismatches": []
+  },
+  "stage_evidence_count": 98,
+  "stage_evidence_mismatches": [],
+  "database_hashes": {
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\material.sqlite3": {
+      "expected_sha256": "d5637dff1c5c498da669d86435bceb9e2d9d1bdb8d4b073223917293558ca7cd",
+      "current_sha256": "d5637dff1c5c498da669d86435bceb9e2d9d1bdb8d4b073223917293558ca7cd",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\osm_leads.sqlite3": {
+      "expected_sha256": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "current_sha256": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\protocol.sqlite3": {
+      "expected_sha256": "fa142827b932043e93bb77296ad7ad2747921eb0602f782a2482b5d1ca5ce208",
+      "current_sha256": "fa142827b932043e93bb77296ad7ad2747921eb0602f782a2482b5d1ca5ce208",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\osm_leads.sqlite3": {
+      "expected_sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "current_sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\material.sqlite3": {
+      "expected_sha256": "535f4abacbc9882bc4955be1f1dffbb565f6b128603bffb0c2b8cecaa10d69ed",
+      "current_sha256": "535f4abacbc9882bc4955be1f1dffbb565f6b128603bffb0c2b8cecaa10d69ed",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\management.sqlite3": {
+      "expected_sha256": "1aa6f1b3621099a15793c4d21464fd0e048b0ab91761fd9ae0849ab198d34704",
+      "current_sha256": "1aa6f1b3621099a15793c4d21464fd0e048b0ab91761fd9ae0849ab198d34704",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\osm_leads.sqlite3": {
+      "expected_sha256": "aec7239a7d390fef6f6a2baf47ab6f80a2c916b0e421fb68e8cdb69266c41a47",
+      "current_sha256": "aec7239a7d390fef6f6a2baf47ab6f80a2c916b0e421fb68e8cdb69266c41a47",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\management.sqlite3": {
+      "expected_sha256": "a56f93a92726a17a29b7f792e276185ba70ab39c01ab36ebcea692e8b57c20c5",
+      "current_sha256": "a56f93a92726a17a29b7f792e276185ba70ab39c01ab36ebcea692e8b57c20c5",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\worker.sqlite3": {
+      "expected_sha256": "d59b6f9943852ba79235282b748d0d9cfe0e381c2b0410dcc88bfb4603dbc67b",
+      "current_sha256": "d59b6f9943852ba79235282b748d0d9cfe0e381c2b0410dcc88bfb4603dbc67b",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\crm.sqlite3": {
+      "expected_sha256": "560b3e8349ffa076373619a311976899b776e9465941a39ed536de1c10db2dcc",
+      "current_sha256": "560b3e8349ffa076373619a311976899b776e9465941a39ed536de1c10db2dcc",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\osm_leads.sqlite3": {
+      "expected_sha256": "aec7239a7d390fef6f6a2baf47ab6f80a2c916b0e421fb68e8cdb69266c41a47",
+      "current_sha256": "aec7239a7d390fef6f6a2baf47ab6f80a2c916b0e421fb68e8cdb69266c41a47",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\leads.sqlite3": {
+      "expected_sha256": "1a4475eefe90790d0f9573f1e2892f7a94eb329c2c4f88f0fbe369d709d72e87",
+      "current_sha256": "1a4475eefe90790d0f9573f1e2892f7a94eb329c2c4f88f0fbe369d709d72e87",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\worker.sqlite3": {
+      "expected_sha256": "96015e463c21fa6620102686c6583be766aec0a0e1c0009849a42a34d713c31c",
+      "current_sha256": "96015e463c21fa6620102686c6583be766aec0a0e1c0009849a42a34d713c31c",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\leads.sqlite3": {
+      "expected_sha256": "dcdcc350b930eec8b1b35d3d228fedb15397c5ca114fcca3b1d92746df2be805",
+      "current_sha256": "dcdcc350b930eec8b1b35d3d228fedb15397c5ca114fcca3b1d92746df2be805",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\protocol.sqlite3": {
+      "expected_sha256": "83a767c723db2fbbe62c12939f50b09749d3ef448768a8b21c594c3f407ef917",
+      "current_sha256": "83a767c723db2fbbe62c12939f50b09749d3ef448768a8b21c594c3f407ef917",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\leads.sqlite3": {
+      "expected_sha256": "bfe16dd06725dd93baf46d3f9e5fa683b04fecd69491100e38dd21505630683d",
+      "current_sha256": "bfe16dd06725dd93baf46d3f9e5fa683b04fecd69491100e38dd21505630683d",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\leads.sqlite3": {
+      "expected_sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "current_sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\acra_tasks.sqlite3": {
+      "expected_sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "current_sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\management.sqlite3": {
+      "expected_sha256": "4e33062626abb1f48f577bc0b0c03df1a108ec67db25b5e63d331ea39471bd0f",
+      "current_sha256": "4e33062626abb1f48f577bc0b0c03df1a108ec67db25b5e63d331ea39471bd0f",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\worker.sqlite3": {
+      "expected_sha256": "371d23bee16c8c3844e673bd01d9ad2162c2920575d822f34af2202231837f41",
+      "current_sha256": "371d23bee16c8c3844e673bd01d9ad2162c2920575d822f34af2202231837f41",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_ef151835-3b43-4867-a554-b74925266a2d\\crm.sqlite3": {
+      "expected_sha256": "76908bc9e1b9a35b08928907cee96d8f099425d2e358a2a29e83691fc33391fc",
+      "current_sha256": "76908bc9e1b9a35b08928907cee96d8f099425d2e358a2a29e83691fc33391fc",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_9bb9baac-ea99-49d5-bf5a-73ed8f400d63\\protocol.sqlite3": {
+      "expected_sha256": "2d501405ef883b63e224d60b75afda1ba3dcbda75144f9d0583131d74c0578d5",
+      "current_sha256": "2d501405ef883b63e224d60b75afda1ba3dcbda75144f9d0583131d74c0578d5",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\material.sqlite3": {
+      "expected_sha256": "5b87c97639e11f6652fb6e433673621fbbdaef110e12c063ce4f0c01096aea9d",
+      "current_sha256": "5b87c97639e11f6652fb6e433673621fbbdaef110e12c063ce4f0c01096aea9d",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_0a5b5ed2-edfb-43e7-9c0f-fb2912e0efed\\crm.sqlite3": {
+      "expected_sha256": "a8400c3aba4820d8a544a698e5ea0252935fb571990c43250288ce4b8f99577e",
+      "current_sha256": "a8400c3aba4820d8a544a698e5ea0252935fb571990c43250288ce4b8f99577e",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\crm.sqlite3": {
+      "expected_sha256": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "current_sha256": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\leads.sqlite3": {
+      "expected_sha256": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "current_sha256": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\management.sqlite3": {
+      "expected_sha256": "be77e02a59c241e10e37f2d2e6005d5f258af2c9616464416ab6dd560fe6c217",
+      "current_sha256": "be77e02a59c241e10e37f2d2e6005d5f258af2c9616464416ab6dd560fe6c217",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\material.sqlite3": {
+      "expected_sha256": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "current_sha256": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\osm_leads.sqlite3": {
+      "expected_sha256": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "current_sha256": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\worker.sqlite3": {
+      "expected_sha256": "538768176666ab9b8df8d845f36d402e77f2a041673773e755dbc4fd06781b0f",
+      "current_sha256": "538768176666ab9b8df8d845f36d402e77f2a041673773e755dbc4fd06781b0f",
+      "matches": true
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d265-target\\test_original_unknown_run_and_0\\worker.sqlite3": {
+      "expected_sha256": "1267c1fd5d703275ba8c663c2ec79a2f5e81a4377adf3cd2cd98d4e3db1ae75f",
+      "current_sha256": "1267c1fd5d703275ba8c663c2ec79a2f5e81a4377adf3cd2cd98d4e3db1ae75f",
+      "matches": true
+    }
+  },
+  "owner_objects": {
+    "owner_identity": 0,
+    "owner_policy": 0
+  },
+  "worker_readonly": {
+    "schema": "worker0005",
+    "plans": 10,
+    "runs_by_status": {
+      "cancelled": 2,
+      "completed": 8,
+      "needs_reconciliation": 1,
+      "queued": 2
+    },
+    "usage_by_status": {
+      "reserved": 1
+    }
+  },
+  "issue_count": 89,
+  "issue_ids_states_and_bytes_unchanged": true,
+  "candidates": {
+    "count": 23,
+    "runtime_enabled": false,
+    "disabled_zero_caps": true
+  },
+  "catalog": {
+    "other_fields_changed": [],
+    "old_requirements_changed": [],
+    "registered_new_documents": [
+      "docs/d26/D26.5.3_UNIFIED_AUDIT_REPORT.md",
+      "docs/d26/D26.5_CARRYOVER_DISPOSITION.md",
+      "docs/d26/D26.5_EVIDENCE_INDEX.md",
+      "docs/d26/D26.5_FINAL_ACCEPTANCE_REPORT.md",
+      "docs/d26/D26.6.0_CATALOG_SYNC_RECORD.md",
+      "docs/d26/D26.6.0_INTEGRITY_REPORT.md",
+      "docs/d26/D26.6.0_PREIMPLEMENTATION_REVIEW.md",
+      "docs/d26/D26.6_ACCEPTANCE_MATRIX.md",
+      "docs/d26/D26.6_IMPLEMENTATION_PLAN.md"
+    ],
+    "entry_errors": [],
+    "only_source_signature_change": "tests/test_d19_csv.py",
+    "feature_status_promotions": false
+  },
+  "tests_after_restoration": {
+    "tests": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "same_test_cases_as_initial": true,
+  "independent_test_count": 18,
+  "matrix_categories": {
+    "PASS": 5,
+    "BLOCKED": 11,
+    "SKIPPED": 3,
+    "NOT_APPLICABLE": 3
+  },
+  "render_result": {
+    "bookkeeping_passed": true,
+    "business_acceptance": false,
+    "features": 159,
+    "controls": 1858,
+    "api_operations": 215,
+    "source_files": 707,
+    "requirement_documents": 279,
+    "errors": []
+  },
+  "coverage_result": {
+    "bookkeeping_passed": true,
+    "business_acceptance": false,
+    "features": 159,
+    "controls": 1858,
+    "api_operations": 215,
+    "source_files": 707,
+    "requirement_documents": 279,
+    "errors": []
+  },
+  "raw_failure_artifacts_preserved": [
+    "final-integrity.json",
+    "coverage-render-first-failed.json",
+    "coverage-render-first-failed.log",
+    "coverage-final.log",
+    "unexpected-drift.json"
+  ],
+  "restoration": {
+    "count": 291,
+    "all_sha256_verified": true,
+    "backup_sha256": "27c4c6728f7a88cc1889945fbba15c3e738f0d85e905384c3e8e4f17d5c14e1e",
+    "source_test_bytes_not_changed": true
+  },
+  "explicit_task_operations": {
+    "provider_requests": 0,
+    "real_owner_enrollments": 0,
+    "real_policy_activations": 0,
+    "database_migrations": 0,
+    "formal_business_writes": 0,
+    "git_add": 0,
+    "git_commit": 0
+  },
+  "next_stage_boundary": "May receive separate D26.6.1 synthetic-copy implementation instruction; do not start automatically.",
+  "missing_document_links": [],
+  "checks": {
+    "head_unchanged": true,
+    "index_unchanged": true,
+    "existing_files_present": true,
+    "no_unexpected_changes": true,
+    "protected499_pass": true,
+    "baseline39_pass": true,
+    "stage98_match": true,
+    "databases_preserved": true,
+    "issues_preserved": true,
+    "catalog_limited_to_approved": true,
+    "sources_disabled": true,
+    "owner_unregistered": true,
+    "tests_pass": true,
+    "render_and_check_pass": true,
+    "links_exist": true,
+    "matrix_correct": true
+  },
+  "git_status_note": {
+    "additional_status_rows_for_preexisting_files": 120,
+    "those_matching_initial_raw_sha256": 120,
+    "note": "Status/index EOL views differ after the separately staged formatting operation and approved raw-byte restoration. No reset or staging used to conceal these rows; content comparison is authoritative for the limited repair."
+  }
+}

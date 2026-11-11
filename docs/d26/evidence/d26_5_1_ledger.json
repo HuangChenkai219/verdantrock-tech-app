@@ -1,0 +1,190 @@
+{
+  "country": {
+    "schema": "worker-budget-desktop.v1",
+    "synthetic": true,
+    "real_network_enabled": false,
+    "requests_charged": 1,
+    "reserved": 1,
+    "reserved_microusd": 0,
+    "charged_microusd": 0,
+    "estimated_microusd": 0,
+    "sent": 1,
+    "confirmed": 0,
+    "settled": 0,
+    "unknown": 1,
+    "released": 0,
+    "confirmed_microusd": null,
+    "actual_microusd": null,
+    "unsettled_microusd": 0,
+    "real_sent": 0,
+    "real_actual_microusd": null,
+    "net_new": 0,
+    "periods_utc": {
+      "daily": {
+        "requests": 0,
+        "charged_microusd": 0
+      },
+      "monthly": {
+        "requests": 0,
+        "charged_microusd": 0
+      },
+      "total": {
+        "requests": 1,
+        "charged_microusd": 0
+      }
+    },
+    "dimension": "country",
+    "bucket": "SG",
+    "limits": {
+      "concurrency": 10,
+      "cost_total_microusd": 0,
+      "requests_total": 50
+    },
+    "country_filtered": true,
+    "requests_remaining": {
+      "daily": null,
+      "monthly": null,
+      "total": 49
+    }
+  },
+  "usage": {
+    "schema": "worker-budget-desktop.v1",
+    "synthetic": true,
+    "real_network_enabled": false,
+    "requests_charged": 1,
+    "reserved": 1,
+    "reserved_microusd": 0,
+    "charged_microusd": 0,
+    "estimated_microusd": 0,
+    "sent": 1,
+    "confirmed": 0,
+    "settled": 0,
+    "unknown": 1,
+    "released": 0,
+    "confirmed_microusd": null,
+    "actual_microusd": null,
+    "unsettled_microusd": 0,
+    "real_sent": 0,
+    "real_actual_microusd": null,
+    "net_new": 0,
+    "periods_utc": {
+      "daily": {
+        "requests": 0,
+        "charged_microusd": 0
+      },
+      "monthly": {
+        "requests": 0,
+        "charged_microusd": 0
+      },
+      "total": {
+        "requests": 1,
+        "charged_microusd": 0
+      }
+    },
+    "dimension": "usage",
+    "bucket": "1",
+    "limits": null,
+    "country_filtered": true,
+    "request": {
+      "usage_id": 1,
+      "operation_id": "ebc68b66-e5f2-5971-a666-991324148d32",
+      "state": "UNKNOWN",
+      "estimate_microusd": 0,
+      "outcome": null,
+      "price_review_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "confirmed_microusd": null,
+      "billed_microusd": null,
+      "scheduled_at": 1893542400.0,
+      "handed_off": true
+    },
+    "events": [
+      {
+        "state": "RESERVED",
+        "observed_at": "2030-01-02T00:00:00+00:00",
+        "evidence": {
+          "request_sha256": "97071a9857acde16ae6da2bc1bfe0e76dc37b772599c931e1bf3f6d6ca290d00"
+        }
+      },
+      {
+        "state": "SEND_INTENT",
+        "observed_at": "2030-01-02T00:00:00+00:00",
+        "evidence": {
+          "amount_microusd": null,
+          "decision_id": null,
+          "outcome": null,
+          "sha256": "d9721c5e8760c5b0cc9a4fdbb42f5ed3e35d7215e8f0d2d4533ca4372821188b",
+          "source": "synthetic_transport"
+        }
+      },
+      {
+        "state": "HANDED_OFF",
+        "observed_at": "2030-01-02T00:00:00+00:00",
+        "evidence": {
+          "amount_microusd": null,
+          "decision_id": null,
+          "outcome": null,
+          "sha256": "cce122636a6ae7cde0b2a6ed0c70ecd4b529425aaeaaf6de507856f9776f95c1",
+          "source": "synthetic_transport"
+        }
+      },
+      {
+        "state": "UNKNOWN",
+        "observed_at": "2030-01-02T00:00:00+00:00",
+        "evidence": {
+          "amount_microusd": null,
+          "decision_id": null,
+          "outcome": null,
+          "sha256": "ee1512c6e8424fbb2b5f79a7693680f164f14d43509330f8210adf7ad5038d9b",
+          "source": "synthetic_reconciler"
+        }
+      }
+    ],
+    "run_id": "f9068270-3c44-518b-b02b-1153a0663c9b",
+    "valid_from": "2030-01-02T00:00:00Z",
+    "valid_until": "2030-01-08T00:00:00Z",
+    "requests_remaining": {
+      "daily": null,
+      "monthly": null,
+      "total": null
+    }
+  },
+  "run": {
+    "schema": "worker-execution-desktop.v1",
+    "run_id": "f9068270-3c44-518b-b02b-1153a0663c9b",
+    "items": [
+      {
+        "usage_id": 1,
+        "provider": "fixture",
+        "sku": "query",
+        "observed_at": "2030-01-02T00:00:00+00:00",
+        "state": "UNKNOWN",
+        "legacy_state": null,
+        "operation_id": "ebc68b66-e5f2-5971-a666-991324148d32",
+        "evidence_class": "synthetic"
+      }
+    ],
+    "truncated": false,
+    "reference": {
+      "provider_id": "fixture",
+      "dataset_id": "sample",
+      "country_scope": "SG",
+      "region_scope": "west",
+      "grant_id": "7aad591c-f25b-44c8-9625-2f9820be52bf",
+      "grant_revision": "3",
+      "owner_decision_id": "47ee9ff7-892d-4d46-a5db-46906d8e4391",
+      "policy_revision": "0",
+      "publication_id": "9fa77763-86b1-4ca7-9326-e623cabb094d",
+      "publication_revision": "0",
+      "operation_id": "ebc68b66-e5f2-5971-a666-991324148d32",
+      "usage_id": 1,
+      "normalized_request_hash": "97071a9857acde16ae6da2bc1bfe0e76dc37b772599c931e1bf3f6d6ca290d00",
+      "task_id": "ec678b8d-d4f8-47db-a290-8d945bae430b",
+      "run_id": "f9068270-3c44-518b-b02b-1153a0663c9b"
+    },
+    "authority_check": "standing_execution_unconfigured",
+    "blocked_reason": "unsafe_resume",
+    "external_pending": true,
+    "real_network_enabled": false
+  },
+  "outside_country_status": 403
+}

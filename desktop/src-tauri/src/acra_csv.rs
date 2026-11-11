@@ -75,7 +75,10 @@ async fn identity(state:&Bridge)->Result<(String,String),Fault>{
  let employee=p["employee_id"].as_str().filter(|v|!v.is_empty()).ok_or_else(||fault("csv_identity_changed",403))?;
  if p["role"]!="admin"||!p["countries"].as_array().is_some_and(|v|v.iter().any(|c|c=="SG")){return Err(fault("scope_forbidden",403));}
  let catalog=state.send("/v1/experience/acra-csv/catalog",&[],true,None).await?;let data=&catalog["data"];let asset=&data["registered_asset"];
- if data["can_receive_real"]!=true||asset["size"]!=45802100u64||asset["sha256"]!=REGISTERED_SHA{return Err(fault("csv_asset_unregistered",403));}
+ if data["reception"]["workspace_enabled"]!=true||data["reception"]["service_configured"]!=true{return Err(fault("csv_workspace_write_disabled",403));}
+ if data["reception"]["session_allowed"]!=true{return Err(fault("scope_forbidden",403));}
+ if data["can_receive_real"]!=true{return Err(fault("csv_source_rights_insufficient",403));}
+ if asset["size"]!=45802100u64||asset["sha256"]!=REGISTERED_SHA{return Err(fault("csv_asset_unregistered",403));}
  let m:Metadata=serde_json::from_value(json!({"dataset_id":asset["dataset_id"],"source_url":asset["source_url"],"source_version":asset["source_version"],"downloaded_at":asset["downloaded_at"],"license_url":asset["license_url"],"classification":asset["classification"]})).map_err(|_|fault("csv_asset_unregistered",403))?;
  registered_match(&m,45802100,REGISTERED_SHA)?;
  Ok((format!("{}:{}",owner,data),employee.into()))
