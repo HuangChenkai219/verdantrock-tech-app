@@ -1109,8 +1109,8 @@
         "WORKER-AUTHORITY",
         "WORKER-PLANS"
       ],
-      "signature": "422ec71fbe6bafa34761875377fc136eb6c33265c4bb96dfeda6d896645cc23d",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "cea743c65b40c9814d5b4a93c85464284d29ccb9f8634ff43e5e1d14ce6e1ad6",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/authorization_policy.py": {
       "features": [
@@ -1132,8 +1132,8 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET"
       ],
-      "signature": "e3c103243cc90c402e487568c050414c659e6b2f5a24140976ed1779ae4afd94",
-      "note": "D26.5.2 offline_fixture 允许固定第二合成身份，未开放真实 Provider。"
+      "signature": "48de1b7ab93b4667c3014fdae80e0cc749820b8277b8844ba1071337c922ab45",
+      "note": "D26.5.2 offline_fixture 允许固定第二合成身份，未开放真实 Provider。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/management.py": {
       "features": [
@@ -1141,16 +1141,16 @@
         "WORKER-RUN-PAUSE",
         "WORKER-CREATE"
       ],
-      "signature": "c21bb957f66dbf09ba43d7b5bfdb9cab51f52a6bac4ed30f2000faa537197263",
-      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+      "signature": "995afb98aeca238a8247b59e92c3a79c0bb8d403514d6c46ac712b2c3bd07fb9",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/provider_accounting.py": {
       "features": [
         "WORKER-PLANS",
         "WORKER-RUNTIME"
       ],
-      "signature": "2d727ada9d385f7223c93495029ed6b8ac062321771c0f433a06e12af5794bdc",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "48a720c0db2fda0a7388ecaab393f44d47e417ce1bfa55b4a6ac7e0700d48d78",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/runtime.py": {
       "features": [
@@ -1193,8 +1193,8 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "a7b6220641d7d41b4a35865a21e4924498839bcf575454a4c0857f282cc61c37",
-      "note": "D26.5.2 原来源策略在明确登记合成名单后接受 fixture_b/fixture-v1；原队列、预算和发送围栏保持。"
+      "signature": "afbe3f15618628ca61f74bfab2db20eb9dd22d210466922e9140b807e4109c1a",
+      "note": "D26.5.2 原来源策略在明确登记合成名单后接受 fixture_b/fixture-v1；原队列、预算和发送围栏保持。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/store.py": {
       "features": [
@@ -1204,8 +1204,8 @@
         "WORKER-BUDGET",
         "SOURCE-USAGE"
       ],
-      "signature": "d95a244110c9e9db977d3fde5c53c02e511baa48a7bf2fae2115c755f325898d",
-      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D26.3 原 Worker 库显式增量结构和合成写入门禁；正常启动不迁移。"
+      "signature": "5846328f940a9985f8b7952acfb7c8538c1dd2ee460e1082941f88022b503951",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D26.3 原 Worker 库显式增量结构和合成写入门禁；正常启动不迁移。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "desktop/src/App.tsx": {
       "features": [
@@ -4763,10 +4763,12 @@
     "src/verdantrock_leads/worker/batch_commit.py": {
       "features": [
         "WORKER-RETAINED-INGRESS",
-        "WORKER-TEST-INGRESS"
+        "WORKER-TEST-INGRESS",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY"
       ],
-      "signature": "8d05d7cb0ad9fd51e5840551ea2230694d134a59affbe1b77589c8d4bd585dcf",
-      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion."
+      "signature": "73ad28541c50810e0bce87334059a012d8af9149ebb00e4be4254709081e6e12",
+      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion. D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。 D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
     },
     "src/verdantrock_leads/worker/retained_provider.py": {
       "features": [
@@ -5270,8 +5272,8 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "af32d47c3b9a4c114a77b3d6f1d44ba01b01127bc3549384c9e20e8d1f1ddb2c",
-      "note": "D26.5.2 显式、持久化且仅限 fixture/fixture_b 的离线名单，默认仍只有 fixture；原控制和审计完整复用。"
+      "signature": "58da438b47c3b46e8767e2b9da0456536de3d9f1fde139703b0aeba370e4c6ab",
+      "note": "D26.5.2 显式、持久化且仅限 fixture/fixture_b 的离线名单，默认仍只有 fixture；原控制和审计完整复用。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/autonomy_contracts.py": {
       "features": [
@@ -5626,17 +5628,19 @@
     "src/verdantrock_leads/management/owner_business.py": {
       "features": [
         "GOVERNANCE-SINGLE-OWNER",
-        "SOURCE-ACRA-CSV"
+        "SOURCE-ACRA-CSV",
+        "WORKER-CHECKPOINT"
       ],
-      "signature": "7ae81b201f654437b2d0c930a6dbbf84bc36d28e581068f8c6101fc6be859aea",
-      "note": "D22逐文件复核：fixed pending, new Subject, manual-source review and original publication/Worker callbacks"
+      "signature": "6aa5f9fe64ac1d18fa5d1f240030cfbc27e73fb3ba901383750aff2452e46982",
+      "note": "D22逐文件复核：fixed pending, new Subject, manual-source review and original publication/Worker callbacks D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
     },
     "src/verdantrock_leads/management/owner_runtime.py": {
       "features": [
-        "GOVERNANCE-SINGLE-OWNER"
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT"
       ],
-      "signature": "fd73d06e2eb07b52eb1fc4bb143eed3aebbbffc077b0a8878f6665eb55772eeb",
-      "note": "原签名路由增加仅当前 Owner 可读的目录。"
+      "signature": "a1ec12d8e580c3ea4b94399f1b93eb53c0cb31c7f781488f8bd17df730374d21",
+      "note": "原签名路由增加仅当前 Owner 可读的目录。 D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
     },
     "src/verdantrock_leads/worker/owner_csv_provider.py": {
       "features": [
@@ -5867,8 +5871,8 @@
         "WORKER-CHECKPOINT",
         "WORKER-EMERGENCY-STOP"
       ],
-      "note": "D26.4 合成权威绑定、一次性发送意图、撤权序列化、证据及原回执恢复；无出站。",
-      "signature": "11c2628111faf7a6cac9d5aee8bd0b831549277a06c67b4ba196ae383cdb8b3a"
+      "note": "D26.4 合成权威绑定、一次性发送意图、撤权序列化、证据及原回执恢复；无出站。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。",
+      "signature": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f"
     },
     "tests/test_d26_4_fence.py": {
       "features": [
@@ -5985,6 +5989,132 @@
         "SOURCE-USAGE"
       ],
       "note": "D26.5.2 六项新增定向测试，含同一 Run、第二来源默认拒绝、急停和未知预留。"
+    },
+    "scripts/d2661_migration_audit.py": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "ddb0412b2a1549141ae33bbff05a1e27af9812ed7a3e6055630522f0c773c21c",
+      "note": "D26.6.1 新增隔离演练/定向安全测试设施；原业务、Worker、迁移定义不变；禁止将历史副本激活为新权威。"
+    },
+    "tests/test_d2661_migration_audit.py": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "67fad0eec682aa5f0e0234198b3d3ecb0811f5c29ee93e9372350b0a15e4ad36",
+      "note": "D26.6.1 新增隔离演练/定向安全测试设施；原业务、Worker、迁移定义不变；禁止将历史副本激活为新权威。"
+    },
+    "tests/test_d2662_rollback.py": {
+      "signature": "73e91104dbf1db8f960a28d4594d25156e75aa082f00d5d3271e3953f61cd809",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 只读备份与隔离故障注入；P0-07历史Worker源码队列变更实际FAIL，保留断言，无业务代码改造。"
+    },
+    "src/verdantrock_leads/worker/queue_guard.py": {
+      "signature": "9629264829951754004eb1b4d4d6884eae946af2263b462f3eed36dc8d0429c1",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.2-Fix版本化队列写围栏及隔离安全测试，非生产或旧EXE验收。"
+    },
+    "tests/test_d2662_fix.py": {
+      "signature": "f311be7935a63eea09f95ae2756ca39793ffface6993a1da966fb66979e477b2",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.2-Fix版本化队列写围栏及隔离安全测试，非生产或旧EXE验收。"
+    },
+    "tests/test_d2662_fix_migration.py": {
+      "signature": "a7235588bf743f5a19375fdbb577a3fabb6c6ec9b4cc0b7044b5ceaba34d06f4",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.2-Fix版本化队列写围栏及隔离安全测试，非生产或旧EXE验收。"
+    },
+    "src/verdantrock_leads/management/owner_recovery.py": {
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "SOURCE-USAGE"
+      ],
+      "signature": "e5793bc96eaaa3e1a1c5f71c87279d0fd71d1e162037f0305d3fc3cb719c1db4",
+      "note": " D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+    },
+    "tests/test_d26632_owner.py": {
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "7ec79545678d717284407aec6ccb9287ad98c15e0595da524252799e5b52384e",
+      "note": " D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+    },
+    "tests/test_d26632_recovery.py": {
+      "features": [
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "signature": "988f03dac0176e764048ce62633f81f06c82e34d33dbe02012c3af1a6f1285aa",
+      "note": " D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+    },
+    "scripts/d26633_fault_probe.py": {
+      "signature": "7422ff77dcf90ecd4f7ada9223345cff0df82bd906740077b1823992b026a428",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "tests/test_d26633_cross_store.py": {
+      "signature": "1fbfbb1af251d761ab047b0ae46ea9abed099ed0b99d24b68bbd75b442e9ad41",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
     }
   },
   "requirements": {
@@ -8636,6 +8766,356 @@
       ],
       "signature": "493428abccb980cc4cc94d757f86c749ce9ab4d04ded5a5963366821a13cb61e",
       "note": "D26.6.0只读完整性基线及白名单核验，不属于迁移或生产验收。"
+    },
+    "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "4ccdd20580c57b17b13abb2a08458a157da849e023e6972343776d99b21439e9",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "101362f5b81720aca678e45d2cc698cf5f7a2da99eb70fba59dd0cb7cebed3ee",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_EVIDENCE_INDEX.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "5f9cf46c3199cf5d0ab6434ad02246fc5ed1dc466f6e8218616c86724ebfab5e",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_MIGRATION_AUDIT.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "6c3b707b2684e9957f54d5cde0da9f712156aee9d190b5257b6d9e4a88eaf8e0",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_TEST_RESULTS.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "627a2639eaa8cf278ca606aac954b948ef9f5b5d4ec9e88cb11099f6d7a798ba",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md": {
+      "signature": "edc506b4dae8d496f3171a2a6f75ab55453e8524c78d7edf95acf5f9a10db861",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md": {
+      "signature": "7deef939bb6f5547fa11568b36f12293f3805fb40d501fedae4637c3a8f9cf22",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_EVIDENCE_INDEX.md": {
+      "signature": "c1ea8db518915dfc7e6162d9b2694a7c3a2a8c37b74735720ed99da95e9aa319",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_ROLLBACK_AUDIT.md": {
+      "signature": "656669310b85f4e2469eaefa422b6187af9ad646fac2798041c9cbe10b8b3f04",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_TEST_RESULTS.md": {
+      "signature": "34d5c554e6e7082f0258867f65f37e14196e0d8ae4b656b1b13bcc42078d8db5",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md": {
+      "signature": "7a9264b101c630a3cc3c82e93d2def147badb9c25138858273f5e9d83c8e7791",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md": {
+      "signature": "59c670fe9251d19741354bfc2dcc1bd6feee79bd1cfeddef23cd4c83b1972684",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md": {
+      "signature": "713ad9a6b524d9ee147fa36081d47cb73212aff0de2eeaff7922fe47305077eb",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md": {
+      "signature": "0b424da0b04257810b6cc42389d69394ff1bb2c16f7d7034f9414c1acb229551",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md": {
+      "signature": "204d7d7e3683db254f8d53f1a956d7fdd3560c6a44301886d6f8abd535ac47c0",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md": {
+      "signature": "fb5c802f739e33ae5fbbcd21019f421cfed3ba0739ecb5f62f135450f87bf58e",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.2只读重新验收归档：源码/合成技术通过，原FAIL保留；旧EXE BLOCKED，非真实Owner/来源/生产准入。"
+    },
+    "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md": {
+      "signature": "2b0942e40e5e7c8235f4bbeccb48413a45c2270387c37fd372e6d83a0118de52",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.2只读重新验收归档：源码/合成技术通过，原FAIL保留；旧EXE BLOCKED，非真实Owner/来源/生产准入。"
+    },
+    "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md": {
+      "signature": "28c37f4e9be2996f2f0b35b3ec587e9be03c2282824cdb5b2afebc7f5e082888",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.2只读重新验收归档：源码/合成技术通过，原FAIL保留；旧EXE BLOCKED，非真实Owner/来源/生产准入。"
+    },
+    "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md": {
+      "signature": "44f842a3a6ac311e9d3119b001cf97cc94d915d370d824629d3ac9c5d31cb61d",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.1只读跨库审计/断点设计；恢复投影有P0风险，P1-04 BLOCKED，非执行或授权。"
+    },
+    "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md": {
+      "signature": "a4cbd26db588476948185c39be2ba54ab7fdb6d5e8ec4fe60e7a2e5e97cfdb9b",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.1只读跨库审计/断点设计；恢复投影有P0风险，P1-04 BLOCKED，非执行或授权。"
+    },
+    "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md": {
+      "signature": "8bfc34d4108f4333eec91ef8e24160a70e9ac8f5850433ee4fa6ac4ed7f873b5",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.1只读跨库审计/断点设计；恢复投影有P0风险，P1-04 BLOCKED，非执行或授权。"
+    },
+    "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md": {
+      "signature": "bc660e90950364645625701eb547161942f913351e76dea0334849577de341d2",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.2_TEST_REPORT.md": {
+      "signature": "cf11df139df543fff25e644647fdcd9ee92e8fbc433a6c7aa3c87dd57160edf0",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md": {
+      "signature": "08cee78390a09ec7e17d935ec3d5477f03999a610fbda1723739a84ecd63c1cf",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md": {
+      "signature": "7688b5b963c6ec5956bfbcd2a8db613750af6a11d335e35eff7509b2cbd94cd8",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md": {
+      "signature": "8e9d1ab134759aa45cd3c1e2b51ac7716ce6ba1d8cc4e7fb59427f2cf266eb47",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_TEST_REPORT.md": {
+      "signature": "7a4073f1c5598adb29fb9fffcddec9b1dcfd3667282edd1a6c6fe93360e1f621",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md": {
+      "signature": "f71105c49fe311d85d07cb9c6b34d48836324674fba105fd7e1e2c68dff5e563",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md": {
+      "signature": "39b0415447b3b32e476fe72c1007ae9bf9f689d8b41fb551d2e0cc41fba0af7b",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md": {
+      "signature": "c9f8d983e02ff456a2b03660fdeac60b7f81c29e661d1de939503e55fbb51543",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
     }
   },
   "symbols": {
@@ -13669,17 +14149,39 @@
       },
       {
         "name": "work",
-        "line": 233,
+        "line": 219,
         "kind": "FunctionDef"
       },
       {
         "name": "request_work",
-        "line": 281,
+        "line": 267,
         "kind": "FunctionDef"
       },
       {
         "name": "binding_work",
-        "line": 300,
+        "line": 286,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/management/owner_recovery.py": [
+      {
+        "name": "reader",
+        "line": 11,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "classify",
+        "line": 19,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "publication_progress",
+        "line": 30,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "recover_worker",
+        "line": 55,
         "kind": "FunctionDef"
       }
     ],
@@ -16372,6 +16874,16 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "verify_committed_receipt",
+        "line": 29,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "recover_committed_batch",
+        "line": 40,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "guard",
         "line": 14,
         "kind": "FunctionDef"
@@ -16548,62 +17060,62 @@
       },
       {
         "name": "set_automatic",
-        "line": 130,
+        "line": 132,
         "kind": "FunctionDef"
       },
       {
         "name": "hold_price",
-        "line": 153,
+        "line": 155,
         "kind": "FunctionDef"
       },
       {
         "name": "create_plan",
-        "line": 158,
+        "line": 160,
         "kind": "FunctionDef"
       },
       {
         "name": "authorize_plan",
-        "line": 179,
+        "line": 181,
         "kind": "FunctionDef"
       },
       {
         "name": "authorize_run",
-        "line": 248,
+        "line": 250,
         "kind": "FunctionDef"
       },
       {
         "name": "bucket_keys",
-        "line": 263,
+        "line": 265,
         "kind": "FunctionDef"
       },
       {
         "name": "prepare",
-        "line": 324,
+        "line": 326,
         "kind": "FunctionDef"
       },
       {
         "name": "handoff",
-        "line": 352,
+        "line": 354,
         "kind": "FunctionDef"
       },
       {
         "name": "complete",
-        "line": 382,
+        "line": 384,
         "kind": "FunctionDef"
       },
       {
         "name": "recover",
-        "line": 414,
+        "line": 416,
         "kind": "FunctionDef"
       },
       {
         "name": "receipt",
-        "line": 428,
+        "line": 430,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 436,
+        "line": 438,
         "kind": "FunctionDef"
       }
     ],
@@ -16615,12 +17127,22 @@
       },
       {
         "name": "execute",
-        "line": 33,
+        "line": 41,
         "kind": "FunctionDef"
       },
       {
         "name": "connect",
-        "line": 29,
+        "line": 30,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "queue_write",
+        "line": 34,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "queue_scope",
+        "line": 37,
         "kind": "FunctionDef"
       }
     ],
@@ -16764,6 +17286,63 @@
       {
         "name": "apply",
         "line": 76,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/queue_guard.py": [
+      {
+        "name": "QueueConnection",
+        "line": 36,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "transaction_authorizer",
+        "line": 46,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "permission",
+        "line": 54,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scope",
+        "line": 62,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "definition",
+        "line": 74,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "canonical",
+        "line": 80,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "manifest_digest",
+        "line": 84,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "install",
+        "line": 89,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "require_installed",
+        "line": 114,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "commit",
+        "line": 37,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "rollback",
+        "line": 41,
         "kind": "FunctionDef"
       }
     ],
@@ -16968,197 +17547,197 @@
       },
       {
         "name": "emergency_state",
-        "line": 100,
+        "line": 101,
         "kind": "FunctionDef"
       },
       {
         "name": "control_emergency",
-        "line": 114,
+        "line": 115,
         "kind": "FunctionDef"
       },
       {
         "name": "create_plan",
-        "line": 138,
+        "line": 139,
         "kind": "FunctionDef"
       },
       {
         "name": "plan",
-        "line": 156,
+        "line": 157,
         "kind": "FunctionDef"
       },
       {
         "name": "plans",
-        "line": 161,
+        "line": 162,
         "kind": "FunctionDef"
       },
       {
         "name": "update_plan",
-        "line": 166,
+        "line": 167,
         "kind": "FunctionDef"
       },
       {
         "name": "set_enabled",
-        "line": 180,
+        "line": 181,
         "kind": "FunctionDef"
       },
       {
         "name": "install_authorization",
-        "line": 190,
+        "line": 191,
         "kind": "FunctionDef"
       },
       {
         "name": "authorization",
-        "line": 200,
+        "line": 201,
         "kind": "FunctionDef"
       },
       {
         "name": "authorizations",
-        "line": 206,
+        "line": 207,
         "kind": "FunctionDef"
       },
       {
         "name": "bind_authorization",
-        "line": 214,
+        "line": 215,
         "kind": "FunctionDef"
       },
       {
         "name": "revoke_authorization",
-        "line": 222,
+        "line": 223,
         "kind": "FunctionDef"
       },
       {
         "name": "set_source_policy",
-        "line": 227,
+        "line": 228,
         "kind": "FunctionDef"
       },
       {
         "name": "trigger",
-        "line": 256,
+        "line": 257,
         "kind": "FunctionDef"
       },
       {
         "name": "tick",
-        "line": 266,
+        "line": 267,
         "kind": "FunctionDef"
       },
       {
         "name": "automatic_gate",
-        "line": 297,
+        "line": 298,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 363,
+        "line": 364,
         "kind": "FunctionDef"
       },
       {
         "name": "compiled_result",
-        "line": 366,
+        "line": 367,
         "kind": "FunctionDef"
       },
       {
         "name": "claim",
-        "line": 422,
+        "line": 423,
         "kind": "FunctionDef"
       },
       {
         "name": "heartbeat",
-        "line": 446,
+        "line": 447,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_step",
-        "line": 451,
+        "line": 452,
         "kind": "FunctionDef"
       },
       {
         "name": "effects",
-        "line": 468,
+        "line": 469,
         "kind": "FunctionDef"
       },
       {
         "name": "lock_version",
-        "line": 471,
+        "line": 472,
         "kind": "FunctionDef"
       },
       {
         "name": "ledger",
-        "line": 480,
+        "line": 481,
         "kind": "FunctionDef"
       },
       {
         "name": "request_limits",
-        "line": 507,
+        "line": 508,
         "kind": "FunctionDef"
       },
       {
         "name": "acknowledge_request",
-        "line": 513,
+        "line": 514,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 556,
+        "line": 557,
         "kind": "FunctionDef"
       },
       {
         "name": "pause_run",
-        "line": 576,
+        "line": 577,
         "kind": "FunctionDef"
       },
       {
         "name": "continue_run",
-        "line": 590,
+        "line": 591,
         "kind": "FunctionDef"
       },
       {
         "name": "release",
-        "line": 604,
+        "line": 605,
         "kind": "FunctionDef"
       },
       {
         "name": "recover",
-        "line": 611,
+        "line": 612,
         "kind": "FunctionDef"
       },
       {
         "name": "cancel",
-        "line": 634,
+        "line": 635,
         "kind": "FunctionDef"
       },
       {
         "name": "resume",
-        "line": 646,
+        "line": 647,
         "kind": "FunctionDef"
       },
       {
         "name": "run",
-        "line": 660,
+        "line": 661,
         "kind": "FunctionDef"
       },
       {
         "name": "prior_version",
-        "line": 667,
+        "line": 668,
         "kind": "FunctionDef"
       },
       {
         "name": "history",
-        "line": 672,
+        "line": 673,
         "kind": "FunctionDef"
       },
       {
         "name": "logs",
-        "line": 679,
+        "line": 680,
         "kind": "FunctionDef"
       },
       {
         "name": "budget",
-        "line": 685,
+        "line": 686,
         "kind": "FunctionDef"
       },
       {
         "name": "guard",
-        "line": 481,
+        "line": 482,
         "kind": "FunctionDef"
       }
     ],
@@ -17185,12 +17764,22 @@
       },
       {
         "name": "governed_usage",
-        "line": 83,
+        "line": 88,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "queue_write",
+        "line": 93,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "queue_scope",
+        "line": 100,
         "kind": "FunctionDef"
       },
       {
         "name": "connect",
-        "line": 88,
+        "line": 105,
         "kind": "FunctionDef"
       }
     ],

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="83.702" timestamp="2026-11-13T12:58:51.689795+08:00" hostname="HUANG219"><testcase classname="tests.test_d26632_recovery" name="test_expired_lease_preserves_committed_target" time="22.676"><failure message="AssertionError: assert 'task_timeout' == 'lease_lost'&#10;  &#10;  - lease_lost&#10;  + task_timeout">publication = {'e': {'service': &lt;verdantrock_leads.worker.service.WorkerService object at 0x0000021B70AC1550&gt;, 'store': &lt;verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B71919810&gt;
+
+    def test_expired_lease_preserves_committed_target(publication,monkeypatch):
+        from datetime import timedelta
+        import hashlib
+        w,a,c,b,receipt=material(publication)
+        before=hashlib.sha256(a.database.read_bytes()).hexdigest()
+        expired=w.clock()+timedelta(hours=2)
+        monkeypatch.setattr(w,'clock',lambda:expired)
+        with pytest.raises(WorkerError) as error:
+            recover_committed_batch(c,b,a.ingress,prefix='received-ingress')
+&gt;       assert error.value.code=='lease_lost'
+E       AssertionError: assert 'task_timeout' == 'lease_lost'
+E         
+E         - lease_lost
+E         + task_timeout
+
+tests\test_d26632_recovery.py:80: AssertionError</failure></testcase><testcase classname="tests.test_d8_worker" name="test_target_commit_interrupted_recovers_original_without_rewrite" time="24.214" /><testcase classname="tests.test_d7_worker" name="test_target_commit_then_worker_interruption_recovers_original_receipt" time="26.181" /></testsuite></testsuites>

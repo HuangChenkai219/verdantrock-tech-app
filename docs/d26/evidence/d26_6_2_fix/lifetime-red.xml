@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="18.841" timestamp="2026-11-13T01:26:25.791943+08:00" hostname="HUANG219"><testcase classname="tests.test_d2662_fix" name="test_capability_does_not_survive_transaction_end" time="3.060"><failure message="Failed: DID NOT RAISE DatabaseError">env = (&lt;test_d26_2_standing.Harness object at 0x000001D475CF9A90&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...31d9685b5665b2c968e691be5e3a7f2'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_capability_does_not_survive_transaction_end(env):
+        _,service,_,_,plan,_=env
+        with service.store.queue_write('configure') as con:
+            con.commit()
+            con.execute('BEGIN IMMEDIATE')
+&gt;           with pytest.raises(sqlite3.DatabaseError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DatabaseError
+
+tests\test_d2662_fix.py:98: Failed</failure></testcase></testsuite></testsuites>

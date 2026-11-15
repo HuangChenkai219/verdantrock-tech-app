@@ -1,0 +1,1247 @@
+{
+  "version": "queue_guard.v1",
+  "manifest_digest": "b2196d980f3b1c9bdebacb1f710be304a0ef1872b843e54e4eca0107d312c2a4",
+  "protected_tables": [
+    "alembic_version",
+    "worker_authorizations",
+    "worker_collection_audit",
+    "worker_collection_children",
+    "worker_collection_commands",
+    "worker_collection_grants",
+    "worker_collection_reservations",
+    "worker_collection_tasks",
+    "worker_commands",
+    "worker_control_audit",
+    "worker_emergency",
+    "worker_events",
+    "worker_execution_plans",
+    "worker_execution_price_holds",
+    "worker_execution_refs",
+    "worker_meta",
+    "worker_plans",
+    "worker_provider_calls",
+    "worker_provider_runs",
+    "worker_queue_guard",
+    "worker_runs",
+    "worker_sources",
+    "worker_steps"
+  ],
+  "operation_scopes": {
+    "install": [
+      "worker_events",
+      "worker_meta",
+      "worker_queue_guard"
+    ],
+    "configure": [
+      "worker_authorizations",
+      "worker_commands",
+      "worker_events",
+      "worker_execution_plans",
+      "worker_execution_price_holds",
+      "worker_meta",
+      "worker_plans",
+      "worker_sources"
+    ],
+    "dispatch": [
+      "worker_collection_audit",
+      "worker_events",
+      "worker_meta",
+      "worker_plans",
+      "worker_runs"
+    ],
+    "claim": [
+      "worker_events",
+      "worker_plans",
+      "worker_runs"
+    ],
+    "checkpoint": [
+      "worker_events",
+      "worker_runs",
+      "worker_steps"
+    ],
+    "finish": [
+      "worker_events",
+      "worker_execution_refs",
+      "worker_plans",
+      "worker_runs",
+      "worker_steps"
+    ],
+    "control": [
+      "worker_collection_audit",
+      "worker_collection_commands",
+      "worker_commands",
+      "worker_control_audit",
+      "worker_emergency",
+      "worker_events",
+      "worker_plans",
+      "worker_runs"
+    ],
+    "recover": [
+      "worker_events",
+      "worker_execution_refs",
+      "worker_plans",
+      "worker_runs"
+    ],
+    "collection": [
+      "worker_authorizations",
+      "worker_collection_audit",
+      "worker_collection_children",
+      "worker_collection_commands",
+      "worker_collection_grants",
+      "worker_collection_reservations",
+      "worker_collection_tasks",
+      "worker_commands",
+      "worker_control_audit",
+      "worker_emergency",
+      "worker_events",
+      "worker_meta",
+      "worker_plans",
+      "worker_runs",
+      "worker_steps"
+    ],
+    "request": [
+      "worker_events",
+      "worker_execution_price_holds",
+      "worker_execution_refs",
+      "worker_meta",
+      "worker_plans",
+      "worker_provider_calls",
+      "worker_provider_runs",
+      "worker_runs",
+      "worker_steps"
+    ]
+  },
+  "write_paths": [
+    {
+      "source": "src/verdantrock_leads/worker/acra_provider.py",
+      "function": "execute",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 105,
+          "verb": "INSERT OR IGNORE INTO",
+          "table": "worker_provider_runs",
+          "sql_sha256": "2c9e79228fc4a51774c0f5216c5776a2b26f8d2bc4daa213ace1311ec2d69866"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/authorization_bridge.py",
+      "function": "command",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 68,
+          "verb": "INSERT INTO",
+          "table": "worker_commands",
+          "sql_sha256": "821e53452ba4ab654dbf94416a16167f426e3449317fe1a3764c7300ef1e8a24"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "_budget",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 190,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_reservations",
+          "sql_sha256": "9a05818aebc2c985aafa72946230619d8b2aa20cec8ef0c3c9d56d946b5f6384"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "__init__",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 289,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "882807f11293cfcc7c50e30735c43f123d9989d5a3811af36218d65b6fae7677"
+        },
+        {
+          "line": 297,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "882807f11293cfcc7c50e30735c43f123d9989d5a3811af36218d65b6fae7677"
+        },
+        {
+          "line": 284,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "292f59a5096021f212c87524b53d0824c7381bdbce08ef352ed595bf05c6fdf6"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "_command",
+      "explicit_scopes": [
+        "collection"
+      ],
+      "writes": [
+        {
+          "line": 354,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_commands",
+          "sql_sha256": "e2a63b0d14b54b5520f2f28c3e83c8221e5f9e8fcf72cc876902b14f1e04c693"
+        },
+        {
+          "line": 356,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_audit",
+          "sql_sha256": "934a22cd4e25fda5c140ae9c492b01e80c2de489f84365366a29daed2f3fcb18"
+        },
+        {
+          "line": 362,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_audit",
+          "sql_sha256": "934a22cd4e25fda5c140ae9c492b01e80c2de489f84365366a29daed2f3fcb18"
+        },
+        {
+          "line": 368,
+          "verb": "INSERT OR IGNORE INTO",
+          "table": "worker_collection_commands",
+          "sql_sha256": "7d61af9b23ef0d811024619dc8f6758cf1f48f7a92053fad02ffb445f2ac13a0"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "issue_grant",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 400,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_grants",
+          "sql_sha256": "e585aec23fe479a0036256245e8ccb8bf7c4192b60c78a423546850e9392ecb7"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "revoke_grant",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 411,
+          "verb": "UPDATE",
+          "table": "worker_collection_grants",
+          "sql_sha256": "818f7d07a336f7828ebe95c8dec140e6be2b02e2f9e6dd08993d30e01ae3f8b0"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "create_task",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 520,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_tasks",
+          "sql_sha256": "d372a661ed1377784df4a54d6043d2efc70e76f6573b2cd9170104bbd1e46407"
+        },
+        {
+          "line": 523,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "f5d97c0e5f479c96d2d8961fdd4af1f20157b20954cef1d89508fede791a7397"
+        },
+        {
+          "line": 541,
+          "verb": "INSERT INTO",
+          "table": "worker_authorizations",
+          "sql_sha256": "729e6383f860f277f484f73fe9064b7da35ca937692f4277f7d43b92247fff36"
+        },
+        {
+          "line": 542,
+          "verb": "INSERT INTO",
+          "table": "worker_plans",
+          "sql_sha256": "1c3e0b7c025e9c1f00d0b2079f1578d59acca641ec2b958dd86a61666995af61"
+        },
+        {
+          "line": 547,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_children",
+          "sql_sha256": "86316051e126344b644f3965cab24b40de4a204d8cdeb97764dac36eb6a571b9"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "action",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 619,
+          "verb": "UPDATE",
+          "table": "worker_collection_tasks",
+          "sql_sha256": "8ae2cb9fcaf9bf68da33fb4c1c5efcb4379a2bba59621be413acc7e5189b8b99"
+        },
+        {
+          "line": 622,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "e96b9a5d20298b1fc2128ebefced08b4a71dc83e7212c6cd310a96891188f38a"
+        },
+        {
+          "line": 595,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "0a2c13143d6466b9d9a6af634baf8c2afe1286e67f2515d9caaac46993ab87b2"
+        },
+        {
+          "line": 590,
+          "verb": "INSERT INTO",
+          "table": "worker_authorizations",
+          "sql_sha256": "729e6383f860f277f484f73fe9064b7da35ca937692f4277f7d43b92247fff36"
+        },
+        {
+          "line": 605,
+          "verb": "UPDATE",
+          "table": "worker_collection_tasks",
+          "sql_sha256": "aef98389b6ff930d2d36ef578e36bace63dc9285c8345970921a263e8b03f22e"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "_automatic_action",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 641,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "9debad43e1db9a4e8fecd8473b0977fe09eb055a56d74457ad7cc6e22b078d75"
+        },
+        {
+          "line": 639,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "aeb26adc52717983782d1dff91aa37245a9423b6bf0b0b42e32c1bf8b0aac8ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "work",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 400,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_grants",
+          "sql_sha256": "e585aec23fe479a0036256245e8ccb8bf7c4192b60c78a423546850e9392ecb7"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "work",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 411,
+          "verb": "UPDATE",
+          "table": "worker_collection_grants",
+          "sql_sha256": "818f7d07a336f7828ebe95c8dec140e6be2b02e2f9e6dd08993d30e01ae3f8b0"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "work",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 520,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_tasks",
+          "sql_sha256": "d372a661ed1377784df4a54d6043d2efc70e76f6573b2cd9170104bbd1e46407"
+        },
+        {
+          "line": 523,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "f5d97c0e5f479c96d2d8961fdd4af1f20157b20954cef1d89508fede791a7397"
+        },
+        {
+          "line": 541,
+          "verb": "INSERT INTO",
+          "table": "worker_authorizations",
+          "sql_sha256": "729e6383f860f277f484f73fe9064b7da35ca937692f4277f7d43b92247fff36"
+        },
+        {
+          "line": 542,
+          "verb": "INSERT INTO",
+          "table": "worker_plans",
+          "sql_sha256": "1c3e0b7c025e9c1f00d0b2079f1578d59acca641ec2b958dd86a61666995af61"
+        },
+        {
+          "line": 547,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_children",
+          "sql_sha256": "86316051e126344b644f3965cab24b40de4a204d8cdeb97764dac36eb6a571b9"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "work",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 619,
+          "verb": "UPDATE",
+          "table": "worker_collection_tasks",
+          "sql_sha256": "8ae2cb9fcaf9bf68da33fb4c1c5efcb4379a2bba59621be413acc7e5189b8b99"
+        },
+        {
+          "line": 622,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "e96b9a5d20298b1fc2128ebefced08b4a71dc83e7212c6cd310a96891188f38a"
+        },
+        {
+          "line": 595,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "0a2c13143d6466b9d9a6af634baf8c2afe1286e67f2515d9caaac46993ab87b2"
+        },
+        {
+          "line": 590,
+          "verb": "INSERT INTO",
+          "table": "worker_authorizations",
+          "sql_sha256": "729e6383f860f277f484f73fe9064b7da35ca937692f4277f7d43b92247fff36"
+        },
+        {
+          "line": 605,
+          "verb": "UPDATE",
+          "table": "worker_collection_tasks",
+          "sql_sha256": "aef98389b6ff930d2d36ef578e36bace63dc9285c8345970921a263e8b03f22e"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/autonomy.py",
+      "function": "work",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 641,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "9debad43e1db9a4e8fecd8473b0977fe09eb055a56d74457ad7cc6e22b078d75"
+        },
+        {
+          "line": 639,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "aeb26adc52717983782d1dff91aa37245a9423b6bf0b0b42e32c1bf8b0aac8ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "__init__",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 119,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "2bf2921d8838e1fa2848aa8710aea49a5a45c89ce44f38e0a75e78e85fb19e94"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "set_automatic",
+      "explicit_scopes": [
+        "dispatch"
+      ],
+      "writes": [
+        {
+          "line": 150,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "6a47409600a703e61bb9dd412a2fba89aacb2dc29071f2e2f09dc7c7bcc55499"
+        },
+        {
+          "line": 148,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "aeb26adc52717983782d1dff91aa37245a9423b6bf0b0b42e32c1bf8b0aac8ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "hold_price",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 157,
+          "verb": "INSERT OR IGNORE INTO",
+          "table": "worker_execution_price_holds",
+          "sql_sha256": "818d5a5ac942254b4c4ceff4815fbc52f6a0515a77ad32e5377819af44119328"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "create_plan",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 176,
+          "verb": "INSERT INTO",
+          "table": "worker_execution_plans",
+          "sql_sha256": "094ca10ee39c00dfd9cc3e17c62880e3d46ffe70cdcdd5de2213b9a7eaef84be"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "_reserve_locked",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 322,
+          "verb": "INSERT INTO",
+          "table": "worker_execution_refs",
+          "sql_sha256": "24d16dcb3ebb6f3c6be1904e7c93e19bf31b5be619eceb5a872dbd663d58e2fa"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "prepare",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 347,
+          "verb": "UPDATE",
+          "table": "worker_execution_refs",
+          "sql_sha256": "74d7fabae0937b99fbebe63ac332e62ead8e9f85ddd77e69c009d0c2ad6be4d0"
+        },
+        {
+          "line": 349,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "2da3bda529084a6db0cdd1cc1a33c238564bf56f19c4752ceb96859d5d0b40ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "handoff",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 373,
+          "verb": "UPDATE",
+          "table": "worker_execution_refs",
+          "sql_sha256": "31afa24234a5f67326dd9c83f834b20b89219bd95e746fe5f61bd1b7837fca1e"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "complete",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 402,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "03c768622adf15410438282ed78285a92c077c9043be02133e475dca5c39fe1b"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/execution_fence.py",
+      "function": "_unknown",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 414,
+          "verb": "UPDATE",
+          "table": "worker_execution_refs",
+          "sql_sha256": "31afa24234a5f67326dd9c83f834b20b89219bd95e746fe5f61bd1b7837fca1e"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/management.py",
+      "function": "execute",
+      "explicit_scopes": [
+        "control"
+      ],
+      "writes": [
+        {
+          "line": 74,
+          "verb": "INSERT INTO",
+          "table": "worker_commands",
+          "sql_sha256": "07cada3853d6e8dff640aa6d78c08c8b519c2f3985403752909e4c6814d57043"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "error",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 40,
+          "verb": "UPDATE",
+          "table": "worker_provider_runs",
+          "sql_sha256": "96e03b5777aa6b2f56239f953668dfa212fe6fb74acca12b6c4256299547302c"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "settle",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 79,
+          "verb": "UPDATE",
+          "table": "worker_provider_calls",
+          "sql_sha256": "142f90394c920e021ec460da694befdd9ccd9c781f06acf78c4ba1db3769b8ab"
+        },
+        {
+          "line": 81,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "03c768622adf15410438282ed78285a92c077c9043be02133e475dca5c39fe1b"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "reserve",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 104,
+          "verb": "INSERT INTO",
+          "table": "worker_provider_calls",
+          "sql_sha256": "d234d9da8dbc566e44e3152e97ec6287257acb16e0b4bbd50dc9121d0409f60f"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "finish",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 120,
+          "verb": "UPDATE",
+          "table": "worker_provider_calls",
+          "sql_sha256": "4544a1b764a032a84ece05b319bd210b4cb61b3c02f5e37afaee39f998625bba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "registered",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 131,
+          "verb": "UPDATE",
+          "table": "worker_provider_calls",
+          "sql_sha256": "43d34e638e83448cc48f106e060ae915f6272381d04b6cb35245ec29b77aeda4"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "commit_result",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 141,
+          "verb": "UPDATE",
+          "table": "worker_provider_runs",
+          "sql_sha256": "28a4b437978568f76a267075ee26563d39a49c4db0ab968e851a4b5b3466e404"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/provider_accounting.py",
+      "function": "apply",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 79,
+          "verb": "UPDATE",
+          "table": "worker_provider_calls",
+          "sql_sha256": "142f90394c920e021ec460da694befdd9ccd9c781f06acf78c4ba1db3769b8ab"
+        },
+        {
+          "line": 81,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "03c768622adf15410438282ed78285a92c077c9043be02133e475dca5c39fe1b"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/queue_guard.py",
+      "function": "install",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 104,
+          "verb": "INSERT INTO",
+          "table": "worker_queue_guard",
+          "sql_sha256": "7d3493533285d97b5ee013a19d4a1e22a1afb9b36a9046ccc26440d46226b96a"
+        },
+        {
+          "line": 105,
+          "verb": "INSERT INTO",
+          "table": "worker_events",
+          "sql_sha256": "1eb516992d01ee77662dcd064c12c4731d96fc57db8cb4da70049e7d5747850a"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "_event",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 88,
+          "verb": "INSERT INTO",
+          "table": "worker_events",
+          "sql_sha256": "a4327831b33ddab2d1ad7c7e48eef94e70eb800dd59644c118655fb3ec929ef0"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "control_emergency",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 125,
+          "verb": "INSERT INTO",
+          "table": "worker_emergency",
+          "sql_sha256": "c311483434126fd12da09632f7939b93ec123f0380e6e3d33871b1fed6777aef"
+        },
+        {
+          "line": 129,
+          "verb": "INSERT INTO",
+          "table": "worker_control_audit",
+          "sql_sha256": "2ae80376c82bc3ef470c06e4769fa87b9303022c9ba72988d341857ae0d1da97"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "_insert_plan",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 152,
+          "verb": "INSERT INTO",
+          "table": "worker_plans",
+          "sql_sha256": "a7ca73e63b87050c0182c56452dc5a1298727b14f5b2db83a9dd4db2beca68fa"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "update_plan",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 177,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "d8335adb0e132810a2d4b23028db80a83c8fe9f856ea84b00ca7769c8a219abf"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "set_enabled",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 186,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "a956d7036208649143b0708a3de13c106a45dd59f0934eab48faf98ad1668b9b"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "install_authorization",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 197,
+          "verb": "INSERT OR IGNORE INTO",
+          "table": "worker_authorizations",
+          "sql_sha256": "756f56a5fa9e3927e891a6201c71191abef0510e54d09961ba76c0600d23cd94"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "bind_authorization",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 221,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "8b139c1937c0ca7fd6ca381aa25e9ab9406c3791e614089b842893e242f30c79"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "revoke_authorization",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 226,
+          "verb": "UPDATE",
+          "table": "worker_authorizations",
+          "sql_sha256": "ee65509003b9a9c60acf455a4c8620b556958194080df068df4a2fe232e9f3bd"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "set_source_policy",
+      "explicit_scopes": [
+        "configure"
+      ],
+      "writes": [
+        {
+          "line": 240,
+          "verb": "INSERT INTO",
+          "table": "worker_sources",
+          "sql_sha256": "2b9ca8ffab7f52a4d02b2b2f734b65e3af7076280b2dc183748a37b32e585569"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "_enqueue",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 253,
+          "verb": "INSERT INTO",
+          "table": "worker_runs",
+          "sql_sha256": "10edcf67238de097c610dad89cac329109e8f35d7fcdc1fd5275976e3b6a5c79"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "tick",
+      "explicit_scopes": [
+        "dispatch"
+      ],
+      "writes": [
+        {
+          "line": 294,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "aeb26adc52717983782d1dff91aa37245a9423b6bf0b0b42e32c1bf8b0aac8ba"
+        },
+        {
+          "line": 292,
+          "verb": "INSERT INTO",
+          "table": "worker_collection_audit",
+          "sql_sha256": "934a22cd4e25fda5c140ae9c492b01e80c2de489f84365366a29daed2f3fcb18"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "claim",
+      "explicit_scopes": [
+        "claim"
+      ],
+      "writes": [
+        {
+          "line": 439,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "9fd7df729ca096eb60328b281f17facc25d1a781827c4d53fecf9c0ad3f430d7"
+        },
+        {
+          "line": 441,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "d802a5be6d6bbe85788487ba2f307057be463fe20dc2524707d5ec18d6044e2f"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "heartbeat",
+      "explicit_scopes": [
+        "claim"
+      ],
+      "writes": [
+        {
+          "line": 450,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "be49163b27f674a821cc1f98b4bb42a266ef70050b517850bbfe7b3ead45a015"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "commit_step",
+      "explicit_scopes": [
+        "checkpoint"
+      ],
+      "writes": [
+        {
+          "line": 466,
+          "verb": "INSERT INTO",
+          "table": "worker_steps",
+          "sql_sha256": "8b8fe8c52e865c5ac9f81db763b2b17eb80b3ee1a2c8acf066a5eddd971358a7"
+        },
+        {
+          "line": 467,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "038ddc9e835638e85671d2d5cddcce2dfa2ab04d5fb2819d537b2386d34b0146"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "lock_version",
+      "explicit_scopes": [
+        "checkpoint"
+      ],
+      "writes": [
+        {
+          "line": 478,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "a2529e857b588f87c6233eca650ed2229e2929b50913a0f0ba24fd9960ea47ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "ledger",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 505,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "2da3bda529084a6db0cdd1cc1a33c238564bf56f19c4752ceb96859d5d0b40ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "acknowledge_request",
+      "explicit_scopes": [
+        "request"
+      ],
+      "writes": [
+        {
+          "line": 528,
+          "verb": "INSERT INTO",
+          "table": "worker_steps",
+          "sql_sha256": "8b8fe8c52e865c5ac9f81db763b2b17eb80b3ee1a2c8acf066a5eddd971358a7"
+        },
+        {
+          "line": 529,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "d4bd750a43fdb3f0e7826036ac733daba377b90df3d38b497b96d10348f6fa9f"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "_terminal",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 552,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "621b97704dbf0321d01cd14ef71048f1df6d67b8eb2301c3ad78f49ba327c264"
+        },
+        {
+          "line": 555,
+          "verb": "UPDATE",
+          "table": "worker_plans",
+          "sql_sha256": "43b5b0370d52c44d8a8b8d9d14ef5b0a9e167ddc1142bb18c45f391e1cada357"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "_pause_at_checkpoint",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 572,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "2dece85a970197a6501b838da1e846e694b46431b92c526f1cb3fa3f48e3db03"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "pause_run",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 586,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "2e3e0f802f7831a11cf4287788682b1478a86a637eada8adffc36f6df8f28e02"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "continue_run",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 599,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "430ad943eae3ba7dffb2d7fca9c81372e7d2fe97aa28c81607e36e7aaed585a9"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "release",
+      "explicit_scopes": [
+        "recover"
+      ],
+      "writes": [
+        {
+          "line": 609,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "cc587520747d8a76021601e77103b9b3a416e6874f09f9c1b9ab4a8b6931e452"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "recover",
+      "explicit_scopes": [
+        "recover"
+      ],
+      "writes": [
+        {
+          "line": 631,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "cc587520747d8a76021601e77103b9b3a416e6874f09f9c1b9ab4a8b6931e452"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "cancel",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 643,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "54a2432f66ba8bfd15d1aace2a7ce4fb3270a989677eeefe59a1da1275bc8e6f"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "resume",
+      "explicit_scopes": [
+        "recover"
+      ],
+      "writes": [
+        {
+          "line": 652,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "0a0a82059e39f19c672c662fc3c8e02d57e0a2eff69bc88ebbffff73be51ecfd"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/service.py",
+      "function": "guard",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 505,
+          "verb": "UPDATE",
+          "table": "worker_runs",
+          "sql_sha256": "2da3bda529084a6db0cdd1cc1a33c238564bf56f19c4752ceb96859d5d0b40ba"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/store.py",
+      "function": "create",
+      "explicit_scopes": [],
+      "writes": [
+        {
+          "line": 34,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "882807f11293cfcc7c50e30735c43f123d9989d5a3811af36218d65b6fae7677"
+        },
+        {
+          "line": 36,
+          "verb": "INSERT INTO",
+          "table": "worker_sources",
+          "sql_sha256": "5f44b925d6552aeda6872d45b307d43705c5c8948b161d61cc75beb72e16af3b"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    },
+    {
+      "source": "src/verdantrock_leads/worker/store.py",
+      "function": "install_usage_governance",
+      "explicit_scopes": [
+        "install"
+      ],
+      "writes": [
+        {
+          "line": 85,
+          "verb": "INSERT INTO",
+          "table": "worker_meta",
+          "sql_sha256": "e5ee5bfbe866b9d7b28e5fea70bc1bd55b9593cff12b48b5adc935d97d10efda"
+        }
+      ],
+      "delegation": "inherited caller transaction if no local scope; _control_connection scopes supplied connection"
+    }
+  ],
+  "boundary": "Trusted Python service operation scope. Not protection from malicious local SQL/schema/file manipulation."
+}

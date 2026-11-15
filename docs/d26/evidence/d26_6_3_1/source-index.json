@@ -1,0 +1,283 @@
+{
+  "management/owner_business.py": {
+    "sha256": "7ae81b201f654437b2d0c930a6dbbf84bc36d28e581068f8c6101fc6be859aea",
+    "functions": {
+      "__init__": 24,
+      "_original": 31,
+      "_subject": 39,
+      "_latest_decision": 56,
+      "_valid_seals": 66,
+      "inspect": 77,
+      "migrate": 123,
+      "decide": 143,
+      "_configuration_refs": 173,
+      "execute": 188,
+      "worker_registry": 193,
+      "recover": 204,
+      "_seal": 232,
+      "_worker": 253,
+      "work": 233,
+      "request_work": 281,
+      "binding_work": 300
+    }
+  },
+  "management/publication.py": {
+    "sha256": "cb3b3542686550bf5429d16157e932f2d9ea1c0e9eb21715c7b6d75fe201842a",
+    "functions": {
+      "__init__": 36,
+      "_request": 66,
+      "_compile": 86,
+      "draft": 153,
+      "validate": 160,
+      "decide": 169,
+      "_visible": 184,
+      "read": 188,
+      "publish": 215,
+      "reconcile": 227,
+      "_grant": 244,
+      "handoff": 259,
+      "revoke_request": 289,
+      "work": 171,
+      "intent": 263,
+      "finish": 285
+    }
+  },
+  "management/service.py": {
+    "sha256": "99ef18a63e4e8dcdcaa2a23f4f380d3aaf6ec40ed388495a0625d1e749dd4eaf",
+    "functions": {
+      "stamp": 42,
+      "digest": 46,
+      "__init__": 51,
+      "create": 68,
+      "connect": 82,
+      "_row": 95,
+      "get": 101,
+      "list": 106,
+      "_audit": 116,
+      "_insert": 120,
+      "_update": 128,
+      "install_standing_revision_guards": 133,
+      "_actor": 142,
+      "_command": 150,
+      "_execute_command": 162,
+      "system_operation": 193,
+      "bootstrap_employee": 207,
+      "employee_write": 215,
+      "revoke_employee_sessions": 243,
+      "challenge": 250,
+      "login": 258,
+      "verified_session": 272,
+      "authenticate": 290,
+      "wecom_identity": 299,
+      "wecom_verified_session": 314,
+      "identity_http_audit": 317,
+      "logout": 333,
+      "profile": 342,
+      "configuration": 349,
+      "configuration_operation": 377,
+      "request_authorization": 389,
+      "decision": 396,
+      "owned": 410,
+      "export": 415,
+      "export_operation": 447,
+      "export_history": 458,
+      "_download_projection": 466,
+      "download": 481,
+      "audit": 502,
+      "notify": 510,
+      "read_notification": 524,
+      "work": 493
+    }
+  },
+  "worker/batch_commit.py": {
+    "sha256": "55445b6ee2081479d0c966cc5a471470f8148ab7d242df70bbe32752c2b960ac",
+    "functions": {
+      "commit_batch": 6,
+      "guard": 14
+    }
+  },
+  "worker/execution_fence.py": {
+    "sha256": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f",
+    "functions": {
+      "_worker_error": 89,
+      "__post_init__": 43,
+      "__init__": 103,
+      "_proof": 72,
+      "handoff": 354,
+      "verify": 84,
+      "set_automatic": 132,
+      "hold_price": 155,
+      "create_plan": 160,
+      "authorize_plan": 181,
+      "_authorize": 200,
+      "authorize_run": 250,
+      "_binding": 256,
+      "bucket_keys": 265,
+      "_context": 272,
+      "_ledger_args": 298,
+      "_prior": 303,
+      "_reserve_locked": 306,
+      "prepare": 326,
+      "complete": 384,
+      "_unknown": 408,
+      "recover": 416,
+      "receipt": 430,
+      "execute": 438
+    }
+  },
+  "worker/usage_governance.py": {
+    "sha256": "c84bf866b00d9468d1faa56cef4fd50d5c90136045a2a3a3b4ccb40ec2d310b2",
+    "functions": {
+      "_json": 24,
+      "_microusd": 28,
+      "_charged": 34,
+      "__init__": 42,
+      "set_limit": 52,
+      "approve_price": 63,
+      "record_region": 75,
+      "_regions": 93,
+      "buckets": 104,
+      "_buckets": 109,
+      "_filter": 119,
+      "_bucket_totals": 134,
+      "_check_limit": 149,
+      "_grant_limit": 157,
+      "reserve": 165,
+      "_event": 227,
+      "transition": 230,
+      "revalidate_reservation": 270,
+      "_validate_transition": 299,
+      "request": 322,
+      "_request": 329,
+      "summary": 338,
+      "_summary_scope": 376,
+      "_metrics": 388
+    }
+  },
+  "worker/store.py": {
+    "sha256": "5846328f940a9985f8b7952acfb7c8538c1dd2ee460e1082941f88022b503951",
+    "functions": {
+      "protect": 14,
+      "create": 23,
+      "__init__": 40,
+      "install_usage_governance": 51,
+      "governed_usage": 88,
+      "queue_write": 93,
+      "queue_scope": 100,
+      "connect": 105
+    }
+  },
+  "worker/queue_guard.py": {
+    "sha256": "9629264829951754004eb1b4d4d6884eae946af2263b462f3eed36dc8d0429c1",
+    "functions": {
+      "transaction_authorizer": 46,
+      "permission": 54,
+      "scope": 62,
+      "definition": 74,
+      "canonical": 80,
+      "manifest_digest": 84,
+      "install": 89,
+      "require_installed": 114,
+      "commit": 37,
+      "rollback": 41
+    }
+  },
+  "lead_collection/business_ingress.py": {
+    "sha256": "05755ef0c44b692b3d5252e4b7aa5cf6824a52a61d2f395483cb4fa871b24d25",
+    "functions": {
+      "initialize": 22,
+      "__init__": 43,
+      "_schema": 49,
+      "receipt": 60,
+      "persist": 66,
+      "_persist": 74,
+      "provenance_session": 148,
+      "same_observation": 105,
+      "content": 106
+    }
+  },
+  "lead_collection/acra_reception.py": {
+    "sha256": "cadb40d20a7da880446988914ea745ca8486f8b5686f49a54d26e435a078701c",
+    "functions": {
+      "current_rights": 54,
+      "capture_authority": 64,
+      "receive_capture": 80,
+      "capture_receipt": 90,
+      "_receive_capture": 104,
+      "work": 154,
+      "__init__": 160,
+      "_payload": 166,
+      "admission_guard": 173,
+      "_rows": 192,
+      "batch": 214,
+      "verify": 234,
+      "summary": 242
+    }
+  },
+  "lead_collection/acra_csv.py": {
+    "sha256": "52b4c1496019c94d6c0b77ecede22e7ba11544cbf511003e9a56d6008ed26895",
+    "functions": {
+      "registered_asset": 33,
+      "validate_registered_asset": 42,
+      "utcnow": 61,
+      "inspect_csv": 108,
+      "_admin": 169,
+      "_receive_csv": 174,
+      "receive_csv": 188,
+      "csv_receipt": 197,
+      "_pending": 211,
+      "_pending_records": 217,
+      "processing_sha": 233,
+      "_subject": 240,
+      "csv_review_subject": 249,
+      "csv_authority": 257,
+      "_receive_reviewed_csv": 280,
+      "receive_reviewed_csv": 301,
+      "aware": 74,
+      "version": 80,
+      "__init__": 86,
+      "__iter__": 89,
+      "__next__": 90,
+      "work": 283,
+      "_payload": 312,
+      "_validate": 317,
+      "admission_guard": 329,
+      "_rows": 335
+    }
+  },
+  "lead_collection/owner_csv.py": {
+    "sha256": "63c301b34a65781e15c973f5fe3b511d7ac99eca1b4fd1c8f781b3ef028f15ad",
+    "functions": {
+      "__init__": 16,
+      "_payload": 22,
+      "_validate": 28,
+      "admission_guard": 62,
+      "_rows": 69
+    }
+  },
+  "lead_collection/bridges.py": {
+    "sha256": "63791cb69ff0d6951d3f4cab85047aec2f5a8ab670a4f98582b5d246a37d4bf8",
+    "functions": {
+      "session_at": 31,
+      "connect": 37,
+      "__init__": 146,
+      "records": 152,
+      "read": 65,
+      "_identity": 74,
+      "permits": 85,
+      "view": 186,
+      "suggestions": 141,
+      "_package_projection": 178
+    }
+  },
+  "worker/received_acra_provider.py": {
+    "sha256": "4a5d05b3c7790fd6bf7935129d643cba9af56b8c698666c1f434940827fc07db",
+    "functions": {
+      "__init__": 44,
+      "permission_version": 20,
+      "validate": 47,
+      "execute": 34,
+      "authorize_plan": 48
+    }
+  }
+}

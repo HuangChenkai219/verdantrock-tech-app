@@ -59,11 +59,14 @@ class Store:
         if any((self.path.parent/name).exists() for name in
                ('windows-dev-profile.json','owner-host.json','desktop-connection.json')):
             raise WorkerError('protected_database')
-        with self.connect(True) as con:
+        with self.queue_write('install') as con:
             mode = con.execute('SELECT value FROM worker_meta WHERE key=?',(MODE_KEY,)).fetchone()
             if mode and (company==INACTIVE or mode[0]!=INACTIVE):
                 if company!=INACTIVE and mode[0]!=company:
                     raise WorkerError('authority_path_mismatch')
+                if mode[0]!=INACTIVE:
+                    from .queue_guard import install
+                    install(con)
                 return
             if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] != 'worker0005':
                 raise WorkerError('schema_version')
@@ -77,6 +80,8 @@ class Store:
             if company!=INACTIVE:
                 for sql in WRITE_GUARDS:
                     con.execute(sql)
+                from .queue_guard import install
+                install(con)
             con.execute("""INSERT INTO worker_meta VALUES(?,?)
                 ON CONFLICT(key) DO UPDATE SET value=excluded.value""",(MODE_KEY,company))
 
@@ -85,8 +90,25 @@ class Store:
         return GovernedUsage(self, clock=clock, evidence_verifier=evidence_verifier)
 
     @contextmanager
+    def queue_write(self,action):
+        with self.connect(True) as con:
+            if action!='install':
+                from .queue_guard import require_installed
+                require_installed(con)
+            with self.queue_scope(con,action):yield con
+
+    def queue_scope(self,con,action):
+        from .queue_guard import scope
+        return scope(con,self.path,action)
+
+    @contextmanager
     def connect(self,write=False):
-        con=sqlite3.connect(self.path.as_uri()+'?mode=rw',uri=True,timeout=30)
+        from .queue_guard import QueueConnection, permission, transaction_authorizer
+        con=sqlite3.connect(self.path.as_uri()+'?mode=rw',uri=True,timeout=30,factory=QueueConnection)
+        con.queue_owner=str(self.path);con.queue_scopes=[]
+        con.queue_authorizer=lambda *args:transaction_authorizer(con,*args)
+        con.set_authorizer(con.queue_authorizer)
+        con.create_function('d2662_queue_write',2,lambda table,verb:permission(con,table,verb))
         con.row_factory=sqlite3.Row;con.execute('PRAGMA foreign_keys=ON');con.execute('PRAGMA busy_timeout=30000')
         try:
             if write:con.execute('BEGIN IMMEDIATE')
@@ -96,4 +118,6 @@ class Store:
         except BaseException:
             if write:con.rollback()
             raise
-        finally:con.close()
+        finally:
+            con.queue_scopes.clear()
+            con.close()

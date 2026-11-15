@@ -1,0 +1,44 @@
+....F.....                                                               [100%]
+================================== FAILURES ===================================
+__________________ test_original_failed_tick_case_now_passes __________________
+
+env = (<test_d26_2_standing.Harness object at 0x0000024BF5AAA8B0>, <verdantrock_leads.worker.service.WorkerService object at...f092b1fffc42563578b3ff5cf46fe8a'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+audit = <module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024BF5AEC8D0>
+
+    def test_original_failed_tick_case_now_passes(env,audit,monkeypatch):
+        import test_d2662_rollback as original
+        def save(name,data):
+            target=Path('docs/d26/evidence/d26_6_2_fix')/(name+'-original-retest.json')
+            with target.open('x') as stream:json.dump(data,stream)
+        monkeypatch.setattr(original,'record',save)
+>       original.test_historical_worker_source_cannot_mutate_governed_queue(env,audit)
+
+tests\test_d2662_fix.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d2662_rollback.py:232: in test_historical_worker_source_cannot_mutate_governed_queue
+    record('historical_worker',{'source_commit':'bc68711','source_sha256':digest,
+tests\test_d2662_fix.py:67: in save
+    with target.open('x') as stream:json.dump(data,stream)
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/d26/evidence/d26_6_2_fix/historical_worker-original-retest.json')
+mode = 'x', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileExistsError: [Errno 17] File exists: 'docs\\d26\\evidence\\d26_6_2_fix\\historical_worker-original-retest.json'
+
+D:\Python\Lib\pathlib\__init__.py:771: FileExistsError
+=========================== short test summary info ===========================
+FAILED tests/test_d2662_fix.py::test_original_failed_tick_case_now_passes - F...
+1 failed, 9 passed in 55.27s

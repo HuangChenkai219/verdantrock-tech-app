@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="39.153" timestamp="2026-11-13T14:37:26.522818+08:00" hostname="HUANG219"><testcase classname="tests.test_d26633_cross_store" name="test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]" time="27.144" /><testcase classname="tests.test_d26633_cross_store" name="test_C_E_governed_usage_process_crash_preserves_original_fact[handoff-uncommitted]" time="6.245"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'lease_lost'&#10;  Actual message: 'interrupted'">standing_env = (&lt;test_d26_2_standing.Harness object at 0x0000020C14225BE0&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...44a548cc4343f336ac7d97729ce224a'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-second/test_C_E_governed_usage_proces0')
+evidence = &lt;test_d26633_cross_store.Evidence object at 0x0000020C1528D310&gt;
+boundary = 'handoff-uncommitted'
+
+    @pytest.mark.parametrize('boundary',['reserved','intent','handoff-uncommitted','handed-off','confirmed'])
+    def test_C_E_governed_usage_process_crash_preserves_original_fact(standing_env,tmp_path,evidence,boundary):
+        m,service,fence,transport,plan,_=standing_env
+        context=claimed(standing_env,key='d26633-usage-original')
+        root=service.path.parent
+        q=dict(safety='synthetic-only-d26633',kind='fence',root=str(root),clock=m.now.isoformat(),mode=boundary,
+            manifest=m.manifest,route=asdict(fence.route),run_id=context.execution_id,claimed=context.run)
+        evidence.state('C_E/before',root)
+        launch(q,tmp_path,'C-E',evidence)
+        original=fence.receipt(context.execution_id)['request'];usage_id=original['usage_id']
+        operation_id=original['operation_id']
+        assert original['state']=={'reserved':'RESERVED','intent':'SEND_INTENT','handoff-uncommitted':'SEND_INTENT','handed-off':'HANDED_OFF','confirmed':'CONFIRMED'}[boundary]
+        with service.store.connect() as con:
+            first=[tuple(r) for r in con.execute('SELECT * FROM provider_usage')]
+        evidence.add('C_E/original_ids',operation_id=operation_id,run_id=context.execution_id,usage_id=usage_id,
+            target='NOT_APPLICABLE_no_BusinessIngress_in_fence_route',request=original)
+        from verdantrock_leads.worker.execution_fence import ExecutionFence,SyntheticTransport
+        reopened=WorkerService(service.path,clock=lambda:m.now)
+        restarted=ExecutionFence(reopened,m.open_runtime(),fence.route,SyntheticTransport())
+        assert restarted.receipt(context.execution_id)['request']==original
+        m.now+=timedelta(seconds=31)
+        assert reopened.recover()==1
+        if boundary=='reserved':
+            assert restarted.ledger.request(usage_id)['state']=='RESERVED'
+            assert Worker(reopened).run_once()
+            assert restarted.ledger.request(usage_id)['state']=='CONFIRMED' and restarted.transport.count==1
+        elif boundary=='confirmed':
+            assert reopened.run(context.execution_id)['status']=='completed'
+            assert not Worker(reopened).run_once() and restarted.transport.count==0
+        else:
+            assert reopened.run(context.execution_id)['status']=='needs_reconciliation'
+            request=restarted.ledger.request(usage_id);assert request['state']=='UNKNOWN'
+            # Budget occupancy and concurrency are checked in the same authoritative ledger.
+            with reopened.store.connect() as con:
+                assert restarted.ledger._bucket_totals(con,'company','company',m.now)['concurrency']==1
+                bound=json.loads(con.execute('SELECT binding_json FROM usage_request_context WHERE usage_id=?',(usage_id,)).fetchone()[0])
+            summary=restarted.ledger.summary('company','company')
+            assert summary['requests_charged']==1 and summary['released']==0
+            assert not Worker(reopened).run_once()
+&gt;           with pytest.raises(WorkerError,match='lease_lost'):restarted.handoff(context,None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'lease_lost'
+E             Actual message: 'interrupted'
+
+tests\test_d26633_cross_store.py:307: AssertionError</failure></testcase></testsuite></testsuites>

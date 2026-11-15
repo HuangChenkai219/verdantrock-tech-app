@@ -36,7 +36,7 @@ class RequestAuthority:
 
     def error(self,code):
         code=code if code in CODES else 'provider_error'
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('request') as con:
             con.execute('UPDATE worker_provider_runs SET last_error=? WHERE run_id=?',(code,self.context.execution_id))
 
     def _pending(self):
@@ -82,7 +82,7 @@ class RequestAuthority:
                 self.service._event(con,run['id'],'provider_checkpoint')
         if connection is not None:apply(connection)
         else:
-            with self.service.store.connect(True) as con:apply(con)
+            with self.service.store.queue_write('request') as con:apply(con)
 
     def reserve(self,identity,ticket,operation):
         try:
@@ -99,7 +99,7 @@ class RequestAuthority:
             ledger=self.service.ledger(self.context.execution_id,self.context.token)
             usage=ledger.reserve('sg_acra',self.context.execution_id,'acra_'+operation,'acra_free_api',0,
                 self.service.request_limits(self.context.execution_id))
-            with self.service.store.connect(True) as con:
+            with self.service.store.queue_write('request') as con:
                 self.service._checked(con,self.context.execution_id,self.context.token)
                 con.execute('INSERT INTO worker_provider_calls(usage_id,run_id,acra_call_id,child_authorization_id,operation) VALUES(?,?,?,?,?)',
                     (usage,self.context.execution_id,ticket,identity,operation))
@@ -111,7 +111,7 @@ class RequestAuthority:
     def finish(self,ticket,values):
         # Accounting can record a late response, but cannot clear a lease or
         # checkpoint. The fenced authorization check below prevents processing.
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('request') as con:
             row=con.execute('SELECT * FROM worker_provider_calls WHERE acra_call_id=? AND run_id=?',
                 (ticket,self.context.execution_id)).fetchone()
             if not row:raise WorkerError('unsafe_resume')
@@ -126,14 +126,14 @@ class RequestAuthority:
     def registered(self,ticket):
         """Called only after the owning ACRA reservation transaction committed."""
         self.context.check()
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('request') as con:
             self.service._checked(con,self.context.execution_id,self.context.token)
             con.execute("UPDATE worker_provider_calls SET status='audit_reserved' WHERE acra_call_id=? AND run_id=?",
                 (ticket,self.context.execution_id))
 
     def commit_result(self,value,count):
         """Atomic local receipt/checkpoint/settlement, after non-atomic business ingest."""
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('request') as con:
             self.settle(terminal=True,connection=con)
             view=copy.copy(self.service);view.store=_TransactionView(self.service.store,con)
             view.commit_step(self.context.execution_id,self.context.token,'provider-result',

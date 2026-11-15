@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="12.166" timestamp="2026-11-13T01:14:14.201834+08:00" hostname="HUANG219"><testcase classname="tests.test_d2662_fix" name="test_plain_connection_has_no_queue_permission" time="1.249"><failure message="Failed: DID NOT RAISE DatabaseError">env = (&lt;test_d26_2_standing.Harness object at 0x000002775CEE5550&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...9f1a93051fc7fd708b410fea45424c2'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_plain_connection_has_no_queue_permission(env):
+        _,service,_,_,plan,_=env
+&gt;       with pytest.raises(sqlite3.DatabaseError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE DatabaseError
+
+tests\test_d2662_fix.py:15: Failed</failure></testcase></testsuite></testsuites>

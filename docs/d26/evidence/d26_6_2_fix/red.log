@@ -1,0 +1,16 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________ test_plain_connection_has_no_queue_permission ________________
+
+env = (<test_d26_2_standing.Harness object at 0x000002775CEE5550>, <verdantrock_leads.worker.service.WorkerService object at...9f1a93051fc7fd708b410fea45424c2'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_plain_connection_has_no_queue_permission(env):
+        _,service,_,_,plan,_=env
+>       with pytest.raises(sqlite3.DatabaseError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE DatabaseError
+
+tests\test_d2662_fix.py:15: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d2662_fix.py::test_plain_connection_has_no_queue_permission
+1 failed in 12.16s

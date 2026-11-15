@@ -1,0 +1,158 @@
+{
+  "runs": {
+    "red": {
+      "PASS": 0,
+      "FAIL": 1,
+      "SKIPPED": 0
+    },
+    "first": {
+      "PASS": 3,
+      "FAIL": 1,
+      "SKIPPED": 0
+    },
+    "fence": {
+      "PASS": 35,
+      "FAIL": 1,
+      "SKIPPED": 0
+    },
+    "migration": {
+      "PASS": 2,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "target": {
+      "PASS": 15,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "lifetime-red": {
+      "PASS": 0,
+      "FAIL": 1,
+      "SKIPPED": 0
+    },
+    "final": {
+      "PASS": 9,
+      "FAIL": 1,
+      "SKIPPED": 0
+    },
+    "complete": {
+      "PASS": 11,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "review-red": {
+      "PASS": 0,
+      "FAIL": 2,
+      "SKIPPED": 0
+    },
+    "security": {
+      "PASS": 16,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "http": {
+      "PASS": 1,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "control-retest": {
+      "PASS": 10,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "boundary": {
+      "PASS": 3,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "install-evidence": {
+      "PASS": 1,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "schema-red": {
+      "PASS": 0,
+      "FAIL": 1,
+      "SKIPPED": 0
+    },
+    "schema": {
+      "PASS": 10,
+      "FAIL": 0,
+      "SKIPPED": 0
+    }
+  },
+  "unique_latest": {
+    "tests.test_d2662_fix::test_plain_connection_has_no_queue_permission": "PASS",
+    "tests.test_d2662_fix::test_guard_is_atomic_idempotent_and_conflicts": "PASS",
+    "tests.test_d2662_fix::test_scope_expires_and_wrong_operation_denies": "PASS",
+    "tests.test_d2662_fix::test_old_source_actions_are_rejected_individually": "PASS",
+    "tests.test_d26_4_fence::test_worker_executes_original_run_and_replay_only_reads": "PASS",
+    "tests.test_d26_4_fence::test_owner_revoke_between_intent_and_handoff_never_reaches_transport": "PASS",
+    "tests.test_d26_4_fence::test_handoff_timeout_reopens_with_original_usage": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[pause-authorization_paused]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[revoke-authorization_revoked]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[expire-authorization_expired]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[decision-authorization_revoked]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[policy-authorization_revoked]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[publication-configuration_changed]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[evidence-configuration_changed]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[employee-authorization_scope]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[source-source_rights]": "PASS",
+    "tests.test_d26_4_fence::test_current_authority_change_blocks_new_enqueue[price-price_unapproved]": "PASS",
+    "tests.test_d26_4_fence::test_unapproved_plan_scope_rolls_back_creation[changes0-authorization_scope]": "PASS",
+    "tests.test_d26_4_fence::test_unapproved_plan_scope_rolls_back_creation[changes1-authorization_scope]": "PASS",
+    "tests.test_d26_4_fence::test_unapproved_plan_scope_rolls_back_creation[changes2-real_network_disabled]": "PASS",
+    "tests.test_d26_4_fence::test_budget_blocks_before_original_fact_exists[limits0-request_budget]": "PASS",
+    "tests.test_d26_4_fence::test_budget_blocks_before_original_fact_exists[limits1-concurrency_budget]": "PASS",
+    "tests.test_d26_4_fence::test_handoff_revalidates_after_intent[price-price_unapproved]": "PASS",
+    "tests.test_d26_4_fence::test_handoff_revalidates_after_intent[budget-request_budget]": "PASS",
+    "tests.test_d26_4_fence::test_handoff_revalidates_after_intent[plan-plan_paused]": "PASS",
+    "tests.test_d26_4_fence::test_handoff_revalidates_after_intent[worker-run_paused]": "PASS",
+    "tests.test_d26_4_fence::test_handoff_revalidates_after_intent[tamper-unsafe_resume]": "PASS",
+    "tests.test_d26_4_fence::test_existing_pause_resume_and_auto_toggle_share_budget_without_owner_prompt": "PASS",
+    "tests.test_d26_4_fence::test_committed_handoff_survives_revoke_and_confirms_only_original": "PASS",
+    "tests.test_d26_4_fence::test_handoff_serializes_concurrent_revocation_and_ticket_replay": "PASS",
+    "tests.test_d26_4_fence::test_interruption_after_intent_requires_reconciliation_not_resend": "PASS",
+    "tests.test_d26_4_fence::test_reserved_only_recovery_uses_same_usage": "PASS",
+    "tests.test_d26_4_fence::test_two_worker_instances_share_leases_and_authority": "PASS",
+    "tests.test_d26_4_fence::test_untrusted_transport_and_second_ledger_fail_closed": "PASS",
+    "tests.test_d26_4_fence::test_independent_worker_processes_cannot_duplicate_handoff": "PASS",
+    "tests.test_d26_4_fence::test_ungoverned_worker_cannot_change_prepared_queue": "PASS",
+    "tests.test_d2662_fix_migration::test_install_fault_rolls_back_and_conflict_is_not_overwritten": "PASS",
+    "tests.test_d2662_fix_migration::test_independent_old_process_denied_then_current_worker_runs": "PASS",
+    "tests.test_d2662_fix::test_original_failed_tick_case_now_passes": "PASS",
+    "tests.test_d2662_fix::test_current_governed_pause_checkpoint_continue_stop_and_emergency": "PASS",
+    "tests.test_d2652_acceptance::test_second_fixture_is_opt_in_and_real_providers_remain_denied": "PASS",
+    "tests.test_d2652_acceptance::test_dual_source_emergency_is_scoped_and_idempotent": "PASS",
+    "tests.test_d2652_acceptance::test_original_run_barrier_pause_restart_continue_stop": "PASS",
+    "tests.test_d2652_acceptance::test_global_emergency_preserves_due_slot_and_reopens_once": "PASS",
+    "tests.test_d2652_acceptance::test_legacy_pending_remains_reconciliation_under_global_stop": "PASS",
+    "tests.test_d2652_acceptance::test_daily_workspace_cannot_be_selected_for_inflight": "PASS",
+    "tests.test_d2662_fix::test_capability_does_not_survive_transaction_end": "PASS",
+    "tests.test_d2662_fix::test_old_raw_connections_cannot_change_each_state_surface": "PASS",
+    "tests.test_d2662_fix::test_committed_usage_unknown_and_original_ids_remain": "PASS",
+    "tests.test_d2662_fix_migration::test_idle_install_stays_idle_on_repeat": "PASS",
+    "tests.test_d2662_fix_migration::test_automatic_rollback_cannot_reuse_scope": "PASS",
+    "tests.test_d26_3_usage::test_legacy_migration_retains_rows_and_cannot_activate_with_history": "PASS",
+    "tests.test_d26_3_usage::test_legacy_writers_cannot_bypass_governed_authority": "PASS",
+    "tests.test_d18_autonomy::test_api_closed_scope_rbac_receipt_and_default_unconfigured": "PASS",
+    "tests.test_d18_worker::test_d25_lease_expiry_fences_old_worker_and_preserves_run[False]": "PASS",
+    "tests.test_d18_worker::test_d25_lease_expiry_fences_old_worker_and_preserves_run[True]": "PASS",
+    "tests.test_d18_worker::test_pause_continue_persists_original_id_and_checkpoint": "PASS",
+    "tests.test_d18_worker::test_unknown_inflight_never_reports_control_success[pause]": "PASS",
+    "tests.test_d18_worker::test_unknown_inflight_never_reports_control_success[cancel]": "PASS",
+    "tests.test_d18_worker::test_emergency_revision_durable_audit_and_reservation_gate": "PASS",
+    "tests.test_d18_worker::test_provider_emergency_does_not_stop_unrelated_scope": "PASS",
+    "tests.test_d18_autonomy::test_emergency_is_atomic_audited_replayable_and_blocks_independent_worker": "PASS",
+    "tests.test_d18_autonomy::test_auto_switch_schedule_edit_and_inflight_manual_are_independent": "PASS",
+    "tests.test_d18_autonomy::test_replay_conflict_stale_revision_and_no_general_tasks_write": "PASS",
+    "tests.test_d2662_fix_migration::test_unknown_guard_version_or_manifest_is_rejected[version]": "PASS",
+    "tests.test_d2662_fix_migration::test_unknown_guard_version_or_manifest_is_rejected[digest]": "PASS",
+    "tests.test_d2662_fix_migration::test_sql_cursor_cannot_commit_a_scoped_transaction": "PASS",
+    "tests.test_d2662_fix_migration::test_registry_schema_conflict_rejected_without_repair": "PASS"
+  },
+  "count": 68,
+  "pass": 68,
+  "fail": 0,
+  "note": "Cross-run latest verified outcomes, not a single final all-suite run. First failures preserved; control.log incomplete not counted."
+}

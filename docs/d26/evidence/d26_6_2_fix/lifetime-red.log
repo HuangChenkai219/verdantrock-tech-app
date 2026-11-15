@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_capability_does_not_survive_transaction_end _______________
+
+env = (<test_d26_2_standing.Harness object at 0x000001D475CF9A90>, <verdantrock_leads.worker.service.WorkerService object at...31d9685b5665b2c968e691be5e3a7f2'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_capability_does_not_survive_transaction_end(env):
+        _,service,_,_,plan,_=env
+        with service.store.queue_write('configure') as con:
+            con.commit()
+            con.execute('BEGIN IMMEDIATE')
+>           with pytest.raises(sqlite3.DatabaseError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DatabaseError
+
+tests\test_d2662_fix.py:98: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_d2662_fix.py::test_capability_does_not_survive_transaction_end
+1 failed in 18.83s

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.666" timestamp="2026-11-12T21:00:46.744267+08:00" hostname="HUANG219"><testcase classname="tests.test_d2662_rollback" name="test_unknown_consumption_and_old_writers_after_code_rollback" time="1.414"><failure message="verdantrock_leads.multi_source.types.ProviderError: rate_limit_busy">env = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d2662-clock/test_unknown_consumption_and_o0/worker.sqlite3'), &lt;verdantrock_leads.worker.usage_governance.GovernedUsage object at 0x0000019CC87097F0&gt;)
+audit = &lt;module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'&gt;
+
+    def test_unknown_consumption_and_old_writers_after_code_rollback(env,audit):
+        from verdantrock_leads.multi_source.config import Limits
+        from verdantrock_leads.multi_source.types import ProviderError
+        from verdantrock_leads.worker.store import Store
+        from verdantrock_leads.worker.contracts import WorkerError
+        path,ledger=env
+        first=reserve(ledger,binding())
+        event(ledger,first,'SEND_INTENT');event(ledger,first,'HANDED_OFF')
+        ledger.transition(first['usage_id'],'CONFIRMED',operation_id=first['operation_id'],
+            evidence_sha256=hashlib.sha256((first['operation_id']+'CONFIRMED').encode()).hexdigest(),
+            evidence_source='synthetic_transport',outcome='success')
+        event(ledger,first,'SETTLED',source='synthetic_reconciler',amount=13)
+        unknown=reserve(ledger,binding('MY',employee=STAFF,trigger='automatic',task='task-b',run='run-b'))
+        ledger.clock=lambda:NOW+timedelta(seconds=2)
+        event(ledger,unknown,'SEND_INTENT');event(ledger,unknown,'HANDED_OFF')
+        event(ledger,unknown,'UNKNOWN',source='synthetic_reconciler')
+        before=audit.snapshot(path)
+        legacy,digest=historical_module('src/verdantrock_leads/multi_source/usage.py',
+                                       'verdantrock_leads.multi_source._d2662_old_writer')
+        old=legacy.UsageLedger(path,initialize=False,clock=lambda:NOW)
+        errors=[]
+        for operation in [lambda:old.reserve('fixture','rekey-run','fixture_request','offline_simulation',0,
+             Limits(max_requests_per_run=9,max_requests_per_day=9,monthly_budget_usd=1)),
+             lambda:old.finish(unknown['usage_id'],'ok')]:
+&gt;           with pytest.raises(sqlite3.DatabaseError) as error:operation()
+                                                               ^^^^^^^^^^^
+
+tests\test_d2662_rollback.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d2662_rollback.py:185: in &lt;lambda&gt;
+    for operation in [lambda:old.reserve('fixture','rekey-run','fixture_request','offline_simulation',0,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;verdantrock_leads.multi_source._d2662_old_writer.UsageLedger object at 0x0000019CC8708980&gt;
+provider = 'fixture', run_id = 'rekey-run', operation = 'fixture_request'
+sku = 'offline_simulation', cost = 0
+limits = Limits(max_requests_per_run=9, max_requests_per_day=9, monthly_budget_usd=Decimal('1'), timeout_seconds=30, retries=0, min_interval_seconds=2, max_response_mb=8)
+
+        self.clock = clock
+        self.reservation_recorder = reservation_recorder
+        if initialize:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.connect() as con:
+                con.execute("CREATE TABLE IF NOT EXISTS provider_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            "provider TEXT NOT NULL, run_id TEXT NOT NULL, created_at TEXT NOT NULL, "
+                            "operation TEXT NOT NULL, sku TEXT NOT NULL, cost_microusd INTEGER NOT NULL, status TEXT NOT NULL, "
+                            "scheduled_at REAL NOT NULL DEFAULT 0)")
+    
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=30)
+    
+    def reserve(self, provider: str, run_id: str, operation: str, sku: str,
+                cost: int, limits: Limits) -&gt; int:
+        """Reserve before sending even retries. SQLite immediate transaction avoids race overspend."""
+        if cost &lt; 0:
+            raise ProviderError("invalid_price")
+        now = self.clock().astimezone(timezone.utc).isoformat() if self.clock else timestamp()
+        with self.connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            _require_legacy_writer(con)
+            # Optional owning application gate shares this reservation transaction.
+            # Legacy providers retain their existing behavior when no gate is set.
+            if self.reservation_guard is not None:
+                self.reservation_guard(con, provider, run_id, operation, cost)
+            count = con.execute("SELECT count(*) FROM provider_usage WHERE provider=? AND run_id=?",
+&gt;                               (provider, run_id)).fetchone()[0]
+E                               verdantrock_leads.multi_source.types.ProviderError: rate_limit_busy
+
+src\verdantrock_leads\multi_source\usage.py:60: ProviderError</failure></testcase></testsuite></testsuites>

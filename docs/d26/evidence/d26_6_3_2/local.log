@@ -1,0 +1,29 @@
+........................................F....                            [100%]
+================================== FAILURES ===================================
+___________ test_committed_target_recovers_by_original_receipt_only ___________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x000002388812D850>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000238853A5220>
+
+    def test_committed_target_recovers_by_original_receipt_only(publication,monkeypatch):
+        from verdantrock_leads.worker.runtime import Worker
+        from verdantrock_leads.worker.contracts import WorkerError
+        worker,adapter,_=approved(publication);original=worker.commit_step
+        def interrupt(identity,token,key,checkpoint,count):
+            if key=='received-ingress-complete':raise WorkerError('interrupted')
+            return original(identity,token,key,checkpoint,count)
+        monkeypatch.setattr(worker,'commit_step',interrupt);Worker(worker).run_once();run=worker.history()[0]
+        receipt=adapter.ingress.receipt('sg_acra',run['execution_id']);assert receipt['committed']
+        monkeypatch.setattr(worker,'commit_step',original)
+        monkeypatch.setattr(adapter.ingress,'persist',lambda *a,**k:pytest.fail('must query original receipt, no new write'))
+>       Worker(worker).run_once();assert worker.run(run['execution_id'])['status']=='completed'
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests\test_d12_worker.py:76: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d12_worker.py::test_committed_target_recovers_by_original_receipt_only
+1 failed, 44 passed in 321.16s (0:05:21)

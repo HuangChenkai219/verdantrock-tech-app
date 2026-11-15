@@ -10,7 +10,7 @@ from ..lead_collection.contracts import CollectionScope, PlanLimits, fingerprint
 from ..b2b_sources.acra.version_binding import FixedSelection
 from ..lead_collection.provider_protocol import ProviderQuery
 
-CODES = {'not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
+CODES = {'queue_guard_upgrade_required','queue_write_scope_required','queue_guard_definition_conflict','not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
     'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
     'authorization_missing','authorization_expired','authorization_revoked','authorization_scope',
     'source_rights','source_version_changed','frequency_limit','run_budget','request_budget','cost_budget',

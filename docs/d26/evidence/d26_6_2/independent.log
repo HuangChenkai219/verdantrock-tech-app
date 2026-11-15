@@ -1,0 +1,51 @@
+F..                                                                      [100%]
+================================== FAILURES ===================================
+________ test_unknown_consumption_and_old_writers_after_code_rollback _________
+
+env = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d2662-independent/test_unknown_consumption_and_o0/worker.sqlite3'), <verdantrock_leads.worker.usage_governance.GovernedUsage object at 0x000002787EDC9BE0>)
+audit = <module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'>
+
+    def test_unknown_consumption_and_old_writers_after_code_rollback(env,audit):
+        from verdantrock_leads.multi_source.config import Limits
+        from verdantrock_leads.multi_source.types import ProviderError
+        from verdantrock_leads.worker.store import Store
+        from verdantrock_leads.worker.contracts import WorkerError
+        path,ledger=env
+        first=reserve(ledger,binding())
+        event(ledger,first,'SEND_INTENT');event(ledger,first,'HANDED_OFF')
+        ledger.transition(first['usage_id'],'CONFIRMED',operation_id=first['operation_id'],
+            evidence_sha256=hashlib.sha256((first['operation_id']+'CONFIRMED').encode()).hexdigest(),
+            evidence_source='synthetic_transport',outcome='success')
+        event(ledger,first,'SETTLED',source='synthetic_reconciler',amount=13)
+        unknown=reserve(ledger,binding('MY',employee=STAFF,trigger='automatic',task='task-b',run='run-b'))
+>       event(ledger,unknown,'SEND_INTENT');event(ledger,unknown,'HANDED_OFF')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d2662_rollback.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d26_3_usage.py:77: in event
+    return ledger.transition(row['usage_id'],state,operation_id=row['operation_id'],
+src\verdantrock_leads\worker\usage_governance.py:256: in transition
+    self._validate_transition(con,row,state,now,evidence)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+con = <sqlite3.Connection object at 0x000002787EDCE2F0>
+row = <sqlite3.Row object at 0x000002787ED7A650>, state = 'SEND_INTENT'
+now = datetime.datetime(2030, 1, 31, 23, 59, tzinfo=datetime.timezone.utc)
+evidence = {'sha256': 'b0dae1a0688dd712e736dcaebffc2c61d9ae879cbf2321c9532659a269e620a2', 'source': 'synthetic_transport', 'decision_id': None, 'amount_microusd': None, ...}
+
+    @staticmethod
+    def _validate_transition(con,row,state,now,evidence):
+        source=evidence['source']
+        if state=='RELEASED' and (row['handed_off'] or source!='synthetic_reconciler' or not evidence['decision_id']):
+            raise ProviderError('release_evidence_required')
+        if state in {'SEND_INTENT','HANDED_OFF'}:
+            binding=parse(BudgetBinding,json.loads(row['binding_json']))
+            if source!='synthetic_transport' or now.timestamp()<row['scheduled_at']:
+>               raise ProviderError('usage_evidence_required')
+E               verdantrock_leads.multi_source.types.ProviderError: usage_evidence_required
+
+src\verdantrock_leads\worker\usage_governance.py:306: ProviderError
+=========================== short test summary info ===========================
+FAILED tests/test_d2662_rollback.py::test_unknown_consumption_and_old_writers_after_code_rollback
+1 failed, 2 passed in 8.27s

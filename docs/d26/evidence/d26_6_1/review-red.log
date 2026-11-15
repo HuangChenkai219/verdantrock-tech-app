@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_network_guard_preserves_first_attempt __________________
+
+audit = <module 'd2661_audit' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'>
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d2661-review-red/test_network_guard_preserves_f0')
+
+    def test_network_guard_preserves_first_attempt(audit, tmp_path):
+        original = tmp_path / 'network-guard.json'
+        original.write_bytes(b'{"attempted_events":[{"blocked":true}]}')
+        before = original.read_bytes()
+>       saved = audit.save_network_guard(tmp_path, [])
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'd2661_audit' has no attribute 'save_network_guard'
+
+tests\test_d2661_migration_audit.py:118: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_d2661_migration_audit.py::test_network_guard_preserves_first_attempt
+1 failed in 6.02s

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="13.298" timestamp="2026-11-13T01:16:20.835209+08:00" hostname="HUANG219"><testcase classname="tests.test_d2662_fix" name="test_plain_connection_has_no_queue_permission" time="1.000" /><testcase classname="tests.test_d2662_fix" name="test_guard_is_atomic_idempotent_and_conflicts" time="1.224"><failure message="AssertionError: assert {'path': 'D:\...e], ...], ...} == {'path': 'D:\...e], ...], ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'schema': [['index', 'sqlite_autoindex_alembic_version_1', 'alembic_version', None], ['index', 'sqlite_autoindex_usag...ge_request_buckets', None], ['index', 'sqlite_autoindex_usage_request_context_1', 'usage_request_context', None], ...]} != {'schema': [['index', 'sqlite_autoindex_alembic_version_1', 'alembic_version', None], ['index', 'sqlite_autoindex_usag...ge_request_buckets', None], ['index', 'sqlite_autoindex_usage_request_context_1', 'usage_request_context', None], ...]}&#10;  {'logical_sha256': 'a7ee9f6caa5a8...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show">env = (&lt;test_d26_2_standing.Harness object at 0x000001ED7A608E10&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...df0760fc2043bdb18242cbbde36c799'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+audit = &lt;module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001ED7A6AEFD0&gt;
+
+    def test_guard_is_atomic_idempotent_and_conflicts(env,audit,monkeypatch):
+        from verdantrock_leads.worker import queue_guard as guard
+        _,service,_,_,_,_=env
+        before=audit.snapshot(service.path)
+        service.store.install_usage_governance(synthetic_company='company')
+&gt;       assert audit.snapshot(service.path)==before
+E       AssertionError: assert {'path': 'D:\...e], ...], ...} == {'path': 'D:\...e], ...], ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'schema': [['index', 'sqlite_autoindex_alembic_version_1', 'alembic_version', None], ['index', 'sqlite_autoindex_usag...ge_request_buckets', None], ['index', 'sqlite_autoindex_usage_request_context_1', 'usage_request_context', None], ...]} != {'schema': [['index', 'sqlite_autoindex_alembic_version_1', 'alembic_version', None], ['index', 'sqlite_autoindex_usag...ge_request_buckets', None], ['index', 'sqlite_autoindex_usage_request_context_1', 'usage_request_context', None], ...]}
+E         {'logical_sha256': 'a7ee9f6caa5a8...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests\test_d2662_fix.py:25: AssertionError</failure></testcase><testcase classname="tests.test_d2662_fix" name="test_scope_expires_and_wrong_operation_denies" time="1.426" /><testcase classname="tests.test_d2662_fix" name="test_old_source_actions_are_rejected_individually" time="2.555" /></testsuite></testsuites>

@@ -1,0 +1,40 @@
+..............................F.....                                     [100%]
+================================== FAILURES ===================================
+______ test_interruption_after_intent_requires_reconciliation_not_resend ______
+
+env = (<test_d26_2_standing.Harness object at 0x00000246D32422B0>, <verdantrock_leads.worker.service.WorkerService object at...7ea8ef84180b749b20ae91bb1f67109'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_interruption_after_intent_requires_reconciliation_not_resend(env):
+        m,service,fence,transport,plan,_=env
+        context=claimed(env)
+        ticket=fence.prepare(context)
+        m.now+=timedelta(seconds=31)
+>       assert service.recover()==1
+               ^^^^^^^^^^^^^^^^^
+
+tests\test_d26_4_fence.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\worker\service.py:620: in recover
+    outcome=self.execution_fence.recover(con,r)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\worker\execution_fence.py:422: in recover
+    self._unknown(con,prior)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.execution_fence.ExecutionFence object at 0x00000246D32F33F0>
+con = <verdantrock_leads.worker.queue_guard.QueueConnection object at 0x0000024692DB71D0>
+prior = <sqlite3.Row object at 0x00000246D2F68580>
+
+    def _unknown(self,con,prior):
+        row=self.ledger._request(con,prior['usage_id'])
+        if row['state'] in {'SEND_INTENT','HANDED_OFF'}:
+            self.ledger.transition(prior['usage_id'],'UNKNOWN',operation_id=prior['operation_id'],
+                evidence_sha256=fingerprint(dict(operation_id=prior['operation_id'],outcome='unverified')),
+                evidence_source='synthetic_reconciler',connection=con)
+>           con.execute('UPDATE worker_execution_refs SET intent_sha256=NULL WHERE run_id=?',(prior['run_id'],))
+E           sqlite3.IntegrityError: queue_write_scope_required
+
+src\verdantrock_leads\worker\execution_fence.py:414: IntegrityError
+=========================== short test summary info ===========================
+FAILED tests/test_d26_4_fence.py::test_interruption_after_intent_requires_reconciliation_not_resend
+1 failed, 35 passed in 129.71s (0:02:09)

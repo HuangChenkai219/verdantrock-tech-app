@@ -1,0 +1,1942 @@
+[
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_actual_revocation_blocks_0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "9f736d1d-5852-5d1a-b7a4-18225bf46277",
+        "plan_id": "db16b647-6eb0-404a-a9d0-b66e965adf47",
+        "occurrence_key": "manual:owner-trigger-633464a6-4a90-42c4-9788-368cd2d40da6",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_14c660dd-59fa-58d8-921d-99a48353d76f",
+        "status": "running",
+        "created_at": "2026-11-13T05:00:41.120962+00:00",
+        "started_at": "2026-11-13T05:00:41.302686+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-11-13T05:00:41.302686+00:00",
+        "lease_owner": "test",
+        "lease_until": 1794546071.302686,
+        "deadline": 1794546101.302686,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "efaf0e058e5d2d33f8b1b49ebfdf57c241618ad2d98bd5a636b07539b0939063",
+        "locked_hash": "6189e0f12b944fa9903cea91e0e49724ff91639b41af43053b95383ee0851710",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-d17d4cf9-9212-4311-b5f7-541dcf8fb370",
+        "actor": "3d94440f-0d1b-4a55-9e6e-6bcb34147adf",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "dc2f04949cd467d091147c5c563bbd7372c329752bc89df65586af98aa9d92a4",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"db16b647-6eb0-404a-a9d0-b66e965adf47\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T05:00:40.867364+00:00"
+      },
+      {
+        "operation_id": "m32-bind-59ae77ed-a9c5-4e6b-ae7a-2dbda1594e96",
+        "actor": "3d94440f-0d1b-4a55-9e6e-6bcb34147adf",
+        "command": "m3_2_bind",
+        "target_id": "db16b647-6eb0-404a-a9d0-b66e965adf47",
+        "payload_hash": "cbf9db403413239a3fa6d7c3b0f136ea6f8c9e2dcdc78c79c0c2bb118642e8e5",
+        "result_json": "{\"plan_id\": \"db16b647-6eb0-404a-a9d0-b66e965adf47\", \"authorization_id\": \"m2_owner_14c660dd-59fa-58d8-921d-99a48353d76f\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"68ffbe4e-3077-49c8-afc4-6d9c6e272201\"}",
+        "created_at": "2026-11-13T05:00:41.082345+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T05:00:41.081719+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "9f736d1d-5852-5d1a-b7a4-18225bf46277",
+        "code": "queued",
+        "created_at": "2026-11-13T05:00:41.122175+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "9f736d1d-5852-5d1a-b7a4-18225bf46277",
+        "code": "claimed",
+        "created_at": "2026-11-13T05:00:41.304328+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "9f736d1d-5852-5d1a-b7a4-18225bf46277",
+        "code": "version_locked",
+        "created_at": "2026-11-13T05:00:41.596987+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_actual_worker_state_not_q0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "2b4aa734-b7a8-580c-bf51-ef60c9504a0e",
+        "plan_id": "aa75fd97-42db-4013-904a-35b386e46fa0",
+        "occurrence_key": "manual:owner-trigger-a80f93f9-50ee-417d-ba89-0ac00b8de150",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_7acc8ba5-e141-5522-8c93-4c42e0737ad2",
+        "status": "failed",
+        "created_at": "2026-11-13T04:58:02.067410+00:00",
+        "started_at": "2026-11-13T04:58:02.240571+00:00",
+        "ended_at": "2026-11-13T04:58:02.258482+00:00",
+        "heartbeat_at": "2026-11-13T04:58:02.240571+00:00",
+        "lease_owner": "test",
+        "lease_until": null,
+        "deadline": 1794545942.240571,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": null,
+        "locked_hash": null,
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"2b4aa734-b7a8-580c-bf51-ef60c9504a0e\",\"task_id\":\"aa75fd97-42db-4013-904a-35b386e46fa0\",\"plan_id\":\"aa75fd97-42db-4013-904a-35b386e46fa0\",\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"authorization_id\":\"m2_owner_7acc8ba5-e141-5522-8c93-4c42e0737ad2\",\"status\":\"failed\",\"actual_requests\":0,\"processed_records\":0,\"known_total_records\":null,\"synthetic\":true}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-9afc3b8c-a0cb-4d9d-b53c-212bc1c7800b",
+        "actor": "1aeae141-e4ba-4ca3-ab78-0f3360f30e18",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "fda58f202337cdd733414cc66e177435d9924ba9a6f49ca0633d5b0256d24187",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"aa75fd97-42db-4013-904a-35b386e46fa0\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T04:58:01.791337+00:00"
+      },
+      {
+        "operation_id": "m32-bind-ceca4f40-9797-4202-9008-61d82f359d98",
+        "actor": "1aeae141-e4ba-4ca3-ab78-0f3360f30e18",
+        "command": "m3_2_bind",
+        "target_id": "aa75fd97-42db-4013-904a-35b386e46fa0",
+        "payload_hash": "a76cee71053c4e188c4b943c29e4bd8a4f91f9f6c4b8800bb0f63e5034195b23",
+        "result_json": "{\"plan_id\": \"aa75fd97-42db-4013-904a-35b386e46fa0\", \"authorization_id\": \"m2_owner_7acc8ba5-e141-5522-8c93-4c42e0737ad2\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"8b564d5f-d2eb-43e5-bccc-b0d326355719\"}",
+        "created_at": "2026-11-13T04:58:02.029607+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T04:58:02.028909+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "2b4aa734-b7a8-580c-bf51-ef60c9504a0e",
+        "code": "queued",
+        "created_at": "2026-11-13T04:58:02.069017+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "2b4aa734-b7a8-580c-bf51-ef60c9504a0e",
+        "code": "claimed",
+        "created_at": "2026-11-13T04:58:02.242251+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "2b4aa734-b7a8-580c-bf51-ef60c9504a0e",
+        "code": "completed",
+        "created_at": "2026-11-13T04:58:02.259511+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_actual_worker_state_not_q1\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "56edc567-30d5-5114-8081-49d633957b5e",
+        "plan_id": "5ed9577d-50e5-458e-96c0-2568bca3bba5",
+        "occurrence_key": "manual:owner-trigger-29232f94-efc6-4b7e-92b4-9417ab860e0a",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_8823c2bb-dd59-5272-82e4-0f6b19603383",
+        "status": "needs_reconciliation",
+        "created_at": "2026-11-13T04:58:18.084230+00:00",
+        "started_at": "2026-11-13T04:58:18.442937+00:00",
+        "ended_at": "2026-11-13T04:58:18.472478+00:00",
+        "heartbeat_at": "2026-11-13T04:58:18.442937+00:00",
+        "lease_owner": "test",
+        "lease_until": null,
+        "deadline": 1794545958.442937,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": null,
+        "locked_hash": null,
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"56edc567-30d5-5114-8081-49d633957b5e\",\"task_id\":\"5ed9577d-50e5-458e-96c0-2568bca3bba5\",\"plan_id\":\"5ed9577d-50e5-458e-96c0-2568bca3bba5\",\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"authorization_id\":\"m2_owner_8823c2bb-dd59-5272-82e4-0f6b19603383\",\"status\":\"blocked\",\"actual_requests\":0,\"processed_records\":0,\"known_total_records\":null,\"synthetic\":true}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-f4a09ea3-ef77-41e6-b4fa-46123d44df15",
+        "actor": "7ba4889f-b684-410d-9397-88bf9133ddbc",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "5c225cdf06bede5af3079c518225629860793ed2e03f8127ce49b30bb6f3aaa6",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"5ed9577d-50e5-458e-96c0-2568bca3bba5\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T04:58:17.642566+00:00"
+      },
+      {
+        "operation_id": "m32-bind-c8ba77e6-4d00-4fb2-9809-a2becbf02bc7",
+        "actor": "7ba4889f-b684-410d-9397-88bf9133ddbc",
+        "command": "m3_2_bind",
+        "target_id": "5ed9577d-50e5-458e-96c0-2568bca3bba5",
+        "payload_hash": "db1c6f01a54a2205df2b1199c6ac3da4c257152da7f2dca61ef2d6a14c7f165d",
+        "result_json": "{\"plan_id\": \"5ed9577d-50e5-458e-96c0-2568bca3bba5\", \"authorization_id\": \"m2_owner_8823c2bb-dd59-5272-82e4-0f6b19603383\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"c442d003-4a1a-418c-8120-2f7f523dbddf\"}",
+        "created_at": "2026-11-13T04:58:18.033508+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T04:58:18.033076+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "56edc567-30d5-5114-8081-49d633957b5e",
+        "code": "queued",
+        "created_at": "2026-11-13T04:58:18.085576+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "56edc567-30d5-5114-8081-49d633957b5e",
+        "code": "claimed",
+        "created_at": "2026-11-13T04:58:18.448696+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "56edc567-30d5-5114-8081-49d633957b5e",
+        "code": "completed",
+        "created_at": "2026-11-13T04:58:18.475161+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_cached_queue_acknowledgme0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "67ed4e62-8f40-58a0-90c2-ca655d45a2b8",
+        "plan_id": "d6c6aa24-89aa-4319-97e7-b7ac93f5fb31",
+        "occurrence_key": "manual:owner-trigger-f1aee32b-acd8-42ee-8b06-bed9d6a06890",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_2c895b22-45d4-5028-902c-656e6737dbfb",
+        "status": "needs_reconciliation",
+        "created_at": "2026-11-13T04:59:16.366591+00:00",
+        "started_at": "2026-11-13T04:59:16.723247+00:00",
+        "ended_at": "2026-11-13T04:59:16.755448+00:00",
+        "heartbeat_at": "2026-11-13T04:59:16.723247+00:00",
+        "lease_owner": "test",
+        "lease_until": null,
+        "deadline": 1794546016.723247,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": null,
+        "locked_hash": null,
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"67ed4e62-8f40-58a0-90c2-ca655d45a2b8\",\"task_id\":\"d6c6aa24-89aa-4319-97e7-b7ac93f5fb31\",\"plan_id\":\"d6c6aa24-89aa-4319-97e7-b7ac93f5fb31\",\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"authorization_id\":\"m2_owner_2c895b22-45d4-5028-902c-656e6737dbfb\",\"status\":\"blocked\",\"actual_requests\":0,\"processed_records\":0,\"known_total_records\":null,\"synthetic\":true}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-b8c6c56c-c133-4672-b068-d42b8d0f4dd8",
+        "actor": "f8c48042-41d1-4221-aee4-3877e9eb99ed",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "1742bf68ae220bce6c47866d4adc3fd43766a343ee7847d548b6bf63417da424",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"d6c6aa24-89aa-4319-97e7-b7ac93f5fb31\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T04:59:15.870463+00:00"
+      },
+      {
+        "operation_id": "m32-bind-f19e5346-7914-4eec-ad42-a26376c62320",
+        "actor": "f8c48042-41d1-4221-aee4-3877e9eb99ed",
+        "command": "m3_2_bind",
+        "target_id": "d6c6aa24-89aa-4319-97e7-b7ac93f5fb31",
+        "payload_hash": "13a9d9ddf14bd53ad88cc7d64d881045ff19d4c670710272292b9ffd6e1e0387",
+        "result_json": "{\"plan_id\": \"d6c6aa24-89aa-4319-97e7-b7ac93f5fb31\", \"authorization_id\": \"m2_owner_2c895b22-45d4-5028-902c-656e6737dbfb\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"816b49a0-59b5-4b6c-bf57-1d44c5c49dc3\"}",
+        "created_at": "2026-11-13T04:59:16.303927+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T04:59:16.303319+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "67ed4e62-8f40-58a0-90c2-ca655d45a2b8",
+        "code": "queued",
+        "created_at": "2026-11-13T04:59:16.369503+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "67ed4e62-8f40-58a0-90c2-ca655d45a2b8",
+        "code": "claimed",
+        "created_at": "2026-11-13T04:59:16.729512+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "67ed4e62-8f40-58a0-90c2-ca655d45a2b8",
+        "code": "completed",
+        "created_at": "2026-11-13T04:59:16.757269+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_corrupt_target_receipt_re0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "c8b47510-c6e5-5c78-8078-fcbc8a1327fe",
+        "plan_id": "50b4ac10-fd21-434e-aa5d-0f6d346ca680",
+        "occurrence_key": "manual:owner-trigger-86569c80-1c73-4902-9177-ae5f6c9d9112",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_70b5c93b-2816-533b-961c-c5b6708623d2",
+        "status": "running",
+        "created_at": "2026-11-13T04:59:39.574307+00:00",
+        "started_at": "2026-11-13T04:59:39.889546+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-11-13T04:59:39.889546+00:00",
+        "lease_owner": "test",
+        "lease_until": 1794546009.889546,
+        "deadline": 1794546039.889546,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "19b4ab1f1dd28ef22f7316eb5f6ee8ca87a401b3885f70c081552a3c66c8a995",
+        "locked_hash": "2cdb46f1fd99692a4249250085f2c65a0a20f42a3a8909c2106eb900a1e43037",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-99f492ff-89c3-4766-9d58-2f06db023059",
+        "actor": "83f4eb11-de9b-463f-91e4-8a862d0f5f10",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "3f408dd3c09cc36baf53b7eb7f5cd87e914116c8b5de84ba40d4d88f26350104",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"50b4ac10-fd21-434e-aa5d-0f6d346ca680\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T04:59:39.115157+00:00"
+      },
+      {
+        "operation_id": "m32-bind-480ceaeb-d36d-4790-a7e8-31c3fb3994bb",
+        "actor": "83f4eb11-de9b-463f-91e4-8a862d0f5f10",
+        "command": "m3_2_bind",
+        "target_id": "50b4ac10-fd21-434e-aa5d-0f6d346ca680",
+        "payload_hash": "c196897036d5b2847304a1ee45ee08264d41c5567f69b7324c758212f6184f4a",
+        "result_json": "{\"plan_id\": \"50b4ac10-fd21-434e-aa5d-0f6d346ca680\", \"authorization_id\": \"m2_owner_70b5c93b-2816-533b-961c-c5b6708623d2\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"643dfa99-b9c7-45e7-a617-551a5a68d241\"}",
+        "created_at": "2026-11-13T04:59:39.526732+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T04:59:39.526047+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "c8b47510-c6e5-5c78-8078-fcbc8a1327fe",
+        "code": "queued",
+        "created_at": "2026-11-13T04:59:39.576155+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "c8b47510-c6e5-5c78-8078-fcbc8a1327fe",
+        "code": "claimed",
+        "created_at": "2026-11-13T04:59:39.891885+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "c8b47510-c6e5-5c78-8078-fcbc8a1327fe",
+        "code": "version_locked",
+        "created_at": "2026-11-13T04:59:40.729625+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_corrupt_target_receipt_re1\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "20226479-fad1-5b72-8a96-c6d10bbe7f29",
+        "plan_id": "df01ddc7-404a-4864-8ea4-12a322445750",
+        "occurrence_key": "manual:owner-trigger-81dd04bc-306d-4b69-8d2b-5fe9232511d8",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_d51a7add-bb26-5c1c-b70a-f62cb5ae6f69",
+        "status": "running",
+        "created_at": "2026-11-13T05:00:05.450352+00:00",
+        "started_at": "2026-11-13T05:00:05.957123+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-11-13T05:00:05.957123+00:00",
+        "lease_owner": "test",
+        "lease_until": 1794546035.957123,
+        "deadline": 1794546065.957123,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "2fc870c4895ae720fba26ef79ed9346cb9787faf6dd48cd03ef487cfda118575",
+        "locked_hash": "eb536134547b3df066e6e7e858432856bf35a35a70c8e6a9c5eb18b861a3866d",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-8e31459e-b31a-479a-963c-8306da134a6d",
+        "actor": "9c7df2bb-39f9-4e1a-a31b-f1665fb0b591",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "12fcce7f702490d0ed5ee18fb23fffd25cf7f413293ff8ce0406e0526444ec8f",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"df01ddc7-404a-4864-8ea4-12a322445750\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T05:00:04.896877+00:00"
+      },
+      {
+        "operation_id": "m32-bind-cdc57321-cb77-4e3c-945c-0e88218888c1",
+        "actor": "9c7df2bb-39f9-4e1a-a31b-f1665fb0b591",
+        "command": "m3_2_bind",
+        "target_id": "df01ddc7-404a-4864-8ea4-12a322445750",
+        "payload_hash": "7758ecbee31e6e08d64510b045cd9bb62f9284627134b9c2e8a0ab6042fa4c33",
+        "result_json": "{\"plan_id\": \"df01ddc7-404a-4864-8ea4-12a322445750\", \"authorization_id\": \"m2_owner_d51a7add-bb26-5c1c-b70a-f62cb5ae6f69\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"019b7c4e-7f38-4b91-b976-bb7876351f56\"}",
+        "created_at": "2026-11-13T05:00:05.387736+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T05:00:05.387112+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "20226479-fad1-5b72-8a96-c6d10bbe7f29",
+        "code": "queued",
+        "created_at": "2026-11-13T05:00:05.452318+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "20226479-fad1-5b72-8a96-c6d10bbe7f29",
+        "code": "claimed",
+        "created_at": "2026-11-13T05:00:05.960233+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "20226479-fad1-5b72-8a96-c6d10bbe7f29",
+        "code": "version_locked",
+        "created_at": "2026-11-13T05:00:06.485921+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_corrupt_target_receipt_re2\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "0387fe80-d2e9-560b-877f-0a29585d1944",
+        "plan_id": "8a65a6ff-d3eb-4f74-ac70-cfff19bed1d5",
+        "occurrence_key": "manual:owner-trigger-f71adfbf-ce33-4d83-9963-4061e3d04da8",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_23dfc142-1c59-5e57-8d88-2f9a2d116a60",
+        "status": "running",
+        "created_at": "2026-11-13T05:00:27.150746+00:00",
+        "started_at": "2026-11-13T05:00:27.356384+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-11-13T05:00:27.356384+00:00",
+        "lease_owner": "test",
+        "lease_until": 1794546057.356384,
+        "deadline": 1794546087.356384,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "4c944f2634804a3c569e429e41b51e6516f418ea76165d1feb79bd14683dedd5",
+        "locked_hash": "7dfb46b895450143605b2b5f37a3cf2be69de05f4b8e7abcf36fc033c0ad16a6",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-7e4eb274-dead-4883-8fec-788750e2e387",
+        "actor": "04ce8412-e333-4169-8c73-7c3c37c3f9ef",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "7cbe3625885edc7602599c74b07138d2579401c2f3d61bd795f763aa59eaf220",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"8a65a6ff-d3eb-4f74-ac70-cfff19bed1d5\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T05:00:26.883461+00:00"
+      },
+      {
+        "operation_id": "m32-bind-16c36bc9-6d61-4ad6-b8e6-6390d961cbb7",
+        "actor": "04ce8412-e333-4169-8c73-7c3c37c3f9ef",
+        "command": "m3_2_bind",
+        "target_id": "8a65a6ff-d3eb-4f74-ac70-cfff19bed1d5",
+        "payload_hash": "d31bc119678ec6230dfeb4bc3c399b1ea54e106c9f931d71f8f38b9991614379",
+        "result_json": "{\"plan_id\": \"8a65a6ff-d3eb-4f74-ac70-cfff19bed1d5\", \"authorization_id\": \"m2_owner_23dfc142-1c59-5e57-8d88-2f9a2d116a60\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"6f674777-8808-4db2-8dbf-b9c09e6b7347\"}",
+        "created_at": "2026-11-13T05:00:27.110259+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T05:00:27.109897+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "0387fe80-d2e9-560b-877f-0a29585d1944",
+        "code": "queued",
+        "created_at": "2026-11-13T05:00:27.152326+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "0387fe80-d2e9-560b-877f-0a29585d1944",
+        "code": "claimed",
+        "created_at": "2026-11-13T05:00:27.359224+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "0387fe80-d2e9-560b-877f-0a29585d1944",
+        "code": "version_locked",
+        "created_at": "2026-11-13T05:00:27.755094+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_partial_publication_witho0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-fe6c0a9f-acfb-4793-a441-2f0f88f0d6d9",
+        "actor": "43349827-f8cd-4d89-a0cc-03a89dcaa5b1",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "76def034e944e1c88e6ae92e77af006610f07837d0c11d346cc87e2ece74818d",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"05a66515-d132-438b-801c-da07d4ae58f1\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T04:58:35.941588+00:00"
+      },
+      {
+        "operation_id": "m32-bind-24fd53a0-a3d2-4383-a3d6-99c4035065aa",
+        "actor": "43349827-f8cd-4d89-a0cc-03a89dcaa5b1",
+        "command": "m3_2_bind",
+        "target_id": "05a66515-d132-438b-801c-da07d4ae58f1",
+        "payload_hash": "ea29c5d9e92e501e0d2856714377a46e40b160c0917930d7babccf470a74da45",
+        "result_json": "{\"plan_id\": \"05a66515-d132-438b-801c-da07d4ae58f1\", \"authorization_id\": \"m2_owner_43c6100f-99ac-5b97-910a-25499b6b476d\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"1ce27b14-7b2b-438b-bfd5-f831d80fa557\"}",
+        "created_at": "2026-11-13T04:58:36.220303+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T04:58:36.219904+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-owner-final\\test_verified_target_pending_t0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "plan_id": "028ab151-e586-43cb-9ee1-35994d89efc2",
+        "occurrence_key": "manual:owner-trigger-a9ddbfd1-6bf8-438d-a6c3-c33f780b7248",
+        "trigger_kind": "manual",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":10,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc",
+        "authorization_id": "m2_owner_1a11b819-d37d-5780-b75e-9ded7161989a",
+        "status": "completed",
+        "created_at": "2026-11-13T04:58:53.159418+00:00",
+        "started_at": "2026-11-13T04:58:53.440906+00:00",
+        "ended_at": "2026-11-13T04:58:55.166132+00:00",
+        "heartbeat_at": "2026-11-13T04:58:53.440906+00:00",
+        "lease_owner": "test",
+        "lease_until": null,
+        "deadline": 1794545993.440906,
+        "cancel_requested": 0,
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "source_version": "03c37685506ea9203fc7c55a8e02768efb1e9b401786ddb07f2d1959179701fb",
+        "locked_hash": "65c1092253fa58b0748ddd7023cf6bd3e085a782345f8c3f0100020b65520395",
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"5951eb47-5608-57af-97cd-3745053465c4\",\"task_id\":\"028ab151-e586-43cb-9ee1-35994d89efc2\",\"plan_id\":\"028ab151-e586-43cb-9ee1-35994d89efc2\",\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"authorization_id\":\"m2_owner_1a11b819-d37d-5780-b75e-9ded7161989a\",\"status\":\"completed\",\"actual_requests\":0,\"processed_records\":1,\"known_total_records\":null,\"synthetic\":true}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [
+      {
+        "run_id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "step_key": "received-ingress-complete",
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "result_count": 1
+      }
+    ],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-04c1c34f-70ee-4bbe-91f4-4f2c4f95175b",
+        "actor": "e098f1a3-68e1-4b27-af77-812f73673e4e",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "714d087dd3c257d48addb42fcc0fde358d58a7f7b32ec6140faf8b6c782f2054",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-11-14T01:00:02.000000+00:00\",\"plan_id\":\"028ab151-e586-43cb-9ee1-35994d89efc2\",\"revision\":1,\"scope_hash\":\"ec3a3fb9a5416e6e2385cb0cf62b318e122124d0a14d14ca0c272cead6e456cc\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":10,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-11-13T04:58:52.608742+00:00"
+      },
+      {
+        "operation_id": "m32-bind-b6798c1e-c379-4d58-a84f-9904ff5752c5",
+        "actor": "e098f1a3-68e1-4b27-af77-812f73673e4e",
+        "command": "m3_2_bind",
+        "target_id": "028ab151-e586-43cb-9ee1-35994d89efc2",
+        "payload_hash": "938efba3565572e68a7913586db6c259418664577b3a85401a72d532159859b0",
+        "result_json": "{\"plan_id\": \"028ab151-e586-43cb-9ee1-35994d89efc2\", \"authorization_id\": \"m2_owner_1a11b819-d37d-5780-b75e-9ded7161989a\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"7c6e2d96-880e-47ef-9b39-c6a3d616d8d3\"}",
+        "created_at": "2026-11-13T04:58:53.101534+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-11-13T04:58:53.100947+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "code": "queued",
+        "created_at": "2026-11-13T04:58:53.161315+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "code": "claimed",
+        "created_at": "2026-11-13T04:58:53.446992+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "code": "version_locked",
+        "created_at": "2026-11-13T04:58:53.866019+00:00"
+      },
+      {
+        "id": 6,
+        "run_id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "code": "checkpoint",
+        "created_at": "2026-11-13T04:58:54.834279+00:00"
+      },
+      {
+        "id": 7,
+        "run_id": "5951eb47-5608-57af-97cd-3745053465c4",
+        "code": "completed",
+        "created_at": "2026-11-13T04:58:55.168678+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_committed_target_recovers0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "plan_id": "79c56964-75ac-4072-bb2e-57bd0b5fc6ae",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_47121bc0-06cd-5b43-92b6-43ccef17dc3d",
+        "status": "completed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": "2026-10-15T01:00:02.000000+00:00",
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "690c7ba6-a746-48d3-bcb7-34aa0791903e",
+        "lease_until": null,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "source_version": "a93eaea055b1c391bbf4ec9a31675ccefd00defce7317f8e0d88caaac0b12711",
+        "locked_hash": "c52638d5c7171d0c85315c387156bb36a8637a9a85aab3384e24b307949c323a",
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"d001825c-a2fa-5e98-aadd-690da740d274\",\"task_id\":\"79c56964-75ac-4072-bb2e-57bd0b5fc6ae\",\"plan_id\":\"79c56964-75ac-4072-bb2e-57bd0b5fc6ae\",\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"authorization_id\":\"m2_fixture_47121bc0-06cd-5b43-92b6-43ccef17dc3d\",\"status\":\"completed\",\"actual_requests\":0,\"processed_records\":1,\"known_total_records\":null,\"synthetic\":true}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [
+      {
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "step_key": "received-ingress-intent",
+        "checkpoint_json": "{\"observed_count\":0,\"offset\":1,\"step\":0}",
+        "result_count": 0
+      },
+      {
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "step_key": "received-ingress-complete",
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "result_count": 1
+      }
+    ],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-7ad525c6-b9a3-438c-821b-b3d5b52eeef5",
+        "actor": "d53e8838-ef03-41f0-8ce1-be89b3e7cd14",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "2acd73b1a986bee976a6e74eb21550b0b7c8783236ecc6817de6b48c17e593f2",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"79c56964-75ac-4072-bb2e-57bd0b5fc6ae\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-7215724e-7759-4abb-9801-9f993714c2d5",
+        "actor": "d53e8838-ef03-41f0-8ce1-be89b3e7cd14",
+        "command": "m3_2_bind",
+        "target_id": "79c56964-75ac-4072-bb2e-57bd0b5fc6ae",
+        "payload_hash": "670dc107ad0bebf37aa06de4571c648a379919948db3af6e1ae6cb96822ef151",
+        "result_json": "{\"plan_id\": \"79c56964-75ac-4072-bb2e-57bd0b5fc6ae\", \"authorization_id\": \"m2_fixture_47121bc0-06cd-5b43-92b6-43ccef17dc3d\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"11c4a065-bc11-4fdf-981c-d6300d05b642\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 6,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 7,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "worker_stopped",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 8,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 9,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 10,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 11,
+        "run_id": "d001825c-a2fa-5e98-aadd-690da740d274",
+        "code": "completed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_invalid_authority_cannot_0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "39c0c6e5-0c8a-5002-b404-937c71952fce",
+        "plan_id": "a77461eb-f43f-4061-8eea-1bfc056dc8de",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_ae4a8505-cd3d-5109-b6f4-c86084e51fa9",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "dd11c3ed9e06c358844496251b69873c5a96a883c914409d47bc787e80b2198b",
+        "locked_hash": "1ebb77b9506a91cef88b797a6289a939a8a630ead9977815af3759049c1245a3",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-b40d24a9-3c8a-4ead-8666-e569bd8cdb2d",
+        "actor": "18608f38-762f-47c4-92e5-6b8ce3a7215d",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "315e0bfaeb6979ac00bee93587a068e199fe2bebf921e7828d25d52c09558cfb",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"a77461eb-f43f-4061-8eea-1bfc056dc8de\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-d201f732-d03d-4606-bbd8-5f83d085a0ea",
+        "actor": "18608f38-762f-47c4-92e5-6b8ce3a7215d",
+        "command": "m3_2_bind",
+        "target_id": "a77461eb-f43f-4061-8eea-1bfc056dc8de",
+        "payload_hash": "838d7651cef7be2ca0bd4e91d53fc15ca85e7683aea2390a061b81d6f6d1d3c1",
+        "result_json": "{\"plan_id\": \"a77461eb-f43f-4061-8eea-1bfc056dc8de\", \"authorization_id\": \"m2_fixture_ae4a8505-cd3d-5109-b6f4-c86084e51fa9\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"5d083163-5954-4fe8-a06e-7fbb47d89417\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "39c0c6e5-0c8a-5002-b404-937c71952fce",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "39c0c6e5-0c8a-5002-b404-937c71952fce",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "39c0c6e5-0c8a-5002-b404-937c71952fce",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_invalid_authority_cannot_1\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "a091de62-68f9-5cac-a930-65eccf8ef794",
+        "plan_id": "91d3bd6d-901b-46ac-a4fb-5b99398b939e",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_9908fa2d-03df-5a0e-a28c-d9499c56753d",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "7eecbda73a05f2b0bc7df51a830aadc961e1214aa423b9d0581211194ccd7b8c",
+        "locked_hash": "77db202b1497d7f01d9eff3c3c9371d902d37ba61c047de96abd40fa134aae63",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-83fec098-ed6f-4053-af4a-0d7c0b2ec3e8",
+        "actor": "021e92cf-9e7e-4e0b-90e3-fe3dbc2d4dc2",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "c43e538fe9deab99f8b3239389d011aac3d652679dda6f9954c3264f491c5fcc",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"91d3bd6d-901b-46ac-a4fb-5b99398b939e\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-173ee34f-2e0c-42a8-a99d-7d757a23f8db",
+        "actor": "021e92cf-9e7e-4e0b-90e3-fe3dbc2d4dc2",
+        "command": "m3_2_bind",
+        "target_id": "91d3bd6d-901b-46ac-a4fb-5b99398b939e",
+        "payload_hash": "f0b35c18c77233178252c3d5ad99983f57ff417373a8e797062b2267e716d071",
+        "result_json": "{\"plan_id\": \"91d3bd6d-901b-46ac-a4fb-5b99398b939e\", \"authorization_id\": \"m2_fixture_9908fa2d-03df-5a0e-a28c-d9499c56753d\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"f487f860-d65c-4d1e-a3c5-1fa59a26d082\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "a091de62-68f9-5cac-a930-65eccf8ef794",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "a091de62-68f9-5cac-a930-65eccf8ef794",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "a091de62-68f9-5cac-a930-65eccf8ef794",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_mismatched_receipt_reject0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "d55cbbcd-1381-591b-a7d8-3f1dc9e379f7",
+        "plan_id": "d1ee804d-26a0-424c-a48a-ee7941889746",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_d67387d4-d2dd-5d7c-8f07-15f9064bf857",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "2234b0c398ac72dcf2e675a5535dbdb944099ab5c365cf36d2c5bc8d5fde8717",
+        "locked_hash": "e9c6f645450699201c0872737237686220f15943755683faefa182285a3f0100",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-fe570b05-108b-465e-969e-7cca96794e13",
+        "actor": "f950be8c-0d61-43b0-84de-71fa008720aa",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "e77e8b1e7786592a05141a5ad3a3c2713b39c07fb7c51a7fcf61ddfb613ef4f7",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"d1ee804d-26a0-424c-a48a-ee7941889746\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-17ed12db-4bde-4cbe-9a71-cf96cb6f373d",
+        "actor": "f950be8c-0d61-43b0-84de-71fa008720aa",
+        "command": "m3_2_bind",
+        "target_id": "d1ee804d-26a0-424c-a48a-ee7941889746",
+        "payload_hash": "7e348b47f4f94e9639966bf44cceec5bfc9e83417aed7ca02997518a8f979fa5",
+        "result_json": "{\"plan_id\": \"d1ee804d-26a0-424c-a48a-ee7941889746\", \"authorization_id\": \"m2_fixture_d67387d4-d2dd-5d7c-8f07-15f9064bf857\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"e739c080-baad-4653-8809-493a72519369\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "d55cbbcd-1381-591b-a7d8-3f1dc9e379f7",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "d55cbbcd-1381-591b-a7d8-3f1dc9e379f7",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "d55cbbcd-1381-591b-a7d8-3f1dc9e379f7",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_mismatched_receipt_reject1\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "f8c8ee41-1033-51c2-85b2-75a741e3aeb8",
+        "plan_id": "12ed39c7-2870-4476-b940-d70990317926",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_a07ba6d5-9d52-5afa-87a4-e2a17181100f",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "50c8d4974e767f40cfceb0e40e33227ddd5d7486b7f74b6ddd44c8fc93c3c6a6",
+        "locked_hash": "59eb012161da4ba8d075c39ef240bdfcb4a4470b9ca9d5c3a6c9aa21d104574d",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-bf720e22-e9d6-4e33-bb7b-12582ca3a888",
+        "actor": "d171e6c6-0cfb-43fe-b276-b2e4a6afd972",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "2025668739cfd815b360f2fd238403cd09d3bff4610a6ef33cbbd3eda7145b79",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"12ed39c7-2870-4476-b940-d70990317926\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-b2abd522-5552-4461-8e42-75aed05b9523",
+        "actor": "d171e6c6-0cfb-43fe-b276-b2e4a6afd972",
+        "command": "m3_2_bind",
+        "target_id": "12ed39c7-2870-4476-b940-d70990317926",
+        "payload_hash": "b6fee30e62b92548e1c9c0bff256227dfda4be3d35bcdd04b72ec8e7b95c926b",
+        "result_json": "{\"plan_id\": \"12ed39c7-2870-4476-b940-d70990317926\", \"authorization_id\": \"m2_fixture_a07ba6d5-9d52-5afa-87a4-e2a17181100f\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"5f7a348e-fd11-4082-a4a8-acd985546a79\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "f8c8ee41-1033-51c2-85b2-75a741e3aeb8",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "f8c8ee41-1033-51c2-85b2-75a741e3aeb8",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "f8c8ee41-1033-51c2-85b2-75a741e3aeb8",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_mismatched_receipt_reject2\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "c6000e0f-f64a-5049-99ed-dda315bc5b04",
+        "plan_id": "72cebf69-324a-45a0-9eb5-a4a2d593ca30",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_76d71d3e-7ed2-5e18-881b-cb512cfe03e5",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "0dfd3b09dbc8951479eddaba79f05f1f51cf15e3f41e0469f3b5c1b9d7be0e09",
+        "locked_hash": "5e1f3d169233962c9cbd5f26294df9365641f8b65e0d1524646208ec4ffbc6b7",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-ca2cfb00-3160-4bb0-9110-26df1da4c571",
+        "actor": "674ab2a1-2bbe-49db-8114-9a394ffd1bcb",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "e0d5a4f635ab4ad4adfe36b33cddc79f38e5c7efd10936d35f6db4a5511d0007",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"72cebf69-324a-45a0-9eb5-a4a2d593ca30\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-8104f360-6b68-469c-86b4-0e2ddbe292e6",
+        "actor": "674ab2a1-2bbe-49db-8114-9a394ffd1bcb",
+        "command": "m3_2_bind",
+        "target_id": "72cebf69-324a-45a0-9eb5-a4a2d593ca30",
+        "payload_hash": "f25041297bf8056b00a4114d77e31e69fcd7245c38d49fb16d3acf51e7bbb15d",
+        "result_json": "{\"plan_id\": \"72cebf69-324a-45a0-9eb5-a4a2d593ca30\", \"authorization_id\": \"m2_fixture_76d71d3e-7ed2-5e18-881b-cb512cfe03e5\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"652d4588-c79c-49f3-83d6-966907dd5253\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "c6000e0f-f64a-5049-99ed-dda315bc5b04",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "c6000e0f-f64a-5049-99ed-dda315bc5b04",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "c6000e0f-f64a-5049-99ed-dda315bc5b04",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_mismatched_receipt_reject3\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "80b55a13-6ed9-515d-b167-623029c46eea",
+        "plan_id": "d9d4f1ad-dd98-4960-9b4d-4438773f8b23",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_1f8ab462-5878-54b8-aa2a-caa461863ba2",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "36a1a2aeca7c9a9b068818483e2fe5ff6ec1961ac2faed987b17f955ba7fb8fe",
+        "locked_hash": "fde33b37f2e989725699e10dd7a9b30adfc7534e213b413ed2ef72a9d7eee750",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-a527d350-4a78-4ca5-890c-b33ccbe17a4b",
+        "actor": "4445b92c-feaf-488a-9203-993fa52bdb37",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "07552f9a2b4e2c498132b080ad97102d1f96539fa6c7804e2c50f349454d5489",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"d9d4f1ad-dd98-4960-9b4d-4438773f8b23\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-afe1239c-86ac-43c3-af28-2e7dd4384822",
+        "actor": "4445b92c-feaf-488a-9203-993fa52bdb37",
+        "command": "m3_2_bind",
+        "target_id": "d9d4f1ad-dd98-4960-9b4d-4438773f8b23",
+        "payload_hash": "85ae60846c0dc7eda989ce951fd7a3fb4eaf2b7b2c42f77cf2f6fe4bad7d3812",
+        "result_json": "{\"plan_id\": \"d9d4f1ad-dd98-4960-9b4d-4438773f8b23\", \"authorization_id\": \"m2_fixture_1f8ab462-5878-54b8-aa2a-caa461863ba2\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"633b490d-d82c-4edf-be0b-7a6e1b85a33c\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "80b55a13-6ed9-515d-b167-623029c46eea",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "80b55a13-6ed9-515d-b167-623029c46eea",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "80b55a13-6ed9-515d-b167-623029c46eea",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-repair-retest\\test_repair_only_worker_no_tar0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "6bceeee6-3ecb-5b65-8d97-3c93b9fa2d19",
+        "plan_id": "85b3842b-dd81-4bb0-94bd-01c9cbc7270d",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_b07810e3-8b8a-5969-970f-b4568aeeba56",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "source_version": "4da957ab8b6e9ce0363fb322530de1ae9afd755d7cac118390e69f92b98d8923",
+        "locked_hash": "8d9e263cae5b237c9244d7fbc072fc2d4626e71cf89abaa55b62bae71065d0cf",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [
+      {
+        "run_id": "6bceeee6-3ecb-5b65-8d97-3c93b9fa2d19",
+        "step_key": "received-ingress-complete",
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "result_count": 1
+      }
+    ],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-5cbf5c74-e00a-4183-b23a-4067589c85e9",
+        "actor": "9d54b9eb-2d88-4604-8aa6-0ad02c175192",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "e79d65707005cb18d7ebe27c27c0c34fb2e6b683758479f85be15d48d7233fca",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"85b3842b-dd81-4bb0-94bd-01c9cbc7270d\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-6723ed40-fd8e-4680-a87b-ebd35b01da92",
+        "actor": "9d54b9eb-2d88-4604-8aa6-0ad02c175192",
+        "command": "m3_2_bind",
+        "target_id": "85b3842b-dd81-4bb0-94bd-01c9cbc7270d",
+        "payload_hash": "cb76659187b6e987dee1f225954b33f68080645440d8df6aa59ee6921d7deaab",
+        "result_json": "{\"plan_id\": \"85b3842b-dd81-4bb0-94bd-01c9cbc7270d\", \"authorization_id\": \"m2_fixture_b07810e3-8b8a-5969-970f-b4568aeeba56\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"22b14f9f-71ac-4ef2-b570-56879a4b3dfe\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "6bceeee6-3ecb-5b65-8d97-3c93b9fa2d19",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "6bceeee6-3ecb-5b65-8d97-3c93b9fa2d19",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "6bceeee6-3ecb-5b65-8d97-3c93b9fa2d19",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 6,
+        "run_id": "6bceeee6-3ecb-5b65-8d97-3c93b9fa2d19",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-legacy-final\\test_expired_lease_preserves_c0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "4cd94ff6-25ca-5d7d-9776-2a689edffcff",
+        "plan_id": "d8eb21cf-7ff6-40b4-ac7f-cc7f10970e49",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_4b311b56-88ef-5c80-8117-5a6cc0292d46",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026032.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "4b23995eab9a7e22bb8d73d549c07c0ab630ca74b50355598a73ae9bad92ddbd",
+        "locked_hash": "faa0ad50f288edf7aa3fe1d5889f3cb1b17d73b534c049a1e9602efc61bcec6c",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-c59b4d17-55cf-4ff8-aca5-2d1f13fcf87f",
+        "actor": "3ceda63c-a3f8-448f-846a-04e1e4353389",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "ba07f55be5beddb412a5fba9c26c90d737f4d22e8ecd1e37d46d6a5f98a20bfd",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"d8eb21cf-7ff6-40b4-ac7f-cc7f10970e49\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-7054d65b-c3c0-40a4-a25c-4a38e6479459",
+        "actor": "3ceda63c-a3f8-448f-846a-04e1e4353389",
+        "command": "m3_2_bind",
+        "target_id": "d8eb21cf-7ff6-40b4-ac7f-cc7f10970e49",
+        "payload_hash": "b54555d4968e9145f57bb9238340a174735452fc96e37efbd34036aaa4e23837",
+        "result_json": "{\"plan_id\": \"d8eb21cf-7ff6-40b4-ac7f-cc7f10970e49\", \"authorization_id\": \"m2_fixture_4b311b56-88ef-5c80-8117-5a6cc0292d46\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"24d82545-be97-4332-af5b-e3a15c16fd71\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "4cd94ff6-25ca-5d7d-9776-2a689edffcff",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "4cd94ff6-25ca-5d7d-9776-2a689edffcff",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "4cd94ff6-25ca-5d7d-9776-2a689edffcff",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-legacy-final\\test_target_commit_interrupted0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "plan_id": "19095e88-31ca-4b62-8816-1ec9650e17fc",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_98a43bc7-7321-58f3-ba26-19e1b1328201",
+        "status": "completed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": "2026-10-15T01:00:02.000000+00:00",
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "d2a76421-7d1c-4605-b702-da71b914326c",
+        "lease_until": null,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{\"observed_count\":2,\"offset\":7,\"step\":1}",
+        "source_version": "bbdc14416c3cf4d2fd497a31ab027661c5e0af706bda1ad00c9fccfcfe12ca49",
+        "locked_hash": "d59ea496af912bff93bdb482dab1568fbad38b127c7b36b9d8b712cf26035218",
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"72a1ff09-f8f3-51bf-a7b2-17dafad8dfae\",\"task_id\":\"19095e88-31ca-4b62-8816-1ec9650e17fc\",\"plan_id\":\"19095e88-31ca-4b62-8816-1ec9650e17fc\",\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"authorization_id\":\"m2_fixture_98a43bc7-7321-58f3-ba26-19e1b1328201\",\"status\":\"completed\",\"actual_requests\":0,\"processed_records\":2,\"known_total_records\":null,\"synthetic\":false}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [
+      {
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "step_key": "retained-ingress-intent",
+        "checkpoint_json": "{\"observed_count\":0,\"offset\":7,\"step\":0}",
+        "result_count": 0
+      },
+      {
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "step_key": "retained-ingress-complete",
+        "checkpoint_json": "{\"observed_count\":2,\"offset\":7,\"step\":1}",
+        "result_count": 2
+      }
+    ],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-8f2215c4-abd1-4f61-879f-212b8aa99fe3",
+        "actor": "748cec5f-a8fd-4a27-91ad-29baea3c5bbf",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "61eb097661bc2ee0e48daf4b6225bfa6bb95cdd35c8459552edce2acfdc3e986",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"19095e88-31ca-4b62-8816-1ec9650e17fc\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-797ef817-2335-4d02-b624-96e3537fae9c",
+        "actor": "748cec5f-a8fd-4a27-91ad-29baea3c5bbf",
+        "command": "m3_2_bind",
+        "target_id": "19095e88-31ca-4b62-8816-1ec9650e17fc",
+        "payload_hash": "90b029a2fb0e7a06af62f3afe05c528c96549fc83ea879d7752264528d8e684a",
+        "result_json": "{\"plan_id\": \"19095e88-31ca-4b62-8816-1ec9650e17fc\", \"authorization_id\": \"m2_fixture_98a43bc7-7321-58f3-ba26-19e1b1328201\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"bb651b15-034e-4820-9fff-048cd37ebb40\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 6,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 7,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "worker_stopped",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 8,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 9,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 10,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 11,
+        "run_id": "72a1ff09-f8f3-51bf-a7b2-17dafad8dfae",
+        "code": "completed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-legacy-final\\test_target_commit_then_worker0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "plan_id": "9f541afd-e4fe-4eee-8589-87a50964a024",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"place_discovery\"],\"providers\":[\"overture\"]},\"provider\":\"overture\",\"handler\":\"offline_compiled\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":6,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":null,\"compiled_query\":{\"provider\":\"overture\",\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"bbox\":[103.72613079999996,1.3299808999999998,103.84691169999996,1.40041635],\"industry\":\"ready_mix_concrete_manufacturer\",\"industry_priority\":1,\"provider_priority\":20,\"purposes\":[\"place_discovery\"],\"queries\":[{\"language\":\"en\",\"terms\":[\"concrete\"],\"exclusions\":[]},{\"language\":\"zh-CN\",\"terms\":[\"\u6df7\u51dd\u571f\"],\"exclusions\":[]}],\"source_version\":null,\"configuration_hash\":\"4d5ef7374f691a270ea20eaba069c0bf510e6c602b06ce8509e662171e5ee041\",\"query_id\":\"805eee74-6f85-5ffe-8476-a8e8277c5e52\",\"budget\":{\"max_requests\":6,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"}},\"compile_hash\":\"909bcd985293d99a925fe8ef5d4aa6ff7ce3dc9bb88680d43d4ffe40343f182e\"}",
+        "scope_hash": "fdd482638ab25514c5de17d740a513f83bc9402af567055aaf4e4c2f56cccdc5",
+        "authorization_id": "m2_fixture_0d7f32ed-00fd-59cc-8fea-b6d1e4877900",
+        "status": "completed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": "2026-10-15T01:00:02.000000+00:00",
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "5f58ce59-620c-40e5-aae0-41a1d3a52571",
+        "lease_until": null,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "source_version": "2026-09-23.1",
+        "locked_hash": "599efb9175ee9e0b52e5b0064c54130f69995a80b5aa93865d78e6a43fb4c49e",
+        "external_pending": 0,
+        "error_code": "completed",
+        "receipt_json": "{\"schema_version\":\"lead-collection.v1\",\"execution_id\":\"ce0cf215-cbc6-518b-8f39-8916b6420d86\",\"task_id\":\"9f541afd-e4fe-4eee-8589-87a50964a024\",\"plan_id\":\"9f541afd-e4fe-4eee-8589-87a50964a024\",\"scope_hash\":\"fdd482638ab25514c5de17d740a513f83bc9402af567055aaf4e4c2f56cccdc5\",\"authorization_id\":\"m2_fixture_0d7f32ed-00fd-59cc-8fea-b6d1e4877900\",\"status\":\"completed\",\"actual_requests\":0,\"processed_records\":1,\"known_total_records\":null,\"synthetic\":true}",
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [
+      {
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "step_key": "test-ingress-intent",
+        "checkpoint_json": "{\"observed_count\":0,\"offset\":1,\"step\":0}",
+        "result_count": 0
+      },
+      {
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "step_key": "test-ingress-complete",
+        "checkpoint_json": "{\"observed_count\":1,\"offset\":1,\"step\":1}",
+        "result_count": 1
+      }
+    ],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-4a9a6e81-a490-45c6-90da-33dba69081c9",
+        "actor": "faadd766-4318-4d65-b51b-b6a90c1f8d29",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "25421c372ef36d71c5349039ed2eb482ddbd24f0e5a8992ec278f80c73017c21",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"9f541afd-e4fe-4eee-8589-87a50964a024\",\"revision\":1,\"scope_hash\":\"fdd482638ab25514c5de17d740a513f83bc9402af567055aaf4e4c2f56cccdc5\",\"spec\":{\"acra_selection\":null,\"compile_hash\":\"909bcd985293d99a925fe8ef5d4aa6ff7ce3dc9bb88680d43d4ffe40343f182e\",\"compiled_query\":{\"bbox\":[103.72613079999996,1.3299808999999998,103.84691169999996,1.40041635],\"budget\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":6},\"configuration_hash\":\"4d5ef7374f691a270ea20eaba069c0bf510e6c602b06ce8509e662171e5ee041\",\"country_code\":\"SG\",\"industry\":\"ready_mix_concrete_manufacturer\",\"industry_priority\":1,\"provider\":\"overture\",\"provider_priority\":20,\"purposes\":[\"place_discovery\"],\"queries\":[{\"exclusions\":[],\"language\":\"en\",\"terms\":[\"concrete\"]},{\"exclusions\":[],\"language\":\"zh-CN\",\"terms\":[\"\\u6df7\\u51dd\\u571f\"]}],\"query_id\":\"805eee74-6f85-5ffe-8476-a8e8277c5e52\",\"region\":\"sg_west_tile8\",\"source_version\":null},\"fixture_steps\":3,\"handler\":\"offline_compiled\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":6},\"osm_database\":null,\"provider\":\"overture\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"overture\"],\"purposes\":[\"place_discovery\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-9c5463f5-afaa-4b8b-b78e-72153095b3ab",
+        "actor": "faadd766-4318-4d65-b51b-b6a90c1f8d29",
+        "command": "m3_2_bind",
+        "target_id": "9f541afd-e4fe-4eee-8589-87a50964a024",
+        "payload_hash": "3aa65341c08d7e96bc7022e1a89a707614b3661b92537d1df6ff1554775eac50",
+        "result_json": "{\"plan_id\": \"9f541afd-e4fe-4eee-8589-87a50964a024\", \"authorization_id\": \"m2_fixture_0d7f32ed-00fd-59cc-8fea-b6d1e4877900\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"99d0aa41-b1dc-4e89-bba1-fbe87968457c\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 6,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 7,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "worker_stopped",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 8,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 9,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 10,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "checkpoint",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 11,
+        "run_id": "ce0cf215-cbc6-518b-8f39-8916b6420d86",
+        "code": "completed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  },
+  {
+    "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\d26632-expired-retest\\test_expired_lease_preserves_c0\\worker.sqlite3",
+    "quick_check": "ok",
+    "worker_runs": [
+      {
+        "id": "a612492a-5493-5af9-9423-bb072c169ec1",
+        "plan_id": "11e0799d-13ef-49a5-9cfb-29049f6b3f95",
+        "occurrence_key": "daily:2026-10-15",
+        "trigger_kind": "schedule",
+        "spec_json": "{\"scope\":{\"country_code\":\"SG\",\"region\":\"sg_west_tile8\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"purposes\":[\"registry_identity\"],\"providers\":[\"sg_acra\"]},\"provider\":\"sg_acra\",\"handler\":\"provider\",\"schedule\":{\"timezone\":\"Asia/Singapore\",\"local_time\":\"09:00:02\",\"local_times\":null,\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"missed_policy\":\"skip\",\"grace_seconds\":60},\"limits\":{\"max_requests\":0,\"max_records\":20,\"max_bytes\":2097152,\"max_cost_usd\":\"0\"},\"timeout_seconds\":60,\"fixture_steps\":3,\"step_delay_seconds\":0.0,\"source_database\":null,\"osm_database\":null,\"acra_selection\":{\"shard\":\"C\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"side\":\"primary\",\"code\":\"23951\"},\"compiled_query\":null,\"compile_hash\":null}",
+        "scope_hash": "6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d",
+        "authorization_id": "m2_fixture_85998e72-f764-5016-819a-1ae7b48e1a38",
+        "status": "running",
+        "created_at": "2026-10-15T01:00:02.000000+00:00",
+        "started_at": "2026-10-15T01:00:02.000000+00:00",
+        "ended_at": null,
+        "heartbeat_at": "2026-10-15T01:00:02.000000+00:00",
+        "lease_owner": "recovery-test",
+        "lease_until": 1792026003.0,
+        "deadline": 1792026062.0,
+        "cancel_requested": 0,
+        "checkpoint_json": "{}",
+        "source_version": "94f23217ac2ee5fae31644e9dd72d2b4127c7381c9bdfcc2f36f11c14ea067ac",
+        "locked_hash": "45a24fb1ddf7dd5135e06f8b542e315920095a5d935046c29030c0398d0d83fd",
+        "external_pending": 0,
+        "error_code": null,
+        "receipt_json": null,
+        "pause_requested": 0,
+        "paused_at": null
+      }
+    ],
+    "worker_steps": [],
+    "provider_usage": [],
+    "worker_commands": [
+      {
+        "operation_id": "m32-plan-5fe8acc0-dc47-43e6-9970-1c7be7be5569",
+        "actor": "5b7fe098-d91c-4583-9d00-e18c21f75d67",
+        "command": "create",
+        "target_id": null,
+        "payload_hash": "8e612a4d0ba20bfb314e4d057702214b2a803979916b709b5f14f1011856b5b4",
+        "result_json": "{\"authorization_id\":null,\"enabled\":0,\"last_attempt_at\":null,\"last_success_at\":null,\"next_run_at\":\"2026-10-15T01:00:02.000000+00:00\",\"plan_id\":\"11e0799d-13ef-49a5-9cfb-29049f6b3f95\",\"revision\":1,\"scope_hash\":\"6c84d94e01196443f541353a6ac5f39b34301c71c96dd8f2ab94b3935805af8d\",\"spec\":{\"acra_selection\":{\"code\":\"23951\",\"dataset_id\":\"d_c0650f23e94c42e7a20921f4c5b75c24\",\"shard\":\"C\",\"side\":\"primary\"},\"compile_hash\":null,\"compiled_query\":null,\"fixture_steps\":3,\"handler\":\"provider\",\"limits\":{\"max_bytes\":2097152,\"max_cost_usd\":\"0\",\"max_records\":20,\"max_requests\":0},\"osm_database\":null,\"provider\":\"sg_acra\",\"schedule\":{\"anchor_date\":\"2026-10-15\",\"every_days\":1,\"grace_seconds\":60,\"local_time\":\"09:00:02\",\"local_times\":null,\"missed_policy\":\"skip\",\"timezone\":\"Asia/Singapore\"},\"scope\":{\"country_code\":\"SG\",\"industries\":[\"ready_mix_concrete_manufacturer\"],\"providers\":[\"sg_acra\"],\"purposes\":[\"registry_identity\"],\"region\":\"sg_west_tile8\"},\"source_database\":null,\"step_delay_seconds\":0.0,\"timeout_seconds\":60}}",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "operation_id": "m32-bind-a5789714-f1ea-4c89-b987-8df4bd3d02a4",
+        "actor": "5b7fe098-d91c-4583-9d00-e18c21f75d67",
+        "command": "m3_2_bind",
+        "target_id": "11e0799d-13ef-49a5-9cfb-29049f6b3f95",
+        "payload_hash": "6c2fa7b6fe8cadd37617ff9275ac60338b8b15936debd2f3fca171e3919826d1",
+        "result_json": "{\"plan_id\": \"11e0799d-13ef-49a5-9cfb-29049f6b3f95\", \"authorization_id\": \"m2_fixture_85998e72-f764-5016-819a-1ae7b48e1a38\", \"synthetic\": true, \"real_network_enabled\": false, \"status\": \"bound\", \"authority_id\": \"0f22650b-41ea-4463-8367-a93b9cf017e6\"}",
+        "created_at": "2026-10-15T01:00:00+00:00"
+      }
+    ],
+    "worker_events": [
+      {
+        "id": 1,
+        "run_id": null,
+        "code": "paused",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 2,
+        "run_id": null,
+        "code": "enabled",
+        "created_at": "2026-10-15T01:00:00.000000+00:00"
+      },
+      {
+        "id": 3,
+        "run_id": "a612492a-5493-5af9-9423-bb072c169ec1",
+        "code": "queued",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 4,
+        "run_id": "a612492a-5493-5af9-9423-bb072c169ec1",
+        "code": "claimed",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      },
+      {
+        "id": 5,
+        "run_id": "a612492a-5493-5af9-9423-bb072c169ec1",
+        "code": "version_locked",
+        "created_at": "2026-10-15T01:00:02.000000+00:00"
+      }
+    ]
+  }
+]

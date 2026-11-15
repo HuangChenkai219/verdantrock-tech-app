@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.446" timestamp="2026-11-11T22:55:06.092406+08:00" hostname="HUANG219"><testcase classname="tests.test_d2661_migration_audit" name="test_network_guard_preserves_first_attempt" time="0.323"><failure message="AttributeError: module 'd2661_audit' has no attribute 'save_network_guard'">audit = &lt;module 'd2661_audit' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'&gt;
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d2661-review-red/test_network_guard_preserves_f0')
+
+    def test_network_guard_preserves_first_attempt(audit, tmp_path):
+        original = tmp_path / 'network-guard.json'
+        original.write_bytes(b'{"attempted_events":[{"blocked":true}]}')
+        before = original.read_bytes()
+&gt;       saved = audit.save_network_guard(tmp_path, [])
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'd2661_audit' has no attribute 'save_network_guard'
+
+tests\test_d2661_migration_audit.py:118: AttributeError</failure></testcase></testsuite></testsuites>

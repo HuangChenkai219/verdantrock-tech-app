@@ -391,21 +391,32 @@ class OwnerRuntime:
         if failure: raise ApiError(failure,403)
 
     def _receipt(self,key,bearer):
-        intent=None;actor=None
+        cached=None;intent=None
         with self.service.connect() as con:
-            owner = self._owner(con)
-            if owner is None: raise ApiError('not_found',404)
-            row = con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
-                              (owner['value']['employee_id'],key)).fetchone()
+            owner=self._owner(con)
+            if owner is None:raise ApiError('not_found',404)
+            row=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
+                (owner['value']['employee_id'],key)).fetchone()
             if row is not None:
-                result = json.loads(row['result'])
-                if result.get('owner_receipt_v1') is not True: raise ApiError('not_found',404)
-                if result['action'] not in {'enroll','reauth'}: self._actor(bearer,con=con)
-                return {k:v for k,v in result.items() if k!='owner_receipt_v1'}
+                stored=json.loads(row['result'])
+                if stored.get('owner_receipt_v1') is not True:raise ApiError('not_found',404)
+                if stored['action'] not in {'enroll','reauth'}:self._actor(bearer,con=con)
+                cached={k:v for k,v in stored.items() if k!='owner_receipt_v1'}
+                if stored['action']!='execute_worker':return cached
             actor=self._actor(bearer,con=con)
             found=con.execute("SELECT * FROM objects WHERE kind='owner_action_intent' AND natural_key=?",(key,)).fetchone()
-            if found is None: raise ApiError('not_found',404)
-            intent=self.service._row(found)
+            if found is not None:intent=self.service._row(found)
+            elif cached is None:raise ApiError('not_found',404)
+        if cached is not None:
+            if intent is None:
+                progress=dict(state='UNKNOWN',recovery_projection=True,reason='original_intent_missing')
+            else:
+                value=intent['value']
+                if intent['owner']!=actor.employee_id:raise ApiError('forbidden',403)
+                progress=self.business.recover(actor,'execute_worker',
+                    dict(value['payload'],operation_id='owner-business-'+key),self.service.get(value['policy_id']))
+            return dict(cached,state='completed' if progress.get('state')=='SETTLED' else 'unknown',
+                result=progress,original_effect_result=cached['result'],recovered_read_only=True)
         return self._recover_intent(intent,actor)
 
     def _recover_intent(self,intent,actor):
@@ -423,6 +434,8 @@ class OwnerRuntime:
             return dict(state='unknown',operation_id=key,action=action,
                 result={'outcome':'unknown','code':'owner_operation_unknown'})
         if not isinstance(result,dict): raise ApiError('owner_business_invalid_receipt',503)
+        if result.get('recovery_projection') and result.get('state')!='SETTLED':
+            return dict(state='unknown',operation_id=key,action=action,result=result,recovered=True)
         command_digest=fingerprint(dict(action=action,payload=value['payload']))
         with self.service.connect(True) as con:
             self._ensure_owner(con,actor)

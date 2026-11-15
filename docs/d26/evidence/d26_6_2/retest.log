@@ -1,0 +1,113 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+________ test_unknown_consumption_and_old_writers_after_code_rollback _________
+
+env = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d2662-retest/test_unknown_consumption_and_o0/worker.sqlite3'), <verdantrock_leads.worker.usage_governance.GovernedUsage object at 0x00000269161297F0>)
+audit = <module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'>
+
+    def test_unknown_consumption_and_old_writers_after_code_rollback(env,audit):
+        from verdantrock_leads.multi_source.config import Limits
+        from verdantrock_leads.multi_source.types import ProviderError
+        from verdantrock_leads.worker.store import Store
+        from verdantrock_leads.worker.contracts import WorkerError
+        path,ledger=env
+        first=reserve(ledger,binding())
+        event(ledger,first,'SEND_INTENT');event(ledger,first,'HANDED_OFF')
+        ledger.transition(first['usage_id'],'CONFIRMED',operation_id=first['operation_id'],
+            evidence_sha256=hashlib.sha256((first['operation_id']+'CONFIRMED').encode()).hexdigest(),
+            evidence_source='synthetic_transport',outcome='success')
+        event(ledger,first,'SETTLED',source='synthetic_reconciler',amount=13)
+>       unknown=reserve(ledger,binding(task='task-b',run='run-b'))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d2662_rollback.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d26_3_usage.py:72: in reserve
+    return ledger.reserve(bound,operation_id=key,operation='lookup',sku=sku,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.worker.usage_governance.GovernedUsage object at 0x00000269161297F0>
+bound = {'company': 'company', 'provider': 'fixture', 'product': 'registry', 'account': 'account-a', ...}
+operation_id = '43ebff12-a7a6-4489-af1b-cfd27aceb3fd', operation = 'lookup'
+sku = 'query'
+request_sha256 = '912ac47c98167abb1cb42eff2dc8182aefcf6ef5187d4338f353652dd09446ef'
+connection = None
+
+    def reserve(self, bound, *, operation_id, operation, sku, request_sha256, connection=None):
+        """One BEGIN IMMEDIATE for all current policy checks and the original usage fact."""
+        b=parse(BudgetBinding,bound)
+        uuid_text(operation_id); identifier(operation); identifier(sku); sha256_text(request_sha256)
+        binding=b.model_dump(mode='json')
+        digest=fingerprint(dict(binding=binding,operation=operation,sku=sku,request_sha256=request_sha256))
+        request_key=fingerprint(dict(company=b.company,provider=b.provider,product=b.product,
+            dataset=b.dataset,request_sha256=request_sha256))
+        with self.store.connect(True) if connection is None else nullcontext(connection) as con:
+            old=con.execute('SELECT * FROM usage_request_context WHERE operation_id=?',(operation_id,)).fetchone()
+            if old:
+                if old['operation_sha256']!=digest:
+                    raise ProviderError('operation_conflict')
+                return self._request(con,old['usage_id'])
+            now=utc(self.clock)
+            b.validate_scope(self.company,now,operation)
+            previous=con.execute('SELECT state FROM usage_request_context WHERE request_key=?',(request_key,)).fetchone()
+            if previous:
+                raise ProviderError('unresolved_request' if previous[0] in PENDING else 'request_already_recorded')
+            price=con.execute("""SELECT upper_microusd,review_sha256 FROM usage_budget_prices
+                WHERE provider=? AND sku=? AND version=?""",(b.provider,sku,b.grant.price_version)).fetchone()
+            if price is None:
+                raise ProviderError('price_unapproved')
+            amount,price_review_sha256=price
+            previous_run=con.execute(FACTS+' WHERE u.run_id=? ORDER BY u.id LIMIT 1',(b.run,)).fetchone()
+            if previous_run and previous_run['binding_json']!=_json(binding):
+                raise ProviderError('budget_scope_denied')
+            if con.execute("""SELECT 1 FROM provider_usage u JOIN usage_request_context r ON r.usage_id=u.id
+                           WHERE u.run_id=? AND r.state='UNKNOWN' LIMIT 1""",(b.run,)).fetchone():
+                raise ProviderError('unresolved_request')
+            memberships=[]
+            scheduled=now.timestamp()
+            for dimension,bucket in self._buckets(con,b):
+                config=con.execute('SELECT limits_json FROM usage_budget_limits WHERE dimension=? AND bucket=?',
+                                   (dimension,bucket)).fetchone()
+                if config is None:
+>                   raise ProviderError('budget_policy_missing')
+E                   verdantrock_leads.multi_source.types.ProviderError: budget_policy_missing
+
+src\verdantrock_leads\worker\usage_governance.py:201: ProviderError
+_________ test_historical_worker_source_cannot_mutate_governed_queue __________
+
+fence_env = (<test_d26_2_standing.Harness object at 0x0000026916129E80>, <verdantrock_leads.worker.service.WorkerService object at...f46e637132b939108c6dd1793f758bc'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+audit = <module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'>
+
+    def test_historical_worker_source_cannot_mutate_governed_queue(fence_env,audit):
+        owner,service,fence,transport,_,_=fence_env
+        context=claimed(fence_env)
+        ticket=fence.prepare(context)
+        owner.now+=timedelta(seconds=31)
+        old,digest=historical_module('src/verdantrock_leads/worker/service.py',
+                                    'verdantrock_leads.worker._d2662_old_service')
+        legacy=old.WorkerService(service.path,clock=lambda:owner.now)
+        results=[]
+        before=audit.snapshot(service.path)
+        for name,call in [('tick',legacy.tick),('claim',lambda:legacy.claim('old-source-worker')),('recover',legacy.recover)]:
+            try:
+                call()
+                code='returned'
+            except Exception as error:
+                code=type(error).__name__+':'+str(error)
+            after=audit.snapshot(service.path)
+            results.append({'action':name,'result':code,'unchanged':after==before})
+            if after!=before:break
+        record('historical_worker',{'source_commit':'bc68711','source_sha256':digest,
+            'actions':results,'before':before,'after':after,'transport_count':transport.count,
+            'run_id':context.execution_id,'usage_id':ticket.usage_id,
+            'scope':'historical WorkerService source with current imported dependency modules; not old EXE'})
+>       assert all(v['unchanged'] for v in results), 'historical Worker source changed governed state'
+E       AssertionError: historical Worker source changed governed state
+E       assert False
+E        +  where False = all(<generator object test_historical_worker_source_cannot_mutate_governed_queue.<locals>.<genexpr> at 0x00000269160E5F20>)
+
+tests\test_d2662_rollback.py:234: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d2662_rollback.py::test_unknown_consumption_and_old_writers_after_code_rollback
+FAILED tests/test_d2662_rollback.py::test_historical_worker_source_cannot_mutate_governed_queue
+2 failed in 11.58s

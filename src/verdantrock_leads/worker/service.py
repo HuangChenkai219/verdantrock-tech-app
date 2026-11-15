@@ -89,9 +89,10 @@ class WorkerService:
 
     @contextmanager
     def _control_connection(self,connection=None):
-        if connection is not None:yield connection
+        if connection is not None:
+            with self.store.queue_scope(connection,'control'):yield connection
         else:
-            with self.store.connect(True) as con:yield con
+            with self.store.queue_write('control') as con:yield con
 
     def _require_controls(self,con):
         if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='worker_emergency'").fetchone():
@@ -140,7 +141,7 @@ class WorkerService:
         if spec.handler=='offline_compiled' or spec.handler=='provider' and spec.provider=='osm':
             self._provider_gate(spec);self.provider_registry.authorize_plan(spec,self.path)
         if enabled and spec.handler=='provider':self._provider_gate(spec)
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             if self._governed(con):raise WorkerError('real_network_disabled')
             identity=self._insert_plan(con,spec,enabled)
         return self.plan(identity)
@@ -167,7 +168,7 @@ class WorkerService:
         spec=TaskSpec.model_validate(spec.model_dump(mode='json'))
         if spec.handler=='offline_compiled' or spec.handler=='provider' and spec.provider=='osm':
             self._provider_gate(spec);self.provider_registry.authorize_plan(spec,self.path)
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             if self._governed(con):raise WorkerError('configuration_changed')
             r=con.execute('SELECT * FROM worker_plans WHERE id=?',(identity,)).fetchone()
             if not r:raise WorkerError('not_found')
@@ -178,7 +179,7 @@ class WorkerService:
         return self.plan(identity)
 
     def set_enabled(self,identity,enabled:bool):
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             r=con.execute('SELECT spec_json,enabled FROM worker_plans WHERE id=?',(identity,)).fetchone()
             if not r:raise WorkerError('not_found')
             if enabled and TaskSpec.model_validate_json(r[0]).handler in {'provider','offline_compiled'}:self._provider_gate(TaskSpec.model_validate_json(r[0]))
@@ -190,7 +191,7 @@ class WorkerService:
     def install_authorization(self,grant:StandingAuthorization):
         grant=StandingAuthorization.model_validate(grant.model_dump(mode='json'))
         if grant.authority_id!=self.authority_id:raise WorkerError('authorization_scope')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             old=con.execute('SELECT grant_json FROM worker_authorizations WHERE id=?',(grant.authorization_id,)).fetchone()
             if old and json.loads(old[0])!=grant.model_dump(mode='json'):raise WorkerError('authorization_scope')
             con.execute('INSERT OR IGNORE INTO worker_authorizations(id,grant_json) VALUES(?,?)',
@@ -212,7 +213,7 @@ class WorkerService:
         return [self.authorization(identity) for identity in identities]
 
     def bind_authorization(self,plan_id,authorization_id):
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             p=con.execute('SELECT scope_hash FROM worker_plans WHERE id=?',(plan_id,)).fetchone()
             g=con.execute('SELECT grant_json FROM worker_authorizations WHERE id=?',(authorization_id,)).fetchone()
             if not p or not g:raise WorkerError('not_found')
@@ -220,7 +221,7 @@ class WorkerService:
             con.execute('UPDATE worker_plans SET authorization_id=? WHERE id=?',(authorization_id,plan_id))
 
     def revoke_authorization(self,identity):
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             if not con.execute('SELECT 1 FROM worker_authorizations WHERE id=?',(identity,)).fetchone():raise WorkerError('not_found')
             con.execute('UPDATE worker_authorizations SET revoked=1 WHERE id=?',(identity,));self._event(con,None,'revoked')
 
@@ -235,7 +236,7 @@ class WorkerService:
             if not synthetic_b and (provider not in {'osm','overture'} or not (type(self.provider_registry) is OfflineCompiledRegistry or provider=='osm' and type(self.provider_registry) is OsmPackageRegistry) or
                     license_version!=self.provider_registry.adapter.permission_version):raise WorkerError('real_network_disabled')
         if not license_version or len(license_version)>100:raise WorkerError('invalid_input')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('configure') as con:
             con.execute('INSERT INTO worker_sources VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET approved=excluded.approved,license_version=excluded.license_version',
                 (provider,int(approved),license_version))
 
@@ -256,7 +257,7 @@ class WorkerService:
     def trigger(self,plan_id,operation_id):
         import re
         if not isinstance(operation_id,str) or not re.fullmatch('[a-zA-Z0-9_-]{1,100}',operation_id):raise WorkerError('invalid_input')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('dispatch') as con:
             p=con.execute('SELECT * FROM worker_plans WHERE id=?',(plan_id,)).fetchone()
             if not p:raise WorkerError('not_found')
             if not p['enabled']:raise WorkerError('plan_paused')
@@ -265,7 +266,7 @@ class WorkerService:
 
     def tick(self):
         now=self.clock();ids=[]
-        with self.store.connect(True) as con:
+        with self.store.queue_write('dispatch') as con:
             governed=self._governed(con)
             if governed and self.execution_fence is None:raise WorkerError('real_network_disabled')
             if (self.collection_only or governed) and not self.automatic_gate(con)['automatic_enabled']:return ids
@@ -421,7 +422,7 @@ class WorkerService:
 
     def claim(self,worker_id,*,lease_seconds=30):
         if not 1<=lease_seconds<=300:raise WorkerError('invalid_input')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('claim') as con:
             governed=self._governed(con)
             if governed and self.execution_fence is None:raise WorkerError('real_network_disabled')
             rows=con.execute('SELECT r.* FROM worker_runs r WHERE r.status=? '
@@ -444,7 +445,7 @@ class WorkerService:
         return self.run(found,internal=True)
 
     def heartbeat(self,identity,token,*,lease_seconds=30):
-        with self.store.connect(True) as con:
+        with self.store.queue_write('claim') as con:
             self._checked(con,identity,token)
             con.execute('UPDATE worker_runs SET heartbeat_at=?,lease_until=? WHERE id=?',(stamp(self.clock()),self.clock().timestamp()+lease_seconds,identity))
 
@@ -453,7 +454,7 @@ class WorkerService:
         # Typed, content-free checkpoint: no source records, URLs or arbitrary JSON.
         if set(checkpoint)-{'step','offset','observed_count'} or any(type(v) is not int or not 0<=v<=1000000 for v in checkpoint.values()):raise WorkerError('invalid_input')
         raw=encoded(checkpoint)
-        with self.store.connect(True) as con:
+        with self.store.queue_write('checkpoint') as con:
             r=self._checked(con,identity,token)
             if r['external_pending']:raise WorkerError('unsafe_resume')
             old=con.execute('SELECT checkpoint_json,result_count FROM worker_steps WHERE run_id=? AND step_key=?',(identity,key)).fetchone()
@@ -470,7 +471,7 @@ class WorkerService:
 
     def lock_version(self,identity,token,version):
         if not isinstance(version,str) or not 1<=len(version)<=100 or any(ord(c)<32 for c in version):raise WorkerError('invalid_input')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('checkpoint') as con:
             r=self._checked(con,identity,token);g=self._authorization(con,r)
             if r['source_version'] and r['source_version']!=version or g.version_policy=='pinned' and g.pinned_version!=version:
                 raise WorkerError('source_version_changed')
@@ -513,7 +514,7 @@ class WorkerService:
     def acknowledge_request(self,identity,token,ticket,checkpoint,count):
         if set(checkpoint)-{'step','offset','observed_count'} or any(type(v) is not int or not 0<=v<=1000000 for v in checkpoint.values()) or type(count) is not int or not 0<=count<=1000:
             raise WorkerError('invalid_input')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('request') as con:
             run=self._checked(con,identity,token)
             call=con.execute('SELECT status FROM provider_usage WHERE id=? AND run_id=?',(ticket,identity)).fetchone()
             if not call or call[0]!='ok':raise WorkerError('unsafe_resume')
@@ -555,7 +556,7 @@ class WorkerService:
 
     def finish(self,identity,token,status,code='completed'):
         if status not in {'completed','partial','waiting','skip_unchanged','failed','blocked','cancelled','needs_reconciliation','paused'}:raise WorkerError('invalid_input')
-        with self.store.connect(True) as con:
+        with self.store.queue_write('finish') as con:
             r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
             if not r or r['lease_token']!=token or r['status']!='running' or r['lease_until']<=self.clock().timestamp():raise WorkerError('lease_lost')
             if r['external_pending']:
@@ -602,7 +603,7 @@ class WorkerService:
             return self._run_value(con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone())
 
     def release(self,identity,token):
-        with self.store.connect(True) as con:
+        with self.store.queue_write('recover') as con:
             r=self._checked(con,identity,token)
             if r['external_pending']:raise WorkerError('unsafe_resume')
             con.execute("UPDATE worker_runs SET status='queued',lease_token=NULL,lease_until=NULL WHERE id=?",(identity,))
@@ -610,7 +611,7 @@ class WorkerService:
 
     def recover(self):
         count=0
-        with self.store.connect(True) as con:
+        with self.store.queue_write('recover') as con:
             if self._governed(con) and self.execution_fence is None:raise WorkerError('real_network_disabled')
             rows=con.execute("SELECT * FROM worker_runs WHERE status='running' AND lease_until<=? "
                 +self._collection_filter('worker_runs.plan_id'),(self.clock().timestamp(),)).fetchall()
@@ -644,7 +645,7 @@ class WorkerService:
             return self._run_value(con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone())
 
     def resume(self,identity):
-        with self.store.connect(True) as con:
+        with self.store.queue_write('recover') as con:
             r=con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
             if not r or r['status']!='waiting' or r['external_pending']:raise WorkerError('unsafe_resume')
             self._authorization(con,r)

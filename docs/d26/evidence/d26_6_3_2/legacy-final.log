@@ -1,0 +1,26 @@
+F..                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_expired_lease_preserves_committed_target ________________
+
+publication = {'e': {'service': <verdantrock_leads.worker.service.WorkerService object at 0x0000021B70AC1550>, 'store': <verdantrock..., code='23951'), limits=PlanLimits(max_requests=6, max_records=20, max_bytes=2097152, max_cost_usd=Decimal('0'))), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021B71919810>
+
+    def test_expired_lease_preserves_committed_target(publication,monkeypatch):
+        from datetime import timedelta
+        import hashlib
+        w,a,c,b,receipt=material(publication)
+        before=hashlib.sha256(a.database.read_bytes()).hexdigest()
+        expired=w.clock()+timedelta(hours=2)
+        monkeypatch.setattr(w,'clock',lambda:expired)
+        with pytest.raises(WorkerError) as error:
+            recover_committed_batch(c,b,a.ingress,prefix='received-ingress')
+>       assert error.value.code=='lease_lost'
+E       AssertionError: assert 'task_timeout' == 'lease_lost'
+E         
+E         - lease_lost
+E         + task_timeout
+
+tests\test_d26632_recovery.py:80: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_d26632_recovery.py::test_expired_lease_preserves_committed_target
+1 failed, 2 passed in 83.71s (0:01:23)

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="9.607" timestamp="2026-11-13T01:36:59.056825+08:00" hostname="HUANG219"><testcase classname="tests.test_d2662_fix_migration" name="test_idle_install_stays_idle_on_repeat" time="0.461"><failure message="AssertionError: assert {'path': 'D:\...e], ...], ...} == {'path': 'D:\...e], ...], ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'file_sha256': '32ee2f020285a405da642fb8d6486d6b4b7f7a4ca1934185457ffd4ef683cddd'} != {'file_sha256': '0b37bc4287e0f712b56f771fb3c133ebb26b3f2501d93bd115f18d6df77c4515'}&#10;  {'logical_sha256': 'b11ab3b831b1ac1cd66debb1b5e6c88f97d5cddf0e657dc066940bc2cbfb5db3'} != {'logical_sha256': 'b4dbf30ad7507b962611da0840281b3469763822644c8e60c46a43fe44593c00'}&#10;  {'tables': {'alembic_version': {'sql': 'CREATE TABLE alembic_version (\n\tversion_num VARCHAR(32) NOT NULL, \n\tCONSTR...lite_autoindex_usage_budget_limits_1', 1, 'pk', 0]...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d2662-fix-review-red/test_idle_install_stays_idle_o0')
+audit = &lt;module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'&gt;
+
+    def test_idle_install_stays_idle_on_repeat(tmp_path,audit):
+        store=Store.create(tmp_path/'idle.sqlite3')
+        store.install_usage_governance()
+        before=audit.snapshot(store.path)
+        store.install_usage_governance()
+&gt;       assert audit.snapshot(store.path)==before
+E       AssertionError: assert {'path': 'D:\...e], ...], ...} == {'path': 'D:\...e], ...], ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'file_sha256': '32ee2f020285a405da642fb8d6486d6b4b7f7a4ca1934185457ffd4ef683cddd'} != {'file_sha256': '0b37bc4287e0f712b56f771fb3c133ebb26b3f2501d93bd115f18d6df77c4515'}
+E         {'logical_sha256': 'b11ab3b831b1ac1cd66debb1b5e6c88f97d5cddf0e657dc066940bc2cbfb5db3'} != {'logical_sha256': 'b4dbf30ad7507b962611da0840281b3469763822644c8e60c46a43fe44593c00'}
+E         {'tables': {'alembic_version': {'sql': 'CREATE TABLE alembic_version (\n\tversion_num VARCHAR(32) NOT NULL, \n\tCONSTR...lite_autoindex_usage_budget_limits_1', 1, 'pk', 0]...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests\test_d2662_fix_migration.py:89: AssertionError</failure></testcase><testcase classname="tests.test_d2662_fix_migration" name="test_automatic_rollback_cannot_reuse_scope" time="1.382"><failure message="Failed: DID NOT RAISE DatabaseError">env = (&lt;test_d26_2_standing.Harness object at 0x000002B7E9BC9FD0&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...109e53f950066ffcbe34e9255bcdae7'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+
+    def test_automatic_rollback_cannot_reuse_scope(env):
+        _,service,_,_,plan,_=env
+        with service.store.queue_write('configure') as con:
+            with pytest.raises(sqlite3.IntegrityError):
+                con.execute('INSERT OR ROLLBACK INTO worker_plans SELECT * FROM worker_plans')
+            assert not con.in_transaction
+            con.execute('BEGIN IMMEDIATE')
+&gt;           with pytest.raises(sqlite3.DatabaseError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DatabaseError
+
+tests\test_d2662_fix_migration.py:102: Failed</failure></testcase></testsuite></testsuites>

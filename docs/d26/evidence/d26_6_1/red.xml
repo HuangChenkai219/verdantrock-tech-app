@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="2.920" timestamp="2026-11-11T22:36:39.859446+08:00" hostname="HUANG219"><testcase classname="tests.test_d2661_migration_audit" name="test_readonly_backup_preserves_history_and_is_independent" time="0.004"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'&quot;">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000025DC753F6F0&gt;
+
+    @pytest.fixture
+    def audit(monkeypatch):
+        def denied(*args, **kwargs):
+            raise AssertionError('D26.6.1 tests must never connect to a network')
+        monkeypatch.setattr('socket.socket.connect', denied)
+        path = Path(__file__).parents[1] / 'scripts/d2661_migration_audit.py'
+        spec = importlib.util.spec_from_file_location('d2661_audit', path)
+        module = importlib.util.module_from_spec(spec)
+&gt;       spec.loader.exec_module(module)
+
+tests\test_d2661_migration_audit.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+&lt;frozen importlib._bootstrap_external&gt;:755: in exec_module
+    ???
+&lt;frozen importlib._bootstrap_external&gt;:892: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;_frozen_importlib_external.SourceFileLoader object at 0x0000025DC76637D0&gt;
+path = 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'
+
+&gt;   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'
+
+&lt;frozen importlib._bootstrap_external&gt;:950: FileNotFoundError</error></testcase></testsuite></testsuites>

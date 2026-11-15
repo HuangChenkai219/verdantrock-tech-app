@@ -1,0 +1,83 @@
+{
+  "schema": "d26.6.2-final-semantic-evidence.v1",
+  "checks": {
+    "actual69_triggers_match_final_definitions": true,
+    "registry_version_manifest_hash_matches_final_code": true,
+    "process_records_current_and_old_paths": true,
+    "unknown_preserved_in_all_records": true,
+    "installation_failure_and_conflict": true,
+    "catalog_has_fix_reference_without_production_upgrade": true,
+    "original_issue_scoped_history_kept": true
+  },
+  "guard_version": "queue_guard.v1",
+  "guard_manifest": "b2196d980f3b1c9bdebacb1f710be304a0ef1872b843e54e4eca0107d312c2a4",
+  "trigger_count": 69,
+  "process_records": [
+    {
+      "path": "docs/d26/evidence/d26_6_2_fix/process-5061e882-4608-4c5c-9920-a5a13e39eb52.json",
+      "old_denied": true,
+      "current_completed": true,
+      "offline_count": 1
+    },
+    {
+      "path": "docs/d26/evidence/d26_6_2_fix/process-a6a1fb56-b127-4021-9872-312573b63f7c.json",
+      "old_denied": true,
+      "current_completed": true,
+      "offline_count": 1
+    },
+    {
+      "path": "docs/d26/evidence/d26_6_2_fix/process-c91756bc-3b7e-4018-97e3-76b132380a48.json",
+      "old_denied": true,
+      "current_completed": true,
+      "offline_count": 1
+    },
+    {
+      "path": "docs/d26/evidence/d26_6_2_fix/process.json",
+      "old_denied": true,
+      "current_completed": true,
+      "offline_count": 1
+    }
+  ],
+  "ledger_records": [
+    {
+      "path": "docs/d26/evidence/d26_6_2_fix/rollback_facts-guarded-dd9aa959-d99a-4b8f-aa1a-e9525af801c4.json",
+      "same_snapshot": true,
+      "states": [
+        "SETTLED",
+        "UNKNOWN"
+      ],
+      "requests_charged": 2,
+      "released": 0,
+      "unknown": 1,
+      "reserved_microusd": 10,
+      "billed_synthetic_microusd": 13
+    },
+    {
+      "path": "docs/d26/evidence/d26_6_2_fix/rollback_facts-guarded.json",
+      "same_snapshot": true,
+      "states": [
+        "SETTLED",
+        "UNKNOWN"
+      ],
+      "requests_charged": 2,
+      "released": 0,
+      "unknown": 1,
+      "reserved_microusd": 10,
+      "billed_synthetic_microusd": 13
+    }
+  ],
+  "installation": {
+    "fault_after_trigger": 2,
+    "before_usage": 0,
+    "after_usage": 0,
+    "conflict_not_overwritten": true,
+    "rollback_asserted_in_passed_test": true,
+    "idempotence_asserted_in_passed_test": true
+  },
+  "result": "PASS",
+  "limits": [
+    "No execution of tests or SQLite services in this review",
+    "Synthetic handoff/billing states do not prove real transport or invoices",
+    "Not a malicious local file owner security boundary"
+  ]
+}

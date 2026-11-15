@@ -212,22 +212,8 @@ class OwnerBusiness:
                 if command['digest']!=expected:raise ApiError('operation_conflict',409)
                 return json.loads(command['result'])
             if action!='execute_worker':return None
-            record=con.execute("SELECT * FROM objects WHERE kind='owner_worker_binding' AND natural_key=?",(payload['decision_id'],)).fetchone()
-            if record is None:return None
-            binding=self.management._row(record);value=binding['value']
-            if value['subject_id']!=payload['subject_id'] or value['subject_sha256']!=payload['subject_sha256']:
-                raise ApiError('operation_conflict',409)
-        with sqlite3.connect((self.root/'worker.sqlite3').as_uri()+'?mode=ro',uri=True) as con:
-            con.row_factory=sqlite3.Row
-            run=con.execute('SELECT id,status FROM worker_runs WHERE plan_id=? AND occurrence_key=?',
-                (value['plan_id'],'manual:owner-trigger-'+payload['decision_id'])).fetchone()
-        if run is None:return None
-        with sqlite3.connect((self.root/'leads.sqlite3').as_uri()+'?mode=ro',uri=True) as con:
-            receipt=con.execute('SELECT receipt_json FROM business_ingress_receipts WHERE execution_id=?',(run['id'],)).fetchone()
-        persisted=json.loads(receipt[0]) if receipt else None
-        return dict(state='committed' if persisted else 'queued',binding=binding,run_id=run['id'],
-            worker_status=run['status'],worker_committed=bool(persisted and persisted.get('committed')),
-            persistence=persisted,recovered_read_only=True,network_requests=0,production_authorized=False)
+        from .owner_recovery import recover_worker
+        return recover_worker(self,actor,payload)
 
     def _seal(self,actor,payload,policy):
         def work(con,_):

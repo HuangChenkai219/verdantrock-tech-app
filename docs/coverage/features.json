@@ -45,7 +45,12 @@
     "user:D26.4": "复用原 Owner、常设授权、Worker 队列和 UsageLedger，交接前复核并防撤权竞态，保留原 Usage ID；手动自动共用预算；审计历史并设计安全迁移；仅在合成隔离环境验收，真实出站、治理地域和生产权限不扩张。",
     "user:D26.5": "Windows 统一接线 Owner、预算、任务控制和逐请求证据；六国来源独立准备与禁用；合成、真实准入和生产验收分开。",
     "user:D26.5.1": "补齐 Windows 原生预算与发送证据、单计划及运行控制、急停与 Owner 阻断。写入仅限独立合成对象，按实际原生证据判定，不开真实来源或 D26.6。",
-    "user:D26.5.2": "仅独立合成工作区补齐同一在途 Run 暂停/重开/继续/停止、全局急停与原自动时隙、双合成来源隔离及 UNKNOWN 持久性；不开放真实来源或 D26.6。"
+    "user:D26.5.2": "仅独立合成工作区补齐同一在途 Run 暂停/重开/继续/停止、全局急停与原自动时隙、双合成来源隔离及 UNKNOWN 持久性；不开放真实来源或 D26.6。",
+    "user:D26.6.1": "只读SQLite Backup独立副本，复用原DDL演练并逐行回查；保留ID、预留、未知及authority_path拒绝；不写原库、不激活、不提交Git或启动下一阶段。",
+    "user:D26.6.2": "隔离故障注入和旧版本兼容；不恢复快照抹去消费，不释放UNKNOWN，不绕过复制身份；P0失败保留现场，禁止原库写入、Git提交和启动下一阶段。",
+    "user:D26.6.2-Fix": "只修旧Worker队列写围栏；默认连接无能力，限定操作及事务，原子版本安装；保护原数据和历史证据，不开放真实来源或启动.3。",
+    "user:D26.6.3.2": "原Key恢复投影修复queued/committed误判、部分Publication只读查询、受租约和M3准入锁的原Worker检查点最小补全；UNKNOWN不释放不重发，CSV零网络Usage不适用；不改原库和真实授权、不自动提交或启动下一阶段。",
+    "user:D26.6.3.3": "原Worker/M3/Target跨库持久化断点、原Key及If-Match显式恢复、并发补全、租约与撤权、Usage和UNKNOWN预算/锁连续性；仅独立合成authority和无出站传输，保留首次失败，不改历史数据或自动提交/启动下一阶段。"
   },
   "features": [
     {
@@ -1065,7 +1070,42 @@
         "user:D26.5.1",
         "docs/d26/D26.5.1_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.1_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.1_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.1_SECURITY_TEST_REPORT.md",
+        "user:D26.6.1",
+        "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md",
+        "docs/d26/D26.6.1_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.1_MIGRATION_AUDIT.md",
+        "docs/d26/D26.6.1_TEST_RESULTS.md",
+        "user:D26.6.2",
+        "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md",
+        "docs/d26/D26.6.2_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_ROLLBACK_AUDIT.md",
+        "docs/d26/D26.6.2_TEST_RESULTS.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md",
+        "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md",
+        "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md",
+        "user:D26.6.3.2",
+        "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.2_TEST_REPORT.md",
+        "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md",
+        "user:D26.6.3.3",
+        "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.3_TEST_REPORT.md",
+        "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1091,9 +1131,24 @@
           "path": "desktop/evidence/d1_4a/e2e.json",
           "pointer": "/checks/d13_read_regression",
           "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_1/audit.json",
+          "pointer": "/checks/original_rows_keys_constraints_preserved",
+          "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_2/test-summary.json",
+          "pointer": "/final_fail",
+          "value": 0
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
+          "pointer": "/final_pass",
+          "value": 18
         }
       ],
-      "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。",
+      "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P2",
       "task": "D1.3维护；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
     },
@@ -1129,7 +1184,42 @@
         "user:D26.5.2",
         "docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.2_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md",
+        "user:D26.6.1",
+        "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md",
+        "docs/d26/D26.6.1_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.1_MIGRATION_AUDIT.md",
+        "docs/d26/D26.6.1_TEST_RESULTS.md",
+        "user:D26.6.2",
+        "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md",
+        "docs/d26/D26.6.2_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_ROLLBACK_AUDIT.md",
+        "docs/d26/D26.6.2_TEST_RESULTS.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md",
+        "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md",
+        "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md",
+        "user:D26.6.3.2",
+        "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.2_TEST_REPORT.md",
+        "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md",
+        "user:D26.6.3.3",
+        "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.3_TEST_REPORT.md",
+        "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1163,9 +1253,24 @@
           "path": "desktop/evidence/d25/windows-e2e.json",
           "pointer": "/checks/worker_restart_recovered_once",
           "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_1/audit.json",
+          "pointer": "/checks/history_operations_ids_checkpoints_unchanged",
+          "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_2/test-summary.json",
+          "pointer": "/final_fail",
+          "value": 0
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
+          "pointer": "/final_pass",
+          "value": 18
         }
       ],
-      "issue": "D7持久intent/原回执恢复的异常分支有后端测试；原生证明重启读取，不声称所有崩溃点原生全测。 长期要求：运行暂停/停止/关闭窗口及Worker重启复用检查点和原回执，未知事务不盲目派发。 D18原生同run检查点暂停/继续；后端unknown、并发、停止收尾验证；不重放未知请求。 D25 Worker 两次真实退出，用原 ID 恢复并分别完成三个步骤；已提交检查点未重复处理。 D26.4 合成重启保留原运行与 Usage ID；未决发送不释放、不重发。 D26.5 显示原执行引用、Usage ID 及待对账。Windows 读取原旧预留，现代 UNKNOWN 走合成后端验证。 D26.5.1 Windows 原生回读同一 Run 与 Usage/Operation 证据；在途控制和检查点续跑未获同一运行的原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。",
+      "issue": "D7持久intent/原回执恢复的异常分支有后端测试；原生证明重启读取，不声称所有崩溃点原生全测。 长期要求：运行暂停/停止/关闭窗口及Worker重启复用检查点和原回执，未知事务不盲目派发。 D18原生同run检查点暂停/继续；后端unknown、并发、停止收尾验证；不重放未知请求。 D25 Worker 两次真实退出，用原 ID 恢复并分别完成三个步骤；已提交检查点未重复处理。 D26.4 合成重启保留原运行与 Usage ID；未决发送不释放、不重发。 D26.5 显示原执行引用、Usage ID 及待对账。Windows 读取原旧预留，现代 UNKNOWN 走合成后端验证。 D26.5.1 Windows 原生回读同一 Run 与 Usage/Operation 证据；在途控制和检查点续跑未获同一运行的原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P2",
       "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
     },
@@ -1415,7 +1520,13 @@
         "user:D26.5.2",
         "docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.2_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py"
@@ -1458,7 +1569,7 @@
           "value": true
         }
       ],
-      "issue": "仅等待检查点正向原生验收；在途取消约束沿用Worker。 长期要求：复用cancel验证停止后禁止新请求，在途/事务/未知结果真实收尾；现有检查点证据不泛化为全部真实在途场景。 D18任务级停止取消原子运行，实际状态与请求状态分离；unknown保持对账，不显示假完成。 D24：两个未完成运行取消并保留，父任务停止。真实采集、生产权限及D25故障复验不在本轮。 D25 在途停止和未知保持对账由定向测试覆盖；沿用历史原生操作证据。 D26.5.1 原生停止上层合成任务并在重开后回读；同一在途子运行停止未获本轮原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。",
+      "issue": "仅等待检查点正向原生验收；在途取消约束沿用Worker。 长期要求：复用cancel验证停止后禁止新请求，在途/事务/未知结果真实收尾；现有检查点证据不泛化为全部真实在途场景。 D18任务级停止取消原子运行，实际状态与请求状态分离；unknown保持对账，不显示假完成。 D24：两个未完成运行取消并保留，父任务停止。真实采集、生产权限及D25故障复验不在本轮。 D25 在途停止和未知保持对账由定向测试覆盖；沿用历史原生操作证据。 D26.5.1 原生停止上层合成任务并在重开后回读；同一在途子运行停止未获本轮原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。",
       "priority": "P1",
       "task": "D1.4-C2/C3；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
     },
@@ -1545,7 +1656,42 @@
         "user:D26.5",
         "docs/d26/D26.5_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5_SECURITY_TEST_REPORT.md",
+        "user:D26.6.1",
+        "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md",
+        "docs/d26/D26.6.1_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.1_MIGRATION_AUDIT.md",
+        "docs/d26/D26.6.1_TEST_RESULTS.md",
+        "user:D26.6.2",
+        "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md",
+        "docs/d26/D26.6.2_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_ROLLBACK_AUDIT.md",
+        "docs/d26/D26.6.2_TEST_RESULTS.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md",
+        "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md",
+        "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md",
+        "user:D26.6.3.2",
+        "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.2_TEST_REPORT.md",
+        "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md",
+        "user:D26.6.3.3",
+        "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.3_TEST_REPORT.md",
+        "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1577,9 +1723,34 @@
           "path": "desktop/evidence/d5/e2e.json",
           "pointer": "/checks/worker_authorization_fixed_prefix_read",
           "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_1/audit.json",
+          "pointer": "/checks/identity_denied_before_after",
+          "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_2/historical_worker.json",
+          "pointer": "/actions/0/unchanged",
+          "value": false
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_2_fix/installed-guard-evidence.json",
+          "pointer": "/all_old_actions_unchanged",
+          "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_2/test-summary.json",
+          "pointer": "/final_fail",
+          "value": 0
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
+          "pointer": "/final_pass",
+          "value": 18
         }
       ],
-      "issue": "仅synthetic隔离授权；生产未开放。 D5已安装m2_fixture授权详情读取实测，安装/撤销未在本轮重测。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：集中常设授权内员工正常执行无需逐次负责人批准；当前synthetic StandingAuthorization及researcher无tasks_write不能冒充正式员工执行。须范围化授权衔接，不能普遍授admin或放宽fixture。 D18新增员工离线委托见COLLECT-STANDING-DELEGATION；旧来源权利审批/Worker绑定不由此放宽，生产依然未授权。 D26.2 只实现独立合成管理授权，未创建 Worker 执行引用或启用预算、真实传输；旧合成和历史实证保留。 D26.3 仅消费预算引用关联 D26.2 合成授权；未创建或启用任何真实 Worker 执行授权。 D26.4 合成发送入口绑定精确授权、Owner 决定、发布、请求哈希及预算；无真实执行引用，未变更 D22 地域和期限。 D26.5 执行引用及当前围栏阻断只读投影，默认 DEV_LOCAL 未装配常设执行。",
+      "issue": "仅synthetic隔离授权；生产未开放。 D5已安装m2_fixture授权详情读取实测，安装/撤销未在本轮重测。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：集中常设授权内员工正常执行无需逐次负责人批准；当前synthetic StandingAuthorization及researcher无tasks_write不能冒充正式员工执行。须范围化授权衔接，不能普遍授admin或放宽fixture。 D18新增员工离线委托见COLLECT-STANDING-DELEGATION；旧来源权利审批/Worker绑定不由此放宽，生产依然未授权。 D26.2 只实现独立合成管理授权，未创建 Worker 执行引用或启用预算、真实传输；旧合成和历史实证保留。 D26.3 仅消费预算引用关联 D26.2 合成授权；未创建或启用任何真实 Worker 执行授权。 D26.4 合成发送入口绑定精确授权、Owner 决定、发布、请求哈希及预算；无真实执行引用，未变更 D22 地域和期限。 D26.5 执行引用及当前围栏阻断只读投影，默认 DEV_LOCAL 未装配常设执行。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P0",
       "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
     },
@@ -3691,7 +3862,42 @@
         "user:D26.5.2",
         "docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.2_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md",
+        "user:D26.6.1",
+        "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md",
+        "docs/d26/D26.6.1_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.1_MIGRATION_AUDIT.md",
+        "docs/d26/D26.6.1_TEST_RESULTS.md",
+        "user:D26.6.2",
+        "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md",
+        "docs/d26/D26.6.2_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_ROLLBACK_AUDIT.md",
+        "docs/d26/D26.6.2_TEST_RESULTS.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md",
+        "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md",
+        "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md",
+        "user:D26.6.3.2",
+        "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.2_TEST_REPORT.md",
+        "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md",
+        "user:D26.6.3.3",
+        "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.3_TEST_REPORT.md",
+        "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/usage.py",
@@ -3722,9 +3928,24 @@
           "path": "desktop/evidence/d5/e2e.json",
           "pointer": "/checks/researcher_usage_real_403",
           "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_1/audit.json",
+          "pointer": "/checks/original_rows_keys_constraints_preserved",
+          "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_2/test-summary.json",
+          "pointer": "/final_fail",
+          "value": 0
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
+          "pointer": "/final_pass",
+          "value": 18
         }
       ],
-      "issue": "已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 长期要求：来源/员工/父子任务用量与真实费用口径明确，额度未知不展示无限可用。 D26.3 合成请求区分预留、交接、确认、未知、释放和费用，旧来源镜像不重复扣减，真实费用和生产验收仍未取得。 D26.4 合成发送意图、交接和原结果分开计量，真实历史归属未知；不将历史未知当零。 D26.5 治理分项与旧记录分别展示，合成估算不作真实费用。 D26.5.1 合成 Usage 1 的预留、发送意图、交接、未知事件在 Windows 可读，重开后可回读；不产生真实发送或费用。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。",
+      "issue": "已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 长期要求：来源/员工/父子任务用量与真实费用口径明确，额度未知不展示无限可用。 D26.3 合成请求区分预留、交接、确认、未知、释放和费用，旧来源镜像不重复扣减，真实费用和生产验收仍未取得。 D26.4 合成发送意图、交接和原结果分开计量，真实历史归属未知；不将历史未知当零。 D26.5 治理分项与旧记录分别展示，合成估算不作真实费用。 D26.5.1 合成 Usage 1 的预留、发送意图、交接、未知事件在 Windows 可读，重开后可回读；不产生真实发送或费用。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）"
     },
@@ -6036,7 +6257,37 @@
         "user:D26.5.2",
         "docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.2_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md",
+        "user:D26.6.1",
+        "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md",
+        "docs/d26/D26.6.1_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.1_MIGRATION_AUDIT.md",
+        "docs/d26/D26.6.1_TEST_RESULTS.md",
+        "user:D26.6.2",
+        "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md",
+        "docs/d26/D26.6.2_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_ROLLBACK_AUDIT.md",
+        "docs/d26/D26.6.2_TEST_RESULTS.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md",
+        "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md",
+        "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md",
+        "user:D26.6.3.3",
+        "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.3_TEST_REPORT.md",
+        "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md"
       ],
       "backend": [
         "scripts/d4_workspaces.py",
@@ -6128,9 +6379,19 @@
           "path": "desktop/evidence/d25/windows-e2e.json",
           "pointer": "/checks/native_reopen_and_original_state",
           "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_1/audit.json",
+          "pointer": "/checks/original_rows_keys_constraints_preserved",
+          "value": true
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
+          "pointer": "/final_pass",
+          "value": 18
         }
       ],
-      "issue": "纯固定本机IPC，按现有目录wired须有HTTP的语义记partial/apis空，不伪挂HTTP或改gate。创建/接纳/命名/真实新窗口连接/恢复旧资料/所属停止已原生验证；无management旧目录、未知schema、跨机/备份/断电磁盘满、第二审批fixture与HMR完整原生仍未覆盖。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D19增加阶段诊断和60/90/25秒有界预算，所有所属子进程清理及stop_incomplete真实反馈，孤儿归属阻断。原工作区恢复及最终EXE只读重启通过；历史超时精确卡点仍未知，不影响保留原证据。 D20只读核验实际D19 EXE hash、原manager nonce及同目录API/management/Worker绑定；D5为静态窗口标题，不是当前工作区名。未迁移，也未进行新的原生业务验收。 D24：日常启动器在原工作区重开，API run 保留。真实采集、生产权限及D25故障复验不在本轮。 D25 原日常启动器和工作区关闭后重开，保留所属 supervisor；组件退出仅由该 supervisor 有界恢复。电脑停机通过固定时钟验证。 D26.5 日常启动器验证重建开发产物与现有 DEV_LOCAL。 D26.5.1 经日常启动器显式参数启动独立合成验收窗口，并完成关闭重开；原日常进程和工作区保持。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。",
+      "issue": "纯固定本机IPC，按现有目录wired须有HTTP的语义记partial/apis空，不伪挂HTTP或改gate。创建/接纳/命名/真实新窗口连接/恢复旧资料/所属停止已原生验证；无management旧目录、未知schema、跨机/备份/断电磁盘满、第二审批fixture与HMR完整原生仍未覆盖。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D19增加阶段诊断和60/90/25秒有界预算，所有所属子进程清理及stop_incomplete真实反馈，孤儿归属阻断。原工作区恢复及最终EXE只读重启通过；历史超时精确卡点仍未知，不影响保留原证据。 D20只读核验实际D19 EXE hash、原manager nonce及同目录API/management/Worker绑定；D5为静态窗口标题，不是当前工作区名。未迁移，也未进行新的原生业务验收。 D24：日常启动器在原工作区重开，API run 保留。真实采集、生产权限及D25故障复验不在本轮。 D25 原日常启动器和工作区关闭后重开，保留所属 supervisor；组件退出仅由该 supervisor 有界恢复。电脑停机通过固定时钟验证。 D26.5 日常启动器验证重建开发产物与现有 DEV_LOCAL。 D26.5.1 经日常启动器显式参数启动独立合成验收窗口，并完成关闭重开；原日常进程和工作区保持。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P1",
       "task": "D6统一整合 / 遗留按台账"
     },
@@ -6832,7 +7093,13 @@
         "user:D26.5.2",
         "docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.2_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -6891,7 +7158,7 @@
           "value": true
         }
       ],
-      "issue": "原生离线暂停/继续及后端unknown/事务/撤权保护验证；真实HTTP在途正向未执行。状态为pausing/paused/needs_reconciliation分别展示，不能强行继续未知请求。 D24：暂停/继续实际保存同一运行与检查点状态。真实采集、生产权限及D25故障复验不在本轮。 D26.5.1 原生任务暂停与继续均有回执；原子运行届时已完成，在途控制保留未验证。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。",
+      "issue": "原生离线暂停/继续及后端unknown/事务/撤权保护验证；真实HTTP在途正向未执行。状态为pausing/paused/needs_reconciliation分别展示，不能强行继续未知请求。 D24：暂停/继续实际保存同一运行与检查点状态。真实采集、生产权限及D25故障复验不在本轮。 D26.5.1 原生任务暂停与继续均有回执；原子运行届时已完成，在途控制保留未验证。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。",
       "priority": "P1",
       "task": "D18统一离线验收；真实Provider在途验证待准入"
     },
@@ -6921,7 +7188,13 @@
         "user:D26.5.2",
         "docs/d26/D26.5.2_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.2_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.2_SECURITY_TEST_REPORT.md",
+        "user:D26.6.2-Fix",
+        "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
+        "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -7000,7 +7273,7 @@
           "value": true
         }
       ],
-      "issue": "原生隔离门禁变更与后端逐请求/新派发阻断、版本/审计/受限国家管理员拒绝已验证；不代表真实来源被开放。 D26.4 合成交接前重查紧急停止与权利，已交接请求按原用量对账。 D26.5 来源及全局急停保持独立，沿用原命令和 If-Match。 D26.5.1 原生完成全局及 fixture 来源急停和重新开放；停止期间本地 API 拒绝手动派发，自动时隙及其他来源仅有后端证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。",
+      "issue": "原生隔离门禁变更与后端逐请求/新派发阻断、版本/审计/受限国家管理员拒绝已验证；不代表真实来源被开放。 D26.4 合成交接前重查紧急停止与权利，已交接请求按原用量对账。 D26.5 来源及全局急停保持独立，沿用原命令和 If-Match。 D26.5.1 原生完成全局及 fixture 来源急停和重新开放；停止期间本地 API 拒绝手动派发，自动时隙及其他来源仅有后端证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。",
       "priority": "P1",
       "task": "D18已接线；生产门禁部署待正式准入"
     },
@@ -7213,7 +7486,18 @@
         "user:D26.5.1",
         "docs/d26/D26.5.1_IMPLEMENTATION_REPORT.md",
         "docs/d26/D26.5.1_ACCEPTANCE_REPORT.md",
-        "docs/d26/D26.5.1_SECURITY_TEST_REPORT.md"
+        "docs/d26/D26.5.1_SECURITY_TEST_REPORT.md",
+        "user:D26.6.3.2",
+        "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.2_TEST_REPORT.md",
+        "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md",
+        "user:D26.6.3.3",
+        "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md",
+        "docs/d26/D26.6.3.3_TEST_REPORT.md",
+        "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md",
+        "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md"
       ],
       "backend": [
         "src/verdantrock_leads/management/single_owner.py",
@@ -7259,9 +7543,19 @@
         },
         {
           "path": "docs/d26/D26.2_ACCEPTANCE_REPORT.md"
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_2/test-summary.json",
+          "pointer": "/final_fail",
+          "value": 0
+        },
+        {
+          "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
+          "pointer": "/final_pass",
+          "value": 18
         }
       ],
-      "issue": "D22代码与定向合成链路已实现。实际Owner、政策、来源批准、seal及Worker业务提交均为0。D22-Fix已区分CredUI错误阶段，完成受批隔离EXE重新绑定及签名状态读取。本人复测CredUI返回Win32拒绝访问5，未发Challenge。2026-11-09复测确认Explorer和cmd为Medium，但工作区Python及EXE继承Low标签，普通双击触发RID4096启动拦截。隔离API与admin会话均返回200，当前桌面启动与真实登记待受信普通用户运行链。 D26.2 合成后端已验证版本化权利证据和常设管理，原签名路由复用；新动作未接 Windows UI，默认禁用，真实登记、政策和生产仍无授权。 D26.5 真实登记及政策仍由可信宿主和本人完成。DEV_LOCAL 可读取原库未登记状态；合成授权生命周期后端验证通过，原生写未装配。 D26.5.1 原生重开和刷新验证未登记、Windows 未验证及宿主未装配；真实治理执行保持阻断。",
+      "issue": "D22代码与定向合成链路已实现。实际Owner、政策、来源批准、seal及Worker业务提交均为0。D22-Fix已区分CredUI错误阶段，完成受批隔离EXE重新绑定及签名状态读取。本人复测CredUI返回Win32拒绝访问5，未发Challenge。2026-11-09复测确认Explorer和cmd为Medium，但工作区Python及EXE继承Low标签，普通双击触发RID4096启动拦截。隔离API与admin会话均返回200，当前桌面启动与真实登记待受信普通用户运行链。 D26.2 合成后端已验证版本化权利证据和常设管理，原签名路由复用；新动作未接 Windows UI，默认禁用，真实登记、政策和生产仍无授权。 D26.5 真实登记及政策仍由可信宿主和本人完成。DEV_LOCAL 可读取原库未登记状态；合成授权生命周期后端验证通过，原生写未装配。 D26.5.1 原生重开和刷新验证未登记、Windows 未验证及宿主未装配；真实治理执行保持阻断。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P1",
       "task": "D22本人登记及分动作批准后的真实业务/Windows验收"
     }
@@ -21128,8 +21422,8 @@
         "WORKER-AUTHORITY",
         "WORKER-PLANS"
       ],
-      "signature": "422ec71fbe6bafa34761875377fc136eb6c33265c4bb96dfeda6d896645cc23d",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "cea743c65b40c9814d5b4a93c85464284d29ccb9f8634ff43e5e1d14ce6e1ad6",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/authorization_policy.py": {
       "features": [
@@ -21151,8 +21445,8 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET"
       ],
-      "signature": "e3c103243cc90c402e487568c050414c659e6b2f5a24140976ed1779ae4afd94",
-      "note": "D26.5.2 offline_fixture 允许固定第二合成身份，未开放真实 Provider。"
+      "signature": "48de1b7ab93b4667c3014fdae80e0cc749820b8277b8844ba1071337c922ab45",
+      "note": "D26.5.2 offline_fixture 允许固定第二合成身份，未开放真实 Provider。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/management.py": {
       "features": [
@@ -21160,16 +21454,16 @@
         "WORKER-RUN-PAUSE",
         "WORKER-CREATE"
       ],
-      "signature": "c21bb957f66dbf09ba43d7b5bfdb9cab51f52a6bac4ed30f2000faa537197263",
-      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+      "signature": "995afb98aeca238a8247b59e92c3a79c0bb8d403514d6c46ac712b2c3bd07fb9",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/provider_accounting.py": {
       "features": [
         "WORKER-PLANS",
         "WORKER-RUNTIME"
       ],
-      "signature": "2d727ada9d385f7223c93495029ed6b8ac062321771c0f433a06e12af5794bdc",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "48a720c0db2fda0a7388ecaab393f44d47e417ce1bfa55b4a6ac7e0700d48d78",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/runtime.py": {
       "features": [
@@ -21212,8 +21506,8 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "a7b6220641d7d41b4a35865a21e4924498839bcf575454a4c0857f282cc61c37",
-      "note": "D26.5.2 原来源策略在明确登记合成名单后接受 fixture_b/fixture-v1；原队列、预算和发送围栏保持。"
+      "signature": "afbe3f15618628ca61f74bfab2db20eb9dd22d210466922e9140b807e4109c1a",
+      "note": "D26.5.2 原来源策略在明确登记合成名单后接受 fixture_b/fixture-v1；原队列、预算和发送围栏保持。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/store.py": {
       "features": [
@@ -21223,8 +21517,8 @@
         "WORKER-BUDGET",
         "SOURCE-USAGE"
       ],
-      "signature": "d95a244110c9e9db977d3fde5c53c02e511baa48a7bf2fae2115c755f325898d",
-      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D26.3 原 Worker 库显式增量结构和合成写入门禁；正常启动不迁移。"
+      "signature": "5846328f940a9985f8b7952acfb7c8538c1dd2ee460e1082941f88022b503951",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. D26.3 原 Worker 库显式增量结构和合成写入门禁；正常启动不迁移。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "desktop/src/App.tsx": {
       "features": [
@@ -24782,10 +25076,12 @@
     "src/verdantrock_leads/worker/batch_commit.py": {
       "features": [
         "WORKER-RETAINED-INGRESS",
-        "WORKER-TEST-INGRESS"
+        "WORKER-TEST-INGRESS",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY"
       ],
-      "signature": "8d05d7cb0ad9fd51e5840551ea2230694d134a59affbe1b77589c8d4bd585dcf",
-      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion."
+      "signature": "73ad28541c50810e0bce87334059a012d8af9149ebb00e4be4254709081e6e12",
+      "note": "D8 individually reviewed retained source/rights/canonical transaction/native integration surface; preserve old behavior and scoped evidence, no production promotion. D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。 D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
     },
     "src/verdantrock_leads/worker/retained_provider.py": {
       "features": [
@@ -25289,8 +25585,8 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "af32d47c3b9a4c114a77b3d6f1d44ba01b01127bc3549384c9e20e8d1f1ddb2c",
-      "note": "D26.5.2 显式、持久化且仅限 fixture/fixture_b 的离线名单，默认仍只有 fixture；原控制和审计完整复用。"
+      "signature": "58da438b47c3b46e8767e2b9da0456536de3d9f1fde139703b0aeba370e4c6ab",
+      "note": "D26.5.2 显式、持久化且仅限 fixture/fixture_b 的离线名单，默认仍只有 fixture；原控制和审计完整复用。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/autonomy_contracts.py": {
       "features": [
@@ -25645,17 +25941,19 @@
     "src/verdantrock_leads/management/owner_business.py": {
       "features": [
         "GOVERNANCE-SINGLE-OWNER",
-        "SOURCE-ACRA-CSV"
+        "SOURCE-ACRA-CSV",
+        "WORKER-CHECKPOINT"
       ],
-      "signature": "7ae81b201f654437b2d0c930a6dbbf84bc36d28e581068f8c6101fc6be859aea",
-      "note": "D22逐文件复核：fixed pending, new Subject, manual-source review and original publication/Worker callbacks"
+      "signature": "6aa5f9fe64ac1d18fa5d1f240030cfbc27e73fb3ba901383750aff2452e46982",
+      "note": "D22逐文件复核：fixed pending, new Subject, manual-source review and original publication/Worker callbacks D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
     },
     "src/verdantrock_leads/management/owner_runtime.py": {
       "features": [
-        "GOVERNANCE-SINGLE-OWNER"
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT"
       ],
-      "signature": "fd73d06e2eb07b52eb1fc4bb143eed3aebbbffc077b0a8878f6665eb55772eeb",
-      "note": "原签名路由增加仅当前 Owner 可读的目录。"
+      "signature": "a1ec12d8e580c3ea4b94399f1b93eb53c0cb31c7f781488f8bd17df730374d21",
+      "note": "原签名路由增加仅当前 Owner 可读的目录。 D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
     },
     "src/verdantrock_leads/worker/owner_csv_provider.py": {
       "features": [
@@ -25886,8 +26184,8 @@
         "WORKER-CHECKPOINT",
         "WORKER-EMERGENCY-STOP"
       ],
-      "note": "D26.4 合成权威绑定、一次性发送意图、撤权序列化、证据及原回执恢复；无出站。",
-      "signature": "11c2628111faf7a6cac9d5aee8bd0b831549277a06c67b4ba196ae383cdb8b3a"
+      "note": "D26.4 合成权威绑定、一次性发送意图、撤权序列化、证据及原回执恢复；无出站。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。",
+      "signature": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f"
     },
     "tests/test_d26_4_fence.py": {
       "features": [
@@ -26004,6 +26302,132 @@
         "SOURCE-USAGE"
       ],
       "note": "D26.5.2 六项新增定向测试，含同一 Run、第二来源默认拒绝、急停和未知预留。"
+    },
+    "scripts/d2661_migration_audit.py": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "ddb0412b2a1549141ae33bbff05a1e27af9812ed7a3e6055630522f0c773c21c",
+      "note": "D26.6.1 新增隔离演练/定向安全测试设施；原业务、Worker、迁移定义不变；禁止将历史副本激活为新权威。"
+    },
+    "tests/test_d2661_migration_audit.py": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "67fad0eec682aa5f0e0234198b3d3ecb0811f5c29ee93e9372350b0a15e4ad36",
+      "note": "D26.6.1 新增隔离演练/定向安全测试设施；原业务、Worker、迁移定义不变；禁止将历史副本激活为新权威。"
+    },
+    "tests/test_d2662_rollback.py": {
+      "signature": "73e91104dbf1db8f960a28d4594d25156e75aa082f00d5d3271e3953f61cd809",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 只读备份与隔离故障注入；P0-07历史Worker源码队列变更实际FAIL，保留断言，无业务代码改造。"
+    },
+    "src/verdantrock_leads/worker/queue_guard.py": {
+      "signature": "9629264829951754004eb1b4d4d6884eae946af2263b462f3eed36dc8d0429c1",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.2-Fix版本化队列写围栏及隔离安全测试，非生产或旧EXE验收。"
+    },
+    "tests/test_d2662_fix.py": {
+      "signature": "f311be7935a63eea09f95ae2756ca39793ffface6993a1da966fb66979e477b2",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.2-Fix版本化队列写围栏及隔离安全测试，非生产或旧EXE验收。"
+    },
+    "tests/test_d2662_fix_migration.py": {
+      "signature": "a7235588bf743f5a19375fdbb577a3fabb6c6ec9b4cc0b7044b5ceaba34d06f4",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.2-Fix版本化队列写围栏及隔离安全测试，非生产或旧EXE验收。"
+    },
+    "src/verdantrock_leads/management/owner_recovery.py": {
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "SOURCE-USAGE"
+      ],
+      "signature": "e5793bc96eaaa3e1a1c5f71c87279d0fd71d1e162037f0305d3fc3cb719c1db4",
+      "note": " D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+    },
+    "tests/test_d26632_owner.py": {
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "7ec79545678d717284407aec6ccb9287ad98c15e0595da524252799e5b52384e",
+      "note": " D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+    },
+    "tests/test_d26632_recovery.py": {
+      "features": [
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "signature": "988f03dac0176e764048ce62633f81f06c82e34d33dbe02012c3af1a6f1285aa",
+      "note": " D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+    },
+    "scripts/d26633_fault_probe.py": {
+      "signature": "7422ff77dcf90ecd4f7ada9223345cff0df82bd906740077b1823992b026a428",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "tests/test_d26633_cross_store.py": {
+      "signature": "1fbfbb1af251d761ab047b0ae46ea9abed099ed0b99d24b68bbd75b442e9ad41",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
     }
   },
   "requirements": {
@@ -28655,6 +29079,356 @@
       ],
       "signature": "493428abccb980cc4cc94d757f86c749ce9ab4d04ded5a5963366821a13cb61e",
       "note": "D26.6.0只读完整性基线及白名单核验，不属于迁移或生产验收。"
+    },
+    "docs/d26/D26.6.1_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "4ccdd20580c57b17b13abb2a08458a157da849e023e6972343776d99b21439e9",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "101362f5b81720aca678e45d2cc698cf5f7a2da99eb70fba59dd0cb7cebed3ee",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_EVIDENCE_INDEX.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "5f9cf46c3199cf5d0ab6434ad02246fc5ed1dc466f6e8218616c86724ebfab5e",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_MIGRATION_AUDIT.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "6c3b707b2684e9957f54d5cde0da9f712156aee9d190b5257b6d9e4a88eaf8e0",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.1_TEST_RESULTS.md": {
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "signature": "627a2639eaa8cf278ca606aac954b948ef9f5b5d4ec9e88cb11099f6d7a798ba",
+      "note": "D26.6.1 历史副本STRUCTURE_DRILL及只读回查；原Store副本入口仍BLOCKED，无真实治理或生产授权。"
+    },
+    "docs/d26/D26.6.2_ACCEPTANCE_REPORT.md": {
+      "signature": "edc506b4dae8d496f3171a2a6f75ab55453e8524c78d7edf95acf5f9a10db861",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_COMPATIBILITY_REPORT.md": {
+      "signature": "7deef939bb6f5547fa11568b36f12293f3805fb40d501fedae4637c3a8f9cf22",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_EVIDENCE_INDEX.md": {
+      "signature": "c1ea8db518915dfc7e6162d9b2694a7c3a2a8c37b74735720ed99da95e9aa319",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_ROLLBACK_AUDIT.md": {
+      "signature": "656669310b85f4e2469eaefa422b6187af9ad646fac2798041c9cbe10b8b3f04",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_TEST_RESULTS.md": {
+      "signature": "34d5c554e6e7082f0258867f65f37e14196e0d8ae4b656b1b13bcc42078d8db5",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "D26.6.2 分层验收：P0-03子范围通过，P0-07失败，旧EXE BLOCKED，不具备D26.6.3条件。"
+    },
+    "docs/d26/D26.6.2_FIX_ACCEPTANCE_REPORT.md": {
+      "signature": "7a9264b101c630a3cc3c82e93d2def147badb9c25138858273f5e9d83c8e7791",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_EVIDENCE_INDEX.md": {
+      "signature": "59c670fe9251d19741354bfc2dcc1bd6feee79bd1cfeddef23cd4c83b1972684",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_IMPLEMENTATION_REPORT.md": {
+      "signature": "713ad9a6b524d9ee147fa36081d47cb73212aff0de2eeaff7922fe47305077eb",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md": {
+      "signature": "0b424da0b04257810b6cc42389d69394ff1bb2c16f7d7034f9414c1acb229551",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FIX_SECURITY_TEST_REPORT.md": {
+      "signature": "204d7d7e3683db254f8d53f1a956d7fdd3560c6a44301886d6f8abd535ac47c0",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-RUN-PAUSE",
+        "WORKER-CANCEL",
+        "WORKER-EMERGENCY-STOP",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "P0-07源码级修复及合成验收，保留原FAIL，旧二进制实测BLOCKED；不执行.3。"
+    },
+    "docs/d26/D26.6.2_FINAL_REVIEW_REPORT.md": {
+      "signature": "fb5c802f739e33ae5fbbcd21019f421cfed3ba0739ecb5f62f135450f87bf58e",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.2只读重新验收归档：源码/合成技术通过，原FAIL保留；旧EXE BLOCKED，非真实Owner/来源/生产准入。"
+    },
+    "docs/d26/D26.6.2_FINAL_ACCEPTANCE_REPORT.md": {
+      "signature": "2b0942e40e5e7c8235f4bbeccb48413a45c2270387c37fd372e6d83a0118de52",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.2只读重新验收归档：源码/合成技术通过，原FAIL保留；旧EXE BLOCKED，非真实Owner/来源/生产准入。"
+    },
+    "docs/d26/D26.6.2_FINAL_EVIDENCE_INDEX.md": {
+      "signature": "28c37f4e9be2996f2f0b35b3ec587e9be03c2282824cdb5b2afebc7f5e082888",
+      "features": [
+        "WORKSPACE-DEVELOPMENT",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.2只读重新验收归档：源码/合成技术通过，原FAIL保留；旧EXE BLOCKED，非真实Owner/来源/生产准入。"
+    },
+    "docs/d26/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md": {
+      "signature": "44f842a3a6ac311e9d3119b001cf97cc94d915d370d824629d3ac9c5d31cb61d",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.1只读跨库审计/断点设计；恢复投影有P0风险，P1-04 BLOCKED，非执行或授权。"
+    },
+    "docs/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md": {
+      "signature": "a4cbd26db588476948185c39be2ba54ab7fdb6d5e8ec4fe60e7a2e5e97cfdb9b",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.1只读跨库审计/断点设计；恢复投影有P0风险，P1-04 BLOCKED，非执行或授权。"
+    },
+    "docs/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md": {
+      "signature": "8bfc34d4108f4333eec91ef8e24160a70e9ac8f5850433ee4fa6ac4ed7f873b5",
+      "features": [
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.1只读跨库审计/断点设计；恢复投影有P0风险，P1-04 BLOCKED，非执行或授权。"
+    },
+    "docs/d26/D26.6.3.2_IMPLEMENTATION_REPORT.md": {
+      "signature": "bc660e90950364645625701eb547161942f913351e76dea0334849577de341d2",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.2_TEST_REPORT.md": {
+      "signature": "cf11df139df543fff25e644647fdcd9ee92e8fbc433a6c7aa3c87dd57160edf0",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md": {
+      "signature": "08cee78390a09ec7e17d935ec3d5477f03999a610fbda1723739a84ecd63c1cf",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.2_EVIDENCE_INDEX.md": {
+      "signature": "7688b5b963c6ec5956bfbcd2a8db613750af6a11d335e35eff7509b2cbd94cd8",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-CHECKPOINT",
+        "WORKER-AUTHORITY",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "note": "D26.6.3.2 本轮离线合成验收，53独立测试最终通过；首轮失败保留，真实Owner/来源/原生不升级。"
+    },
+    "docs/d26/D26.6.3.3_IMPLEMENTATION_REPORT.md": {
+      "signature": "8e9d1ab134759aa45cd3c1e2b51ac7716ce6ba1d8cc4e7fb59427f2cf266eb47",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_TEST_REPORT.md": {
+      "signature": "7a4073f1c5598adb29fb9fffcddec9b1dcfd3667282edd1a6c6fe93360e1f621",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md": {
+      "signature": "f71105c49fe311d85d07cb9c6b34d48836324674fba105fd7e1e2c68dff5e563",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_EVIDENCE_INDEX.md": {
+      "signature": "39b0415447b3b32e476fe72c1007ae9bf9f689d8b41fb551d2e0cc41fba0af7b",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
+    },
+    "docs/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md": {
+      "signature": "c9f8d983e02ff456a2b03660fdeac60b7f81c29e661d1de939503e55fbb51543",
+      "features": [
+        "GOVERNANCE-SINGLE-OWNER",
+        "WORKER-AUTHORITY",
+        "WORKER-CHECKPOINT",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE",
+        "WORKSPACE-DEVELOPMENT"
+      ],
+      "note": "D26.6.3.3：原服务/SQLite/独立进程A-E断点及原Key显式恢复；合成证据，不新增执行权限或升级原生/生产验收。"
     }
   },
   "cli": {

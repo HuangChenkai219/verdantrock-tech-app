@@ -1,0 +1,783 @@
+{
+  "runs": [
+    {
+      "evidence": "red.xml",
+      "cases": [
+        {
+          "id": "::tests.test_d26632_recovery",
+          "status": "FAIL"
+        }
+      ],
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "evidence": "first.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[failed]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[needs_reconciliation]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[queued]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[running]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_verified_receipt_classifies[running-COMMITTED_RECEIPT_PENDING]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_verified_receipt_classifies[completed-SETTLED]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_unverified_receipt_never_confirms",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[execution_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[plan_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[content_hash]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[snapshot_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_repair_only_worker_no_target_write_and_idempotent",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[lease]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[rights]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_business::test_real_business_module_has_no_implicit_authority",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_business::test_owner_csv_registry_stays_closed",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_business::test_synthetic_owner_review_seal_original_worker_and_revoke",
+          "status": "PASS"
+        }
+      ],
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "evidence": "owner.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_owner::test_actual_worker_state_not_queued[failed]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_actual_worker_state_not_queued[needs_reconciliation]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_partial_publication_without_binding_is_read_only",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_verified_target_pending_then_settled",
+          "status": "PASS"
+        }
+      ],
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "evidence": "boundary.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[execution_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[plan_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[content_hash]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_actual_revocation_blocks_repair_but_keeps_target",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_repair_only_worker_no_target_write_and_idempotent",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26_4_fence::test_interruption_after_intent_requires_reconciliation_not_resend",
+          "status": "PASS"
+        }
+      ],
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "evidence": "local.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_owner::test_actual_worker_state_not_queued[failed]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_actual_worker_state_not_queued[needs_reconciliation]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_partial_publication_without_binding_is_read_only",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_verified_target_pending_then_settled",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_cached_queue_acknowledgment_refreshes_without_rewrite",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[failed]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[needs_reconciliation]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[queued]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[running]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_verified_receipt_classifies[running-COMMITTED_RECEIPT_PENDING]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_verified_receipt_classifies[completed-SETTLED]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_unverified_receipt_never_confirms",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[execution_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[plan_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[content_hash]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[snapshot_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_repair_only_worker_no_target_write_and_idempotent",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[lease]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[rights]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_owner_runtime_is_available",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_enrollment_creates_real_owner_and_only_hashes_session",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_unsigned_control_rejected_without_mutation",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_credentials_and_bound_sid_required_and_challenge_is_one_use",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_expired_or_payload_changed_challenge_denied",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_policy_requires_current_owner_bearer_and_document_bound_fresh_proof",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_fixture_admin_cannot_enroll_or_decide_and_missing_business_denies",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_revocation_blocks_policy_and_receipt_recovery_does_not_repeat",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_reactivation_requires_original_revision",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_decision_subject_revision_and_policy_revoke_fail_closed",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_claim_reauth_revokes_previous_session_and_fixture_token_is_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_control_transport_rejects_duplicate_properties_and_unsigned_request",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_protected_host_loader_rejects_sid_substitution",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_collaborator_journal_does_not_collide_with_owner_receipt",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_control_stream_rejects_overflow_before_consuming_more_chunks",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_definite_policy_failure_has_terminal_rejected_receipt",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_effect_commit_crash_recovers_original_result_without_retry",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_uncommitted_effect_stays_unknown_and_reapply_never_retriggers",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_owner_runtime::test_freshness_expiry_after_challenge_has_terminal_pure_rejection",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d12_worker::test_received_worker_commit_reopen_and_same_version_dedup",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d12_worker::test_received_atomic_rollback_and_unknown_lock",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d12_worker::test_committed_target_recovers_by_original_receipt_only",
+          "status": "FAIL"
+        },
+        {
+          "id": "tests.test_d12_worker::test_same_version_conflict_and_new_version_retains_prior_observation",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_business::test_real_business_module_has_no_implicit_authority",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_business::test_owner_csv_registry_stays_closed",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d22_business::test_synthetic_owner_review_seal_original_worker_and_revoke",
+          "status": "PASS"
+        }
+      ],
+      "passed": 44,
+      "failed": 1
+    },
+    {
+      "evidence": "repair-retest.xml",
+      "cases": [
+        {
+          "id": "tests.test_d12_worker::test_committed_target_recovers_by_original_receipt_only",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[failed]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[needs_reconciliation]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[queued]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_absence_is_unknown[running]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_verified_receipt_classifies[running-COMMITTED_RECEIPT_PENDING]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_verified_receipt_classifies[completed-SETTLED]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_unverified_receipt_never_confirms",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[execution_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[plan_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[content_hash]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_mismatched_receipt_rejected[snapshot_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_repair_only_worker_no_target_write_and_idempotent",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[lease]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[rights]",
+          "status": "PASS"
+        }
+      ],
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "evidence": "legacy-final.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_recovery::test_expired_lease_preserves_committed_target",
+          "status": "FAIL"
+        },
+        {
+          "id": "tests.test_d8_worker::test_target_commit_interrupted_recovers_original_without_rewrite",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d7_worker::test_target_commit_then_worker_interruption_recovers_original_receipt",
+          "status": "PASS"
+        }
+      ],
+      "passed": 2,
+      "failed": 1
+    },
+    {
+      "evidence": "owner-final.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_owner::test_actual_worker_state_not_queued[failed]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_actual_worker_state_not_queued[needs_reconciliation]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_partial_publication_without_binding_is_read_only",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_verified_target_pending_then_settled",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_cached_queue_acknowledgment_refreshes_without_rewrite",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[execution_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[plan_id]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[content_hash]",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_d26632_owner::test_actual_revocation_blocks_repair_but_keeps_target",
+          "status": "PASS"
+        }
+      ],
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "evidence": "expired-retest.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_recovery::test_expired_lease_preserves_committed_target",
+          "status": "PASS"
+        }
+      ],
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "evidence": "coverage.xml",
+      "cases": [
+        {
+          "id": "tests.test_feature_coverage::test_valid_mapping_is_bookkeeping_pass_only",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_unknown_and_changed_control_fail",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_new_api_and_backend_and_requirement_require_review",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_changed_api_schema_fails_even_same_http_path",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_mock_cannot_be_promoted_by_http200_or_route",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_native_claim_requires_asserted_evidence_not_file_existence",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_unknown_receipt_pointer_fails",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_production_authorization_never_inferred",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_removed_control_and_invalid_feature_reference_fail",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_wired_requires_api_and_server_source",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_csv_cells_cannot_inject_formula",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_inconsistent_backend_and_ui_cannot_claim_wired",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_mock_unwired_cannot_borrow_generic_native_evidence",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_invented_requirement_fails_even_when_file_exists",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_cli_and_route_regression_are_detected",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_desktop_launcher_native_harness_and_permissions_are_change_surfaces",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_worker_schema_migrations_are_reviewed_change_surfaces",
+          "status": "PASS"
+        },
+        {
+          "id": "tests.test_feature_coverage::test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name",
+          "status": "PASS"
+        }
+      ],
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "evidence": "query-error.xml",
+      "cases": [
+        {
+          "id": "tests.test_d26632_owner::test_partial_publication_without_binding_is_read_only",
+          "status": "PASS"
+        }
+      ],
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "latest": {
+    "tests.test_d26632_recovery::test_absence_is_unknown[failed]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_absence_is_unknown[needs_reconciliation]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_absence_is_unknown[queued]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_absence_is_unknown[running]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_verified_receipt_classifies[running-COMMITTED_RECEIPT_PENDING]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_verified_receipt_classifies[completed-SETTLED]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_unverified_receipt_never_confirms": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_mismatched_receipt_rejected[execution_id]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_mismatched_receipt_rejected[plan_id]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_mismatched_receipt_rejected[content_hash]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_mismatched_receipt_rejected[snapshot_id]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_repair_only_worker_no_target_write_and_idempotent": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[lease]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d26632_recovery::test_invalid_authority_cannot_repair[rights]": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d22_business::test_real_business_module_has_no_implicit_authority": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_business::test_owner_csv_registry_stays_closed": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_business::test_synthetic_owner_review_seal_original_worker_and_revoke": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d26632_owner::test_actual_worker_state_not_queued[failed]": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26632_owner::test_actual_worker_state_not_queued[needs_reconciliation]": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26632_owner::test_partial_publication_without_binding_is_read_only": {
+      "status": "PASS",
+      "evidence": "query-error.xml"
+    },
+    "tests.test_d26632_owner::test_verified_target_pending_then_settled": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[execution_id]": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[plan_id]": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26632_owner::test_corrupt_target_receipt_remains_unknown[content_hash]": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26632_owner::test_actual_revocation_blocks_repair_but_keeps_target": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d26_4_fence::test_interruption_after_intent_requires_reconciliation_not_resend": {
+      "status": "PASS",
+      "evidence": "boundary.xml"
+    },
+    "tests.test_d26632_owner::test_cached_queue_acknowledgment_refreshes_without_rewrite": {
+      "status": "PASS",
+      "evidence": "owner-final.xml"
+    },
+    "tests.test_d22_owner_runtime::test_owner_runtime_is_available": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_enrollment_creates_real_owner_and_only_hashes_session": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_unsigned_control_rejected_without_mutation": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_credentials_and_bound_sid_required_and_challenge_is_one_use": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_expired_or_payload_changed_challenge_denied": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_policy_requires_current_owner_bearer_and_document_bound_fresh_proof": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_fixture_admin_cannot_enroll_or_decide_and_missing_business_denies": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_revocation_blocks_policy_and_receipt_recovery_does_not_repeat": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_reactivation_requires_original_revision": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_decision_subject_revision_and_policy_revoke_fail_closed": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_claim_reauth_revokes_previous_session_and_fixture_token_is_rejected": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_control_transport_rejects_duplicate_properties_and_unsigned_request": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_protected_host_loader_rejects_sid_substitution": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_collaborator_journal_does_not_collide_with_owner_receipt": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_control_stream_rejects_overflow_before_consuming_more_chunks": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_definite_policy_failure_has_terminal_rejected_receipt": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_effect_commit_crash_recovers_original_result_without_retry": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_uncommitted_effect_stays_unknown_and_reapply_never_retriggers": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d22_owner_runtime::test_freshness_expiry_after_challenge_has_terminal_pure_rejection": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d12_worker::test_received_worker_commit_reopen_and_same_version_dedup": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d12_worker::test_received_atomic_rollback_and_unknown_lock": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d12_worker::test_committed_target_recovers_by_original_receipt_only": {
+      "status": "PASS",
+      "evidence": "repair-retest.xml"
+    },
+    "tests.test_d12_worker::test_same_version_conflict_and_new_version_retains_prior_observation": {
+      "status": "PASS",
+      "evidence": "local.xml"
+    },
+    "tests.test_d26632_recovery::test_expired_lease_preserves_committed_target": {
+      "status": "PASS",
+      "evidence": "expired-retest.xml"
+    },
+    "tests.test_d8_worker::test_target_commit_interrupted_recovers_original_without_rewrite": {
+      "status": "PASS",
+      "evidence": "legacy-final.xml"
+    },
+    "tests.test_d7_worker::test_target_commit_then_worker_interruption_recovers_original_receipt": {
+      "status": "PASS",
+      "evidence": "legacy-final.xml"
+    }
+  },
+  "unique_cases": 53,
+  "final_pass": 53,
+  "final_fail": 0,
+  "interrupted_logs": [
+    "final.log",
+    "accepted.log"
+  ],
+  "note": "Interrupted attempts have no completed XML and are not counted as passed. Repeated cases count once; red collection error is preserved separately."
+}

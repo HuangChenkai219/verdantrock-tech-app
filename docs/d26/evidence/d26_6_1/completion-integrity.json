@@ -1,0 +1,148 @@
+{
+  "schema": "d26.6.1-completion-integrity.v1",
+  "checked_at_utc": "2026-11-11T15:06:56.612514+00:00",
+  "checks": {
+    "original_files_only_reviewed_catalog_outputs_changed": true,
+    "protected499_unchanged": true,
+    "baseline39_unchanged": true,
+    "protected_databases31_unchanged": true,
+    "workbuddy_template_unchanged": true,
+    "issues89_ids_and_statuses_unchanged": true,
+    "source_candidates23_disabled_and_zero_budget": true,
+    "three_copies_unchanged_after_drill": true,
+    "source_and_copy_snapshots_match_actual_run": true,
+    "semantic_relations_preserved": true,
+    "existing_source_signatures_unchanged": true,
+    "existing_document_signatures_unchanged": true,
+    "feature_statuses_not_upgraded": true,
+    "git_head_branch_index_unchanged": false
+  },
+  "result": "FAIL",
+  "original_file_count": 2277,
+  "original_changed_paths": [
+    "docs/coverage/BACKEND_UI_GAPS.md",
+    "docs/coverage/CONTROL_MATRIX.csv",
+    "docs/coverage/FEATURE_MATRIX.csv",
+    "docs/coverage/FEATURE_MATRIX.md",
+    "docs/coverage/PRIORITIES.md",
+    "docs/coverage/REQUIREMENTS_INDEX.md",
+    "docs/coverage/SOURCE_MAP.json",
+    "docs/coverage/UI_UNWIRED.md",
+    "docs/coverage/check-result.json",
+    "docs/coverage/features.json",
+    "docs/coverage/inventory.json"
+  ],
+  "unexpected_paths": [],
+  "protected_groups": {
+    "protected499": {
+      "count": 499,
+      "mismatches": []
+    },
+    "baseline39": {
+      "count": 39,
+      "mismatches": []
+    },
+    "database_expected_sha256": {
+      "count": 31,
+      "mismatches": []
+    }
+  },
+  "template_files_checked": 74,
+  "template_mismatches": [],
+  "copy_sha256": {
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d2661_migration_23ada08a-48e6-44ea-8a5a-913373d9e5eb\\management.original.sqlite3": "f7c90f5b220dda8763e29a24718a1a85fea6b5a03e2be29cdce4564f64821428",
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d2661_migration_23ada08a-48e6-44ea-8a5a-913373d9e5eb\\worker.original.sqlite3": "d6f9656cec6dcb09752aa3c0c9a2eb66665cc3788740e8c3357b0357691bf9a9",
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d2661_migration_23ada08a-48e6-44ea-8a5a-913373d9e5eb\\worker.structure-drill.sqlite3": "51af9f747b8da860328e74b12051a5f7272c6f9759c1c605382f4b1e36cc5b53"
+  },
+  "copy_mismatches": [],
+  "database_final_snapshots": {
+    "source_worker": {
+      "matches_recorded_snapshot": true,
+      "checks": {
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_check": []
+      }
+    },
+    "source_management": {
+      "matches_recorded_snapshot": true,
+      "checks": {
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_check": []
+      }
+    },
+    "worker_copy": {
+      "matches_recorded_snapshot": true,
+      "checks": {
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_check": []
+      }
+    },
+    "management_copy": {
+      "matches_recorded_snapshot": true,
+      "checks": {
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_check": []
+      }
+    },
+    "drill": {
+      "matches_recorded_snapshot": true,
+      "checks": {
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_check": []
+      }
+    }
+  },
+  "semantic_orphan_counts": {
+    "source": {
+      "run_missing_plan": 0,
+      "run_missing_authorization": 1,
+      "step_missing_run": 0,
+      "usage_missing_run": 0,
+      "child_missing_run": 0,
+      "child_missing_task": 0
+    },
+    "drill": {
+      "run_missing_plan": 0,
+      "run_missing_authorization": 1,
+      "step_missing_run": 0,
+      "usage_missing_run": 0,
+      "child_missing_run": 0,
+      "child_missing_task": 0
+    }
+  },
+  "issue_count": 89,
+  "source_candidates": 23,
+  "catalog_counts": {
+    "features": 159,
+    "sources": 709,
+    "requirements": 284,
+    "controls": 1858,
+    "apis": 215,
+    "cli": 158
+  },
+  "git_before": {
+    "head": "831a20163e496b3ff7e9029335ee8a2fce20eaab",
+    "branch": "main",
+    "status": "",
+    "index_sha256": "dec0b537d3e1dc6623dd1269721cf556165a09a316089380d641b293d6c658ca"
+  },
+  "git_after": {
+    "head": "831a20163e496b3ff7e9029335ee8a2fce20eaab",
+    "branch": "main",
+    "index_sha256": "c345e17e04c78209ae52323099d4081fba338b528a54713f2dc81e30884b8641",
+    "status": "M docs/coverage/BACKEND_UI_GAPS.md\n M docs/coverage/CONTROL_MATRIX.csv\n M docs/coverage/FEATURE_MATRIX.csv\n M docs/coverage/FEATURE_MATRIX.md\n M docs/coverage/PRIORITIES.md\n M docs/coverage/REQUIREMENTS_INDEX.md\n M docs/coverage/SOURCE_MAP.json\n M docs/coverage/UI_UNWIRED.md\n M docs/coverage/check-result.json\n M docs/coverage/features.json\n M docs/coverage/inventory.json\n?? docs/d26/D26.6.1_ACCEPTANCE_REPORT.md\n?? docs/d26/D26.6.1_DATA_INTEGRITY_REPORT.md\n?? docs/d26/D26.6.1_EVIDENCE_INDEX.md\n?? docs/d26/D26.6.1_MIGRATION_AUDIT.md\n?? docs/d26/D26.6.1_TEST_RESULTS.md\n?? docs/d26/evidence/d26_6_1/\n?? scripts/d2661_migration_audit.py\n?? tests/test_d2661_migration_audit.py"
+  },
+  "executed_real_provider_requests": 0,
+  "real_business_writes": 0,
+  "original_databases_written": false
+}

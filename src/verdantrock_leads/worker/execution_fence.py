@@ -108,9 +108,11 @@ class ExecutionFence:
             raise WorkerError('real_network_disabled')
         self.service,self.runtime,self.route,self.transport=service,runtime,route,transport
         self.ledger=service.store.governed_usage(clock=service.clock,evidence_verifier=transport.verify)
-        with service.store.connect(True) as con, runtime.service.connect(True) as management:
+        with service.store.queue_write('configure') as con, runtime.service.connect(True) as management:
             for sql in SCHEMA:
                 con.execute(sql)
+            from .queue_guard import install
+            with service.store.queue_scope(con,'install'):install(con)
             path=str(runtime.service.path)
             old=con.execute("SELECT value FROM worker_meta WHERE key='standing_management_v1'").fetchone()
             if old is None:
@@ -130,7 +132,7 @@ class ExecutionFence:
     def set_automatic(self,enabled):
         if type(enabled) is not bool:
             raise WorkerError('invalid_input')
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('dispatch') as con:
             previous=self.service.automatic_gate(con)
             if previous['automatic_enabled']==enabled:
                 return
@@ -151,7 +153,7 @@ class ExecutionFence:
             self.service._event(con,None,'enabled' if enabled else 'paused')
 
     def hold_price(self,version):
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('configure') as con:
             con.execute('INSERT OR IGNORE INTO worker_execution_price_holds VALUES(?,?,?)',
                         ('fixture',self.route.sku,identifier(version)))
 
@@ -160,7 +162,7 @@ class ExecutionFence:
         if (spec.handler!='offline_fixture' or spec.provider!='fixture' or spec.schedule.missed_policy!='skip'
                 or spec.source_database is not None or spec.osm_database is not None):
             raise WorkerError('real_network_disabled')
-        with self.service.store.connect(True) as con, self.runtime.service.connect(True) as management:
+        with self.service.store.queue_write('configure') as con, self.runtime.service.connect(True) as management:
             plan_id=self.service._insert_plan(con,spec,True)
             try:
                 grant=self.runtime.service.get(grant_id,con=management)
@@ -323,7 +325,7 @@ class ExecutionFence:
 
     def prepare(self,context):
         try:
-            with self.service.store.connect(True) as con, self.runtime.service.connect(True) as management:
+            with self.service.store.queue_write('request') as con, self.runtime.service.connect(True) as management:
                 binding,reference,semantic=self._context(con,management,context)
                 row=self._reserve_locked(con,binding,reference,semantic)
             # A crash here leaves RESERVED only; the original run can recover this slot.
@@ -331,7 +333,7 @@ class ExecutionFence:
                 raise WorkerError('unsafe_resume')
             if self.service.clock().timestamp()<row['scheduled_at']:
                 raise WorkerError('rate_limit_busy')
-            with self.service.store.connect(True) as con, self.runtime.service.connect(True) as management:
+            with self.service.store.queue_write('request') as con, self.runtime.service.connect(True) as management:
                 current,check,_=self._context(con,management,context)
                 if check!=reference or current!=binding:
                     raise WorkerError('configuration_changed')
@@ -353,7 +355,7 @@ class ExecutionFence:
         attempted=False
         try:
             # Fixed order, Worker writer -> M3 writer. Only the in-memory handoff is inside.
-            with self.service.store.connect(True) as con, self.runtime.service.connect(True) as management:
+            with self.service.store.queue_write('request') as con, self.runtime.service.connect(True) as management:
                 binding,reference,_=self._context(con,management,context)
                 prior=self._prior(con,context.execution_id)
                 if (ticket.consumed or prior is None or prior['usage_id']!=ticket.usage_id or prior['operation_id']!=ticket.operation_id
@@ -372,7 +374,7 @@ class ExecutionFence:
                 return handle
         except BaseException as exc:
             if attempted:
-                with self.service.store.connect(True) as con:
+                with self.service.store.queue_write('request') as con:
                     prior=self._prior(con,context.execution_id)
                     self._unknown(con,prior)
             if isinstance(exc,ProviderError):
@@ -380,7 +382,7 @@ class ExecutionFence:
             raise
 
     def complete(self,run_id,handle):
-        with self.service.store.connect(True) as con:
+        with self.service.store.queue_write('request') as con:
             original=self._prior(con,run_id)
             if (original is None or type(handle) is not FixtureHandle
                     or (original['usage_id'],original['operation_id'])!=(handle.usage_id,handle.operation_id)
@@ -437,7 +439,7 @@ class ExecutionFence:
         try:
             handle=self.handoff(context,self.prepare(context))
         except WorkerError:
-            with self.service.store.connect(True) as con:
+            with self.service.store.queue_write('request') as con:
                 prior=self._prior(con,context.execution_id)
                 if prior is not None:
                     self._unknown(con,prior)

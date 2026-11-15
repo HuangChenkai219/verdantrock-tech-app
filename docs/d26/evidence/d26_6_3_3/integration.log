@@ -1,0 +1,268 @@
+.FFFF.............                                                       [100%]
+================================== FAILURES ===================================
+___ test_B_publication_and_owner_journal_crash_original_keys[before-worker] ___
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x0000019BF8346FD0>, 'runtime': <ver...440-c6157390cc03', 'kind': 'owner_policy', 'owner': '317b199c-7364-47f1-a510-e72a9535df21', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-integration/test_B_publication_and_owner_j0')
+evidence = <test_d26633_cross_store.Evidence object at 0x0000019BF8346710>
+boundary = 'before-worker'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key='d26633-B-'+boundary
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+>       progress=e['call']('receipt',operation_id=key)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d26632_owner.py:34: in call
+    return runtime.control(body,sig,raw,token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.owner_runtime.OwnerRuntime object at 0x0000019BF8346990>
+body = {'operation': 'receipt', 'operation_id': 'd26633-B-before-worker'}
+signature = '6351f4a77153fc58cc7c40de817c3a052e3ef0a3e4f9732c93e48d32e8a86279'
+raw_body = b'{"operation": "receipt", "operation_id": "d26633-B-before-worker"}'
+bearer = 'b76f15a6caaf9cab854e9040cbd8ff2f57df6faec3939843537b657359348d3e'
+
+    def control(self, body, signature, raw_body, bearer=None):
+        if (not isinstance(raw_body,bytes) or len(raw_body)>65536
+                or not isinstance(signature,str) or not HEX.fullmatch(signature)
+                or not hmac.compare_digest(signature, sign_control(self.host_binding,raw_body))):
+            raise ApiError('owner_host_unauthenticated',401)
+        try:
+            if json.loads(raw_body) != body or not isinstance(body,dict): raise ValueError()
+        except (ValueError,UnicodeError): raise ApiError('invalid_input',422) from None
+        operation = body.get('operation')
+        allowed = {'status':{'operation'},'materials':{'operation'},'receipt':{'operation','operation_id'},
+            'challenge':{'operation','action','operation_id','payload'},
+            'apply':{'operation','action','operation_id','payload','challenge_id','nonce','proof'}}
+        if operation == 'standing_history':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return self.standing.history(con,actor,{k:v for k,v in body.items() if k!='operation'})
+        if operation == 'standing_catalog':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            from .standing_catalog import catalog
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return catalog(self, con, actor, body)
+        if not isinstance(operation,str): raise ApiError('invalid_input',422)
+        if operation not in allowed or set(body)!=allowed[operation]: raise ApiError('invalid_input',422)
+        if operation == 'status': return self._status(bearer)
+        if operation == 'materials':
+            actor = self._actor(bearer)
+            if self.business is None: raise ApiError('owner_business_unconfigured',503)
+            return dict(self._status(bearer), **self.business.inspect(actor))
+        try: operation_uuid = UUID(body['operation_id'])
+>       except (ValueError,TypeError,AttributeError): raise ApiError('invalid_input',422) from None
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       verdantrock_leads.api.auth.ApiError: invalid_input
+
+src\verdantrock_leads\management\owner_runtime.py:266: ApiError
+___ test_B_publication_and_owner_journal_crash_original_keys[after-worker] ____
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x0000019BF7CAE5D0>, 'runtime': <ver...d37-77d1b73f71dc', 'kind': 'owner_policy', 'owner': '382c5ba2-1bc5-4273-bea5-aab9436c8311', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-integration/test_B_publication_and_owner_j1')
+evidence = <test_d26633_cross_store.Evidence object at 0x0000019BF8344690>
+boundary = 'after-worker'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key='d26633-B-'+boundary
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+>       progress=e['call']('receipt',operation_id=key)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d26632_owner.py:34: in call
+    return runtime.control(body,sig,raw,token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.owner_runtime.OwnerRuntime object at 0x0000019BF7D2E490>
+body = {'operation': 'receipt', 'operation_id': 'd26633-B-after-worker'}
+signature = '239ead9f1a4cb0345e80bfc2be176875695f2eae646f20a978cc9182b5aacd0b'
+raw_body = b'{"operation": "receipt", "operation_id": "d26633-B-after-worker"}'
+bearer = 'fa2afb60fe7c8f66f8e935bd0fe073ff156cb6fd8ed4433ff9d3324abdfa4251'
+
+    def control(self, body, signature, raw_body, bearer=None):
+        if (not isinstance(raw_body,bytes) or len(raw_body)>65536
+                or not isinstance(signature,str) or not HEX.fullmatch(signature)
+                or not hmac.compare_digest(signature, sign_control(self.host_binding,raw_body))):
+            raise ApiError('owner_host_unauthenticated',401)
+        try:
+            if json.loads(raw_body) != body or not isinstance(body,dict): raise ValueError()
+        except (ValueError,UnicodeError): raise ApiError('invalid_input',422) from None
+        operation = body.get('operation')
+        allowed = {'status':{'operation'},'materials':{'operation'},'receipt':{'operation','operation_id'},
+            'challenge':{'operation','action','operation_id','payload'},
+            'apply':{'operation','action','operation_id','payload','challenge_id','nonce','proof'}}
+        if operation == 'standing_history':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return self.standing.history(con,actor,{k:v for k,v in body.items() if k!='operation'})
+        if operation == 'standing_catalog':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            from .standing_catalog import catalog
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return catalog(self, con, actor, body)
+        if not isinstance(operation,str): raise ApiError('invalid_input',422)
+        if operation not in allowed or set(body)!=allowed[operation]: raise ApiError('invalid_input',422)
+        if operation == 'status': return self._status(bearer)
+        if operation == 'materials':
+            actor = self._actor(bearer)
+            if self.business is None: raise ApiError('owner_business_unconfigured',503)
+            return dict(self._status(bearer), **self.business.inspect(actor))
+        try: operation_uuid = UUID(body['operation_id'])
+>       except (ValueError,TypeError,AttributeError): raise ApiError('invalid_input',422) from None
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       verdantrock_leads.api.auth.ApiError: invalid_input
+
+src\verdantrock_leads\management\owner_runtime.py:266: ApiError
+____ test_B_publication_and_owner_journal_crash_original_keys[after-bind] _____
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x0000019BF7CF82B0>, 'runtime': <ver...121-2ea1a893711a', 'kind': 'owner_policy', 'owner': 'c417c023-e669-492e-b213-248a7189c326', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-integration/test_B_publication_and_owner_j2')
+evidence = <test_d26633_cross_store.Evidence object at 0x0000019BF763DF30>
+boundary = 'after-bind'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key='d26633-B-'+boundary
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+>       progress=e['call']('receipt',operation_id=key)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d26632_owner.py:34: in call
+    return runtime.control(body,sig,raw,token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.owner_runtime.OwnerRuntime object at 0x0000019BF763E190>
+body = {'operation': 'receipt', 'operation_id': 'd26633-B-after-bind'}
+signature = '7de6ec9dfa19dec5652ba55b20a9e70efa9aabd8902b71f6ab342e4801fc9ae4'
+raw_body = b'{"operation": "receipt", "operation_id": "d26633-B-after-bind"}'
+bearer = '031f6bbc984840e1bd0fc392a889b0d4a218361a4e8cf82634a824df215e91c8'
+
+    def control(self, body, signature, raw_body, bearer=None):
+        if (not isinstance(raw_body,bytes) or len(raw_body)>65536
+                or not isinstance(signature,str) or not HEX.fullmatch(signature)
+                or not hmac.compare_digest(signature, sign_control(self.host_binding,raw_body))):
+            raise ApiError('owner_host_unauthenticated',401)
+        try:
+            if json.loads(raw_body) != body or not isinstance(body,dict): raise ValueError()
+        except (ValueError,UnicodeError): raise ApiError('invalid_input',422) from None
+        operation = body.get('operation')
+        allowed = {'status':{'operation'},'materials':{'operation'},'receipt':{'operation','operation_id'},
+            'challenge':{'operation','action','operation_id','payload'},
+            'apply':{'operation','action','operation_id','payload','challenge_id','nonce','proof'}}
+        if operation == 'standing_history':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return self.standing.history(con,actor,{k:v for k,v in body.items() if k!='operation'})
+        if operation == 'standing_catalog':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            from .standing_catalog import catalog
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return catalog(self, con, actor, body)
+        if not isinstance(operation,str): raise ApiError('invalid_input',422)
+        if operation not in allowed or set(body)!=allowed[operation]: raise ApiError('invalid_input',422)
+        if operation == 'status': return self._status(bearer)
+        if operation == 'materials':
+            actor = self._actor(bearer)
+            if self.business is None: raise ApiError('owner_business_unconfigured',503)
+            return dict(self._status(bearer), **self.business.inspect(actor))
+        try: operation_uuid = UUID(body['operation_id'])
+>       except (ValueError,TypeError,AttributeError): raise ApiError('invalid_input',422) from None
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       verdantrock_leads.api.auth.ApiError: invalid_input
+
+src\verdantrock_leads\management\owner_runtime.py:266: ApiError
+___ test_B_publication_and_owner_journal_crash_original_keys[owner-journal] ___
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x0000019BF84A3360>, 'runtime': <ver...85e-5e031ab8a5c5', 'kind': 'owner_policy', 'owner': 'c9faf0b6-9cac-4f2a-94d1-f7c7f9742b96', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-integration/test_B_publication_and_owner_j3')
+evidence = <test_d26633_cross_store.Evidence object at 0x0000019BF84A36F0>
+boundary = 'owner-journal'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key='d26633-B-'+boundary
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+>       progress=e['call']('receipt',operation_id=key)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_d26632_owner.py:34: in call
+    return runtime.control(body,sig,raw,token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.owner_runtime.OwnerRuntime object at 0x0000019BF84A35C0>
+body = {'operation': 'receipt', 'operation_id': 'd26633-B-owner-journal'}
+signature = 'd376eae0eae4c63cedc4ce00aced8f4c4278560e5f8b1a9b1aa09ff263aa58ea'
+raw_body = b'{"operation": "receipt", "operation_id": "d26633-B-owner-journal"}'
+bearer = 'f61aacace9d15368340acd8f255111758416baf6675032068af55145c9c29a10'
+
+    def control(self, body, signature, raw_body, bearer=None):
+        if (not isinstance(raw_body,bytes) or len(raw_body)>65536
+                or not isinstance(signature,str) or not HEX.fullmatch(signature)
+                or not hmac.compare_digest(signature, sign_control(self.host_binding,raw_body))):
+            raise ApiError('owner_host_unauthenticated',401)
+        try:
+            if json.loads(raw_body) != body or not isinstance(body,dict): raise ValueError()
+        except (ValueError,UnicodeError): raise ApiError('invalid_input',422) from None
+        operation = body.get('operation')
+        allowed = {'status':{'operation'},'materials':{'operation'},'receipt':{'operation','operation_id'},
+            'challenge':{'operation','action','operation_id','payload'},
+            'apply':{'operation','action','operation_id','payload','challenge_id','nonce','proof'}}
+        if operation == 'standing_history':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return self.standing.history(con,actor,{k:v for k,v in body.items() if k!='operation'})
+        if operation == 'standing_catalog':
+            if self.standing is None: raise ApiError('standing_unconfigured',503)
+            from .standing_catalog import catalog
+            with self.service.connect() as con:
+                actor = self._actor(bearer,con=con)
+                return catalog(self, con, actor, body)
+        if not isinstance(operation,str): raise ApiError('invalid_input',422)
+        if operation not in allowed or set(body)!=allowed[operation]: raise ApiError('invalid_input',422)
+        if operation == 'status': return self._status(bearer)
+        if operation == 'materials':
+            actor = self._actor(bearer)
+            if self.business is None: raise ApiError('owner_business_unconfigured',503)
+            return dict(self._status(bearer), **self.business.inspect(actor))
+        try: operation_uuid = UUID(body['operation_id'])
+>       except (ValueError,TypeError,AttributeError): raise ApiError('invalid_input',422) from None
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       verdantrock_leads.api.auth.ApiError: invalid_input
+
+src\verdantrock_leads\management\owner_runtime.py:266: ApiError
+=========================== short test summary info ===========================
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[before-worker]
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[after-worker]
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[after-bind]
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[owner-journal]
+4 failed, 14 passed in 361.63s (0:06:01)

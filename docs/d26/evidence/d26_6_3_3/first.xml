@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="36.422" timestamp="2026-11-13T14:35:28.397010+08:00" hostname="HUANG219"><testcase classname="tests.test_d26633_cross_store" name="test_A_owner_decision_crash_before_management_commit" time="10.193" /><testcase classname="tests.test_d26633_cross_store" name="test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]" time="20.126"><failure message="AssertionError: Traceback (most recent call last):&#10;    File &quot;D:\Thoma\Codex files\verdantrock-tech-app\scripts\d26633_fault_probe.py&quot;, line 186, in &lt;module&gt;&#10;      if __name__=='__main__':main(sys.argv[1])&#10;                              ~~~~^^^^^^^^^^^^^&#10;    File &quot;D:\Thoma\Codex files\verdantrock-tech-app\scripts\d26633_fault_probe.py&quot;, line 126, in main&#10;      run=worker.run(q['run_id']);context=ExecutionContext(worker,run);adapter=worker.provider_registry.adapter&#10;                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^&#10;    File &quot;D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\worker\runtime.py&quot;, line 25, in __init__&#10;      self.service=service;self.run=run;self.execution_id=run['execution_id'];self.token=run['lease_token']&#10;                                                                                         ~~~^^^^^^^^^^^^^^^&#10;  KeyError: 'lease_token'&#10;  &#10;assert 1 == 0&#10; +  where 1 = &lt;Popen: returncode: 1 args: ['D:\\Thoma\\Codex files\\verdantrock-tech-app\\...&gt;.returncode">owner_env = {'business': &lt;verdantrock_leads.management.owner_business.OwnerBusiness object at 0x0000027459D6C550&gt;, 'runtime': &lt;ver...4c6-52148296dc3f', 'kind': 'owner_policy', 'owner': '213d316f-c8af-459e-8b7a-56897c3a68a6', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-first/test_D_target_committed_reopen0')
+evidence = &lt;test_d26633_cross_store.Evidence object at 0x0000027459D6F390&gt;
+boundary = 'target-after-commit'
+
+    @pytest.mark.parametrize('boundary',['target-after-commit','target-step-uncommitted','target-step-committed'])
+    def test_D_target_committed_reopen_and_two_process_repairs(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;key,run_id=execute(e);q=owner_request(e,boundary,run_id=run_id)
+        evidence.add('D/original_ids',operation_id=key,run_id=run_id,usage_id='N/A')
+        evidence.state('D/before_crash',e['business'].root)
+        launch(q,tmp_path,'D-crash',evidence)
+        w=worker(e,datetime.fromisoformat(q['clock']));adapter=w.provider_registry.adapter
+        receipt=adapter.ingress.receipt('sg_acra',run_id);assert receipt and receipt['execution_id']==run_id
+        progress=e['call']('receipt',operation_id=key)
+        assert progress['result']['state']=='COMMITTED_RECEIPT_PENDING'
+        before=snapshot(e['business'].root);target_before=sha(adapter.database)
+        evidence.add('D/target_committed',projection=progress,databases=before)
+        repair=dict(q,mode='repair')
+        children=[launch(repair,tmp_path,'D-repair-'+str(i),evidence,wait=False) for i in range(2)]
+&gt;       for child,path in children:finish_probe(child,path,evidence,0)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+process = &lt;Popen: returncode: 1 args: ['D:\\Thoma\\Codex files\\verdantrock-tech-app\\...&gt;
+p = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-first/test_D_target_committed_reopen0/D-repair-0.request.json')
+evidence = &lt;test_d26633_cross_store.Evidence object at 0x0000027459D6F390&gt;
+expected = 0
+
+    def finish_probe(process,p,evidence,expected):
+        stdout,stderr=process.communicate(timeout=60)
+        trace=p.with_suffix('.trace.jsonl')
+        events=[json.loads(line) for line in trace.read_text().splitlines()] if trace.exists() else []
+        evidence.add('subprocess_exit',pid=process.pid,exit_code=process.returncode,expected=expected,
+            events=events,stdout=stdout,stderr=stderr)
+&gt;       assert process.returncode==expected,stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "D:\Thoma\Codex files\verdantrock-tech-app\scripts\d26633_fault_probe.py", line 186, in &lt;module&gt;
+E             if __name__=='__main__':main(sys.argv[1])
+E                                     ~~~~^^^^^^^^^^^^^
+E           File "D:\Thoma\Codex files\verdantrock-tech-app\scripts\d26633_fault_probe.py", line 126, in main
+E             run=worker.run(q['run_id']);context=ExecutionContext(worker,run);adapter=worker.provider_registry.adapter
+E                                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "D:\Thoma\Codex files\verdantrock-tech-app\src\verdantrock_leads\worker\runtime.py", line 25, in __init__
+E             self.service=service;self.run=run;self.execution_id=run['execution_id'];self.token=run['lease_token']
+E                                                                                                ~~~^^^^^^^^^^^^^^^
+E         KeyError: 'lease_token'
+E         
+E       assert 1 == 0
+E        +  where 1 = &lt;Popen: returncode: 1 args: ['D:\\Thoma\\Codex files\\verdantrock-tech-app\\...&gt;.returncode
+
+tests\test_d26633_cross_store.py:106: AssertionError</failure></testcase></testsuite></testsuites>

@@ -24,10 +24,18 @@ class _TransactionView:
     def __init__(self, store, connection):
         self.path, self.authority_id = store.path, store.authority_id
         self.connection = connection
+        self.owner_store = store
 
     @contextmanager
     def connect(self, write=False):
         yield self.connection
+
+    @contextmanager
+    def queue_write(self,action):
+        with self.queue_scope(self.connection,action):yield self.connection
+
+    def queue_scope(self,connection,action):
+        return self.owner_store.queue_scope(connection,action)
 
 
 def execute(service, *, operation_id, actor, command, target_id=None, payload=None, expected_revision=None):
@@ -38,7 +46,7 @@ def execute(service, *, operation_id, actor, command, target_id=None, payload=No
     payload = payload or {}
     digest = fingerprint(dict(actor=actor,command=command,target_id=target_id,payload=payload,
         expected_revision=expected_revision))
-    with service.store.connect(True) as con:
+    with service.store.queue_write('control') as con:
         if con.execute('SELECT version_num FROM alembic_version').fetchone()[0] not in {'worker0002','worker0003','worker0004','worker0005'}:
             raise WorkerError('schema_version')  # No implicit migration of old M2 authorities.
         prior = con.execute('SELECT * FROM worker_commands WHERE operation_id=?',(operation_id,)).fetchone()

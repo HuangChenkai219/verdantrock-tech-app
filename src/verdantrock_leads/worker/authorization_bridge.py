@@ -43,7 +43,7 @@ def command(service, *, operation_id, actor, action, plan_id, scope_hash, grant=
     payload=dict(actor=actor,action=action,plan_id=plan_id,scope_hash=scope_hash,
         authorization_id=authorization_id,grant=grant.model_dump(mode='json') if grant else None)
     hashed=fingerprint(payload)
-    with service.store.connect(True) as con:
+    with service.store.queue_write('configure') as con:
         old=con.execute('SELECT * FROM worker_commands WHERE operation_id=?',(operation_id,)).fetchone()
         if old:
             if old['payload_hash']!=hashed: raise WorkerError('operation_conflict')

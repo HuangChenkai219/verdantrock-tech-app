@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="104.137" timestamp="2026-11-13T14:48:28.746735+08:00" hostname="HUANG219"><testcase classname="tests.test_d26633_cross_store" name="test_B_publication_and_owner_journal_crash_original_keys[before-worker]" time="20.980" /><testcase classname="tests.test_d26633_cross_store" name="test_B_publication_and_owner_journal_crash_original_keys[after-worker]" time="25.633" /><testcase classname="tests.test_d26633_cross_store" name="test_B_publication_and_owner_journal_crash_original_keys[after-bind]" time="22.691"><failure message="verdantrock_leads.api.auth.ApiError: operation_conflict">owner_env = {'business': &lt;verdantrock_leads.management.owner_business.OwnerBusiness object at 0x000001C3F3343B10&gt;, 'runtime': &lt;ver...a60-e81bd6e902f8', 'kind': 'owner_policy', 'owner': '49c59b54-10ef-4c84-a177-f99e7fc61241', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-publication-recovery/test_B_publication_and_owner_j2')
+evidence = &lt;test_d26633_cross_store.Evidence object at 0x000001C3F2DEE210&gt;
+boundary = 'after-bind'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key=str(uuid4())
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+        progress=e['call']('receipt',operation_id=key)
+        assert progress['state']=='unknown' and progress['result']['state']=='UNKNOWN'
+        pub=progress['result']['publication'];assert pub
+        evidence.add('B/read_only_recovery',operation_id=key,usage_id='N/A',projection=progress)
+        # The ordinary Worker intentionally stays unassembled before Owner binding.
+        # Explicit Publication recovery uses the same reviewed capture as _worker,
+        # not a fallback fixture registry or a new execution authority.
+        from verdantrock_leads.worker.owner_csv_provider import OwnerCsvProvider,OwnerCsvRegistry
+        seal=e['business']._valid_seals(e['payload']['subject_id'])[-1]
+        assert seal['value']['payload']['synthetic'] is True
+        adapter=OwnerCsvProvider(management=e['management'],database=root/'leads.sqlite3',config_dir=ROOT/'config',
+            capture_id=seal['id'],runtime=e['runtime'])
+        adapter.source.execution_decision_id=e['payload']['decision_id']
+        w=WorkerService(root/'worker.sqlite3',provider_registry=OwnerCsvRegistry(adapter))
+        original_count=len(w.plans())
+        publication=PublicationService(e['management'],w,isolated_root=root)
+        row=e['management'].get(pub['id'])
+        # Explicit fixed-Key handoff repair, never invoked by the query above.
+        if row['value']['status']=='publishing':publication.reconcile(e['actor'],row['id'])
+&gt;       result=e['business']._worker(e['actor'],e['payload'],e['policy'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\management\owner_business.py:285: in _worker
+    row=publication.handoff(actor,prefix+'-handoff',row['id'],row['revision'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\management\publication.py:276: in handoff
+    self.management._command(actor,key,revision,'handoff_intent',identity,{},intent,admin=True)
+src\verdantrock_leads\management\service.py:154: in _command
+    return self._execute_command(actor,key,revision,action,target,payload,work,admin=admin)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;verdantrock_leads.management.service.ManagementService object at 0x000001C3F38DFB10&gt;
+actor = Principal(employee_id='49c59b54-10ef-4c84-a177-f99e7fc61241', role='admin', countries=['SG'])
+key = 'owner-publish-b9ffbf96-8596-4765-bdc9-cc8c56ebc573-handoff'
+revision = '5', action = 'handoff_intent'
+target = 'b657dfc8-c9fb-48f3-9210-40cbd3733dd1', payload = {}
+work = &lt;function PublicationService.handoff.&lt;locals&gt;.intent at 0x000001C3F5A380F0&gt;
+admin = True
+
+    def _execute_command(self,actor,key,revision,action,target,payload,work,*,admin=False):
+        value_hash=fingerprint(dict(action=action,target=target,payload=payload,revision=revision))
+        with self.connect(True) as con:
+            self._actor(con,actor,admin=admin)
+            old=con.execute('SELECT * FROM commands WHERE actor=? AND operation_id=?',(actor.employee_id,key)).fetchone()
+            if old:
+&gt;               if old['digest']!=value_hash: raise ApiError('operation_conflict',409)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               verdantrock_leads.api.auth.ApiError: operation_conflict
+
+src\verdantrock_leads\management\service.py:168: ApiError</failure></testcase><testcase classname="tests.test_d26633_cross_store" name="test_B_publication_and_owner_journal_crash_original_keys[owner-journal]" time="26.069" /></testsuite></testsuites>

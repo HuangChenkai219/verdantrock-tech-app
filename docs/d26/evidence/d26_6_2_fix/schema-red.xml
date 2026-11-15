@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.398" timestamp="2026-11-13T01:54:20.633219+08:00" hostname="HUANG219"><testcase classname="tests.test_d2662_fix_migration" name="test_registry_schema_conflict_rejected_without_repair" time="1.462"><failure message="Failed: DID NOT RAISE Exception">env = (&lt;test_d26_2_standing.Harness object at 0x0000020190E7DA90&gt;, &lt;verdantrock_leads.worker.service.WorkerService object at...1fd0f3e47864214661ddf32dd0c8724'}, 'regions': {'SG': ['west']}, ...}, 'provider_manifest_version': 'manifest-v1', ...})
+audit = &lt;module 'd2661_readonly_helpers' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d2661_migration_audit.py'&gt;
+
+    def test_registry_schema_conflict_rejected_without_repair(env,audit):
+        _,service,_,_,_,_=env
+        with sqlite3.connect(service.path) as con:
+            con.execute('ALTER TABLE worker_queue_guard ADD COLUMN incompatible TEXT')
+        before=audit.snapshot(service.path)
+&gt;       with pytest.raises(Exception,match='queue_guard_definition_conflict'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests\test_d2662_fix_migration.py:133: Failed</failure></testcase></testsuite></testsuites>

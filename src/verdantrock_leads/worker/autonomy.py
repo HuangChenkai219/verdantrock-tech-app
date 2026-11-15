@@ -274,7 +274,7 @@ class CollectionControlService:
     """Explicitly constructed only for a new isolated D18 workspace."""
     def __init__(self, worker, management, config_dir=None, *, bind=True, fixture_step_delay_seconds=None, fixture_providers=None):
         self.worker = worker; self.management = management; self.config_dir = config_dir
-        with worker.store.connect(bind) as con:
+        with (worker.store.queue_write('configure') if bind else worker.store.connect()) as con:
             if not _has_schema(con): raise ApiError('collection_control_unconfigured', 503)
             if fixture_providers is not None:
                 if not bind or fixture_providers!=['fixture','fixture_b']:raise ValueError('invalid_fixture_profile')
@@ -338,7 +338,7 @@ class CollectionControlService:
         if not isinstance(key, str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}', key): raise ApiError('invalid_input', 422)
         digest = fingerprint(dict(kind=kind, target=target, revision=revision, payload=payload))
         try:
-            with self.worker.store.connect(True) as con:
+            with self.worker.store.queue_write('collection') as con:
                 objects = self._actor(con, actor, admin=admin)
                 old = con.execute('SELECT * FROM worker_collection_commands WHERE actor=? AND operation_id=?',
                     (actor.employee_id, key)).fetchone()
@@ -358,7 +358,7 @@ class CollectionControlService:
                 return result
         except (WorkerError, ApiError) as error:
             api_error=self._error(error)
-            with self.worker.store.connect(True) as con:
+            with self.worker.store.queue_write('collection') as con:
                 con.execute('INSERT INTO worker_collection_audit(actor,target,action,result,reason,created_at) VALUES(?,?,?,?,?,?)',
                     (actor.employee_id, target, kind, error.code, payload.get('reason', ''), stamp(self.worker.clock())))
                 # A rejected receipt is authoritative only when no earlier command with

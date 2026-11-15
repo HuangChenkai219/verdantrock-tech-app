@@ -1,0 +1,717 @@
+{
+  "runs": [
+    {
+      "xml": "first.xml",
+      "pass_count": 1,
+      "fail_count": 1,
+      "tests": [
+        {
+          "node": "tests.test_d26633_cross_store::test_A_owner_decision_crash_before_management_commit",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]",
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "xml": "second.xml",
+      "pass_count": 1,
+      "fail_count": 1,
+      "tests": [
+        {
+          "node": "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[handoff-uncommitted]",
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "xml": "integration.xml",
+      "pass_count": 14,
+      "fail_count": 4,
+      "tests": [
+        {
+          "node": "tests.test_d26633_cross_store::test_A_owner_decision_crash_before_management_commit",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[before-worker]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-worker]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-bind]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[owner-journal]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_local_target_uncommitted_process_crash_is_not_retried[target-after-record]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_local_target_uncommitted_process_crash_is_not_retried[target-before-commit]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-step-uncommitted]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-step-committed]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_D_authority_changes_at_management_admission_barrier[lease]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_D_authority_changes_at_management_admission_barrier[owner-revoked]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_two_worker_processes_only_one_claim",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[reserved]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[intent]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[handoff-uncommitted]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[handed-off]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[confirmed]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "xml": "original-uuid.xml",
+      "pass_count": 2,
+      "fail_count": 3,
+      "tests": [
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[before-worker]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-worker]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-bind]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[owner-journal]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_A_owner_decision_crash_before_management_commit",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "xml": "publication-recovery.xml",
+      "pass_count": 3,
+      "fail_count": 1,
+      "tests": [
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[before-worker]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-worker]",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-bind]",
+          "status": "FAIL"
+        },
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[owner-journal]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "xml": "original-if-match.xml",
+      "pass_count": 1,
+      "fail_count": 0,
+      "tests": [
+        {
+          "node": "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-bind]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "xml": "coverage.xml",
+      "pass_count": 18,
+      "fail_count": 0,
+      "tests": [
+        {
+          "node": "tests.test_feature_coverage::test_valid_mapping_is_bookkeeping_pass_only",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_unknown_and_changed_control_fail",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_new_api_and_backend_and_requirement_require_review",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_changed_api_schema_fails_even_same_http_path",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_mock_cannot_be_promoted_by_http200_or_route",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_native_claim_requires_asserted_evidence_not_file_existence",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_unknown_receipt_pointer_fails",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_production_authorization_never_inferred",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_removed_control_and_invalid_feature_reference_fail",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_wired_requires_api_and_server_source",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_csv_cells_cannot_inject_formula",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_inconsistent_backend_and_ui_cannot_claim_wired",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_mock_unwired_cannot_borrow_generic_native_evidence",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_invented_requirement_fails_even_when_file_exists",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_cli_and_route_regression_are_detected",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_desktop_launcher_native_harness_and_permissions_are_change_surfaces",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_worker_schema_migrations_are_reviewed_change_surfaces",
+          "status": "PASS"
+        },
+        {
+          "node": "tests.test_feature_coverage::test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_name",
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "latest": {
+    "tests.test_d26633_cross_store::test_A_owner_decision_crash_before_management_commit": {
+      "status": "PASS",
+      "xml": "original-uuid.xml"
+    },
+    "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[handoff-uncommitted]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[before-worker]": {
+      "status": "PASS",
+      "xml": "publication-recovery.xml"
+    },
+    "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-worker]": {
+      "status": "PASS",
+      "xml": "publication-recovery.xml"
+    },
+    "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[after-bind]": {
+      "status": "PASS",
+      "xml": "original-if-match.xml"
+    },
+    "tests.test_d26633_cross_store::test_B_publication_and_owner_journal_crash_original_keys[owner-journal]": {
+      "status": "PASS",
+      "xml": "publication-recovery.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_local_target_uncommitted_process_crash_is_not_retried[target-after-record]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_local_target_uncommitted_process_crash_is_not_retried[target-before-commit]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-step-uncommitted]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_D_target_committed_reopen_and_two_process_repairs[target-step-committed]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_D_authority_changes_at_management_admission_barrier[lease]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_D_authority_changes_at_management_admission_barrier[owner-revoked]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_two_worker_processes_only_one_claim": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[reserved]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[intent]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[handed-off]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    },
+    "tests.test_d26633_cross_store::test_C_E_governed_usage_process_crash_preserves_original_fact[confirmed]": {
+      "status": "PASS",
+      "xml": "integration.xml"
+    }
+  },
+  "unique_tests": 18,
+  "final_pass": 18,
+  "final_fail": 0,
+  "final_scenarios": [
+    {
+      "node": "tests/test_d26633_cross_store.py::test_A_owner_decision_crash_before_management_commit",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-original-uuid/test_A_owner_decision_crash_before_management_commit.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 26148,
+          "exit_code": 73,
+          "points": [
+            "owner_runtime._record/before_m3_commit"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_D_target_committed_reopen_and_two_process_repairs[target-after-commit]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_D_target_committed_reopen_and_two_process_repairs_target-after-commit_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 30052,
+          "exit_code": 73,
+          "points": [
+            "batch_commit/target_committed_before_worker_step"
+          ]
+        },
+        {
+          "pid": 30300,
+          "exit_code": 0,
+          "points": [
+            "repaired_original_step"
+          ]
+        },
+        {
+          "pid": 30424,
+          "exit_code": 0,
+          "points": [
+            "repaired_original_step"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_E_governed_usage_process_crash_preserves_original_fact[handoff-uncommitted]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_E_governed_usage_process_crash_preserves_original_fact_handoff-uncommitted_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 30472,
+          "exit_code": 73,
+          "points": [
+            "synthetic_transport/after_handoff_before_worker_commit"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[before-worker]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-publication-recovery/test_B_publication_and_owner_journal_crash_original_keys_before-worker_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 14844,
+          "exit_code": 73,
+          "points": [
+            "publication.reconcile/before_worker_command"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[after-worker]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-publication-recovery/test_B_publication_and_owner_journal_crash_original_keys_after-worker_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 296,
+          "exit_code": 73,
+          "points": [
+            "publication.reconcile/after_worker_command"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[after-bind]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-original-if-match/test_B_publication_and_owner_journal_crash_original_keys_after-bind_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 27776,
+          "exit_code": 73,
+          "points": [
+            "publication/after_worker_bind"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[owner-journal]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-publication-recovery/test_B_publication_and_owner_journal_crash_original_keys_owner-journal_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 23224,
+          "exit_code": 73,
+          "points": [
+            "owner_runtime/before_final_journal"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_local_target_uncommitted_process_crash_is_not_retried[target-after-record]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_local_target_uncommitted_process_crash_is_not_retried_target-after-record_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 17460,
+          "exit_code": 73,
+          "points": [
+            "business_ingress/after_record"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_local_target_uncommitted_process_crash_is_not_retried[target-before-commit]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_local_target_uncommitted_process_crash_is_not_retried_target-before-commit_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 25712,
+          "exit_code": 73,
+          "points": [
+            "business_ingress/before_commit"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_D_target_committed_reopen_and_two_process_repairs[target-step-uncommitted]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_D_target_committed_reopen_and_two_process_repairs_target-step-uncommitted_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 29880,
+          "exit_code": 73,
+          "points": [
+            "worker.commit_step/before_worker_commit"
+          ]
+        },
+        {
+          "pid": 30144,
+          "exit_code": 0,
+          "points": [
+            "repaired_original_step"
+          ]
+        },
+        {
+          "pid": 30160,
+          "exit_code": 0,
+          "points": [
+            "repaired_original_step"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_D_target_committed_reopen_and_two_process_repairs[target-step-committed]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_D_target_committed_reopen_and_two_process_repairs_target-step-committed_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 17160,
+          "exit_code": 73,
+          "points": [
+            "batch_commit/after_worker_step_before_finish"
+          ]
+        },
+        {
+          "pid": 30340,
+          "exit_code": 0,
+          "points": [
+            "repaired_original_step"
+          ]
+        },
+        {
+          "pid": 25504,
+          "exit_code": 0,
+          "points": [
+            "repaired_original_step"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_D_authority_changes_at_management_admission_barrier[lease]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_D_authority_changes_at_management_admission_barrier_lease_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 6132,
+          "exit_code": 73,
+          "points": [
+            "batch_commit/target_committed_before_worker_step"
+          ]
+        },
+        {
+          "pid": 30348,
+          "exit_code": 0,
+          "points": [
+            "worker_locked_before_management_admission",
+            "repair_blocked"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_D_authority_changes_at_management_admission_barrier[owner-revoked]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_D_authority_changes_at_management_admission_barrier_owner-revoked_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 30492,
+          "exit_code": 73,
+          "points": [
+            "batch_commit/target_committed_before_worker_step"
+          ]
+        },
+        {
+          "pid": 5232,
+          "exit_code": 0,
+          "points": [
+            "worker_locked_before_management_admission",
+            "repair_blocked"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_two_worker_processes_only_one_claim",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_two_worker_processes_only_one_claim.json",
+      "actual_exit73": 0,
+      "processes": [
+        {
+          "pid": 29500,
+          "exit_code": 0,
+          "points": [
+            "claim"
+          ]
+        },
+        {
+          "pid": 10088,
+          "exit_code": 0,
+          "points": [
+            "claim"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_E_governed_usage_process_crash_preserves_original_fact[reserved]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_E_governed_usage_process_crash_preserves_original_fact_reserved_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 30316,
+          "exit_code": 73,
+          "points": [
+            "fence.prepare/reserved_commit_before_send_intent"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_E_governed_usage_process_crash_preserves_original_fact[intent]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_E_governed_usage_process_crash_preserves_original_fact_intent_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 27776,
+          "exit_code": 73,
+          "points": [
+            "fence.prepare/send_intent_committed"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_E_governed_usage_process_crash_preserves_original_fact[handed-off]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_E_governed_usage_process_crash_preserves_original_fact_handed-off_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 27164,
+          "exit_code": 73,
+          "points": [
+            "fence.handoff/committed_before_response"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    },
+    {
+      "node": "tests/test_d26633_cross_store.py::test_C_E_governed_usage_process_crash_preserves_original_fact[confirmed]",
+      "status": "PASS",
+      "evidence": "docs/d26/evidence/d26_6_3_3/d26633-integration/test_C_E_governed_usage_process_crash_preserves_original_fact_confirmed_.json",
+      "actual_exit73": 1,
+      "processes": [
+        {
+          "pid": 29736,
+          "exit_code": 73,
+          "points": [
+            "fence.complete/confirmed_before_worker_finish"
+          ]
+        }
+      ],
+      "quick_checks_ok": true,
+      "foreign_keys_ok": true
+    }
+  ],
+  "genuine_exit73_final": 17,
+  "tiers": {
+    "P0": "18 applicable nodes; see latest XML and final_scenarios",
+    "P1": {
+      "status": "SKIPPED_NO_FIXTURE",
+      "scope": "extra historical binary compatibility",
+      "reason": "No verifiable historical EXE; original BLOCKED is retained"
+    },
+    "P2": {
+      "status": "NOT_EXECUTED_SCOPE",
+      "scope": "real sources/Owner/SSO/production/deletion/release/cross-platform"
+    }
+  },
+  "note": "Latest XML per node only. Coverage tests are separate. Original failures remain. Exit73 calls os._exit without cleanup; recovery uses original authorities and keys."
+}

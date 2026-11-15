@@ -1,0 +1,163 @@
+FFF..                                                                    [100%]
+================================== FAILURES ===================================
+___ test_B_publication_and_owner_journal_crash_original_keys[before-worker] ___
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x000002428E71CAD0>, 'runtime': <ver...7ea-78a17fa63604', 'kind': 'owner_policy', 'owner': '80793fa4-6472-4f75-b863-60a2a9698b50', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-original-uuid/test_B_publication_and_owner_j0')
+evidence = <test_d26633_cross_store.Evidence object at 0x000002428E71D6A0>
+boundary = 'before-worker'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key=str(uuid4())
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+        progress=e['call']('receipt',operation_id=key)
+        assert progress['state']=='unknown' and progress['result']['state']=='UNKNOWN'
+        pub=progress['result']['publication'];assert pub
+        evidence.add('B/read_only_recovery',operation_id=key,usage_id='N/A',projection=progress)
+        w=worker(e,datetime.now(timezone.utc));original_count=len(w.plans())
+>       publication=PublicationService(e['management'],w,isolated_root=root)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.publication.PublicationService object at 0x000002428E7CBB10>
+management = <verdantrock_leads.management.service.ManagementService object at 0x000002428D769FD0>
+worker = <verdantrock_leads.worker.service.WorkerService object at 0x000002428E7CBC50>
+isolated_root = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-original-uuid/test_B_publication_and_owner_j0')
+
+    def __init__(self,management,worker,*,isolated_root):
+        from ..worker.acra_provider import AcraProvider,OfflineAcraTransport,ProviderRegistry
+        from ..worker.compiled_provider import OfflineCompiledRegistry,OfflineCompiledProvider
+        from ..worker.retained_provider import RetainedRegistry,RetainedAcraProvider
+        from ..worker.osm_package_provider import OsmPackageRegistry,OsmPackageProvider
+        from ..worker.received_acra_provider import ReceivedAcraRegistry,ReceivedAcraProvider
+        from ..worker.csv_acra_provider import CsvAcraRegistry,CsvAcraProvider
+        from ..worker.owner_csv_provider import OwnerCsvRegistry,OwnerCsvProvider
+        root=Path(isolated_root).resolve()
+        acra=(type(worker.provider_registry) is ProviderRegistry and type(worker.provider_registry.adapter) is AcraProvider and
+            type(worker.provider_registry.adapter.transport) is OfflineAcraTransport)
+        compiled=(type(worker.provider_registry) is OfflineCompiledRegistry and type(worker.provider_registry.adapter) is OfflineCompiledProvider and
+            worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        retained=(type(worker.provider_registry) is RetainedRegistry and type(worker.provider_registry.adapter) is RetainedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        osm_package=(type(worker.provider_registry) is OsmPackageRegistry and type(worker.provider_registry.adapter) is OsmPackageProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        received=(type(worker.provider_registry) is ReceivedAcraRegistry and type(worker.provider_registry.adapter) is ReceivedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        csv_received=(type(worker.provider_registry) is CsvAcraRegistry and type(worker.provider_registry.adapter) is CsvAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        owner_csv=(type(worker.provider_registry) is OwnerCsvRegistry and type(worker.provider_registry.adapter) is OwnerCsvProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        if not acra and not compiled and not retained and not osm_package and not received and not csv_received and not owner_csv:
+>           raise ApiError('real_network_disabled',403)
+E           verdantrock_leads.api.auth.ApiError: real_network_disabled
+
+src\verdantrock_leads\management\publication.py:55: ApiError
+___ test_B_publication_and_owner_journal_crash_original_keys[after-worker] ____
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x000002428E2AB4D0>, 'runtime': <ver...fb2-b568004bcae2', 'kind': 'owner_policy', 'owner': '83260073-f315-41a4-b9da-eb70f8dd0aa5', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-original-uuid/test_B_publication_and_owner_j1')
+evidence = <test_d26633_cross_store.Evidence object at 0x000002428E2AA210>
+boundary = 'after-worker'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key=str(uuid4())
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+        progress=e['call']('receipt',operation_id=key)
+        assert progress['state']=='unknown' and progress['result']['state']=='UNKNOWN'
+        pub=progress['result']['publication'];assert pub
+        evidence.add('B/read_only_recovery',operation_id=key,usage_id='N/A',projection=progress)
+        w=worker(e,datetime.now(timezone.utc));original_count=len(w.plans())
+>       publication=PublicationService(e['management'],w,isolated_root=root)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.publication.PublicationService object at 0x000002429024BCE0>
+management = <verdantrock_leads.management.service.ManagementService object at 0x000002428E801590>
+worker = <verdantrock_leads.worker.service.WorkerService object at 0x000002429013BD10>
+isolated_root = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-original-uuid/test_B_publication_and_owner_j1')
+
+    def __init__(self,management,worker,*,isolated_root):
+        from ..worker.acra_provider import AcraProvider,OfflineAcraTransport,ProviderRegistry
+        from ..worker.compiled_provider import OfflineCompiledRegistry,OfflineCompiledProvider
+        from ..worker.retained_provider import RetainedRegistry,RetainedAcraProvider
+        from ..worker.osm_package_provider import OsmPackageRegistry,OsmPackageProvider
+        from ..worker.received_acra_provider import ReceivedAcraRegistry,ReceivedAcraProvider
+        from ..worker.csv_acra_provider import CsvAcraRegistry,CsvAcraProvider
+        from ..worker.owner_csv_provider import OwnerCsvRegistry,OwnerCsvProvider
+        root=Path(isolated_root).resolve()
+        acra=(type(worker.provider_registry) is ProviderRegistry and type(worker.provider_registry.adapter) is AcraProvider and
+            type(worker.provider_registry.adapter.transport) is OfflineAcraTransport)
+        compiled=(type(worker.provider_registry) is OfflineCompiledRegistry and type(worker.provider_registry.adapter) is OfflineCompiledProvider and
+            worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        retained=(type(worker.provider_registry) is RetainedRegistry and type(worker.provider_registry.adapter) is RetainedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        osm_package=(type(worker.provider_registry) is OsmPackageRegistry and type(worker.provider_registry.adapter) is OsmPackageProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        received=(type(worker.provider_registry) is ReceivedAcraRegistry and type(worker.provider_registry.adapter) is ReceivedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        csv_received=(type(worker.provider_registry) is CsvAcraRegistry and type(worker.provider_registry.adapter) is CsvAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        owner_csv=(type(worker.provider_registry) is OwnerCsvRegistry and type(worker.provider_registry.adapter) is OwnerCsvProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        if not acra and not compiled and not retained and not osm_package and not received and not csv_received and not owner_csv:
+>           raise ApiError('real_network_disabled',403)
+E           verdantrock_leads.api.auth.ApiError: real_network_disabled
+
+src\verdantrock_leads\management\publication.py:55: ApiError
+____ test_B_publication_and_owner_journal_crash_original_keys[after-bind] _____
+
+owner_env = {'business': <verdantrock_leads.management.owner_business.OwnerBusiness object at 0x00000242903CEC10>, 'runtime': <ver...6b8-747c3f49301c', 'kind': 'owner_policy', 'owner': '646d7b78-d9b7-4408-8197-711f3699e5af', 'revision': '0', ...}, ...}
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-original-uuid/test_B_publication_and_owner_j2')
+evidence = <test_d26633_cross_store.Evidence object at 0x000002428E2AB390>
+boundary = 'after-bind'
+
+    @pytest.mark.parametrize('boundary',['before-worker','after-worker','after-bind','owner-journal'])
+    def test_B_publication_and_owner_journal_crash_original_keys(owner_env,tmp_path,evidence,boundary):
+        e=owner_env;root=e['business'].root;key=str(uuid4())
+        evidence.state('B/before',root)
+        launch(owner_request(e,boundary,operation_id=key),tmp_path,'B',evidence)
+        evidence.state('B/after_crash_reopened',root)
+        progress=e['call']('receipt',operation_id=key)
+        assert progress['state']=='unknown' and progress['result']['state']=='UNKNOWN'
+        pub=progress['result']['publication'];assert pub
+        evidence.add('B/read_only_recovery',operation_id=key,usage_id='N/A',projection=progress)
+        w=worker(e,datetime.now(timezone.utc));original_count=len(w.plans())
+>       publication=PublicationService(e['management'],w,isolated_root=root)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_d26633_cross_store.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <verdantrock_leads.management.publication.PublicationService object at 0x0000024290DF03B0>
+management = <verdantrock_leads.management.service.ManagementService object at 0x000002428E2ABED0>
+worker = <verdantrock_leads.worker.service.WorkerService object at 0x000002428E29E250>
+isolated_root = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/d26633-original-uuid/test_B_publication_and_owner_j2')
+
+    def __init__(self,management,worker,*,isolated_root):
+        from ..worker.acra_provider import AcraProvider,OfflineAcraTransport,ProviderRegistry
+        from ..worker.compiled_provider import OfflineCompiledRegistry,OfflineCompiledProvider
+        from ..worker.retained_provider import RetainedRegistry,RetainedAcraProvider
+        from ..worker.osm_package_provider import OsmPackageRegistry,OsmPackageProvider
+        from ..worker.received_acra_provider import ReceivedAcraRegistry,ReceivedAcraProvider
+        from ..worker.csv_acra_provider import CsvAcraRegistry,CsvAcraProvider
+        from ..worker.owner_csv_provider import OwnerCsvRegistry,OwnerCsvProvider
+        root=Path(isolated_root).resolve()
+        acra=(type(worker.provider_registry) is ProviderRegistry and type(worker.provider_registry.adapter) is AcraProvider and
+            type(worker.provider_registry.adapter.transport) is OfflineAcraTransport)
+        compiled=(type(worker.provider_registry) is OfflineCompiledRegistry and type(worker.provider_registry.adapter) is OfflineCompiledProvider and
+            worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        retained=(type(worker.provider_registry) is RetainedRegistry and type(worker.provider_registry.adapter) is RetainedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        osm_package=(type(worker.provider_registry) is OsmPackageRegistry and type(worker.provider_registry.adapter) is OsmPackageProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        received=(type(worker.provider_registry) is ReceivedAcraRegistry and type(worker.provider_registry.adapter) is ReceivedAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        csv_received=(type(worker.provider_registry) is CsvAcraRegistry and type(worker.provider_registry.adapter) is CsvAcraProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        owner_csv=(type(worker.provider_registry) is OwnerCsvRegistry and type(worker.provider_registry.adapter) is OwnerCsvProvider and worker.provider_registry.adapter.management.path.resolve()==management.path.resolve())
+        if not acra and not compiled and not retained and not osm_package and not received and not csv_received and not owner_csv:
+>           raise ApiError('real_network_disabled',403)
+E           verdantrock_leads.api.auth.ApiError: real_network_disabled
+
+src\verdantrock_leads\management\publication.py:55: ApiError
+=========================== short test summary info ===========================
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[before-worker]
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[after-worker]
+FAILED tests/test_d26633_cross_store.py::test_B_publication_and_owner_journal_crash_original_keys[after-bind]
+3 failed, 2 passed in 110.47s (0:01:50)
