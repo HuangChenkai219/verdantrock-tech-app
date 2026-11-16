@@ -1,0 +1,28 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_archived_reports_preserve_original_bytes_except_recorded_urls ______
+
+    def test_archived_reports_preserve_original_bytes_except_recorded_urls():
+     root=MODULE.parents[2]
+     rows=json.loads((root/'docs/acceptance/platform/evidence/doc_archive_01/archive-ledger.json').read_text(encoding='utf-8'))
+     assert rows
+     for r in rows:
+      migration=root/'docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json'
+      if migration.exists():
+       journal=json.loads(migration.read_text(encoding='utf-8'))
+       assert journal['state']=='COMMITTED'
+       assert not (root/r['path']).exists()
+       original=_relocator().read_legacy_document(r['path'],root,journal)
+      else:original=(root/r['path']).read_bytes()
+      copy=(root/r['destination']).read_bytes()
+      assert archive.sha256(original)==r['sha256']
+>     assert archive.sha256(copy)==r['archive_sha256']
+E     AssertionError: assert '918399eca864...56d710c25a6ba' == 'd0c912bfbc69...9f631c280f489'
+E       
+E       - d0c912bfbc6942bf7d08f8fbae72edd38f21de14e15977475289f631c280f489
+E       + 918399eca864f7dff1892a440b2e77ee2e7746195b31baa354a56d710c25a6ba
+
+tests\test_doc_archive.py:77: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_archived_reports_preserve_original_bytes_except_recorded_urls
+1 failed in 1.07s

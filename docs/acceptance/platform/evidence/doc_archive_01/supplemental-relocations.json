@@ -1,0 +1,120 @@
+{
+  "schema": "supplemental_document_relocation.v1",
+  "state": "COMMITTED",
+  "scope": "existing_md_acceptance_reports_only",
+  "approval_messages": [
+    "我需要保证只有docs/acceptance文件夹中才能看到项目的MD验收报告，其他地方不要出现MD验收报告",
+    "如果已经将所有目前已有的MD验收报告迁移到了docs/acceptance文件夹中，就将旧MD验收报告全部删除。"
+  ],
+  "entries": [
+    {
+      "path": "desktop/evidence/d14_trial/D14_ACCEPTANCE.before-execution.md",
+      "destination": "docs/acceptance/d-series/D14_ACCEPTANCE.before-execution.md",
+      "sha256": "b6ac37bafea4e422599f0465b3ad3e54f76cc2fab5ba5f1810e276400c25495e",
+      "archive_sha256": "b6ac37bafea4e422599f0465b3ad3e54f76cc2fab5ba5f1810e276400c25495e",
+      "bytes": 8375,
+      "archive_bytes": 8375,
+      "link_patches": [],
+      "kind": "historical_acceptance_snapshot",
+      "task_ids": [
+        "D14"
+      ],
+      "not_an_independent_acceptance": true
+    },
+    {
+      "path": ".pytest-tmp/coverage-d2-review/report-before-identity-fix.md",
+      "destination": "docs/acceptance/d-series/report-before-identity-fix.md",
+      "sha256": "ce39349a003ccb677f29ae18b2de0809c728f3150fef038a024b6185615a9ae7",
+      "archive_sha256": "441f5fcf05a114f5d528ccefa3fc4a66cbbf927d1bd2f52d4c756983145aeb8f",
+      "bytes": 12379,
+      "archive_bytes": 12543,
+      "link_patches": [
+        {
+          "start": 160,
+          "end": 177,
+          "old_url": "D2_OPEN_ISSUES.md",
+          "new_url": "../../../desktop/D2_OPEN_ISSUES.md"
+        },
+        {
+          "start": 2942,
+          "end": 2976,
+          "old_url": "../docs/api/crm.v1.d2.openapi.json",
+          "new_url": "../../api/crm.v1.d2.openapi.json"
+        },
+        {
+          "start": 2993,
+          "end": 3020,
+          "old_url": "../docs/coverage/API_MAP.md",
+          "new_url": "../../coverage/API_MAP.md"
+        },
+        {
+          "start": 3543,
+          "end": 3572,
+          "old_url": "evidence/d2/backend-tests.log",
+          "new_url": "../../../desktop/evidence/d2/backend-tests.log"
+        },
+        {
+          "start": 3705,
+          "end": 3735,
+          "old_url": "evidence/d2/frontend-tests.log",
+          "new_url": "../../../desktop/evidence/d2/frontend-tests.log"
+        },
+        {
+          "start": 3866,
+          "end": 3898,
+          "old_url": "evidence/d2/rust-tests-final.log",
+          "new_url": "../../../desktop/evidence/d2/rust-tests-final.log"
+        },
+        {
+          "start": 3932,
+          "end": 3967,
+          "old_url": "evidence/d2/windows-build-final.log",
+          "new_url": "../../../desktop/evidence/d2/windows-build-final.log"
+        },
+        {
+          "start": 4037,
+          "end": 4057,
+          "old_url": "evidence/d2/e2e.json",
+          "new_url": "../../../desktop/evidence/d2/e2e.json"
+        },
+        {
+          "start": 4245,
+          "end": 4271,
+          "old_url": "evidence/d2/integrity.json",
+          "new_url": "../../../desktop/evidence/d2/integrity.json"
+        },
+        {
+          "start": 4510,
+          "end": 4543,
+          "old_url": "evidence/d2/e2e-export-stage.json",
+          "new_url": "../../../desktop/evidence/d2/e2e-export-stage.json"
+        },
+        {
+          "start": 4556,
+          "end": 4599,
+          "old_url": "evidence/d2/e2e-native-save-incomplete.json",
+          "new_url": "../../../desktop/evidence/d2/e2e-native-save-incomplete.json"
+        },
+        {
+          "start": 4868,
+          "end": 4902,
+          "old_url": "../docs/coverage/check-result.json",
+          "new_url": "../../coverage/check-result.json"
+        },
+        {
+          "start": 4988,
+          "end": 5011,
+          "old_url": "evidence/d2/screenshots",
+          "new_url": "../../../desktop/evidence/d2/screenshots"
+        }
+      ],
+      "kind": "historical_acceptance_snapshot",
+      "task_ids": [
+        "D2"
+      ],
+      "not_an_independent_acceptance": true,
+      "url_mapping_basis": "13条URL全部精确匹配已核验desktop/D2_ACCEPTANCE.md的URL映射；沿用其实际目标，不推测新路径"
+    }
+  ],
+  "old_evidence_indexes_modified": false
+}

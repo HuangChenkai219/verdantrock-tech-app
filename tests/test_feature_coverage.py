@@ -115,3 +115,7 @@ def test_schema_form_spread_attributes_expose_locked_state_and_dynamic_field_nam
     fields=[c for c in live['controls'] if c['scope']=='desktop' and c['file']=='src/api/ConfigurationForm.tsx' and c['tag'] in {'input','select','textarea'}]
     assert fields and all(c['attributes'].get('disabled')=='{locked}' for c in fields)
     assert all('p.prefix' in c['attributes'].get('aria-label','') for c in fields)
+
+def test_generated_markdown_goes_to_acceptance_without_moving_csv_authority():
+    assert coverage.report_path('FEATURE_MATRIX.md')==coverage.ROOT/'docs/acceptance/platform/generated/FEATURE_MATRIX.md'
+    assert coverage.report_path('FEATURE_MATRIX.csv')==coverage.OUT/'FEATURE_MATRIX.csv'

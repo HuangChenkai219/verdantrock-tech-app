@@ -41,7 +41,7 @@ Accepted表示上述核心架构原则被接受，不表示正文全部实施细
 
 需要方言契约测试、数据映射、行/键/权限/账本检查、恢复演练和单独切换授权。混合Worker失联停止新HTTP；客户端离线默认最小只读缓存。
 
-详见 [迁移及备份](../DATA_GOVERNANCE.md) 和 [阶段计划](../EVOLUTION_PLAN.md)。
+详见 [迁移及备份](../DATA_GOVERNANCE.md) 和 [阶段计划](../../acceptance/platform/architecture/EVOLUTION_PLAN.md)。
 
 ## 状态与修订记录
 

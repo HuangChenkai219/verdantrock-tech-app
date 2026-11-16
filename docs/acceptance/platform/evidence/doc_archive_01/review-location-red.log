@@ -1,0 +1,44 @@
+.................................FFF                                     [100%]
+================================== FAILURES ===================================
+_ test_location_guard_catches_english_acceptance_reports[T_ACCEPTANCE_REPORT.md] _
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{09f2f4db-da75-4247-adef-64e0807f015b}/Temp/pytest-of-Thoma/pytest-0/test_location_guard_catches_en0')
+name = 'T_ACCEPTANCE_REPORT.md'
+
+    @pytest.mark.parametrize('name',['T_ACCEPTANCE_REPORT.md','review.md'])
+    def test_location_guard_catches_english_acceptance_reports(tmp_path,name):
+     (tmp_path/name).write_text('# T Acceptance Report\nDate: 2026-11-16\nResult: PASS\n',encoding='utf-8')
+     result=archive.check_report_locations(tmp_path)
+>    assert not result['passed'] and result['outside_acceptance']==[name]
+E    assert (not True)
+
+tests\test_doc_archive.py:193: AssertionError
+______ test_location_guard_catches_english_acceptance_reports[review.md] ______
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{09f2f4db-da75-4247-adef-64e0807f015b}/Temp/pytest-of-Thoma/pytest-0/test_location_guard_catches_en1')
+name = 'review.md'
+
+    @pytest.mark.parametrize('name',['T_ACCEPTANCE_REPORT.md','review.md'])
+    def test_location_guard_catches_english_acceptance_reports(tmp_path,name):
+     (tmp_path/name).write_text('# T Acceptance Report\nDate: 2026-11-16\nResult: PASS\n',encoding='utf-8')
+     result=archive.check_report_locations(tmp_path)
+>    assert not result['passed'] and result['outside_acceptance']==[name]
+E    assert (not True)
+
+tests\test_doc_archive.py:193: AssertionError
+__ test_location_guard_does_not_silently_ignore_unreadable_report_candidate ___
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{09f2f4db-da75-4247-adef-64e0807f015b}/Temp/pytest-of-Thoma/pytest-0/test_location_guard_does_not_s0')
+
+    def test_location_guard_does_not_silently_ignore_unreadable_report_candidate(tmp_path):
+     (tmp_path/'T_ACCEPTANCE_REPORT.md').write_bytes(b'\xff\xfe\x00')
+     result=archive.check_report_locations(tmp_path)
+>    assert not result['passed']
+E    assert not True
+
+tests\test_doc_archive.py:198: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_location_guard_catches_english_acceptance_reports[T_ACCEPTANCE_REPORT.md]
+FAILED tests/test_doc_archive.py::test_location_guard_catches_english_acceptance_reports[review.md]
+FAILED tests/test_doc_archive.py::test_location_guard_does_not_silently_ignore_unreadable_report_candidate
+3 failed, 33 passed in 15.33s

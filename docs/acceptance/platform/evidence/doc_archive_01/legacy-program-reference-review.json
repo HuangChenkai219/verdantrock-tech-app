@@ -1,0 +1,38 @@
+{
+  "scope": "静态核对6个历史程序引用候选；没有执行旧阶段脚本",
+  "entries": [
+    {
+      "path": "prototypes/oss_01_2_r1/finalize.py",
+      "role": "旧轮次保护结果判定，原路径作为历史观察",
+      "disposition": "保持原源码；不作为当前验收入口"
+    },
+    {
+      "path": "scripts/task5_1_reports.py",
+      "role": "旧报告生成器，可能重建旧位置",
+      "disposition": "冻结；未来报告使用新归档入口"
+    },
+    {
+      "path": "scripts/task5_2_2_single_no_sort.py",
+      "role": "历史真实单次来源脚本中的报告输出",
+      "disposition": "不执行、不改业务代码"
+    },
+    {
+      "path": "scripts/task5_2_4_filtered_trial.py",
+      "role": "历史真实试点保护排除项中的报告路径",
+      "disposition": "不执行、不改业务代码"
+    },
+    {
+      "path": "scripts/d22_integrity.py",
+      "role": "旧D22专项SHA校验，读取旧报告路径",
+      "disposition": "保留历史行为；不称其迁移后自动通过；当前文档用新只读证明"
+    },
+    {
+      "path": "scripts/d22_coverage.py",
+      "role": "旧D22一次性覆盖登记，含旧报告路径",
+      "disposition": "冻结，不重新覆盖当前功能目录"
+    }
+  ],
+  "daily_entry_search": "src、desktop/scripts、windows_dev、d1_3_desktop、d4_workspaces按脚本名称搜索未命中",
+  "runtime_test": "NOT RUN；不是完整程序调用图或Windows启动验收",
+  "business_code_modified": false
+}

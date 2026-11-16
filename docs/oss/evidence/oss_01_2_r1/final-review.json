@@ -1,0 +1,43 @@
+{
+  "reviewer": "oss12r1_final_review; independent read-only, no tests/network/edits",
+  "findings": [
+    {
+      "severity": "Important",
+      "finding": "R1-11 adapter preflight did not reach native DuckDB corrupt/missing-field errors",
+      "resolution": "Reports now qualify R1-11; added R1-18 direct native error probe with healthy control, InvalidInputException and BinderException; old results unchanged",
+      "evidence": "native-error-probe.json"
+    },
+    {
+      "reviewer_severity": "Minor",
+      "root_severity": "Important factual scope",
+      "finding": "unexpected_outbound_events empty list was a constant, not observed native/host traffic",
+      "resolution": "Historical JSON retained; measurement-qualifications.json explains scope; future prototype emits null plus scope; reports do not claim host capture"
+    },
+    {
+      "reviewer_severity": "Minor",
+      "root_severity": "Important factual scope",
+      "finding": "venv and inherited environment do not prove credential-free processes",
+      "resolution": "Reports corrected to no deliberate business-credential configuration/use; inherited environment and default Requests proxy/netrc behavior disclosed. No actual credential exposure evidence claimed."
+    }
+  ],
+  "declined_to_judge_rulings": [
+    {
+      "scope": "Independent rerun of installs/tests/performance/model validation",
+      "root": "Use actual preserved command logs/XML/JSON and native probe. Reviewer did not execute; no claim of independent rerun."
+    },
+    {
+      "scope": "Live source/advisory/legal revalidation",
+      "root": "Root performed actual official package fetches, primary advisory checks and license inventory; no legal clearance or unknown native closure inferred."
+    },
+    {
+      "scope": "Malicious native code, host credentials/egress",
+      "root": "Not proven; keep explicit unmeasured scope and conditional admission. No claim of hard OS sandbox."
+    },
+    {
+      "scope": "Protected files and final coverage/manifest",
+      "root": "Root finalization performs original hashes and original generator; not treated as reviewer-proven."
+    }
+  ],
+  "deferred_minors": [],
+  "production_admission": false
+}

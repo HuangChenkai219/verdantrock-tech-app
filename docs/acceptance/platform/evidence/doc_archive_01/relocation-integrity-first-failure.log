@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\tools\doc_archive\relocate.py", line 202, in <module>
+    {'preflight':lambda:print('Preflight verified',len(prepare()[0]),'reports'),
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     'execute':execute,'verify':verify}[sys.argv[1]]()
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\tools\doc_archive\relocate.py", line 170, in verify
+    p=Path(absolute);rel=p.relative_to(ROOT).as_posix()
+                         ~~~~~~~~~~~~~^^^^^^
+  File "D:\Python\Lib\pathlib\__init__.py", line 490, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: 'D:\\Thoma\\Workbuddy files\\绿磐科技软件外壳\\wecom-style-template\\src\\pages\\leads\\DatabasePage.tsx' is not in the subpath of 'D:\\Thoma\\Codex files\\verdantrock-tech-app'

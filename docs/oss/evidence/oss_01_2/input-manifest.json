@@ -1,0 +1,68 @@
+[
+  {
+    "path": "src\\verdantrock_leads\\lead_collection\\offline_fixtures\\sg_overture.parquet",
+    "sha256": "aab0456463f9987017857b427ea6dd51466422f921580ce2cc1e570a3871ae9c",
+    "bytes": 3634,
+    "rows": 2,
+    "schema": "id: string\nnames: struct<primary: string>\n  child 0, primary: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double",
+    "synthetic": true,
+    "source_version": "2026-09-23.1",
+    "derived": false,
+    "provenance": "Existing digest-bound synthetic fixture; extensions are test-only, not actual Overture release samples."
+  },
+  {
+    "path": ".pytest-tmp\\oss-01-2\\scaled.parquet",
+    "sha256": "6fa66f1f9be1e19ba7192871b6b3a5c59a01575e3729cfdc050e36718458de79",
+    "bytes": 753553,
+    "rows": 8000,
+    "schema": "id: string\nnames: struct<primary: string>\n  child 0, primary: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double",
+    "synthetic": true,
+    "source_version": "2026-09-23.1",
+    "derived": true,
+    "provenance": "Existing digest-bound synthetic fixture; extensions are test-only, not actual Overture release samples."
+  },
+  {
+    "path": ".pytest-tmp\\oss-01-2\\extended-v1.parquet",
+    "sha256": "dffcebb15fa06e424946ed0fb3dd7f2e233a6bf568f33aaa5d6955da606e6538",
+    "bytes": 21664,
+    "rows": 7,
+    "schema": "id: string\nversion: int64\nnames: struct<primary: string>\n  child 0, primary: string\nbasic_category: string\ntaxonomy: struct<primary: string, hierarchy: list<element: string>, alternates: list<element: string>>\n  child 0, primary: string\n  child 1, hierarchy: list<element: string>\n      child 0, element: string\n  child 2, alternates: list<element: string>\n      child 0, element: string\nconfidence: double\nwebsites: list<element: string>\n  child 0, element: string\nemails: list<element: string>\n  child 0, element: string\nphones: list<element: string>\n  child 0, element: string\naddresses: list<element: struct<freeform: string, locality: string>>\n  child 0, element: struct<freeform: string, locality: string>\n      child 0, freeform: string\n      child 1, locality: string\nsources: list<element: struct<dataset: string, license: string, update_time: string>>\n  child 0, element: struct<dataset: string, license: string, update_time: string>\n      child 0, dataset: string\n      child 1, license: string\n      child 2, update_time: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double\noperating_status: string",
+    "synthetic": true,
+    "source_version": "2026-09-23.1",
+    "derived": true,
+    "provenance": "Existing digest-bound synthetic fixture; extensions are test-only, not actual Overture release samples."
+  },
+  {
+    "path": ".pytest-tmp\\oss-01-2\\extended-v2-extra.parquet",
+    "sha256": "168206ac8de324a87ba83d4e23b8819ddb9ff405491738949a9412adc48a6a13",
+    "bytes": 22380,
+    "rows": 7,
+    "schema": "id: string\nversion: int32\nnames: struct<primary: string>\n  child 0, primary: string\nbasic_category: string\ntaxonomy: struct<primary: string, hierarchy: list<element: string>, alternates: list<element: string>>\n  child 0, primary: string\n  child 1, hierarchy: list<element: string>\n      child 0, element: string\n  child 2, alternates: list<element: string>\n      child 0, element: string\nconfidence: double\nwebsites: list<element: string>\n  child 0, element: string\nemails: list<element: string>\n  child 0, element: string\nphones: list<element: string>\n  child 0, element: string\naddresses: list<element: struct<freeform: string, locality: string>>\n  child 0, element: struct<freeform: string, locality: string>\n      child 0, freeform: string\n      child 1, locality: string\nsources: list<element: struct<dataset: string, license: string, update_time: string>>\n  child 0, element: struct<dataset: string, license: string, update_time: string>\n      child 0, dataset: string\n      child 1, license: string\n      child 2, update_time: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double\noperating_status: string\nfuture_unlicensed_field: string",
+    "synthetic": true,
+    "source_version": "2026-09-23.1",
+    "derived": true,
+    "provenance": "Existing digest-bound synthetic fixture; extensions are test-only, not actual Overture release samples."
+  },
+  {
+    "path": ".pytest-tmp\\oss-01-2\\extended-missing.parquet",
+    "sha256": "509f36aafc2802ea38c55b94d4ca3954facbdca00056bf0b768eeb55097fac6b",
+    "bytes": 6526,
+    "rows": 7,
+    "schema": "id: string\nversion: int64\nnames: struct<primary: string>\n  child 0, primary: string\nbasic_category: string\ntaxonomy: struct<primary: string, hierarchy: list<element: string>, alternates: list<element: string>>\n  child 0, primary: string\n  child 1, hierarchy: list<element: string>\n      child 0, element: string\n  child 2, alternates: list<element: string>\n      child 0, element: string\nconfidence: double\nwebsites: list<element: string>\n  child 0, element: string\nemails: list<element: string>\n  child 0, element: string\nphones: list<element: string>\n  child 0, element: string\naddresses: list<element: struct<freeform: string, locality: string>>\n  child 0, element: struct<freeform: string, locality: string>\n      child 0, freeform: string\n      child 1, locality: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double\noperating_status: string",
+    "synthetic": true,
+    "source_version": "2026-09-23.1",
+    "derived": true,
+    "provenance": "Existing digest-bound synthetic fixture; extensions are test-only, not actual Overture release samples."
+  },
+  {
+    "path": ".pytest-tmp\\oss-01-2\\extended-type-drift.parquet",
+    "sha256": "325997b93d59c3627eeb8cdb2a37bfe3803a710f1e8c857370519ebb71f8625d",
+    "bytes": 6741,
+    "rows": 7,
+    "schema": "id: string\nversion: int64\nnames: struct<primary: string>\n  child 0, primary: string\nbasic_category: string\ntaxonomy: struct<primary: string, hierarchy: list<element: string>, alternates: list<element: string>>\n  child 0, primary: string\n  child 1, hierarchy: list<element: string>\n      child 0, element: string\n  child 2, alternates: list<element: string>\n      child 0, element: string\nconfidence: double\nwebsites: list<element: string>\n  child 0, element: string\nemails: list<element: string>\n  child 0, element: string\nphones: list<element: string>\n  child 0, element: string\naddresses: list<element: struct<freeform: string, locality: string>>\n  child 0, element: struct<freeform: string, locality: string>\n      child 0, freeform: string\n      child 1, locality: string\nsources: list<element: struct<dataset: string, license: string, update_time: string>>\n  child 0, element: struct<dataset: string, license: string, update_time: string>\n      child 0, dataset: string\n      child 1, license: string\n      child 2, update_time: string\nbbox: string\noperating_status: string",
+    "synthetic": true,
+    "source_version": "2026-09-23.1",
+    "derived": true,
+    "provenance": "Existing digest-bound synthetic fixture; extensions are test-only, not actual Overture release samples."
+  }
+]

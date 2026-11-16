@@ -1,0 +1,33 @@
+{
+  "review": "fresh-context review of approved single-canonical scope",
+  "critical": [],
+  "important": [
+    {
+      "issue": "English acceptance reports could bypass location guard",
+      "status": "FIXED",
+      "red_evidence": "review-location-red.xml",
+      "verification": "36 unique document tests PASS, including English names/titles and unreadable candidates fail closed"
+    }
+  ],
+  "minor_deferred": [
+    {
+      "issue": "verify called read-only while it updates this task relocation-integrity.json",
+      "scope": "Business and protected files remain read-only; only this task verification metadata is updated",
+      "action": "Terminology refinement deferred; disclosed in final report"
+    }
+  ],
+  "migration_verified": {
+    "originals_retired": 138,
+    "unique_canonical_targets": 138,
+    "primary_approval_matched": 136,
+    "url_only_other_documents": 37,
+    "url_patches_other_documents": 126,
+    "supplemental_snapshots": 2,
+    "md_scanned": 987,
+    "acceptance_related_md": 93,
+    "outside_acceptance": 0
+  },
+  "tests_run_by_reviewer": false,
+  "reviewer_initial_encoding_error": "First read-only script used default GBK for JSON and failed; UTF-8 reread succeeded, not counted as test PASS",
+  "no_second_review": "Important fix verified by RED→GREEN and whole document suite; no re-review dispatched"
+}

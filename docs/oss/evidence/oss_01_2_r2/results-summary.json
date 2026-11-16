@@ -1,0 +1,225 @@
+{
+  "task": "OSS-01.2-R2",
+  "overall": "PARTIAL / native supply chain BLOCKED",
+  "functional_unique_ids": 18,
+  "functional_configurations": 2,
+  "final_functional_executions": 36,
+  "first_failure_count": 1,
+  "first_failure_ids": [
+    "R2-F17 (baseline-first, wrong sparse fixture)"
+  ],
+  "first_failure_preserved": true,
+  "retests_not_counted_as_new_ids": true,
+  "functional_cases": [
+    {
+      "id": "R2-F01",
+      "title": "Fixed cp314 imports and official CLI offline",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F02",
+      "title": "Real WKB/CRS/schema/coordinate and geometry audit",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F03",
+      "title": "All real nested fields and exact WKB Arrow/DuckDB parity",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F04",
+      "title": "Space and attribute filtering including empty output",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F05",
+      "title": "Country aggregation",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F06",
+      "title": "Public official reader local I/O seam parity",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F07",
+      "title": "GeoParquet export exact WKB and CRS with explicit adapter",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F08",
+      "title": "Official GeoJSON writer geometry precision and identity",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F09",
+      "title": "Detect official strict/inclusive boundary incompatibility",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F10",
+      "title": "NULL invalid WKB and integer/decimal precision",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F11",
+      "title": "Corruption and missing fields reject",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F12",
+      "title": "Arrow to DuckDB and back",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F13",
+      "title": "Independent concurrent local readers",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F14",
+      "title": "Actual exit73 after read and reopen",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F15",
+      "title": "Network and SQLite denied before execution",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F16",
+      "title": "Same cp314 fair repeated local benchmark and resource evidence",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F17",
+      "title": "Unmodified project local selector and OvertureAdapter",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    },
+    {
+      "id": "R2-F18",
+      "title": "CVE default KMS URL forwarding original versus fixed",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    }
+  ],
+  "cross_version_checks": [
+    {
+      "id": "R2-X01",
+      "status": "PASS",
+      "title": "Cross-version exact all-field/filter/project-reader digests",
+      "evidence": [
+        "baseline-first/results.json",
+        "fixed-first/results.json",
+        "baseline-project-evidence/results.json",
+        "fixed-project-evidence/results.json"
+      ]
+    },
+    {
+      "id": "R2-X02",
+      "status": "PASS",
+      "title": "Production constraint conflict detected without modification",
+      "original_constraint": "pyarrow<24,>=18",
+      "isolated_candidate": "26.0.1",
+      "candidate_accepted_by_current_constraint": false
+    }
+  ],
+  "security_checks": [
+    {
+      "id": "R2-S01",
+      "status": "PASS",
+      "title": "Pinned Wheel hashes/RECORD and SDK Python dependency edges",
+      "evidence": "wheel-record-checks.json"
+    },
+    {
+      "id": "R2-S02",
+      "status": "PASS",
+      "title": "Vendor/CVE boundary and real offline KMS default forwarding mitigation",
+      "evidence": "apache-cve-current.json; fixed-first R2-F18"
+    },
+    {
+      "id": "R2-S03",
+      "status": "PASS",
+      "title": "OSV query and pip-audit executed for 10 pinned SDK runtime packages",
+      "evidence": "osv-fixed-querybatch.json; pip-audit-fixed.json",
+      "limit": "Not a full native no-vulnerability assertion"
+    },
+    {
+      "id": "R2-S04",
+      "status": "PASS",
+      "title": "Declared package SPDX expressions parsed and LICENSE/NOTICE retained",
+      "evidence": "license-register.json",
+      "limit": "Does not approve all independent fonts/static assets or product redistribution"
+    },
+    {
+      "id": "R2-S05",
+      "status": "PASS",
+      "title": "CycloneDX official JSON Schema, model and reference validation",
+      "evidence": "sbom-final-validation.json"
+    },
+    {
+      "id": "R2-S06",
+      "status": "PASS",
+      "title": "PE/delayed imports and non-code asset identities inventoried",
+      "evidence": "native-assets.json; noncode-assets.json; windows-direct-runtime-dependencies.json"
+    },
+    {
+      "id": "R2-S07",
+      "status": "BLOCKED",
+      "title": "Complete exact static native version and CVE closure",
+      "evidence": "native-closure-blockers.json; source-declared-components.json"
+    },
+    {
+      "id": "R2-S08",
+      "status": "BLOCKED",
+      "title": "All third-party assets licenses/NOTICE obligations finalized",
+      "evidence": "noncode-assets.json; license-register.json"
+    },
+    {
+      "id": "R2-S09",
+      "status": "BLOCKED",
+      "title": "Exact native source-to-Wheel reproducible build provenance",
+      "evidence": "fixed-runtime-build-info.json; release-tag-dereferenced.json; source-binding-gap.json"
+    }
+  ],
+  "security_counts": {
+    "PASS": 6,
+    "FAIL": 0,
+    "BLOCKED": 3
+  },
+  "dimensions": {
+    "technical_functionality": "PASS",
+    "isolated_version_compatibility": "PASS (selected local readers only; production constraint still conflicts)",
+    "known_CVE_verification": "PASS (CVE-2026-92287 default mitigation; native coverage not complete)",
+    "native_supply_chain": "BLOCKED",
+    "complete_license_clearance": "BLOCKED",
+    "production_replacement_eligibility": "BLOCKED / not authorized"
+  },
+  "component_decisions": {
+    "PyArrow 26.0.1": "CONDITIONAL",
+    "DuckDB 1.5.6": "CONDITIONAL",
+    "OvertureMaps 2.1.1": "CONDITIONAL",
+    "Windows native dependency closure": "BLOCKED"
+  },
+  "SDK_runtime_sbom_scope": "10 pinned base SDK runtime distributions, 68 PE files, 571 noncode assets, GEOS; not the whole existing project or audit tool environment",
+  "project_bridge_scope": "R2-F17 borrows unchanged original project dependencies read-only via appended site-packages; fixed Arrow remains loaded from R2 env. Imported module files listed separately; not a full clean-room production dependency resolver test.",
+  "root_constraint": "pyarrow<24,>=18",
+  "fixed_version": "26.0.1"
+}

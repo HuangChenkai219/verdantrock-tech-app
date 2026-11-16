@@ -1,0 +1,2248 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:6a7d775a-165d-4fc7-88f6-69c6650a34b2",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "verdantrock:oss-01-2-r2:fixed",
+      "name": "OSS-01.2-R2 isolated fixed runtime",
+      "version": "R2"
+    },
+    "properties": [
+      {
+        "name": "coverage:python-required",
+        "value": "Complete pinned installed base closure; optional extras NOT RUN"
+      },
+      {
+        "name": "coverage:native",
+        "value": "BLOCKED: file imports and declared source versions are not complete build provenance"
+      },
+      {
+        "name": "production:authorization",
+        "value": "NONE"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/click@8.5.1",
+      "name": "click",
+      "version": "8.5.1",
+      "purl": "pkg:pypi/click@8.5.1",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "click-8.5.1-py3-none-any.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/colorama@0.4.6",
+      "name": "colorama",
+      "version": "0.4.6",
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "colorama-0.4.6-py2.py3-none-any.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:duckdb/_duckdb.cp314-win_amd64.pyd",
+      "name": "_duckdb.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "952e7ccc580fab1d49da2926c85e2c4c4bdb5d50c9e47effb1fa59bdb9522ee2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"WS2_32.dll\", \"RstrtMgr.DLL\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/duckdb@1.5.6",
+      "name": "duckdb",
+      "version": "1.5.6",
+      "purl": "pkg:pypi/duckdb@1.5.6",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ebcbd09cd8578ab1093393e9b16289cda0e8f1791ac595bf00eb5bad75c3cf00"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/9f/58/762f7159662d7859e201fa05ca29f306795daeabf84f3e087215a966b001/duckdb-1.5.6-cp314-cp314-win_amd64.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "duckdb-1.5.6-cp314-cp314-win_amd64.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/../../Scripts/f2py.exe",
+      "name": "../../Scripts/f2py.exe",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5699f76cf516c73e8a0fc7b5e4e8708903b043f4e1f1aa3cba34e725e717b277"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"KERNEL32.dll\", \"SHLWAPI.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/../../Scripts/numpy-config.exe",
+      "name": "../../Scripts/numpy-config.exe",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "14fb824cfcffb7ef0aa5bfd1179695eb27bcd93e7c263bc943a152fee5488a45"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"KERNEL32.dll\", \"SHLWAPI.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy.libs/libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+      "name": "numpy.libs/libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ed4f167a5330424524f45258e7ca2c8d7f03c0cba1f30ee4985553ac1f88ecf8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"KERNEL32.dll\", \"api-ms-win-crt-conio-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"api-ms-win-crt-private-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+      "name": "numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_multiarray_tests.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_multiarray_tests.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "951b0d669409ce3fb6067be4c72858aad079c9e7dfcd1b3cc64d8aaf7c7b32bc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_multiarray_umath.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_multiarray_umath.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b95589a363451f9695640b8f177dc07b71c845be81f2df6d1ee1c680797912af"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll\", \"python314.dll\", \"msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll\", \"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_operand_flag_tests.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_operand_flag_tests.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c4e0d033fc36935829bf0c7287eaac50507f5f0efa5eb1ee96532deab0b68959"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_rational_tests.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_rational_tests.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "90416dface282baea35aa5f90ddb60b47074e80b57bffe6bec81ea7a8a3ab3dd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_simd.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_simd.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8d1837a1a034545aeca7471f9ceb175fc3a3e1c3dce50dda16fa8f1b5f9a9263"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_struct_ufunc_tests.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_struct_ufunc_tests.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07b39102c8de420bc3aa90119dcb6f05cbca81a4f7cc78159dc13c9f4784e7b6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/_core/_umath_tests.cp314-win_amd64.pyd",
+      "name": "numpy/_core/_umath_tests.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bd22dfe1911eea158851ea0caa2955002c0016fd3449f27aa3bba3be1fe24c13"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/fft/_pocketfft_umath.cp314-win_amd64.pyd",
+      "name": "numpy/fft/_pocketfft_umath.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33e546545a830506c9fde2ea7c389fecbf1c1bb32609a6ff9967661557c923d9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll\", \"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/linalg/_umath_linalg.cp314-win_amd64.pyd",
+      "name": "numpy/linalg/_umath_linalg.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a0f03e13ab5b92fa267cb488b56f4c90f4f984f116bf314e46e1c2e8c9bdc575"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll\", \"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/linalg/lapack_lite.cp314-win_amd64.pyd",
+      "name": "numpy/linalg/lapack_lite.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c269536b9a5670beba92123ce2039e7de3bf2d5fd9cdfccae51c4ba019e13712"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll\", \"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_bounded_integers.cp314-win_amd64.pyd",
+      "name": "numpy/random/_bounded_integers.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9103a22b641f7f080aa9e2706d0e5a5ddb20dc66af8ee503ab2ba6dd6326acb5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_common.cp314-win_amd64.pyd",
+      "name": "numpy/random/_common.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c29b94d81dc63f4280b5c2556d9f77cd01d4e8297f035cc873b0d76ea62acfa"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_generator.cp314-win_amd64.pyd",
+      "name": "numpy/random/_generator.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "970bf3d6a441c735a57a46d2a352fd2286484b9ffa52f8ef7594339a1227e83c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_mt19937.cp314-win_amd64.pyd",
+      "name": "numpy/random/_mt19937.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93a622cb6f39fd1faa37eac19db85caca440cb07bcaafe5bf47847c34c40a73c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_pcg64.cp314-win_amd64.pyd",
+      "name": "numpy/random/_pcg64.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "926275a0cdda89d65c4610476eb3871571027e926c896dc1962dedb5865e5883"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_philox.cp314-win_amd64.pyd",
+      "name": "numpy/random/_philox.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "20ac777aa8f50f643c39289ca311095606aa6872e74349edbbda46ca7eb8a7a9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/_sfc64.cp314-win_amd64.pyd",
+      "name": "numpy/random/_sfc64.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db2cbc372e4444fd3825cc5f5bb49bf67488e473d27ebf84157a71fb0eaa66b9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/bit_generator.cp314-win_amd64.pyd",
+      "name": "numpy/random/bit_generator.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e5c82033c988c47aa022e8bb3b913d368b93d77e79e4a40f673b31b03ae9c10d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:numpy/numpy/random/mtrand.cp314-win_amd64.pyd",
+      "name": "numpy/random/mtrand.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9b9aa2470342bd334920ac7f940192363ffa172cdbe0c17dd99c1a78a4d773e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/numpy@2.5.3",
+      "name": "numpy",
+      "version": "2.5.3",
+      "purl": "pkg:pypi/numpy@2.5.3",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2c25dfa72943e4336ddb6b0ee4277b47a0c85bede0807530ec68103bf58e2c10"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/a4/73/d2c08231e4fde7e415501fd02c715d96e98599b2d8384445933944152984/numpy-2.5.3-cp314-cp314-win_amd64.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "numpy-2.5.3-cp314-cp314-win_amd64.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:orjson/orjson/orjson.cp314-win_amd64.pyd",
+      "name": "orjson/orjson.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7883a2e232c8e5e426f991178f127cded864e55af5e0aae42e3cdce2de780345"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"KERNEL32.dll\", \"api-ms-win-core-synch-l1-2-0.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/orjson@3.13.0",
+      "name": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "licenses": [
+        {
+          "expression": "MPL-2.0 AND (Apache-2.0 OR MIT)"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6adcaa85d79977659a448b4123a88eb33511a11ed2db243535ad7ea88a6668e0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/ad/ea/cf257fc8a7f4b18f5677c22b3a9673a1b51d4b7161f25177ed389b76560e/orjson-3.13.0-cp314-cp314-win_amd64.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "orjson-3.13.0-cp314-cp314-win_amd64.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:overturemaps/../../Scripts/overturemaps.exe",
+      "name": "../../Scripts/overturemaps.exe",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f55e187bfdbac0428abc286877d9bd1261d0ec3cdff736b151aa144c5237c4ac"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"KERNEL32.dll\", \"SHLWAPI.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/overturemaps@2.1.1",
+      "name": "overturemaps",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/overturemaps@2.1.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a164f26da2a5f609e20e5860174c4b778e737229a9a4d83b1bfdd2307aac73bf"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/61/34/0bef6407f0a6465235bfa3c491f0ff818f3b25c28080ec72d683bc8d257a/overturemaps-2.1.1-py3-none-any.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "overturemaps-2.1.1-py3-none-any.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+      "name": "pyarrow.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow.libs/msvcp140_atomic_wait-aa4e4b3f35a38f595be5cf8631717b66.dll",
+      "name": "pyarrow.libs/msvcp140_atomic_wait-aa4e4b3f35a38f595be5cf8631717b66.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d8ecedcc568cdbf98221c8128a735b348a7ce052a1c69c75b3ef288418af4830"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"ADVAPI32.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_acero.cp314-win_amd64.pyd",
+      "name": "pyarrow/_acero.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "138b9c8711281d65001902e16b8d225942b738a85fa9c9870333b5da326da635"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_acero.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_azurefs.cp314-win_amd64.pyd",
+      "name": "pyarrow/_azurefs.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b02ed0a700510275e37a6a812c4f4efd24b7d3eb4218cd7411bdc80136d127f7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_compute.cp314-win_amd64.pyd",
+      "name": "pyarrow/_compute.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "daff3553ebe0c3cab9d25b0b56eb14f87dad1468202ab855f4448de315711783"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_compute.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_csv.cp314-win_amd64.pyd",
+      "name": "pyarrow/_csv.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "56adabcfaa30e41707b95d285047ec08122a2d80c0b3035e09ea9db5bf078249"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_dataset.cp314-win_amd64.pyd",
+      "name": "pyarrow/_dataset.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d2f25f7f1e17df7d03e5418d8bfca030e73ce63818839a6e91a249cc282de8bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_dataset.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_dataset_orc.cp314-win_amd64.pyd",
+      "name": "pyarrow/_dataset_orc.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9810a8ee7be8aa1d63ee09fa51bdedeadb5fa603d008f8d722f2efc5312bef4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_dataset.dll\", \"python314.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_dataset_parquet.cp314-win_amd64.pyd",
+      "name": "pyarrow/_dataset_parquet.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59debe52da8b326ca916d1a8d681cba1433ff0fffd9fe1b422b4831f84484bdd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_dataset.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_dataset_parquet_encryption.cp314-win_amd64.pyd",
+      "name": "pyarrow/_dataset_parquet_encryption.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "04ef5fd9bf2d0c68e79e4bbaf857939438b922a36a7703c9772b9ce2645bafb8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_dataset.dll\", \"parquet.dll\", \"python314.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_feather.cp314-win_amd64.pyd",
+      "name": "pyarrow/_feather.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "141b9b65c8cf0147d08d7fb8de393d7f3b741460187d8791e3fc69b366092bac"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_flight.cp314-win_amd64.pyd",
+      "name": "pyarrow/_flight.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "609c2505a13cb77944ca7e79fb3322cfda0da9d7dbda2f3a1a782fd0aa64f747"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python_flight.dll\", \"arrow_python.dll\", \"python314.dll\", \"arrow_flight.dll\", \"arrow.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_fs.cp314-win_amd64.pyd",
+      "name": "pyarrow/_fs.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e9ebe5f9e03af4d3a5dbd334acfe02c0911c0a378bf3b9764ffaeb257f87f1a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_gcsfs.cp314-win_amd64.pyd",
+      "name": "pyarrow/_gcsfs.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdb899dc3a59ca89450981327b3529aabde1b6da554c996c1d990cf49fc90301"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_hdfs.cp314-win_amd64.pyd",
+      "name": "pyarrow/_hdfs.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ccde39bbd2fc819c6d63ce76b44c8f53823314656f0ec1d2a4083075071aa549"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_json.cp314-win_amd64.pyd",
+      "name": "pyarrow/_json.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff8c9774667543be89d49ee2b92127e7f8459997dc7368b5abfbb8526b34df6b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_orc.cp314-win_amd64.pyd",
+      "name": "pyarrow/_orc.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "044c3972ef7bba6f0fc16f34db3df7d3ac55603a76f54a3b543d76e73175b046"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_parquet.cp314-win_amd64.pyd",
+      "name": "pyarrow/_parquet.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d6c89908bd1390c3d21b951269f129bd0ef44580c47240db6a07aa4fdad7ec24"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"parquet.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_parquet_encryption.cp314-win_amd64.pyd",
+      "name": "pyarrow/_parquet_encryption.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de8e36fd3700300eaf549a68b5eafe50fd9c616ddde561d739a763d46498b3ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python_parquet_encryption.dll\", \"arrow_python.dll\", \"parquet.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_pyarrow_cpp_tests.cp314-win_amd64.pyd",
+      "name": "pyarrow/_pyarrow_cpp_tests.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ac1295f2b1dcc730fda2612bd916e45e726a8862c4420d20636e8cb6827f69fb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_s3fs.cp314-win_amd64.pyd",
+      "name": "pyarrow/_s3fs.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "66a252975a04621dd2f64f3e4adb4dfcdd2d990673cad20e3f96728b784c050e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_s3.dll\", \"python314.dll\", \"arrow.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/_substrait.cp314-win_amd64.pyd",
+      "name": "pyarrow/_substrait.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d411ad6e9ea3bf9214d08b53c80c6d23ef1b3a69b3ecc2188b6c8264f4741e2f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_substrait.dll\", \"arrow_acero.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow.dll",
+      "name": "pyarrow/arrow.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93790690b95c53926197fd48c764c3bba031b10b4d030f0ee9c3c6faa14a0eda"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"webservices.dll\", \"WINHTTP.dll\", \"bcrypt.dll\", \"ADVAPI32.dll\", \"Secur32.dll\", \"IPHLPAPI.DLL\", \"CRYPT32.dll\", \"KERNEL32.dll\", \"SHELL32.dll\", \"ole32.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"msvcp140_atomic_wait-aa4e4b3f35a38f595be5cf8631717b66.dll\", \"dbghelp.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"WS2_32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_acero.dll",
+      "name": "pyarrow/arrow_acero.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "678e99a8d3ca21a3560144d1c85173aa6f480fa73ed555e4b53ee7c4d03d1a23"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_compute.dll\", \"arrow.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_compute.dll",
+      "name": "pyarrow/arrow_compute.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7a046bad6128c68eaf97c859e8c43a9c05a51147cd6ee49d66cf0bf4a87db8d7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow.dll\", \"KERNEL32.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"msvcp140_atomic_wait-aa4e4b3f35a38f595be5cf8631717b66.dll\", \"dbghelp.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_dataset.dll",
+      "name": "pyarrow/arrow_dataset.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "44539157e39805a4e55b949406fa645be7a3d81b60423db4452d50095e05b0fc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"parquet.dll\", \"arrow_acero.dll\", \"arrow_compute.dll\", \"arrow.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_flight.dll",
+      "name": "pyarrow/arrow_flight.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c78b6d4ef775999560acedbe141fa699e069e2fd0c6df9ee9984e7045ac3f69a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow.dll\", \"WSOCK32.dll\", \"bcrypt.dll\", \"CRYPT32.dll\", \"ADVAPI32.dll\", \"IPHLPAPI.DLL\", \"KERNEL32.dll\", \"USER32.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"dbghelp.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"WS2_32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_python.dll",
+      "name": "pyarrow/arrow_python.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c8dc287eb39a910cfd307c8534c68403ca1391e5692a309cf8dc5660a90130f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_compute.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_python_flight.dll",
+      "name": "pyarrow/arrow_python_flight.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c03f400f9cdd05e84ede6585bb06a3def4fd5e9e1b681bf0249f94679a799fc8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow_flight.dll\", \"python314.dll\", \"arrow.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_python_parquet_encryption.dll",
+      "name": "pyarrow/arrow_python_parquet_encryption.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f1d3b98448d9ebfe19d62515bce3d1dac361e024ff8d7fb79183e9225723d082"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"parquet.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_s3.dll",
+      "name": "pyarrow/arrow_s3.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7a2748accd30db3cc85ea9bb068a9a9a78fa62b3434aaf9635b1bedbef646ae7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow.dll\", \"WININET.dll\", \"WINHTTP.dll\", \"Secur32.dll\", \"CRYPT32.dll\", \"ncrypt.dll\", \"bcrypt.dll\", \"KERNEL32.dll\", \"USERENV.dll\", \"VERSION.dll\", \"WS2_32.dll\", \"ADVAPI32.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/arrow_substrait.dll",
+      "name": "pyarrow/arrow_substrait.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5ea692b20cabeaa1ddf9cfc2c1bc3d1fb8d976fd9a40a16588c44efcc225c4e6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_dataset.dll\", \"arrow_acero.dll\", \"arrow.dll\", \"KERNEL32.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"dbghelp.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/lib.cp314-win_amd64.pyd",
+      "name": "pyarrow/lib.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "54d5740b1434628eaf24c5a6b8dc570b484fe50e0a9ede66d59ffedb3e54b7fd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow_python.dll\", \"arrow.dll\", \"python314.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\", \"api-ms-win-crt-math-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyarrow/pyarrow/parquet.dll",
+      "name": "pyarrow/parquet.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "df673b759e1352a5d45a04d7b5910f7df7547f055bdcfd09f3b7783886d1ab17"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"arrow.dll\", \"ADVAPI32.dll\", \"CRYPT32.dll\", \"WS2_32.dll\", \"KERNEL32.dll\", \"USER32.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140_1.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pyarrow@26.0.1",
+      "name": "pyarrow",
+      "version": "26.0.1",
+      "purl": "pkg:pypi/pyarrow@26.0.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "492dc499097968e51cac46e03e0054c68dd3c5f39d75098343f5ad05ec79f7df"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/1c/18/2cd453cc2e282d465e9c9b60834d6ca17601dc08e2d402751cb40af92356/pyarrow-26.0.1-cp314-cp314-win_amd64.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "pyarrow-26.0.1-cp314-cp314-win_amd64.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:pyfiglet/../../Scripts/pyfiglet.exe",
+      "name": "../../Scripts/pyfiglet.exe",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3206bb474d6270f3169040d74a0b69e3064ba6dd6afb98a403d5244dc3abfe49"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"KERNEL32.dll\", \"SHLWAPI.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pyfiglet@1.0.4",
+      "name": "pyfiglet",
+      "version": "1.0.4",
+      "purl": "pkg:pypi/pyfiglet@1.0.4",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65b57b7a8e1dff8a67dc8e940a117238661d5e14c3e49121032bd404d9b2b39f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/9f/5c/fe9f95abd5eaedfa69f31e450f7e2768bef121dbdf25bcddee2cd3087a16/pyfiglet-1.0.4-py3-none-any.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "pyfiglet-1.0.4-py3-none-any.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:shapely/shapely.libs/geos-bf067cd6ff74ee0ad5f3ff52c7ef08c9.dll",
+      "name": "shapely.libs/geos-bf067cd6ff74ee0ad5f3ff52c7ef08c9.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0948bdb5c70b82e5055b55e9419b78d68372b1d0ec877277fa6e79276f6299b9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:shapely/shapely.libs/geos_c-6dd9fd915eef8a7928285416bef1e666.dll",
+      "name": "shapely.libs/geos_c-6dd9fd915eef8a7928285416bef1e666.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6e65985b30831761887de3217853a720147626b18cb41668cd2bdc43d1bcded1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"geos-bf067cd6ff74ee0ad5f3ff52c7ef08c9.dll\", \"msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll\", \"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:shapely/shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+      "name": "shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"VCRUNTIME140.dll\", \"VCRUNTIME140_1.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-locale-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-filesystem-l1-1-0.dll\", \"api-ms-win-crt-time-l1-1-0.dll\", \"api-ms-win-crt-environment-l1-1-0.dll\", \"api-ms-win-crt-math-l1-1-0.dll\", \"api-ms-win-crt-convert-l1-1-0.dll\", \"api-ms-win-crt-utility-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:shapely/shapely/_geometry_helpers.cp314-win_amd64.pyd",
+      "name": "shapely/_geometry_helpers.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea2ddcfbf651a02dc5c6b71b5ae4fa0e0fa0ef9aad4e8c7a7cbc8f00f698a308"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"geos_c-6dd9fd915eef8a7928285416bef1e666.dll\", \"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-string-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:shapely/shapely/_geos.cp314-win_amd64.pyd",
+      "name": "shapely/_geos.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1e00efe7bb0d418c55099b1ec3879ee808fdfc15c0d04d6c68bbaa3d1bc04c3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:shapely/shapely/lib.cp314-win_amd64.pyd",
+      "name": "shapely/lib.cp314-win_amd64.pyd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "583eaa37f69904e00568e8d4f95bd160045b23fc43d21d337c35d3cab0d21f8a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"geos_c-6dd9fd915eef8a7928285416bef1e666.dll\", \"python314.dll\", \"VCRUNTIME140.dll\", \"api-ms-win-crt-heap-l1-1-0.dll\", \"api-ms-win-crt-stdio-l1-1-0.dll\", \"api-ms-win-crt-runtime-l1-1-0.dll\", \"KERNEL32.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/shapely@2.2.0",
+      "name": "shapely",
+      "version": "2.2.0",
+      "purl": "pkg:pypi/shapely@2.2.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "48dd1d961391f314ab7fa8812c86ca2a727bee2bdca1478730eacaea007da18e"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/0a/c1/b3acc1c764dff7e47485dd47fc7ff5fdc230257f02006fec049bf2b9449c/shapely-2.2.0-cp314-cp314-win_amd64.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "shapely-2.2.0-cp314-cp314-win_amd64.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "native-file:tqdm/../../Scripts/tqdm.exe",
+      "name": "../../Scripts/tqdm.exe",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f7d2a7e35565602290c911c0bba3a19be1f8cf41533905aced0329d40413b0e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pe:imports",
+          "value": "[\"KERNEL32.dll\", \"SHLWAPI.dll\"]"
+        },
+        {
+          "name": "pe:delay-imports",
+          "value": "[]"
+        },
+        {
+          "name": "provenance:static-dependencies",
+          "value": "BLOCKED: PE import enumeration cannot resolve all static versions or source provenance"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/tqdm@4.70.1",
+      "name": "tqdm",
+      "version": "4.70.1",
+      "purl": "pkg:pypi/tqdm@4.70.1",
+      "licenses": [
+        {
+          "expression": "MPL-2.0 AND MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl"
+        }
+      ],
+      "properties": [
+        {
+          "name": "provenance:wheel",
+          "value": "tqdm-4.70.1-py3-none-any.whl"
+        },
+        {
+          "name": "provenance:native-closure",
+          "value": "PARTIAL; see BLOCKED static/asset records"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native:geos:3.14.1",
+      "name": "GEOS",
+      "version": "3.14.1",
+      "licenses": [
+        {
+          "expression": "LGPL-2.1-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "version:evidence",
+          "value": "R2-F01 actual shapely.geos_version_string; license in Shapely Wheel"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:pypi/click@8.5.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/colorama@0.4.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/duckdb@1.5.6",
+      "dependsOn": [
+        "native-file:duckdb/_duckdb.cp314-win_amd64.pyd"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/numpy@2.5.3",
+      "dependsOn": [
+        "native-file:numpy/../../Scripts/f2py.exe",
+        "native-file:numpy/../../Scripts/numpy-config.exe",
+        "native-file:numpy/numpy.libs/libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+        "native-file:numpy/numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+        "native-file:numpy/numpy/_core/_multiarray_tests.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/_core/_multiarray_umath.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/_core/_operand_flag_tests.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/_core/_rational_tests.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/_core/_simd.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/_core/_struct_ufunc_tests.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/_core/_umath_tests.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/fft/_pocketfft_umath.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/linalg/_umath_linalg.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/linalg/lapack_lite.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_bounded_integers.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_common.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_generator.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_mt19937.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_pcg64.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_philox.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/_sfc64.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/bit_generator.cp314-win_amd64.pyd",
+        "native-file:numpy/numpy/random/mtrand.cp314-win_amd64.pyd"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/orjson@3.13.0",
+      "dependsOn": [
+        "native-file:orjson/orjson/orjson.cp314-win_amd64.pyd"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/overturemaps@2.1.1",
+      "dependsOn": [
+        "pkg:pypi/click@8.5.1",
+        "pkg:pypi/colorama@0.4.6",
+        "pkg:pypi/numpy@2.5.3",
+        "pkg:pypi/orjson@3.13.0",
+        "pkg:pypi/pyarrow@26.0.1",
+        "pkg:pypi/pyfiglet@1.0.4",
+        "pkg:pypi/shapely@2.2.0",
+        "pkg:pypi/tqdm@4.70.1",
+        "native-file:overturemaps/../../Scripts/overturemaps.exe"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pyarrow@26.0.1",
+      "dependsOn": [
+        "native-file:pyarrow/pyarrow.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+        "native-file:pyarrow/pyarrow.libs/msvcp140_atomic_wait-aa4e4b3f35a38f595be5cf8631717b66.dll",
+        "native-file:pyarrow/pyarrow/_acero.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_azurefs.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_compute.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_csv.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_dataset.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_dataset_orc.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_dataset_parquet.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_dataset_parquet_encryption.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_feather.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_flight.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_fs.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_gcsfs.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_hdfs.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_json.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_orc.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_parquet.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_parquet_encryption.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_pyarrow_cpp_tests.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_s3fs.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/_substrait.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/arrow.dll",
+        "native-file:pyarrow/pyarrow/arrow_acero.dll",
+        "native-file:pyarrow/pyarrow/arrow_compute.dll",
+        "native-file:pyarrow/pyarrow/arrow_dataset.dll",
+        "native-file:pyarrow/pyarrow/arrow_flight.dll",
+        "native-file:pyarrow/pyarrow/arrow_python.dll",
+        "native-file:pyarrow/pyarrow/arrow_python_flight.dll",
+        "native-file:pyarrow/pyarrow/arrow_python_parquet_encryption.dll",
+        "native-file:pyarrow/pyarrow/arrow_s3.dll",
+        "native-file:pyarrow/pyarrow/arrow_substrait.dll",
+        "native-file:pyarrow/pyarrow/lib.cp314-win_amd64.pyd",
+        "native-file:pyarrow/pyarrow/parquet.dll"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pyfiglet@1.0.4",
+      "dependsOn": [
+        "native-file:pyfiglet/../../Scripts/pyfiglet.exe"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/shapely@2.2.0",
+      "dependsOn": [
+        "pkg:pypi/numpy@2.5.3",
+        "native-file:shapely/shapely.libs/geos-bf067cd6ff74ee0ad5f3ff52c7ef08c9.dll",
+        "native-file:shapely/shapely.libs/geos_c-6dd9fd915eef8a7928285416bef1e666.dll",
+        "native-file:shapely/shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+        "native-file:shapely/shapely/_geometry_helpers.cp314-win_amd64.pyd",
+        "native-file:shapely/shapely/_geos.cp314-win_amd64.pyd",
+        "native-file:shapely/shapely/lib.cp314-win_amd64.pyd",
+        "native:geos:3.14.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/tqdm@4.70.1",
+      "dependsOn": [
+        "pkg:pypi/colorama@0.4.6",
+        "native-file:tqdm/../../Scripts/tqdm.exe"
+      ]
+    },
+    {
+      "ref": "verdantrock:oss-01-2-r2:fixed",
+      "dependsOn": [
+        "pkg:pypi/pyarrow@26.0.1",
+        "pkg:pypi/duckdb@1.5.6",
+        "pkg:pypi/overturemaps@2.1.1"
+      ]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-92287",
+      "source": {
+        "name": "Apache Arrow",
+        "url": "https://security.apache.org/projects/arrow/CVE-2026-92287.cve.json"
+      },
+      "analysis": {
+        "state": "resolved",
+        "detail": "Selected PyArrow26.0.1 is beyond vendor fixed boundary26.0.0; R2-F18 verifies default read_kms_url=False. Opt-in still requires application host validation. This is not all-native CVE clearance."
+      },
+      "affects": [
+        {
+          "ref": "pkg:pypi/pyarrow@26.0.1",
+          "versions": [
+            {
+              "version": "26.0.1",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "attempts": [
+    {
+      "stage": "historical archive comparison",
+      "outcome": "AssertionError on terminal newline only",
+      "resolution": "Normalize only terminal newlines; internal text exact match; verification.json"
+    },
+    {
+      "stage": "inspection helper",
+      "outcome": "LookupError: unknown encoding utf8-sig",
+      "resolution": "Use utf-8-sig; no project/source mutation"
+    },
+    {
+      "stage": "uv offline cache install",
+      "outcome": "Failed interpreter-cache persistence: access denied (os error 5)",
+      "resolution": "No escalation, network or security-policy change; verified cached distribution copied into isolated env"
+    },
+    {
+      "stage": "DuckDB first connection settings probe",
+      "outcome": "Invalid Input Error: Cannot change/set allowed_directories before the database is started",
+      "resolution": "Start memory connection without scan; SET directories and disable external access, then lock configuration; final runtime tests pass"
+    }
+  ],
+  "note": "These are setup/processing attempts, not additional independent PASS cases. Original red test collection and final logs are separately retained."
+}

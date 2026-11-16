@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_location_inventory_does_not_count_norm_or_index_as_reports _______
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e6e8dea4-f603-464f-944a-d3cc7cc6d56e}/Temp/pytest-of-Thoma/pytest-0/test_location_inventory_does_n0')
+
+    def test_location_inventory_does_not_count_norm_or_index_as_reports(tmp_path):
+     folder=tmp_path/'docs/acceptance';folder.mkdir(parents=True)
+     (folder/'README.md').write_text('# ��ʽMarkdown���ձ�����Ψһ���Ĺ鵵�淶\n\nPASS��FAIL������ʵ��д��',encoding='utf-8')
+     (folder/'INDEX.md').write_text('# ��ʽ���ձ���ͳһ����\n\n��ʷͨ����ʧ�ܲ��档',encoding='utf-8')
+     (folder/'T_ACCEPTANCE_REPORT.md').write_text('# T���ձ���\n\n���ڣ�2026�����ۣ�ͨ����',encoding='utf-8')
+     result=archive.check_report_locations(tmp_path)
+>    assert result['acceptance_reports_found']==['docs/acceptance/T_ACCEPTANCE_REPORT.md']
+E    AssertionError: assert ['docs/accept...nce/INDEX.md'] == ['docs/accept...CE_REPORT.md']
+E      
+E      Left contains 2 more items, first extra item: 'docs/acceptance/README.md'
+E      Use -v to get more diff
+
+tests\test_doc_archive.py:187: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_location_inventory_does_not_count_norm_or_index_as_reports
+1 failed in 0.87s

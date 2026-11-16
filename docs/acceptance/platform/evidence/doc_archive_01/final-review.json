@@ -1,0 +1,19 @@
+{
+  "reviewer": "fresh-context doc_archive_final_review",
+  "read_only": true,
+  "critical": [],
+  "important": [],
+  "minor_deferred": [
+    {
+      "path": "tools/doc_archive/run_doc_archive_01.py",
+      "function": "apply",
+      "issue": "一次性apply重复执行会重写早期简版CSV和ledger，丢失后续补充的绝对路径、series/module和保护标记；不改原件。",
+      "mitigation": "当前正式交付完整，长期仅使用archive.py path/index；本轮不重跑一次性apply。后续如需要再次归档，应独立更新工具并审阅计划。"
+    }
+  ],
+  "reviewer_document_tests": "20 passed（独立重复复核，不新增用例数）",
+  "copies_verified": 136,
+  "link_target_mismatches": 0,
+  "historical_conclusions_preserved": true,
+  "final_verification_responsibility": "主任务收尾重新核对，不启动第二轮复核"
+}

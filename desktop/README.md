@@ -1,12 +1,12 @@
-D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`。开发版使用 `desktop/scripts/launch-d10.ps1`，选择工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63`；保持旧工作区不变。
+D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](../docs/acceptance/d-series/D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`。开发版使用 `desktop/scripts/launch-d10.ps1`，选择工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63`；保持旧工作区不变。
 
 ## D9 当前 Windows 开发入口
 
-仓库根目录执行 `./desktop/scripts/launch-d9.ps1 -Role admin`，在管理器选择 `3078ca80-8476-4c1c-b822-41707f007c39`。独立开发EXE为 `desktop/artifacts/windows/verdantrock-desktop-d9.exe`。真实来源准备入口位于“线索采集 → 数据来源管理 → 真实多来源准备”，交叉核验在候选详情“去重记录”。地图未获准入时保持禁用/未知；不自动联网或签发权限。详见 [D9_ACCEPTANCE.md](D9_ACCEPTANCE.md)。下方旧阶段操作保留历史含义。
+仓库根目录执行 `./desktop/scripts/launch-d9.ps1 -Role admin`，在管理器选择 `3078ca80-8476-4c1c-b822-41707f007c39`。独立开发EXE为 `desktop/artifacts/windows/verdantrock-desktop-d9.exe`。真实来源准备入口位于“线索采集 → 数据来源管理 → 真实多来源准备”，交叉核验在候选详情“去重记录”。地图未获准入时保持禁用/未知；不自动联网或签发权限。详见 [D9_ACCEPTANCE.md](../docs/acceptance/d-series/D9_ACCEPTANCE.md)。下方旧阶段操作保留历史含义。
 
 ## 最新开发版：D4 持久隔离工作区（2026-10-20）
 
-[统一实施、证据、重要遗留及安全边界](D4_ACCEPTANCE.md)。项目根目录运行：
+[统一实施、证据、重要遗留及安全边界](../docs/acceptance/d-series/D4_ACCEPTANCE.md)。项目根目录运行：
 
 ```powershell
 ./desktop/scripts/launch-d4.ps1 -Role admin
@@ -28,7 +28,7 @@ D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完�
 
 ## 历史开发版：D3 材料研发（2026-10-19）
 
-[统一实施验收](D3_ACCEPTANCE.md)｜[重要遗留](D3_OPEN_ISSUES.md)。项目根目录：
+[统一实施验收](../docs/acceptance/d-series/D3_ACCEPTANCE.md)｜[重要遗留](../docs/acceptance/d-series/D3_OPEN_ISSUES.md)。项目根目录：
 
 ```powershell
 ./desktop/scripts/launch-d13.ps1 -Materials -Role admin
@@ -50,7 +50,7 @@ Start-Process -FilePath (Resolve-Path desktop/artifacts/windows/verdantrock-desk
 
 ## 历史开发版：D2 CRM（2026-10-19）
 
-[统一实施验收与证据范围](D2_ACCEPTANCE.md)｜[限制及重要遗留](D2_OPEN_ISSUES.md)。项目根目录执行：
+[统一实施验收与证据范围](../docs/acceptance/d-series/D2_ACCEPTANCE.md)｜[限制及重要遗留](../docs/acceptance/d-series/D2_OPEN_ISSUES.md)。项目根目录执行：
 
 ```powershell
 ./desktop/scripts/launch-d13.ps1 -Crm -Role admin
@@ -60,7 +60,7 @@ Start-Process -FilePath (Resolve-Path desktop/artifacts/windows/verdantrock-desk
 
 ## 最新开发版：D1.5（2026-10-18）
 
-[统一验收](D1_5_ACCEPTANCE.md)｜[遗留与许可边界](D1_5_OPEN_ISSUES.md)。项目根目录：
+[统一验收](../docs/acceptance/d-series/D1_5_ACCEPTANCE.md)｜[遗留与许可边界](../docs/acceptance/d-series/D1_5_OPEN_ISSUES.md)。项目根目录：
 
 ```powershell
 ./desktop/scripts/launch-d13.ps1 -Experience -Role admin
@@ -70,7 +70,7 @@ Start-Process -FilePath (Resolve-Path desktop/artifacts/windows/verdantrock-desk
 
 ## D1.4-C当前开发版本
 
-[统一验收与证据边界](D1_4C_ACCEPTANCE.md)。`./scripts/launch-d13.ps1 -ControlWrites -Role admin`创建独立副本并启动本机开发EXE；`admin2`仅为第二管理员fixture，默认不会批准任何申请。C3精确离线协议；真实Provider与生产授权未开放。
+[统一验收与证据边界](../docs/acceptance/d-series/D1_4C_ACCEPTANCE.md)。`./scripts/launch-d13.ps1 -ControlWrites -Role admin`创建独立副本并启动本机开发EXE；`admin2`仅为第二管理员fixture，默认不会批准任何申请。C3精确离线协议；真实Provider与生产授权未开放。
 
 # 绿磐科技 D1 桌面开发版
 
@@ -86,7 +86,7 @@ Start-Process -FilePath (Resolve-Path desktop/artifacts/windows/verdantrock-desk
 
 配置记录UUID由服务器生成，地区来自已保存草稿，非官方目录；保存及草稿enabled不发布、不激活、不改变Worker。源码热更新沿用下文流程，prepare显式加 `--configuration-writes --review-writes --export-writes`，选用其admin配置路径（目录名加 `_admin`）。结果未知时仅查询原key回执，不清pending或盲目重发。
 
-见 [实施](D1_4C1_IMPLEMENTATION.md)、[Windows验收](D1_4C1_ACCEPTANCE.md)、[已接通/未接通API清单](D1_4C1_API_COVERAGE.md)、[功能矩阵](../docs/coverage/FEATURE_MATRIX.md)。C2/C3未启动，Release仍Deferred / Pending Owner Approval。以下B/A/D1.3段落保留各自历史范围。
+见 [实施](../docs/acceptance/d-series/D1_4C1_IMPLEMENTATION.md)、[Windows验收](../docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md)、[已接通/未接通API清单](../docs/acceptance/d-series/D1_4C1_API_COVERAGE.md)、[功能矩阵](../docs/acceptance/platform/generated/FEATURE_MATRIX.md)。C2/C3未启动，Release仍Deferred / Pending Owner Approval。以下B/A/D1.3段落保留各自历史范围。
 
 ## 当前版本：D1.4-B 隔离合规导出（2026-10-18）
 
@@ -100,7 +100,7 @@ Review申请、本人历史/审计、操作回执、原生用户主动保存及�
 
 源码热更新沿用下文流程，prepare显式加 `--review-writes --export-writes`。配置及短时token不进入React或EXE；开发会话到期新建环境，不改旧授权。结果不确定时只查询原key回执，不清除pending/换key重发。保存仅新建用户所选本地CSV，不覆盖已有文件，断电/进程崩溃后的本地结果需人工核验。
 
-见 [实施](D1_4B_IMPLEMENTATION.md)、[Windows验收](D1_4B_ACCEPTANCE.md)、[API覆盖](D1_4B_API_COVERAGE.md)、[后续准备（未启动）](D1_4C_READINESS.md)。功能目录与本机覆盖门禁已同步；生产身份/真实采集/销售准入仍未开放，Release仍Deferred / Pending Owner Approval。下方A/D1.3为各自历史范围。
+见 [实施](../docs/acceptance/d-series/D1_4B_IMPLEMENTATION.md)、[Windows验收](../docs/acceptance/d-series/D1_4B_ACCEPTANCE.md)、[API覆盖](../docs/acceptance/d-series/D1_4B_API_COVERAGE.md)、[后续准备（未启动）](../docs/acceptance/d-series/D1_4C_READINESS.md)。功能目录与本机覆盖门禁已同步；生产身份/真实采集/销售准入仍未开放，Release仍Deferred / Pending Owner Approval。下方A/D1.3为各自历史范围。
 
 ## 当前版本：D1.4-A 隔离人工复核（2026-10-18）
 
@@ -114,7 +114,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File desktop/scripts/launch-d
 
 需要源码热更新时，下面长期开发步骤的prepare命令显式加 `--review-writes`，再用该目录配置启动 `windows.ps1 dev`。未加开关仍保持D1.3只读，直接打开EXE且无可信配置会显示未连接。已经pending的未知操作只能查询结果，不可换key或清除标记重发。
 
-见 [实施](D1_4A_IMPLEMENTATION.md)、[验收/证据](D1_4A_ACCEPTANCE.md)、[API与未接线范围](D1_4A_API_COVERAGE.md)、[后续准备](D1_4B_READINESS.md)。以下D1.3及D1.1/D1.2段落保留各自历史范围；D1.5 Release仍Deferred / Pending Owner Approval。
+见 [实施](../docs/acceptance/d-series/D1_4A_IMPLEMENTATION.md)、[验收/证据](../docs/acceptance/d-series/D1_4A_ACCEPTANCE.md)、[API与未接线范围](../docs/acceptance/d-series/D1_4A_API_COVERAGE.md)、[后续准备](../docs/acceptance/d-series/D1_4B_READINESS.md)。以下D1.3及D1.1/D1.2段落保留各自历史范围；D1.5 Release仍Deferred / Pending Owner Approval。
 
 ## Windows 长期开发约定
 
@@ -202,4 +202,4 @@ npm.cmd test
 
 ## D5 当前开发入口
 
-执行 `./desktop/scripts/launch-d5.ps1 -Role admin`（仓库根目录），复用原工作区管理器；EXE为 `desktop/artifacts/windows/verdantrock-desktop-d5.exe`。本轮仅隔离开发技术验收，完整范围、证据、未接线和延期见 [D5_ACCEPTANCE.md](D5_ACCEPTANCE.md)。
+执行 `./desktop/scripts/launch-d5.ps1 -Role admin`（仓库根目录），复用原工作区管理器；EXE为 `desktop/artifacts/windows/verdantrock-desktop-d5.exe`。本轮仅隔离开发技术验收，完整范围、证据、未接线和延期见 [D5_ACCEPTANCE.md](../docs/acceptance/d-series/D5_ACCEPTANCE.md)。

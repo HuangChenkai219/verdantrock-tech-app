@@ -28,15 +28,15 @@
 
 | 文档 | 内容 |
 |---|---|
-| [当前项目审计](AUDIT.md) | 代码、真实数据、历史验收边界、现有缺口 |
+| [当前项目审计](../acceptance/platform/architecture/AUDIT.md) | 代码、真实数据、历史验收边界、现有缺口 |
 | [总体架构与部署](SYSTEM_ARCHITECTURE.md) | 架构图、业务边界、客户端、账号权限、部署与拆分 |
 | [接口与配置规范](CONTRACTS.md) | Router、Provider、配置、API、任务、事件、预算 |
 | [企业主数据与治理](DATA_GOVERNANCE.md) | 法人/集团/工厂/地点/客户、证据、许可、合并、迁移 |
-| [保留与演进计划](EVOLUTION_PLAN.md) | 任务 1–5.2.8 迁移清单、5.2.9 补充、阶段门槛、风险 |
+| [保留与演进计划](../acceptance/platform/architecture/EVOLUTION_PLAN.md) | 任务 1–5.2.8 迁移清单、5.2.9 补充、阶段门槛、风险 |
 | [架构决策记录](adr/README.md) | 六项核心原则Accepted；创建/批准日期、历史与待定事项 |
 | [正式架构基线](ARCHITECTURE_BASELINE.md) | Architecture Baseline v1.0、批准范围、未决事项及变更规则 |
-| [正式批准验收报告](ARCHITECTURE_ACCEPTANCE_REPORT.md) | 六项状态、批准范围、一致性及旧文件保护结果 |
-| [本次核验记录](VALIDATION.md) | 文档检查、历史测试读取、三库只读检查及文件保护 |
+| [正式批准验收报告](../acceptance/platform/ARCHITECTURE_ACCEPTANCE_REPORT.md) | 六项状态、批准范围、一致性及旧文件保护结果 |
+| [本次核验记录](../acceptance/platform/architecture/VALIDATION.md) | 文档检查、历史测试读取、三库只读检查及文件保护 |
 
 ## 4. 现状与未来的边界
 
@@ -48,7 +48,7 @@
 
 ## 5. 基线后的待定实施决策
 
-六项核心原则已正式批准，无需再次确认整个架构。**Accepted Architecture Principles**与**Undecided Implementation Decisions**按 [基线](ARCHITECTURE_BASELINE.md) 区分：部署模式/服务器OS/服务商、最终客户端框架、PostgreSQL迁移时间、实际常设授权参数/调度启用、质量评价权重、未验证来源合同及业务模块开发顺序仍待决定。先审阅 [正式批准报告](ARCHITECTURE_ACCEPTANCE_REPORT.md)，后续具体实施任务由用户另行选择，本次不创建实施计划或启动代码开发。
+六项核心原则已正式批准，无需再次确认整个架构。**Accepted Architecture Principles**与**Undecided Implementation Decisions**按 [基线](ARCHITECTURE_BASELINE.md) 区分：部署模式/服务器OS/服务商、最终客户端框架、PostgreSQL迁移时间、实际常设授权参数/调度启用、质量评价权重、未验证来源合同及业务模块开发顺序仍待决定。先审阅 [正式批准报告](../acceptance/platform/ARCHITECTURE_ACCEPTANCE_REPORT.md)，后续具体实施任务由用户另行选择，本次不创建实施计划或启动代码开发。
 
 后续Codex优先读取架构基线及相关ADR；一般业务功能在边界内不必重批整个架构。数据所有权、独立服务、Provider契约、授权预算、主数据语义、许可、后台权威、重大数据库迁移或部署模式等变更先作影响评估；重大变更新增ADR或明确Supersedes/Superseded，不覆盖历史正文。
 
@@ -62,7 +62,7 @@
 | 模块边界 | CRM、市场分析、销售、研发及其他模块独立新增，不依赖verdantrock_leads；共享能力只经稳定接口/事件，禁跨模块直接数据库访问 | 当前包保持不动；共享契约抽取属于后续实施 |
 | 文档一致性与ADR状态 | 同步总体架构、CONTRACTS、DATA_GOVERNANCE、EVOLUTION_PLAN和相关ADR；保持编号/背景/替代方案 | 六项均Proposed，尚未正式Accepted |
 
-修订范围只限本目录，未改代码、三库、配置、授权、预算或历史业务数据；没有真实API请求、调度、迁移或桌面开发。核验记录见 [VALIDATION](VALIDATION.md)。
+修订范围只限本目录，未改代码、三库、配置、授权、预算或历史业务数据；没有真实API请求、调度、迁移或桌面开发。核验记录见 [VALIDATION](../acceptance/platform/architecture/VALIDATION.md)。
 
 ## 7. 正式批准记录（2026-10-14）
 

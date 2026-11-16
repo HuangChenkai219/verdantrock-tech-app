@@ -17,6 +17,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'docs/coverage'
+GENERATED_MD=ROOT/'docs/acceptance/platform/generated'
 TEMPLATE=Path(r'D:\Thoma\Workbuddy files\绿磐科技软件外壳\wecom-style-template')
 
 def digest(value):
@@ -24,6 +25,9 @@ def digest(value):
     return hashlib.sha256(value).hexdigest()
 
 def load(path): return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+
+def report_path(name):
+    return (GENERATED_MD if name.endswith('.md') else OUT)/name
 
 def pointer(value,path):
     for key in path.strip('/').split('/'):
@@ -100,7 +104,7 @@ def inventory(template=TEMPLATE):
     docs=sorted(set([*ROOT.glob('*.md'),*(ROOT/'docs').rglob('*.md'),*(ROOT/'desktop').glob('*.md')]))
     for file in docs:
         rel=file.relative_to(ROOT).as_posix()
-        if rel.startswith('docs/coverage/') or rel=='AGENTS.md':continue
+        if rel.startswith(('docs/coverage/','docs/acceptance/platform/generated/')) or rel=='AGENTS.md':continue
         requirements[rel]=digest(file.read_bytes())
     manifest=load(ROOT/'desktop/evidence/baseline/manifest.json')
     routes={};nav={}
@@ -250,8 +254,10 @@ def main():
     catalog=load(OUT/'features.json');errors=validate(catalog,live)
     if not errors:
         for name,content in render(catalog,live).items():
-            file=OUT/name
-            if args.render:file.write_text(content,encoding='utf-8',newline='')
+            file=report_path(name)
+            if args.render:
+                file.parent.mkdir(parents=True,exist_ok=True)
+                file.write_text(content,encoding='utf-8',newline='')
             elif not file.is_file() or file.read_bytes()!=content.encode('utf-8'):errors.append(f'generated report stale: {name}')
     result={'bookkeeping_passed':not errors,'business_acceptance':False,'features':len(catalog['features']),'controls':len(live['controls']),'api_operations':len(live['apis']),'source_files':len(live['sources']),'requirement_documents':len(live['requirements']),'errors':errors}
     if args.integrity:

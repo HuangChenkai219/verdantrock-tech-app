@@ -1,0 +1,9 @@
+{
+  "check": "R3-00 installed native file SHA inventory, first attempt",
+  "status": "FAIL",
+  "error": "AssertionError: required each installed RECORD path inside Lib/site-packages",
+  "cause": "5 known pip-generated EXE entries use ../../Scripts; all resolve inside original R2 env-fixed",
+  "correction": "Allow only the exact original R2 env-fixed root, not arbitrary ../ paths; never load/execute these EXEs",
+  "original_files_changed": false,
+  "new_network_or_dependency_activity": false
+}

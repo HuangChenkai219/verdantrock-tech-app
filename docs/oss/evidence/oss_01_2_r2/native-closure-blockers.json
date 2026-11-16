@@ -1,0 +1,18 @@
+[
+  {
+    "scope": "PyArrow/DuckDB/NumPy/orjson embedded static code",
+    "reason": "No trustworthy per-Wheel build SBOM establishes complete linked transitive versions; source template includes external container image/build cache"
+  },
+  {
+    "scope": "pyfiglet font assets",
+    "reason": "Per-font headers inventory retained; exact grants/provenance not established for every asset"
+  },
+  {
+    "scope": "Windows Python/UCRT/MSVC/system API dependencies",
+    "reason": "Resolved direct OS file identities can be recorded, but entire signed OS servicing chain and transitive native closure not proven"
+  },
+  {
+    "scope": "Native vulnerability coverage",
+    "reason": "Python OSV/pip-audit cannot scan unidentified static versions; unknown is not zero vulnerabilities"
+  }
+]

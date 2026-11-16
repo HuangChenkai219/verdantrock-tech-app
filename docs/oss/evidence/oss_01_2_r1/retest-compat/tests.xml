@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf8'?>
+<testsuite name="OSS-01.2-R1" tests="16" failures="9"><testcase name="R1-01 Fixed cp314 imports and official CLI offline" time="0.18127120001008734" /><testcase name="R1-02 Real WKB/CRS/schema/coordinate and geometry audit" time="0.04321849998086691" /><testcase name="R1-03 All real nested fields and exact WKB Arrow/DuckDB parity" time="0.08406140000442974"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 150, in full
+    d=sql(SAMPLE);assert_rows(table,d)
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 73, in sql
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-04 Space and attribute filtering including empty output" time="0.20666419999906793"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 156, in filtering
+    a=arrow(SAMPLE,bbox,country);d=sql(SAMPLE,bbox,country);assert_rows(a,d)
+                                   ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 73, in sql
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-05 Country aggregation" time="0.018956400017486885"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 162, in aggregate
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-06 Public official reader local I/O seam parity" time="6.254137999989325" /><testcase name="R1-07 GeoParquet export exact WKB and CRS with explicit adapter" time="0.06533730000955984"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 172, in roundtrip
+    for engine,t in [('arrow',table),('duckdb',sql(SAMPLE)),('official',official(SAMPLE))]:
+                                               ~~~^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 73, in sql
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-08 Official GeoJSON writer geometry precision and identity" time="0.07297050001216121" /><testcase name="R1-09 Detect official strict/inclusive boundary incompatibility" time="0.048136800003703684" /><testcase name="R1-10 NULL invalid WKB and integer/decimal precision" time="0.012530299980426207"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 205, in null_precision
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-11 Corruption and missing fields reject" time="0.015021500003058463" /><testcase name="R1-12 Arrow to DuckDB and back" time="0.009900799981551245"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 225, in exchange
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-13 Independent concurrent local readers" time="2.535299799987115"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 234, in concurrency
+    values=[json.loads(r['stdout']) for r in results];assert all(r['exit']==0 for r in results) and values[0]['digest']==values[1]['digest']
+            ~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\Python\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Python\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+</failure></testcase><testcase name="R1-14 Actual exit73 after read and reopen" time="8.474471399997128" /><testcase name="R1-15 Network and SQLite denied before execution" time="0.026729300006991252"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 250, in offline
+    c=connection()
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 61, in connection
+    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',
+        'enable_geoparquet_conversion':False})
+_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion
+</failure></testcase><testcase name="R1-16 Same cp314 fair repeated local benchmark and resource evidence" time="14.523604699992575"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 128, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 266, in benchmark
+    r=child('scan',scaled,engine);assert r['exit']==0,r
+                                         ^^^^^^^^^^^^
+AssertionError: {'pid': 22604, 'exit': 1, 'stdout': '', 'stderr': 'Traceback (most recent call last):\n  File "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py", line 285, in &lt;module&gt;\n    if __name__==\'__main__\':main()\n                            ~~~~^^\n  File "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py", line 119, in main\n    t=(arrow if args.engine==\'arrow\' else sql)(p,bbox=(-180,-90,180,90),country=\'FR\',columns=columns)\n  File "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py", line 73, in sql\n    c=connection()\n  File "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py", line 61, in connection\n    c=duckdb.connect(\':memory:\',config={\'threads\':1,\'memory_limit\':\'128MB\',\'autoload_known_extensions\':False,\'autoinstall_known_extensions\':False,\'max_temp_directory_size\':\'0B\',\n        \'enable_geoparquet_conversion\':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n', 'wall_seconds': 1.8018100000044797}
+</failure></testcase></testsuite>

@@ -1,0 +1,82 @@
+{
+  "commands": [
+    {
+      "command": ".venv/Scripts/python.exe -B prototypes/oss_01_2_r2/acquire.py",
+      "scope": "First acquisition: runtime succeeded; raw endpoints/tool metadata failures retained in acquisition-first.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -B prototypes/oss_01_2_r2/security_sources.py",
+      "scope": "Official API/vendor source fallback and OSV query; success"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -B prototypes/oss_01_2_r2/acquire_tools.py",
+      "scope": "Independent fixed audit-tool acquisition retry; success"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -B prototypes/oss_01_2_r2/summarize.py",
+      "scope": "Evaluate actual results; success"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-baseline/Scripts/python.exe -B prototypes/oss_01_2_r2/validate.py --run-name baseline-first",
+      "evidence": "baseline-first/tests.xml"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-baseline/Scripts/python.exe -B prototypes/oss_01_2_r2/validate.py --run-name baseline-fixture-retest --only R2-F17",
+      "evidence": "baseline-fixture-retest/tests.xml"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-fixed/Scripts/python.exe -B prototypes/oss_01_2_r2/validate.py --run-name fixed-first",
+      "evidence": "fixed-first/tests.xml"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-baseline/Scripts/python.exe -B prototypes/oss_01_2_r2/validate.py --run-name baseline-project-evidence --only R2-F17",
+      "evidence": "baseline-project-evidence/tests.xml"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-fixed/Scripts/python.exe -B prototypes/oss_01_2_r2/validate.py --run-name fixed-project-evidence --only R2-F17",
+      "evidence": "fixed-project-evidence/tests.xml"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-tools/Scripts/python.exe -B prototypes/oss_01_2_r2/supply_chain.py",
+      "scope": "local native/SBOM audit; success"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-tools/Scripts/python.exe -B prototypes/oss_01_2_r2/enrich_sbom.py",
+      "scope": "local native/SBOM audit; success"
+    },
+    {
+      "command": ".pytest-tmp/oss-01-2-r2/env-tools/Scripts/python.exe -B prototypes/oss_01_2_r2/native_runtime.py",
+      "scope": "local native/SBOM audit; success"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r1\\scanner-env\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pip_audit",
+        "--disable-pip",
+        "--no-deps",
+        "-s",
+        "osv",
+        "--progress-spinner",
+        "off",
+        "--cache-dir",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\audit-cache",
+        "-r",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\oss\\evidence\\oss_01_2_r2\\fixed-pins.txt",
+        "-f",
+        "json",
+        "-o",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\oss\\evidence\\oss_01_2_r2\\pip-audit-fixed.json"
+      ],
+      "exit_code": 0,
+      "scope": "10 fixed public package names; original R1 scanner read-only, new HOME/cache; no credential environment inherited or printed",
+      "production_dependencies_modified": false
+    }
+  ],
+  "offline_install_common": [
+    "python -B -m venv .pytest-tmp/oss-01-2-r2/env-{baseline|fixed|tools}",
+    "env/Scripts/python.exe -B -m pip --isolated install --no-index --no-cache-dir --no-compile --require-hashes --find-links .pytest-tmp/oss-01-2-r2/wheelhouse -r docs/oss/evidence/oss_01_2_r2/{label}-requirements.lock"
+  ],
+  "scope": "Historical executed commands summarized, not an automatic all-in-one replay; each evidence directory/run name is append-only"
+}

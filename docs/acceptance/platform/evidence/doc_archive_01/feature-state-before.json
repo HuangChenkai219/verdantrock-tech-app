@@ -1,0 +1,1433 @@
+[
+  {
+    "id": "LEAD-LIST",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-DETAIL",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-EVIDENCE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-RELATION-READ",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-REVIEW-READ",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-PLACE-READ",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-ADVANCED-FILTER",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "LEAD-GLOBAL-REVIEWS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "MAP-QUERY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "MAP-DISPLAY",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "RELATION-DETAIL",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "RELATION-PROPOSE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "review RBAC/国家/原字段权；服务端复用同地点现存许可及有效期，Key/If-Match/同actor回执，原事务审计，不签发新许可。仅隔离开发身份。"
+  },
+  {
+    "id": "RELATION-REVIEW",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "REVIEW-CONFIRM",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "REVIEW-REJECT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "REVIEW-DEFER",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "REVIEW-UNDO",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "REVIEW-RECEIPT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "REVIEW-SALES",
+    "backend_status": "partial",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "WORKER-PLANS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "WORKER-HISTORY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "WORKER-LOGS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "WORKER-BUDGET",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "WORKER-CHECKPOINT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "WORKER-CREATE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-UPDATE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-ENABLE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-PAUSE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-TRIGGER",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-CANCEL",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-RESUME",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-AUTHORITY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "WORKER-RUNTIME",
+    "backend_status": "implemented",
+    "ui_status": "blocked",
+    "wiring": "not_applicable",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "WORKER-HEALTH",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "CONFIG-COUNTRY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-REGION",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-INDUSTRY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-KEYWORD",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-SEARCH_RULE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-PROVIDER",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-EXECUTION_POLICY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-BATCH",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-REVISION",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONFIG-DELETE",
+    "backend_status": "missing",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "AUTH-REQUEST",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "AUTH-DECIDE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "AUTH-DRAFT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "AUTH-VALIDATE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "AUTH-DECISION",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "AUTH-PUBLISH",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练"
+  },
+  {
+    "id": "EXPORT-REVIEW",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "EXPORT-SALES",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "blocked",
+    "e2e": "historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "EXPORT-HISTORY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "EXPORT-RECEIPT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "EXPORT-DOWNLOAD",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "EXPORT-SAVE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "EXPORT-FILTERS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断"
+  },
+  {
+    "id": "IDENTITY-PROFILE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "当前认证员工本人；服务端重新校验enabled/role/countries。宿主system_writes门禁；If-Match、operation_id、actor/action/target回执校验。无身份/角色/国家/密码写入。"
+  },
+  {
+    "id": "IDENTITY-EMPLOYEES",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "GET /employees仅服务端admin；前端以当前/me角色呈现目录，不允许renderer选择角色或员工管理写入。"
+  },
+  {
+    "id": "IDENTITY-SESSIONS",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅本人logout/本人全部会话撤销接线；宿主system_writes+服务器当前有效身份+If-Match。撤销后的旧token不能查回执，须新合法会话恢复；不复活旧会话。"
+  },
+  {
+    "id": "IDENTITY-AUDIT",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "IDENTITY-DEVELOPMENT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "IDENTITY-LOGIN",
+    "backend_status": "implemented",
+    "ui_status": "mock",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "IDENTITY-OIDC",
+    "backend_status": "implemented",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "IDENTITY-WECOM",
+    "backend_status": "partial",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "IDENTITY-PASSWORD",
+    "backend_status": "missing",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "IDENTITY-DEPARTMENTS",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "NOTIFY-INBOX",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "GET按当前employee_id过滤；标记前服务端owned再次校验，If-Match/幂等/当前actor回执。只读记录，不授予外部投递。"
+  },
+  {
+    "id": "AUDIT-GLOBAL",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端admin专属GET /audit；以当前/me实际角色显隐；其他角色403不回退Mock。"
+  },
+  {
+    "id": "NOTIFY-PREFS",
+    "backend_status": "missing",
+    "ui_status": "blocked",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "不把前端默认值或企业强制标签作为服务器策略；无通知偏好写权限。"
+  },
+  {
+    "id": "HOME-SUMMARY",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "每个接口执行原域RBAC/国家及销售本人范围；CRM researcher403、研发sales403独立未知，actor/role/countries/generation变化清除旧快照。"
+  },
+  {
+    "id": "SOURCE-ACRA",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ACRA-FILTERED",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ACRA-BATCH",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ACRA-VERSION",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ACRA-PROMOTE",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-OSM",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-OSM-LOCAL",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-OVERTURE",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "OVERTURE-ADMISSION",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-GOOGLE",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-CATALOG",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-COMPARE",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-RELIABILITY",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-USAGE",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "source-usage要求budget及国家范围；只读country可归属provider_usage，不输出跨国/无归属总量，不推断Sales或正式消费授权。"
+  },
+  {
+    "id": "PLAN-CATALOG",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "PLAN-GEOGRAPHY",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "PLAN-RULES",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "PLAN-EXECUTE",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "PLAN-STATS",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SCAN-TILES",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "QUALITY-DEDUPE",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "公开读取先复用M3 read/国家/HTTP目的字段许可及独立企业权利；内部CLI不经此入口执行。"
+  },
+  {
+    "id": "QUALITY-CLASSIFY",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "公开读取先复用M3 read/国家/HTTP目的字段许可及独立企业权利；内部CLI不经此入口执行。"
+  },
+  {
+    "id": "QUALITY-REPORT",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "公开读取先复用M3 read/国家/HTTP目的字段许可及独立企业权利；内部CLI不经此入口执行。"
+  },
+  {
+    "id": "ENRICH-DISCOVER",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ENRICH-PERMIT",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ENRICH-EXTRACT",
+    "backend_status": "implemented",
+    "ui_status": "blocked",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ENRICH-FIELD-REVIEW",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ENRICH-SALES-ROWS",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "LEGACY-REVIEW",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "DATA-BACKUP",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "MAP-SAMPLE-IMPORT",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "ROUTER-PLAN",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "read+国家；引用草稿另需administration；只读原router.plan不发网络/授权/任务，草稿不替换生效配置。"
+  },
+  {
+    "id": "QUALITY-PROFILE",
+    "backend_status": "partial",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "CRM-CUSTOMER",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "CRM-FOLLOW",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "CRM-OPPS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "CRM-ANALYSIS",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "CRM-EXPORT",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "MATERIAL-PRODUCT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "MATERIAL-EXPERIMENT",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "MATERIAL-EXPERIMENT-EXPORT",
+    "backend_status": "missing",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "MATERIAL-FILES",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "MATERIAL-FILE-MANAGE",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "MATERIAL-PLAN",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "MATERIAL-RESULTS",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "MATERIAL-SUMMARY",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅独立隔离研发库；现有management验证员工UUID/当前会话。admin/researcher共享研发读写，readonly读/下载，sales拒绝；负责人有效，幂等/If-Match/审计与来源业务边界保留。无按项目保密ACL或生产身份。"
+  },
+  {
+    "id": "ETEAMS-SYNC",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "SETTINGS-GLOBAL",
+    "backend_status": "partial",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "计划/预算沿原任务权限；来源read+国家范围，执行策略仅admin。当前首个授权国家/当前有界批次，无第二套设置库。"
+  },
+  {
+    "id": "DATA-RETENTION",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "RELEASE",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "not_applicable",
+    "production": "not_applicable",
+    "e2e": "not_verified",
+    "permission": "Deferred / Pending Owner Approval；需明确发行批准，当前无发行授权。"
+  },
+  {
+    "id": "SHELL-NAV",
+    "backend_status": "not_applicable",
+    "ui_status": "local_only",
+    "wiring": "not_applicable",
+    "production": "not_applicable",
+    "e2e": "local_only",
+    "permission": "本地展示，无业务权限授予"
+  },
+  {
+    "id": "SHELL-APPEARANCE",
+    "backend_status": "not_applicable",
+    "ui_status": "local_only",
+    "wiring": "not_applicable",
+    "production": "not_applicable",
+    "e2e": "local_only",
+    "permission": "本地设置，无服务端身份"
+  },
+  {
+    "id": "SHELL-CONNECTION",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_applicable",
+    "e2e": "partial_historical_native",
+    "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权"
+  },
+  {
+    "id": "SHELL-ERROR",
+    "backend_status": "not_applicable",
+    "ui_status": "local_only",
+    "wiring": "not_applicable",
+    "production": "not_applicable",
+    "e2e": "not_verified",
+    "permission": "固定窗口内导航，无通用执行"
+  },
+  {
+    "id": "SHELL-LEGACY",
+    "backend_status": "not_applicable",
+    "ui_status": "legacy",
+    "wiring": "not_applicable",
+    "production": "not_applicable",
+    "e2e": "not_verified",
+    "permission": "无业务执行资格"
+  },
+  {
+    "id": "COVERAGE-GOVERNANCE",
+    "backend_status": "not_applicable",
+    "ui_status": "local_only",
+    "wiring": "not_applicable",
+    "production": "not_applicable",
+    "e2e": "not_verified",
+    "permission": "只读审计，不执行业务"
+  },
+  {
+    "id": "LEGACY-COLLECT",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "LEGACY-EXPORT",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "LEGACY-LOGS",
+    "backend_status": "implemented",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "MASTER-ENTITY",
+    "backend_status": "partial",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-COMMERCIAL",
+    "backend_status": "partial",
+    "ui_status": "mock",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。"
+  },
+  {
+    "id": "SOURCE-CN",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "MARKET-ANALYSIS",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "not_wired",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "WORKFLOW",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "DATA-EVOLUTION",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "not_applicable",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "EXPORT-CLEANUP",
+    "backend_status": "missing",
+    "ui_status": "missing",
+    "wiring": "not_applicable",
+    "production": "not_authorized",
+    "e2e": "not_verified",
+    "permission": "业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。"
+  },
+  {
+    "id": "CONFIG-RECEIPT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "CONTROL-RECEIPT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。"
+  },
+  {
+    "id": "SOURCE-DIAGNOSTICS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "providers要求read，source-runs要求tasks_read；每次检查国家范围，固定只读表及四Provider；无生产授权。"
+  },
+  {
+    "id": "QUALITY-READ",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "read+国家范围；字段/独立企业许可及预算权限由原服务执行；仅隔离开发身份，无生产授权。"
+  },
+  {
+    "id": "CRM-LEAD-LINK",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "CRM-HISTORY",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "CRM-RECEIPT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。"
+  },
+  {
+    "id": "MATERIAL-RECEIPT",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "原回执按当前员工/操作ID隔离；服务端重新核验角色，原生拒绝重复投递。无法确认本机保存时保持锁定，不重新下载；不含生产授权。"
+  },
+  {
+    "id": "WORKSPACE-DEVELOPMENT",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "debug开发宿主固定ROOT/role/exe；renderer无路径/角色/端口/凭证输入。仅验证过的目录、版本、数据库归属与所属进程；新fixture会话不复活旧token或重授被停用角色。"
+  },
+  {
+    "id": "WORKER-TEST-INGRESS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "宿主显式创建测试schema及限期测试RightsGrant；经现有审批/Worker权威；OSM字段不出ODbL分区，几何读取关闭；CRM/CSV/B2B denied。"
+  },
+  {
+    "id": "WORKER-RETAINED-INGRESS",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅新空隔离工作区、真实保留资料与原grant双校验、RBAC/SG/独立审批/零外部请求；名称以外字段受限；Sales pending。 D16专用host-only投影seal要求新的独立当前业务审批、If-Match、当前字段权利/角色/代码/配置、保留期；真实GET和Worker另需独立批准，未安装新批准。"
+  },
+  {
+    "id": "SOURCE-SG-OSM-TRIAL",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "SG+tasks_read，401/403/篡改缺失503；固定原生枚举。D10授权已消耗，状态读取不授予执行/新许可。"
+  },
+  {
+    "id": "WORKER-OSM-PACKAGE",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "固定本地包和新隔离ODbL目标；RBAC/双人审批/If-Match/幂等/预算/未知回执；当前无真实源grant与输入，不开放Sales/CRM。"
+  },
+  {
+    "id": "SOURCE-SG-OSM-CAPTURE",
+    "backend_status": "implemented",
+    "ui_status": "blocked",
+    "wiring": "blocked",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "本次一次性授权已消耗，拒绝再发；仅隔离ODbL。无正式身份/Sales/CRM/导出/生产权限。"
+  },
+  {
+    "id": "SOURCE-ACRA-RECEPTION",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "可信宿主管理员/SG封存；原RBAC、字段grant、独立批准/有效期/审计。Filtered精确六回执，Datastore精确单GET回执且真实字段/筛选待响应；固定只读状态接口，不提供Renderer原始响应/URL/文件上传。生产未批准。 D15使用新申请/新窗口/独立联网许可；execution_host.next_trial沿用tasks_read+SG只读门禁，未新增UI执行能力。 D16专用host-only投影seal要求新的独立当前业务审批、If-Match、当前字段权利/角色/代码/配置、保留期；真实GET和Worker另需独立批准，未安装新批准。"
+  },
+  {
+    "id": "SOURCE-ACRA-DATASTORE-CAPTURE",
+    "backend_status": "implemented",
+    "ui_status": "partial",
+    "wiring": "partial",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "本次负责人精确批准与独立Windows运行时许可已登记；唯一GET已消耗。不可复用窗口或重试。业务封存/Worker/CRM/Sales/生产未获批准。普通UI仅显示原持久回执，无执行事件/HTTP/Shell能力。 D15使用新申请/新窗口/独立联网许可；execution_host.next_trial沿用tasks_read+SG只读门禁，未新增UI执行能力。 D16专用host-only投影seal要求新的独立当前业务审批、If-Match、当前字段权利/角色/代码/配置、保留期；真实GET和Worker另需独立批准，未安装新批准。"
+  },
+  {
+    "id": "COLLECT-MANUAL-TARGET",
+    "backend_status": "partial",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。"
+  },
+  {
+    "id": "WORKER-RUN-PAUSE",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。"
+  },
+  {
+    "id": "WORKER-EMERGENCY-STOP",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "historical_native",
+    "permission": "仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。 管理员必须覆盖当前受影响全部国家，范围受限管理员拒绝全局操作。"
+  },
+  {
+    "id": "COLLECT-STANDING-DELEGATION",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。"
+  },
+  {
+    "id": "SOURCE-ACRA-CSV",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "partial_historical_native",
+    "permission": "仅隔离admin/SG、本机原生文件选择、128MiB/1M行/64KiB逻辑行/30秒上传及120秒解析。仅六个登记身份输入，业务字段company_name。pending不等于seal/Worker；现行RightsGrant、独立审核、revision、代码/配置/双摘要/保留期/事务审计重验。普通UI不签发真实权利。 D19真实接收仅精确已登记资产real_official_csv，来源/版本/下载时间固定；旧synthetic只读不晋升。Confirm首await前去重；摘要不符/当前身份与权利变动拒绝。 D20完整行值审核材料仅保存在同一隔离工作区并沿用pending保留期限；仓库证据仅摘要/统计。第二fixture admin存在不等于真实独立审核，不由代理切换身份代批。"
+  },
+  {
+    "id": "GOVERNANCE-SINGLE-OWNER",
+    "backend_status": "implemented",
+    "ui_status": "wired",
+    "wiring": "wired",
+    "production": "not_authorized",
+    "e2e": "backend_tests_only",
+    "permission": "真实本机Owner、当前Windows验证、DPAPI固定宿主签名；分别验证政策/当前Subject/决定/权限/来源权利/期限/撤权/紧急停止。无fixture代批，无生产权限，无自动真实采集。"
+  }
+]

@@ -37,4 +37,4 @@ Envelope：`{api_version,data,request_id}`；错误：`{api_version,error:{code,
 
 ## 视觉基准和扩展
 
-正式 UI 来源：[Workbuddy 审计](docs/desktop/WORKBUDDY_ARCHITECTURE_AUDIT.md)。复用所有入口/布局/样式；最小 ViewModel 映射 API，不把模板 Mock 字段或权限当后端能力。CRM/研发独立模块消费稳定公开应用接口，不依赖 lead_collection 内部表；重大数据权属/授权模型变更另立 ADR。
+正式 UI 来源：[Workbuddy 审计](docs/acceptance/platform/desktop/WORKBUDDY_ARCHITECTURE_AUDIT.md)。复用所有入口/布局/样式；最小 ViewModel 映射 API，不把模板 Mock 字段或权限当后端能力。CRM/研发独立模块消费稳定公开应用接口，不依赖 lead_collection 内部表；重大数据权属/授权模型变更另立 ADR。

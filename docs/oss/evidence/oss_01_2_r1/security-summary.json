@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "id": "R1-S01",
+      "title": "固定官方Wheel SHA256、RECORD与必需依赖闭包",
+      "status": "PASS",
+      "evidence": "closure-checks.json / license-register.json"
+    },
+    {
+      "id": "R1-S02",
+      "title": "独立cp314环境无索引离线安装",
+      "status": "PASS",
+      "evidence": "offline-install-maintenance.log / maintenance-requirements.lock"
+    },
+    {
+      "id": "R1-S03",
+      "title": "运行包许可证与NOTICE登记",
+      "status": "PASS",
+      "evidence": "license-register.json / licenses/；不等于全部第三方资产终审"
+    },
+    {
+      "id": "R1-S04",
+      "title": "候选版本生产安全门槛",
+      "status": "FAIL",
+      "evidence": "CVE-2026-92287.json；PyArrow23.0.1落入影响区间，CISA-ADP CVSS3.1 8.1 HIGH；未升级生产依赖"
+    },
+    {
+      "id": "R1-S05",
+      "title": "完整静态原生依赖版本、资产许可与原生漏洞闭包",
+      "status": "BLOCKED",
+      "evidence": "native-artifacts.json；只有文件身份/PE导入及供应商声明，缺少完整构建SBOM/静态嵌入版本/字体资产终审"
+    },
+    {
+      "id": "R1-S06",
+      "title": "CycloneDX模型与引用校验",
+      "status": "PASS",
+      "evidence": "sbom-final-model-validation.json；71组件，非完整JSON Schema或原生SCA"
+    },
+    {
+      "id": "R1-S07",
+      "title": "pip-audit实际OSV查询",
+      "status": "PASS",
+      "evidence": "pip-audit-maintenance.json；10包返回0已知项，供应商交叉查询发现遗漏，不能据此宣布安全"
+    }
+  ],
+  "PASS": 5,
+  "FAIL": 1,
+  "BLOCKED": 1,
+  "production_admission": false,
+  "vendor_high_findings": 1,
+  "critical_findings_reported": 0,
+  "native_coverage_complete": false,
+  "critical_count_scope": "No CRITICAL finding in consulted sources; incomplete native coverage prevents a global zero claim."
+}

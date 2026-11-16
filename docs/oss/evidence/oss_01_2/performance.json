@@ -1,0 +1,430 @@
+{
+  "conditions": {
+    "rows": 8000,
+    "file_bytes": 753553,
+    "bbox": [
+      103.7,
+      1.2,
+      103.9,
+      1.5
+    ],
+    "warmups_per_engine": 1,
+    "measured_processes_per_engine": 3,
+    "process_rss_limit_bytes": 536870912,
+    "timeout_seconds": 45,
+    "duckdb_engine_memory_limit": "64MB",
+    "duckdb_threads": 1,
+    "arrow_threads": false,
+    "arrow_batch_size": 64,
+    "warning": "Warm file cache; tiny synthetic geometry sample. Original includes manifest validation and conservative predecode checks that candidates do not replace. Python versions differ; not a controlled production speed comparison."
+  },
+  "samples": [
+    {
+      "scan_seconds": 1.2773780999996234,
+      "memory": {
+        "peak_working_set_bytes": 108720128,
+        "working_set_bytes": 106094592,
+        "peak_private_commit_bytes": 318169088
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "original",
+      "returncode": 0,
+      "process_wall_seconds": 6.969065299985232,
+      "request": {
+        "engine": "original",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 0,
+      "warmup": true,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.524489800009178,
+      "memory": {
+        "peak_working_set_bytes": 114376704,
+        "working_set_bytes": 110534656,
+        "peak_private_commit_bytes": 322449408
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "arrow",
+      "returncode": 0,
+      "process_wall_seconds": 5.976503400015645,
+      "request": {
+        "engine": "arrow",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 0,
+      "warmup": true,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.4683935000211932,
+      "settings": {
+        "autoinstall_known_extensions": "false",
+        "autoload_known_extensions": "false",
+        "enable_external_access": "false",
+        "lock_configuration": "true",
+        "max_temp_directory_size": "0 bytes",
+        "memory_limit": "61.0 MiB",
+        "threads": "1"
+      },
+      "memory": {
+        "peak_working_set_bytes": 68513792,
+        "working_set_bytes": 49147904,
+        "peak_private_commit_bytes": 53149696
+      },
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "duckdb": "1.5.3",
+      "guard_events": [],
+      "engine": "duckdb",
+      "returncode": 0,
+      "process_wall_seconds": 3.5496609000256285,
+      "request": {
+        "engine": "duckdb",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 0,
+      "warmup": true,
+      "count": 250
+    },
+    {
+      "scan_seconds": 1.2919111000082921,
+      "memory": {
+        "peak_working_set_bytes": 108138496,
+        "working_set_bytes": 104693760,
+        "peak_private_commit_bytes": 317435904
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "original",
+      "returncode": 0,
+      "process_wall_seconds": 6.579273399984231,
+      "request": {
+        "engine": "original",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 1,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.4600956999929622,
+      "memory": {
+        "peak_working_set_bytes": 114221056,
+        "working_set_bytes": 110563328,
+        "peak_private_commit_bytes": 322342912
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "arrow",
+      "returncode": 0,
+      "process_wall_seconds": 7.26120490001631,
+      "request": {
+        "engine": "arrow",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 1,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.8513661999895703,
+      "settings": {
+        "autoinstall_known_extensions": "false",
+        "autoload_known_extensions": "false",
+        "enable_external_access": "false",
+        "lock_configuration": "true",
+        "max_temp_directory_size": "0 bytes",
+        "memory_limit": "61.0 MiB",
+        "threads": "1"
+      },
+      "memory": {
+        "peak_working_set_bytes": 68358144,
+        "working_set_bytes": 49217536,
+        "peak_private_commit_bytes": 53088256
+      },
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "duckdb": "1.5.3",
+      "guard_events": [],
+      "engine": "duckdb",
+      "returncode": 0,
+      "process_wall_seconds": 4.457100600004196,
+      "request": {
+        "engine": "duckdb",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 1,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 1.426096699986374,
+      "memory": {
+        "peak_working_set_bytes": 108408832,
+        "working_set_bytes": 105095168,
+        "peak_private_commit_bytes": 317788160
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "original",
+      "returncode": 0,
+      "process_wall_seconds": 7.040585900016595,
+      "request": {
+        "engine": "original",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 2,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.5707368000003044,
+      "memory": {
+        "peak_working_set_bytes": 113840128,
+        "working_set_bytes": 109928448,
+        "peak_private_commit_bytes": 321900544
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "arrow",
+      "returncode": 0,
+      "process_wall_seconds": 5.999178300000494,
+      "request": {
+        "engine": "arrow",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 2,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.44084229998406954,
+      "settings": {
+        "autoinstall_known_extensions": "false",
+        "autoload_known_extensions": "false",
+        "enable_external_access": "false",
+        "lock_configuration": "true",
+        "max_temp_directory_size": "0 bytes",
+        "memory_limit": "61.0 MiB",
+        "threads": "1"
+      },
+      "memory": {
+        "peak_working_set_bytes": 68231168,
+        "working_set_bytes": 49201152,
+        "peak_private_commit_bytes": 53030912
+      },
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "duckdb": "1.5.3",
+      "guard_events": [],
+      "engine": "duckdb",
+      "returncode": 0,
+      "process_wall_seconds": 3.6339670999732334,
+      "request": {
+        "engine": "duckdb",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 2,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 1.3705351000244264,
+      "memory": {
+        "peak_working_set_bytes": 108466176,
+        "working_set_bytes": 105828352,
+        "peak_private_commit_bytes": 317767680
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "original",
+      "returncode": 0,
+      "process_wall_seconds": 6.761410400009481,
+      "request": {
+        "engine": "original",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 3,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.558821499987971,
+      "memory": {
+        "peak_working_set_bytes": 113643520,
+        "working_set_bytes": 109871104,
+        "peak_private_commit_bytes": 321662976
+      },
+      "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "pyarrow": "23.0.1",
+      "guard_events": [],
+      "engine": "arrow",
+      "returncode": 0,
+      "process_wall_seconds": 6.127503600000637,
+      "request": {
+        "engine": "arrow",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 3,
+      "warmup": false,
+      "count": 250
+    },
+    {
+      "scan_seconds": 0.6362722999765538,
+      "settings": {
+        "autoinstall_known_extensions": "false",
+        "autoload_known_extensions": "false",
+        "enable_external_access": "false",
+        "lock_configuration": "true",
+        "max_temp_directory_size": "0 bytes",
+        "memory_limit": "61.0 MiB",
+        "threads": "1"
+      },
+      "memory": {
+        "peak_working_set_bytes": 68374528,
+        "working_set_bytes": 49311744,
+        "peak_private_commit_bytes": 53092352
+      },
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "duckdb": "1.5.3",
+      "guard_events": [],
+      "engine": "duckdb",
+      "returncode": 0,
+      "process_wall_seconds": 4.364186499995412,
+      "request": {
+        "engine": "duckdb",
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2\\scaled.parquet",
+        "bbox": [
+          103.7,
+          1.2,
+          103.9,
+          1.5
+        ]
+      },
+      "stderr": "",
+      "violations": [],
+      "iteration": 3,
+      "warmup": false,
+      "count": 250
+    }
+  ],
+  "summary": {
+    "original": {
+      "median_scan_seconds": 1.3705351000244264,
+      "median_process_wall_seconds": 6.761410400009481,
+      "max_peak_working_set_bytes": 108466176,
+      "max_peak_private_commit_bytes": 317788160,
+      "count": 250
+    },
+    "arrow": {
+      "median_scan_seconds": 0.558821499987971,
+      "median_process_wall_seconds": 6.127503600000637,
+      "max_peak_working_set_bytes": 114221056,
+      "max_peak_private_commit_bytes": 322342912,
+      "count": 250
+    },
+    "duckdb": {
+      "median_scan_seconds": 0.6362722999765538,
+      "median_process_wall_seconds": 4.364186499995412,
+      "max_peak_working_set_bytes": 68374528,
+      "max_peak_private_commit_bytes": 53092352,
+      "count": 250
+    }
+  }
+}

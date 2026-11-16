@@ -1,0 +1,227 @@
+[
+  {
+    "id": "R1-01",
+    "title": "Fixed cp314 imports and official CLI offline",
+    "status": "PASS",
+    "detail": {
+      "versions": {
+        "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+        "arrow": "23.0.1",
+        "duckdb": "1.5.3",
+        "geos": "3.14.1"
+      },
+      "cli_help": "Usage: cli [OPTIONS] [COMMAND] [ARGS]...\n\nOptions:\n  --version  Show the version and exit.\n  --help     Show this message and exit.\n\nCommands:\n  changelog  Query the GERS changelog for feature changes.\n  download\n  gers       Query the GERS registry for a feature by its GERS ID.\n  releases   Manage and query Overture Maps releases.\n"
+    },
+    "seconds": 0.18127120001008734
+  },
+  {
+    "id": "R1-02",
+    "title": "Real WKB/CRS/schema/coordinate and geometry audit",
+    "status": "PASS",
+    "detail": {
+      "rows": 11553,
+      "schema": "id: string\ngeometry: binary\ncountry: string\nsources: list<element: struct<property: string, dataset: string, license: string, record_id: string, update_t (... 118 chars omitted)\n  child 0, element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, c (... 103 chars omitted)\n      child 0, property: string\n      child 1, dataset: string\n      child 2, license: string\n      child 3, record_id: string\n      child 4, update_time: string\n      child 5, confidence: double\n      child 6, between: list<element: double>\n          child 0, element: double\n      child 7, provider: string\n      child 8, resource: string\n      child 9, version: string\nsubtype: string\nadmin_level: int32\nclass: string\nnames: struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: (... 159 chars omitted)\n  child 0, primary: string\n  child 1, common: map<string, string ('common')>\n      child 0, common: struct<key: string not null, value: string> not null\n          child 0, key: string not null\n          child 1, value: string\n  child 2, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries (... 87 chars omitted)\n      child 0, element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element (... 72 chars omitted)\n          child 0, variant: string\n          child 1, language: string\n          child 2, perspectives: struct<mode: string, countries: list<element: string>>\n              child 0, mode: string\n              child 1, countries: list<element: string>\n                  child 0, element: string\n          child 3, value: string\n          child 4, between: list<element: double>\n              child 0, element: double\n          child 5, side: string\nwikidata: string\nperspectives: struct<mode: string, countries: list<element: string>>\n  child 0, mode: string\n  child 1, countries: list<element: string>\n      child 0, element: string\nlocal_type: map<string, string ('local_type')>\n  child 0, local_type: struct<key: string not null, value: string> not null\n      child 0, key: string not null\n      child 1, value: string\nregion: string\nhierarchies: list<element: list<element: struct<division_id: string, subtype: string, name: string>>>\n  child 0, element: list<element: struct<division_id: string, subtype: string, name: string>>\n      child 0, element: struct<division_id: string, subtype: string, name: string>\n          child 0, division_id: string\n          child 1, subtype: string\n          child 2, name: string\nparent_division_id: string\nnorms: struct<driving_side: string>\n  child 0, driving_side: string\npopulation: int32\ncapital_division_ids: list<element: string>\n  child 0, element: string\ncapital_of_divisions: list<element: struct<division_id: string, subtype: string>>\n  child 0, element: struct<division_id: string, subtype: string>\n      child 0, division_id: string\n      child 1, subtype: string\ncartography: struct<prominence: int32, min_zoom: int32, max_zoom: int32, sort_key: int32>\n  child 0, prominence: int32\n  child 1, min_zoom: int32\n  child 2, max_zoom: int32\n  child 3, sort_key: int32\nversion: int32\nbbox: struct<xmin: double, xmax: double, ymin: double, ymax: double>\n  child 0, xmin: double\n  child 1, xmax: double\n  child 2, ymin: double\n  child 3, ymax: double\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nschema_versions: '{\"overture-schema-system\": \"2.0.0.post1+main.e6b120a\", ' + 35",
+      "geo": {
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+          "geometry": {
+            "encoding": "WKB",
+            "geometry_types": [
+              "Point"
+            ],
+            "bbox": [
+              -179.9411163330078,
+              -89.99800109863281,
+              179.99063110351562,
+              82.85611724853516
+            ],
+            "covering": {
+              "bbox": {
+                "xmin": [
+                  "bbox",
+                  "xmin"
+                ],
+                "ymin": [
+                  "bbox",
+                  "ymin"
+                ],
+                "xmax": [
+                  "bbox",
+                  "xmax"
+                ],
+                "ymax": [
+                  "bbox",
+                  "ymax"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "crs_semantics": "OGC:CRS84 default (crs member absent)",
+      "null": 0,
+      "empty": 0,
+      "invalid": 0,
+      "bounds": [
+        -2.0938697,
+        47.6506632,
+        -0.38540039631132483,
+        48.126358
+      ]
+    },
+    "seconds": 0.04321849998086691
+  },
+  {
+    "id": "R1-03",
+    "title": "All real nested fields and exact WKB Arrow/DuckDB parity",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 150, in full\n    d=sql(SAMPLE);assert_rows(table,d)\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 73, in sql\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.08406140000442974
+  },
+  {
+    "id": "R1-04",
+    "title": "Space and attribute filtering including empty output",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 156, in filtering\n    a=arrow(SAMPLE,bbox,country);d=sql(SAMPLE,bbox,country);assert_rows(a,d)\n                                   ~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 73, in sql\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.20666419999906793
+  },
+  {
+    "id": "R1-05",
+    "title": "Country aggregation",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 162, in aggregate\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.018956400017486885
+  },
+  {
+    "id": "R1-06",
+    "title": "Public official reader local I/O seam parity",
+    "status": "PASS",
+    "detail": {
+      "count": 11553,
+      "schema": "id: string\ngeometry: binary\n  -- field metadata --\n  ARROW:extension:name: 'geoarrow.wkb'\ncountry: string\nsources: list<element: struct<property: string, dataset: string, license: string, record_id: string, update_t (... 118 chars omitted)\n  child 0, element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, c (... 103 chars omitted)\n      child 0, property: string\n      child 1, dataset: string\n      child 2, license: string\n      child 3, record_id: string\n      child 4, update_time: string\n      child 5, confidence: double\n      child 6, between: list<element: double>\n          child 0, element: double\n      child 7, provider: string\n      child 8, resource: string\n      child 9, version: string\nsubtype: string\nadmin_level: int32\nclass: string\nnames: struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: (... 159 chars omitted)\n  child 0, primary: string\n  child 1, common: map<string, string ('common')>\n      child 0, common: struct<key: string not null, value: string> not null\n          child 0, key: string not null\n          child 1, value: string\n  child 2, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries (... 87 chars omitted)\n      child 0, element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element (... 72 chars omitted)\n          child 0, variant: string\n          child 1, language: string\n          child 2, perspectives: struct<mode: string, countries: list<element: string>>\n              child 0, mode: string\n              child 1, countries: list<element: string>\n                  child 0, element: string\n          child 3, value: string\n          child 4, between: list<element: double>\n              child 0, element: double\n          child 5, side: string\nwikidata: string\nperspectives: struct<mode: string, countries: list<element: string>>\n  child 0, mode: string\n  child 1, countries: list<element: string>\n      child 0, element: string\nlocal_type: map<string, string ('local_type')>\n  child 0, local_type: struct<key: string not null, value: string> not null\n      child 0, key: string not null\n      child 1, value: string\nregion: string\nhierarchies: list<element: list<element: struct<division_id: string, subtype: string, name: string>>>\n  child 0, element: list<element: struct<division_id: string, subtype: string, name: string>>\n      child 0, element: struct<division_id: string, subtype: string, name: string>\n          child 0, division_id: string\n          child 1, subtype: string\n          child 2, name: string\nparent_division_id: string\nnorms: struct<driving_side: string>\n  child 0, driving_side: string\npopulation: int32\ncapital_division_ids: list<element: string>\n  child 0, element: string\ncapital_of_divisions: list<element: struct<division_id: string, subtype: string>>\n  child 0, element: struct<division_id: string, subtype: string>\n      child 0, division_id: string\n      child 1, subtype: string\ncartography: struct<prominence: int32, min_zoom: int32, max_zoom: int32, sort_key: int32>\n  child 0, prominence: int32\n  child 1, min_zoom: int32\n  child 2, max_zoom: int32\n  child 3, sort_key: int32\nversion: int32\nbbox: struct<xmin: double, xmax: double, ymin: double, ymax: double>\n  child 0, xmin: double\n  child 1, xmax: double\n  child 2, ymin: double\n  child 3, ymax: double\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nschema_versions: '{\"overture-schema-system\": \"2.0.0.post1+main.e6b120a\", ' + 35",
+      "io_seam_only": true
+    },
+    "seconds": 6.254137999989325
+  },
+  {
+    "id": "R1-07",
+    "title": "GeoParquet export exact WKB and CRS with explicit adapter",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 172, in roundtrip\n    for engine,t in [('arrow',table),('duckdb',sql(SAMPLE)),('official',official(SAMPLE))]:\n                                               ~~~^^^^^^^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 73, in sql\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.06533730000955984
+  },
+  {
+    "id": "R1-08",
+    "title": "Official GeoJSON writer geometry precision and identity",
+    "status": "PASS",
+    "detail": {
+      "count": 20,
+      "exact_double_coordinates": true
+    },
+    "seconds": 0.07297050001216121
+  },
+  {
+    "id": "R1-09",
+    "title": "Detect official strict/inclusive boundary incompatibility",
+    "status": "PASS",
+    "detail": {
+      "synthetic_boundary_control": true,
+      "baseline_inclusive_count": 1,
+      "official_strict_count": 0,
+      "drop_in_compatible": false,
+      "required_adapter": "Explicit original inclusive predicate, do not use SDK bbox unchanged"
+    },
+    "seconds": 0.048136800003703684
+  },
+  {
+    "id": "R1-10",
+    "title": "NULL invalid WKB and integer/decimal precision",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 205, in null_precision\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.012530299980426207
+  },
+  {
+    "id": "R1-11",
+    "title": "Corruption and missing fields reject",
+    "status": "PASS",
+    "detail": [
+      {
+        "engine": "arrow",
+        "error": "ArrowInvalid"
+      },
+      {
+        "engine": "duckdb",
+        "error": "ArrowInvalid"
+      },
+      {
+        "engine": "official",
+        "error": "ArrowInvalid"
+      },
+      {
+        "missing": "arrow",
+        "error": "ArrowInvalid"
+      },
+      {
+        "missing": "duckdb",
+        "error": "ValueError"
+      }
+    ],
+    "seconds": 0.015021500003058463
+  },
+  {
+    "id": "R1-12",
+    "title": "Arrow to DuckDB and back",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 225, in exchange\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.009900799981551245
+  },
+  {
+    "id": "R1-13",
+    "title": "Independent concurrent local readers",
+    "status": "FAIL",
+    "error": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 234, in concurrency\n    values=[json.loads(r['stdout']) for r in results];assert all(r['exit']==0 for r in results) and values[0]['digest']==values[1]['digest']\n            ~~~~~~~~~~^^^^^^^^^^^^^\n  File \"D:\\Python\\Lib\\json\\__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"D:\\Python\\Lib\\json\\decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Python\\Lib\\json\\decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n",
+    "seconds": 2.535299799987115
+  },
+  {
+    "id": "R1-14",
+    "title": "Actual exit73 after read and reopen",
+    "status": "PASS",
+    "detail": {
+      "actual_process": {
+        "pid": 21696,
+        "exit": 73,
+        "stdout": "{\"rows_read\": 128, \"marker\": \"READ_OCCURRED_BEFORE_EXIT_73\"}\n",
+        "stderr": "",
+        "wall_seconds": 1.65906899998663
+      },
+      "reopened_rows": 11553,
+      "input_sha256_unchanged": true,
+      "scope": "Stateless file reading, not Worker checkpoint recovery"
+    },
+    "seconds": 8.474471399997128
+  },
+  {
+    "id": "R1-15",
+    "title": "Network and SQLite denied before execution",
+    "status": "FAIL",
+    "error": "InvalidInputException:Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 250, in offline\n    c=connection()\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 61, in connection\n    c=duckdb.connect(':memory:',config={'threads':1,'memory_limit':'128MB','autoload_known_extensions':False,'autoinstall_known_extensions':False,'max_temp_directory_size':'0B',\n        'enable_geoparquet_conversion':False})\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\n",
+    "seconds": 0.026729300006991252
+  },
+  {
+    "id": "R1-16",
+    "title": "Same cp314 fair repeated local benchmark and resource evidence",
+    "status": "FAIL",
+    "error": "AssertionError:{'pid': 22604, 'exit': 1, 'stdout': '', 'stderr': 'Traceback (most recent call last):\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 285, in <module>\\n    if __name__==\\'__main__\\':main()\\n                            ~~~~^^\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 119, in main\\n    t=(arrow if args.engine==\\'arrow\\' else sql)(p,bbox=(-180,-90,180,90),country=\\'FR\\',columns=columns)\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 73, in sql\\n    c=connection()\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 61, in connection\\n    c=duckdb.connect(\\':memory:\\',config={\\'threads\\':1,\\'memory_limit\\':\\'128MB\\',\\'autoload_known_extensions\\':False,\\'autoinstall_known_extensions\\':False,\\'max_temp_directory_size\\':\\'0B\\',\\n        \\'enable_geoparquet_conversion\\':False})\\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\\n', 'wall_seconds': 1.8018100000044797}",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 128, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r1\\validate.py\", line 266, in benchmark\n    r=child('scan',scaled,engine);assert r['exit']==0,r\n                                         ^^^^^^^^^^^^\nAssertionError: {'pid': 22604, 'exit': 1, 'stdout': '', 'stderr': 'Traceback (most recent call last):\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 285, in <module>\\n    if __name__==\\'__main__\\':main()\\n                            ~~~~^^\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 119, in main\\n    t=(arrow if args.engine==\\'arrow\\' else sql)(p,bbox=(-180,-90,180,90),country=\\'FR\\',columns=columns)\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 73, in sql\\n    c=connection()\\n  File \"D:\\\\Thoma\\\\Codex files\\\\verdantrock-tech-app\\\\prototypes\\\\oss_01_2_r1\\\\validate.py\", line 61, in connection\\n    c=duckdb.connect(\\':memory:\\',config={\\'threads\\':1,\\'memory_limit\\':\\'128MB\\',\\'autoload_known_extensions\\':False,\\'autoinstall_known_extensions\\':False,\\'max_temp_directory_size\\':\\'0B\\',\\n        \\'enable_geoparquet_conversion\\':False})\\n_duckdb.InvalidInputException: Invalid Input Error: The following options were not recognized: enable_geoparquet_conversion\\n', 'wall_seconds': 1.8018100000044797}\n",
+    "seconds": 14.523604699992575
+  }
+]

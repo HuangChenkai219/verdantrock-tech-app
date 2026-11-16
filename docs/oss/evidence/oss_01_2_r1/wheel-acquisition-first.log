@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\prepare.py", line 65, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\prepare.py", line 47, in main
+    result={key:closure(roots) for key,roots in {'runtime':['overturemaps==2.1.1','duckdb==1.5.3','pyarrow==23.0.1'],
+                ~~~~~~~^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\prepare.py", line 19, in closure
+    j=info(name,FIXED.get(name));version=j['info']['version']
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\acquire.py", line 52, in info
+    return json.loads(fetch(url).read_bytes())
+                      ~~~~~^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\acquire.py", line 38, in fetch
+    if length>limit or state['received_bytes']+length>CAP:raise RuntimeError('download_cap_preflight')
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: download_cap_preflight

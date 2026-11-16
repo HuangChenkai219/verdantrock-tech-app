@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="20" time="1.121" timestamp="2026-11-15T23:18:37.003322+08:00" hostname="HUANG219"><testcase classname="tests.test_doc_archive" name="test_category_precedence[OSS-01.2-R1-security-oss]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[D26.6.2-Fix-platform-d-series]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[D3-materials-d-series]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[CRM-02-crm-crm]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[DOC-ARCHIVE-01-documentation-platform]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[M4-Lite-materials-materials]" time="0.003" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[TASK5.2.12-leads-lead-collection]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[UNKNOWN-01-unknown-other]" time="0.002" /><testcase classname="tests.test_doc_archive" name="test_report_name_does_not_make_a_formal_acceptance" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_real_acceptance_requires_content_evidence" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_copy_with_link_relocation_keeps_every_non_url_byte" time="0.026" /><testcase classname="tests.test_doc_archive" name="test_collision_never_overwrites_a_different_report" time="0.011" /><testcase classname="tests.test_doc_archive" name="test_status_is_from_verdict_not_arbitrary_test_pass" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_safe_task_identifier_rejects_paths" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_archive_rules_and_acceptance_plan_are_not_completed_reports" time="0.002"><failure message="AssertionError: assert 'acceptance' == 'technical'&#10;  &#10;  - technical&#10;  + acceptance">def test_archive_rules_and_acceptance_plan_are_not_completed_reports():
+&gt;    assert archive.document_kind('README.md','# 正式验收报告管理规范\n\n每个任务完成后生成报告，PASS／FAIL如实填写。')=='technical'
+E    AssertionError: assert 'acceptance' == 'technical'
+E      
+E      - technical
+E      + acceptance
+
+tests\test_doc_archive.py:52: AssertionError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_inline_code_is_not_a_live_link" time="0.007"><failure message="AssertionError: assert (b'Example: `[...sset.json)`\n' == b'Example: `[...sset.json)`\n'&#10;  &#10;  At index 18 diff: b'.' != b'a'&#10;  Use -v to get more diff)">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{b979e6e9-52d2-40ff-8258-f1c62e152dc0}/Temp/pytest-of-Thoma/pytest-0/test_inline_code_is_not_a_live0')
+
+    def test_inline_code_is_not_a_live_link(tmp_path):
+     old=tmp_path/'report.md';(tmp_path/'asset.json').write_text('{}')
+     raw=b'Example: `[proof](asset.json)`\n'
+     new=tmp_path/'archive/report.md'
+     revised,patches=archive.relocate_links(raw,old,new,tmp_path,{})
+&gt;    assert revised==raw and not patches
+E    AssertionError: assert (b'Example: `[...sset.json)`\n' == b'Example: `[...sset.json)`\n'
+E      
+E      At index 18 diff: b'.' != b'a'
+E      Use -v to get more diff)
+
+tests\test_doc_archive.py:60: AssertionError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_archived_reports_preserve_original_bytes_except_recorded_urls" time="0.144" /><testcase classname="tests.test_doc_archive" name="test_catalog_has_one_row_per_task_and_all_targets_exist" time="0.018"><failure message="AssertionError: assert False&#10; +  where False = is_file()&#10; +    where is_file = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app') / 'docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md').is_file">def test_catalog_has_one_row_per_task_and_all_targets_exist():
+     root=MODULE.parents[2];catalog=json.loads((root/'docs/acceptance/catalog.json').read_text(encoding='utf-8'))
+     tasks=catalog['tasks'];ids=[r['task_id'] for r in tasks]
+     assert len(ids)==len(set(ids))
+     for task in tasks:
+      assert task['reports']
+&gt;     for report in task['reports']:assert (root/report['path']).is_file()
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     AssertionError: assert False
+E      +  where False = is_file()
+E      +    where is_file = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app') / 'docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md').is_file
+
+tests\test_doc_archive.py:78: AssertionError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_historical_failures_and_blocked_sources_stay_visible" time="0.003" /><testcase classname="tests.test_doc_archive" name="test_index_is_rendered_from_reviewed_catalog" time="0.019" /></testsuite></testsuites>

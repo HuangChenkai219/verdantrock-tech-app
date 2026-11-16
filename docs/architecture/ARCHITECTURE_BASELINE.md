@@ -53,7 +53,7 @@
 
 不实施或启用新的共享后台、微服务、Provider重构、Worker/定时调度、真实企业查询、资料爬取、桌面客户端、云部署、PostgreSQL迁移、数据库字段转换或销售准入。用户先审阅正式验收报告再安排开发。Accepted不表示这些能力已实现、已测试或已发布。
 
-既有任务1–5.2.9功能/代码/三库/授权/预算/失败标记和历史数据保留。历史真实验收不被架构批准重写：A/C登记试点已通过的范围保留；扩展三任务未完成、业务确认未知仍保持原义。当前审计事实见 [AUDIT](AUDIT.md)，本次没有重新运行历史真实请求或pytest。
+既有任务1–5.2.9功能/代码/三库/授权/预算/失败标记和历史数据保留。历史真实验收不被架构批准重写：A/C登记试点已通过的范围保留；扩展三任务未完成、业务确认未知仍保持原义。当前审计事实见 [AUDIT](../acceptance/platform/architecture/AUDIT.md)，本次没有重新运行历史真实请求或pytest。
 
 ## 5. 当前采集项目与未来平台
 
@@ -111,10 +111,10 @@ verdantrock_leads是当前采集实现包，保留CLI、适配器、规则、许
 ## 9. 文档索引
 
 - [六项ADR当前索引](adr/README.md)与各决策的批准范围/未决事项。
-- [正式批准验收报告](ARCHITECTURE_ACCEPTANCE_REPORT.md)。
+- [正式批准验收报告](../acceptance/platform/ARCHITECTURE_ACCEPTANCE_REPORT.md)。
 - [总体设计导航](README.md)、[总体架构](SYSTEM_ARCHITECTURE.md)、[接口与运行契约](CONTRACTS.md)。
-- [主数据及许可治理](DATA_GOVERNANCE.md)、[成果保留与候选演进路线](EVOLUTION_PLAN.md)。
-- [历史项目审计](AUDIT.md)、[历次及本次文档核验](VALIDATION.md)。
+- [主数据及许可治理](DATA_GOVERNANCE.md)、[成果保留与候选演进路线](../acceptance/platform/architecture/EVOLUTION_PLAN.md)。
+- [历史项目审计](../acceptance/platform/architecture/AUDIT.md)、[历次及本次文档核验](../acceptance/platform/architecture/VALIDATION.md)。
 
 ## 10. 基线变更记录
 

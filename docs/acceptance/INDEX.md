@@ -1,0 +1,300 @@
+# 正式验收报告统一索引
+
+权威维护源为 [catalog.json](catalog.json)。先核对原报告，再更新目录源并生成本表；不得从测试数量推断总体通过。分类目录保存唯一正文；旧逻辑路径及原始摘要由获批准的文档迁移记录核验，不改变历史验收或生产授权状态。
+
+同一任务的历史／最终报告在同一行分别列出；实施、测试、安全和 SBOM 不额外计作验收任务。未编号报告保留原标题身份，不补造历史编号。
+
+| 任务编号 | 业务类别 | 验收结论 | 报告路径 | 归档状态 |
+| --- | --- | --- | --- | --- |
+| OSS-01.0 | oss | 审计完成；非集成验收 | [OSS-01.0_ACCEPTANCE_REPORT.md](<oss/OSS-01.0_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| OSS-01.1 | oss | 专项审计完成；非集成验收 | [OSS-01.1_ACCEPTANCE_REPORT.md](<oss/OSS-01.1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| OSS-01.2 | oss | 部分通过 | [OSS-01.2_ACCEPTANCE_REPORT.md](<oss/OSS-01.2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| OSS-01.2-R1 | oss | 部分通过；安全 FAIL、原生供应链 BLOCKED | [OSS-01.2-R1_ACCEPTANCE_REPORT.md](<oss/OSS-01.2-R1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.1 | d-series | 基准确认通过；视觉差异仍待负责人审阅 | [D1_1_D1_2_ACCEPTANCE_REPORT.md](<d-series/D1_1_D1_2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.2 | d-series | 通过（Windows 最小外壳）；非跨平台或生产验收 | [D1_1_D1_2_ACCEPTANCE_REPORT.md](<d-series/D1_1_D1_2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.3 | d-series | 通过（Windows 隔离只读） | [D1_3_ACCEPTANCE.md](<d-series/D1_3_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.4-A | d-series | 通过（Windows 隔离复核） | [D1_4A_ACCEPTANCE.md](<d-series/D1_4A_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.4-B | d-series | 通过（有界 Review 导出） | [D1_4B_ACCEPTANCE.md](<d-series/D1_4B_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.4-C | d-series | 通过（C2／C3 隔离主链） | [D1_4C_ACCEPTANCE.md](<d-series/D1_4C_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.4-C1 | d-series | 通过（Windows 配置草稿） | [D1_4C1_ACCEPTANCE.md](<d-series/D1_4C1_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D1.5 | d-series | Windows 业务补齐通过；扩展项仍缺失 | [D1_5_ACCEPTANCE.md](<d-series/D1_5_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D10 | d-series | READY_PENDING_EXTERNAL_APPROVAL | [D10_ACCEPTANCE.md](<d-series/D10_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D11 | d-series | 本地修复通过；新真实来源／入库未通过 | [D11_ACCEPTANCE.md](<d-series/D11_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D12 | d-series | 合成闭环通过；真实链路待协议及 Owner 批准 | [D12_ACCEPTANCE.md](<d-series/D12_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D13 | d-series | 部分通过 | [D13_ACCEPTANCE.md](<d-series/D13_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D14 | d-series | 历史执行前MD快照：准备完成，真实执行未授权（非新增验收）<br>未通过（HTTP 200 后 Schema 校验停止） | [D14_ACCEPTANCE.before-execution.md](<d-series/D14_ACCEPTANCE.before-execution.md>)<br>[D14_ACCEPTANCE.md](<d-series/D14_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D15 | d-series | 离线修复完成；真实修复效果待验证 | [D15_ACCEPTANCE.md](<d-series/D15_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D16 | d-series | 离线合成技术验收；真实获取／入库未验收 | [D16_ACCEPTANCE.md](<d-series/D16_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D17 | d-series | 准备完成；真实闭环未通过（未授权） | [D17_ACCEPTANCE.md](<d-series/D17_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D18 | d-series | 离线自主控制交付；真实执行未授权 | [D18_ACCEPTANCE.md](<d-series/D18_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D19 | d-series | 有限技术通过；真实闭环未通过 | [D19_ACCEPTANCE.md](<d-series/D19_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D2 | d-series | 历史identity修复前MD快照：部分通过（不替代最终D2报告）<br>部分通过（客户管理隔离） | [report-before-identity-fix.md](<d-series/report-before-identity-fix.md>)<br>[D2_ACCEPTANCE.md](<d-series/D2_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D20 | d-series | 真实待审接收通过；正式入库未通过 | [D20_ACCEPTANCE.md](<d-series/D20_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D21 | d-series | 合成契约定向通过；真实制度未激活 | [D21_ACCEPTANCE.md](<d-series/D21_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D22 | d-series | 技术接线已实现；真实 Owner／政策未生效 | [D22_ACCEPTANCE.md](<d-series/D22_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D22-Fix | d-series | 定向修复完成；真实身份登记未完成 | [D22_FIX_ACCEPTANCE.md](<d-series/D22_FIX_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D23 | d-series | 现存审计／诊断（不替代独立验收） | [D23_AUDIT.md](<d-series/D23_AUDIT.md>) | 独立验收 MISSING_SOURCE；现存材料保留，见报告路径 |
+| D24 | d-series | 通过（DEV_LOCAL 离线合成闭环） | [D24_ACCEPTANCE.md](<d-series/D24_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D25 | d-series | 通过（DEV_LOCAL 隔离） | [D25_ACCEPTANCE.md](<d-series/D25_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.1 | d-series | 现存审计／诊断（不替代独立验收） | [D26_BASELINE_AUDIT.md](<d-series/D26_BASELINE_AUDIT.md>) | 独立验收 MISSING_SOURCE；现存材料保留，见报告路径 |
+| D26.2 | d-series | 通过（合成管理） | [D26.2_ACCEPTANCE_REPORT.md](<d-series/D26.2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.3 | d-series | 通过（合成统一预算） | [D26.3_ACCEPTANCE_REPORT.md](<d-series/D26.3_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.4 | d-series | 通过（合成集成） | [D26.4_ACCEPTANCE_REPORT.md](<d-series/D26.4_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.5 | d-series | 部分通过（原始完整范围未全部原生验证）<br>部分通过（原始完整范围未全部原生验证） | [D26.5_ACCEPTANCE_REPORT.md](<d-series/D26.5_ACCEPTANCE_REPORT.md>)<br>[D26.5_FINAL_ACCEPTANCE_REPORT.md](<d-series/D26.5_FINAL_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.5.1 | d-series | 部分通过 | [D26.5.1_ACCEPTANCE_REPORT.md](<d-series/D26.5.1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.5.2 | d-series | 通过（独立合成原生补验） | [D26.5.2_ACCEPTANCE_REPORT.md](<d-series/D26.5.2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.5.3 | d-series | 现存审计／诊断（不替代独立验收） | [D26.5.3_UNIFIED_AUDIT_REPORT.md](<d-series/D26.5.3_UNIFIED_AUDIT_REPORT.md>) | 独立验收 MISSING_SOURCE；现存材料保留，见报告路径 |
+| D26.6.0 | d-series | 准备阶段通过；不代表启动下一阶段 | [D26.6.0_PREIMPLEMENTATION_REVIEW.md](<d-series/D26.6.0_PREIMPLEMENTATION_REVIEW.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.6.1 | d-series | STRUCTURE_DRILL／历史回查通过；原 Store 入口 BLOCKED | [D26.6.1_ACCEPTANCE_REPORT.md](<d-series/D26.6.1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.6.2 | d-series | 历史 FAIL（P0-07）<br>重新技术验收通过；旧 EXE BLOCKED | [D26.6.2_ACCEPTANCE_REPORT.md](<d-series/D26.6.2_ACCEPTANCE_REPORT.md>)<br>[D26.6.2_FINAL_ACCEPTANCE_REPORT.md](<d-series/D26.6.2_FINAL_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.6.2-Fix | d-series | 源码／合成技术通过；旧 EXE BLOCKED | [D26.6.2_FIX_ACCEPTANCE_REPORT.md](<d-series/D26.6.2_FIX_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.6.3.1 | d-series | 审计与设计通过；非故障注入验收 | [D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md](<d-series/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.6.3.2 | d-series | 通过（离线合成恢复） | [D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md](<d-series/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D26.6.3.3 | d-series | 通过（适用 P0 离线合成集成） | [D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md](<d-series/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| D3 | d-series | 通过（材料研发隔离主链） | [D3_ACCEPTANCE.md](<d-series/D3_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D4 | d-series | 有限通过 | [D4_ACCEPTANCE.md](<d-series/D4_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D5 | d-series | 有限通过 | [D5_ACCEPTANCE.md](<d-series/D5_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D6 | d-series | 有限通过 | [D6_ACCEPTANCE.md](<d-series/D6_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D7 | d-series | 有限通过 | [D7_ACCEPTANCE.md](<d-series/D7_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D8 | d-series | 有限通过 | [D8_ACCEPTANCE.md](<d-series/D8_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| D9 | d-series | 有限通过 | [D9_ACCEPTANCE.md](<d-series/D9_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| M1 | lead-collection | 通过（离线工程） | [M1_ACCEPTANCE_REPORT.md](<lead-collection/M1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M1.1 | lead-collection | 离线准备通过；真实来源未准入 | [M1_1_ACCEPTANCE_REPORT.md](<lead-collection/M1_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M1.3 | lead-collection | 通过（隔离范围） | [M1_3_ACCEPTANCE_REPORT.md](<lead-collection/M1_3_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M1.3.1 | lead-collection | 隔离路径已实现；真实执行阻断 | [M1_3_1_ACCEPTANCE_REPORT.md](<lead-collection/M1_3_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M1.3.2 | lead-collection | 通过（离线准备）；真实执行 WAIT<br>通过（离线准备）；真实执行 WAIT | [M1_3_2_ACCEPTANCE_REPORT.md](<lead-collection/M1_3_2_ACCEPTANCE_REPORT.md>)<br>[M1_3_2_SUPPLEMENTAL_ACCEPTANCE_REPORT.md](<lead-collection/M1_3_2_SUPPLEMENTAL_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M1.3.2.1 | lead-collection | 准备完成；真实运行 WAIT | [M1_3_2_1_ACCEPTANCE_REPORT.md](<lead-collection/M1_3_2_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK1 | lead-collection | 已完成；未声明总体通过结论 | [ACCEPTANCE_REPORT.md](<lead-collection/ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK2 | lead-collection | 覆盖读取已完成；候选未人工核实 | [TASK2_ACCEPTANCE_REPORT.md](<lead-collection/TASK2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK3 | lead-collection | 离线与部分来源通过；Google 未真实调用 | [TASK3_ACCEPTANCE_REPORT.md](<lead-collection/TASK3_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK3.1 | lead-collection | 未通过（HTTP 400） | [TASK3_1_ACCEPTANCE_REPORT.md](<lead-collection/TASK3_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK3.2 | lead-collection | 通过（更新凭据后 IDs-only 连通性） | [TASK3_2_ACCEPTANCE_REPORT.md](<lead-collection/TASK3_2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK3.3 | lead-collection | 通过（限定 Pro 真实请求）；非销售准入 | [TASK3_3_ACCEPTANCE_REPORT.md](<lead-collection/TASK3_3_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK4 | lead-collection | 离线引擎通过；销售资料未达标 | [TASK4_ACCEPTANCE_REPORT.md](<lead-collection/TASK4_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5 | lead-collection | 离线规划完成；新增地区真实获取未通过 | [TASK5_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.1 | lead-collection | 离线验收完成；新来源联网未验收 | [TASK5_1_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2 | lead-collection | Metadata 通过；企业筛选未通过（409） | [TASK5_2_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.1 | lead-collection | 现存审计／诊断（不替代独立验收） | [TASK5_2_1_DIAGNOSTIC_REPORT.md](<lead-collection/TASK5_2_1_DIAGNOSTIC_REPORT.md>) | 独立验收 MISSING_SOURCE；现存材料保留，见报告路径 |
+| TASK5.2.10 | lead-collection | 离线检查通过；真实恢复未执行 | [TASK5_2_10_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_10_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.11 | lead-collection | 追加 Metadata 阶段通过；非企业采集验收 | [TASK5_2_11_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_11_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.12 | lead-collection | Metadata 归档及三任务准备完成；真实执行待后续<br>限定批次通过；C 仅前20条，完整结果未完成 | [TASK5_2_12_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_12_ACCEPTANCE_REPORT.md>)<br>[TASK5_2_12_FINAL_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_12_FINAL_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.2 | lead-collection | 未通过（HTTP 409） | [TASK5_2_2_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.4 | lead-collection | 通过（限定真实接入与待审暂存） | [TASK5_2_4_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_4_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.5 | lead-collection | 离线能力完成；新分片真实采集未验收 | [TASK5_2_5_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_5_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.6 | lead-collection | 限定技术／官方数据获取通过；销售资格未确认 | [TASK5_2_6_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_6_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.7 | lead-collection | 离线能力完成；新试点待授权 | [TASK5_2_7_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_7_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.8 | lead-collection | 未通过（三任务采集因版本变化停止） | [TASK5_2_8_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_8_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| TASK5.2.9 | lead-collection | 离线技术通过；三任务真实采集未通过 | [TASK5_2_9_ACCEPTANCE_REPORT.md](<lead-collection/TASK5_2_9_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| 未编号（ACRA-CSV） | lead-collection | 技术集成通过；最终原生及真实入库仍受阻 | [ACRA_CSV_ACCEPTANCE.md](<lead-collection/ACRA_CSV_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| DOC-ARCHIVE-01 | platform | 唯一正文迁移通过；历史资料完备性部分通过（4项源待定位） | [DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md](<platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md>) | 新原件（唯一） |
+| M2 | platform | 通过（隔离核心） | [M2_ACCEPTANCE_REPORT.md](<platform/M2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M2.1 | platform | 通过（安全隔离接线） | [M2_1_ACCEPTANCE_REPORT.md](<platform/M2_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M3 | platform | 通过（统一 API 隔离范围） | [M3_ACCEPTANCE_REPORT.md](<platform/M3_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M3.1 | platform | 通过（隔离开发） | [M3_1_ACCEPTANCE_REPORT.md](<platform/M3_1_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M3.2 | platform | 通过（批准范围内隔离集成） | [M3_2_ACCEPTANCE_REPORT.md](<platform/M3_2_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| M3.3 | platform | 通过（隔离安全）；正式 SSO 未验收 | [M3_3_SECURITY_ACCEPTANCE.md](<platform/M3_3_SECURITY_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| M3.3.1 | platform | 隔离准备通过；真实 HTTPS／身份未通过 | [M3_3_1_SECURITY_ACCEPTANCE.md](<platform/M3_3_1_SECURITY_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| M4-Lite | platform | READY_FOR_DESKTOP_SHELL；非生产验收 | [M4_LITE_ACCEPTANCE_REPORT.md](<platform/M4_LITE_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| 未编号（Windows开发环境） | platform | DEV_LOCAL 启动／重开通过；真实 Owner 待验收 | [WINDOWS_DEVELOPMENT_ACCEPTANCE.md](<platform/WINDOWS_DEVELOPMENT_ACCEPTANCE.md>) | 唯一正文；旧路径已批准迁移 |
+| 未编号（功能覆盖审计） | platform | 通过（目录审计机制）；非软件全功能完成 | [AUDIT_REPORT.md](<platform/AUDIT_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| 未编号（架构批准） | platform | 六项 ADR 已 Accepted；仅架构文档批准 | [ARCHITECTURE_ACCEPTANCE_REPORT.md](<platform/ARCHITECTURE_ACCEPTANCE_REPORT.md>) | 唯一正文；旧路径已批准迁移 |
+| OSS-01.2-R2 | oss | 部分通过；修复版离线兼容和目标CVE通过，原生/许可/生产替换BLOCKED | [OSS-01.2-R2_ACCEPTANCE_REPORT.md](<oss/OSS-01.2-R2_ACCEPTANCE_REPORT.md>) | 新任务唯一正文；未提交Git；非生产准入 |
+| OSS-01.2-R3-00 | oss | PASS（基线与缺口冻结）；三类供应链问题仍BLOCKED，R3-01～04 NOT RUN | [OSS-01.2-R3-00_ACCEPTANCE_REPORT.md](<oss/OSS-01.2-R3-00_ACCEPTANCE_REPORT.md>) | 新任务唯一正文；仅R3-00，不代表R3全阶段通过 |
+
+## 任务报告与配套资料
+
+此表包括实施、测试、安全、计划、调查、审查和交付资料；不增加独立验收任务或PASS。原有正式结论仍以上表及原文为准。
+
+| 任务/来源 | 类别 | 文档角色 | 归档路径 |
+| --- | --- | --- | --- |
+| 未编号（DEFERRED_ISSUES_REGISTER） | platform | 任务报告/计划/配套资料（不新增验收通过） | [DEFERRED_ISSUES_REGISTER.md](<platform/DEFERRED_ISSUES_REGISTER.md>) |
+| 未编号（DESKTOP_SHELL_READINESS） | platform | 任务报告/计划/配套资料（不新增验收通过） | [DESKTOP_SHELL_READINESS.md](<platform/DESKTOP_SHELL_READINESS.md>) |
+| 未编号（DEVELOPMENT_SEQUENCE_AND_NEXT_TASK） | platform | 任务报告/计划/配套资料（不新增验收通过） | [DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md](<platform/DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md>) |
+| 未编号（LEAD_MVP_DELIVERY_PLAN） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [LEAD_MVP_DELIVERY_PLAN.md](<lead-collection/LEAD_MVP_DELIVERY_PLAN.md>) |
+| 未编号（LEAD_MVP_GAP_ANALYSIS） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [LEAD_MVP_GAP_ANALYSIS.md](<lead-collection/LEAD_MVP_GAP_ANALYSIS.md>) |
+| M1.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_1_LOCAL_POWERSHELL_GUIDE.md](<lead-collection/M1_1_LOCAL_POWERSHELL_GUIDE.md>) |
+| M1.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_1_SOURCE_READINESS_REPORT.md](<lead-collection/M1_1_SOURCE_READINESS_REPORT.md>) |
+| M1.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_1_TRIAL_EXECUTION_PLAN.md](<lead-collection/M1_1_TRIAL_EXECUTION_PLAN.md>) |
+| M1.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_2_MINIMAL_OUTPUT_PROTOCOL.md](<lead-collection/M1_2_MINIMAL_OUTPUT_PROTOCOL.md>) |
+| M1.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_2_NEXT_ACTION.md](<lead-collection/M1_2_NEXT_ACTION.md>) |
+| M1.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_2_SOURCE_ADMISSION_REPORT.md](<lead-collection/M1_2_SOURCE_ADMISSION_REPORT.md>) |
+| M1.3.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_1_IMPLEMENTATION_REPORT.md](<lead-collection/M1_3_1_IMPLEMENTATION_REPORT.md>) |
+| M1.3.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_1_LIVE_READINESS.md](<lead-collection/M1_3_1_LIVE_READINESS.md>) |
+| M1.3.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_1_LOCAL_POWERSHELL_GUIDE.md](<lead-collection/M1_3_1_LOCAL_POWERSHELL_GUIDE.md>) |
+| M1.3.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_1_TRANSPORT_BUDGET_REPORT.md](<lead-collection/M1_3_1_TRANSPORT_BUDGET_REPORT.md>) |
+| M1.3.2.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_1_AUTHORIZATION_DRAFT.md](<lead-collection/M1_3_2_1_AUTHORIZATION_DRAFT.md>) |
+| M1.3.2.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_1_IMPLEMENTATION_REPORT.md](<lead-collection/M1_3_2_1_IMPLEMENTATION_REPORT.md>) |
+| M1.3.2.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_1_LOCAL_POWERSHELL_GUIDE.md](<lead-collection/M1_3_2_1_LOCAL_POWERSHELL_GUIDE.md>) |
+| M1.3.2.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_1_NEXT_DECISION.md](<lead-collection/M1_3_2_1_NEXT_DECISION.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_ASSET_LOCATION_RESOLUTION.md](<lead-collection/M1_3_2_ASSET_LOCATION_RESOLUTION.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_ASSET_SELECTION_REPORT.md](<lead-collection/M1_3_2_ASSET_SELECTION_REPORT.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_AUTHORIZATION_COMPLETION_GUIDE.md](<lead-collection/M1_3_2_AUTHORIZATION_COMPLETION_GUIDE.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_AUTHORIZATION_FINAL_CHECK.md](<lead-collection/M1_3_2_AUTHORIZATION_FINAL_CHECK.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_AUTHORIZATION_PACKAGE.md](<lead-collection/M1_3_2_AUTHORIZATION_PACKAGE.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_AUTHORIZATION_REVIEW.md](<lead-collection/M1_3_2_AUTHORIZATION_REVIEW.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_DISCOVERY_REVIEW.md](<lead-collection/M1_3_2_DISCOVERY_REVIEW.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_GEO_ASSET_LOCATION_DECISION.md](<lead-collection/M1_3_2_GEO_ASSET_LOCATION_DECISION.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_IMPLEMENTATION_REPORT.md](<lead-collection/M1_3_2_IMPLEMENTATION_REPORT.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_LICENSE_REVIEW.md](<lead-collection/M1_3_2_LICENSE_REVIEW.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_LIVE_AUTHORIZATION_HANDOFF.md](<lead-collection/M1_3_2_LIVE_AUTHORIZATION_HANDOFF.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_LOCAL_POWERSHELL_GUIDE.md](<lead-collection/M1_3_2_LOCAL_POWERSHELL_GUIDE.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_METADATA_SAFETY_REPORT.md](<lead-collection/M1_3_2_METADATA_SAFETY_REPORT.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_STAC_STRUCTURE_ANALYSIS.md](<lead-collection/M1_3_2_STAC_STRUCTURE_ANALYSIS.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_SUPPLEMENTAL_AUTHORIZATION_PLAN.md](<lead-collection/M1_3_2_SUPPLEMENTAL_AUTHORIZATION_PLAN.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_SUPPLEMENTAL_EVIDENCE_REVIEW.md](<lead-collection/M1_3_2_SUPPLEMENTAL_EVIDENCE_REVIEW.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_SUPPLEMENTAL_IMPLEMENTATION_REPORT.md](<lead-collection/M1_3_2_SUPPLEMENTAL_IMPLEMENTATION_REPORT.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_SUPPLEMENTAL_POWERSHELL_GUIDE.md](<lead-collection/M1_3_2_SUPPLEMENTAL_POWERSHELL_GUIDE.md>) |
+| M1.3.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_2_TECHNICAL_ADMISSION_READINESS.md](<lead-collection/M1_3_2_TECHNICAL_ADMISSION_READINESS.md>) |
+| M1.3 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_IMPLEMENTATION_REPORT.md](<lead-collection/M1_3_IMPLEMENTATION_REPORT.md>) |
+| M1.3 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_INTEGRATION_REPORT.md](<lead-collection/M1_3_INTEGRATION_REPORT.md>) |
+| M1.3 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_LIVE_TRIAL_PLAN.md](<lead-collection/M1_3_LIVE_TRIAL_PLAN.md>) |
+| M1.3 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_3_SOURCE_DECISION.md](<lead-collection/M1_3_SOURCE_DECISION.md>) |
+| M1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_IMPLEMENTATION_REPORT.md](<lead-collection/M1_IMPLEMENTATION_REPORT.md>) |
+| M1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [M1_SG_SOURCE_TRIAL_PLAN.md](<lead-collection/M1_SG_SOURCE_TRIAL_PLAN.md>) |
+| M2.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M2_1_IMPLEMENTATION_REPORT.md](<platform/M2_1_IMPLEMENTATION_REPORT.md>) |
+| M2.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M2_1_LIVE_READINESS.md](<platform/M2_1_LIVE_READINESS.md>) |
+| M2 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M2_IMPLEMENTATION_REPORT.md](<platform/M2_IMPLEMENTATION_REPORT.md>) |
+| M2 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M2_M3_INTEGRATION_GUIDE.md](<platform/M2_M3_INTEGRATION_GUIDE.md>) |
+| M3.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_1_IMPLEMENTATION_REPORT.md](<platform/M3_1_IMPLEMENTATION_REPORT.md>) |
+| M3.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_1_M4_READINESS.md](<platform/M3_1_M4_READINESS.md>) |
+| M3.2 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_2_IDENTITY_DECISION.md](<platform/M3_2_IDENTITY_DECISION.md>) |
+| M3.2 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_2_IMPLEMENTATION_REPORT.md](<platform/M3_2_IMPLEMENTATION_REPORT.md>) |
+| M3.2 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_2_M4_HANDOFF.md](<platform/M3_2_M4_HANDOFF.md>) |
+| M3.3.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_1_ENVIRONMENT_READINESS.md](<platform/M3_3_1_ENVIRONMENT_READINESS.md>) |
+| M3.3.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_1_LIVE_TRIAL_PLAN.md](<platform/M3_3_1_LIVE_TRIAL_PLAN.md>) |
+| M3.3.1 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_1_WECOM_CONFIG_CHECKLIST.md](<platform/M3_3_1_WECOM_CONFIG_CHECKLIST.md>) |
+| M3.3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_IMPLEMENTATION_REPORT.md](<platform/M3_3_IMPLEMENTATION_REPORT.md>) |
+| M3.3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_LIVE_LOGIN_READINESS.md](<platform/M3_3_LIVE_LOGIN_READINESS.md>) |
+| M3.3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_OFFICIAL_PROTOCOL_REPORT.md](<platform/M3_3_OFFICIAL_PROTOCOL_REPORT.md>) |
+| M3.3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_3_WECOM_SETUP_GUIDE.md](<platform/M3_3_WECOM_SETUP_GUIDE.md>) |
+| M3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_DESKTOP_HANDOFF.md](<platform/M3_DESKTOP_HANDOFF.md>) |
+| M3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_IMPLEMENTATION_REPORT.md](<platform/M3_IMPLEMENTATION_REPORT.md>) |
+| M3 | platform | 任务报告/计划/配套资料（不新增验收通过） | [M3_SECURITY_REPORT.md](<platform/M3_SECURITY_REPORT.md>) |
+| M4-Lite | platform | 任务报告/计划/配套资料（不新增验收通过） | [M4_LITE_ACCEPTANCE_PLAN.md](<platform/M4_LITE_ACCEPTANCE_PLAN.md>) |
+| TASK2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK2_DIAGNOSTIC.md](<lead-collection/TASK2_DIAGNOSTIC.md>) |
+| TASK2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK2_QUALITY_REPORT.md](<lead-collection/TASK2_QUALITY_REPORT.md>) |
+| TASK3 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK3_LICENSE_REVIEW.md](<lead-collection/TASK3_LICENSE_REVIEW.md>) |
+| TASK5.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_1_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_1_DATA_QUALITY_REPORT.md>) |
+| TASK5.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_1_PROVIDER_COMPARISON.md](<lead-collection/TASK5_1_PROVIDER_COMPARISON.md>) |
+| TASK5.2.10 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_10_NETWORK_DIAGNOSTIC_REPORT.md](<lead-collection/TASK5_2_10_NETWORK_DIAGNOSTIC_REPORT.md>) |
+| TASK5.2.12 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_12_EXECUTION_PLAN.md](<lead-collection/TASK5_2_12_EXECUTION_PLAN.md>) |
+| TASK5.2.12 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_12_FINAL_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_12_FINAL_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.12 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_12_LOCAL_POWERSHELL_GUIDE.md](<lead-collection/TASK5_2_12_LOCAL_POWERSHELL_GUIDE.md>) |
+| TASK5.2.12 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_12_NEXT_STAGE_RECOMMENDATIONS.md](<lead-collection/TASK5_2_12_NEXT_STAGE_RECOMMENDATIONS.md>) |
+| TASK5.2.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_1_DIAGNOSTIC_REPORT.md](<lead-collection/TASK5_2_1_DIAGNOSTIC_REPORT.md>) |
+| TASK5.2.3 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_3_DATA_ACCESS_REPORT.md](<lead-collection/TASK5_2_3_DATA_ACCESS_REPORT.md>) |
+| TASK5.2.4 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_4_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_4_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.5 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_5_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_5_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.5 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_5_EXPANSION_PLAN.md](<lead-collection/TASK5_2_5_EXPANSION_PLAN.md>) |
+| TASK5.2.6 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_6_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_6_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.7 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_7_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_7_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.7 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_7_EXPANSION_PLAN.md](<lead-collection/TASK5_2_7_EXPANSION_PLAN.md>) |
+| TASK5.2.8 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_8_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_8_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.8 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_8_EXECUTION_SUMMARY.md](<lead-collection/TASK5_2_8_EXECUTION_SUMMARY.md>) |
+| TASK5.2.9 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_9_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_9_DATA_QUALITY_REPORT.md>) |
+| TASK5.2.9 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_9_EXECUTION_SUMMARY.md](<lead-collection/TASK5_2_9_EXECUTION_SUMMARY.md>) |
+| TASK5.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_ACRA_DATA_QUALITY_REPORT.md](<lead-collection/TASK5_2_ACRA_DATA_QUALITY_REPORT.md>) |
+| TASK5.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_SSIC_MAPPING_REPORT.md](<lead-collection/TASK5_2_SSIC_MAPPING_REPORT.md>) |
+| 未编号（2026-10-21-baseline） | platform | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-21-baseline.md](<platform/architecture-history/2026-10-21-baseline.md>) |
+| 未编号（validation-report） | platform | 任务报告/计划/配套资料（不新增验收通过） | [validation-report.md](<platform/architecture-history/validation-report.md>) |
+| D10.REAL.TRIAL.RESULT | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D10_REAL_TRIAL_RESULT.md](<d-series/D10_REAL_TRIAL_RESULT.md>) |
+| D1.3.API.COVERAGE | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_3_API_COVERAGE.md](<d-series/D1_3_API_COVERAGE.md>) |
+| D1.3 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_3_IMPLEMENTATION.md](<d-series/D1_3_IMPLEMENTATION.md>) |
+| D1.3.READINESS | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_3_READINESS.md](<d-series/D1_3_READINESS.md>) |
+| D1.4-A.API.COVERAGE | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4A_API_COVERAGE.md](<d-series/D1_4A_API_COVERAGE.md>) |
+| D1.4-A | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4A_IMPLEMENTATION.md](<d-series/D1_4A_IMPLEMENTATION.md>) |
+| D1.4-B.API.COVERAGE | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4B_API_COVERAGE.md](<d-series/D1_4B_API_COVERAGE.md>) |
+| D1.4-B | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4B_IMPLEMENTATION.md](<d-series/D1_4B_IMPLEMENTATION.md>) |
+| D1.4-B.READINESS | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4B_READINESS.md](<d-series/D1_4B_READINESS.md>) |
+| D1.4-C1.API.COVERAGE | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4C1_API_COVERAGE.md](<d-series/D1_4C1_API_COVERAGE.md>) |
+| D1.4-C1 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4C1_IMPLEMENTATION.md](<d-series/D1_4C1_IMPLEMENTATION.md>) |
+| D1.4-C.READINESS | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4C_READINESS.md](<d-series/D1_4C_READINESS.md>) |
+| D1.4.READINESS | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_4_READINESS.md](<d-series/D1_4_READINESS.md>) |
+| D1.5.OPEN.ISSUES | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D1_5_OPEN_ISSUES.md](<d-series/D1_5_OPEN_ISSUES.md>) |
+| D2.OPEN.ISSUES | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D2_OPEN_ISSUES.md](<d-series/D2_OPEN_ISSUES.md>) |
+| D3.OPEN.ISSUES | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D3_OPEN_ISSUES.md](<d-series/D3_OPEN_ISSUES.md>) |
+| 未编号（IMPLEMENTATION） | d-series | 任务报告/计划/配套资料（不新增验收通过） | [IMPLEMENTATION.md](<d-series/IMPLEMENTATION.md>) |
+| 未编号（VISUAL_CHECKS） | d-series | 任务报告/计划/配套资料（不新增验收通过） | [VISUAL_CHECKS.md](<d-series/VISUAL_CHECKS.md>) |
+| 未编号（domain-report） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [domain-report.md](<lead-collection/acra_csv/domain-report.md>) |
+| D19 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [file-confirm-report.md](<d-series/d19/file-confirm-report.md>) |
+| D19 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [review.md](<d-series/d19/review.md>) |
+| D21 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [review.md](<d-series/d21/review.md>) |
+| TASK5.1 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_1_OPERATIONS.md](<lead-collection/TASK5_1_OPERATIONS.md>) |
+| TASK5.2.11 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_11_LOCAL_POWERSHELL_GUIDE.md](<lead-collection/TASK5_2_11_LOCAL_POWERSHELL_GUIDE.md>) |
+| TASK5.2 | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [TASK5_2_OPERATIONS.md](<lead-collection/TASK5_2_OPERATIONS.md>) |
+| 未编号（PLAN） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<lead-collection/acra_csv/PLAN.md>) |
+| 未编号（AUDIT） | platform | 任务报告/计划/配套资料（不新增验收通过） | [AUDIT.md](<platform/architecture/AUDIT.md>) |
+| 未编号（EVOLUTION_PLAN） | platform | 任务报告/计划/配套资料（不新增验收通过） | [EVOLUTION_PLAN.md](<platform/architecture/EVOLUTION_PLAN.md>) |
+| 未编号（VALIDATION） | platform | 任务报告/计划/配套资料（不新增验收通过） | [VALIDATION.md](<platform/architecture/VALIDATION.md>) |
+| 未编号（API_MAP） | platform | 动态派生MD（只由原生成器更新） | [API_MAP.md](<platform/generated/API_MAP.md>) |
+| 未编号（BACKEND_UI_GAPS） | platform | 动态派生MD（只由原生成器更新） | [BACKEND_UI_GAPS.md](<platform/generated/BACKEND_UI_GAPS.md>) |
+| 未编号（CLI_MAP） | platform | 动态派生MD（只由原生成器更新） | [CLI_MAP.md](<platform/generated/CLI_MAP.md>) |
+| 未编号（FEATURE_MATRIX） | platform | 动态派生MD（只由原生成器更新） | [FEATURE_MATRIX.md](<platform/generated/FEATURE_MATRIX.md>) |
+| 未编号（PLAN） | platform | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<platform/coverage/PLAN.md>) |
+| 未编号（PRIORITIES） | platform | 动态派生MD（只由原生成器更新） | [PRIORITIES.md](<platform/generated/PRIORITIES.md>) |
+| 未编号（REQUIREMENTS_INDEX） | platform | 动态派生MD（只由原生成器更新） | [REQUIREMENTS_INDEX.md](<platform/generated/REQUIREMENTS_INDEX.md>) |
+| 未编号（REQUIREMENT_GAPS） | platform | 动态派生MD（只由原生成器更新） | [REQUIREMENT_GAPS.md](<platform/generated/REQUIREMENT_GAPS.md>) |
+| 未编号（UI_UNWIRED） | platform | 动态派生MD（只由原生成器更新） | [UI_UNWIRED.md](<platform/generated/UI_UNWIRED.md>) |
+| D23 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D24_D29_PLAN.md](<d-series/d23/D24_D29_PLAN.md>) |
+| D23 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [SOURCES.md](<d-series/d23/SOURCES.md>) |
+| D10 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d10/PLAN.md>) |
+| D10 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [SOURCE_LICENSE_REVIEW.md](<d-series/d10/SOURCE_LICENSE_REVIEW.md>) |
+| D11 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d11/PLAN.md>) |
+| D12 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [ACRA_RECEPTION.md](<d-series/d12/ACRA_RECEPTION.md>) |
+| D12 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d12/PLAN.md>) |
+| D13 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d13/PLAN.md>) |
+| D13 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [SOURCE_REVIEW.md](<d-series/d13/SOURCE_REVIEW.md>) |
+| D14 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d14/PLAN.md>) |
+| D15 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [IMPLEMENTATION_PLAN.md](<d-series/d15/IMPLEMENTATION_PLAN.md>) |
+| D16 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d16/PLAN.md>) |
+| D18 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d18/PLAN.md>) |
+| D19 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d19/PLAN.md>) |
+| D21 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [SINGLE_OWNER_GOVERNANCE_PROPOSAL.md](<d-series/d21/SINGLE_OWNER_GOVERNANCE_PROPOSAL.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.2_DATA_MODEL.md](<d-series/d26/D26.2_DATA_MODEL.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.3_LEDGER_SCHEMA.md](<d-series/d26/D26.3_LEDGER_SCHEMA.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.4_EXECUTION_FENCE_ARCHITECTURE.md](<d-series/d26/D26.4_EXECUTION_FENCE_ARCHITECTURE.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.4_LEGACY_USAGE_RECONCILIATION.md](<d-series/d26/D26.4_LEGACY_USAGE_RECONCILIATION.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.5_CARRYOVER_DISPOSITION.md](<d-series/d26/D26.5_CARRYOVER_DISPOSITION.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.6.3.1_FAILURE_POINT_MATRIX.md](<d-series/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.6.3.1_IMPLEMENTATION_DESIGN.md](<d-series/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.6.3.3_FAILURE_RECOVERY_MATRIX.md](<d-series/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.6_ACCEPTANCE_MATRIX.md](<d-series/d26/D26.6_ACCEPTANCE_MATRIX.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26.6_IMPLEMENTATION_PLAN.md](<d-series/d26/D26.6_IMPLEMENTATION_PLAN.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26_AUTHORIZATION_ARCHITECTURE.md](<d-series/d26/D26_AUTHORIZATION_ARCHITECTURE.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26_IMPLEMENTATION_PLAN.md](<d-series/d26/D26_IMPLEMENTATION_PLAN.md>) |
+| D26 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D26_RISK_REGISTER.md](<d-series/d26/D26_RISK_REGISTER.md>) |
+| D6 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [D6_PLAN.md](<d-series/d6/D6_PLAN.md>) |
+| D7 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d7/PLAN.md>) |
+| D8 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d8/PLAN.md>) |
+| D9 | d-series | 任务报告/计划/配套资料（不新增验收通过） | [PLAN.md](<d-series/d9/PLAN.md>) |
+| 未编号（BUSINESS_FEATURE_GAP_MATRIX） | platform | 任务报告/计划/配套资料（不新增验收通过） | [BUSINESS_FEATURE_GAP_MATRIX.md](<platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md>) |
+| D1.DELIVERY.PLAN | platform | 任务报告/计划/配套资料（不新增验收通过） | [D1_DELIVERY_PLAN.md](<platform/desktop/D1_DELIVERY_PLAN.md>) |
+| 未编号（DESKTOP_BACKEND_INTEGRATION） | platform | 任务报告/计划/配套资料（不新增验收通过） | [DESKTOP_BACKEND_INTEGRATION.md](<platform/desktop/DESKTOP_BACKEND_INTEGRATION.md>) |
+| 未编号（UI_PARITY_PLAN） | platform | 任务报告/计划/配套资料（不新增验收通过） | [UI_PARITY_PLAN.md](<platform/desktop/UI_PARITY_PLAN.md>) |
+| 未编号（WORKBUDDY_ARCHITECTURE_AUDIT） | platform | 任务报告/计划/配套资料（不新增验收通过） | [WORKBUDDY_ARCHITECTURE_AUDIT.md](<platform/desktop/WORKBUDDY_ARCHITECTURE_AUDIT.md>) |
+| 未编号（WORKBUDDY_PAGE_INTERACTION_INVENTORY） | platform | 任务报告/计划/配套资料（不新增验收通过） | [WORKBUDDY_PAGE_INTERACTION_INVENTORY.md](<platform/desktop/WORKBUDDY_PAGE_INTERACTION_INVENTORY.md>) |
+| 未编号（2026-10-16-m1-3-1-controlled-overture） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-16-m1-3-1-controlled-overture.md](<lead-collection/plans/2026-10-16-m1-3-1-controlled-overture.md>) |
+| 未编号（2026-10-16-m1-3-integration） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-16-m1-3-integration.md](<lead-collection/plans/2026-10-16-m1-3-integration.md>) |
+| 未编号（task5-search-planning） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [task5-search-planning.md](<lead-collection/plans/task5-search-planning.md>) |
+| 未编号（task5_1-provider-reliability） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [task5_1-provider-reliability.md](<lead-collection/plans/task5_1-provider-reliability.md>) |
+| 未编号（2026-10-09-multi-source） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-09-multi-source.md](<lead-collection/plans/2026-10-09-multi-source.md>) |
+| 未编号（2026-10-10-google-real-validation） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-10-google-real-validation.md](<lead-collection/plans/2026-10-10-google-real-validation.md>) |
+| 未编号（2026-10-12-acra-enterprise-integration） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-12-acra-enterprise-integration.md](<lead-collection/plans/2026-10-12-acra-enterprise-integration.md>) |
+| 未编号（2026-10-12-company-enrichment） | lead-collection | 任务报告/计划/配套资料（不新增验收通过） | [2026-10-12-company-enrichment.md](<lead-collection/plans/2026-10-12-company-enrichment.md>) |
+| OSS-01.2-R2 | oss | implementation | [OSS-01.2-R2_IMPLEMENTATION_REPORT.md](<oss/OSS-01.2-R2_IMPLEMENTATION_REPORT.md>) |
+| OSS-01.2-R2 | oss | test | [OSS-01.2-R2_TEST_REPORT.md](<oss/OSS-01.2-R2_TEST_REPORT.md>) |
+| OSS-01.2-R2 | oss | security | [OSS-01.2-R2_SECURITY_SUPPLY_CHAIN_REPORT.md](<oss/OSS-01.2-R2_SECURITY_SUPPLY_CHAIN_REPORT.md>) |
+| OSS-01.2-R2 | oss | decision | [OSS-01.2-R2_COMPATIBILITY_DECISION.md](<oss/OSS-01.2-R2_COMPATIBILITY_DECISION.md>) |
+| OSS-01.2-R2 | oss | sbom | [OSS-01.2-R2_SBOM.cdx.json](<oss/OSS-01.2-R2_SBOM.cdx.json>) |
+| OSS-01.2-R3-00 | oss | gap_matrix | [OSS-01.2-R3_GAP_MATRIX.md](<oss/OSS-01.2-R3_GAP_MATRIX.md>) |
+
+## 清单与维护
+
+- [完整新旧路径／摘要映射](platform/evidence/doc_archive_01/path-mapping.csv)（每个文件一行，含配套报告及 SBOM）。
+- [复制阶段历史记录](platform/evidence/doc_archive_01/archive-ledger.json)（是迁移前观察，不表示旧物理路径仍然存在）。
+- [已批准唯一正文迁移](platform/evidence/doc_archive_01/relocation-ledger.json)及[当前保护核验](platform/evidence/doc_archive_01/relocation-integrity.json)（原始摘要、引用与URL逆补丁；不提供业务权限）。
+- [全部 Markdown 盘点](platform/evidence/doc_archive_01/markdown-inventory.json)（包括排除的依赖、缓存和证据快照）。
+- [历史待补档清单](platform/evidence/doc_archive_01/missing-sources.json)；MISSING_SOURCE 不等于已归档完成。
+- [本次归档验收](platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md)。
+
+OSS-01.2 保持部分通过；OSS-01.2-R1 保持部分通过，安全 FAIL、原生供应链 BLOCKED。D26.6.2 原 FAIL 与后续重新技术验收同时保留。

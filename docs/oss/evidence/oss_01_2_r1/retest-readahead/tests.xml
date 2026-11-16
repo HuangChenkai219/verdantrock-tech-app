@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='utf8'?>
+<testsuite name="OSS-01.2-R1" tests="16" failures="6"><testcase name="R1-01 Fixed cp314 imports and official CLI offline" time="0.4117387000005692" /><testcase name="R1-02 Real WKB/CRS/schema/coordinate and geometry audit" time="0.0360313999990467" /><testcase name="R1-03 All real nested fields and exact WKB Arrow/DuckDB parity" time="0.25049530001706444"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 125, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 147, in full
+    d=sql(SAMPLE);assert_rows(table,d)
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 74, in sql
+    return c.execute(text+' ORDER BY file_row_number',params).to_arrow_table()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+_duckdb.InternalException: INTERNAL Error: TransactionContext::ActiveTransaction called without active transaction
+This error signals an assertion failure within DuckDB. This usually occurs due to unexpected conditions or errors in the program's logic.
+For more information, see https://duckdb.org/docs/stable/dev/internal_errors
+
+Stack Trace:
+
+</failure></testcase><testcase name="R1-04 Space and attribute filtering including empty output" time="0.394947199994931"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 125, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 153, in filtering
+    a=arrow(SAMPLE,bbox,country);d=sql(SAMPLE,bbox,country);assert_rows(a,d)
+                                   ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 74, in sql
+    return c.execute(text+' ORDER BY file_row_number',params).to_arrow_table()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+_duckdb.InternalException: INTERNAL Error: TransactionContext::ActiveTransaction called without active transaction
+This error signals an assertion failure within DuckDB. This usually occurs due to unexpected conditions or errors in the program's logic.
+For more information, see https://duckdb.org/docs/stable/dev/internal_errors
+
+Stack Trace:
+
+</failure></testcase><testcase name="R1-05 Country aggregation" time="0.056194999982835725" /><testcase name="R1-06 Public official reader local I/O seam parity" time="9.675232499983395" /><testcase name="R1-07 GeoParquet export exact WKB and CRS with explicit adapter" time="0.30814189999364316"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 125, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 169, in roundtrip
+    for engine,t in [('arrow',table),('duckdb',sql(SAMPLE)),('official',official(SAMPLE))]:
+                                               ~~~^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 74, in sql
+    return c.execute(text+' ORDER BY file_row_number',params).to_arrow_table()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+_duckdb.InternalException: INTERNAL Error: TransactionContext::ActiveTransaction called without active transaction
+This error signals an assertion failure within DuckDB. This usually occurs due to unexpected conditions or errors in the program's logic.
+For more information, see https://duckdb.org/docs/stable/dev/internal_errors
+
+Stack Trace:
+
+</failure></testcase><testcase name="R1-08 Official GeoJSON writer geometry precision and identity" time="0.17854540000553243" /><testcase name="R1-09 Detect official strict/inclusive boundary incompatibility" time="0.052385699993465096" /><testcase name="R1-10 NULL invalid WKB and integer/decimal precision" time="0.04885899997316301" /><testcase name="R1-11 Corruption and missing fields reject" time="0.0236330000043381" /><testcase name="R1-12 Arrow to DuckDB and back" time="8.575650000013411" /><testcase name="R1-13 Independent concurrent local readers" time="0.06659790000412613"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 125, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 229, in concurrency
+    with ThreadPoolExecutor(2) as pool:results=list(pool.map(lambda engine:child('scan',SAMPLE,engine),['arrow','duckdb']))
+                                               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\concurrent\futures\_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Python\Lib\concurrent\futures\_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "D:\Python\Lib\concurrent\futures\_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "D:\Python\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Python\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "D:\Python\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 229, in &lt;lambda&gt;
+    with ThreadPoolExecutor(2) as pool:results=list(pool.map(lambda engine:child('scan',SAMPLE,engine),['arrow','duckdb']))
+                                                                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 100, in child
+    p=subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),'--child',mode,'--path',str(path),'--engine',engine],
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf8',env={**os.environ,'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8','PYTHONDONTWRITEBYTECODE':'1'})
+  File "D:\Python\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...&lt;5 lines&gt;...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\subprocess.py", line 1549, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 30, in guard
+    raise RuntimeError('unapproved_child')
+RuntimeError: unapproved_child
+</failure></testcase><testcase name="R1-14 Actual exit73 after read and reopen" time="0.006229199992958456"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 125, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 234, in crash
+    r=child('crash',SAMPLE);assert r['exit']==73 and 'READ_OCCURRED_BEFORE_EXIT_73' in r['stdout']
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 100, in child
+    p=subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),'--child',mode,'--path',str(path),'--engine',engine],
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf8',env={**os.environ,'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8','PYTHONDONTWRITEBYTECODE':'1'})
+  File "D:\Python\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...&lt;5 lines&gt;...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\subprocess.py", line 1549, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 30, in guard
+    raise RuntimeError('unapproved_child')
+RuntimeError: unapproved_child
+</failure></testcase><testcase name="R1-15 Network and SQLite denied before execution" time="0.04488119998131879" /><testcase name="R1-16 Same cp314 fair repeated local benchmark and resource evidence" time="3.356423099990934"><failure>Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 125, in run
+    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}
+               ~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 261, in benchmark
+    r=child('scan',scaled,engine);assert r['exit']==0,r
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 100, in child
+    p=subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),'--child',mode,'--path',str(path),'--engine',engine],
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf8',env={**os.environ,'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8','PYTHONDONTWRITEBYTECODE':'1'})
+  File "D:\Python\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...&lt;5 lines&gt;...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\subprocess.py", line 1549, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2_r1\validate.py", line 30, in guard
+    raise RuntimeError('unapproved_child')
+RuntimeError: unapproved_child
+</failure></testcase></testsuite>

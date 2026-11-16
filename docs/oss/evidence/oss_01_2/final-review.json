@@ -1,0 +1,55 @@
+{
+  "reviewer": "oss12_final_review, independent read-only review under executing-plans skill",
+  "reviewer_files_changed": false,
+  "confirmed": [
+    "historical appendices match originals except terminal newlines",
+    "11 initial unit / 14 integration / 3 regression evidence and performance values match",
+    "raw row limit and mapping preserved",
+    "official tool honestly BLOCKED",
+    "license boundaries not production clearance"
+  ],
+  "findings": [
+    {
+      "finding": "UNC/device resolution before input-scope rejection",
+      "reviewer_severity": "Minor",
+      "root_severity": "Important",
+      "decision": "Fixed before final delivery",
+      "red": "review-red.xml: 6 lexical refusal failures",
+      "green": "review-green.xml: all 18 unit cases pass; review-smoke.json confirms valid local paths"
+    },
+    {
+      "finding": "Final audit omitted two generated documentation outputs",
+      "decision": "Exact allowlist extended; no source/database allowance added",
+      "red": "review-red.xml: classification test failed before helper existed",
+      "green": "review-green.xml: helper test passes"
+    },
+    {
+      "finding": "Default comparison rerun overwrites fixed JSON/XML outputs",
+      "severity": "Minor",
+      "decision": "Deferred; report explicitly prohibits default rerun and gives new OUT directory procedure",
+      "risk": "Future careless rerun could overwrite evidence; this task first records remain intact"
+    }
+  ],
+  "declined_to_judge_rulings": [
+    {
+      "scope": "final hashes and coverage generation",
+      "decision": "Root completes integrity.json and coverage logs; no reliance on reviewer for these checks",
+      "cost_if_wrong": "Could miss unauthorized drift; explicit hash checks remain mandatory"
+    },
+    {
+      "scope": "original chat authenticity",
+      "decision": "Root fetched actual original final messages and preserved exact text/message IDs; archive verification uses those texts",
+      "cost_if_wrong": "Historical claims could be misattributed; no inference from memory permitted"
+    },
+    {
+      "scope": "whole-machine zero network traffic",
+      "decision": "Not claimed; zero counts scope to static local prototype paths and enforced rejection, no OS capture",
+      "cost_if_wrong": "A machine-wide claim would exceed evidence"
+    },
+    {
+      "scope": "official tool, actual releases, complete binary dependencies/security, production/desktop distribution",
+      "decision": "Retain BLOCKED or NOT RUN, overall partial",
+      "cost_if_wrong": "Would falsely authorize an untested integration"
+    }
+  ]
+}

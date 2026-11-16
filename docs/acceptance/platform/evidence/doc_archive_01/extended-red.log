@@ -1,0 +1,48 @@
+..............FF.F..                                                     [100%]
+================================== FAILURES ===================================
+______ test_archive_rules_and_acceptance_plan_are_not_completed_reports _______
+
+    def test_archive_rules_and_acceptance_plan_are_not_completed_reports():
+>    assert archive.document_kind('README.md','# ��ʽ���ձ�������淶\n\nÿ��������ɺ����ɱ��棬PASS��FAIL��ʵ��д��')=='technical'
+E    AssertionError: assert 'acceptance' == 'technical'
+E      
+E      - technical
+E      + acceptance
+
+tests\test_doc_archive.py:52: AssertionError
+_____________________ test_inline_code_is_not_a_live_link _____________________
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{b979e6e9-52d2-40ff-8258-f1c62e152dc0}/Temp/pytest-of-Thoma/pytest-0/test_inline_code_is_not_a_live0')
+
+    def test_inline_code_is_not_a_live_link(tmp_path):
+     old=tmp_path/'report.md';(tmp_path/'asset.json').write_text('{}')
+     raw=b'Example: `[proof](asset.json)`\n'
+     new=tmp_path/'archive/report.md'
+     revised,patches=archive.relocate_links(raw,old,new,tmp_path,{})
+>    assert revised==raw and not patches
+E    AssertionError: assert (b'Example: `[...sset.json)`\n' == b'Example: `[...sset.json)`\n'
+E      
+E      At index 18 diff: b'.' != b'a'
+E      Use -v to get more diff)
+
+tests\test_doc_archive.py:60: AssertionError
+___________ test_catalog_has_one_row_per_task_and_all_targets_exist ___________
+
+    def test_catalog_has_one_row_per_task_and_all_targets_exist():
+     root=MODULE.parents[2];catalog=json.loads((root/'docs/acceptance/catalog.json').read_text(encoding='utf-8'))
+     tasks=catalog['tasks'];ids=[r['task_id'] for r in tasks]
+     assert len(ids)==len(set(ids))
+     for task in tasks:
+      assert task['reports']
+>     for report in task['reports']:assert (root/report['path']).is_file()
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     AssertionError: assert False
+E      +  where False = is_file()
+E      +    where is_file = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app') / 'docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md').is_file
+
+tests\test_doc_archive.py:78: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_archive_rules_and_acceptance_plan_are_not_completed_reports
+FAILED tests/test_doc_archive.py::test_inline_code_is_not_a_live_link - Asser...
+FAILED tests/test_doc_archive.py::test_catalog_has_one_row_per_task_and_all_targets_exist
+3 failed, 17 passed in 1.29s

@@ -1,0 +1,29 @@
+...........................FF                                            [100%]
+================================== FAILURES ===================================
+________ test_document_alias_cannot_replace_a_database_integrity_read _________
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e0af75b3-1786-46a7-be5b-34205e653335}/Temp/pytest-of-Thoma/pytest-0/test_document_alias_cannot_rep0')
+
+    def test_document_alias_cannot_replace_a_database_integrity_read(tmp_path):
+     row,old,new=_pair(tmp_path);row['path']='data/real.sqlite3'
+     journal={'originals':[row],'edited_documents':[]}
+>    with pytest.raises(ValueError):_relocator().read_legacy_document(row['path'],tmp_path,journal)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE ValueError
+
+tests\test_doc_archive.py:151: Failed
+__________ test_approved_real_migration_has_one_canonical_per_report __________
+
+    def test_approved_real_migration_has_one_canonical_per_report():
+     root=MODULE.parents[2];p=root/'docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json'
+>    assert p.exists(), 'Approved migration has not executed yet'
+E    AssertionError: Approved migration has not executed yet
+E    assert False
+E     +  where False = exists()
+E     +    where exists = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json').exists
+
+tests\test_doc_archive.py:155: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_document_alias_cannot_replace_a_database_integrity_read
+FAILED tests/test_doc_archive.py::test_approved_real_migration_has_one_canonical_per_report
+2 failed, 27 passed in 2.35s

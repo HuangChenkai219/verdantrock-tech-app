@@ -1,2 +1,28 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve reviewed SHA256 evidence and already-edited audit files byte-for-byte.
+docs/acceptance/** -text
+docs/oss/evidence/** -text
+prototypes/** -text
+tools/doc_archive/** -text
+AGENTS.md -text
+M4_LITE_DESKTOP_CONTRACT.md -text
+README.md -text
+architecture/README.md -text
+desktop/README.md -text
+docs/architecture/ARCHITECTURE_BASELINE.md -text
+docs/architecture/README.md -text
+docs/architecture/adr/0006-storage-and-deployment-evolution.md -text
+docs/architecture/adr/README.md -text
+docs/coverage/CONTROL_MATRIX.csv -text
+docs/coverage/FEATURE_MATRIX.csv -text
+docs/coverage/SOURCE_MAP.json -text
+docs/coverage/check-result.json -text
+docs/coverage/features.json -text
+docs/coverage/inventory.json -text
+docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md -text
+scripts/check-feature-coverage.ps1 -text
+scripts/feature_coverage.py -text
+tests/test_feature_coverage.py -text
+tests/test_doc_archive.py -text

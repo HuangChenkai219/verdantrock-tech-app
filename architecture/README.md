@@ -68,7 +68,7 @@ node C:\Users\Thoma\.agents\skills\archify\bin\archify.mjs finalize architecture
 - `dataflow` 类型把 `architecture` 换成 `dataflow`。
 - 若同一输出路径已有旧的浏览器证据，加 `--out-dir architecture/diagrams/review-<n>`，避免证据冲突。
 - 在受限沙箱中 finalize 可能因 `spawn EPERM` 失败；需在允许子进程的环境中运行。
-- 校验只看**当前提交**（`--repo-root` 会按 `HEAD` 的提交字节校验来源行号）。未提交文件的来源行号无法通过该校验，这是本仓库当前“工作区未提交”状态下的已知限制，详见 [validation-report.md](validation-report.md)。
+- 校验只看**当前提交**（`--repo-root` 会按 `HEAD` 的提交字节校验来源行号）。未提交文件的来源行号无法通过该校验，这是本仓库当前“工作区未提交”状态下的已知限制，详见 [validation-report.md](../docs/acceptance/platform/architecture-history/validation-report.md)。
 
 ## 版本与来源
 

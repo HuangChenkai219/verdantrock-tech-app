@@ -1,0 +1,8 @@
+{
+  "id": "R1-17",
+  "status": "PASS",
+  "memory_limit": "1KB",
+  "disk_spill": "0B",
+  "actual_error": "Out of Memory Error: could not allocate block of size 80.0 KiB (4.0 KiB/1000 bytes used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n\nLINE 1: SELECT id,country FROM read_parquet(?) ORDER BY id LIMIT 1000\n                               ^",
+  "no_business_store": true
+}

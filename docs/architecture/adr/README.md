@@ -29,7 +29,7 @@ ADR-0001–0006从Proposed变为Accepted，创建日期、背景、决策正文�
 
 一般基线内业务任务不必重新批准整个架构。重大变更先作影响评估，新增ADR或记录Supersedes关系；经批准后旧ADR可标Superseded并指向替代记录，正文与历史不可直接覆盖。详细触发条件和基线版本规则见 [基线](../ARCHITECTURE_BASELINE.md)。
 
-返回 [设计报告](../README.md)；[正式批准验收](../ARCHITECTURE_ACCEPTANCE_REPORT.md)。
+返回 [设计报告](../README.md)；[正式批准验收](../../acceptance/platform/ARCHITECTURE_ACCEPTANCE_REPORT.md)。
 
 ## 2026-10-24 决策澄清：日常采集与开发试运行
 

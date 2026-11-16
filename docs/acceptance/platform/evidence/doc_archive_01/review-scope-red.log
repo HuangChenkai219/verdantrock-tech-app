@@ -1,0 +1,20 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_task_scope_requires_classification_even_for_readme_or_license_names ___
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dbd82adf-aa59-4150-a9b3-5425f3b22470}/Temp/pytest-of-Thoma/pytest-0/test_task_scope_requires_class0')
+
+    def test_task_scope_requires_classification_even_for_readme_or_license_names(tmp_path):
+     paths=['new/README.md','new/AGENTS.md','new/SKILL.md','new/licenses/task.md','new/NOTICE_TASK.md']
+     for rel in paths:
+      path=tmp_path/rel;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('# Task implementation')
+>    assert _taskdocs().scope_violations(tmp_path,[],paths=paths)==paths
+E    AssertionError: assert [] == ['new/README....TICE_TASK.md']
+E      
+E      Right contains 5 more items, first extra item: 'new/README.md'
+E      Use -v to get more diff
+
+tests\test_doc_archive.py:237: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_task_scope_requires_classification_even_for_readme_or_license_names
+1 failed in 0.88s

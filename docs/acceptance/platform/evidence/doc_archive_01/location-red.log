@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_current_workspace_has_no_acceptance_report_outside_archive _______
+
+    def test_current_workspace_has_no_acceptance_report_outside_archive():
+     result=archive.check_report_locations(MODULE.parents[2])
+>    assert result['passed'], result['outside_acceptance']
+E    AssertionError: ['.pytest-tmp/coverage-d2-review/report-before-identity-fix.md', 'desktop/evidence/d14_trial/D14_ACCEPTANCE.before-execution.md']
+E    assert False
+
+tests\test_doc_archive.py:179: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_current_workspace_has_no_acceptance_report_outside_archive
+1 failed in 82.23s (0:01:22)

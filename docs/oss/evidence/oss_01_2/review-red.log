@@ -1,0 +1,264 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+_ test_windows_network_device_paths_rejected_before_resolution[\\\\server\\share\\fake.parquet] _
+
+path = '\\\\server\\share\\fake.parquet'
+
+    @pytest.mark.parametrize('path',[
+        r'\\server\share\fake.parquet','//server/share/fake.parquet',
+        r'\\?\C:\fake.parquet',r'\??\C:\fake.parquet',
+        r'C:fake.parquet',r'\root-relative.parquet'])
+    def test_windows_network_device_paths_rejected_before_resolution(path):
+        from unittest.mock import patch
+        # Never touch a real UNC path: any attempted resolve fails this test first.
+        with patch.object(Path,'resolve',side_effect=AssertionError('filesystem_before_scope')):
+            with pytest.raises(ValueError,match='local_parquet_only'):
+>               readers.safe_path(path)
+
+prototypes\oss_01_2\test_readers.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+prototypes\oss_01_2\readers.py:25: in safe_path
+    p=Path(path).resolve()
+      ^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='resolve' id='2772671923600'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: filesystem_before_scope
+
+D:\Python\Lib\unittest\mock.py:1241: AssertionError
+_ test_windows_network_device_paths_rejected_before_resolution[//server/share/fake.parquet] _
+
+path = '//server/share/fake.parquet'
+
+    @pytest.mark.parametrize('path',[
+        r'\\server\share\fake.parquet','//server/share/fake.parquet',
+        r'\\?\C:\fake.parquet',r'\??\C:\fake.parquet',
+        r'C:fake.parquet',r'\root-relative.parquet'])
+    def test_windows_network_device_paths_rejected_before_resolution(path):
+        from unittest.mock import patch
+        # Never touch a real UNC path: any attempted resolve fails this test first.
+        with patch.object(Path,'resolve',side_effect=AssertionError('filesystem_before_scope')):
+            with pytest.raises(ValueError,match='local_parquet_only'):
+>               readers.safe_path(path)
+
+prototypes\oss_01_2\test_readers.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+prototypes\oss_01_2\readers.py:25: in safe_path
+    p=Path(path).resolve()
+      ^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='resolve' id='2772671096416'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: filesystem_before_scope
+
+D:\Python\Lib\unittest\mock.py:1241: AssertionError
+_ test_windows_network_device_paths_rejected_before_resolution[\\\\?\\C:\\fake.parquet] _
+
+path = '\\\\?\\C:\\fake.parquet'
+
+    @pytest.mark.parametrize('path',[
+        r'\\server\share\fake.parquet','//server/share/fake.parquet',
+        r'\\?\C:\fake.parquet',r'\??\C:\fake.parquet',
+        r'C:fake.parquet',r'\root-relative.parquet'])
+    def test_windows_network_device_paths_rejected_before_resolution(path):
+        from unittest.mock import patch
+        # Never touch a real UNC path: any attempted resolve fails this test first.
+        with patch.object(Path,'resolve',side_effect=AssertionError('filesystem_before_scope')):
+            with pytest.raises(ValueError,match='local_parquet_only'):
+>               readers.safe_path(path)
+
+prototypes\oss_01_2\test_readers.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+prototypes\oss_01_2\readers.py:25: in safe_path
+    p=Path(path).resolve()
+      ^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='resolve' id='2772671924944'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: filesystem_before_scope
+
+D:\Python\Lib\unittest\mock.py:1241: AssertionError
+_ test_windows_network_device_paths_rejected_before_resolution[\\??\\C:\\fake.parquet] _
+
+path = '\\??\\C:\\fake.parquet'
+
+    @pytest.mark.parametrize('path',[
+        r'\\server\share\fake.parquet','//server/share/fake.parquet',
+        r'\\?\C:\fake.parquet',r'\??\C:\fake.parquet',
+        r'C:fake.parquet',r'\root-relative.parquet'])
+    def test_windows_network_device_paths_rejected_before_resolution(path):
+        from unittest.mock import patch
+        # Never touch a real UNC path: any attempted resolve fails this test first.
+        with patch.object(Path,'resolve',side_effect=AssertionError('filesystem_before_scope')):
+            with pytest.raises(ValueError,match='local_parquet_only'):
+>               readers.safe_path(path)
+
+prototypes\oss_01_2\test_readers.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+prototypes\oss_01_2\readers.py:25: in safe_path
+    p=Path(path).resolve()
+      ^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='resolve' id='2772671925952'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: filesystem_before_scope
+
+D:\Python\Lib\unittest\mock.py:1241: AssertionError
+_ test_windows_network_device_paths_rejected_before_resolution[C:fake.parquet] _
+
+path = 'C:fake.parquet'
+
+    @pytest.mark.parametrize('path',[
+        r'\\server\share\fake.parquet','//server/share/fake.parquet',
+        r'\\?\C:\fake.parquet',r'\??\C:\fake.parquet',
+        r'C:fake.parquet',r'\root-relative.parquet'])
+    def test_windows_network_device_paths_rejected_before_resolution(path):
+        from unittest.mock import patch
+        # Never touch a real UNC path: any attempted resolve fails this test first.
+        with patch.object(Path,'resolve',side_effect=AssertionError('filesystem_before_scope')):
+            with pytest.raises(ValueError,match='local_parquet_only'):
+>               readers.safe_path(path)
+
+prototypes\oss_01_2\test_readers.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+prototypes\oss_01_2\readers.py:25: in safe_path
+    p=Path(path).resolve()
+      ^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='resolve' id='2772671926288'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: filesystem_before_scope
+
+D:\Python\Lib\unittest\mock.py:1241: AssertionError
+_ test_windows_network_device_paths_rejected_before_resolution[\\root-relative.parquet] _
+
+path = '\\root-relative.parquet'
+
+    @pytest.mark.parametrize('path',[
+        r'\\server\share\fake.parquet','//server/share/fake.parquet',
+        r'\\?\C:\fake.parquet',r'\??\C:\fake.parquet',
+        r'C:fake.parquet',r'\root-relative.parquet'])
+    def test_windows_network_device_paths_rejected_before_resolution(path):
+        from unittest.mock import patch
+        # Never touch a real UNC path: any attempted resolve fails this test first.
+        with patch.object(Path,'resolve',side_effect=AssertionError('filesystem_before_scope')):
+            with pytest.raises(ValueError,match='local_parquet_only'):
+>               readers.safe_path(path)
+
+prototypes\oss_01_2\test_readers.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+prototypes\oss_01_2\readers.py:25: in safe_path
+    p=Path(path).resolve()
+      ^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\unittest\mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='resolve' id='2772671096416'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: filesystem_before_scope
+
+D:\Python\Lib\unittest\mock.py:1241: AssertionError
+_________ test_integrity_audit_allows_only_reviewed_document_outputs __________
+
+    def test_integrity_audit_allows_only_reviewed_document_outputs():
+>       from final_audit import unexpected_changes
+E       ImportError: cannot import name 'unexpected_changes' from 'final_audit' (D:\Thoma\Codex files\verdantrock-tech-app\prototypes\oss_01_2\final_audit.py)
+
+prototypes\oss_01_2\test_readers.py:54: ImportError
+=========================== short test summary info ===========================
+FAILED prototypes/oss_01_2/test_readers.py::test_windows_network_device_paths_rejected_before_resolution[\\\\server\\share\\fake.parquet]
+FAILED prototypes/oss_01_2/test_readers.py::test_windows_network_device_paths_rejected_before_resolution[//server/share/fake.parquet]
+FAILED prototypes/oss_01_2/test_readers.py::test_windows_network_device_paths_rejected_before_resolution[\\\\?\\C:\\fake.parquet]
+FAILED prototypes/oss_01_2/test_readers.py::test_windows_network_device_paths_rejected_before_resolution[\\??\\C:\\fake.parquet]
+FAILED prototypes/oss_01_2/test_readers.py::test_windows_network_device_paths_rejected_before_resolution[C:fake.parquet]
+FAILED prototypes/oss_01_2/test_readers.py::test_windows_network_device_paths_rejected_before_resolution[\\root-relative.parquet]
+FAILED prototypes/oss_01_2/test_readers.py::test_integrity_audit_allows_only_reviewed_document_outputs
+7 failed, 11 deselected in 3.46s

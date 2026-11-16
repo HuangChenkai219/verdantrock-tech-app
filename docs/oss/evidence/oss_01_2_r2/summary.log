@@ -1,0 +1,36 @@
+{
+  "task": "OSS-01.2-R2",
+  "overall": "PARTIAL / native supply chain BLOCKED",
+  "functional_unique_ids": 18,
+  "functional_configurations": 2,
+  "final_functional_executions": 36,
+  "first_failure_count": 1,
+  "first_failure_ids": [
+    "R2-F17 (baseline-first, wrong sparse fixture)"
+  ],
+  "first_failure_preserved": true,
+  "retests_not_counted_as_new_ids": true,
+  "security_counts": {
+    "PASS": 6,
+    "FAIL": 0,
+    "BLOCKED": 3
+  },
+  "dimensions": {
+    "technical_functionality": "PASS",
+    "isolated_version_compatibility": "PASS (selected local readers only; production constraint still conflicts)",
+    "known_CVE_verification": "PASS (CVE-2026-92287 default mitigation; native coverage not complete)",
+    "native_supply_chain": "BLOCKED",
+    "complete_license_clearance": "BLOCKED",
+    "production_replacement_eligibility": "BLOCKED / not authorized"
+  },
+  "component_decisions": {
+    "PyArrow 26.0.1": "CONDITIONAL",
+    "DuckDB 1.5.6": "CONDITIONAL",
+    "OvertureMaps 2.1.1": "CONDITIONAL",
+    "Windows native dependency closure": "BLOCKED"
+  },
+  "SDK_runtime_sbom_scope": "10 pinned base SDK runtime distributions, 68 PE files, 571 noncode assets, GEOS; not the whole existing project or audit tool environment",
+  "project_bridge_scope": "R2-F17 borrows unchanged original project dependencies read-only via appended site-packages; fixed Arrow remains loaded from R2 env. Imported module files listed separately; not a full clean-room production dependency resolver test.",
+  "root_constraint": "pyarrow<24,>=18",
+  "fixed_version": "26.0.1"
+}

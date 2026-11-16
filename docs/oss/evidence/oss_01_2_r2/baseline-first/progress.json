@@ -1,0 +1,581 @@
+[
+  {
+    "id": "R2-F01",
+    "title": "Fixed cp314 imports and official CLI offline",
+    "status": "PASS",
+    "detail": {
+      "versions": {
+        "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+        "arrow": "23.0.1",
+        "duckdb": "1.5.6",
+        "geos": "3.14.1"
+      },
+      "cli_help": "Usage: cli [OPTIONS] [COMMAND] [ARGS]...\n\nOptions:\n  --version  Show the version and exit.\n  --help     Show this message and exit.\n\nCommands:\n  changelog  Query the GERS changelog for feature changes.\n  download\n  gers       Query the GERS registry for a feature by its GERS ID.\n  releases   Manage and query Overture Maps releases.\n"
+    },
+    "seconds": 0.9234121000044979
+  },
+  {
+    "id": "R2-F02",
+    "title": "Real WKB/CRS/schema/coordinate and geometry audit",
+    "status": "PASS",
+    "detail": {
+      "rows": 11553,
+      "schema": "id: string\ngeometry: binary\ncountry: string\nsources: list<element: struct<property: string, dataset: string, license: string, record_id: string, update_t (... 118 chars omitted)\n  child 0, element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, c (... 103 chars omitted)\n      child 0, property: string\n      child 1, dataset: string\n      child 2, license: string\n      child 3, record_id: string\n      child 4, update_time: string\n      child 5, confidence: double\n      child 6, between: list<element: double>\n          child 0, element: double\n      child 7, provider: string\n      child 8, resource: string\n      child 9, version: string\nsubtype: string\nadmin_level: int32\nclass: string\nnames: struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: (... 159 chars omitted)\n  child 0, primary: string\n  child 1, common: map<string, string ('common')>\n      child 0, common: struct<key: string not null, value: string> not null\n          child 0, key: string not null\n          child 1, value: string\n  child 2, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries (... 87 chars omitted)\n      child 0, element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element (... 72 chars omitted)\n          child 0, variant: string\n          child 1, language: string\n          child 2, perspectives: struct<mode: string, countries: list<element: string>>\n              child 0, mode: string\n              child 1, countries: list<element: string>\n                  child 0, element: string\n          child 3, value: string\n          child 4, between: list<element: double>\n              child 0, element: double\n          child 5, side: string\nwikidata: string\nperspectives: struct<mode: string, countries: list<element: string>>\n  child 0, mode: string\n  child 1, countries: list<element: string>\n      child 0, element: string\nlocal_type: map<string, string ('local_type')>\n  child 0, local_type: struct<key: string not null, value: string> not null\n      child 0, key: string not null\n      child 1, value: string\nregion: string\nhierarchies: list<element: list<element: struct<division_id: string, subtype: string, name: string>>>\n  child 0, element: list<element: struct<division_id: string, subtype: string, name: string>>\n      child 0, element: struct<division_id: string, subtype: string, name: string>\n          child 0, division_id: string\n          child 1, subtype: string\n          child 2, name: string\nparent_division_id: string\nnorms: struct<driving_side: string>\n  child 0, driving_side: string\npopulation: int32\ncapital_division_ids: list<element: string>\n  child 0, element: string\ncapital_of_divisions: list<element: struct<division_id: string, subtype: string>>\n  child 0, element: struct<division_id: string, subtype: string>\n      child 0, division_id: string\n      child 1, subtype: string\ncartography: struct<prominence: int32, min_zoom: int32, max_zoom: int32, sort_key: int32>\n  child 0, prominence: int32\n  child 1, min_zoom: int32\n  child 2, max_zoom: int32\n  child 3, sort_key: int32\nversion: int32\nbbox: struct<xmin: double, xmax: double, ymin: double, ymax: double>\n  child 0, xmin: double\n  child 1, xmax: double\n  child 2, ymin: double\n  child 3, ymax: double\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nschema_versions: '{\"overture-schema-system\": \"2.0.0.post1+main.e6b120a\", ' + 35",
+      "geo": {
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+          "geometry": {
+            "encoding": "WKB",
+            "geometry_types": [
+              "Point"
+            ],
+            "bbox": [
+              -179.9411163330078,
+              -89.99800109863281,
+              179.99063110351562,
+              82.85611724853516
+            ],
+            "covering": {
+              "bbox": {
+                "xmin": [
+                  "bbox",
+                  "xmin"
+                ],
+                "ymin": [
+                  "bbox",
+                  "ymin"
+                ],
+                "xmax": [
+                  "bbox",
+                  "xmax"
+                ],
+                "ymax": [
+                  "bbox",
+                  "ymax"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "crs_semantics": "OGC:CRS84 default (crs member absent)",
+      "null": 0,
+      "empty": 0,
+      "invalid": 0,
+      "bounds": [
+        -2.0938697,
+        47.6506632,
+        -0.38540039631132483,
+        48.126358
+      ]
+    },
+    "seconds": 0.06583140004659072
+  },
+  {
+    "id": "R2-F03",
+    "title": "All real nested fields and exact WKB Arrow/DuckDB parity",
+    "status": "PASS",
+    "detail": {
+      "rows": 11553,
+      "all_21_columns_equal": true,
+      "digest": "18b6cf990ef47b7e5469649874fd5d9c2baa6ff1b160a10b23c7559d211f4a4a",
+      "duckdb_geo_metadata_present": false
+    },
+    "seconds": 24.192130299983546
+  },
+  {
+    "id": "R2-F04",
+    "title": "Space and attribute filtering including empty output",
+    "status": "PASS",
+    "detail": [
+      {
+        "bbox": [
+          -6,
+          41,
+          10,
+          52
+        ],
+        "country": "FR",
+        "count": 11553,
+        "digest": "18b6cf990ef47b7e5469649874fd5d9c2baa6ff1b160a10b23c7559d211f4a4a"
+      },
+      {
+        "bbox": [
+          100,
+          1,
+          104,
+          2
+        ],
+        "country": "SG",
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bbox": null,
+        "country": "FR",
+        "count": 11553,
+        "digest": "18b6cf990ef47b7e5469649874fd5d9c2baa6ff1b160a10b23c7559d211f4a4a"
+      }
+    ],
+    "seconds": 44.42222310003126
+  },
+  {
+    "id": "R2-F05",
+    "title": "Country aggregation",
+    "status": "PASS",
+    "detail": {
+      "FR": 11553
+    },
+    "seconds": 0.10952150000957772
+  },
+  {
+    "id": "R2-F06",
+    "title": "Public official reader local I/O seam parity",
+    "status": "PASS",
+    "detail": {
+      "count": 11553,
+      "schema": "id: string\ngeometry: binary\n  -- field metadata --\n  ARROW:extension:name: 'geoarrow.wkb'\ncountry: string\nsources: list<element: struct<property: string, dataset: string, license: string, record_id: string, update_t (... 118 chars omitted)\n  child 0, element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, c (... 103 chars omitted)\n      child 0, property: string\n      child 1, dataset: string\n      child 2, license: string\n      child 3, record_id: string\n      child 4, update_time: string\n      child 5, confidence: double\n      child 6, between: list<element: double>\n          child 0, element: double\n      child 7, provider: string\n      child 8, resource: string\n      child 9, version: string\nsubtype: string\nadmin_level: int32\nclass: string\nnames: struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: (... 159 chars omitted)\n  child 0, primary: string\n  child 1, common: map<string, string ('common')>\n      child 0, common: struct<key: string not null, value: string> not null\n          child 0, key: string not null\n          child 1, value: string\n  child 2, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries (... 87 chars omitted)\n      child 0, element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element (... 72 chars omitted)\n          child 0, variant: string\n          child 1, language: string\n          child 2, perspectives: struct<mode: string, countries: list<element: string>>\n              child 0, mode: string\n              child 1, countries: list<element: string>\n                  child 0, element: string\n          child 3, value: string\n          child 4, between: list<element: double>\n              child 0, element: double\n          child 5, side: string\nwikidata: string\nperspectives: struct<mode: string, countries: list<element: string>>\n  child 0, mode: string\n  child 1, countries: list<element: string>\n      child 0, element: string\nlocal_type: map<string, string ('local_type')>\n  child 0, local_type: struct<key: string not null, value: string> not null\n      child 0, key: string not null\n      child 1, value: string\nregion: string\nhierarchies: list<element: list<element: struct<division_id: string, subtype: string, name: string>>>\n  child 0, element: list<element: struct<division_id: string, subtype: string, name: string>>\n      child 0, element: struct<division_id: string, subtype: string, name: string>\n          child 0, division_id: string\n          child 1, subtype: string\n          child 2, name: string\nparent_division_id: string\nnorms: struct<driving_side: string>\n  child 0, driving_side: string\npopulation: int32\ncapital_division_ids: list<element: string>\n  child 0, element: string\ncapital_of_divisions: list<element: struct<division_id: string, subtype: string>>\n  child 0, element: struct<division_id: string, subtype: string>\n      child 0, division_id: string\n      child 1, subtype: string\ncartography: struct<prominence: int32, min_zoom: int32, max_zoom: int32, sort_key: int32>\n  child 0, prominence: int32\n  child 1, min_zoom: int32\n  child 2, max_zoom: int32\n  child 3, sort_key: int32\nversion: int32\nbbox: struct<xmin: double, xmax: double, ymin: double, ymax: double>\n  child 0, xmin: double\n  child 1, xmax: double\n  child 2, ymin: double\n  child 3, ymax: double\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nschema_versions: '{\"overture-schema-system\": \"2.0.0.post1+main.e6b120a\", ' + 35",
+      "io_seam_only": true
+    },
+    "seconds": 13.17480069998419
+  },
+  {
+    "id": "R2-F07",
+    "title": "GeoParquet export exact WKB and CRS with explicit adapter",
+    "status": "PASS",
+    "detail": {
+      "arrow": {
+        "sha256": "4f1c9c82e77f17d8f33e099ed032df36671d5427b30d85f1b2dc5a7b10339aa3",
+        "rows": 11553,
+        "geo": {
+          "version": "1.1.0",
+          "primary_column": "geometry",
+          "columns": {
+            "geometry": {
+              "encoding": "WKB",
+              "geometry_types": [
+                "Point"
+              ],
+              "covering": {
+                "bbox": {
+                  "xmin": [
+                    "bbox",
+                    "xmin"
+                  ],
+                  "ymin": [
+                    "bbox",
+                    "ymin"
+                  ],
+                  "xmax": [
+                    "bbox",
+                    "xmax"
+                  ],
+                  "ymax": [
+                    "bbox",
+                    "ymax"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "duckdb": {
+        "sha256": "cf886cbbaa2772fe965d61eee0317dff902780b11ddb8e7de41758fa90376824",
+        "rows": 11553,
+        "geo": {
+          "version": "1.1.0",
+          "primary_column": "geometry",
+          "columns": {
+            "geometry": {
+              "encoding": "WKB",
+              "geometry_types": [
+                "Point"
+              ],
+              "covering": {
+                "bbox": {
+                  "xmin": [
+                    "bbox",
+                    "xmin"
+                  ],
+                  "ymin": [
+                    "bbox",
+                    "ymin"
+                  ],
+                  "xmax": [
+                    "bbox",
+                    "xmax"
+                  ],
+                  "ymax": [
+                    "bbox",
+                    "ymax"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "official": {
+        "sha256": "0e12617581f41c9c97444e451cdf025a5d6f7f82fd774178347c7f5f70a07c1a",
+        "rows": 11553,
+        "geo": {
+          "version": "1.1.0",
+          "primary_column": "geometry",
+          "columns": {
+            "geometry": {
+              "encoding": "WKB",
+              "geometry_types": [
+                "Point"
+              ],
+              "covering": {
+                "bbox": {
+                  "xmin": [
+                    "bbox",
+                    "xmin"
+                  ],
+                  "ymin": [
+                    "bbox",
+                    "ymin"
+                  ],
+                  "xmax": [
+                    "bbox",
+                    "xmax"
+                  ],
+                  "ymax": [
+                    "bbox",
+                    "ymax"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "seconds": 44.177349900011905
+  },
+  {
+    "id": "R2-F08",
+    "title": "Official GeoJSON writer geometry precision and identity",
+    "status": "PASS",
+    "detail": {
+      "count": 20,
+      "exact_double_coordinates": true
+    },
+    "seconds": 0.09584949997952208
+  },
+  {
+    "id": "R2-F09",
+    "title": "Detect official strict/inclusive boundary incompatibility",
+    "status": "PASS",
+    "detail": {
+      "synthetic_boundary_control": true,
+      "baseline_inclusive_count": 1,
+      "official_strict_count": 0,
+      "drop_in_compatible": false,
+      "required_adapter": "Explicit original inclusive predicate, do not use SDK bbox unchanged"
+    },
+    "seconds": 0.0827036999980919
+  },
+  {
+    "id": "R2-F10",
+    "title": "NULL invalid WKB and integer/decimal precision",
+    "status": "PASS",
+    "detail": {
+      "synthetic_only": true,
+      "int64_exact": true,
+      "decimal128_exact": true,
+      "null_preserved": true,
+      "invalid_wkb_not_invented": true
+    },
+    "seconds": 0.08377979998476803
+  },
+  {
+    "id": "R2-F11",
+    "title": "Corruption and missing fields reject",
+    "status": "PASS",
+    "detail": [
+      {
+        "engine": "arrow",
+        "error": "ArrowInvalid"
+      },
+      {
+        "engine": "duckdb",
+        "error": "ArrowInvalid"
+      },
+      {
+        "engine": "official",
+        "error": "ArrowInvalid"
+      },
+      {
+        "missing": "arrow",
+        "error": "ArrowInvalid"
+      },
+      {
+        "missing": "duckdb",
+        "error": "ValueError"
+      }
+    ],
+    "seconds": 0.044749599997885525
+  },
+  {
+    "id": "R2-F12",
+    "title": "Arrow to DuckDB and back",
+    "status": "PASS",
+    "detail": {
+      "bidirectional_exact": true,
+      "geo_metadata_requires_explicit_projection": true
+    },
+    "seconds": 14.278329199994914
+  },
+  {
+    "id": "R2-F13",
+    "title": "Independent concurrent local readers",
+    "status": "PASS",
+    "detail": [
+      {
+        "pid": 33708,
+        "exit": 0,
+        "stdout": "{\"rows\": 11553, \"digest\": \"9ad19d6f0313f580938fdff972ccf68ead802ee190c442ac21d46a9d7a8f01b1\", \"seconds\": 0.9183708000346087, \"cpu_seconds\": 0.921875, \"memory\": {\"peak_working_set_bytes\": 120373248, \"working_set_bytes\": 98385920, \"peak_private_commit_bytes\": 329191424}}\n",
+        "stderr": "",
+        "wall_seconds": 4.6139306999975815
+      },
+      {
+        "pid": 43352,
+        "exit": 0,
+        "stdout": "{\"rows\": 11553, \"digest\": \"9ad19d6f0313f580938fdff972ccf68ead802ee190c442ac21d46a9d7a8f01b1\", \"seconds\": 1.0212617000215687, \"cpu_seconds\": 1.03125, \"memory\": {\"peak_working_set_bytes\": 121679872, \"working_set_bytes\": 99627008, \"peak_private_commit_bytes\": 411090944}}\n",
+        "stderr": "",
+        "wall_seconds": 4.684352999960538
+      }
+    ],
+    "seconds": 4.6867156000225805
+  },
+  {
+    "id": "R2-F14",
+    "title": "Actual exit73 after read and reopen",
+    "status": "PASS",
+    "detail": {
+      "actual_process": {
+        "pid": 41872,
+        "exit": 73,
+        "stdout": "{\"rows_read\": 128, \"marker\": \"READ_OCCURRED_BEFORE_EXIT_73\"}\n",
+        "stderr": "",
+        "wall_seconds": 3.084446199995
+      },
+      "reopened_rows": 11553,
+      "input_sha256_unchanged": true,
+      "scope": "Stateless file reading, not Worker checkpoint recovery"
+    },
+    "seconds": 17.45844010001747
+  },
+  {
+    "id": "R2-F15",
+    "title": "Network and SQLite denied before execution",
+    "status": "PASS",
+    "detail": {
+      "expected_denials": [
+        "OFFLINE:socket.getaddrinfo",
+        "OFFLINE:sqlite3.connect",
+        "unapproved_child",
+        "duckdb_native_external_disabled"
+      ],
+      "guard_events": [
+        "socket.getaddrinfo",
+        "sqlite3.connect"
+      ]
+    },
+    "seconds": 0.07186190003994852
+  },
+  {
+    "id": "R2-F16",
+    "title": "Same cp314 fair repeated local benchmark and resource evidence",
+    "status": "PASS",
+    "detail": {
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\baseline-first\\real-derived-16x.parquet",
+      "file_bytes": 32487697,
+      "rows": 184848,
+      "same_python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+      "same_imports": true,
+      "dataset_kind": "real-public-derived repeated 16x, not 16x distinct official observations",
+      "file_cache": "warm, not purged",
+      "memory_scope": "128MB DuckDB buffer cap, 768MiB measured process acceptance threshold, no hard OS memory limit",
+      "projected_columns": [
+        "id",
+        "geometry",
+        "bbox",
+        "country",
+        "subtype"
+      ],
+      "filter": {
+        "bbox": [
+          -180,
+          -90,
+          180,
+          90
+        ],
+        "country": "FR"
+      },
+      "samples": [
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 13.347490299958736,
+          "cpu_seconds": 13.46875,
+          "memory": {
+            "peak_working_set_bytes": 522477568,
+            "working_set_bytes": 149614592,
+            "peak_private_commit_bytes": 754962432
+          },
+          "engine": "arrow",
+          "iteration": 0,
+          "warmup": true,
+          "wall_seconds": 16.937674799992237
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 12.537545900035184,
+          "cpu_seconds": 12.53125,
+          "memory": {
+            "peak_working_set_bytes": 502444032,
+            "working_set_bytes": 129601536,
+            "peak_private_commit_bytes": 765726720
+          },
+          "engine": "duckdb",
+          "iteration": 0,
+          "warmup": true,
+          "wall_seconds": 15.952745299960952
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 12.868135600001551,
+          "cpu_seconds": 12.890625,
+          "memory": {
+            "peak_working_set_bytes": 523706368,
+            "working_set_bytes": 150839296,
+            "peak_private_commit_bytes": 750190592
+          },
+          "engine": "arrow",
+          "iteration": 1,
+          "warmup": false,
+          "wall_seconds": 16.10882640001364
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 14.14626530004898,
+          "cpu_seconds": 13.875,
+          "memory": {
+            "peak_working_set_bytes": 501194752,
+            "working_set_bytes": 128368640,
+            "peak_private_commit_bytes": 764956672
+          },
+          "engine": "duckdb",
+          "iteration": 1,
+          "warmup": false,
+          "wall_seconds": 17.888248300005216
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 10.949700800003484,
+          "cpu_seconds": 11.09375,
+          "memory": {
+            "peak_working_set_bytes": 521383936,
+            "working_set_bytes": 148508672,
+            "peak_private_commit_bytes": 748544000
+          },
+          "engine": "arrow",
+          "iteration": 2,
+          "warmup": false,
+          "wall_seconds": 14.335561199986842
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 14.473748399992473,
+          "cpu_seconds": 14.078125,
+          "memory": {
+            "peak_working_set_bytes": 502398976,
+            "working_set_bytes": 129585152,
+            "peak_private_commit_bytes": 766439424
+          },
+          "engine": "duckdb",
+          "iteration": 2,
+          "warmup": false,
+          "wall_seconds": 18.31827000004705
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 13.708032199996524,
+          "cpu_seconds": 13.328125,
+          "memory": {
+            "peak_working_set_bytes": 524763136,
+            "working_set_bytes": 151879680,
+            "peak_private_commit_bytes": 756465664
+          },
+          "engine": "arrow",
+          "iteration": 3,
+          "warmup": false,
+          "wall_seconds": 17.18419439997524
+        },
+        {
+          "rows": 184848,
+          "digest": "7964f77863a0e00fe455f94bf23c0899c02b7afa9a9669b0ac6fb38f48119189",
+          "seconds": 13.703844100004062,
+          "cpu_seconds": 13.609375,
+          "memory": {
+            "peak_working_set_bytes": 501407744,
+            "working_set_bytes": 128839680,
+            "peak_private_commit_bytes": 765509632
+          },
+          "engine": "duckdb",
+          "iteration": 3,
+          "warmup": false,
+          "wall_seconds": 17.498983900004532
+        }
+      ],
+      "summary": {
+        "arrow": {
+          "median_seconds": 12.868135600001551,
+          "median_cpu_seconds": 12.890625,
+          "peak_working_set_bytes": 524763136
+        },
+        "duckdb": {
+          "median_seconds": 14.14626530004898,
+          "median_cpu_seconds": 13.875,
+          "peak_working_set_bytes": 502444032
+        }
+      }
+    },
+    "seconds": 138.28434159996687
+  },
+  {
+    "id": "R2-F17",
+    "title": "Unmodified project local selector and OvertureAdapter",
+    "status": "FAIL",
+    "error": "ValueError:Overture schema changed; missing fields: ['addresses', 'basic_category', 'confidence', 'emails', 'operating_status', 'phones', 'sources', 'taxonomy', 'version', 'websites']",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r2\\validate.py\", line 129, in run\n    try:detail=fn();item={'id':id,'title':title,'status':'PASS','detail':detail}\n               ~~^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r2\\validate.py\", line 287, in project_readers\n    adapter_rows=readers.original_adapter(fixture,bbox)\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2\\readers.py\", line 95, in original_adapter\n    return [r.model_dump(mode='json') for r in adapter.iter_places(bbox,'SG','Singapore',limit,64,16)]\n                                               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Thoma\\Codex files\\verdantrock-tech-app\\src\\verdantrock_leads\\providers.py\", line 72, in iter_places\n    raise ValueError(f\"Overture schema changed; missing fields: {sorted(missing)}\")\nValueError: Overture schema changed; missing fields: ['addresses', 'basic_category', 'confidence', 'emails', 'operating_status', 'phones', 'sources', 'taxonomy', 'version', 'websites']\n",
+    "seconds": 2.4181870000320487
+  },
+  {
+    "id": "R2-F18",
+    "title": "CVE default KMS URL forwarding original versus fixed",
+    "status": "PASS",
+    "detail": {
+      "version": "23.0.1",
+      "read_kms_url_default": null,
+      "observed_callback_urls": [
+        "https://fixture.invalid/no-network"
+      ],
+      "file_controlled_url_forwarded": true,
+      "transport": "in-memory base64-only synthetic KmsClient; no socket or token",
+      "scope": "Default forwarding mitigation, not broad encrypted-Parquet security certification"
+    },
+    "seconds": 0.0914609000319615
+  }
+]

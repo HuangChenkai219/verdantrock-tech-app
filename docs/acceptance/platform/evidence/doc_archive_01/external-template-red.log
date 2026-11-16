@@ -1,0 +1,17 @@
+.............................F                                           [100%]
+================================== FAILURES ===================================
+__________ test_external_protected_template_uses_physical_bytes_only __________
+
+tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{ae41fb55-79a0-43e5-a479-ca9676dc5a6d}/Temp/pytest-of-Thoma/pytest-0/test_external_protected_templa0')
+
+    def test_external_protected_template_uses_physical_bytes_only(tmp_path):
+     root=tmp_path/'repo';root.mkdir();template=tmp_path/'workbuddy';template.mkdir()
+     source=template/'view.tsx';source.write_bytes(b'protected external template')
+>    assert _relocator().protected_bytes(source,root,{'originals':[],'edited_documents':[]})==source.read_bytes()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AttributeError: module 'relocate' has no attribute 'protected_bytes'
+
+tests\test_doc_archive.py:167: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_doc_archive.py::test_external_protected_template_uses_physical_bytes_only
+1 failed, 29 passed in 9.77s

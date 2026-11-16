@@ -1,0 +1,33 @@
+{
+  "reviewer": "/root/oss_r2_final_review",
+  "critical": [],
+  "important": [],
+  "minor": [
+    {
+      "issue": "Future fallback selected26.0.0 while source evidence pinned26.0.1",
+      "status": "FIXED",
+      "change": "Freeze26.0.1 explicitly; no network or installations rerun; original executed variant preserved",
+      "evidence": "acquire-before-freezing-selection.py"
+    }
+  ],
+  "independent_checks": {
+    "existing_files": 2881,
+    "expected_doc_changes": 7,
+    "production_pyarrow_files_unchanged": 756,
+    "baseline_first_tests": [
+      17,
+      1
+    ],
+    "fixed_first_tests": [
+      18,
+      0
+    ],
+    "sbom_components": 650,
+    "unique_bom_refs": 651,
+    "dangling_refs": 0,
+    "coverage_tests_pass": 19,
+    "feature_count": 159,
+    "business_acceptance": false
+  },
+  "limits": "One read-only review; no business tests/network/database connections. Final metadata filled by primary; no second review requested."
+}

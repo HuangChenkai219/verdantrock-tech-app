@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="27" time="1.230" timestamp="2026-11-15T23:51:40.314451+08:00" hostname="HUANG219"><testcase classname="tests.test_doc_archive" name="test_category_precedence[OSS-01.2-R1-security-oss]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[D26.6.2-Fix-platform-d-series]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[D3-materials-d-series]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[CRM-02-crm-crm]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[DOC-ARCHIVE-01-documentation-platform]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[M4-Lite-materials-materials]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[TASK5.2.12-leads-lead-collection]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_category_precedence[UNKNOWN-01-unknown-other]" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_report_name_does_not_make_a_formal_acceptance" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_real_acceptance_requires_content_evidence" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_copy_with_link_relocation_keeps_every_non_url_byte" time="0.020" /><testcase classname="tests.test_doc_archive" name="test_collision_never_overwrites_a_different_report" time="0.008" /><testcase classname="tests.test_doc_archive" name="test_status_is_from_verdict_not_arbitrary_test_pass" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_safe_task_identifier_rejects_paths" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_archive_rules_and_acceptance_plan_are_not_completed_reports" time="0.001" /><testcase classname="tests.test_doc_archive" name="test_inline_code_is_not_a_live_link" time="0.006" /><testcase classname="tests.test_doc_archive" name="test_archived_reports_preserve_original_bytes_except_recorded_urls" time="0.141" /><testcase classname="tests.test_doc_archive" name="test_catalog_has_one_row_per_task_and_all_targets_exist" time="0.037" /><testcase classname="tests.test_doc_archive" name="test_historical_failures_and_blocked_sources_stay_visible" time="0.003" /><testcase classname="tests.test_doc_archive" name="test_index_is_rendered_from_reviewed_catalog" time="0.007" /><testcase classname="tests.test_doc_archive" name="test_retirement_requires_explicit_approval" time="0.026"><failure message="ModuleNotFoundError: No module named 'relocate'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_retirement_requires_expli0')
+
+    def test_retirement_requires_explicit_approval(tmp_path):
+     row,old,new=_pair(tmp_path)
+&gt;    with pytest.raises(PermissionError):_relocator().retire_single(row,tmp_path,approved=False)
+                                         ^^^^^^^^^^^^
+
+tests\test_doc_archive.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _relocator():
+     sys.path.insert(0,str(MODULE.parent))
+&gt;    import relocate
+E    ModuleNotFoundError: No module named 'relocate'
+
+tests\test_doc_archive.py:95: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_retirement_refuses_changed_canonical" time="0.019"><failure message="ModuleNotFoundError: No module named 'relocate'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_retirement_refuses_change0')
+
+    def test_retirement_refuses_changed_canonical(tmp_path):
+     row,old,new=_pair(tmp_path);new.write_bytes(b'tampered')
+&gt;    with pytest.raises(ValueError):_relocator().retire_single(row,tmp_path,approved=True)
+                                    ^^^^^^^^^^^^
+
+tests\test_doc_archive.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _relocator():
+     sys.path.insert(0,str(MODULE.parent))
+&gt;    import relocate
+E    ModuleNotFoundError: No module named 'relocate'
+
+tests\test_doc_archive.py:95: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_retirement_refuses_original_drift" time="0.016"><failure message="ModuleNotFoundError: No module named 'relocate'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_retirement_refuses_origin0')
+
+    def test_retirement_refuses_original_drift(tmp_path):
+     row,old,new=_pair(tmp_path);old.write_bytes(b'unexpected edit')
+&gt;    with pytest.raises(ValueError):_relocator().retire_single(row,tmp_path,approved=True)
+                                    ^^^^^^^^^^^^
+
+tests\test_doc_archive.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _relocator():
+     sys.path.insert(0,str(MODULE.parent))
+&gt;    import relocate
+E    ModuleNotFoundError: No module named 'relocate'
+
+tests\test_doc_archive.py:95: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_retirement_keeps_one_file_and_can_restore_original_bytes" time="0.016"><failure message="ModuleNotFoundError: No module named 'relocate'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_retirement_keeps_one_file0')
+
+    def test_retirement_keeps_one_file_and_can_restore_original_bytes(tmp_path):
+     row,old,new=_pair(tmp_path);expected=old.read_bytes()
+&gt;    _relocator().retire_single(row,tmp_path,approved=True)
+     ^^^^^^^^^^^^
+
+tests\test_doc_archive.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _relocator():
+     sys.path.insert(0,str(MODULE.parent))
+&gt;    import relocate
+E    ModuleNotFoundError: No module named 'relocate'
+
+tests\test_doc_archive.py:95: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_retirement_rejects_outside_root_paths" time="0.017"><failure message="ModuleNotFoundError: No module named 'relocate'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_retirement_rejects_outsid0')
+
+    def test_retirement_rejects_outside_root_paths(tmp_path):
+     row,old,new=_pair(tmp_path);row['path']='../outside.md'
+&gt;    with pytest.raises(ValueError):_relocator().retire_single(row,tmp_path,approved=True)
+                                    ^^^^^^^^^^^^
+
+tests\test_doc_archive.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _relocator():
+     sys.path.insert(0,str(MODULE.parent))
+&gt;    import relocate
+E    ModuleNotFoundError: No module named 'relocate'
+
+tests\test_doc_archive.py:95: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_repointing_changes_only_approved_target" time="0.009"><failure message="TypeError: relocate_links() got an unexpected keyword argument 'only_mapped'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_repointing_changes_only_a0')
+
+    def test_repointing_changes_only_approved_target(tmp_path):
+     root=tmp_path;source=root/'plan.md';old=root/'old.md';old.write_text('old');new=root/'new.md';new.write_text('new');other=root/'other.md';other.write_text('other')
+     raw=f'[approved](old.md)\n[other](&lt;{other.as_posix()}&gt;)\n'.encode()
+&gt;    revised,patches=archive.relocate_links(raw,source,source,root,{str(old.resolve()):new},only_mapped=True)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    TypeError: relocate_links() got an unexpected keyword argument 'only_mapped'
+
+tests\test_doc_archive.py:133: TypeError</failure></testcase><testcase classname="tests.test_doc_archive" name="test_restoration_rejects_tampered_canonical" time="0.019"><failure message="ModuleNotFoundError: No module named 'relocate'">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{95d3b5ff-1556-41c4-bb5b-ded2037f1447}/Temp/pytest-of-Thoma/pytest-0/test_restoration_rejects_tampe0')
+
+    def test_restoration_rejects_tampered_canonical(tmp_path):
+&gt;    row,old,new=_pair(tmp_path);_relocator().retire_single(row,tmp_path,approved=True);new.write_bytes(b'tampered')
+                                 ^^^^^^^^^^^^
+
+tests\test_doc_archive.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _relocator():
+     sys.path.insert(0,str(MODULE.parent))
+&gt;    import relocate
+E    ModuleNotFoundError: No module named 'relocate'
+
+tests\test_doc_archive.py:95: ModuleNotFoundError</failure></testcase></testsuite></testsuites>
