@@ -382,6 +382,8 @@ class WorkerService:
         return json.loads(row[0]) if row else dict(automatic_enabled=True,revision='0')
 
     def _authorization(self,con,row,*,starting=False):
+        from .observed_live import PREFIX
+        from .contracts import AcraCObservedAuthorization
         if self._governed(con):
             if self.execution_fence is None:raise WorkerError('real_network_disabled')
             return self.execution_fence.authorize_run(con,row)
@@ -415,7 +417,9 @@ class WorkerService:
         g=con.execute('SELECT * FROM worker_authorizations WHERE id=?',(row['authorization_id'],)).fetchone()
         if not g:raise WorkerError('authorization_missing')
         pinned=spec.provider=='sg_acra' and str(row['authorization_id']).startswith('acra_c_download_')
-        grant_type = AcraCDownloadAuthorization if pinned else DevWebsiteAuthorization if spec.provider == DEV_WEBSITE_PROVIDER else StandingAuthorization
+        observed=spec.provider=='sg_acra' and str(row['authorization_id']).startswith(PREFIX)
+        grant_type = (AcraCObservedAuthorization if observed else AcraCDownloadAuthorization if pinned
+                      else DevWebsiteAuthorization if spec.provider == DEV_WEBSITE_PROVIDER else StandingAuthorization)
         grant=grant_type.model_validate_json(g['grant_json']);now=self.clock()
         if grant_type is DevWebsiteAuthorization:
             self._live_website_registry().verify_grant(grant)
@@ -429,12 +433,16 @@ class WorkerService:
             if type(self.provider_registry) is OwnerCsvRegistry:self.provider_registry.authorize_run(row)
             if grant.license_version!=self.provider_registry.adapter.permission_version:raise WorkerError('source_rights')
         source=con.execute('SELECT * FROM worker_sources WHERE provider=?',(spec.provider,)).fetchone()
-        if pinned:
+        if pinned or observed:
             from types import SimpleNamespace
             transport=self._acra_pilot_transport()
-            if transport is None or not transport.pinned:raise WorkerError('real_network_disabled')
+            if transport is None or not (transport.observed if observed else transport.pinned):
+                raise WorkerError('real_network_disabled')
             scope,_=transport.approval.validate(SimpleNamespace(execution_id=row['id'],run=dict(row),service=self))
-            if scope['binding_sha256']!=grant.pinned_version:raise WorkerError('source_version_changed')
+            if pinned and scope['binding_sha256']!=grant.pinned_version:raise WorkerError('source_version_changed')
+            if observed and (p['enabled'] or p['authorization_id'] is not None
+                    or grant.valid_until!=datetime.fromisoformat(scope['valid_until'])):
+                raise WorkerError('authorization_scope')
         elif not source or not source['approved'] or source['license_version']!=grant.license_version:raise WorkerError('source_rights')
         if starting and not row['started_at']:
             previous=con.execute('SELECT started_at FROM worker_runs WHERE authorization_id=? AND started_at IS NOT NULL ORDER BY started_at DESC',
@@ -547,6 +555,7 @@ class WorkerService:
             if run['status']!='queued' or run['started_at'] is not None or run['external_pending']:
                 return None
             transport.check(SimpleNamespace(execution_id=execution_id,run=run,service=self))
+            if resume_observed and transport.observed:raise WorkerError('unsafe_resume')
         if resume_observed:
             return self._claim_observed_reconciliation(worker_id,execution_id,lease_seconds)
         with self.store.queue_write('claim') as con:
@@ -697,8 +706,10 @@ class WorkerService:
         used=0 if self._governed(con) else con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(r['id'],)).fetchone()[0]
         count=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(r['id'],)).fetchone()[0]
         transport=self._acra_pilot_transport()
-        acra_live=bool(transport and transport.pinned and not transport.synthetic
-                       and str(r['authorization_id']).startswith('acra_c_download_'))
+        from .observed_live import PREFIX
+        acra_live=bool(transport and not transport.synthetic and (
+            transport.pinned and str(r['authorization_id']).startswith('acra_c_download_')
+            or transport.observed and str(r['authorization_id']).startswith(PREFIX)))
         pinned_detail = None
         if transport and transport.pinned and transport.scope and transport.scope['execution_id']==r['id']:
             from .provider_accounting import pinned_receipt_detail

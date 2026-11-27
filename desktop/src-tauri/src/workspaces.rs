@@ -18,6 +18,7 @@ pub enum WorkspaceRequest {
     AcraRightsStatus {},
     AcraRightsApprove { country: String, local_only: bool },
     AcraRightsRevoke { revision_id: String },
+    AcraObservedExecute {},
 }
 
 static COMMAND_LOCK: Mutex<()> = Mutex::new(());
@@ -272,6 +273,7 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
         },
         WorkspaceRequest::AcraRightsRevoke { revision_id } => identifier(revision_id)
             .map(|_| vec!["--revoke".into(),revision_id.clone()]),
+        WorkspaceRequest::AcraObservedExecute {} => Ok(vec!["--execute-observed".into()]),
         _ => return None,
     })
 }
@@ -300,7 +302,12 @@ fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
         return Ok(json!({"state":value["rights"]["status"],"revision_id":value["rights"]["current_revision"],
             "retention":value["scope"]["proposed_retention"],"review_days":value["scope"]["proposed_review_days"],
             "columns":value["scope"]["columnNames"],"filters":value["scope"]["filters"],
-            "budget":value["local_utc_day"],"blockers":value["blockers"]}));
+            "budget":value["local_utc_day"],"blockers":value["blockers"],
+            "execution_ready":value["status"]=="AWAITING_EXECUTION_APPROVAL",
+            "last_execution":value["last_execution"]}));
+    }
+    if args[0] == "--execute-observed" {
+        return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"error":value["error"]}));
     }
     Ok(json!({"state":value["state"],"revision_id":value["revision_id"]}))
 }
@@ -338,6 +345,9 @@ mod tests {
         let invalid=parse(json!({"operation":"acra_rights_revoke","revision_id":"../other"}));
         assert!(rights_arguments(&invalid).unwrap().is_err());
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_rights_status","script":"other.py"})).is_err());
+        let execute = parse(json!({"operation":"acra_observed_execute"}));
+        assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--execute-observed"]);
+        assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_observed_execute","approved":true})).is_err());
     }
     #[test]
     fn closed_workspace_commands_reject_paths_roles_programs_and_shell() {

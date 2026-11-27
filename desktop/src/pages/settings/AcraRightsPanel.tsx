@@ -7,9 +7,10 @@ import {useScopedLoad} from '../../system/client';
 
 type Status={state:string;revision_id:string|null;columns:string[];filters:{columnName:string;value:string}[];
   retention:{metadata_days:number;csv_hours:number;candidate_days:number;review_days:number;audit_days:number};
-  review_days:number;budget:{remaining:number;maximum:number};blockers:string[]};
+  review_days:number;budget:{remaining:number;maximum:number};blockers:string[];execution_ready:boolean;
+  last_execution:{execution_id:string;status:string;error:string|null}|null};
 type Command={operation:'acra_rights_status'}|{operation:'acra_rights_approve';country:string;local_only:true}
-  |{operation:'acra_rights_revoke';revision_id:string};
+  |{operation:'acra_rights_revoke';revision_id:string}|{operation:'acra_observed_execute'};
 const outcomes:Record<string,string>={approved:'权利修订已批准',revoked:'权利修订已撤销',cancelled:'已取消'};
 
 async function invoke<T>(request:Command):Promise<T>{
@@ -32,8 +33,10 @@ export function AcraRightsPanel(){
   const execute=async(request:Command)=>{
     setBusy(true);setError(null);setOutcome('');
     try{
-      const receipt=await invoke<{state:string}>(request);
-      setOutcome(outcomes[receipt.state]??'请刷新查询权利状态');
+      const receipt=await invoke<{state:string;execution_id?:string;error?:string}>(request);
+      setOutcome(receipt.execution_id
+        ? `执行 ${receipt.execution_id} · ${receipt.state}${receipt.error?' · '+receipt.error:''}`
+        : outcomes[receipt.state]??'请刷新查询权利状态');
     }catch(e){setError(normalizeFault(e));}
     finally{setBusy(false);status.refresh();}
   };
@@ -62,6 +65,13 @@ export function AcraRightsPanel(){
           {current.revision_id&&<button className="btn btn--danger" type="button" disabled={busy}
             onClick={()=>void execute({operation:'acra_rights_revoke',revision_id:current.revision_id!})}>复核并撤销</button>}
         </div>
+        <div className="toolbar">
+          <button className="btn" type="button" disabled={busy||!current.execution_ready}
+            onClick={()=>void execute({operation:'acra_observed_execute'})}>审阅并执行一次 ACRA C 采集</button>
+          {!current.execution_ready&&current.blockers.length>0&&<span>{current.blockers.join('、')}</span>}
+        </div>
+        {current.last_execution&&<p>最近一次执行 {current.last_execution.execution_id} · {current.last_execution.status}
+          {current.last_execution.error?' · '+current.last_execution.error:''}</p>}
       </>}
     </>}
   </section>;

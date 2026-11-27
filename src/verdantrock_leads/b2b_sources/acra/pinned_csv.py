@@ -4,7 +4,7 @@ from datetime import date
 import io
 import re
 
-from .adapter import valid_uen
+from .adapter import missing_registry_text, valid_uen
 from .filtered_download import CANDIDATE_COLUMNS
 from .filtered_transport import FilteredDownloadError
 
@@ -71,11 +71,14 @@ def validate_capture_projection(content, columns, maximum_bytes, maximum_rows, *
         _validate_filters(cells, line)
 
 
-def validate_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding=''):
+def validate_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding='',
+                  allow_missing_secondary_markers=False):
     rows = []
     seen = set()
     for line, cells in _projected_rows(content,columns,maximum_bytes,maximum_rows,media=media,encoding=encoding):
-        _validate_cells(cells, line, seen)
+        _validate_cells(cells, line, seen,allow_missing_secondary_markers=allow_missing_secondary_markers)
+        if allow_missing_secondary_markers and missing_registry_text(cells[7]):
+            cells[7]=cells[8]=''
         seen.add(cells[0])
         rows.append(dict(zip(COLUMNS, cells)))
     return rows
@@ -87,7 +90,7 @@ def _validate_filters(cells, line):
             raise CsvRejected('filter_unverified','filters',line=line,field=COLUMNS[index],count=len(cells))
 
 
-def _validate_cells(cells, line, seen):
+def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers):
     def reject(code, stage, index):
         raise CsvRejected(code, stage, line=line, field=COLUMNS[index], count=len(cells))
 
@@ -98,7 +101,10 @@ def _validate_cells(cells, line, seen):
     if cells[0] in seen:
         reject('duplicate_uen', 'deduplication', 0)
     _validate_filters(cells, line)
-    if cells[7] and not re.fullmatch(r'[0-9]{5}', cells[7]):
+    if allow_missing_secondary_markers and missing_registry_text(cells[7]):
+        if not missing_registry_text(cells[8]):
+            reject('invalid_ssic', 'secondary_pair', 8)
+    elif cells[7] and not re.fullmatch(r'[0-9]{5}', cells[7]):
         reject('invalid_ssic', 'field_type', 7)
     if cells[4]:
         try:
@@ -111,5 +117,5 @@ def _validate_cells(cells, line, seen):
     for index, value in enumerate(cells):
         # The existing registry adapter rejects large values and control characters.
         value = value.strip()
-        if len(value) > (500 if index == 1 else 1000) or any(ord(char) < 32 for char in value):
+        if len(value) > (500 if index == 1 else 1000) or any(ord(char) < 32 for char in cells[index]):
             reject('invalid_registry_row', 'field_type', index)

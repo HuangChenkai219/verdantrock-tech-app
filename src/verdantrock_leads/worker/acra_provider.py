@@ -65,6 +65,7 @@ class AcraProvider:
         self.store,self.engine,self.legacy,self.config,self.transport=store,engine,legacy,config,transport
         self.observed_pilot = None
         self.observed_rights_registry = None
+        self.observed_store_seal = None
         self.database=Path(engine.url.database).resolve()
         for path in (store.path,self.database):protect(path)
         if store.path.resolve()==Path(config.database).resolve():raise WorkerError('protected_database')
@@ -75,7 +76,7 @@ class AcraProvider:
         from .observed_acra import ObservedPilot, register_fixture
 
         if (type(self.transport) is not OfflineAcraTransport or type(pilot) is not ObservedPilot
-                or self.observed_pilot is not None):
+                or self.observed_pilot is not None or pilot.live):
             raise WorkerError('real_network_disabled')
         register_fixture(self,service,pilot)
         self.observed_pilot = pilot
@@ -99,8 +100,9 @@ class AcraProvider:
             from .acra_pilot import DATASET_ID
             if (selection.shard,selection.dataset_id,selection.side,selection.code)!=('C',DATASET_ID,'primary','23951') or spec.limits.max_cost_usd!=0:
                 raise WorkerError('authorization_scope')
+        observed=type(self.transport) is FilteredDownloadTransport and self.transport.observed
         pinned=type(self.transport) is FilteredDownloadTransport and self.transport.pinned
-        origin='official_page' if pinned else 'official_api'
+        origin='official_page' if pinned or observed else 'official_api'
         if (selection.dataset_id!=dataset['dataset_id'] or dataset['origin']!=origin
             or dataset['status'] in {'retired','not_in_latest_catalog'}):raise WorkerError('authorization_scope')
         from ..b2b_sources.acra.batch import rules
@@ -110,8 +112,10 @@ class AcraProvider:
         route=self.router.config.providers.get('sg_acra')
         if (not region or region.country_code!='SG' or not route or not route.enabled or route.terms_review!='permitted'
             or 'registry_identity' not in route.capabilities):raise WorkerError('source_rights')
-        if not all(getattr(self.legacy.rights,k)=='permitted' for k in
-            ('commercial_internal','b2b_prospecting','crm_storage','retention')):raise WorkerError('source_rights')
+        policy=('commercial_internal','b2b_prospecting','retention') if observed else (
+            'commercial_internal','b2b_prospecting','crm_storage','retention')
+        if not all(getattr(self.legacy.rights,k)=='permitted' for k in policy):
+            raise WorkerError('source_rights')
         if spec.limits.max_requests>6 or spec.limits.max_records>20:raise WorkerError('resource_limit')
         if len({Path(worker_path).resolve(),self.store.path.resolve(),self.database})!=3:raise WorkerError('protected_database')
 
@@ -121,6 +125,8 @@ class AcraProvider:
         if self.observed_pilot is not None:
             from .observed_acra import ObservedExecution
             return ObservedExecution(self, context).execute()
+        if type(self.transport) is FilteredDownloadTransport and self.transport.observed:
+            raise WorkerError('real_network_disabled')
         service=context.service;identity=context.execution_id
         pilot=type(self.transport) is FilteredDownloadTransport
         pinned=pilot and self.transport.pinned

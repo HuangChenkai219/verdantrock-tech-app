@@ -45,10 +45,11 @@ def expiry_policy(ceiling, requested=None):
 
 
 class CandidateStore:
-    def __init__(self, path, *, clock=None, require_revision=None):
+    def __init__(self, path, *, clock=None, require_revision=None, observed_seal=None):
         self.path = Path(path).absolute()
         self.clock = clock or (lambda:datetime.now(timezone.utc))
         self.require_revision = require_revision
+        self.observed_seal = observed_seal
         if self.path.name!=FILENAME or self.path.resolve()!=self.path or not self.path.is_file():
             raise CandidateError('candidate_store_unavailable',503)
 
@@ -62,9 +63,15 @@ class CandidateStore:
             raise CandidateError('acra_candidate_rights_unverified',403)
 
     @contextmanager
-    def connect(self, *, write=False):
-        if write and self.path.is_relative_to(DATA_ROOT.resolve()):
-            raise CandidateError('candidate_store_read_only',403)
+    def connect(self, *, write=False, expiry_cleanup=False):
+        sealed = write and self.path.is_relative_to(DATA_ROOT.resolve())
+        if sealed:
+            from .observed_stores import ObservedStoreSeal
+
+            if type(self.observed_seal) is not ObservedStoreSeal or self.path!=self.observed_seal.candidate:
+                raise CandidateError('candidate_store_read_only',403)
+            if not expiry_cleanup:
+                self._check_revision()
         connection=sqlite3.connect(self.path.as_uri()+('?mode=rw' if write else '?mode=ro'),uri=True,timeout=5)
         connection.row_factory=sqlite3.Row
         connection.execute('PRAGMA foreign_keys=ON')
@@ -72,6 +79,8 @@ class CandidateStore:
             if write:
                 connection.execute('PRAGMA secure_delete=ON')
                 connection.execute('BEGIN IMMEDIATE')
+                if sealed:
+                    self.observed_seal.check_candidate(connection,self.path)
             yield connection
             if write:connection.commit()
         except BaseException:
@@ -347,7 +356,7 @@ class CandidateStore:
         errors=[]
         expired_metadata=[]
         operation_id=operation_id or str(uuid4())
-        with self.connect(write=True) as con:
+        with self.connect(write=True,expiry_cleanup=True) as con:
             existing=con.execute('SELECT counts_json FROM acra_c_retention_events WHERE id=?',(operation_id,)).fetchone()
             if existing:return json.loads(existing[0])
             con.execute('INSERT INTO acra_c_retention_events VALUES(?,?,?,?)',
@@ -391,7 +400,7 @@ class CandidateStore:
             counts['csv']=e.receipt['removed_count']
             errors.append(e.receipt['failure'])
         result=dict(counts=counts,errors=errors,status='partial' if errors else 'completed')
-        with self.connect(write=True) as con:
+        with self.connect(write=True,expiry_cleanup=True) as con:
             con.execute('UPDATE acra_c_retention_events SET code=?,counts_json=? WHERE id=?',
                         (result['status'],json_text(result),operation_id))
         return result

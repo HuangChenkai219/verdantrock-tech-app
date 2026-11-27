@@ -1,4 +1,4 @@
-"""Single-run ACRA C protocol, admitted only with an inert fixture transport."""
+"""Single-run ACRA C observed binding with fixture and attended transport admission."""
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
@@ -13,7 +13,7 @@ from ..b2b_sources.acra.content_screening import require_screened_rows
 from ..b2b_sources.acra.filtered_transport import DATASET_ID, FilteredDownloadClient, FilteredDownloadError
 from ..b2b_sources.acra.observed_binding import COLUMNS, MODE, ObservedSnapshot, compare_observations, digest, observe
 from ..b2b_sources.acra.pilot_rights import CandidateObservationRights
-from ..b2b_sources.acra.pinned_csv import validate_rows
+from ..b2b_sources.acra.pinned_csv import CsvRejected, validate_rows
 from ..b2b_sources.acra.pinned_csv_evidence import read_observed_response, retain_response
 from ..b2b_sources.acra.rights_revisions import RightsError
 from ..b2b_sources.acra.version_binding import authorize_versions, reserve_version_call
@@ -69,6 +69,15 @@ class ObservedPilot:
     rights_json: str
     expires_at: datetime
     rights_revision_id: str | None = None
+    approved_owner_scope: str | None = None
+
+    @property
+    def live(self):
+        return self.approved_owner_scope is not None
+
+    @property
+    def seal(self):
+        return self.approved_owner_scope or digest(self.scope())
 
     @classmethod
     def for_fixture(cls, service, run, operation_id, legacy, *, expires_at):
@@ -81,11 +90,13 @@ class ObservedPilot:
                    run['scope_hash'],run['authorization_id'],rights.model_dump_json(),expires_at)
 
     def scope(self):
-        return dict(mode=MODE, synthetic=True, execution_id=self.execution_id, operation_id=self.operation_id,
+        value = dict(mode=MODE, synthetic=not self.live, execution_id=self.execution_id, operation_id=self.operation_id,
                     plan_id=self.plan_id, worker_authority=self.worker_authority, worker_scope=self.worker_scope,
                     authorization_id=self.authorization_id, rights_revision=self.rights_revision_id or digest(json.loads(self.rights_json)),
                     expires_at=self.expires_at.isoformat(), dataset_id=DATASET_ID, columns=list(COLUMNS),
-                    filters=['23951','Local Company','Live Company'], limits=LIMITS, candidate_storage='fixture_only')
+                    filters=['23951','Local Company','Live Company'], limits=LIMITS,
+                    candidate_storage='isolated_dev_local' if self.live else 'fixture_only')
+        return value | {'approved_owner_scope':self.approved_owner_scope} if self.live else value
 
 
 class ObservedRequestAuthority(RequestAuthority):
@@ -151,6 +162,7 @@ def read_receipt(store, identity):
 class ObservedExecution:
     def __init__(self, adapter, context):
         from .acra_provider import OfflineAcraTransport
+        from .acra_pilot import FilteredDownloadTransport
 
         self.adapter,self.context,self.pilot = adapter,context,adapter.observed_pilot
         self.clock = context.service.clock
@@ -158,7 +170,7 @@ class ObservedExecution:
         self.rights = CandidateObservationRights.model_validate_json(self.pilot.rights_json)
         self.rights_registry = adapter.observed_rights_registry
         self.scope = self.pilot.scope()
-        self.owner_hash = digest(self.scope)
+        self.owner_hash = self.pilot.seal
         self.store = BatchStore(adapter.store.path)
         self.child = CHILD_PREFIX+stable_id(MODE,context.service.authority_id,self.identity)
         self.authority = ObservedRequestAuthority(self,self.store,self.child)
@@ -168,7 +180,12 @@ class ObservedExecution:
             max_download_bytes=LIMITS['bytes'],max_records_per_task=LIMITS['rows'],min_interval_seconds=13))
         self.phase = BEFORE
         self.ticket = None
-        if type(adapter.transport) is not OfflineAcraTransport:
+        if self.pilot.live:
+            if type(adapter.transport) is not FilteredDownloadTransport or not adapter.transport.observed:
+                raise WorkerError('real_network_disabled')
+            adapter.transport.bind(context)
+            adapter.transport.observed_flow=self
+        elif type(adapter.transport) is not OfflineAcraTransport:
             raise WorkerError('real_network_disabled')
         self.client = FilteredDownloadClient(reserve=self.reserve,finish=self.finish,session=adapter.transport,
             dataset_id=DATASET_ID,side='primary',code='23951',maximum_requests=6,
@@ -188,18 +205,26 @@ class ObservedExecution:
         service=self.context.service
         select=spec.acra_selection
         protocol=self.store.path.resolve()
+        if self.pilot.live:
+            scope,_=self.adapter.transport.approval.validate(self.context)
+            target_valid=(self.owner_hash==scope['owner_scope_sha256']
+                          and self.adapter.observed_store_seal.value==scope['seal']
+                          and self.store.path==self.adapter.observed_store_seal.protocol)
+        else:
+            target_valid=(self.pilot.authorization_id.startswith('m2_fixture_')
+                          and not protocol.is_relative_to((ROOT/'data').resolve())
+                          and Path(service.path).resolve().parent==protocol.parent)
         if (self.identity!=self.pilot.execution_id or run['plan_id']!=self.pilot.plan_id
                 or run['authorization_id']!=self.pilot.authorization_id or run['scope_hash']!=self.pilot.worker_scope
-                or not self.pilot.authorization_id.startswith('m2_fixture_')
+                or not target_valid
                 or self.pilot.worker_authority!=service.authority_id or run['occurrence_key']!='manual:'+self.pilot.operation_id
                 or run['trigger_kind']!='manual' or spec.scope.providers!=['sg_acra']
                 or not select or (select.shard,select.dataset_id,select.side,select.code)!=('C',DATASET_ID,'primary','23951')
                 or spec.limits.max_cost_usd!=0 or spec.limits.max_bytes!=LIMITS['bytes']
                 or spec.limits.max_records!=LIMITS['rows'] or spec.limits.max_requests!=LIMITS['total_requests']
                 or protocol.name!=PILOT_PROTOCOL_DB or self.adapter.database.name!=PILOT_CANDIDATE_DB
-                or protocol.is_relative_to((ROOT/'data').resolve())
-                or protocol.parent!=self.adapter.database.parent or Path(service.path).resolve().parent!=protocol.parent
-                or not self.store.dataset('C')['synthetic']):
+                or protocol.parent!=self.adapter.database.parent
+                or bool(self.store.dataset('C')['synthetic'])==self.pilot.live):
             raise WorkerError('authorization_scope')
         if self.clock()>=self.pilot.expires_at:
             raise WorkerError('authorization_expired')
@@ -224,6 +249,14 @@ class ObservedExecution:
 
     def prepare(self):
         run=self.context.run
+        if self.pilot.live:
+            from ..b2b_sources.acra.pinned_csv_evidence import CleanupRejected, maintain_directory
+
+            self.adapter.observed_store_seal.validate()
+            try:
+                maintain_directory(self.store.path,execution_id=self.identity)
+            except CleanupRejected as error:
+                raise WorkerError(error.code) from None
         with self.context.service.store.queue_write('request') as con:
             self.context.service._checked(con,self.identity,self.context.token)
             existing = con.execute('SELECT child_authorization_id,binding_hash FROM worker_provider_runs WHERE run_id=?',
@@ -231,13 +264,14 @@ class ObservedExecution:
             if not existing or tuple(existing)!=(self.child,self.owner_hash):
                 raise WorkerError('authorization_scope')
         auth=authorize_versions(self.store,self.config,dict(kind='acra_versions_v1',authorization_id=self.child,
-            execution_id=self.identity,actor='synthetic-observed-worker',
-            reference='Observed C synthetic delegation; canonical spending is in Worker UsageLedger.',
+            execution_id=self.identity,actor='observed-worker' if self.pilot.live else 'synthetic-observed-worker',
+            reference=('Observed C delegation; canonical spending is in Worker UsageLedger.' if self.pilot.live else
+                       'Observed C synthetic delegation; canonical spending is in Worker UsageLedger.'),
             issued_at=run['created_at'],selections=[run['spec']['acra_selection']],maximum_requests=6,
             maximum_requests_per_task=6,maximum_polls_per_task=2,maximum_download_bytes=LIMITS['bytes'],
             maximum_records_per_task=LIMITS['rows'],ssic_version=self.config.ssic_version,
             rule_version=self.config.rule_version,entity_type='Local Company',active_only=True,live_company_only=True),
-            synthetic=True)
+            synthetic=not self.pilot.live,pilot_bound=self.pilot.live)
         with self.store.connect(write=True) as con:
             row=con.execute('SELECT scope_json FROM observed_c_runs WHERE execution_id=?',(self.identity,)).fetchone()
             scope=encoded(self.scope)
@@ -253,7 +287,8 @@ class ObservedExecution:
         ticket,delay=reserve_version_call(self.store,self.child,0,operation,phase=self.phase,config=self.config,clock=self.clock)
         self.ticket=ticket
         self.delay(max(delay,self.authority.cooldown(ticket)))
-        self.authority.start(ticket)
+        if not self.pilot.live:
+            self.authority.start(ticket)
         with self.store.connect(write=True) as con:
             scheduled=con.execute('SELECT started_at FROM calls WHERE id=?',(ticket,)).fetchone()[0]
             at=self.clock()
@@ -387,7 +422,11 @@ class ObservedExecution:
         try:
             self.screen_csv(raw,response)
         except FilteredDownloadError as error:
-            self.mark(file_rejected=error.code,raw_sha256=sha,file_bytes=len(raw))
+            diagnostic=dict(file_rejected=error.code,raw_sha256=sha,file_bytes=len(raw))
+            if isinstance(error,CsvRejected):
+                diagnostic['rejection']={key:error.rejection[key] for key in
+                    ('stage','line','field','actual_fields','expected_fields')}
+            self.mark(**diagnostic)
             raise
         # The evidence wrapper binds its manifest to the first observation, not the final snapshot.
         pre_id=stable_id(MODE,'before',self.identity)
@@ -405,7 +444,8 @@ class ObservedExecution:
 
     def screen_csv(self, raw, proof):
         rows=validate_rows(raw,list(COLUMNS),LIMITS['bytes'],LIMITS['rows'],
-                           media=proof['content_type'],encoding=proof['content_encoding'])
+                           media=proof['content_type'],encoding=proof['content_encoding'],
+                           allow_missing_secondary_markers=True)
         require_screened_rows(rows,ssic_rules=self.adapter.legacy.ssic.versions[self.config.ssic_version])
         return rows
 
@@ -450,10 +490,10 @@ class ObservedExecution:
         binding=digest(dict(mode=MODE,snapshot=snapshot,usage=usage))
         source=dict(snapshot_id=snapshot['snapshot_id'],binding_sha256=binding,execution_id=self.identity,
                     source_provider='sg_acra',dataset_id=DATASET_ID,attribution='ACRA / data.gov.sg',
-                    license_url=self.rights.grant.license_url,usage_ids=usage,synthetic=True)
+                    license_url=self.rights.grant.license_url,usage_ids=usage,synthetic=not self.pilot.live)
         value=dict(snapshot={**snapshot,'binding_sha256':binding},source_receipt={**source,'receipt_id':digest(source)},
             comparison=disposition,candidate_contract=dict(accepted=True,committed=False,row_count=len(rows),
-                candidate_destination='isolated_fixture_only',crm=False))
+                candidate_destination='isolated_dev_local' if self.pilot.live else 'isolated_fixture_only',crm=False))
         self.persist_receipt(value)
         self.receive_candidates(value, raw, proof)
         return self.result('completed',count=len(rows))
@@ -464,12 +504,13 @@ class ObservedExecution:
         try:
             registry=self.rights_registry
             store=CandidateStore(self.adapter.database,clock=self.clock,
+                observed_seal=self.adapter.observed_store_seal if self.pilot.live else None,
                 require_revision=(lambda revision:registry.require(revision).revision_id) if registry else None)
             if not store.installed():
                 with self.context.service.store.connect() as con:
                     intended=con.execute("SELECT 1 FROM worker_steps WHERE run_id=? AND step_key LIKE 'candidate-intent:%'",
                                          (self.identity,)).fetchone()
-                if intended:raise WorkerError('unsafe_resume')
+                if intended or self.pilot.live:raise WorkerError('unsafe_resume')
                 return  # Existing .12 synthetic fixture with receipt-contract validation only.
             # Match the persisted SourceReceipt; no caller can replace the in-memory result.
             if read_receipt(self.store,self.identity)!=value:raise WorkerError('unsafe_resume')
@@ -498,7 +539,7 @@ class ObservedExecution:
                 con.commit()
 
     def result(self, state, *, count=0, error=None):
-        value=ResultEnvelope(state,count,error_code=error)
+        value=ResultEnvelope(state,count,synthetic=not self.pilot.live,error_code=error)
         self.authority.commit_result(value.__dict__,count)
         return value
 

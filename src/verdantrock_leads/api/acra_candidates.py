@@ -46,6 +46,12 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
                     if content:raise ApiError('acra_candidate_rights_unverified',403) from None
                     return None
             options['require_revision']=require_revision
+        if candidate_stores and registry and candidate_stores.get('provisioned_hashes'):
+            from ..worker.observed_live import approved_store_seal
+            try:
+                options['observed_seal']=approved_store_seal(registry,candidate_stores['provisioned_hashes'])
+            except (ValueError,OSError):
+                raise ApiError('candidate_store_unavailable',503) from None
         store=CandidateStore(candidate_stores['candidate'] if candidate_stores else root.resolve()/FILENAME,**options)
         if not store.installed():raise ApiError('candidate_store_unavailable',503)
         if candidate_stores and not candidate_stores['content_enabled'] and not registry:

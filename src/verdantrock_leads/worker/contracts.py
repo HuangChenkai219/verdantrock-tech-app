@@ -160,6 +160,11 @@ class AcraCDownloadAuthorization(StandingAuthorization):
     minimum_interval_seconds: Literal[13] = 13
 
 
+class AcraCObservedAuthorization(AcraCDownloadAuthorization):
+    authorization_id: str = Field(pattern=r'^acra_c_observed_[a-f0-9-]{36}$')
+    version_policy: Literal['discover_then_lock']
+
+
 def task_hash(spec:TaskSpec)->str:
     # Preserve pre-M2.1 scope hashes when no provider selection exists.
     excluded={k for k in ('acra_selection','compiled_query','compile_hash') if getattr(spec,k) is None}

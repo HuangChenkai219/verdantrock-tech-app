@@ -21,6 +21,7 @@ from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateStor
 from verdantrock_leads.b2b_sources.acra.pilot_rights import CandidateObservationRights
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsError, RightsRegistry
 from verdantrock_leads.worker.acra_pilot import DATASET_ID, LIVE_ACRA_C_ENABLED, PILOT_PROTOCOL_DB
+from verdantrock_leads.worker.observed_live import approved_store_seal
 from windows_dev import DEV_LOCAL_PACKAGE, PROFILE, ROOT, artifact_path, check_artifact, local_workspace, validate_local
 
 
@@ -76,18 +77,24 @@ def require_empty(report):
         raise ValueError('acra_review_original_not_empty')
 
 
-def reopen_stores(target, binding):
+def reopen_stores(target, binding, management=None):
     target = workspaces.safe_path(target)
     manifest = workspaces.read_json(target / MANIFEST)
     if manifest.get('binding') != binding or manifest.get('schema') != DEPLOYMENT:
         raise ValueError('acra_review_binding_mismatch')
     candidate = target / FILENAME
     protocol = target / PILOT_PROTOCOL_DB
-    if (sha256(workspaces.safe_path(candidate)) != manifest['candidate_sha256']
-            or sha256(workspaces.safe_path(protocol)) != manifest['protocol_sha256']
-            or CandidateStore(candidate).installed() != manifest['candidate_authority']):
+    if CandidateStore(candidate).installed() != manifest['candidate_authority']:
         raise ValueError('acra_review_binding_mismatch')
-    return {'candidate': candidate, 'protocol': protocol, 'content_enabled': False}
+    hashes=dict(candidate_sha256=manifest['candidate_sha256'],protocol_sha256=manifest['protocol_sha256'])
+    stores=dict(candidate=candidate,protocol=protocol,content_enabled=False,provisioned_hashes=hashes)
+    registry=RightsRegistry(management,review_binding(binding,stores)) if management is not None else None
+    if registry is not None:
+        stores['observed_seal']=approved_store_seal(registry,hashes)
+    if not stores.get('observed_seal') and any(
+            sha256(workspaces.safe_path(stores[key]))!=hashes[key+'_sha256'] for key in ('candidate','protocol')):
+        raise ValueError('acra_review_binding_mismatch')
+    return stores
 
 
 def provision_stores(target, original_candidate, binding):
@@ -156,8 +163,8 @@ def actual_stores(directory, connection):
     if not target.exists():
         return None
     binding=workspace_binding(directory, connection)
-    stores=reopen_stores(target,binding)
     owner=DevLocalOwner(directory,read_only=True)
+    stores=reopen_stores(target,binding,owner.service)
     stores['rights_registry']=RightsRegistry(owner.service,review_binding(binding,stores))
     return stores
 

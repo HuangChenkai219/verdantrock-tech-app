@@ -7972,7 +7972,8 @@
         "docs/acceptance/oss/official-inquiry-draft.md",
         "docs/acceptance/oss/OSS-01.5.2.16_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.2.16_OFFICIAL_INQUIRY_DRAFT.md",
-        "docs/acceptance/platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.2.17_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py",
@@ -7982,7 +7983,9 @@
         "src/verdantrock_leads/b2b_sources/acra/content_screening.py",
         "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py",
         "src/verdantrock_leads/worker/acra_quota.py",
-        "scripts/dev_acra_c_rights.py"
+        "scripts/dev_acra_c_rights.py",
+        "src/verdantrock_leads/b2b_sources/acra/observed_stores.py",
+        "src/verdantrock_leads/worker/observed_live.py"
       ],
       "apis": [
         "GET /v1/acra-candidates",
@@ -8039,9 +8042,29 @@
           "path": "docs/acceptance/platform/evidence/project_consolidation_01/window-consolidation-result.json",
           "pointer": "/status",
           "value": "PASS_NATIVE_READ_PATH"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_0217/verification.json",
+          "pointer": "/areas/rights",
+          "value": "PASS"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_0217/verification.json",
+          "pointer": "/areas/csv_admission",
+          "value": "BLOCKED"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_0217/verification.json",
+          "pointer": "/areas/native_desktop",
+          "value": "PASS"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_0217/verification.json",
+          "pointer": "/areas/real_review",
+          "value": "NOT EVALUATED"
         }
       ],
-      "issue": "原生主窗状态读取与候选入口已验证。实际 RightsGrant 待审；批准及撤销仍须本人确认。来源额度未决。",
+      "issue": "原生主窗状态读取与候选入口已验证。实际 RightsGrant 待审；批准及撤销仍须本人确认。来源额度未决。 OSS-01.5.2.17 已原生批准权利和一次执行，真实文件被次要 SSIC 校验拒绝。兼容已识别缺失标记的修复已离线验证，实际候选和人工复核尚未验收。",
       "priority": "P1",
       "task": "PROJECT-CONSOLIDATION-01"
     }
@@ -19323,15 +19346,21 @@
     },
     "desktop:1a400e6967362ee8b623:1": {
       "feature": "ACRA-C-ISOLATED-REVIEW",
-      "status": "partial",
+      "status": "wired",
       "signature": "1a400e6967362ee8b6236013891d980a95fe5a357f26b632f8c196eca05bc1af",
-      "note": "原生路径已验收至状态读取，批准与撤销未实机执行。"
+      "note": "原 DEV_LOCAL Owner 已在当前主窗完成一次实际 RightsGrant 审阅。"
     },
     "desktop:1c45f67d95e90ca6da42:1": {
       "feature": "ACRA-C-ISOLATED-REVIEW",
       "status": "partial",
       "signature": "1c45f67d95e90ca6da420c99a6cbcf76d2c8c434649b4a1e955c5f57bf01276f",
       "note": "原生路径已验收至状态读取，批准与撤销未实机执行。"
+    },
+    "desktop:45c224669f35a17743b6:1": {
+      "feature": "ACRA-C-ISOLATED-REVIEW",
+      "status": "partial",
+      "signature": "45c224669f35a17743b67c1f45d500c33fa35c6ae0b5fe813655a11439cb65ef",
+      "note": "原生确认及定向真实 Worker 已验证。实际 CSV 被拒绝，非零候选和人工复核未验收。"
     }
   },
   "apis": {
@@ -21101,8 +21130,8 @@
         "SOURCE-ACRA-RECEPTION",
         "SOURCE-ACRA"
       ],
-      "signature": "a1cb3f10a462ccdeae2864de2a80243e0937c1980557b69bda66cedd242396e4",
-      "note": "Missing secondary SSIC now remains None for minimal field projection; original validation/9-field parsers preserved."
+      "signature": "32d7734b31cf93ff7f900b2160eb9f4b3c3ff292c3f203c28cb95bfd9fe12160",
+      "note": "Share existing registry missing-value recognition."
     },
     "src/verdantrock_leads/b2b_sources/acra/batch.py": {
       "features": [
@@ -21254,8 +21283,8 @@
       "features": [
         "ACRA-VERSION"
       ],
-      "signature": "e95f83f8ae81af63f6e5e495153dca62c0ce904705fbb43dd90b9cdec5f19ab1",
-      "note": "Reserve an independent protocol job for a separately authorized successor execution without overwriting prior jobs."
+      "signature": "f0362eeaabcb2f5188e14b25cd3645209cd19c46828b37870992524ebfa58e68",
+      "note": "Explicit observed phase admission for the scoped ACRA C origin. Strict path unchanged."
     },
     "src/verdantrock_leads/b2b_sources/adapter.py": {
       "features": [
@@ -22078,8 +22107,8 @@
         "WORKER-PLANS",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "db9239886c305c90dbb71532b7626b9ba3834324ec99c96e5c811ccd36abcd08",
-      "note": "Block a directed pinned ACRA run before reservation when local evidence maintenance fails."
+      "signature": "78b3bd6fd7e8f6aba4fefef78571efa40444688e7da2758ff875a6de1f899315",
+      "note": "Live observed adapter retains the existing single Worker composition root."
     },
     "src/verdantrock_leads/worker/authorization_bridge.py": {
       "features": [
@@ -22109,8 +22138,8 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET"
       ],
-      "signature": "65440aa39d31eef2a8f4538962ec475b256ef57c13bbe82b992c35393241a10e",
-      "note": "Persist a safe ACRA evidence maintenance failure code."
+      "signature": "ebd073b47cdf9084b2c453202437ccd553fd39b352a626070ababbb01383956f",
+      "note": "Fixed one-run grant shape for observed mode."
     },
     "src/verdantrock_leads/worker/management.py": {
       "features": [
@@ -22128,8 +22157,8 @@
         "WORKER-AUTHORITY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "83d94710fa86dd685974a3d0fc805a3fc31dd032545b0aac3ad00c3ee258395a",
-      "note": "Report prior discovery, current execution reservations, HTTP responses and remaining quota without double-counting mirrors."
+      "signature": "8d6259679c5c563aaf98bbf75ebc0b1254d59dfc96312eadf62502a2d18fe78f",
+      "note": "Status identifies attended observed execution without changing canonical spending."
     },
     "src/verdantrock_leads/worker/runtime.py": {
       "features": [
@@ -22172,8 +22201,8 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "a7174f66977321aa38c1d70ae9e9719112ea74703625bca209ce44bed63f7897",
-      "note": "Keep the successor plan disabled except for verified single-ID staging through the pinned gate."
+      "signature": "791185574694e72626c7f782b6712af350b61fe3b343a3e63bdcd6819943c7e1",
+      "note": "Claim and authorize the exact directed execution using the audited one-run grant."
     },
     "src/verdantrock_leads/worker/store.py": {
       "features": [
@@ -25117,8 +25146,8 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "3a052cd75abd1cf7593f8d2960506aad94ee8dd132d37b966b01af5f5676a930",
-      "note": "D4逐源复核：宿主固定root/python/exe/role；路径/文件归属校验、串行manager、open原回执预查及只spawn不ready。"
+      "signature": "0d8b49f2a9822351b91127776c1a89406f958f5ae23e3af7421b3073089d6ca7",
+      "note": "Explicit native command is limited to the fixed DEV_LOCAL host action."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
       "features": [
@@ -26730,8 +26759,8 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "63de7fb901bc0d92a0c621f4587a43a4f20894d45697d5a3ea0d45edff8b9b80",
-      "note": "已核对重建 DEV_LOCAL 开发产物摘要。 DEV_LOCAL 启动专用原生包路径及 SHA256 核验。"
+      "signature": "c664f619de8262d5ec705ccb482a646be70830b15ccaa33af23e4e96671441dd",
+      "note": "Tracked relative test artifact location and SHA256 for the unified SAFE_START EXE."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
       "features": [
@@ -27231,8 +27260,8 @@
         "WORKER-AUTHORITY",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "note": "Require the approved manual-only policy and the exact candidate and raw evidence destinations before a successor can execute.",
-      "signature": "0453045a54665479a8ac9fb51767f356607b1d06d8caed379737f5b8cea76bd3"
+      "note": "Attended source transport consumes an exact ledger mapping at handoff.",
+      "signature": "32b53f664afa7ca54d1fb71c054885fb597f8908ce9111f96f0a7ecd76f2dab0"
     },
     "scripts/dev_acra_c_readiness.py": {
       "features": [
@@ -27283,8 +27312,8 @@
         "SOURCE-ACRA-RECEPTION",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "773880ee09c049ab5ed430551a7d322b37b0cf20e9e03243d07c1478aadb2ad1",
-      "note": "Use the existing strict CSV projection checks for both raw evidence admission and row validation."
+      "signature": "d3c41a39f4e8e0f886671ac9e178830cc28371fcf0474de8fef4dd1ba0ac722b",
+      "note": "The observed mode validates optional secondary SSIC pairs and fixed non-content diagnostics."
     },
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv_evidence.py": {
       "features": [
@@ -27303,8 +27332,8 @@
         "WORKER-AUTHORITY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "7aecfb0b4badda97904dd9e95c1d6fc9abdc20645abd6ac3686d4a0cf76c5556",
-      "note": "Explicit synthetic ACRA C observation contract; default Worker and official-mode path unchanged."
+      "signature": "3e3cfce4c5b3349054caf73b40cd68022e8ef7a241b0c1c9a54f430199c6ae4e",
+      "note": "Existing two-observation, evidence and receipt flow distinguishes attended and fixture runs."
     },
     "src/verdantrock_leads/b2b_sources/acra/observed_binding.py": {
       "features": [
@@ -27334,8 +27363,8 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "e4d7cb28b25ae9140be9334b513c07223d51fe1743763e43567283fae0f58d5a",
-      "note": "Reviewed against .13 isolated receipt, review, expiry, closed UI transport and read-only preflight."
+      "signature": "080edd9a1e7b2c52d7824a4504dc018ab90a87663f7773b461a40b5778723603",
+      "note": "Owner-only candidate surface resolves the audited sidecar seal."
     },
     "src/verdantrock_leads/b2b_sources/acra/candidate_preflight.py": {
       "features": [
@@ -27355,16 +27384,16 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "d6e7d4280ec6f8898faff054702a5c799ae9d6a85485bc5ae406bda9a654669b",
-      "note": "Reviewed against .13 isolated receipt, review, expiry, closed UI transport and read-only preflight."
+      "signature": "1ca2a9e051058b3e052edfd3c6ebbb5ab0eef7181d8629cd2e0fb6e2854aa9d3",
+      "note": "Dedicated writes require a matching signed-off store identity. Owner expiry cleanup remains separate."
     },
     "scripts/dev_acra_c_review.py": {
       "features": [
         "ACRA-C-ISOLATED-REVIEW",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "24a9b720937edb8cdd8bdc3e7c5e2991583625a99db6c12d646a7fee744d220f",
-      "note": "Versioned, empty DEV_LOCAL sidecars, binding and offline native fixture. No real rights activation."
+      "signature": "216fad60cd5f2bda9854c75e3ab72b154462ea9e89c84fc0bce3a4055ce43932",
+      "note": "Original provisioned byte pins bootstrap an audited persistent store identity."
     },
     "src/verdantrock_leads/b2b_sources/acra/content_screening.py": {
       "features": [
@@ -27405,15 +27434,32 @@
         "ACRA-C-ISOLATED-REVIEW",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "note": "OSS-01.5.2.16 受限 ACRA C；真实授权与传输仍关闭。",
-      "signature": "b32f3537830035f853fc76e4c04eab41db5ec4df1218302a0791e1d10ac4d2d2"
+      "note": "Native rights and single execution decisions are independent.",
+      "signature": "967b0f25d60f3e1dc20107ad8f14dac5dd1d5953e518851ab461a514f0d38758"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "note": "PROJECT-CONSOLIDATION-01 固定主窗接线及本机验收。",
-      "signature": "50f0af3580141bd78d415204312c558028e7ea0bce27e9dcc78e1d2ab2a693a1"
+      "note": "Unified main-window one-time approval and persisted terminal status.",
+      "signature": "789a6b853d8fdf98a35605ade28deb246422e1f386acff81c825114f34f0f51b"
+    },
+    "src/verdantrock_leads/b2b_sources/acra/observed_stores.py": {
+      "features": [
+        "ACRA-C-ISOLATED-REVIEW",
+        "WORKER-AUTHORITY"
+      ],
+      "signature": "dd373b58b9487157187693d59895c82da51554ca211218c81ef4a74f54e2cb95",
+      "note": "Stable SQLite authority and schema identity permits only the audited isolated pair."
+    },
+    "src/verdantrock_leads/worker/observed_live.py": {
+      "features": [
+        "ACRA-C-ISOLATED-REVIEW",
+        "WORKER-AUTHORITY",
+        "GOVERNANCE-SINGLE-OWNER"
+      ],
+      "signature": "5dc5c8738cdb77285f86bd8c08d1a51478f4a0e6def93b0c649e7785da9c6a70",
+      "note": "One native decision binds the rights revision, exact execution, absolute local targets and canonical budget."
     }
   },
   "requirements": {
@@ -29154,7 +29200,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "46a8fcadfdcca58113ec704f54cdfdd9ee3f43350b2b0477c2c493d396d8620a",
+      "signature": "f13227d37e0b9ef8cc5884570e96ca79ab3cda1d9c21d64bac398b97235e9061",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -31419,6 +31465,16 @@
         "COVERAGE-GOVERNANCE"
       ],
       "note": "Existing canonical archives, separate current protection, scoped native artifact cleanup and remote reconciliation."
+    },
+    "docs/acceptance/oss/OSS-01.5.2.17_ACCEPTANCE_REPORT.md": {
+      "signature": "baaa357ebbe70157fce6b6a856e0660fcd207cce884623c056a5df5c958b94d7",
+      "features": [
+        "ACRA-C-ISOLATED-REVIEW",
+        "SOURCE-ACRA",
+        "WORKER-AUTHORITY",
+        "GOVERNANCE-SINGLE-OWNER"
+      ],
+      "note": "真实权利、执行、账本和文件拒绝的阶段证据。"
     }
   },
   "cli": {

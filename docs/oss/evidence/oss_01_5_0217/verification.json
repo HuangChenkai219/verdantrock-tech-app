@@ -1,0 +1,167 @@
+{
+  "task_id": "OSS-01.5.2.17",
+  "result": "BLOCKED",
+  "rights": {
+    "status": "ACTIVE",
+    "native_confirmed": true,
+    "revision_sha256": "5195e923044ce652cf7017381c741a60824c11604f6167cb51ffef17486059df",
+    "jurisdiction": "CN",
+    "local_only": true,
+    "review_expires_at": "2027-02-25T17:29:31.294979+00:00",
+    "retention": {
+      "metadata_days": 30,
+      "csv_hours": 72,
+      "candidate_days": 30,
+      "review_days": 30,
+      "audit_days": 365
+    }
+  },
+  "execution": {
+    "native_confirmed": true,
+    "management_audit_verified": true,
+    "manual_only": true,
+    "issued_at": "2026-11-27T17:58:29.343943+00:00",
+    "terminal_state": "blocked",
+    "error": "invalid_ssic",
+    "external_pending": false,
+    "worker_stopped": true,
+    "scheduler": false,
+    "global_recover": false,
+    "retried": false
+  },
+  "usage": {
+    "api_requests": 3,
+    "poll_requests": 1,
+    "file_requests": 1,
+    "settled": 4,
+    "internal_daily_maximum": 6,
+    "internal_daily_reserved": 4,
+    "execution_api_remaining": 2,
+    "execution_file_remaining": 0,
+    "cost_microusd": 0,
+    "shared_official_daily_or_cross_endpoint": "UNKNOWN",
+    "starts_min_gap_seconds": 15.524,
+    "responses": [
+      {
+        "operation": "metadata",
+        "http_status": 200,
+        "response_bytes": 12865
+      },
+      {
+        "operation": "initiate_download",
+        "http_status": 201,
+        "response_bytes": 103
+      },
+      {
+        "operation": "poll_download",
+        "http_status": 201,
+        "response_bytes": 1833
+      },
+      {
+        "operation": "download_file",
+        "http_status": 200,
+        "response_bytes": 588
+      }
+    ]
+  },
+  "csv": {
+    "bytes": 588,
+    "sha256": "d2155e7d6db57c15d807b8fe9ab65cdcc7c900c12dd15ef72a0ab3681f809626",
+    "result": "REJECTED",
+    "field": "secondary_ssic_code",
+    "whole_file_rows": null,
+    "passed_screening_rows": null,
+    "accepted_rows": 0,
+    "original_content_retained": false
+  },
+  "metadata": {
+    "before": "PASS",
+    "after": "NOT RUN",
+    "source_columns": 53,
+    "full_schema_sha256": "9d92879397829b2531f8dbbf7e1c27693018cddc335a99a0182ed7c805c1d5d9",
+    "projection_sha256": "f6c64019fb87db079c76e36f245bf2fcc4c712dd0294e60482cbe894c227fb29",
+    "updated_utc": "2026-11-16T02:11:01+00:00",
+    "official_dataset_version": null
+  },
+  "snapshot": {
+    "status": "NOT CREATED",
+    "source_receipt": false,
+    "committed_candidate_receipt": false
+  },
+  "candidate": {
+    "status": "NOT ADMITTED",
+    "actual_count": 0,
+    "review_items": 0,
+    "human_review": "NOT EVALUATED",
+    "zero_result_receipt": false
+  },
+  "desktop": {
+    "safe_start": true,
+    "worker_disabled": true,
+    "pre_run_candidate_list_http": 200,
+    "pre_run_anonymous_http": 401,
+    "candidate_revision": "acra_candidate0001",
+    "protocol_revision": "acra_batch0003",
+    "integrity": "ok",
+    "native_opened": true,
+    "native_reopened": true,
+    "native_terminal_receipt_visible": true,
+    "native_candidate_panel_empty": true,
+    "isolated_rights_native_approved": true,
+    "single_main_window": true,
+    "active_exe_sha256": "002469b6210cc0caf1e7c09bee36fa6d4bd328701d83232ef304ab2c40503588"
+  },
+  "protection": {
+    "initial_hashes": 103,
+    "expected_changes": 4,
+    "unexpected_changes": 0,
+    "formal_company_writes": 0,
+    "crm_writes": 0,
+    "old_queued_runs": 2,
+    "old_needs_reconciliation_runs": 1,
+    "historical_usage_rows": 7,
+    "scope_note": "Current Worker and Management databases intentionally changed. No separate baseline row digest for their older rows.",
+    "legacy_source_fingerprint_drift": {
+      "before": 82,
+      "after": 82,
+      "same_affected_set": true
+    }
+  },
+  "validation": {
+    "python_focused": {
+      "passed": 81,
+      "failed": 0
+    },
+    "expired_rights_cleanup": {
+      "passed": 1,
+      "failed": 0
+    },
+    "node": {
+      "passed": 136,
+      "failed": 0
+    },
+    "rust": {
+      "passed": 52,
+      "failed": 0
+    },
+    "windows_build": "PASS",
+    "runtime_evidence": "actual separate from synthetic tests",
+    "safe_start_api": {
+      "passed": 2,
+      "failed": 0
+    },
+    "coverage_gate": "PASS",
+    "initial_combined_suite": "interrupted at Windows TestClient socketpair in the restricted sandbox; targeted tests rerun independently"
+  },
+  "areas": {
+    "rights": "PASS",
+    "native_grant": "PASS",
+    "before_metadata": "PASS",
+    "csv_transport": "PASS",
+    "csv_admission": "BLOCKED",
+    "real_candidate": "NOT EVALUATED",
+    "real_review": "NOT EVALUATED",
+    "native_desktop": "PASS",
+    "targeted_synthetic": "PASS"
+  }
+}

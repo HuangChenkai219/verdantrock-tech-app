@@ -94,10 +94,14 @@ def parse_discovery(payload: dict) -> list[Dataset]:
     except (KeyError,ValueError,TypeError):raise ACRAError('schema_changed') from None
 
 
+def missing_registry_text(value: str) -> bool:
+    return value.strip().casefold() in {'','na','n.a.','n/a','null','none','-'}
+
+
 def _text(value,max_length=1000) -> str | None:
     if value is None:return None
     if not isinstance(value,str):raise ValueError('Invalid field type')
-    if value.strip().casefold() in {'','na','n.a.','n/a','null','none','-'}:return None
+    if missing_registry_text(value):return None
     if len(value)>max_length or any(ord(c)<32 for c in value):raise ValueError('Invalid field')
     return value
 

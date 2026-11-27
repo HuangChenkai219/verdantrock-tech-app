@@ -17426,7 +17426,7 @@
       "id": "desktop:2dafbecf0956c510cbf4:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraRightsPanel.tsx",
-      "line": 44,
+      "line": 47,
       "owner": "AcraRightsPanel",
       "tag": "Link",
       "label": "查看隔离候选",
@@ -17440,7 +17440,7 @@
       "id": "desktop:70822010df87c02a63ec:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraRightsPanel.tsx",
-      "line": 47,
+      "line": 50,
       "owner": "AcraRightsPanel",
       "tag": "button",
       "label": "刷新权利状态",
@@ -17457,7 +17457,7 @@
       "id": "desktop:390bf1c5e447354c0d40:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraRightsPanel.tsx",
-      "line": 58,
+      "line": 61,
       "owner": "AcraRightsPanel",
       "tag": "input",
       "label": "",
@@ -17471,7 +17471,7 @@
       "id": "desktop:74d98d07a1d510e2d160:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraRightsPanel.tsx",
-      "line": 59,
+      "line": 62,
       "owner": "AcraRightsPanel",
       "tag": "input",
       "label": "",
@@ -17487,7 +17487,7 @@
       "id": "desktop:1a400e6967362ee8b623:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraRightsPanel.tsx",
-      "line": 60,
+      "line": 63,
       "owner": "AcraRightsPanel",
       "tag": "button",
       "label": "打开 Owner 原生审阅",
@@ -17504,7 +17504,7 @@
       "id": "desktop:1c45f67d95e90ca6da42:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraRightsPanel.tsx",
-      "line": 62,
+      "line": 65,
       "owner": "AcraRightsPanel",
       "tag": "button",
       "label": "复核并撤销",
@@ -17516,6 +17516,23 @@
         "disabled": "{busy}"
       },
       "signature": "1c45f67d95e90ca6da420c99a6cbcf76d2c8c434649b4a1e955c5f57bf01276f"
+    },
+    {
+      "id": "desktop:45c224669f35a17743b6:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraRightsPanel.tsx",
+      "line": 69,
+      "owner": "AcraRightsPanel",
+      "tag": "button",
+      "label": "审阅并执行一次 ACRA C 采集",
+      "handlers": {
+        "onClick": "{()=>void execute({operation:'acra_observed_execute'})}"
+      },
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{busy||!current.execution_ready}"
+      },
+      "signature": "45c224669f35a17743b67c1f45d500c33fa35c6ae0b5fe813655a11439cb65ef"
     },
     {
       "id": "desktop:6db8c7b896839799fd76:1",
@@ -28314,7 +28331,7 @@
     "src/verdantrock_leads/__init__.py": "f07f6e6437b7ca5b0513db84de8352b3a7037af8ac539436d27e5048e2e3d4ec",
     "src/verdantrock_leads/api/__init__.py": "6082b9fcaa1cb28bdf1adba5e5e70b6314e41b92cc8376395ca4933ef8b6f12e",
     "src/verdantrock_leads/api/__main__.py": "cdc164374a5640314db49e88a6ac20a4148eaf50a5b113d5170fb141ef60640c",
-    "src/verdantrock_leads/api/acra_candidates.py": "e4d7cb28b25ae9140be9334b513c07223d51fe1743763e43567283fae0f58d5a",
+    "src/verdantrock_leads/api/acra_candidates.py": "080edd9a1e7b2c52d7824a4504dc018ab90a87663f7773b461a40b5778723603",
     "src/verdantrock_leads/api/acra_csv_routes.py": "bdb884a6a809a4815c610c3427039f5809f630344abb5ada519625e529aab62b",
     "src/verdantrock_leads/api/app.py": "87809b0f31fdc17bff179dec220ff4b6153e79fab957817100d1d2a5e8c11fa0",
     "src/verdantrock_leads/api/auth.py": "412102c7f4d9e809b97a987bf4ba250bdd6863d7a97c5ed1487ea900d666d66b",
@@ -28339,7 +28356,7 @@
     "src/verdantrock_leads/api/wecom_routes.py": "dc5f09930df440726782ff9be20cdbf3e65cb36100f95cf1ac3ba0a8ee1cd412",
     "src/verdantrock_leads/b2b_sources/__init__.py": "cc4f2215b48cf97cb69f11defd08cc40f439e5521172fbb878d3c7ebf4e78dfe",
     "src/verdantrock_leads/b2b_sources/acra/__init__.py": "7eca619c580b4cd8f7d032aa387276534be0005f81524510d1ada23b990e804d",
-    "src/verdantrock_leads/b2b_sources/acra/adapter.py": "a1cb3f10a462ccdeae2864de2a80243e0937c1980557b69bda66cedd242396e4",
+    "src/verdantrock_leads/b2b_sources/acra/adapter.py": "32d7734b31cf93ff7f900b2160eb9f4b3c3ff292c3f203c28cb95bfd9fe12160",
     "src/verdantrock_leads/b2b_sources/acra/batch.py": "e7e204006709a7f1e68be2f55985aaddaee34d2e202ed6c46baa67a033285c06",
     "src/verdantrock_leads/b2b_sources/acra/batch_cli.py": "4152935cb87215219f99094645167ac2d6bb599663aa45aab65f0c66ce65d5ea",
     "src/verdantrock_leads/b2b_sources/acra/batch_executor.py": "9a731ff85e2d267996085cc3b8c97422d03d0f753f139cabf6c6acd2153f37f6",
@@ -28355,21 +28372,22 @@
     "src/verdantrock_leads/b2b_sources/acra/errors.py": "a965c284f5db6d756fb7b444581cf0ba99f7a8e181319ace177da2e0e578534e",
     "src/verdantrock_leads/b2b_sources/acra/filtered_download.py": "b6a135f5a6a26cade520d53266e05f7486360f54627af6477476e93e1fbafc97",
     "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py": "edc5c5fdd16cbd7e74f321bbe5e75cfe3e6956fe265271a2436b5e7ce4d9b186",
-    "src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py": "d6e7d4280ec6f8898faff054702a5c799ae9d6a85485bc5ae406bda9a654669b",
+    "src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py": "1ca2a9e051058b3e052edfd3c6ebbb5ab0eef7181d8629cd2e0fb6e2854aa9d3",
     "src/verdantrock_leads/b2b_sources/acra/metadata_diagnostic.py": "e0cce2427391cdea71ea9066bf6d85e95b999e45118924993ac464a407aaa263",
     "src/verdantrock_leads/b2b_sources/acra/models.py": "66e12b7d1fd3464c49fd80629dbf11a1101a5d437b3ac98936b57a8a81dfd5f5",
     "src/verdantrock_leads/b2b_sources/acra/network_environment.py": "a054d398366d2a2819bbd0ea599422604fef991fb78a542b4d8ae7454e653efe",
     "src/verdantrock_leads/b2b_sources/acra/network_errors.py": "55b5dadf01ac57fa03a83c77ed65edfeea9fc2ef3e27ce6741b1667cc56ee862",
     "src/verdantrock_leads/b2b_sources/acra/observed_binding.py": "23e358c5ee71716af512b2ae11695f039a0b3e18a942d989e2b8896cac441ebd",
+    "src/verdantrock_leads/b2b_sources/acra/observed_stores.py": "dd373b58b9487157187693d59895c82da51554ca211218c81ef4a74f54e2cb95",
     "src/verdantrock_leads/b2b_sources/acra/pilot_rights.py": "0e43abb304a123cfc7178285580b961e167ba8f43d2018104abcbdbc6d791731",
-    "src/verdantrock_leads/b2b_sources/acra/pinned_csv.py": "773880ee09c049ab5ed430551a7d322b37b0cf20e9e03243d07c1478aadb2ad1",
+    "src/verdantrock_leads/b2b_sources/acra/pinned_csv.py": "d3c41a39f4e8e0f886671ac9e178830cc28371fcf0474de8fef4dd1ba0ac722b",
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv_evidence.py": "e3ba97a8e99169015f54cf9d40032adac5b74c07020618b4b6dab947d9410b1b",
     "src/verdantrock_leads/b2b_sources/acra/quality.py": "80a86c2da3afab37cd96596ea35021fec396bdca93284321984b2298a345b898",
     "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py": "25c60bf7d87ba925e1b93d8ca3013cfd7bad2e42c96f3ea9a02196599a0e1f50",
     "src/verdantrock_leads/b2b_sources/acra/service.py": "e614e095d601adb1b9d0a2bffb401b1fde3baaeb198a6357a7b6b8474a6beb24",
     "src/verdantrock_leads/b2b_sources/acra/ssic.py": "b51ac6a57f1ab84723b8819be48fe3b083c5f69be03973766a32343cd67825d3",
     "src/verdantrock_leads/b2b_sources/acra/transport.py": "259894c845d34347e81e3da1e5b0a9e0b099a899eae1f6c9a33d20ca3373ba46",
-    "src/verdantrock_leads/b2b_sources/acra/version_binding.py": "e95f83f8ae81af63f6e5e495153dca62c0ce904705fbb43dd90b9cdec5f19ab1",
+    "src/verdantrock_leads/b2b_sources/acra/version_binding.py": "f0362eeaabcb2f5188e14b25cd3645209cd19c46828b37870992524ebfa58e68",
     "src/verdantrock_leads/b2b_sources/adapter.py": "d5b90211e7deae8098062b916633502ce190e58ce09a51e91d721771af1c1af2",
     "src/verdantrock_leads/b2b_sources/catalog.py": "a937690546ee1ec4258cf26249f5f0396fd005fc45aa24283f0d164e4cd5454d",
     "src/verdantrock_leads/b2b_sources/models.py": "3d9e2a2fc9b524438b6eeaf75de1f09f1fc718f398c99f39c6fe9eac6f0526e0",
@@ -28500,8 +28518,8 @@
     "src/verdantrock_leads/worker/__init__.py": "90b9eb1ac93e2eac26cbd6ab45a832aa76dd33875df4e6d838bfa21292aa03da",
     "src/verdantrock_leads/worker/__main__.py": "c676eb29d4c98dbefca05f7cfbcf0b041440d01f5db757484f68eb70bedc6cbc",
     "src/verdantrock_leads/worker/acra_metadata.py": "9120f127e9b9fb136d8cea367c348cba292bf90711a269932168ff5e17f0eba2",
-    "src/verdantrock_leads/worker/acra_pilot.py": "0453045a54665479a8ac9fb51767f356607b1d06d8caed379737f5b8cea76bd3",
-    "src/verdantrock_leads/worker/acra_provider.py": "db9239886c305c90dbb71532b7626b9ba3834324ec99c96e5c811ccd36abcd08",
+    "src/verdantrock_leads/worker/acra_pilot.py": "32b53f664afa7ca54d1fb71c054885fb597f8908ce9111f96f0a7ecd76f2dab0",
+    "src/verdantrock_leads/worker/acra_provider.py": "78b3bd6fd7e8f6aba4fefef78571efa40444688e7da2758ff875a6de1f899315",
     "src/verdantrock_leads/worker/acra_quota.py": "2b88466ea5fca47d4c0cf154c40b9d85cf713db5b635baae0ad0784fe997dddf",
     "src/verdantrock_leads/worker/authorization_bridge.py": "cea743c65b40c9814d5b4a93c85464284d29ccb9f8634ff43e5e1d14ce6e1ad6",
     "src/verdantrock_leads/worker/authorization_policy.py": "687a4a659166d023a75e7714fc3d65cd7727552157d048fb4d5d9a346b074710",
@@ -28509,23 +28527,24 @@
     "src/verdantrock_leads/worker/autonomy_contracts.py": "feb6b95837f6e02f9b6642598c82baf7e64cf8f1b6eac4cd693ebbfef449731f",
     "src/verdantrock_leads/worker/batch_commit.py": "73ad28541c50810e0bce87334059a012d8af9149ebb00e4be4254709081e6e12",
     "src/verdantrock_leads/worker/compiled_provider.py": "c7ad969e28d23c1c51072931b388a54fca4eb5c8c66974b4bcd54b0d385b68e0",
-    "src/verdantrock_leads/worker/contracts.py": "65440aa39d31eef2a8f4538962ec475b256ef57c13bbe82b992c35393241a10e",
+    "src/verdantrock_leads/worker/contracts.py": "ebd073b47cdf9084b2c453202437ccd553fd39b352a626070ababbb01383956f",
     "src/verdantrock_leads/worker/csv_acra_provider.py": "e14b00732215a7116ad45f51c2803a2c696ac0f15d837b8868e90963c661c99d",
     "src/verdantrock_leads/worker/csv_composition.py": "e3bb2c46b855127f80333abe23f3d4cbc7b7de015e705a7bd7c8fa53afb1fd9d",
     "src/verdantrock_leads/worker/dev_website.py": "ee42d3f1016ab39f210eca6705d86fdbe4687ce5edb6c0b25fd21e3d0009682a",
     "src/verdantrock_leads/worker/execution_fence.py": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f",
     "src/verdantrock_leads/worker/management.py": "995afb98aeca238a8247b59e92c3a79c0bb8d403514d6c46ac712b2c3bd07fb9",
-    "src/verdantrock_leads/worker/observed_acra.py": "7aecfb0b4badda97904dd9e95c1d6fc9abdc20645abd6ac3686d4a0cf76c5556",
+    "src/verdantrock_leads/worker/observed_acra.py": "3e3cfce4c5b3349054caf73b40cd68022e8ef7a241b0c1c9a54f430199c6ae4e",
+    "src/verdantrock_leads/worker/observed_live.py": "5dc5c8738cdb77285f86bd8c08d1a51478f4a0e6def93b0c649e7785da9c6a70",
     "src/verdantrock_leads/worker/osm_package_provider.py": "6213ddfd4fa30c22a566f32e14c958830bc35401f9532a3957872bfd15b2358d",
     "src/verdantrock_leads/worker/owner_csv_provider.py": "b880e25c71e60789cab44a5a2708fe0b2c4983f4c3a0125c65ec18b9cceb0e88",
     "src/verdantrock_leads/worker/process_ownership.py": "c0bd81cc2205a17bae54a60de304cb7c243bf972e00ec5c91e8dd569d657a725",
-    "src/verdantrock_leads/worker/provider_accounting.py": "83d94710fa86dd685974a3d0fc805a3fc31dd032545b0aac3ad00c3ee258395a",
+    "src/verdantrock_leads/worker/provider_accounting.py": "8d6259679c5c563aaf98bbf75ebc0b1254d59dfc96312eadf62502a2d18fe78f",
     "src/verdantrock_leads/worker/queue_guard.py": "9629264829951754004eb1b4d4d6884eae946af2263b462f3eed36dc8d0429c1",
     "src/verdantrock_leads/worker/received_acra_provider.py": "4a5d05b3c7790fd6bf7935129d643cba9af56b8c698666c1f434940827fc07db",
     "src/verdantrock_leads/worker/retained_provider.py": "6bcad3dd3cfff3b739615fb92b19876e83c1b08142ef4f894ef385362700dae0",
     "src/verdantrock_leads/worker/runtime.py": "290393640cc2fe0b09ebb64ae1fa9a9eeae7b64572f1b3c026ab35ba2c700cac",
     "src/verdantrock_leads/worker/schedule.py": "60c0bf1861c6a98425b51f52574427021fdc038c0df0c087abe3336aa55ce5ec",
-    "src/verdantrock_leads/worker/service.py": "a7174f66977321aa38c1d70ae9e9719112ea74703625bca209ce44bed63f7897",
+    "src/verdantrock_leads/worker/service.py": "791185574694e72626c7f782b6712af350b61fe3b343a3e63bdcd6819943c7e1",
     "src/verdantrock_leads/worker/store.py": "55ac72581bcdfb8ab470e895832d0cf978bf9909681e4ee201844f05bc1c47a6",
     "src/verdantrock_leads/worker/usage_governance.py": "c84bf866b00d9468d1faa56cef4fd50d5c90136045a2a3a3b4ccb40ec2d310b2",
     "src/verdantrock_leads/worker/usage_governance_schema.py": "ca66d9f1d527ed3e1fb35d3f8d364179a97639dd9757f7404c771c3978b1c8a2",
@@ -28643,7 +28662,7 @@
     "desktop/src/pages/material/MaterialLayout.tsx": "bf7e836f1f66e47e4e6e1a0f7b967b11c4d157475d0f9be1bd5c4cc76fe7b98c",
     "desktop/src/pages/material/parts.tsx": "a04585fbcec672495fc172c3feaab8a7113edb655cd36c16b663a16ffe02cf22",
     "desktop/src/pages/settings/AccountPage.tsx": "45cdc22c2937411fa7da01b905433667994cd866a25069fd2282ec886593039c",
-    "desktop/src/pages/settings/AcraRightsPanel.tsx": "50f0af3580141bd78d415204312c558028e7ea0bce27e9dcc78e1d2ab2a693a1",
+    "desktop/src/pages/settings/AcraRightsPanel.tsx": "789a6b853d8fdf98a35605ade28deb246422e1f386acff81c825114f34f0f51b",
     "desktop/src/pages/settings/AppearancePage.tsx": "c2c59aa1d49a776adf916ed7036b1eaa82d39471aab741fb9808a93ae37e2cf6",
     "desktop/src/pages/settings/LeadsSettingsPage.tsx": "30dc39aa2ee28deaaaa932c7d9dfed3cd47fc58d19aa1697fabd260fc59633f0",
     "desktop/src/pages/settings/LoginScreen.tsx": "37eed7d7719a884f91c03d65c1f5764411ae2198f6a2b47e82f15e36341ee92c",
@@ -28740,7 +28759,7 @@
     "desktop/src-tauri/src/material.rs": "939bdce5197e7732874eae66602d9a00e7253da1085efb48c98ff005895f38c7",
     "desktop/src-tauri/src/owner.rs": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
     "desktop/src-tauri/src/system.rs": "02b9e83a7040dfc894e608a43a30b4204129aa54f639c852efccdcf1f2bb119e",
-    "desktop/src-tauri/src/workspaces.rs": "3a052cd75abd1cf7593f8d2960506aad94ee8dd132d37b966b01af5f5676a930",
+    "desktop/src-tauri/src/workspaces.rs": "0d8b49f2a9822351b91127776c1a89406f958f5ae23e3af7421b3073089d6ca7",
     "desktop/src-tauri/capabilities/main.json": "478bfe369c8a476ad29d6ecb1d160e0c2b08e8dc5579e60e96f3a357b74d2e3e",
     "desktop/src-tauri/permissions/autogenerated/api_acra_csv.toml": "cd0505b890c5133913584143956edd537553243e1452c37213604017c6808db1",
     "desktop/src-tauri/permissions/autogenerated/api_config.toml": "6ed0f29004c487446e878f0d7bbf511e2c510b362876efe01c980db5920edb08",
@@ -28805,8 +28824,8 @@
     "scripts/dev_acra_c_metadata.py": "ae8a8870ef68f0e0de6a19cceccfeb80580bb62467e68b5d35ed79a29cae57eb",
     "scripts/dev_acra_c_pilot.py": "45e3bbe2c337eb7745ce03070c377d6d3905d9c7a866bdb6a70165d4fb42367f",
     "scripts/dev_acra_c_readiness.py": "0576b59d95650080a15173a2dc03d67ae48a45dba4d50452256f19a9b7206cfc",
-    "scripts/dev_acra_c_review.py": "24a9b720937edb8cdd8bdc3e7c5e2991583625a99db6c12d646a7fee744d220f",
-    "scripts/dev_acra_c_rights.py": "b32f3537830035f853fc76e4c04eab41db5ec4df1218302a0791e1d10ac4d2d2",
+    "scripts/dev_acra_c_review.py": "216fad60cd5f2bda9854c75e3ab72b154462ea9e89c84fc0bce3a4055ce43932",
+    "scripts/dev_acra_c_rights.py": "967b0f25d60f3e1dc20107ad8f14dac5dd1d5953e518851ab461a514f0d38758",
     "scripts/dev_local_owner.py": "2ac3c3cdb814b7491c9352214e0a6e53ab647992f0aa902b29cf36edda61a980",
     "scripts/dev_local_website_pilot.py": "bc503204ddf3b9d3b515e5069a02a4ea1326678643fca9640d84df10d1cb98c3",
     "scripts/dev_safe_start.py": "c3884eb4fdd5ab52150b3af43e93b7780bb00e3e390bd8f8868a40365d3894bf",
@@ -29051,7 +29070,7 @@
     "config/source_admission.disabled.json": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
     "config/source_reliability.yaml": "eb9223c9821feddba9dcb926a16a90255f87cc07d84b1dba005b51fb1f83fb9a",
     "config/taxonomy_map.yaml": "b8924e6dd050355fa560f24fb82b7fa56b4bc64aabf92a24ae8dc73f4f4e6712",
-    "config/windows_dev.json": "63de7fb901bc0d92a0c621f4587a43a4f20894d45697d5a3ea0d45edff8b9b80",
+    "config/windows_dev.json": "c664f619de8262d5ec705ccb482a646be70830b15ccaa33af23e4e96671441dd",
     "config/baselines/task1_industries.yaml": "8eb1e05b222bcc6805424ecd0ac056f6d35065bb2b33040ac0b90862df4d250e",
     "config/baselines/task1_scoring.yaml": "26829555a96979df6422957a3bf40aacb683a7bc33a85db01e0b167991a3b209",
     "src/verdantrock_leads/lead_collection/offline_fixtures/acra_reception.json": "49165bb75c1e5407537020b29cd3b6faf7039e82ca4cc61548a4e205b2971ef5",
@@ -29222,7 +29241,7 @@
     "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-06_ACCEPTANCE_REPORT.md": "3b7e36f2807a63eec376cb571ac81b4095e0d12ebe3ac6c0d5a1a2a875ef0647",
     "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_ACCEPTANCE_REPORT.md": "c2ce721ec3dc8f8e03640c1f3657ab82bccc8818582e9002d1f17d5149110295",
     "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_CLOSEOUT_REPORT.md": "b0b2a2e23aaec2d7d3195b0fcb8c064857540149901798fe92a0f7fa3276565a",
-    "docs/acceptance/INDEX.md": "46a8fcadfdcca58113ec704f54cdfdd9ee3f43350b2b0477c2c493d396d8620a",
+    "docs/acceptance/INDEX.md": "f13227d37e0b9ef8cc5884570e96ca79ab3cda1d9c21d64bac398b97235e9061",
     "docs/acceptance/lead-collection/ACCEPTANCE_REPORT.md": "b16073bd8dfcf80199f063276a7c11ee151847db71949e092ebaf801d1fb5bfb",
     "docs/acceptance/lead-collection/acra_csv/domain-report.md": "92182f7a5a3c83343c10998be498b9e28fc3f668a4525e3773b4445597958867",
     "docs/acceptance/lead-collection/acra_csv/PLAN.md": "56072cd5a738fc47f4fec1cdb94b867f16890499ac49bbbe3f104fc033cc0277",
@@ -29376,6 +29395,7 @@
     "docs/acceptance/oss/OSS-01.5.2.15_ACCEPTANCE_REPORT.md": "93c075c8e6b3be907cfe993b6a7d58adf98eaa14eab57e60e1a3bcf6366ce754",
     "docs/acceptance/oss/OSS-01.5.2.16_ACCEPTANCE_REPORT.md": "f8c9ec086d037b4482b9eb13efea02465cde9b653fdaadb74a9b754efed86559",
     "docs/acceptance/oss/OSS-01.5.2.16_OFFICIAL_INQUIRY_DRAFT.md": "20faf22fcd93ff7f4428c1be0e4b20c3fdadb66f923baea1be880b7089a20f81",
+    "docs/acceptance/oss/OSS-01.5.2.17_ACCEPTANCE_REPORT.md": "baaa357ebbe70157fce6b6a856e0660fcd207cce884623c056a5df5c958b94d7",
     "docs/acceptance/oss/OSS-01.5.2.1_AUTHORIZATION_AND_LIVE_ACRA_ACCEPTANCE_REPORT.md": "5dd97d0e07884d73d55b9dcab303fabfd705777df6ce01a213321d2bf9cf3454",
     "docs/acceptance/oss/OSS-01.5.2.2_WORKER_AUTHORIZATION_TRANSPORT_ACCEPTANCE_REPORT.md": "a4313d6ec038f9238ad8521cc4f95228f0682f9bf4e2354c2df3db891a2260ef",
     "docs/acceptance/oss/OSS-01.5.2.3_C_PILOT_READINESS_ACCEPTANCE_REPORT.md": "d0f94c7da0b1f5384bc806e8585dd3377d5336fe4c3708e3535c606c2d010086",
@@ -29768,42 +29788,42 @@
       },
       {
         "name": "owner",
-        "line": 56,
+        "line": 62,
         "kind": "FunctionDef"
       },
       {
         "name": "perform",
-        "line": 70,
+        "line": 76,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_list",
-        "line": 75,
+        "line": 81,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_detail",
-        "line": 86,
+        "line": 92,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_review",
-        "line": 91,
+        "line": 97,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_review_receipt",
-        "line": 99,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "acra_candidate_cleanup",
         "line": 105,
         "kind": "FunctionDef"
       },
       {
+        "name": "acra_candidate_cleanup",
+        "line": 111,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "list_visible",
-        "line": 79,
+        "line": 85,
         "kind": "FunctionDef"
       },
       {
@@ -31520,18 +31540,23 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "missing_registry_text",
+        "line": 97,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "valid_uen",
-        "line": 105,
+        "line": 109,
         "kind": "FunctionDef"
       },
       {
         "name": "rights_for",
-        "line": 110,
+        "line": 114,
         "kind": "FunctionDef"
       },
       {
         "name": "ACRAAdapter",
-        "line": 117,
+        "line": 121,
         "kind": "ClassDef"
       },
       {
@@ -31541,32 +31566,32 @@
       },
       {
         "name": "discover",
-        "line": 122,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "metadata",
         "line": 126,
         "kind": "FunctionDef"
       },
       {
+        "name": "metadata",
+        "line": 130,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "search_parameters",
-        "line": 131,
+        "line": 135,
         "kind": "FunctionDef"
       },
       {
         "name": "parse_page",
-        "line": 142,
+        "line": 146,
         "kind": "FunctionDef"
       },
       {
         "name": "filtered_search",
-        "line": 182,
+        "line": 186,
         "kind": "FunctionDef"
       },
       {
         "name": "search",
-        "line": 192,
+        "line": 196,
         "kind": "FunctionDef"
       }
     ],
@@ -32142,52 +32167,52 @@
       },
       {
         "name": "connect",
-        "line": 65,
+        "line": 66,
         "kind": "FunctionDef"
       },
       {
         "name": "initialize_fixture",
-        "line": 84,
+        "line": 93,
         "kind": "FunctionDef"
       },
       {
         "name": "installed",
-        "line": 95,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "receipt",
         "line": 104,
         "kind": "FunctionDef"
       },
       {
+        "name": "receipt",
+        "line": 113,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "accept",
-        "line": 118,
+        "line": 127,
         "kind": "FunctionDef"
       },
       {
         "name": "list",
-        "line": 229,
+        "line": 238,
         "kind": "FunctionDef"
       },
       {
         "name": "detail",
-        "line": 267,
+        "line": 276,
         "kind": "FunctionDef"
       },
       {
         "name": "review",
-        "line": 288,
+        "line": 297,
         "kind": "FunctionDef"
       },
       {
         "name": "review_receipt",
-        "line": 329,
+        "line": 338,
         "kind": "FunctionDef"
       },
       {
         "name": "cleanup",
-        "line": 341,
+        "line": 350,
         "kind": "FunctionDef"
       }
     ],
@@ -32321,6 +32346,33 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/b2b_sources/acra/observed_stores.py": [
+      {
+        "name": "schema_hash",
+        "line": 12,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "describe",
+        "line": 17,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "ObservedStoreSeal",
+        "line": 38,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "validate",
+        "line": 45,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_candidate",
+        "line": 49,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/b2b_sources/acra/pilot_rights.py": [
       {
         "name": "CandidateObservationRights",
@@ -32356,7 +32408,7 @@
       },
       {
         "name": "reject",
-        "line": 91,
+        "line": 94,
         "kind": "FunctionDef"
       }
     ],
@@ -32625,42 +32677,42 @@
       },
       {
         "name": "validate_execution_view",
-        "line": 126,
+        "line": 135,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve_version_call",
-        "line": 140,
+        "line": 149,
         "kind": "FunctionDef"
       },
       {
         "name": "selection_index",
-        "line": 192,
+        "line": 202,
         "kind": "FunctionDef"
       },
       {
         "name": "initial_schema",
-        "line": 199,
+        "line": 209,
         "kind": "FunctionDef"
       },
       {
         "name": "record_recheck",
-        "line": 216,
+        "line": 226,
         "kind": "FunctionDef"
       },
       {
         "name": "bind_versions",
-        "line": 222,
+        "line": 232,
         "kind": "FunctionDef"
       },
       {
         "name": "version_result",
-        "line": 272,
+        "line": 282,
         "kind": "FunctionDef"
       },
       {
         "name": "execute_with_versions",
-        "line": 302,
+        "line": 312,
         "kind": "FunctionDef"
       },
       {
@@ -32670,27 +32722,27 @@
       },
       {
         "name": "SnapshotView",
-        "line": 233,
+        "line": 243,
         "kind": "ClassDef"
       },
       {
         "name": "jobs",
-        "line": 234,
+        "line": 244,
         "kind": "FunctionDef"
       },
       {
         "name": "dataset",
-        "line": 235,
+        "line": 245,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 338,
+        "line": 348,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 341,
+        "line": 351,
         "kind": "FunctionDef"
       }
     ],
@@ -37591,42 +37643,47 @@
       },
       {
         "name": "synthetic",
-        "line": 223,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "pinned",
         "line": 227,
         "kind": "FunctionDef"
       },
       {
+        "name": "pinned",
+        "line": 231,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "observed",
+        "line": 235,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "bind",
-        "line": 230,
+        "line": 239,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 238,
+        "line": 247,
         "kind": "FunctionDef"
       },
       {
         "name": "require_bound",
-        "line": 260,
+        "line": 269,
         "kind": "FunctionDef"
       },
       {
         "name": "request",
-        "line": 266,
+        "line": 275,
         "kind": "FunctionDef"
       },
       {
         "name": "accept_polled_url",
-        "line": 321,
+        "line": 340,
         "kind": "FunctionDef"
       },
       {
         "name": "close",
-        "line": 302,
+        "line": 321,
         "kind": "FunctionDef"
       }
     ],
@@ -37643,7 +37700,7 @@
       },
       {
         "name": "ProviderRegistry",
-        "line": 201,
+        "line": 207,
         "kind": "ClassDef"
       },
       {
@@ -37668,37 +37725,37 @@
       },
       {
         "name": "configure_observed_fixture",
-        "line": 74,
+        "line": 75,
         "kind": "FunctionDef"
       },
       {
         "name": "permission_version",
-        "line": 86,
+        "line": 87,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 92,
+        "line": 93,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 118,
+        "line": 122,
         "kind": "FunctionDef"
       },
       {
         "name": "for_acra_c_pilot",
-        "line": 208,
+        "line": 214,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 212,
+        "line": 218,
         "kind": "FunctionDef"
       },
       {
         "name": "wait",
-        "line": 161,
+        "line": 167,
         "kind": "FunctionDef"
       }
     ],
@@ -38008,8 +38065,13 @@
         "kind": "ClassDef"
       },
       {
-        "name": "task_hash",
+        "name": "AcraCObservedAuthorization",
         "line": 163,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "task_hash",
+        "line": 168,
         "kind": "FunctionDef"
       },
       {
@@ -38251,142 +38313,189 @@
       },
       {
         "name": "ObservedRequestAuthority",
-        "line": 91,
+        "line": 102,
         "kind": "ClassDef"
       },
       {
         "name": "read_receipt",
-        "line": 145,
+        "line": 156,
         "kind": "FunctionDef"
       },
       {
         "name": "ObservedExecution",
-        "line": 151,
+        "line": 162,
         "kind": "ClassDef"
       },
       {
-        "name": "for_fixture",
-        "line": 74,
+        "name": "live",
+        "line": 75,
         "kind": "FunctionDef"
       },
       {
-        "name": "scope",
+        "name": "seal",
+        "line": 79,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "for_fixture",
         "line": 83,
         "kind": "FunctionDef"
       },
       {
+        "name": "scope",
+        "line": 92,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "check_phase",
-        "line": 96,
+        "line": 107,
         "kind": "FunctionDef"
       },
       {
         "name": "delay",
-        "line": 177,
+        "line": 194,
         "kind": "FunctionDef"
       },
       {
         "name": "check_scope",
-        "line": 184,
+        "line": 201,
         "kind": "FunctionDef"
       },
       {
         "name": "retention_deadlines",
-        "line": 222,
+        "line": 247,
         "kind": "FunctionDef"
       },
       {
         "name": "prepare",
-        "line": 225,
+        "line": 250,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 251,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "finish",
-        "line": 267,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "mark",
-        "line": 276,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "metadata",
         "line": 285,
         "kind": "FunctionDef"
       },
       {
+        "name": "finish",
+        "line": 302,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "mark",
+        "line": 311,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "metadata",
+        "line": 320,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "observe",
-        "line": 298,
+        "line": 333,
         "kind": "FunctionDef"
       },
       {
         "name": "mapped",
-        "line": 328,
+        "line": 363,
         "kind": "FunctionDef"
       },
       {
         "name": "file_call",
-        "line": 343,
+        "line": 378,
         "kind": "FunctionDef"
       },
       {
         "name": "file_settled",
-        "line": 349,
+        "line": 384,
         "kind": "FunctionDef"
       },
       {
         "name": "file_checkpoint",
-        "line": 352,
+        "line": 387,
         "kind": "FunctionDef"
       },
       {
         "name": "file_evidence",
-        "line": 357,
+        "line": 392,
         "kind": "FunctionDef"
       },
       {
         "name": "capture",
-        "line": 379,
+        "line": 414,
         "kind": "FunctionDef"
       },
       {
         "name": "screen_csv",
-        "line": 406,
+        "line": 445,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_file",
-        "line": 412,
+        "line": 452,
         "kind": "FunctionDef"
       },
       {
         "name": "complete",
-        "line": 428,
+        "line": 468,
         "kind": "FunctionDef"
       },
       {
         "name": "receive_candidates",
-        "line": 461,
+        "line": 501,
         "kind": "FunctionDef"
       },
       {
         "name": "persist_receipt",
-        "line": 482,
+        "line": 523,
         "kind": "FunctionDef"
       },
       {
         "name": "result",
-        "line": 500,
+        "line": 541,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 505,
+        "line": 546,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/observed_live.py": [
+      {
+        "name": "unfinished_execution",
+        "line": 22,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "preview",
+        "line": 28,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read_decision",
+        "line": 49,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "approved_store_seal",
+        "line": 70,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "ObservedLiveApproval",
+        "line": 90,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "validate",
+        "line": 96,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage",
+        "line": 128,
         "kind": "FunctionDef"
       }
     ],
@@ -38499,52 +38608,52 @@
       },
       {
         "name": "RequestAuthority",
-        "line": 51,
+        "line": 54,
         "kind": "ClassDef"
       },
       {
         "name": "error",
-        "line": 57,
+        "line": 60,
         "kind": "FunctionDef"
       },
       {
         "name": "settle",
-        "line": 93,
+        "line": 96,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 107,
+        "line": 110,
         "kind": "FunctionDef"
       },
       {
         "name": "cooldown",
-        "line": 134,
+        "line": 137,
         "kind": "FunctionDef"
       },
       {
         "name": "start",
-        "line": 145,
+        "line": 148,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 158,
+        "line": 161,
         "kind": "FunctionDef"
       },
       {
         "name": "registered",
-        "line": 173,
+        "line": 176,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_result",
-        "line": 181,
+        "line": 184,
         "kind": "FunctionDef"
       },
       {
         "name": "apply",
-        "line": 96,
+        "line": 99,
         "kind": "FunctionDef"
       }
     ],
@@ -38896,117 +39005,117 @@
       },
       {
         "name": "check",
-        "line": 464,
+        "line": 472,
         "kind": "FunctionDef"
       },
       {
         "name": "compiled_result",
-        "line": 467,
+        "line": 475,
         "kind": "FunctionDef"
       },
       {
         "name": "claim",
-        "line": 528,
+        "line": 536,
         "kind": "FunctionDef"
       },
       {
         "name": "heartbeat",
-        "line": 590,
+        "line": 599,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_step",
-        "line": 595,
+        "line": 604,
         "kind": "FunctionDef"
       },
       {
         "name": "effects",
-        "line": 612,
+        "line": 621,
         "kind": "FunctionDef"
       },
       {
         "name": "lock_version",
-        "line": 615,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "ledger",
         "line": 624,
         "kind": "FunctionDef"
       },
       {
+        "name": "ledger",
+        "line": 633,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "request_limits",
-        "line": 658,
+        "line": 667,
         "kind": "FunctionDef"
       },
       {
         "name": "acknowledge_request",
-        "line": 664,
+        "line": 673,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 717,
+        "line": 728,
         "kind": "FunctionDef"
       },
       {
         "name": "pause_run",
-        "line": 737,
+        "line": 748,
         "kind": "FunctionDef"
       },
       {
         "name": "continue_run",
-        "line": 751,
+        "line": 762,
         "kind": "FunctionDef"
       },
       {
         "name": "release",
-        "line": 765,
+        "line": 776,
         "kind": "FunctionDef"
       },
       {
         "name": "recover",
-        "line": 772,
+        "line": 783,
         "kind": "FunctionDef"
       },
       {
         "name": "cancel",
-        "line": 795,
+        "line": 806,
         "kind": "FunctionDef"
       },
       {
         "name": "resume",
-        "line": 807,
+        "line": 818,
         "kind": "FunctionDef"
       },
       {
         "name": "run",
-        "line": 821,
+        "line": 832,
         "kind": "FunctionDef"
       },
       {
         "name": "prior_version",
-        "line": 828,
+        "line": 839,
         "kind": "FunctionDef"
       },
       {
         "name": "history",
-        "line": 833,
+        "line": 844,
         "kind": "FunctionDef"
       },
       {
         "name": "logs",
-        "line": 840,
+        "line": 851,
         "kind": "FunctionDef"
       },
       {
         "name": "budget",
-        "line": 846,
+        "line": 857,
         "kind": "FunctionDef"
       },
       {
         "name": "guard",
-        "line": 625,
+        "line": 634,
         "kind": "FunctionDef"
       }
     ],

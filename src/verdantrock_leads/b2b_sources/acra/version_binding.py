@@ -76,6 +76,15 @@ def authorize_versions(store, config, authorization, *, synthetic=False, pilot_b
     except (ValueError, TypeError):
         raise ValueError('invalid_version_authorization') from None
     choices = [(s.shard, s.dataset_id, s.side, s.code) for s in auth.selections]
+    observed = auth.authorization_id.startswith('acra_batch_worker_observed_') and not synthetic
+    if observed:
+        from ...worker.observed_acra import ObservedRequestAuthority
+
+        authority=getattr(store,'request_authority',None)
+        if (type(authority) is not ObservedRequestAuthority or not authority.execution.pilot.live
+                or authority.child_id!=auth.authorization_id or not pilot_bound or not auth.live_company_only
+                or auth.metadata_only or pinned or (auth.maximum_requests,auth.maximum_requests_per_task)!= (6,6)):
+            raise ValueError('fixed_c_pilot_scope')
     if auth.metadata_only and (not auth.live_company_only or not pilot_bound or synthetic
             or not auth.authorization_id.startswith('acra_batch_metadata_')
             or auth.maximum_requests != 1 or auth.maximum_requests_per_task != 1):
@@ -98,7 +107,7 @@ def authorize_versions(store, config, authorization, *, synthetic=False, pilot_b
         raise ValueError('synthetic_formal_database_forbidden')
     for selection in auth.selections:
         dataset = store.dataset(selection.shard)
-        origin = 'official_page' if auth.metadata_only or pinned else 'official_api'
+        origin = 'official_page' if auth.metadata_only or pinned or observed else 'official_api'
         if (dataset['dataset_id'] != selection.dataset_id or dataset['origin'] != origin
             or dataset['status'] in {'retired', 'not_in_latest_catalog'}
             or (dataset['synthetic'] and not synthetic) or selection.code not in rules(config, auth.ssic_version)):
@@ -153,7 +162,8 @@ def reserve_version_call(store, identity, index, operation, *, phase, config, jo
             raise FilteredDownloadError('fixed_operation_scope')
         if phase not in {'discover', 'execute'}:
             from ...worker.observed_acra import ObservedRequestAuthority
-            if type(authority) is not ObservedRequestAuthority or not entry['synthetic'] or job_id is not None:
+            if (type(authority) is not ObservedRequestAuthority or job_id is not None
+                    or bool(entry['synthetic'])==authority.execution.pilot.live):
                 raise FilteredDownloadError('version_phase_scope')
             authority.check_phase(c, phase, operation)
         if (phase == 'discover' and (entry['phase'] != 'discovering' or operation != 'metadata')

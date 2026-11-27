@@ -112,6 +112,27 @@ def test_native_confirmation_default_and_sync_overlap_gate(registry,monkeypatch)
         review.require_local_target(store.binding)
 
 
+def test_execution_preview_reuses_only_cn_rights_and_never_authorizes(registry):
+    from scripts.dev_acra_c_rights import directed_execution_preview
+    from verdantrock_leads.b2b_sources.acra.rights_revisions import ReviewTerms, RightsError
+    from verdantrock_leads.worker.contracts import TaskSpec, task_hash
+
+    store, terms, owner, _, actor, clock = registry
+    verify = lambda con: owner._current(con)
+    store.approve(actor,str(uuid4()),terms,verify_owner=verify)
+    with pytest.raises(RightsError,match='acra_c_cn_retention_scope'):
+        directed_execution_preview(store,clock[0])
+    cn = ReviewTerms(processing_country='CN',storage_country='CN',local_only_attested=True)
+    store.approve(actor,str(uuid4()),cn,verify_owner=verify)
+    first=directed_execution_preview(store,clock[0])
+    second=directed_execution_preview(store,clock[0])
+    assert first['execution_id']!=second['execution_id'] and first['operation_id']!=second['operation_id']
+    assert first['rights_grant_revision']==store.require().revision_id
+    assert task_hash(TaskSpec.model_validate(first['worker_spec']))==first['worker_scope_sha256']
+    assert first['limits']['total_requests']==6 and first['limits']['api_requests']==5
+    assert first['execution_mode']=='manual_once' and not first['authorized']
+
+
 def test_live_candidate_content_reads_require_its_own_current_revision(received):
     from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateError, CandidateStore
     from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsError

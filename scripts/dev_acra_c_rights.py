@@ -1,6 +1,6 @@
 """One native Owner review for local ACRA C rights. No execution authority."""
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -9,14 +9,19 @@ from uuid import UUID, uuid4
 import d4_workspaces as workspaces
 from dev_acra_c_review import actual_stores, inspect, read_db, rights_status
 from dev_acra_c_environment import assess_region
+from dev_acra_c_readiness import idle_or_safe_start
 from dev_local_owner import DevLocalOwner
 from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.b2b_sources.acra.content_screening import POLICY_REVISION
 from verdantrock_leads.b2b_sources.acra.filtered_transport import DATASET_ID, download_body
 from verdantrock_leads.b2b_sources.acra.rights_revisions import EVIDENCE, RetentionTerms, ReviewTerms, RightsError, RightsRegistry
+from verdantrock_leads.b2b_sources.acra.observed_stores import ObservedStoreSeal, describe
 from verdantrock_leads.worker.acra_pilot import LIMITS, LIVE_ACRA_C_ENABLED
 from verdantrock_leads.worker.acra_quota import AcraCQuota, INTERVAL_SECONDS, WINDOWS
-from windows_dev import check_artifact, local_workspace, validate_local
+from verdantrock_leads.worker.observed_live import COMMAND, GRANT_KIND, PREFIX, ObservedLiveApproval, unfinished_execution
+from verdantrock_leads.worker.observed_live import preview as directed_execution_preview
+from verdantrock_leads.worker.contracts import TaskSpec
+from windows_dev import ROOT, check_artifact, local_workspace, validate_local
 
 
 def review_preview(binding, terms=None):
@@ -66,18 +71,121 @@ def pilot_preflight(directory, stores):
     now = datetime.now(timezone.utc)
     with read_db(directory/'worker.sqlite3') as connection:
         count, reset = quota.day_usage(connection, now)
-    blockers = ['live_transport_disabled','new_directed_execution_authorization_required']
+        pending = unfinished_execution(connection)
+        last = connection.execute("""SELECT id,status,error_code FROM worker_runs
+            WHERE substr(authorization_id,1,?)=? ORDER BY created_at DESC LIMIT 1""",
+            (len(PREFIX),PREFIX)).fetchone()
+    blockers = []
+    draft = None
     if not rights['current_revision']:
         blockers.append('current_rights_and_retention_pending_owner_review')
+    else:
+        try:
+            draft = directed_execution_preview(registry,now)
+        except RightsError as error:
+            blockers.append(str(error))
     if quota.daily_attempts-count < 6:
         blockers.append('internal_utc_budget_insufficient_for_worst_case')
-    return dict(status='BLOCKED',checked_at=now.isoformat(),read_only=True,scope=review_preview(registry.binding),
-                session_verified=True,rights=rights,budget=LIMITS,request_spacing_seconds=INTERVAL_SECONDS,
+    if pending:
+        blockers.append('acra_c_previous_observed_execution_unsettled')
+    return dict(status='BLOCKED' if blockers else 'AWAITING_EXECUTION_APPROVAL',checked_at=now.isoformat(),
+                read_only=True,scope=review_preview(registry.binding),
+                session_verified=True,rights=rights,budget=LIMITS,request_spacing_seconds=INTERVAL_SECONDS,draft=draft,
                 local_rolling_windows=WINDOWS,local_utc_day=dict(reserved_attempts=count,
                     maximum=quota.daily_attempts,remaining=max(0,quota.daily_attempts-count),reset_at=reset.isoformat()),
                 source_cross_endpoint_and_utc_daily_quota='UNKNOWN',
                 sidecars={key:inspect(stores[key]) for key in ('candidate','protocol')},blockers=blockers,
+                last_execution=dict(execution_id=last[0],status=last[1],error=last[2]) if last else None,
                 safe_start='WORKER_DISABLED',scheduler=False,external_requests=0,execution_authorization_issued=False)
+
+
+def confirm_execution(draft, *, dialog):
+    return dialog(None,
+        f"ACRA / data.gov.sg · {DATASET_ID}\n"
+        f"执行 {draft['execution_id']}\n权利修订 {draft['rights_grant_revision']}\n"
+        f"目标 {Path(draft['binding']['candidate']).name} · 中国 DEV_LOCAL 本机\n"
+        'Primary SSIC 23951 · Local Company · Live Company\n'
+        + '、'.join(draft['columnNames']) + '\n\n'
+        '前后 Metadata 各一次，Initiate 一次，Poll 最多两次，CSV GET 一次。'
+        '合计最多 5 次 API 和 1 次文件请求，起始间隔至少 13 秒，0 重试，0 费用。\n'
+        '最多 20 条、2 MiB。异常、限流、权利变化或版本漂移即停止。'
+        '内容仅用于隔离候选和人工复核，保留你已批准的期限。\n'
+        '无企业主库或 CRM 写入，无 Scheduler 或全局 Recover。\n\n是否批准这一次真实采集？',
+        'ACRA C · 单次真实执行',0x124)==6
+
+
+def run_observed(directory, connection, stores, *, dialog):
+    from verdantrock_leads.b2b_sources.acra.batch import BatchStore,load_batch_config
+    from verdantrock_leads.b2b_sources.acra.config import load_acra
+    from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
+    from verdantrock_leads.storage import make_engine
+    from verdantrock_leads.worker.acra_provider import ProviderRegistry
+    from verdantrock_leads.worker.runtime import Worker
+    from verdantrock_leads.worker.service import WorkerService
+
+    with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'), idle_or_safe_start(directory,connection):
+        owner=DevLocalOwner(directory)
+        employee=owner.require_existing(connection)
+        actor=Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
+        registry=RightsRegistry(owner.service,stores['rights_registry'].binding)
+        preflight=pilot_preflight(directory,stores)
+        if preflight['blockers']:
+            raise RightsError(preflight['blockers'][0])
+        require_local_target(registry.binding)
+        draft=preflight['draft']
+        operation=draft['operation_id']
+        value=describe(stores['candidate'],stores['protocol'],registry.binding['candidate_authority'])
+        seal=ObservedStoreSeal(registry.binding,value)
+        payload=dict(draft=draft,store_seal=value,provisioned_hashes=stores['provisioned_hashes'])
+        worker=WorkerService(directory/'worker.sqlite3')
+
+        def verify_session(con,now):
+            return owner._reusable(con,owner._current(con),connection,now)
+
+        approval=ObservedLiveApproval(owner.service,employee['id'],operation,registry,verify_session)
+        engine=make_engine('sqlite:///'+stores['candidate'].as_posix())
+        try:
+            worker.provider_registry=ProviderRegistry.for_acra_c_pilot(BatchStore(stores['protocol']),engine,
+                load_acra(ROOT/'config'),load_batch_config(ROOT/'config'),approval)
+            adapter=worker.provider_registry.adapter
+            adapter.observed_store_seal=seal
+            adapter.validate(TaskSpec.model_validate(draft['worker_spec']),worker.path)
+            with worker.store.connect() as con:
+                worker._emergency_gate(con,'sg_acra')
+                if worker._governed(con):
+                    raise RightsError('acra_observed_canonical_ledger_incompatible')
+            if not confirm_execution(draft,dialog=dialog):
+                return {'state':'cancelled'}
+            require_local_target(registry.binding)
+            current=actual_stores(directory,validate_local(directory))
+            if current['rights_registry'].binding!=registry.binding:
+                raise RightsError('acra_rights_target_mismatch')
+            registry.require(draft['rights_grant_revision'])
+            seal.validate()
+            if pilot_preflight(directory,current)['blockers']:
+                raise RightsError('acra_observed_preflight_changed')
+
+            def approve(con,_):
+                now=datetime.now(timezone.utc)
+                if not verify_session(con,now):
+                    raise RightsError('acra_live_owner_session')
+                if now-datetime.fromisoformat(draft['reviewed_at'])>timedelta(minutes=5):
+                    raise RightsError('acra_live_review_expired')
+                value=dict(payload=payload,authorization_id=approval.grant_id,issued_at=now.isoformat(),
+                           valid_until=(now+timedelta(minutes=10)).isoformat())
+                row=owner.service._insert(con,GRANT_KIND,employee['id'],value,natural=operation)
+                return dict(value,id=row['id'])
+
+            owner._backup()
+            owner.service._command(actor,operation,None,COMMAND,None,payload,approve,admin=True)
+            execution=approval.stage(worker)
+            ran=Worker(worker).run_once(execution_id=execution)
+            state=worker.run(execution)
+            status=worker.provider_status(execution)
+            return dict(state=state['status'],execution_id=execution,operation_id=operation,
+                        ran=ran,error=state['error_code'],budget=status)
+        finally:
+            engine.dispose()
 
 
 def main():
@@ -85,6 +193,7 @@ def main():
     action=parser.add_mutually_exclusive_group()
     action.add_argument('--preflight',action='store_true')
     action.add_argument('--approve',action='store_true')
+    action.add_argument('--execute-observed',action='store_true')
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
     parser.add_argument('--country',help='Actual physical processing and local storage country (ISO alpha-2)')
     parser.add_argument('--attest-local-only',action='store_true',help='No cloud sync, content backups or external processing')
@@ -109,17 +218,24 @@ def main():
         if args.preflight:
             print(json.dumps(pilot_preflight(directory,stores),ensure_ascii=False,indent=2))
             return 0
-        if not args.approve and not args.revoke:
+        if not args.approve and not args.revoke and not args.execute_observed:
             print(json.dumps(preview,ensure_ascii=False,indent=2))
             return 0
         from ctypes import c_void_p, windll
+
+        def dialog(_window,message,title,flags):
+            return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
+
+        if args.execute_observed:
+            if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
+                raise RightsError('acra_rights_desktop_workspace_mismatch')
+            print(json.dumps(run_observed(directory,connection,stores,dialog=dialog),ensure_ascii=False))
+            return 0
 
         # A modal opened by this local process is the only approving entry point.
         with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'):
             if args.approve:
                 require_local_target(registry.binding)
-            def dialog(_window,message,title,flags):
-                return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
             if not native_confirm(preview,str(args.revoke) if args.revoke else None,dialog=dialog):
                 return 0
             current=validate_local(directory)

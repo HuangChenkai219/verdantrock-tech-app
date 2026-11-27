@@ -208,7 +208,10 @@ class FilteredDownloadTransport:
     """Closed per-run wire. The underlying client never sees unapproved inputs."""
     def __init__(self, approval, *, offline=None):
         from .acra_provider import OfflineAcraTransport
-        if type(approval) not in {PilotAuthority,PinnedPilotAuthority} or offline is not None and type(offline) is not OfflineAcraTransport:
+        from .observed_live import ObservedLiveApproval
+        if (type(approval) not in {PilotAuthority,PinnedPilotAuthority,ObservedLiveApproval}
+                or offline is not None and (type(offline) is not OfflineAcraTransport
+                                            or type(approval) is ObservedLiveApproval)):
             raise WorkerError('real_network_disabled')
         self.approval,self.offline=approval,offline
         self.context=None
@@ -218,6 +221,7 @@ class FilteredDownloadTransport:
         self.scope=None
         self.rights=None
         self.last_send=None
+        self.observed_flow=None
 
     @property
     def synthetic(self):
@@ -226,6 +230,11 @@ class FilteredDownloadTransport:
     @property
     def pinned(self):
         return type(self.approval) is PinnedPilotAuthority
+
+    @property
+    def observed(self):
+        from .observed_live import ObservedLiveApproval
+        return type(self.approval) is ObservedLiveApproval
 
     def bind(self, context):
         if self.context is not None:
@@ -245,14 +254,14 @@ class FilteredDownloadTransport:
             raise WorkerError('authorization_scope')
         config=load_acra(Path(__file__).resolve().parents[3]/'config')
         base=rights_for(config,DATASET_ID)
-        if scope['reviewed_source_policy_sha256']!=fingerprint(base.model_dump(mode='json')):
+        if not self.observed and scope['reviewed_source_policy_sha256']!=fingerprint(base.model_dump(mode='json')):
             raise WorkerError('source_rights')
         limits=context.service.authorization(context.run['authorization_id'])
         if (limits['maximum_runs']!=1 or limits['maximum_requests']>LIMITS['total_requests']
                 or limits['maximum_requests_per_run']>LIMITS['total_requests']
                 or limits['maximum_cost_microusd']!=0):
             raise WorkerError('request_budget')
-        if not self.synthetic and not self.pinned and (not LIVE_ACRA_C_ENABLED or not scope.get('live_version')
+        if not (self.synthetic or self.pinned or self.observed) and (not LIVE_ACRA_C_ENABLED or not scope.get('live_version')
                 or not re.fullmatch(r'[0-9a-f]{64}', scope.get('schema_sha256') or '')):
             raise WorkerError('real_network_disabled')
         return scope, rights
@@ -264,14 +273,24 @@ class FilteredDownloadTransport:
         return self.approval.validate(self.context)
 
     def request(self, method, url, **options):
-        if self.context is None or method!='GET' or not self.synthetic and not (self.pinned or LIVE_ACRA_C_ENABLED):
+        if self.context is None or method!='GET' or not (self.synthetic or self.pinned or self.observed or LIVE_ACRA_C_ENABLED):
             raise WorkerError('real_network_disabled')
         self.approval.validate(self.context)
         self.context.check()
         operation=self._operation(url, options.get('json'))
+        status, ticket = 'audit_reserved', None
+        if self.observed:
+            flow=self.observed_flow
+            if flow is None or flow.context is not self.context or not flow.ticket:
+                raise WorkerError('unsafe_resume')
+            if self.last_send is not None:
+                self.context.delay(max(0,LIMITS['interval_seconds']-(time.monotonic()-self.last_send)))
+            flow.authority.start(flow.ticket)
+            status, ticket = 'sending', flow.ticket
         with self.context.service.store.connect() as con:
-            row=con.execute("SELECT usage_id FROM worker_provider_calls WHERE run_id=? AND operation=? AND status='audit_reserved' ORDER BY usage_id DESC LIMIT 1",
-                            (self.context.execution_id,operation)).fetchone()
+            row=con.execute("""SELECT usage_id FROM worker_provider_calls
+                WHERE run_id=? AND operation=? AND status=? AND (? IS NULL OR acra_call_id=?)
+                ORDER BY usage_id DESC LIMIT 1""",(self.context.execution_id,operation,status,ticket,ticket)).fetchone()
         if not row or row[0] in self.used:
             raise WorkerError('unsafe_resume')
         is_file=operation=='download_file'
@@ -286,7 +305,7 @@ class FilteredDownloadTransport:
         if self.synthetic:
             return self.offline.request(method,url,**options)
         import requests
-        if self.last_send is not None:
+        if not self.observed and self.last_send is not None:
             self.context.delay(max(0,LIMITS['interval_seconds']-(time.monotonic()-self.last_send)))
             self.approval.validate(self.context)
         self.last_send=time.monotonic()
