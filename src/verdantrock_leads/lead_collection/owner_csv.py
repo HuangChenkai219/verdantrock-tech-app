@@ -1,15 +1,57 @@
 """Versioned Single Owner CSV admission; legacy dual-review seals unchanged."""
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
 
 from .acra_reception import AcraReception, current_rights
-from .acra_csv import _pending, _pending_records, processing_sha
+from .acra_csv import _pending, _pending_records, processing_sha, validate_registered_asset
 from .contracts import fingerprint
 from ..api.auth import ApiError
 from ..b2b_sources.acra.models import ACRAEnterprise
 from ..b2b_sources.models import RightsGrant
 
 PROTOCOL = 'official_csv_single_owner.v1'
+
+
+def require_original_asset(workspace, value):
+    """Verify the original without parsing or retaining its raw columns."""
+    if value['synthetic'] is True:
+        return
+    validate_registered_asset(value)
+    directory = workspace / 'owner-csv'
+    path = directory / (value['file_sha256'] + '.csv')
+    reference = directory / 'original-path.txt'
+    expected_size = value['bytes']
+    digest = sha256()
+    size = 0
+    try:
+        if reference.exists() or reference.is_symlink():
+            if reference.resolve(strict=True) != reference or not reference.is_file() or reference.stat().st_size > 4096:
+                raise ValueError('owner_original_csv_path_invalid')
+            with reference.open(encoding='utf-8-sig') as stream:
+                lines = stream.read(4097).strip().splitlines()
+            if len(lines) != 1:
+                raise ValueError('owner_original_csv_path_invalid')
+            path = Path(lines[0])
+            if not path.is_absolute() or Path(path.anchor) != Path(workspace.anchor) or path.suffix.lower() != '.csv':
+                raise ValueError('owner_original_csv_path_invalid')
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError('owner_original_csv_unavailable')
+        if path.stat().st_size != expected_size:
+            raise ValueError('owner_original_csv_mismatch')
+        with path.open('rb') as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b''):
+                size += len(block)
+                if size > expected_size:
+                    raise ValueError('owner_original_csv_mismatch')
+                digest.update(block)
+    except OSError:
+        raise ValueError('owner_original_csv_unavailable') from None
+    except UnicodeError:
+        raise ValueError('owner_original_csv_path_invalid') from None
+    if size != expected_size or digest.hexdigest() != value['file_sha256']:
+        raise ValueError('owner_original_csv_mismatch')
 
 
 class OwnerCsvReception(AcraReception):
@@ -25,7 +67,7 @@ class OwnerCsvReception(AcraReception):
             raise ValueError('owner_csv_protocol_required')
         return value
 
-    def _validate(self, con):
+    def _validate(self, con, *, verify_original=False):
         payload = self._payload()['payload']
         policy = self.runtime.validate_policy(con, payload['owner_policy_id'])
         subject = self.management.get(payload['owner_subject_id'], con=con)
@@ -56,12 +98,17 @@ class OwnerCsvReception(AcraReception):
         # A manual declaration cannot override a denied grant or current rules.
         for row in payload['rows']:
             current_rights(ACRAEnterprise.model_validate(row['registry']), RightsGrant.model_validate(row['grant']), config)
+        if verify_original:
+            try:
+                require_original_asset(self.root, original)
+            except ValueError as exc:
+                raise ApiError(str(exc), 409) from None
         return payload
 
     @contextmanager
-    def admission_guard(self):
+    def admission_guard(self, *, verify_original=False):
         with self.management.connect(True) as con:
-            self._validate(con)
+            self._validate(con, verify_original=verify_original)
             self._admission_con = con
             try: yield
             finally: self._admission_con = None

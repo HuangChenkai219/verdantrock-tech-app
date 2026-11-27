@@ -55,7 +55,7 @@ def pilot_plan(config: ACRAConfig) -> dict:
         personal_fields_requested=False)
 
 
-def _check_projection(record: ACRAEnterprise,rights: RightsGrant,config: ACRAConfig) -> None:
+def _check_projection(record: ACRAEnterprise,rights: RightsGrant,config: ACRAConfig, *, observation_rights=None) -> None:
     r=record
     if (r.provider_id!=config.provider_id or r.product_id!=config.product_id or r.country_code!='SG'
         or r.identity_kind!='legal_entity' or r.registration_jurisdiction!='SG-ACRA' or not r.registration_number
@@ -67,7 +67,16 @@ def _check_projection(record: ACRAEnterprise,rights: RightsGrant,config: ACRACon
         or r.source_license!=config.license_name or r.source_license_url!=config.license_url
         or r.facts['company_name'].source_url!=f'https://data.gov.sg/datasets/{r.dataset_id}/view'):
         raise ValueError('acra_projection_invalid')
-    if not field_allowed(r,rights,'company_name','crm'):raise ValueError('acra_rights_denied')
+    if observation_rights is None:
+        if not field_allowed(r,rights,'company_name','crm'):raise ValueError('acra_rights_denied')
+        return
+    from .pilot_rights import CandidateObservationRights
+    from .filtered_download import DATASET_ID
+    if (type(observation_rights) is not CandidateObservationRights or observation_rights.grant!=rights
+            or r.dataset_id!=DATASET_ID or r.entity_type!='Local Company' or r.registration_status!='Live Company'
+            or r.primary_ssic_code!='23951'):
+        raise ValueError('acra_candidate_rights')
+    observation_rights.require_current()
 
 
 def registration_link(session: Session,company_id: str) -> ACRACandidate | None:
@@ -137,11 +146,16 @@ class ACRAService:
                         reason='similar_name_requires_odbl_identity_review',similarity=round(similarity,1),automatic_merge=False))
         return links
 
-    def stage(self,record: ACRAEnterprise,rights: RightsGrant,*,run_id: str | None) -> dict:
+    def stage(self,record: ACRAEnterprise,rights: RightsGrant,*,run_id: str | None,observation_rights=None,source_receipt=None) -> dict:
         if record.synthetic and not self.allow_synthetic:raise ValueError('synthetic_record_forbidden')
-        _check_projection(record,rights,self.config)
+        _check_projection(record,rights,self.config,observation_rights=observation_rights)
         assessment=self._assessment(record)
         if not assessment['requires_review']:raise ValueError('acra_not_target')
+        if observation_rights is not None:
+            assessment['candidate_observation_rights']=observation_rights.model_dump(mode='json')
+        if source_receipt is not None:
+            if observation_rights is None:raise ValueError('acra_candidate_rights')
+            assessment['source_receipt']=source_receipt
         dto=record.model_dump_json();grant=rights.model_dump_json();assessed=json.dumps(assessment)
         row=self.session.scalar(select(ACRACandidate).where(ACRACandidate.uen==record.registration_number))
         duplicate=bool(row);links=self._links(record)
@@ -150,13 +164,14 @@ class ACRAService:
                 suspected_links_json=json.dumps(links),created_at=now(),last_seen_at=record.last_observed_at.isoformat())
             self.session.add(row);self.session.flush()
             review=ReviewItem(source_provider='sg_acra',source_record_id=row.uen,reason='registry_candidate_requires_independent_verification',
-                evidence_json=json.dumps(dict(candidate_id=row.id,ssic_rule_version=assessment['rule_version'],suspected_links=links)))
+                evidence_json=json.dumps(dict(candidate_id=row.id,ssic_rule_version=assessment['rule_version'],suspected_links=links)
+                    | ({'source_receipt_id':source_receipt['receipt_id']} if source_receipt else {})))
             self.session.add(review);self.session.flush();row.review_id=review.id
         else:
             prior=ACRAEnterprise.model_validate_json(row.dto_json)
             # Unknown releases cannot replace a dated release; tie-break on actual observation date.
             newer=(record.data_release_at is not None and (prior.data_release_at is None or record.data_release_at>=prior.data_release_at)) or (record.data_release_at is None and prior.data_release_at is None)
-            if newer and record.last_observed_at>=prior.last_observed_at:
+            if observation_rights is None and newer and record.last_observed_at>=prior.last_observed_at:
                 row.dto_json=dto;row.rights_json=grant;row.assessment_json=assessed;row.suspected_links_json=json.dumps(links)
                 row.last_seen_at=record.last_observed_at.isoformat()
         fingerprint=sha256(json.dumps([run_id,record.dataset_id,record.source_record_id,dto],sort_keys=True).encode()).hexdigest()
@@ -272,6 +287,9 @@ class ACRAService:
 
 def execute_pilot(engine,config: ACRAConfig,authorization: Authorization,*,session=None,sleeper=None,credential=None,osm_database=None) -> dict:
     """Only called after explicit new human authorization. Every attempted call is claimed first."""
+    from ...multi_source.types import ProviderError,legacy_network_client
+    if legacy_network_client(session):
+        raise ProviderError('worker_execution_required')
     preview=pilot_plan(config)
     if (authorization.config_hash!=config_hash(config) or authorization.maximum_requests<preview['maximum_requests']
         or authorization.maximum_records<config.limits.maximum_records or authorization.issued_at>datetime.now(timezone.utc)

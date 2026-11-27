@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="9.025" timestamp="2026-11-17T23:59:26.280920+08:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_website_default_wire_cannot_bypass_worker" time="0.002"><failure message="Failed: DID NOT RAISE WebError">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002627F699810&gt;
+
+    def test_legacy_website_default_wire_cannot_bypass_worker(monkeypatch):
+     from verdantrock_leads.enrichment import http
+     monkeypatch.setattr(http,'public_addresses',trap)
+&gt;    with pytest.raises(http.WebError,match='worker_execution_required'):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE WebError
+
+tests\test_lri_01.py:309: Failed</failure></testcase></testsuite></testsuites>

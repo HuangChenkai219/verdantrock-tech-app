@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "schema_definitions": "schema-definitions.json",
+  "task": "OSS-01.2-R3-04-01",
+  "gate_commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "exit_code": 0,
+      "seconds": 0.737,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/archive-index.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--inventory"
+      ],
+      "exit_code": 0,
+      "seconds": 22.365,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-inventory.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 10.003,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/report-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 2.563,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/task-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 22.31,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-render.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 21.194,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-check.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.492,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/whitespace.log"
+    }
+  ],
+  "research_commands": "Existing project Python -X utf8 -B - with inline standard-library read-only scripts; individual public GET attempts/UTC/status/SHA retained in font-source-verification.json; no candidate imports or execution",
+  "initial_search_error": "first-failure-record.json",
+  "not_run": [
+    "candidate fonts/CLI/PE execution",
+    "business tests",
+    "full coverage pytest",
+    "R2 functionality/performance/CVE tests",
+    "font exclusion/replacement",
+    "author contact or licence purchase/acceptance",
+    "R3-04-02 through04"
+  ],
+  "retests_not_added_to_historical_test_counts": true
+}

@@ -1537,6 +1537,652 @@
         }
       ],
       "archive_status": "新任务唯一正文；仅R3-00，不代表R3全阶段通过"
+    },
+    {
+      "task_id": "OSS-01.2-R3-01",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-01_ACCEPTANCE_REPORT.md",
+          "status": "部分通过；构建来源审计完成，P-03严格证明BLOCKED；非生产准入",
+          "archive_sha256": "76b3ce0dc316263451b4314eebeb39a57dbff1e156b30d721f44bd21d3a65d52"
+        },
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3_BUILD_PROVENANCE_REPORT.md",
+          "status": "部分通过；构建来源审计完成，P-03严格证明BLOCKED；非生产准入",
+          "archive_sha256": "8f73ee3e8b3836a66611f65df85cf464450340e5650a31c51309408a23d09475"
+        },
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3_BUILD_REPRODUCIBILITY_REPORT.md",
+          "status": "部分通过；构建来源审计完成，P-03严格证明BLOCKED；非生产准入",
+          "archive_sha256": "bccf1bc226366652a42bce93f0a3171739b664bbd593745f38b05c912bb04fdf"
+        }
+      ],
+      "archive_status": "唯一正文；R3-01专属交付，历史报告不改"
+    },
+    {
+      "task_id": "OSS-01.2-R3-02",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-02_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL：静态审计完成；完整原生闭包与生产替换BLOCKED",
+          "archive_sha256": "5ea1a1e84ec753257bb1d6e069f4b8d45f3682225d1d611470508f674e4db41f"
+        }
+      ],
+      "archive_status": "唯一正文；只读原生审计，保留R2及R3-01历史结论"
+    },
+    {
+      "task_id": "OSS-01.2-R3-03",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-03_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL：许可审计完成；商业分发BLOCKED；9字体PASS不代表整包通过",
+          "archive_sha256": "ea361f2f7ea889a34247a8abb719b07739b5d1eb488b8ed9e8020c59577f2afa"
+        }
+      ],
+      "archive_status": "唯一正文；历史/资产/生产不改；最终矩阵采用-final投影"
+    },
+    {
+      "task_id": "OSS-01.2-R3-04",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-04_ACCEPTANCE_REPORT.md",
+          "status": "PASS（仅总体规划交付）；01～04均NOT RUN，商业分发仍BLOCKED",
+          "archive_sha256": "5ff7b812648bd09ebf2751fe5b28193509035695fb03839703f79c132fc4ab59"
+        }
+      ],
+      "archive_status": "规划待负责人审阅；未执行整改，不覆盖历史结论"
+    },
+    {
+      "task_id": "OSS-01.2-R3-04-01",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-04-01_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL：511项有界调查完成；4项条件路径，507 UNKNOWN；商业分发仍BLOCKED",
+          "archive_sha256": "406959494c01d1c7e9c1688191a416bfa4e3f38958f1e83fd8bf87ce9cabef16"
+        }
+      ],
+      "archive_status": "唯一正文；原9PASS/51CONDITIONAL保留，无新增PASS，未执行提案"
+    },
+    {
+      "task_id": "OSS-STRATEGY-01",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-STRATEGY-01_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL：策略与规划已完成；旧迁移总校验存在既存FAIL，未实施集成",
+          "archive_sha256": "d5080702e339a5727b38f77c1922c437e2eecb169b0a274b06f96adbe92c0091"
+        }
+      ],
+      "archive_status": "唯一正文；保留全部历史结论；后续任务待单独批准"
+    },
+    {
+      "task_id": "OSS-01.2-R3-04-02",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL：最小离线原型完成，32个唯一检查通过；Reader直接替代不成立，生产未接管",
+          "archive_sha256": "d5262188c50c23793886bcec62cac0cad98da8aece97def734bdc9a69c054fdd"
+        }
+      ],
+      "archive_status": "唯一正文；保留首错和测量纠正；未启动03/04"
+    },
+    {
+      "task_id": "LEAD-REAL-INGRESS-AUDIT-01",
+      "category": "lead-collection",
+      "reports": [
+        {
+          "path": "docs/acceptance/lead-collection/LEAD-REAL-INGRESS-AUDIT-01_ACCEPTANCE_REPORT.md",
+          "status": "PASS audit delivery; real continuous production closed loop BLOCKED / NOT VERIFIED",
+          "archive_sha256": "d645ad576ed6d5ae1393c05bbb734fc9a157baf1dcf4de30c55833d68b5eb09a"
+        }
+      ],
+      "archive_status": "Single original; read-only audit, no business acceptance or source activation"
+    },
+    {
+      "task_id": "LRI-01",
+      "category": "lead-collection",
+      "reports": [
+        {
+          "path": "docs/acceptance/lead-collection/LRI-01_ACCEPTANCE_REPORT.md",
+          "status": "PASS - isolated takeover boundary; real Provider and production ingress NOT VERIFIED",
+          "archive_sha256": "5ed21e1a4d148a3af9bef6082d9f8690f93130754ef62270cab22b49e14767e8"
+        }
+      ],
+      "archive_status": "Single original; no production authorization"
+    },
+    {
+      "task_id": "LRI-02",
+      "category": "lead-collection",
+      "reports": [
+        {
+          "path": "docs/acceptance/lead-collection/LRI-02_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - preparation scope selected; current real Owner and signed source/target execution approval absent",
+          "archive_sha256": "13ae418f26fd179815e1b22ca7aef60329230fae30dd9e12cb119f4d02ede6f3"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/LRI-02_OWNER_AUTHORIZATION_REPORT.md",
+          "status": "BLOCKED - preparation scope selected; current real Owner and signed source/target execution approval absent",
+          "archive_sha256": "d620026de57a2e591cd6d189688fb90916909d6e57121929e9d0b2014104dad3"
+        }
+      ],
+      "archive_status": "Single original; preparation only; no network, seal, ingestion or production approval"
+    },
+    {
+      "task_id": "D22-01",
+      "category": "d-series",
+      "reports": [
+        {
+          "path": "docs/acceptance/d-series/D22-01_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - native EXE pin mismatch; trusted runtime and GUI startup not deployed",
+          "archive_sha256": "efc71a508ba4ec984a047b94c6c03b5fce69a1e67ee5d2347848a879185da353"
+        }
+      ],
+      "archive_status": "Single original; binding/runtime proposal only; no rebinding, original database writes or production authorization"
+    },
+    {
+      "task_id": "D22-02",
+      "category": "d-series",
+      "reports": [
+        {
+          "path": "docs/acceptance/d-series/D22-02_EXE_RECOVERY_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - no exact original EXE hash match; inaccessible directories and archive limitations retained",
+          "archive_sha256": "cbd9872d55132e5c8583c2f735c279d82c126c5d55087fabdaf203cc73aff8d5"
+        }
+      ],
+      "archive_status": "Single original; read-only recovery search; no deployment, rebinding or launch"
+    },
+    {
+      "task_id": "D22-03",
+      "category": "d-series",
+      "reports": [
+        {
+          "path": "docs/acceptance/d-series/D22-03_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - preparation delivered; exact final Release EXE and implementation approval BLOCKED",
+          "archive_sha256": "4665c49d93a8398a1366c1969f912c75fd2b760372aad923ad3a1330332712aa"
+        }
+      ],
+      "archive_status": "Single original; planning only; no rebind, deployment, label changes or startup writes"
+    },
+    {
+      "task_id": "D22-RELEASE-CANDIDATE",
+      "category": "d-series",
+      "reports": [
+        {
+          "path": "docs/acceptance/d-series/D22_RELEASE_CANDIDATE_BUILD_REPORT.md",
+          "status": "BLOCKED - Low toolchain preflight; build NOT RUN; no Release EXE or actual SHA256",
+          "archive_sha256": "ba5b2793fa4a2313ef7a7c560eb6968342f8cf90f38bfb28fd7f57815e5dad13"
+        }
+      ],
+      "archive_status": "Single user-named report; no build, MIC change, deployment or rebind"
+    },
+    {
+      "task_id": "D22-BUILD-UNBLOCK",
+      "category": "d-series",
+      "reports": [
+        {
+          "path": "docs/acceptance/d-series/D22-BUILD-UNBLOCK_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - human Medium RID8192 PASS; native toolchain preparation pending; Release build NOT RUN",
+          "archive_sha256": "30c489f6297c78efbe80dba541b3fe125f9e9ed603da9f8654b1fa896db31047"
+        }
+      ],
+      "archive_status": "Planning and user evidence only; no tool execution, installation, labels, rebind or startup"
+    },
+    {
+      "task_id": "M0",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md",
+          "status": "PARTIAL - documentation integration completed; D22-05 original evidence missing; archive classification gate unresolved",
+          "verdict_quote": "PARTIAL：文档接入完成；D22-05原始证据和旧归档分类门禁仍待解决。"
+        }
+      ],
+      "archive_status": "唯一正文；负责人指定报告名；无业务执行授权"
+    },
+    {
+      "task_id": "D22-05",
+      "category": "d-series",
+      "reports": [
+        {
+          "path": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - retrospective archive of original E2 review; no rerun, startup, deployment or rebind",
+          "verdict_quote": "D22-05原执行结论：CONDITIONAL；E2为受控恢复候选，运行恢复未验收。",
+          "archive_sha256": "54236358a4cbb79f7ddc68e687c9ef9538c71ab80296288c141ea565c1e18ac7"
+        }
+      ],
+      "archive_status": "唯一正式正文；基于原对话执行数据追溯补档，不是重新验收或实施授权"
+    },
+    {
+      "task_id": "M0-D22-05-SYNC",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/M0-D22-05-SYNC_ACCEPTANCE_REPORT.md",
+          "status": "PARTIAL - D22-05 archive integrated; original CONDITIONAL unchanged; M0 classification and requirement registration gaps retained",
+          "verdict_quote": "PARTIAL：正式报告接入完成；总基线分类及需求登记缺口保留。"
+        }
+      ],
+      "archive_status": "唯一正式正文；文档同步，不重新执行D22-05；M0历史结论保留"
+    },
+    {
+      "task_id": "M0-BASELINE-GOVERNANCE",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/M0-BASELINE-GOVERNANCE_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - governance checks passed; pre-existing historical source protection fingerprint drift retained",
+          "verdict_quote": "两处治理修复通过，旧业务源码保护指纹差异仍待对账。"
+        }
+      ],
+      "archive_status": "唯一正式正文，文档治理验收"
+    },
+    {
+      "task_id": "M0-HISTORICAL-SOURCE-INTEGRITY-RECONCILIATION",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/M0-HISTORICAL-SOURCE-INTEGRITY_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - all 78 deviations predate governance; some original versions and authorship unresolved",
+          "verdict_quote": "78份逐一核验，差异均早于前序治理，部分来源未充分解释。"
+        }
+      ],
+      "archive_status": "独立只读对账，历史结论保留"
+    },
+    {
+      "task_id": "OWNER-RESTORE-PREFLIGHT",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/OWNER-RESTORE-PREFLIGHT_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - read-only preflight complete; Release route recommended; restoration BLOCKED",
+          "verdict_quote": "预检CONDITIONAL，推荐C，实际恢复BLOCKED。"
+        }
+      ],
+      "archive_status": "只读预检，无实施授权"
+    },
+    {
+      "task_id": "OWNER-DEV-BOOTSTRAP",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - DEV_LOCAL Owner persisted and native relaunch verified; updated desktop bundle BLOCKED",
+          "verdict_quote": "实际 DEV_LOCAL 已登记唯一 Windows Owner；新原生包构建 BLOCKED。"
+        }
+      ],
+      "archive_status": "隔离开发验收，D22 和真实来源授权保持历史范围"
+    },
+    {
+      "task_id": "OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md",
+          "status": "PASS - DEV_LOCAL packaged Debug EXE built, verified and pinned",
+          "verdict_quote": "候选包及交付路径均实际打开了工作台。显式退出撤销当前会话；关闭后重开正常恢复。"
+        }
+      ],
+      "archive_status": "本地开发产物验收，保留旧共享 EXE 和 D22"
+    },
+    {
+      "task_id": "OSS-01.3-ENTITY-MATCHING",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - advisory matching implemented and tested with synthetic DEV_LOCAL fixtures; real accuracy not evaluated",
+          "verdict_quote": "隔离建议实现及定向测试通过，真实准确率未评估。"
+        }
+      ],
+      "archive_status": "单一正式正文，保留现有身份和复核权威"
+    },
+    {
+      "task_id": "OSS-01.4-HTML-PARSER",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.4-HTML-PARSER-ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - synthetic offline HTML parser validated; authorized real sample validation blocked",
+          "verdict_quote": "合成离线解析通过，授权真实网页样本验收BLOCKED。"
+        }
+      ],
+      "archive_status": "唯一正文，原解析入口保留"
+    },
+    {
+      "task_id": "OSS-01.5.1",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md",
+          "status": "CONDITIONAL",
+          "verdict_quote": "验收结论为 CONDITIONAL。",
+          "archive_sha256": "248f2b599320392403d103550088da27f60f937cebae4ccdb806f580ee07848d"
+        }
+      ],
+      "archive_status": "原正文与证据保留，真实数据源运行仍为 NOT RUN"
+    },
+    {
+      "task_id": "OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR_ACCEPTANCE_REPORT.md",
+          "status": "PASS - 文档治理登记和全局覆盖门禁修复",
+          "verdict_quote": "本轮治理修复验收为 PASS。"
+        }
+      ],
+      "archive_status": "补齐报告登记及覆盖追溯"
+    },
+    {
+      "task_id": "GLOBAL-LEADS-ACCELERATION-02",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-02_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - synthetic HTML enrichment integration passed; live website and production validation blocked",
+          "verdict_quote": "专项结论 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；合成集成和生产验证分列"
+    },
+    {
+      "task_id": "GLOBAL-LEADS-ACCELERATION-03",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - isolated Worker to review passed; real website sending blocked",
+          "verdict_quote": "专项结论 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；合成 Worker 与真实发送证据分列"
+    },
+    {
+      "task_id": "GLOBAL-LEADS-ACCELERATION-04",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - owner-authorized live DEV_LOCAL website pilot completed; limited live sample",
+          "verdict_quote": "专项结论 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；真实网站单次执行与隔离证据"
+    },
+    {
+      "task_id": "GLOBAL-LEADS-ACCELERATION-05",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-05_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - original CSV and offline gate verified; native trust and current Owner decisions pending",
+          "verdict_quote": "专项结论 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；保留真实授权与入库阻塞"
+    },
+    {
+      "task_id": "GLOBAL-LEADS-ACCELERATION-06",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-06_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - legacy enrollment disabled in source; trusted delegation and live execution pending",
+          "verdict_quote": "专项结论 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；D22 旧身份操作停用，可信授权尚未部署"
+    },
+    {
+      "task_id": "GLOBAL-LEADS-ACCELERATION-07",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - DEV_LOCAL Owner verified and D22 application entry retired; live DEV_LOCAL restart not run",
+          "verdict_quote": "专项结论 CONDITIONAL。"
+        },
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_CLOSEOUT_REPORT.md",
+          "status": "CONDITIONAL - registered original workspaces verified read-only; GUI deferred pending safe backend cold start",
+          "verdict_quote": "补充验收 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；开发权威收口，不改变历史业务结论"
+    },
+    {
+      "task_id": "GLOBAL-07-SAFE-START",
+      "category": "global-leads",
+      "reports": [
+        {
+          "path": "docs/acceptance/global-leads/GLOBAL-07-SAFE-START-ACCEPTANCE-REPORT.md",
+          "status": "CONDITIONAL - safe loopback API and no-Worker launch verified in isolation; real GUI not run",
+          "verdict_quote": "验收结论 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；真实 GUI 待负责人验收"
+    },
+    {
+      "task_id": "OSS-01.5.2",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2_ACRA_C_PILOT_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - offline C projection and directed Worker verified; live Owner, sending and admission not executed",
+          "verdict_quote": "真实闭环验收 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；现有真实来源门禁保持"
+    },
+    {
+      "task_id": "OSS-01.5.2.1",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.1_AUTHORIZATION_AND_LIVE_ACRA_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - existing DEV_LOCAL desktop and Owner verified; offline approval/version staging complete; no live sending",
+          "verdict_quote": "真实闭环验收 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；真实授权和发送未执行"
+    },
+    {
+      "task_id": "OSS-01.5.2.2",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.2_WORKER_AUTHORIZATION_TRANSPORT_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - isolated authorization and transport verified; real execution confirmation remains disabled",
+          "verdict_quote": "本轮验收 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；真实审批和真实网络未执行"
+    },
+    {
+      "task_id": "OSS-01.5.2.3",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.3_C_PILOT_READINESS_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - isolated stores and disabled DEV_LOCAL pilot staged; live sending remains disabled",
+          "verdict_quote": "本轮验收 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；专用试点就绪核验与原生审阅证据"
+    },
+    {
+      "task_id": "OSS-01.5.2.4",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.4_ACRA_METADATA_DISCOVERY_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - one metadata GET, official schema locked, no explicit dataset version returned",
+          "verdict_quote": "本轮验收 CONDITIONAL。"
+        }
+      ],
+      "archive_status": "正式正文；元数据授权、单次调用和不可变指纹"
+    },
+    {
+      "task_id": "OSS-01.5.2.5",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.5_ACRA_FILTERED_DOWNLOAD_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - live file received; strict CSV validation stopped candidate admission",
+          "verdict_quote": "真实闭环 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；一次真实执行及原样保留的拒绝证据"
+    },
+    {
+      "task_id": "OSS-01.5.2.6",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.6_ACCEPTANCE_REPORT.md",
+          "status": "PASS - isolated evidence and diagnostics; historical body unavailable, live rerun blocked",
+          "verdict_quote": "本轮离线修复 PASS。"
+        }
+      ],
+      "archive_status": "正式正文；离线 CSV 留证、详细拒绝码及真实账本只读对账"
+    },
+    {
+      "task_id": "OSS-01.5.2.7",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.7_ACCEPTANCE_REPORT.md",
+          "status": "PASS - readiness and offline verification; live execution blocked",
+          "verdict_quote": "前置准备和隔离验证 PASS，真实执行 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；到期维护接线、新执行和 Owner 授权预览"
+    },
+    {
+      "task_id": "OSS-01.5.2.8",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.8_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - configuration verified; metadata quota window not open",
+          "verdict_quote": "配置核验通过，真实启动 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；单次执行与字段留存核验，等待额度时间窗及 Owner 操作"
+    },
+    {
+      "task_id": "OSS-01.5.2.9",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md",
+          "status": "BLOCKED - official metadata GET and schema verified; dataset version missing",
+          "verdict_quote": "额度、Owner 审阅、Metadata GET 和结构核验通过，版本绑定与 CSV 授权 BLOCKED。"
+        }
+      ],
+      "archive_status": "正式正文；原生 Owner 回执、唯一 GET 原文、Schema 核验和未绑定证据"
+    },
+    {
+      "task_id": "OSS-01.5.2.10",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/OSS-01.5.2.10_ACRA_VERSION_BINDING_RESEARCH_ACCEPTANCE_REPORT.md",
+          "status": "RESEARCH_PARTIAL",
+          "verdict_quote": "官方可选历史版本、历史 CSV 获取和下载原子绑定仍待确认。"
+        }
+      ],
+      "archive_status": "只读架构调查；报告按任务指定路径登记"
+    },
+    {
+      "task_id": "OSS-01.5.2.11",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.11_ACCEPTANCE_REPORT.md",
+          "status": "PASS - design and document governance only",
+          "verdict_quote": "设计与文档治理 PASS。业务实现、测试运行及真实采集 NOT EVALUATED。"
+        }
+      ],
+      "archive_status": "架构设计验收；ADR-0007 Proposed，真实执行未授权"
+    },
+    {
+      "task_id": "OSS-01.5.2.12",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.12_ACCEPTANCE_REPORT.md",
+          "status": "PASS - synthetic implementation only",
+          "verdict_quote": "隔离代码与合成验收 PASS。真实来源、正式候选事务和独立人工复核 NOT EVALUATED。"
+        }
+      ],
+      "archive_status": "方案 C 的 A/B/C 隔离实施、回归和历史保护"
+    },
+    {
+      "task_id": "OSS-01.5.2.13",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.13_ACCEPTANCE_REPORT.md",
+          "status": "PASS - isolated implementation; live pilot BLOCKED",
+          "verdict_quote": "代码、隔离验收和桌面端本地验证 PASS。真实试点预检 BLOCKED，真实 ACRA 采集 NOT EVALUATED，真实 Owner 执行授权 NOT ISSUED。"
+        }
+      ],
+      "archive_status": "隔离候选事务、独立复核、留存治理和只读预检"
+    },
+    {
+      "task_id": "OSS-01.5.2.14",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.14_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - DEV_LOCAL/native verified; live rights BLOCKED",
+          "verdict_quote": "实际隔离库装配和候选 API 接线通过。Windows 原生合成复核通过。真实候选读写 BLOCKED。"
+        }
+      ],
+      "archive_status": "实际 DEV_LOCAL 隔离数据库装配、版本化 EXE 和原生复核验收"
+    },
+    {
+      "task_id": "OSS-01.5.2.15",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.15_ACCEPTANCE_REPORT.md",
+          "status": "RESEARCH_PARTIAL - official shared/account quota and live rights unresolved",
+          "verdict_quote": "官方许可、九字段、历史审批范围和运行门禁已核验。来源账户级额度、跨端点计数和真实留存绑定仍待确认。"
+        }
+      ],
+      "archive_status": "官方许可、九字段权利、留存提案、源端额度和英文咨询草稿"
+    },
+    {
+      "task_id": "OSS-01.5.2.16",
+      "category": "oss",
+      "reports": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.5.2.16_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL - local Owner verified; grant pending; live pilot blocked",
+          "verdict_quote": "正式 RightsGrant 待 Owner 确认实际部署事实并完成 Windows 原生审阅。真实试点仍为 BLOCKED。"
+        }
+      ],
+      "archive_status": "ACRA C 权利修订、逐值筛查、分层留存与实际预检"
+    },
+    {
+      "task_id": "PROJECT-CONSOLIDATION-01",
+      "category": "platform",
+      "reports": [
+        {
+          "path": "docs/acceptance/platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md",
+          "status": "CONDITIONAL",
+          "verdict_quote": "主窗口已接入 ACRA C 权利状态与原生审阅入口，DEV_LOCAL 新 EXE 已构建。"
+        }
+      ],
+      "archive_status": "统一 Windows 主窗、文档和版本管理"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",
@@ -2974,6 +3620,72 @@
       "type": "gap_matrix",
       "path": "docs/acceptance/oss/OSS-01.2-R3_GAP_MATRIX.md",
       "source": "docs/acceptance/oss/OSS-01.2-R3_GAP_MATRIX.md"
+    },
+    {
+      "task_id": "OSS-01.2-R3-04",
+      "category": "oss",
+      "type": "implementation_plan",
+      "path": "docs/acceptance/oss/OSS-01.2-R3-04_IMPLEMENTATION_PLAN.md",
+      "source": "docs/acceptance/oss/OSS-01.2-R3-04_IMPLEMENTATION_PLAN.md"
+    },
+    {
+      "task_id": "OSS-01.2-R3-04-01",
+      "category": "oss",
+      "type": "font_rights_audit",
+      "path": "docs/acceptance/oss/OSS-01.2-R3-04_FONT_RIGHTS_REPORT.md",
+      "source": "docs/acceptance/oss/OSS-01.2-R3-04_FONT_RIGHTS_REPORT.md"
+    },
+    {
+      "task_id": "OSS-STRATEGY-01",
+      "category": "oss",
+      "type": "active_reuse_policy",
+      "path": "docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md",
+      "source": "docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md"
+    },
+    {
+      "task_id": "OSS-STRATEGY-01",
+      "category": "oss",
+      "type": "active_overall_plan",
+      "path": "docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md",
+      "source": "docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md"
+    },
+    {
+      "task_id": "OSS-STRATEGY-01",
+      "category": "oss",
+      "type": "active_forward_replan",
+      "path": "docs/acceptance/oss/OSS-01.2-R3-04_INTERNAL_USE_REPLAN.md",
+      "source": "docs/acceptance/oss/OSS-01.2-R3-04_INTERNAL_USE_REPLAN.md"
+    },
+    {
+      "task_id": "LEAD-REAL-INGRESS-AUDIT-01",
+      "category": "lead-collection",
+      "type": "audit_followup_roadmap",
+      "path": "docs/acceptance/lead-collection/LEAD-REAL-INGRESS-AUDIT-01_IMPLEMENTATION_ROADMAP.md",
+      "source": "docs/acceptance/lead-collection/LEAD-REAL-INGRESS-AUDIT-01_IMPLEMENTATION_ROADMAP.md"
+    },
+    {
+      "task_id": "D22-03",
+      "category": "d-series",
+      "type": "planning / not executed",
+      "path": "docs/acceptance/d-series/D22-03_EXACT_REBIND_PLAN.md"
+    },
+    {
+      "task_id": "D22-03",
+      "category": "d-series",
+      "type": "planning / not executed",
+      "path": "docs/acceptance/d-series/D22-03_TRUSTED_RUNTIME_PLAN.md"
+    },
+    {
+      "task_id": "D22-03",
+      "category": "d-series",
+      "type": "planning / not executed",
+      "path": "docs/acceptance/d-series/D22-03_STARTUP_WRITE_SCOPE.md"
+    },
+    {
+      "task_id": "D22-BUILD-UNBLOCK",
+      "category": "d-series",
+      "type": "Medium native build recovery plan; no build acceptance",
+      "path": "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md"
     }
   ],
   "retained_non_report_documents": [

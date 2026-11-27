@@ -1,0 +1,18 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "mode": "independent read-only agent review; not a test rerun",
+  "result": "No blocking defect identified for the offline prototype scope",
+  "reviewed": [
+    "prototype source and current acceptance report",
+    "five upstream SHA256 records",
+    "12 unit and 18 integration results",
+    "Arrow23 same12 variant results"
+  ],
+  "finding": {
+    "location": "integration.py locator arguments and benchmark effective parameter descriptions",
+    "description": "Explicit test decode budget128MiB differs from original4MiB default; A output cap1000, C earlier default rawcap1,000,000; B lacks matching caps. Record exact parameters rather than imply all defaults were equal.",
+    "resolution": "Added explicit report matrix and targeted INT-19 common-input/supported-limit check; no changes to the first18 assertions, production defaults, or historical measured values.",
+    "evidence": "aligned-parameters-check.json"
+  },
+  "limitations": "AI/source review does not prove production compatibility, native closure or source/data authorisation."
+}

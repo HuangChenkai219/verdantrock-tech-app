@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="initial-deployment-contract" errors="0" failures="2" skipped="0" tests="2" time="18.390" timestamp="2026-11-27T14:54:49.579118+08:00" hostname="HUANG219">
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_review_deployment_leaves_prior_stores_and_binds_reopened_pair" time="3.562">
+      <failure message="ModuleNotFoundError: No module named 'dev_acra_c_review'">tests\test_acra_c_review_deployment.py:18: in test_review_deployment_leaves_prior_stores_and_binds_reopened_pair
+    from dev_acra_c_review import provision_stores, reopen_stores
+E   ModuleNotFoundError: No module named 'dev_acra_c_review'</failure>
+    </testcase>
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_deployment_refuses_nonempty_prior_candidate" time="2.287">
+      <failure message="ModuleNotFoundError: No module named 'dev_acra_c_review'">tests\test_acra_c_review_deployment.py:40: in test_deployment_refuses_nonempty_prior_candidate
+    from dev_acra_c_review import provision_stores
+E   ModuleNotFoundError: No module named 'dev_acra_c_review'</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="initial-workspace-fixture-wiring" errors="1" failures="0" skipped="0" tests="1" time="321.545" timestamp="2026-11-27T14:57:16.098213+08:00" hostname="HUANG219">
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_real_deployment_denies_candidate_content_without_current_rights" time="1.560">
+      <error message="failed on setup with &quot;file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_acra_c_review_deployment.py, line 54&#10;  def test_real_deployment_denies_candidate_content_without_current_rights(observed, workspace, monkeypatch):&#10;E       fixture 'workspace' not found&#10;&gt;       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, forbid_external_http, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, observed, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;D:\Thoma\Codex files\verdantrock-tech-app\tests\test_acra_c_review_deployment.py:54&quot;">file D:\Thoma\Codex files\verdantrock-tech-app\tests\test_acra_c_review_deployment.py, line 54
+  def test_real_deployment_denies_candidate_content_without_current_rights(observed, workspace, monkeypatch):
+E       fixture 'workspace' not found
+&gt;       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, forbid_external_http, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, observed, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+D:\Thoma\Codex files\verdantrock-tech-app\tests\test_acra_c_review_deployment.py:54</error>
+    </testcase>
+  </testsuite>
+  <testsuite name="initial-fixture-catalog-scope-check" errors="0" failures="1" skipped="0" tests="1" time="17.675" timestamp="2026-11-27T15:10:44.342696+08:00" hostname="HUANG219">
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_native_fixture_keeps_synthetic_observation_separate" time="11.262">
+      <failure message="ValueError: acra_review_fixture_rejected">tests\test_acra_c_review_deployment.py:106: in test_native_fixture_keeps_synthetic_observation_separate
+    stores = deployment.fixture_stores()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\dev_acra_c_review.py:168: in fixture_stores
+    raise ValueError('acra_review_fixture_rejected')
+E   ValueError: acra_review_fixture_rejected</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

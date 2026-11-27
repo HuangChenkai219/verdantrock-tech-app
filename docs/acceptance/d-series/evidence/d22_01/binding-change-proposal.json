@@ -1,0 +1,20 @@
+{
+  "approved": false,
+  "executed": false,
+  "preferred": "Recover original byte-identical EXE with expected SHA256; do not guess from name/version",
+  "existing_host_sha256": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+  "original_native_sha256": "0cdb46cd895f347fd6cf358071af8fe16d80e7fb4c5343012df61c0e5e3d1948",
+  "alternative_selected_debug_path": "desktop/src-tauri/target/debug/verdantrock-desktop.exe",
+  "alternative_selected_debug_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+  "scope_if_separately_approved": "Only native_exe_sha256 field in existing sealed host; retain original key, SID, workspace and version; no Owner enrollment, policy or business/source approvals",
+  "prerequisites": [
+    "Review and freeze chosen artifact and runtime source/dependency closure",
+    "Recheck host hash, no concurrent launcher/services and current Owner/challenge state; any enrolled identity requires separate review",
+    "Prepare fresh task-specific exclusive backup/pending/audit paths; never remove existing d22-fix records",
+    "Synthetic atomic/failure/rollback tests; current-user normal Medium only; no admin",
+    "Compare frozen input hashes immediately before atomic replacement and verify preserved fields without logging secrets"
+  ],
+  "old_script_not_to_run": "scripts/d22_fix_rebind.py is a historical one-shot: its OLD_EXE currently does not match original stored pin and backups/audit are protected",
+  "impact": "Changes trust pin, not proof of Owner credential verification; does not permit source collection or DB writes",
+  "rollback": "Restore only exact original sealed envelope from exclusive approved backup if safe/no concurrent changes; verify original hash; old pin will reject newer EXE again. Never restore DB snapshots or erase consumption/UNKNOWN facts. Runtime deployment rollback only stops/removes approved new runtime after ensuring it owns no unique data; no rollback performed now."
+}

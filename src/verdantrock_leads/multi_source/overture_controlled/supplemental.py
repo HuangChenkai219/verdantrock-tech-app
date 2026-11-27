@@ -235,6 +235,8 @@ def save_evidence(campaign, index: int, body: bytes) -> dict:
 
 
 def execute(campaign, *, sender=None, network_confirmed=False):
+    from ..types import legacy_network_client
+    if legacy_network_client(sender):raise TrialError('worker_execution_required')
     campaign.check_approval(campaign.approval)
     campaign.check_parent()
     if not campaign.approval.synthetic and network_permission(explicitly_authorized=network_confirmed) != 'explicitly_authorized':

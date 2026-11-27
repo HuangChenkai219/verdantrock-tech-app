@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="50" time="4.767" timestamp="2026-11-17T23:36:13.872391+08:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[overture]" time="1.699" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[osm]" time="0.041" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[google_places]" time="0.038" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[search]" time="0.660" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[google-test]" time="0.141" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[details]" time="0.128" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[runner-run]" time="0.030" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[scanning-scan_region]" time="0.030" /><testcase classname="tests.test_lri_01" name="test_global_execution_denied_before_claim_or_preview" time="0.030" /><testcase classname="tests.test_lri_01" name="test_boundary_fallback_cannot_issue_unmetered_request" time="0.031" /><testcase classname="tests.test_lri_01" name="test_default_http_transport_rejects_before_session_or_reservation" time="0.016" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[version]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[iter_places]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_batch_default_denied_before_authorization_claim" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[datastore]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[filtered]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_geographic_fetches_do_not_escape_budget" time="0.030" /><testcase classname="tests.test_lri_01" name="test_old_collect_cli_has_safe_diagnostic" time="0.087" /><testcase classname="tests.test_lri_01" name="test_acra_search_does_not_read_old_credential_or_authorization_file" time="0.110" /><testcase classname="tests.test_lri_01" name="test_pilot_and_version_execution_reject_before_old_claim" time="0.017" /><testcase classname="tests.test_lri_01" name="test_controlled_overture_cannot_create_live_session" time="0.010" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[generic]" time="0.003" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[datastore]" time="0.005" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[filtered]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[batch]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[pilot]" time="0.005" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[versions]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[controlled]" time="0.003" /><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[google]" time="0.044" /><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[osm]" time="0.039" /><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[overture]" time="0.041" /><testcase classname="tests.test_lri_01" name="test_standard_network_wire_cannot_be_wrapped_as_fixture[function]" time="0.001"><failure message="Failed: DID NOT RAISE ProviderError">wrapped = 'function'
+
+    @pytest.mark.parametrize('wrapped',['function','bound','partial'])
+    def test_standard_network_wire_cannot_be_wrapped_as_fixture(wrapped):
+     import requests,functools
+     from types import SimpleNamespace
+     from verdantrock_leads.multi_source.http import Transport
+     wire={'function':requests.request,'bound':requests.Session().request,'partial':functools.partial(requests.request)}[wrapped]
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE ProviderError
+
+tests\test_lri_01.py:179: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_network_wire_cannot_be_wrapped_as_fixture[bound]" time="0.001"><failure message="Failed: DID NOT RAISE ProviderError">wrapped = 'bound'
+
+    @pytest.mark.parametrize('wrapped',['function','bound','partial'])
+    def test_standard_network_wire_cannot_be_wrapped_as_fixture(wrapped):
+     import requests,functools
+     from types import SimpleNamespace
+     from verdantrock_leads.multi_source.http import Transport
+     wire={'function':requests.request,'bound':requests.Session().request,'partial':functools.partial(requests.request)}[wrapped]
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE ProviderError
+
+tests\test_lri_01.py:179: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_network_wire_cannot_be_wrapped_as_fixture[partial]" time="0.001"><failure message="Failed: DID NOT RAISE ProviderError">wrapped = 'partial'
+
+    @pytest.mark.parametrize('wrapped',['function','bound','partial'])
+    def test_standard_network_wire_cannot_be_wrapped_as_fixture(wrapped):
+     import requests,functools
+     from types import SimpleNamespace
+     from verdantrock_leads.multi_source.http import Transport
+     wire={'function':requests.request,'bound':requests.Session().request,'partial':functools.partial(requests.request)}[wrapped]
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE ProviderError
+
+tests\test_lri_01.py:179: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_injected_offline_adapter_cannot_write_current_desktop_authority" time="0.083"><failure message="sqlite3.DatabaseError: file is not a database">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\wrapper-red\...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/wrapper-red/test_injected_offline_adapter_0')
+
+    def test_injected_offline_adapter_cannot_write_current_desktop_authority(config,tmp_path):
+     from verdantrock_leads.multi_source import service
+     from verdantrock_leads.multi_source.types import SearchBatch
+     class Adapter:
+      def search(self,r):return SearchBatch()
+     database=tmp_path/'leads.sqlite3';database.write_bytes(b'not opened')
+     (tmp_path/'windows-dev-profile.json').write_text('{}')
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.search_source(config,load_provider_config(ROOT/'config'),'overture',request(),adapter=Adapter())
+
+tests\test_lri_01.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\wrapper-red\...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+providers = ProviderConfig(providers={'overture': ProviderSpec(name='Overture Maps Places v2', adapter='verdantrock_leads.multi_so...pengilang mortar kering', 'pengilang bahan binaan'], 'zh': ['商品混凝土', '混凝土搅拌站', '预制混凝土', '管桩厂', '水泥粉磨', '矿渣粉', '干混砂浆']})
+provider = 'overture'
+request = SearchRequest(country_code='MY', region='Kuala Lumpur', bbox=(101.7, 3.1, 101.71, 3.11), queries=['concrete'], language='en', geo_mode='restriction', page_size=20, max_pages=3, max_records=100, profile='ids')
+boundary = None
+adapter = &lt;test_lri_01.test_injected_offline_adapter_cannot_write_current_desktop_authority.&lt;locals&gt;.Adapter object at 0x000001A8FEB7B770&gt;
+enable_once = False, details_id = None
+
+    def search_source(config: Config, providers: ProviderConfig, provider: str, request: SearchRequest,
+                      *, boundary: Boundary | None = None, adapter=None, enable_once: bool = False,
+                      details_id: str | None = None) -&gt; dict:
+        """Do not return raw Google contents to CLI/logging callers; details DTOs belong in adapter API."""
+        # No approved Worker plan/Operation/modern reservation is carried by this
+        # legacy call. enable_once is not admission. Explicit adapters remain an
+        # isolated offline test seam, never an option on the runtime CLI.
+        configured = providers.providers.get(provider)
+        if adapter is not None:
+            require_offline_adapter(adapter)
+        if adapter is None and not (configured and provider == 'osm' and configured.options.get('mode') == 'local'):
+            raise ProviderError('worker_execution_required')
+        if provider not in providers.providers:
+            raise ProviderError("unknown_provider")
+        spec = providers.providers[provider].model_copy(deep=True)
+        if not spec.enabled and not enable_once:
+            raise ProviderError("provider_disabled")
+        if request.country_code not in spec.countries or request.region not in spec.regions:
+            raise ProviderError("provider_region_disabled")
+        path = database_path(config)
+        if not path.exists():
+            raise ProviderError("run_init_db_first")
+        from ..worker.store import protect
+        protect(path)
+        local_osm = provider=='osm' and (spec.options.get('mode')=='local' or getattr(adapter,'mode',None)=='local')
+        local_backups=[]
+        if local_osm:
+            if boundary is None:raise ProviderError('local_boundary_required')
+            from .osm_local import backup_local_database
+            for target in (path,Path(spec.options.get('database','data/osm_leads.sqlite3'))):
+                backup=backup_local_database(target)
+                if backup:local_backups.append(backup)
+            spec.options['boundary_wkt']=boundary.geometry.wkt
+        run_id, started, clock_start = str(uuid4()), timestamp(), time.monotonic()
+        # Task parameters are user-defined, not text copied from provider responses.
+        parameters = request.model_dump(mode="json")
+        parameters["rule_hash"] = rule_hash(config)
+        if boundary:
+            parameters.update(boundary_id=boundary.boundary_id,boundary_license=boundary.license,boundary_url=boundary.source_url)
+        stats = {"run_id":run_id,"provider":provider,"status":"running", "returned_candidates":0,
+                 "processed_candidates":0,"industry_candidates":None if provider=="google_places" else 0,
+                 "review_candidates":None if provider=="google_places" else 0,"human_confirmed":0,
+                 "possible_duplicates":None if provider=="google_places" else 0,"new_records":0,"duplicate_source_records":0,"outside_boundary":0,
+                 "invalid_records":0,"excluded":0,"unmatched":0,"query_errors":0,"queries":0,
+                 "permitted_ids_saved":0,"truncated":False,"has_next_page":False,"exhaustive_selected_query":False,
+                 "full_administrative_coverage":False,"source_version":None,
+                 "scope":None,"duration_seconds":0.0,"requests":0,"estimated_usd":0.0}
+        stats["data_available"] = False
+        with sqlite3.connect(path) as con:
+&gt;           con.execute("INSERT INTO provider_runs VALUES (?,?,?,?,?,?,?,?)",
+                        (run_id,provider,started,None,"running",json.dumps(parameters),"{}",None))
+E           sqlite3.DatabaseError: file is not a database
+
+src\verdantrock_leads\multi_source\service.py:132: DatabaseError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[diagnostic]" time="0.012" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[metadata]" time="0.010" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[trial]" time="0.032" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[footer]" time="0.016" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[supplemental]" time="0.015" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_live_acceptance.py]" time="0.007" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_1_single_diagnostic.py]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_2_single_no_sort.py]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_4_filtered_trial.py]" time="0.008" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_6_a_trial.py]" time="0.005" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_8_batch_trial.py]" time="0.008" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_9_version_trial.py]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_10_network_trial.py]" time="0.002" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_11_metadata_trial.py]" time="0.002" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_12_batch_trial.py]" time="0.004" /></testsuite></testsuites>

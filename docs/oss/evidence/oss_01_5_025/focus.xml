@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="15" time="55.314" timestamp="2026-11-24T17:21:04.074871+08:00" hostname="HUANG219"><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[ready-4-completed]" time="3.770"><failure message="AssertionError: ({'plan_id': '703100da-cb79-5c5c-a379-7c6a8c66c678', 'occurrence_key': 'manual:7949c899-3afe-431d-af5a-cc478540b0b0', ...4/view&quot;,&quot;source_version&quot;:&quot;2026-11-01T00:00:00+00:00&quot;,&quot;ssic_version&quot;:&quot;2025&quot;,&quot;status&quot;:&quot;ready_for_authorization&quot;}', ...}])&#10;assert 'blocked' == 'completed'&#10;  &#10;  - completed&#10;  + blocked">tests\test_acra_c_pinned_download.py:123: in test_pinned_worker_run
+    assert run['status']==state,(run,store.jobs())
+E   AssertionError: ({'plan_id': '703100da-cb79-5c5c-a379-7c6a8c66c678', 'occurrence_key': 'manual:7949c899-3afe-431d-af5a-cc478540b0b0', ...4/view","source_version":"2026-11-01T00:00:00+00:00","ssic_version":"2025","status":"ready_for_authorization"}', ...}])
+E   assert 'blocked' == 'completed'
+E     
+E     - completed
+E     + blocked</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[second_ready-5-completed]" time="3.539"><failure message="AssertionError: ({'plan_id': '9ab23a40-c033-538f-865b-068546f221b5', 'occurrence_key': 'manual:24d446b8-b09e-40e0-a631-fd8b7e2856c4', ...4/view&quot;,&quot;source_version&quot;:&quot;2026-11-01T00:00:00+00:00&quot;,&quot;ssic_version&quot;:&quot;2025&quot;,&quot;status&quot;:&quot;ready_for_authorization&quot;}', ...}])&#10;assert 'blocked' == 'completed'&#10;  &#10;  - completed&#10;  + blocked">tests\test_acra_c_pinned_download.py:123: in test_pinned_worker_run
+    assert run['status']==state,(run,store.jobs())
+E   AssertionError: ({'plan_id': '9ab23a40-c033-538f-865b-068546f221b5', 'occurrence_key': 'manual:24d446b8-b09e-40e0-a631-fd8b7e2856c4', ...4/view","source_version":"2026-11-01T00:00:00+00:00","ssic_version":"2025","status":"ready_for_authorization"}', ...}])
+E   assert 'blocked' == 'completed'
+E     
+E     - completed
+E     + blocked</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[waiting-3-waiting]" time="3.245"><failure message="AssertionError: ({'plan_id': 'ed80cad2-8764-5c7d-bbf5-c3eadbcc0b08', 'occurrence_key': 'manual:a343e70b-9449-4daa-8a8e-09498d276470', ...4/view&quot;,&quot;source_version&quot;:&quot;2026-11-01T00:00:00+00:00&quot;,&quot;ssic_version&quot;:&quot;2025&quot;,&quot;status&quot;:&quot;ready_for_authorization&quot;}', ...}])&#10;assert 'blocked' == 'waiting'&#10;  &#10;  - waiting&#10;  + blocked">tests\test_acra_c_pinned_download.py:123: in test_pinned_worker_run
+    assert run['status']==state,(run,store.jobs())
+E   AssertionError: ({'plan_id': 'ed80cad2-8764-5c7d-bbf5-c3eadbcc0b08', 'occurrence_key': 'manual:a343e70b-9449-4daa-8a8e-09498d276470', ...4/view","source_version":"2026-11-01T00:00:00+00:00","ssic_version":"2025","status":"ready_for_authorization"}', ...}])
+E   assert 'blocked' == 'waiting'
+E     
+E     - waiting
+E     + blocked</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[version-3-blocked]" time="3.591"><failure message="assert (0 == 3)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 3)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[schema-3-blocked]" time="3.489"><failure message="assert (0 == 3)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 3)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[identity-3-blocked]" time="3.172"><failure message="assert (0 == 3)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 3)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[header-4-blocked]" time="3.929"><failure message="assert (0 == 4)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 4)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[filters-4-blocked]" time="3.733"><failure message="assert (0 == 4)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 4)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[rows-4-blocked]" time="3.674"><failure message="assert (0 == 4)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 4)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[bytes-4-blocked]" time="3.185"><failure message="assert (0 == 4)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 4)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[duplicate-4-blocked]" time="2.913"><failure message="assert (0 == 4)&#10; +  where 0 = len([])">tests\test_acra_c_pinned_download.py:124: in test_pinned_worker_run
+    assert len(calls)==expected and worker.budget()['requests']==1+expected
+E   assert (0 == 4)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[file_failure-4-needs_reconciliation]" time="3.432"><failure message="AssertionError: ({'plan_id': 'b3beb50d-dfdb-5952-8dcb-a652de28ee76', 'occurrence_key': 'manual:89e7b0ed-1875-4ad3-a032-3c893b4c1be0', ...4/view&quot;,&quot;source_version&quot;:&quot;2026-11-01T00:00:00+00:00&quot;,&quot;ssic_version&quot;:&quot;2025&quot;,&quot;status&quot;:&quot;ready_for_authorization&quot;}', ...}])&#10;assert 'blocked' == 'needs_reconciliation'&#10;  &#10;  - needs_reconciliation&#10;  + blocked">tests\test_acra_c_pinned_download.py:123: in test_pinned_worker_run
+    assert run['status']==state,(run,store.jobs())
+E   AssertionError: ({'plan_id': 'b3beb50d-dfdb-5952-8dcb-a652de28ee76', 'occurrence_key': 'manual:89e7b0ed-1875-4ad3-a032-3c893b4c1be0', ...4/view","source_version":"2026-11-01T00:00:00+00:00","ssic_version":"2025","status":"ready_for_authorization"}', ...}])
+E   assert 'blocked' == 'needs_reconciliation'
+E     
+E     - needs_reconciliation
+E     + blocked</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[rollback-4-needs_reconciliation]" time="3.838"><failure message="AssertionError: ({'plan_id': '42a9a90c-191b-5654-88f8-6b7950374911', 'occurrence_key': 'manual:8f0c36d8-a1b3-4ecb-9f3b-459d6e8ffefb', ...4/view&quot;,&quot;source_version&quot;:&quot;2026-11-01T00:00:00+00:00&quot;,&quot;ssic_version&quot;:&quot;2025&quot;,&quot;status&quot;:&quot;ready_for_authorization&quot;}', ...}])&#10;assert 'blocked' == 'needs_reconciliation'&#10;  &#10;  - needs_reconciliation&#10;  + blocked">tests\test_acra_c_pinned_download.py:123: in test_pinned_worker_run
+    assert run['status']==state,(run,store.jobs())
+E   AssertionError: ({'plan_id': '42a9a90c-191b-5654-88f8-6b7950374911', 'occurrence_key': 'manual:8f0c36d8-a1b3-4ecb-9f3b-459d6e8ffefb', ...4/view","source_version":"2026-11-01T00:00:00+00:00","ssic_version":"2025","status":"ready_for_authorization"}', ...}])
+E   assert 'blocked' == 'needs_reconciliation'
+E     
+E     - needs_reconciliation
+E     + blocked</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[empty-4-completed]" time="3.221"><failure message="AssertionError: ({'plan_id': 'cafd0155-b7b0-5007-a233-f761342ca9e0', 'occurrence_key': 'manual:f03d6564-5064-4122-b318-6cb2ca4e127b', ...4/view&quot;,&quot;source_version&quot;:&quot;2026-11-01T00:00:00+00:00&quot;,&quot;ssic_version&quot;:&quot;2025&quot;,&quot;status&quot;:&quot;ready_for_authorization&quot;}', ...}])&#10;assert 'blocked' == 'completed'&#10;  &#10;  - completed&#10;  + blocked">tests\test_acra_c_pinned_download.py:123: in test_pinned_worker_run
+    assert run['status']==state,(run,store.jobs())
+E   AssertionError: ({'plan_id': 'cafd0155-b7b0-5007-a233-f761342ca9e0', 'occurrence_key': 'manual:f03d6564-5064-4122-b318-6cb2ca4e127b', ...4/view","source_version":"2026-11-01T00:00:00+00:00","ssic_version":"2025","status":"ready_for_authorization"}', ...}])
+E   assert 'blocked' == 'completed'
+E     
+E     - completed
+E     + blocked</failure></testcase><testcase classname="tests.test_acra_c_pinned_download" name="test_expired_grant_cannot_stage" time="2.297" /></testsuite></testsuites>

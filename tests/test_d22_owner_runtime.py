@@ -54,6 +54,20 @@ def test_owner_runtime_is_available():
     assert importlib.util.find_spec('verdantrock_leads.management.owner_runtime') is not None
 
 
+@pytest.mark.parametrize('action', ['enroll', 'reauth'])
+def test_legacy_execution_workspace_refuses_local_identity_even_with_host_signature(env, action):
+    runtime, service, call, _, _ = env
+    runtime.local_identity_enabled = False
+    operation_id = str(uuid4())
+    with pytest.raises(ApiError, match='owner_local_identity_disabled'):
+        call('challenge', action=action, operation_id=operation_id, payload={})
+    with pytest.raises(ApiError, match='owner_local_identity_disabled'):
+        call('apply', action=action, operation_id=operation_id, payload={},
+             challenge_id=str(uuid4()), nonce='unused', proof={})
+    for kind in ('owner_identity', 'owner_challenge', 'owner_decision'):
+        assert service.list(kind)['items'] == []
+
+
 def test_enrollment_creates_real_owner_and_only_hashes_session(env):
     runtime, service, call, apply, clock = env
     token, enrolled = owner_session(env)

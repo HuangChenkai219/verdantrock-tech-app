@@ -1,0 +1,741 @@
+{
+  "dataset": "synthetic; no website access",
+  "samples": 11,
+  "byte_range": [
+    0,
+    1048601
+  ],
+  "network_or_database_attempts": 0,
+  "results": {
+    "legacy": {
+      "correct": 13,
+      "missing": 6,
+      "unexpected": 5,
+      "full_evidence_observations": 0,
+      "rejected": 0,
+      "partial": 0,
+      "outputs": [
+        {
+          "case": "flat",
+          "bytes": 213,
+          "expected": [
+            [
+              "address",
+              "Lot 5"
+            ],
+            [
+              "company_name",
+              "Alpha Cement"
+            ],
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "legal_name",
+              "Alpha Sdn Bhd"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "actual": [
+            [
+              "address",
+              "Lot 5"
+            ],
+            [
+              "company_name",
+              "Alpha Cement"
+            ],
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "legal_name",
+              "Alpha Sdn Bhd"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "correct": 5,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "nested_multi",
+          "bytes": 283,
+          "expected": [
+            [
+              "company_name",
+              "Alpha Outlet"
+            ],
+            [
+              "company_name",
+              "北星建材"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "Alpha Outlet"
+            ]
+          ],
+          "correct": 1,
+          "missing": [
+            [
+              "company_name",
+              "北星建材"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "meta",
+          "bytes": 171,
+          "expected": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "description",
+              "Materials supplier"
+            ],
+            [
+              "page_title",
+              "Alpha site"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "actual": [
+            [
+              "page_title",
+              "Alpha site"
+            ]
+          ],
+          "correct": 1,
+          "missing": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "description",
+              "Materials supplier"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "malformed_graph",
+          "bytes": 183,
+          "expected": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "correct": 2,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "declared_windows_1252",
+          "bytes": 29,
+          "expected": [
+            [
+              "page_title",
+              "Café matériaux"
+            ]
+          ],
+          "actual": [
+            [
+              "page_title",
+              "Caf� mat�riaux"
+            ]
+          ],
+          "correct": 0,
+          "missing": [
+            [
+              "page_title",
+              "Café matériaux"
+            ]
+          ],
+          "unexpected": [
+            [
+              "page_title",
+              "Caf� mat�riaux"
+            ]
+          ],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "invalid_undeclared_encoding",
+          "bytes": 19,
+          "expected": [],
+          "actual": [
+            [
+              "page_title",
+              "Caf�"
+            ]
+          ],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [
+            [
+              "page_title",
+              "Caf�"
+            ]
+          ],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "duplicates",
+          "bytes": 255,
+          "expected": [
+            [
+              "company_name",
+              "A"
+            ],
+            [
+              "company_name",
+              "C"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "A"
+            ],
+            [
+              "company_name",
+              "B"
+            ],
+            [
+              "company_name",
+              "C"
+            ]
+          ],
+          "correct": 2,
+          "missing": [],
+          "unexpected": [
+            [
+              "company_name",
+              "B"
+            ]
+          ],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "contacts_and_externals",
+          "bytes": 460,
+          "expected": [
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "phone",
+              "+60322223333"
+            ]
+          ],
+          "actual": [
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "phone",
+              "+60111122222"
+            ],
+            [
+              "phone",
+              "+60322223333"
+            ]
+          ],
+          "correct": 2,
+          "missing": [],
+          "unexpected": [
+            [
+              "phone",
+              "+60111122222"
+            ]
+          ],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "incomplete_script",
+          "bytes": 58,
+          "expected": [],
+          "actual": [],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "empty",
+          "bytes": 0,
+          "expected": [],
+          "actual": [],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        },
+        {
+          "case": "oversized",
+          "bytes": 1048601,
+          "expected": [],
+          "actual": [
+            [
+              "page_title",
+              "Beyond cap"
+            ]
+          ],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [
+            [
+              "page_title",
+              "Beyond cap"
+            ]
+          ],
+          "full_evidence_observations": 0,
+          "parser_status": "no_parse_status",
+          "issues": []
+        }
+      ],
+      "all_inputs": {
+        "samples": 11,
+        "repeats_per_round": 15,
+        "elapsed_ms": [
+          160.23479995783418,
+          143.2179999537766,
+          152.2718999767676,
+          180.13500003144145,
+          179.24650001805276
+        ],
+        "median_ms": 160.23479995783418,
+        "python_tracemalloc_peak_bytes": 3148086
+      },
+      "within_cap": {
+        "samples": 10,
+        "repeats_per_round": 15,
+        "elapsed_ms": [
+          21.58280008006841,
+          27.975400094874203,
+          26.5636999392882,
+          20.063400035724044,
+          25.34549997653812
+        ],
+        "median_ms": 25.34549997653812,
+        "python_tracemalloc_peak_bytes": 3901
+      }
+    },
+    "offline_candidate": {
+      "correct": 19,
+      "missing": 0,
+      "unexpected": 0,
+      "full_evidence_observations": 20,
+      "rejected": 2,
+      "partial": 3,
+      "outputs": [
+        {
+          "case": "flat",
+          "bytes": 213,
+          "expected": [
+            [
+              "address",
+              "Lot 5"
+            ],
+            [
+              "company_name",
+              "Alpha Cement"
+            ],
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "legal_name",
+              "Alpha Sdn Bhd"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "actual": [
+            [
+              "address",
+              "Lot 5"
+            ],
+            [
+              "company_name",
+              "Alpha Cement"
+            ],
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "legal_name",
+              "Alpha Sdn Bhd"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "correct": 5,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 5,
+          "parser_status": "parsed",
+          "issues": []
+        },
+        {
+          "case": "nested_multi",
+          "bytes": 283,
+          "expected": [
+            [
+              "company_name",
+              "Alpha Outlet"
+            ],
+            [
+              "company_name",
+              "北星建材"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "Alpha Outlet"
+            ],
+            [
+              "company_name",
+              "北星建材"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "correct": 3,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 3,
+          "parser_status": "parsed",
+          "issues": []
+        },
+        {
+          "case": "meta",
+          "bytes": 171,
+          "expected": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "description",
+              "Materials supplier"
+            ],
+            [
+              "page_title",
+              "Alpha site"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "description",
+              "Materials supplier"
+            ],
+            [
+              "page_title",
+              "Alpha site"
+            ],
+            [
+              "website",
+              "https://alpha.test/home"
+            ]
+          ],
+          "correct": 4,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 4,
+          "parser_status": "parsed",
+          "issues": []
+        },
+        {
+          "case": "malformed_graph",
+          "bytes": 183,
+          "expected": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "Alpha"
+            ],
+            [
+              "page_title",
+              "Alpha"
+            ]
+          ],
+          "correct": 2,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 2,
+          "parser_status": "partial",
+          "issues": [
+            "jsonld_invalid"
+          ]
+        },
+        {
+          "case": "declared_windows_1252",
+          "bytes": 29,
+          "expected": [
+            [
+              "page_title",
+              "Café matériaux"
+            ]
+          ],
+          "actual": [
+            [
+              "page_title",
+              "Café matériaux"
+            ]
+          ],
+          "correct": 1,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 1,
+          "parser_status": "parsed",
+          "issues": []
+        },
+        {
+          "case": "invalid_undeclared_encoding",
+          "bytes": 19,
+          "expected": [],
+          "actual": [],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "rejected",
+          "issues": [
+            "decode_failed"
+          ]
+        },
+        {
+          "case": "duplicates",
+          "bytes": 255,
+          "expected": [
+            [
+              "company_name",
+              "A"
+            ],
+            [
+              "company_name",
+              "C"
+            ]
+          ],
+          "actual": [
+            [
+              "company_name",
+              "A"
+            ],
+            [
+              "company_name",
+              "C"
+            ]
+          ],
+          "correct": 2,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 3,
+          "parser_status": "partial",
+          "issues": [
+            "jsonld_invalid"
+          ]
+        },
+        {
+          "case": "contacts_and_externals",
+          "bytes": 460,
+          "expected": [
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "phone",
+              "+60322223333"
+            ]
+          ],
+          "actual": [
+            [
+              "email",
+              "sales@alpha.test"
+            ],
+            [
+              "phone",
+              "+60322223333"
+            ]
+          ],
+          "correct": 2,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 2,
+          "parser_status": "parsed",
+          "issues": []
+        },
+        {
+          "case": "incomplete_script",
+          "bytes": 58,
+          "expected": [],
+          "actual": [],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "partial",
+          "issues": [
+            "jsonld_incomplete"
+          ]
+        },
+        {
+          "case": "empty",
+          "bytes": 0,
+          "expected": [],
+          "actual": [],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "empty",
+          "issues": [
+            "empty_html"
+          ]
+        },
+        {
+          "case": "oversized",
+          "bytes": 1048601,
+          "expected": [],
+          "actual": [],
+          "correct": 0,
+          "missing": [],
+          "unexpected": [],
+          "full_evidence_observations": 0,
+          "parser_status": "rejected",
+          "issues": [
+            "html_too_large"
+          ]
+        }
+      ],
+      "all_inputs": {
+        "samples": 11,
+        "repeats_per_round": 15,
+        "elapsed_ms": [
+          43.29659999348223,
+          43.93669997807592,
+          49.010599963366985,
+          52.98979999497533,
+          50.841999938711524
+        ],
+        "median_ms": 49.010599963366985,
+        "python_tracemalloc_peak_bytes": 8542
+      },
+      "within_cap": {
+        "samples": 10,
+        "repeats_per_round": 15,
+        "elapsed_ms": [
+          49.71239995211363,
+          50.23849999997765,
+          47.275900025852025,
+          49.9267999548465,
+          50.858099944889545
+        ],
+        "median_ms": 49.9267999548465,
+        "python_tracemalloc_peak_bytes": 8803
+      }
+    }
+  }
+}

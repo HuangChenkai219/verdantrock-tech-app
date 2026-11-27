@@ -1,0 +1,34 @@
+{
+  "authorization-tests-01": {
+    "status": "NOT RUN",
+    "execution": "Interrupted after partial pytest progress; no complete XML and no final PASS count inferred",
+    "reason": "Windows TestClient fixture stalled at the restricted loopback boundary; retry uses the same assertions with local-loopback permission and an external-network firewall",
+    "log": "authorization-tests-01.txt",
+    "temporary_root": ".pytest-tmp/lri-02/authorization-01"
+  },
+  "coverage-render-01": {
+    "status": "FAIL",
+    "reason": "An absolute Windows JUnit path in PYTEST_ADDOPTS was split at spaces/backslashes; pytest ran no tests",
+    "recheck": "Only the evidence runner argument was changed to a relative POSIX path; original check-feature-coverage.ps1 and all assertions unchanged; new attempt 02 logs retained"
+  },
+  "target-identity-review-01": {
+    "status": "FAIL",
+    "reason": "The documentary helper used endswith(leads.sqlite3), inadvertently selecting osm_leads.sqlite3 as a fourth bundle member",
+    "recheck": "Exact filename membership gives three original databases, binding check PASS; both observations retained; no database changed or authority_path repaired"
+  },
+  "register-01": {
+    "status": "FAIL",
+    "reason": "Documentary finalize.py had an unmatched closing parenthesis; Python refused to execute before any registration write",
+    "recheck": "register-02.txt passed after the exact syntax correction; no production source or security assertions changed"
+  },
+  "runtime-snapshot-01": {
+    "status": "FAIL",
+    "reason": "OS TCP-table inspection raised RuntimeError (GetExtendedTcpTable); original output retained",
+    "recheck": "runtime-snapshot-02.txt records the unavailable observation as BLOCKED without HTTP probing or privilege changes"
+  },
+  "delivery-validation-first": {
+    "status": "FAIL",
+    "reason": "Report linked validation.json before the validator had generated its first real result file; original result retained as validation-first.json",
+    "recheck": "Same checker rerun after the genuine result exists; no placeholder created and no assertion changed"
+  }
+}

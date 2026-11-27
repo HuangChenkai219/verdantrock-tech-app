@@ -5,7 +5,7 @@ import requests
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from .google_errors import parse_google_error
-from .types import ProviderError
+from .types import ProviderError,legacy_network_client
 from .usage import UsageLedger
 from .config import Limits
 
@@ -30,9 +30,13 @@ def _retry_after_seconds(value: str) -> float | None:
 class Transport:
     def __init__(self, ledger: UsageLedger, provider: str, run_id: str, limits: Limits,
                  user_agent: str, session=None, sleeper=time.sleep, retry_policy=None):
+        # Fixtures do not grant execution authority. A legacy transport cannot
+        # create a live Session or accept a real requests Session.
+        if legacy_network_client(session):
+            raise ProviderError('worker_execution_required')
         self.ledger, self.provider, self.run_id, self.limits = ledger, provider, run_id, limits
         self.user_agent = user_agent
-        self.session = session or requests.Session()
+        self.session = session
         self.sleeper = sleeper
         self.last_attempt = None
         self.response_bytes_received = 0

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="5.278" timestamp="2026-11-24T00:21:47.391145+08:00" hostname="HUANG219"><testcase classname="tests.test_d22_owner_runtime" name="test_legacy_execution_workspace_refuses_local_identity_even_with_host_signature[enroll]" time="0.093"><failure message="Failed: DID NOT RAISE ApiError">env = (&lt;verdantrock_leads.management.owner_runtime.OwnerRuntime object at 0x000001D32824BE00&gt;, &lt;verdantrock_leads.management...als&gt;.apply at 0x000001D3285ED170&gt;, [datetime.datetime(2026, 11, 23, 16, 21, 51, 435832, tzinfo=datetime.timezone.utc)])
+action = 'enroll'
+
+    @pytest.mark.parametrize('action', ['enroll', 'reauth'])
+    def test_legacy_execution_workspace_refuses_local_identity_even_with_host_signature(env, action):
+        runtime, service, call, _, _ = env
+        runtime.local_identity_enabled = False
+        operation_id = str(uuid4())
+&gt;       with pytest.raises(ApiError, match='owner_local_identity_disabled'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ApiError
+
+tests\test_d22_owner_runtime.py:62: Failed</failure></testcase><testcase classname="tests.test_d22_owner_runtime" name="test_legacy_execution_workspace_refuses_local_identity_even_with_host_signature[reauth]" time="0.108"><failure message="Failed: DID NOT RAISE ApiError">env = (&lt;verdantrock_leads.management.owner_runtime.OwnerRuntime object at 0x000001D3284D9310&gt;, &lt;verdantrock_leads.management...als&gt;.apply at 0x000001D3285EC9E0&gt;, [datetime.datetime(2026, 11, 23, 16, 21, 52, 617453, tzinfo=datetime.timezone.utc)])
+action = 'reauth'
+
+    @pytest.mark.parametrize('action', ['enroll', 'reauth'])
+    def test_legacy_execution_workspace_refuses_local_identity_even_with_host_signature(env, action):
+        runtime, service, call, _, _ = env
+        runtime.local_identity_enabled = False
+        operation_id = str(uuid4())
+&gt;       with pytest.raises(ApiError, match='owner_local_identity_disabled'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ApiError
+
+tests\test_d22_owner_runtime.py:62: Failed</failure></testcase></testsuite></testsuites>

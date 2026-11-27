@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "local fixture Owner",
+  "backend_permission": "acra_candidate_review with verified existing Owner session and SG",
+  "normal_and_worker_session_denied": true,
+  "actions": [
+    "evidence_usable",
+    "rejected",
+    "needs_supplement",
+    "undo"
+  ],
+  "optimistic_revision": true,
+  "operation_replay_returns_original": true,
+  "conflicting_command_rejected": true,
+  "promotion": false,
+  "crm_write": false,
+  "dispatched_collection": false,
+  "tests": [
+    "test_review_replay_conflict_reverse_and_no_promotion",
+    "test_safe_start_owner_api_and_expired_data"
+  ]
+}

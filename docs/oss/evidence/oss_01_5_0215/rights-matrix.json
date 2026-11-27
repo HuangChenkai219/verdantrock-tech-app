@@ -1,0 +1,1430 @@
+{
+  "task": "OSS-01.5.2.15",
+  "date": "2026-11-27",
+  "source_register": "../../../acceptance/oss/source-register.md",
+  "decision_semantics": {
+    "PERMITTED": "官方许可明确允许的范围",
+    "PROHIBITED": "官方明示禁止的使用",
+    "CONDITIONAL": "套用正式许可后，还需满足相应字段、条款和路径前提",
+    "UNKNOWN": "当前证据无法确认"
+  },
+  "statutory_and_external_exclusions": {
+    "licence_does_not_grant": [
+      "personal_data",
+      "unlicensed_third_party_rights",
+      "patents",
+      "trademarks",
+      "design_rights"
+    ],
+    "official_endorsement": "PROHIBITED",
+    "separate_basis_required": true
+  },
+  "general_licence": {
+    "commercial_reuse_for_covered_data": "PERMITTED",
+    "derived_analytics_for_covered_data": "PERMITTED",
+    "perpetuity_subject_to_terms": true,
+    "official_fixed_retention_days": null,
+    "official_employee_only_extra_license": "no requirement identified for same-company controlled access; confirm edge cases"
+  },
+  "dimensions": [
+    "api_read",
+    "commercial_internal",
+    "b2b_discovery",
+    "isolated_storage",
+    "manual_review",
+    "enterprise_master",
+    "crm",
+    "derived_analysis",
+    "export",
+    "internal_display",
+    "retention",
+    "encrypted_backup",
+    "deployment_region_transfer",
+    "attribution"
+  ],
+  "fields": [
+    {
+      "field": "uen",
+      "risk": "低，结合其他数据可上升",
+      "field_rationale": "法人登记标识，保留为字符串。关联自然人、证件号或异常标识时拒绝，禁止人员反查。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。法人登记标识，保留为字符串。关联自然人、证件号或异常标识时拒绝，禁止人员反查。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。法人登记标识，保留为字符串。关联自然人、证件号或异常标识时拒绝，禁止人员反查。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。法人登记标识，保留为字符串。关联自然人、证件号或异常标识时拒绝，禁止人员反查。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。法人登记标识，保留为字符串。关联自然人、证件号或异常标识时拒绝，禁止人员反查。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "entity_name",
+      "risk": "需重点审查",
+      "field_rationale": "完全保留登记名语义。可能含自然人姓名、可识别信息或受保护标记；仅出现人名样式不等于个人记录，疑义不得入库。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。完全保留登记名语义。可能含自然人姓名、可识别信息或受保护标记；仅出现人名样式不等于个人记录，疑义不得入库。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。完全保留登记名语义。可能含自然人姓名、可识别信息或受保护标记；仅出现人名样式不等于个人记录，疑义不得入库。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。完全保留登记名语义。可能含自然人姓名、可识别信息或受保护标记；仅出现人名样式不等于个人记录，疑义不得入库。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。完全保留登记名语义。可能含自然人姓名、可识别信息或受保护标记；仅出现人名样式不等于个人记录，疑义不得入库。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "entity_type_description",
+      "risk": "低",
+      "field_rationale": "固定受控值 Local Company。排除 sole proprietorship/partnership 等目标外类型。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。固定受控值 Local Company。排除 sole proprietorship/partnership 等目标外类型。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。固定受控值 Local Company。排除 sole proprietorship/partnership 等目标外类型。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。固定受控值 Local Company。排除 sole proprietorship/partnership 等目标外类型。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。固定受控值 Local Company。排除 sole proprietorship/partnership 等目标外类型。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "entity_status_description",
+      "risk": "低",
+      "field_rationale": "固定受控值 Live Company。只是登记状态，无法确认经营、生产、销售资质。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。固定受控值 Live Company。只是登记状态，无法确认经营、生产、销售资质。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。固定受控值 Live Company。只是登记状态，无法确认经营、生产、销售资质。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。固定受控值 Live Company。只是登记状态，无法确认经营、生产、销售资质。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。固定受控值 Live Company。只是登记状态，无法确认经营、生产、销售资质。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "registration_incorporation_date",
+      "risk": "低",
+      "field_rationale": "只作为法人登记日期。拒绝非法日期及可能被误作出生日期的越界来源字段。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。只作为法人登记日期。拒绝非法日期及可能被误作出生日期的越界来源字段。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。只作为法人登记日期。拒绝非法日期及可能被误作出生日期的越界来源字段。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。只作为法人登记日期。拒绝非法日期及可能被误作出生日期的越界来源字段。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。只作为法人登记日期。拒绝非法日期及可能被误作出生日期的越界来源字段。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "primary_ssic_code",
+      "risk": "低",
+      "field_rationale": "作为主登记行业，严格等于 23951，禁止从登记推定实际生产。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。作为主登记行业，严格等于 23951，禁止从登记推定实际生产。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。作为主登记行业，严格等于 23951，禁止从登记推定实际生产。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。作为主登记行业，严格等于 23951，禁止从登记推定实际生产。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。作为主登记行业，严格等于 23951，禁止从登记推定实际生产。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "primary_ssic_description",
+      "risk": "需重点审查",
+      "field_rationale": "来源描述为文本。检查异常名称、联络资料、第三方标记和个人内容；分类以代码字典为准。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。来源描述为文本。检查异常名称、联络资料、第三方标记和个人内容；分类以代码字典为准。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。来源描述为文本。检查异常名称、联络资料、第三方标记和个人内容；分类以代码字典为准。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。来源描述为文本。检查异常名称、联络资料、第三方标记和个人内容；分类以代码字典为准。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。来源描述为文本。检查异常名称、联络资料、第三方标记和个人内容；分类以代码字典为准。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "secondary_ssic_code",
+      "risk": "低，有关联与语义风险",
+      "field_rationale": "仅保留可空的次行业观察。该列不得作为入选条件或扩大到 23959。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。仅保留可空的次行业观察。该列不得作为入选条件或扩大到 23959。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。仅保留可空的次行业观察。该列不得作为入选条件或扩大到 23959。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。仅保留可空的次行业观察。该列不得作为入选条件或扩大到 23959。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。仅保留可空的次行业观察。该列不得作为入选条件或扩大到 23959。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    },
+    {
+      "field": "secondary_ssic_description",
+      "risk": "需重点审查",
+      "field_rationale": "空值可保留。对自由文本按名称和描述风险独立复核，禁止复制联络及其他越界内容。",
+      "rights": {
+        "api_read": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S6"
+          ],
+          "conditions": "官方提供投影读取能力；须满足 API 条款、固定范围、凭据、实际额度和单次执行授权。",
+          "field_condition": "字段审查。空值可保留。对自由文本按名称和描述风险独立复核，禁止复制联络及其他越界内容。"
+        },
+        "commercial_internal": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "conditions": "许可所覆盖的非个人登记数据可商业内用，须署名和遵守各项例外。"
+        },
+        "b2b_discovery": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "conditions": "限公司层面的候选发现和人工复核；不扩展至自然人联系或发送营销消息。"
+        },
+        "isolated_storage": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅批准字段、指定隔离目标及有效期，先进行个人数据与第三方权利风险门禁。",
+          "field_condition": "字段审查。空值可保留。对自由文本按名称和描述风险独立复核，禁止复制联络及其他越界内容。"
+        },
+        "manual_review": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "仅当前授权员工按角色查看，审查决定另存，避免复核理由泄露受限内容。",
+          "field_condition": "字段审查。空值可保留。对自由文本按名称和描述风险独立复核，禁止复制联络及其他越界内容。"
+        },
+        "enterprise_master": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "对获许可内容并无普遍的官方主数据禁令。独立合法目的、证据与企业主资料权限尚未批准。"
+        },
+        "crm": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "合格非个人企业内容的外部许可不按 CRM 技术名划界；客户归档、联系用途及内部准入分别审查。"
+        },
+        "derived_analysis": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S3",
+            "S10"
+          ],
+          "conditions": "许可明确涵盖衍生分析。限内部统计与分类、最小化及明确来源，避免小组关联识别和对外披露。"
+        },
+        "export": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "S1 包含复制和分发，仍须另审受众、范围、期限、通知与署名。C 试点不允许导出。"
+        },
+        "internal_display": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "仅本公司范围内且有角色授权的员工，醒目署名及佐证。外包、关联公司和公开查询须另审。"
+        },
+        "retention": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S4",
+            "S10"
+          ],
+          "conditions": "公开许可未规定具体留存天数，依批准的目的、有效期、源约束和部署法律适用较早截止。",
+          "field_condition": "字段审查。空值可保留。对自由文本按名称和描述风险独立复核，禁止复制联络及其他越界内容。"
+        },
+        "encrypted_backup": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "复制许可可覆盖合格内容的加密备份。需核验地域、最早期限、访问防护和恢复前到期清理。"
+        },
+        "deployment_region_transfer": {
+          "status": "UNKNOWN",
+          "source_refs": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "conditions": "ODL 的地域范围是 worldwide；实际主机、操作者、备份/支持路径及当地法律适用未确认。SG 来源国家与部署地域分离。"
+        },
+        "attribution": {
+          "status": "CONDITIONAL",
+          "source_refs": [
+            "S1",
+            "S4"
+          ],
+          "conditions": "所有获准用途醒目署名，注明 ACRA、数据集名、实际取得日期、源和最新许可链接，禁止暗示官方背书。"
+        }
+      }
+    }
+  ],
+  "proposal": {
+    "status": "DRAFT_NOT_ACTIVE",
+    "importable_as_active": false,
+    "activation_allowed": false,
+    "provider_id": "sg_acra",
+    "product_id": "corporate_entities",
+    "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+    "shard": "C",
+    "countries": [
+      "SG"
+    ],
+    "deployment_regions": null,
+    "identity_granularity": "legal_entity_registration_observation",
+    "identity_kinds": [
+      "legal_entity"
+    ],
+    "exact_filters": [
+      {
+        "columnName": "primary_ssic_code",
+        "type": "EQ",
+        "value": "23951"
+      },
+      {
+        "columnName": "entity_type_description",
+        "type": "EQ",
+        "value": "Local Company"
+      },
+      {
+        "columnName": "entity_status_description",
+        "type": "EQ",
+        "value": "Live Company"
+      }
+    ],
+    "source_field_allowlist": [
+      "uen",
+      "entity_name",
+      "entity_type_description",
+      "entity_status_description",
+      "registration_incorporation_date",
+      "primary_ssic_code",
+      "primary_ssic_description",
+      "secondary_ssic_code",
+      "secondary_ssic_description"
+    ],
+    "enterprise_fact_schema_fields": [
+      "company_name"
+    ],
+    "master_or_crm_write_allowed": false,
+    "export_allowed": false,
+    "third_party_distribution_allowed": false,
+    "aggregation": "draft_internal_only_after_screening_and_attribution",
+    "purposes": [
+      "internal_research",
+      "lead_discovery",
+      "human_review"
+    ],
+    "content_targets": [
+      "isolated_candidate_store",
+      "isolated_protocol_evidence",
+      "authorized_employee_ui"
+    ],
+    "binding": {
+      "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+      "worker_authority": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+      "candidate_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-candidates.sqlite3",
+      "protocol_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-protocol.sqlite3"
+    },
+    "review_authority": "existing DEV_LOCAL Owner",
+    "reviewer": null,
+    "reviewed_at": null,
+    "effective_at": null,
+    "expires_at": null,
+    "revoked": null,
+    "grant_revision_id": null,
+    "approved_retention": null,
+    "execution_authorization_id": null,
+    "licence": {
+      "version": "1.0",
+      "source_refs": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S10"
+      ]
+    },
+    "activation_gates": [
+      "owner_session_available",
+      "actual_deployment_region_reviewed",
+      "field_content_and_attribution_gate_verified",
+      "read_review_current_immutable_rights_check",
+      "approved_per_artifact_retention",
+      "exercised_purge_and_restore",
+      "separate_bounded_execution_authorization"
+    ]
+  }
+}

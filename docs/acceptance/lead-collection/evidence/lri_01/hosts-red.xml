@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="46" time="4.788" timestamp="2026-11-17T23:32:13.881266+08:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[overture]" time="1.550" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[osm]" time="0.043" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[google_places]" time="0.044" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[search]" time="0.697" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[google-test]" time="0.131" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[details]" time="0.135" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[runner-run]" time="0.039" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[scanning-scan_region]" time="0.037" /><testcase classname="tests.test_lri_01" name="test_global_execution_denied_before_claim_or_preview" time="0.035" /><testcase classname="tests.test_lri_01" name="test_boundary_fallback_cannot_issue_unmetered_request" time="0.034" /><testcase classname="tests.test_lri_01" name="test_default_http_transport_rejects_before_session_or_reservation" time="0.017" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[version]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[iter_places]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_batch_default_denied_before_authorization_claim" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[datastore]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[filtered]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_geographic_fetches_do_not_escape_budget" time="0.034" /><testcase classname="tests.test_lri_01" name="test_old_collect_cli_has_safe_diagnostic" time="0.101" /><testcase classname="tests.test_lri_01" name="test_acra_search_does_not_read_old_credential_or_authorization_file" time="0.124" /><testcase classname="tests.test_lri_01" name="test_pilot_and_version_execution_reject_before_old_claim" time="0.015" /><testcase classname="tests.test_lri_01" name="test_controlled_overture_cannot_create_live_session" time="0.010" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[generic]" time="0.005" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[datastore]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[filtered]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[batch]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[pilot]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[versions]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[controlled]" time="0.004" /><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[google]" time="0.050" /><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[osm]" time="0.044" /><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[overture]" time="0.044" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[diagnostic]" time="0.015" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[metadata]" time="0.012" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[trial]" time="0.039" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[footer]" time="0.017" /><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[supplemental]" time="0.019" /><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_live_acceptance.py]" time="0.010"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_live_acceptance.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_live_acceptance.py:154: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_1_single_diagnostic.py]" time="0.004"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_1_single_diagnostic.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_1_single_diagnostic.py:95: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_2_single_no_sort.py]" time="0.005"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_2_single_no_sort.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_2_single_no_sort.py:167: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_4_filtered_trial.py]" time="0.010"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_4_filtered_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_4_filtered_trial.py:137: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_6_a_trial.py]" time="0.006"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_6_a_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_6_a_trial.py:131: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_8_batch_trial.py]" time="0.006"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_8_batch_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_8_batch_trial.py:166: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_9_version_trial.py]" time="0.011"><failure message="NameError: name 'GUARD' is not defined">script = 'task5_2_9_version_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   NameError: name 'GUARD' is not defined
+
+task5_2_9_version_trial.py:145: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_10_network_trial.py]" time="0.004"><failure message="NameError: name 'ROOT' is not defined">script = 'task5_2_10_network_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+environment_authorized = False
+
+&gt;   ???
+E   NameError: name 'ROOT' is not defined
+
+task5_2_10_network_trial.py:38: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_11_metadata_trial.py]" time="0.003"><failure message="NameError: name 'ROOT' is not defined">script = 'task5_2_11_metadata_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+environment_authorized = False
+
+&gt;   ???
+E   NameError: name 'ROOT' is not defined
+
+task5_2_11_metadata_trial.py:48: NameError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_real_only_host_execute_rejects_before_free_variables[task5_2_12_batch_trial.py]" time="0.004"><failure message="NameError: name 'runner' is not defined">script = 'task5_2_12_batch_trial.py'
+
+    @pytest.mark.parametrize('script',REAL_ONLY_SCRIPTS)
+    def test_old_real_only_host_execute_rejects_before_free_variables(script):
+     # Compile only the real function, without importing script-level preparation,
+     # paths or credentials. A first-statement guard must need none of those.
+     import ast
+     tree=ast.parse((ROOT/'scripts'/script).read_text('utf-8'))
+     node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='execute')
+     unit=ast.Module(body=[ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0),node],type_ignores=[])
+     ast.fix_missing_locations(unit);namespace={};exec(compile(unit,script,'exec'),namespace)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):namespace['execute']()
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+permission = {}
+
+&gt;   ???
+E   NameError: name 'runner' is not defined
+
+task5_2_12_batch_trial.py:130: NameError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,53 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "entries": [
+    {
+      "stage": "source acquisition",
+      "result": "WRAPPER ERROR",
+      "evidence": "Tool conversation and retained successful source captures",
+      "description": "Five GitHub contents responses were already decoded source text, not raw API JSON/base64. Initial wrapper parsing failed; official raw file reads plus tree blob verification then succeeded. No unknown source copied."
+    },
+    {
+      "stage": "TDD red",
+      "result": "EXPECTED COLLECTION FAILURE",
+      "evidence": "tdd-red.log",
+      "description": "Missing reused module before implementation; not twelve independently executed failures."
+    },
+    {
+      "stage": "first-01",
+      "result": "FAIL",
+      "evidence": "runs/first-01/",
+      "description": "14/18 case labels passed, 4 failed during original dependency import; final platform metadata call also hit audit guard. First detailed errors were not durable due harness abort; full stdout/stderr and source snapshot retained, not reconstructed."
+    },
+    {
+      "stage": "diagnostic-02",
+      "result": "FAIL",
+      "evidence": "runs/diagnostic-02/",
+      "description": "Same four cases reproduced with durable per-case records. SQLAlchemy platform.machine lazily queries local hostname; urllib3 attempts loopback IPv6 probe. Both blocked by guard; no external data request."
+    },
+    {
+      "stage": "retest-03",
+      "result": "PASS functional",
+      "evidence": "runs/retest-03/",
+      "description": "Cache real local OS metadata before guard and suppress optional urllib3 IPv6 capability probe at import only. Keep all network/SQLite/write denials and all data assertions. 12 units +18 integration +controlled exit/reopen pass."
+    },
+    {
+      "stage": "resource-03",
+      "result": "INVALID_MEASUREMENT",
+      "evidence": "runs/retest-03/run-summary.json",
+      "description": "Original parent RSS sampled Windows venv redirector. Old values not used as real reader memory."
+    },
+    {
+      "stage": "resources-04",
+      "result": "PASS measurement",
+      "evidence": "runs/resources-04/",
+      "description": "Query actual reader OS PeakWorkingSet and monitor own process tree. 29 rotated performance runs pass without repeating unrelated functional suite."
+    },
+    {
+      "stage": "Arrow23 compatibility",
+      "result": "PASS",
+      "evidence": "arrow23-compatibility.json",
+      "description": "Same twelve unit IDs in existing isolated 23.0.1 baseline; not production environment or extra unique tests."
+    }
+  ]
+}

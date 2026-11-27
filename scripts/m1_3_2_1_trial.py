@@ -78,6 +78,8 @@ def main(argv=None):
     sub.add_parser('verify')
     export = sub.add_parser('export'); export.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
+    from verdantrock_leads.multi_source.types import ProviderError
+    if args.stage == 'execute':raise ProviderError('worker_execution_required')
     try:
         if args.stage == 'preflight':
             result = trial.preflight()

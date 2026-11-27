@@ -1,0 +1,138 @@
+{
+  "task": "OSS-01.5.2.3",
+  "status": "CONDITIONAL",
+  "desktop_at_preflight": [
+    {
+      "pid": 13304,
+      "name": "python.exe",
+      "create_time": 1795492898.0319197,
+      "cwd": "D:\\Thoma\\Codex files\\verdantrock-tech-app",
+      "matched_workspaces": [],
+      "entry_markers": [
+        "windows_dev.py"
+      ],
+      "exe": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe"
+    },
+    {
+      "pid": 20244,
+      "name": "python.exe",
+      "create_time": 1795492898.0612333,
+      "cwd": "D:\\Thoma\\Codex files\\verdantrock-tech-app",
+      "matched_workspaces": [],
+      "entry_markers": [
+        "windows_dev.py"
+      ],
+      "exe": "D:\\Python\\python.exe"
+    },
+    {
+      "pid": 26616,
+      "name": "verdantrock-desktop.exe",
+      "create_time": 1795492904.921744,
+      "cwd": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop",
+      "matched_workspaces": [],
+      "entry_markers": [],
+      "exe": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\artifacts\\windows\\dev-local\\verdantrock-desktop.exe"
+    }
+  ],
+  "owner_uuid": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+  "owner_session_preserved": true,
+  "worker_authority": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+  "workspace_pointer": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\windows-dev-local.json",
+  "worker_scope_exercised": false,
+  "real_safe_start_verified": true,
+  "runtime": {
+    "worker": "WORKER_DISABLED",
+    "scheduler_enabled": false,
+    "real_network_enabled": false
+  },
+  "operations": {
+    "new_disabled_plans": 1,
+    "isolated_sqlite_stores": 2,
+    "actual_scope_decisions": 3,
+    "execution_authorizations": 0,
+    "final_confirmations": 0,
+    "real_runs": 0,
+    "real_acra_http": 0,
+    "initiations": 0,
+    "polls": 0,
+    "downloads": 0,
+    "candidate_writes": 0,
+    "crm_writes": 0
+  },
+  "tested": {
+    "associated_regression": {
+      "tests": 149,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 149,
+      "seconds": 187.757,
+      "evidence": "regression.xml"
+    },
+    "final_focused": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 4,
+      "seconds": 6.258,
+      "evidence": "focused-final.xml"
+    },
+    "initial_smoke": {
+      "tests": 3,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "seconds": 7.345,
+      "evidence": "initial-smoke.xml"
+    },
+    "initial_issue": "Windows candidate SQLite handle was still open during staging rename; use the existing Alembic migrations directly in the newly owned staging file.",
+    "runner": "docs/acceptance/lead-collection/evidence/lri_02/offline_tests.py"
+  },
+  "protection": {
+    "checked_files": 27,
+    "unchanged_sha256": 25,
+    "planned_database_deltas": 2,
+    "prior_rows_unchanged": true,
+    "d22_unchanged": true,
+    "git": "git-snapshot.json"
+  },
+  "remaining": [
+    "Official API version and Schema hash pending approved first metadata discovery",
+    "Execution authorization not issued and live confirmation not available",
+    "Candidate and registered scoped transport remain in DEV_LOCAL with outbound sends closed"
+  ],
+  "documentation": {
+    "coverage": {
+      "render": {
+        "exit_code": 0,
+        "tests_passed": 19,
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 732,
+        "requirement_documents": 404,
+        "errors": []
+      },
+      "recheck": {
+        "exit_code": 0,
+        "tests_passed": 19,
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 732,
+        "requirement_documents": 404,
+        "errors": []
+      }
+    },
+    "local_links": 14,
+    "missing_links": 0,
+    "catalog_index_exact_match": true,
+    "report_sha256": "d0f94c7da0b1f5384bc806e8585dd3377d5336fe4c3708e3535c606c2d010086"
+  }
+}

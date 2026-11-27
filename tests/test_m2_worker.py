@@ -66,6 +66,21 @@ def test_concurrent_manual_enqueue_and_claim_are_atomic(setup):
     assert sum(r is not None for r in claimed) == 1
 
 
+def test_directed_worker_never_claims_another_run_or_recovers(setup, monkeypatch):
+    service, now, _, plan = setup
+    authorize(setup)
+    old = service.trigger(plan['plan_id'], 'older-queued-run')
+    now[0] += timedelta(seconds=2)
+    selected = service.trigger(plan['plan_id'], 'directed-run')
+    monkeypatch.setattr(service, 'recover', lambda: pytest.fail('unexpected recovery'))
+    monkeypatch.setattr(service, 'tick', lambda: pytest.fail('unexpected scheduler'))
+    worker = Worker(service)
+    assert worker.run_once(execution_id=selected['execution_id'])
+    assert not worker.run_once(execution_id=selected['execution_id'])
+    assert service.run(old['execution_id'])['status'] == 'queued'
+    assert service.run(selected['execution_id'])['status'] == 'completed'
+
+
 def test_checkpoint_crash_recovery_and_fencing(setup):
     s, now, spec, plan = setup; authorize(setup)
     r=s.trigger(plan['plan_id'], 'recovery'); old=s.claim('first', lease_seconds=2)

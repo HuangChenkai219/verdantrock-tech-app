@@ -1,0 +1,23 @@
+{
+  "osv": {
+    "request": "public/osv-native-version-hints.http.json",
+    "result": {
+      "results": [
+        {},
+        {}
+      ]
+    },
+    "interpretation": "No entries returned for two OSS-Fuzz version-hint queries; not proof names/versions cover CPE or full static code"
+  },
+  "curl": {
+    "version_hint": "8.23.0",
+    "vendor_published_count": 0,
+    "evidence": "public/curl-823-security.body",
+    "status": "CONDITIONAL",
+    "limitation": "as-of query only, assumes embedded branding is effective code; no global zero-vulnerability conclusion"
+  },
+  "microsoft_runtime_cve": "BLOCKED: file resource version does not map verified OS/KB/VS servicing product and loaded runtime context",
+  "python_cve": "BLOCKED: Python3.14.5 identity recorded; runtime-wide CVE/product/code applicability not completed; no target runtime executed",
+  "unknown_static_components": "BLOCKED; no versions fabricated or scanner zero substituted",
+  "R2_CVE_behavior_tests": "NOT RUN"
+}

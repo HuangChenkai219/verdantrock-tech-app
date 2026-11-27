@@ -1,0 +1,112 @@
+{
+  "task": "OSS-STRATEGY-01",
+  "phase": "gate",
+  "run": 1,
+  "utc": "2026-11-17T11:35:36.472300+00:00",
+  "records": [
+    {
+      "id": "DOC-01",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-01.log"
+    },
+    {
+      "id": "DOC-02",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-02.log"
+    },
+    {
+      "id": "DOC-03",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-03.log"
+    },
+    {
+      "id": "DOC-04",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/relocate.py",
+        "verify"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-04.log"
+    },
+    {
+      "id": "DOC-05",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_feature_coverage.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=.pytest-tmp/oss-strategy-01-coverage",
+        "--junitxml=D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\oss\\evidence\\oss_strategy_01\\gate-01-coverage.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-05.log"
+    },
+    {
+      "id": "DOC-06",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-06.log"
+    },
+    {
+      "id": "DOC-07",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-07.log"
+    },
+    {
+      "id": "DOC-08",
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-08.log"
+    }
+  ],
+  "passed": false
+}

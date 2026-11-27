@@ -1,0 +1,168 @@
+{
+  "task_id": "OWNER-DEV-BOOTSTRAP",
+  "result": "CONDITIONAL",
+  "checked_at": "2026-11-20T13:11:05.529134+08:00",
+  "checks": {
+    "dev_local_owner_persisted_and_reused": true,
+    "same_native_artifact": true,
+    "d22_snapshot_unchanged": true,
+    "d22_signed_code_sha_unchanged": true,
+    "formal_database_hashes_unchanged": true,
+    "same_git_head": true,
+    "same_git_branch": true,
+    "same_git_index": true,
+    "protected_git_state_post_documents": true,
+    "report_local_links_valid": true,
+    "relative_catalog_and_index_entry": true
+  },
+  "workspaces": {
+    "DEV_LOCAL": {
+      "compared_files": 12,
+      "changed": [
+        "d4-run.json",
+        "desktop-connection.json",
+        "management.sqlite3",
+        "worker.sqlite3"
+      ],
+      "sha256": {
+        "crm.sqlite3": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+        "d13-manifest.json": "bf89e34a7ab366a7dad755d3ceb72d1bf82bc85e69f28dfd34f7b03fdd96618e",
+        "d4-run.json": "cd0c77e97f18906b088e3f31934f358f1aa3a2c39cfd856cc152b36e90e0ca23",
+        "desktop-connection.json": "432f0878643223351603f4cf1ea63e34deaecbf3840f8cdfb1bac71822e5c78c",
+        "identities.json": "57563bc991e89557ac38363ccb98b9cd33922cd318604eb0d5f0e83277e5caa9",
+        "leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+        "management.sqlite3": "215b28fb2510f847de64887838fdbe3879e5f8d9b9c12d36cd9af52c5f59cba5",
+        "material.sqlite3": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+        "osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+        "settings.json": "0371ff6f45852d2fcd6902f7863bea7f41571a815a46dfa188cf8a8cde70bbc9",
+        "windows-dev-profile.json": "d5301c5760fe91f61f0419b1d637cb478af3d6cbe5a4f80a1812df4e50d0836e",
+        "worker.sqlite3": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925"
+      }
+    },
+    "D22": {
+      "compared_files": 13,
+      "changed": [],
+      "sha256": {
+        "crm.sqlite3": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+        "d13-manifest.json": "fa202e03470256326d675712c976a047eff0bb0e4749f81cf68485134911f332",
+        "d4-run.json": "af4288e3201d543e9ed6b1cdeb22020298564d61d03b9f8b1a21d013668068c6",
+        "desktop-connection.json": "83a5422a50c161c2321cbab05b2eb09960c9b0dbccd5821f080b60b67ff94b81",
+        "identities.json": "5ead933acc2675c5b38ee0253788c85fac88120d43f6c9a8aeda8b132c181858",
+        "leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+        "management.sqlite3": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+        "material.sqlite3": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+        "osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+        "owner-host.json": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+        "protocol.sqlite3": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+        "settings.json": "86b7d6e57f6e4dabea78138f065b4bec8fface99d816e0069ee966ab8ffbdb49",
+        "worker.sqlite3": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b"
+      }
+    }
+  },
+  "tests": {
+    "python_affected_suite": {
+      "tests": "78",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "86.516"
+    },
+    "node": {
+      "tests": 31,
+      "pass": 31,
+      "fail": 0
+    },
+    "frontend_build": "PASS",
+    "native_repackage": "BLOCKED - Rust/Cargo and MSVC/Windows SDK missing from PATH and checked standard paths",
+    "new_native_auto_entry": "NOT RUN",
+    "live_provider_validation": "NOT RUN"
+  },
+  "runtime": {
+    "new_external_provider_requests": 0,
+    "new_business_database": false,
+    "d22_launched": false,
+    "owner_credentials_entered": false,
+    "developer_session_requires_d22": false,
+    "current_native_bundle_displays_demo_gate": true
+  },
+  "notes": [
+    "No SID, token, DPAPI material or real source data stored in evidence.",
+    "DEV_LOCAL connection and Management files retain platform permissions. Cross-account file access was not validated.",
+    "Before comparison reads protected D22 files as bytes, without opening the D22 application."
+  ],
+  "coverage": {
+    "formal_report_location": "PASS",
+    "static_task_document_classification": "PASS",
+    "coverage_test_count": 19,
+    "gate_render_command_exit": 1,
+    "gate_check_command_exit": 1,
+    "errors": [
+      "requirements: unreviewed added/removed docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md"
+    ],
+    "only_preexisting_unregistered_oss_01_5_01": true,
+    "feature_status_dimensions_changed": false
+  },
+  "git": {
+    "branch_before": "main",
+    "branch_after": "main",
+    "head_before": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "head_after": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "status_rows_before": 1579,
+    "status_rows_after": 1595,
+    "prior_status_rows_missing": [],
+    "new_status_rows": [
+      " M desktop/src/App.tsx",
+      " M desktop/src/system/flow.ts",
+      " M desktop/tests/system-flow.test.mjs",
+      " M docs/development/WINDOWS_DEVELOPMENT_POLICY.md",
+      " M scripts/d24_environment.py",
+      " M scripts/windows_dev.py",
+      "?? docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/before.json",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/first-launch.json",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/first-native.json",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/native-reopen.json",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/offline-final.xml",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/verification.json",
+      "?? docs/acceptance/platform/evidence/owner_dev_bootstrap/verified-regression.xml",
+      "?? scripts/dev_local_owner.py",
+      "?? tests/test_owner_dev_bootstrap.py"
+    ],
+    "index_sha256_after": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "staged": [],
+    "modified_or_created_files": [
+      "scripts/windows_dev.py",
+      "scripts/d24_environment.py",
+      "scripts/dev_local_owner.py",
+      "desktop/src/App.tsx",
+      "desktop/src/system/flow.ts",
+      "desktop/tests/system-flow.test.mjs",
+      "tests/test_owner_dev_bootstrap.py",
+      "docs/development/WINDOWS_DEVELOPMENT_POLICY.md",
+      "docs/acceptance/catalog.json",
+      "docs/acceptance/INDEX.md",
+      "docs/coverage/features.json",
+      "docs/coverage/inventory.json",
+      "docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/before.json",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/first-launch.json",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/first-native.json",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/native-reopen.json",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/offline-final.xml",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/verification.json",
+      "docs/acceptance/platform/evidence/owner_dev_bootstrap/verified-regression.xml"
+    ]
+  },
+  "build": {
+    "python": "3.14.5",
+    "frontend_command": "npm run build -- --outDir ../data/test_tmp/owner-dev-frontend-build",
+    "frontend_exit_code": 0,
+    "native_output": "none",
+    "existing_dev_digest_unchanged": true
+  },
+  "report": {
+    "path": "docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md",
+    "sha256": "c4ccaae76d684e17fe12d4d4003a7cc4b79a181f628946f3de8d1c560033a282",
+    "local_links": 22
+  }
+}

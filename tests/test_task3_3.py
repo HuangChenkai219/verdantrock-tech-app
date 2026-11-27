@@ -162,7 +162,12 @@ def test_pro_content_never_reaches_storage_or_logs(tmp_path, monkeypatch):
         def request(self, *args, **kwargs):
             return {"places": [{"id": "new-id", "displayName": {"text": secret}, "types": [secret],
                 "primaryType": secret, "businessStatus": secret, "attributions": [{"provider": secret}]}]}
-    result = search_source(config, providers, "google_places", request(), adapter=GooglePlaces(Transport()), enable_once=True)
+    # Decode the in-memory protocol fixture first. The legacy service no longer
+    # accepts an actual online adapter, even when its transport was mocked.
+    batch = GooglePlaces(Transport()).search(request())
+    class RecordedBatch:
+        def search(self, _request): return batch
+    result = search_source(config, providers, "google_places", request(), adapter=RecordedBatch(), enable_once=True)
     assert result["permitted_ids_saved"] == 1 and result["industry_candidates"] is None
     assert secret not in json.dumps(result) and secret.encode() not in db.read_bytes()
     assert all(secret not in p.read_text() for p in (tmp_path / "logs").glob("*.json"))

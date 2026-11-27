@@ -1,0 +1,53 @@
+{
+  "status": "PASS_ISOLATED",
+  "official_access_tier": {
+    "variable": "DATA_GOV_SG_API_KEY",
+    "presence": {
+      "process": false,
+      "project_dotenv": false,
+      "workspace_dotenv": false,
+      "user_environment": false,
+      "machine_environment": false
+    },
+    "apparent_mode": "NO_KEY_OBSERVED",
+    "account_tier": "UNKNOWN",
+    "credential_values_recorded": false
+  },
+  "sources": [
+    "https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits",
+    "https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset"
+  ],
+  "official_downloads_per_10_seconds": {
+    "public": 2,
+    "developer": 4,
+    "production": 10
+  },
+  "official_download_guide_requests_per_minute": 5,
+  "official_shared_bucket": "UNKNOWN",
+  "official_utc_daily_quota": "UNKNOWN",
+  "account_remaining": "UNKNOWN",
+  "local_policy": {
+    "interval_seconds": 13,
+    "windows": {
+      "10s": 2,
+      "60s": 5
+    },
+    "utc_daily_preflight": {
+      "reserved_attempts": 0,
+      "maximum": 6,
+      "remaining": 6,
+      "reset_at": "2026-11-28T00:00:00+00:00"
+    },
+    "api": 5,
+    "file": 1,
+    "poll": 2,
+    "max_csv_bytes": 2097152,
+    "max_records": 20,
+    "retries": 0,
+    "first_to_last_starts_seconds": 65,
+    "cost": 0
+  },
+  "attempt_and_http_response_distinct": true,
+  "legacy_balance_transfer": false,
+  "external_requests": 0
+}

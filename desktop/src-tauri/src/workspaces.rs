@@ -15,6 +15,9 @@ pub enum WorkspaceRequest {
     Status { id: String },
     Stop { id: String, operation_id: String },
     Receipt { operation_id: String },
+    AcraRightsStatus {},
+    AcraRightsApprove { country: String, local_only: bool },
+    AcraRightsRevoke { revision_id: String },
 }
 
 static COMMAND_LOCK: Mutex<()> = Mutex::new(());
@@ -51,6 +54,7 @@ fn arguments(request: &WorkspaceRequest) -> Result<Vec<String>, Fault> {
         WorkspaceRequest::Status { id } => ("status", Some(id), None, None),
         WorkspaceRequest::Stop { id, operation_id } => ("stop", Some(id), None, Some(operation_id)),
         WorkspaceRequest::Receipt { operation_id } => ("receipt", None, None, Some(operation_id)),
+        _ => return Err(fault("workspace_operation_invalid", 422)),
     };
     let mut args = vec![operation.to_owned()];
     if let Some(id) = id { identifier(id)?; args.extend(["--id".into(), id.clone()]); }
@@ -257,8 +261,63 @@ fn dispatch(request: WorkspaceRequest) -> Result<Value, Fault> {
     }
     Ok(public(data))
 }
+fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fault>> {
+    Some(match request {
+        WorkspaceRequest::AcraRightsStatus {} => Ok(vec!["--preflight".into()]),
+        WorkspaceRequest::AcraRightsApprove { country, local_only } => {
+            if !local_only || country.len() != 2 || !country.bytes().all(|c| c.is_ascii_uppercase()) {
+                return Some(Err(fault("acra_rights_local_attestation_required", 422)));
+            }
+            Ok(vec!["--approve".into(),"--country".into(),country.clone(),"--attest-local-only".into()])
+        },
+        WorkspaceRequest::AcraRightsRevoke { revision_id } => identifier(revision_id)
+            .map(|_| vec!["--revoke".into(),revision_id.clone()]),
+        _ => return None,
+    })
+}
+
+fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
+    if !cfg!(debug_assertions) { return Err(fault("workspace_development_only",403)); }
+    let root = PathBuf::from(std::env::var_os("VERDANTROCK_ACRA_RIGHTS_ROOT")
+        .ok_or_else(|| fault("acra_rights_safe_start_required",403))?);
+    crate::exports::safe_local_path(&root).map_err(|_| fault("workspace_path_invalid",503))?;
+    if canonical(&root)? != root { return Err(fault("workspace_path_invalid",503)); }
+    let python = root.join(".venv/Scripts/python.exe");
+    let script = root.join("scripts/dev_acra_c_rights.py");
+    let _pins = (checked_file(&python)?,checked_file(&script)?);
+    let mut command = Command::new(python);
+    command.args(["-E","-s","-B","-X","utf8"]).arg(script).args(&args)
+        .arg("--desktop-parent").arg(parent.to_string()).current_dir(root)
+        .stdin(Stdio::null()).stderr(Stdio::null());
+    hidden(&mut command);
+    let output = command.output().map_err(|_| fault("acra_rights_host_unavailable",503))?;
+    if !output.status.success() || output.stdout.len() > 65536 {
+        return Err(fault("acra_rights_result_check_required",409));
+    }
+    if output.stdout.is_empty() { return Ok(json!({"state":"cancelled"})); }
+    let value: Value = serde_json::from_slice(&output.stdout).map_err(|_| fault("acra_rights_result_check_required",409))?;
+    if args[0] == "--preflight" {
+        return Ok(json!({"state":value["rights"]["status"],"revision_id":value["rights"]["current_revision"],
+            "retention":value["scope"]["proposed_retention"],"review_days":value["scope"]["proposed_review_days"],
+            "columns":value["scope"]["columnNames"],"filters":value["scope"]["filters"],
+            "budget":value["local_utc_day"],"blockers":value["blockers"]}));
+    }
+    Ok(json!({"state":value["state"],"revision_id":value["revision_id"]}))
+}
+
 #[tauri::command]
-pub async fn api_workspace(request: WorkspaceRequest) -> Result<Value, Fault> {
+pub async fn api_workspace(request: WorkspaceRequest, window: tauri::WebviewWindow) -> Result<Value, Fault> {
+    if let Some(args) = rights_arguments(&request) {
+        if window.label() != "main" { return Err(fault("acra_rights_safe_start_required",403)); }
+        let args = args?;
+        #[cfg(windows)]
+        let parent = window.hwnd().map_err(|_| fault("acra_rights_host_unavailable",503))?.0 as isize;
+        #[cfg(not(windows))]
+        let parent = 0;
+        let data = tauri::async_runtime::spawn_blocking(move || rights(args,parent)).await
+            .map_err(|_| fault("acra_rights_host_unavailable",503))??;
+        return Ok(json!({"api_version":"lead-http.v1","request_id":"native_acra_rights","data":data}));
+    }
     let data = tauri::async_runtime::spawn_blocking(move || dispatch(request)).await.map_err(|_| fault("workspace_unavailable", 503))??;
     Ok(json!({"api_version":"lead-http.v1","request_id":"native_workspace_receipt","data":data}))
 }
@@ -267,6 +326,19 @@ pub async fn api_workspace(request: WorkspaceRequest) -> Result<Value, Fault> {
 mod tests {
     use super::*;
     const ID: &str = "12345678-1234-4234-8234-123456789abc";
+    #[test]
+    fn rights_commands_only_emit_fixed_arguments() {
+        fn parse(value:Value) -> WorkspaceRequest { serde_json::from_value(value).unwrap() }
+        let request=parse(json!({"operation":"acra_rights_approve","country":"SG","local_only":true}));
+        assert_eq!(rights_arguments(&request).unwrap().unwrap(),vec!["--approve","--country","SG","--attest-local-only"]);
+        for (country,local_only) in [("--revoke",true),("SG",false),("sg",true)] {
+            let invalid=parse(json!({"operation":"acra_rights_approve","country":country,"local_only":local_only}));
+            assert!(rights_arguments(&invalid).unwrap().is_err());
+        }
+        let invalid=parse(json!({"operation":"acra_rights_revoke","revision_id":"../other"}));
+        assert!(rights_arguments(&invalid).unwrap().is_err());
+        assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_rights_status","script":"other.py"})).is_err());
+    }
     #[test]
     fn closed_workspace_commands_reject_paths_roles_programs_and_shell() {
         for value in [json!({"operation":"list","root":"C:/elsewhere"}), json!({"operation":"list","role":"admin"}), json!({"operation":"open","id":ID,"operation_id":ID,"url":"http://evil"}), json!({"operation":"execute","args":["cmd"]}), json!({"operation":"stop","id":ID,"operation_id":ID,"pid":1})] {

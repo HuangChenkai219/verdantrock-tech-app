@@ -1,0 +1,53 @@
+{
+  "scope": "invocations actually observed in this task; analysis stdout represented by persisted JSON summaries, not a fabricated raw terminal capture",
+  "commands": [
+    {
+      "command": "./.venv/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_02/baseline.py",
+      "exit_code": 0,
+      "result_file": "baseline.json"
+    },
+    {
+      "command": "./.pytest-tmp/oss-01-2-r2/env-tools/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_02/audit_native.py",
+      "exit_code": 0,
+      "result_file": "native-analysis-summary.json"
+    },
+    {
+      "command": "./.pytest-tmp/oss-01-2-r2/env-tools/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_02/extend_closure.py",
+      "exit_code": 0,
+      "result_file": "continued/summary.json"
+    },
+    {
+      "command": "./.venv/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_02/query_security.py",
+      "exit_code": 0,
+      "result_file": "public-query-index.json"
+    },
+    {
+      "command": "./.venv/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_02/build_findings.py",
+      "exit_code": 0,
+      "result_file": "findings-summary.json"
+    },
+    {
+      "command": "./.venv/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_02/validate_results.py",
+      "exit_code": 0,
+      "result_file": "validation-first.json"
+    }
+  ],
+  "retained_non_pass_observations": [
+    {
+      "kind": "JavaScript tool orchestration syntax error before execution",
+      "effect": "none; corrected call syntax"
+    },
+    {
+      "kind": "GH55165 queried as PR files returned404",
+      "effect": "retained arrow-brotli-fix-source.json; issue source fetched separately"
+    },
+    {
+      "kind": "first graph two bundled runtime files categorized E only",
+      "effect": "raw data retained; canonical ownership corrected to A with E role, classification-review.json"
+    },
+    {
+      "kind": "continuation summary correction count empty due shared dictionary",
+      "effect": "independent saved-file classification-review.json supersedes this one summary field"
+    }
+  ]
+}

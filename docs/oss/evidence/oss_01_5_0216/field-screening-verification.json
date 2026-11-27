@@ -1,0 +1,52 @@
+{
+  "status": "PASS_ISOLATED",
+  "revision": "acra-c-content-screen-v1",
+  "fields": [
+    "uen",
+    "entity_name",
+    "entity_type_description",
+    "entity_status_description",
+    "registration_incorporation_date",
+    "primary_ssic_code",
+    "primary_ssic_description",
+    "secondary_ssic_code",
+    "secondary_ssic_description"
+  ],
+  "filters": [
+    {
+      "columnName": "primary_ssic_code",
+      "type": "EQ",
+      "value": "23951"
+    },
+    {
+      "columnName": "entity_type_description",
+      "type": "EQ",
+      "value": "Local Company"
+    },
+    {
+      "columnName": "entity_status_description",
+      "type": "EQ",
+      "value": "Live Company"
+    }
+  ],
+  "stages": [
+    "CSV structure and fixed filters",
+    "in-memory per-value screening",
+    "rights and retention",
+    "DPAPI"
+  ],
+  "dispositions": [
+    "pass",
+    "content_out_of_scope",
+    "content_review_required"
+  ],
+  "diagnostics": [
+    "field name",
+    "stable code",
+    "reason category",
+    "SHA256",
+    "byte count"
+  ],
+  "rejected_raw_saved": false,
+  "real_source_evaluated": false
+}

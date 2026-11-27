@@ -29,12 +29,16 @@ def wire(version='2026-10-14T09:16:54Z', *, drift=False,rows=None):
 
 @pytest.fixture
 def environment(tmp_path):
+    yield from acra_environment(tmp_path)
+
+
+def acra_environment(tmp_path, *, protocol='batch.sqlite3', candidates='test.sqlite3', start=None):
     from verdantrock_leads.worker.acra_provider import AcraProvider,OfflineAcraTransport,ProviderRegistry
-    store,config=catalog(tmp_path)
+    store,config=catalog(tmp_path,protocol)
     with store.connect(write=True) as con:
         con.execute("UPDATE datasets SET origin='official_api'")
-    engine,legacy,_=setup_db(tmp_path)
-    current=[datetime(2026,10,15,1,0,tzinfo=timezone.utc)]
+    engine,legacy,_=setup_db(tmp_path,candidates)
+    current=[start or datetime(2026,10,15,1,0,tzinfo=timezone.utc)]
     transport=OfflineAcraTransport(wire())
     adapter=AcraProvider(store,engine,legacy,config,transport=transport)
     registry=ProviderRegistry(adapter)

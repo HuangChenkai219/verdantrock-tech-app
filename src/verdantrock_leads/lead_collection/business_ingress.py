@@ -67,7 +67,10 @@ class BusinessIngress:
         from .acra_reception import AcraReception
         from .acra_csv import CsvReception
         from .owner_csv import OwnerCsvReception
-        admission=self.source.admission_guard() if type(self.source) in {AcraReception,CsvReception,OwnerCsvReception} else nullcontext()
+        if type(self.source) is OwnerCsvReception:
+            admission = self.source.admission_guard(verify_original=True)
+        else:
+            admission = self.source.admission_guard() if type(self.source) in {AcraReception,CsvReception} else nullcontext()
         with admission:
             return self._persist(batch,execution_id=execution_id,plan_id=plan_id,actor=actor,countries=countries,guard=guard,failpoint=failpoint)
 
@@ -78,6 +81,14 @@ class BusinessIngress:
         from .owner_csv import OwnerCsvReception
         received=type(self.source) in {AcraReception,CsvReception,OwnerCsvReception}
         synthetic=received and self.source.synthetic
+        owner_csv=type(self.source) is OwnerCsvReception
+        new_collection=received and not synthetic and not owner_csv
+        if synthetic:
+            input_origin='synthetic_capture_test'
+        elif owner_csv:
+            input_origin='owner_reviewed_retained_csv'
+        else:
+            input_origin='reviewed_acra_new_capture' if received else 'retained_local_no_new_collection'
         if batch.provider!='sg_acra' or (received and (batch.strategy!='approved_acra_observation' or batch.synthetic!=synthetic)) or (
                 not received and (batch.synthetic or batch.strategy!='retained_registry_snapshot')):raise ValueError('real_retained_required')
         for row in batch.records:
@@ -96,7 +107,7 @@ class BusinessIngress:
             links=[];run_id=stable_id('received-acra-run' if received else 'retained-acra-run',execution_id)
             run=ACRARun(id=run_id,authorization_id=('received:' if received else 'retained:')+execution_id,
                 authorization_json=json.dumps(dict(actor=actor,scope='received_observation_processing' if received else 'retained_internal_processing_only',source_snapshot=self.source.snapshot_id,not_a_new_source_grant=True)),
-                plan_json=json.dumps(dict(plan_id=plan_id,query_id=str(batch.query_id),new_collection=received and not synthetic)),status='running',started_at=stamp)
+                plan_json=json.dumps(dict(plan_id=plan_id,query_id=str(batch.query_id),new_collection=new_collection)),status='running',started_at=stamp)
             s.add(run);s.flush();service=ACRAService(s,self.source.config,allow_synthetic=synthetic)
             for item in batch.records:
                 self.source.verify(item)
@@ -134,7 +145,7 @@ class BusinessIngress:
             result=dict(execution_id=execution_id,plan_id=plan_id,batch_id=stable_id('business-retained-batch',self.source.snapshot_id,digest),
                 content_hash=digest,committed=True,ingested=bool(changed),business_ingested=bool(changed) and not synthetic,synthetic=synthetic,
                 storage_scope='synthetic_test' if synthetic else 'isolated_business',
-                input_origin=('synthetic_capture_test' if synthetic else 'reviewed_acra_new_capture') if received else 'retained_local_no_new_collection',new_collection=received and not synthetic,
+                input_origin=input_origin,new_collection=new_collection,
                 candidate_ids=[r[0] for r in links],lead_ids=[stable_id('registry_candidate',r[0]) for r in links],counts=counts,
                 provider_counts=dict(scanned=batch.scanned,selected=len(batch.records),rejected=batch.rejected,duplicates=batch.duplicates),
                 actor=actor,committed_at=stamp,snapshot_id=self.source.snapshot_id,production_authorized=False)

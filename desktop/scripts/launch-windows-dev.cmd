@@ -7,14 +7,24 @@ if not exist "%VERDANTROCK_PYTHON%" (
     pause
     exit /b 2
 )
-if "%~1"=="d2652-inflight" (
+if "%~1"=="safe-start" (
+    "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --safe-start
+) else if "%~1"=="worker-enabled" (
+    "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --worker-enabled
+) else if "%~1"=="acra-c-preview" (
+    echo This historical preview is a diagnostic tool. Open Settings - Lead Collection for ACRA C rights.
+    exit /b 2
+) else if "%~1"=="d2652-inflight" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --acceptance inflight
 ) else if "%~1"=="d2651-controls" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --acceptance controls
 ) else if "%~1"=="d2651-evidence" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --acceptance evidence
-) else (
+) else if "%~1"=="" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py"
+) else (
+    echo Unknown development launch mode.
+    exit /b 2
 )
 set "VERDANTROCK_RESULT=%ERRORLEVEL%"
 if not "%VERDANTROCK_RESULT%"=="0" pause

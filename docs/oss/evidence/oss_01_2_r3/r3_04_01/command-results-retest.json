@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "schema_definitions": "schema-definitions.json",
+  "task": "OSS-01.2-R3-04-01",
+  "reason": "Documented separate review and corrected Lucida20 draft count; no evidence standards or rights changed",
+  "gate_commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "exit_code": 0,
+      "seconds": 0.694,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/archive-index-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--inventory"
+      ],
+      "exit_code": 0,
+      "seconds": 18.385,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-inventory-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 6.887,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/report-location-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 2.33,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/task-location-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 19.724,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-render-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 18.992,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-check-retest.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.41,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/whitespace-retest.log"
+    }
+  ],
+  "not_additional_independent_tests": true
+}

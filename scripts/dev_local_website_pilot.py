@@ -1,0 +1,140 @@
+"""Prepare and execute the one Owner-approved VerdantRock website trial."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from sqlalchemy import create_engine, func, select
+from sqlalchemy.orm import Session
+
+from d4_workspaces import base_path, read_json, workspace_path
+from dev_local_owner import DevLocalOwner
+from verdantrock_leads.enrichment.models import CompanyFact, EnrichmentRun, FieldEvidence, WebsitePermission
+from verdantrock_leads.enrichment.service import EnrichmentService
+from verdantrock_leads.lead_collection.contracts import fingerprint
+from verdantrock_leads.models import Base, Company, CompanyVerification, ReviewItem
+from verdantrock_leads.worker.contracts import DEV_WEBSITE_PROVIDER, DevWebsiteAuthorization, TaskSpec
+from verdantrock_leads.worker.dev_website import DevWebsiteAdapter, DevWebsiteRegistry, ORIGIN, PILOT_NAME
+from verdantrock_leads.worker.runtime import Worker
+from verdantrock_leads.worker.service import WorkerService
+
+
+TASK = 'GLOBAL-LEADS-ACCELERATION-04'
+PATHS = ('/', '/technology/ccra-dt')
+RIGHTS = {
+    'task': TASK, 'profile': 'DEV_LOCAL', 'origin': ORIGIN, 'method': 'GET',
+    'registered_paths': ['/robots.txt', *PATHS], 'owner_page_ceiling': 10,
+    'minimum_interval_seconds': 1, 'retention_scope': 'DEV_LOCAL isolated evidence database only',
+    'purposes': ['company_description', 'product_description', 'public_business_information', 'public_business_contact'],
+    'authority': 'Website operator approval provided in the GLOBAL-LEADS-ACCELERATION-04 task',
+}
+
+
+def write_json(path, data):
+    with path.open('x', encoding='utf-8', newline='') as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+
+
+def registered_owner():
+    pointer = read_json(base_path() / 'windows-dev-local.json')
+    owner = DevLocalOwner(workspace_path(pointer['workspace_id']))
+    with owner.service.connect() as connection:
+        employee = owner._current(connection)
+    if employee is None:
+        raise ValueError('dev_local_owner_not_enrolled')
+    return owner, employee['id']
+
+
+def prepare(directory, owner, employee_id):
+    directory.mkdir(exist_ok=False)
+    source_id = fingerprint(RIGHTS)
+    engine = create_engine('sqlite:///' + (directory / 'website-evidence.sqlite3').as_posix())
+    Base.metadata.create_all(engine)
+    try:
+        with Session(engine) as session, session.begin():
+            company = Company(company_name='VerdantRock Technology', normalized_name='verdantrock technology', country_code='ZZ')
+            session.add(company)
+            session.flush()
+            # Seed the approved website relationship only. No place, registration or customer is created.
+            website = WebsitePermission(company_id=company.internal_id, website_url=ORIGIN + '/',
+                discovery_provider='manual', identity_status='human_confirmed', actor=employee_id, rights_basis=source_id)
+            session.add(website)
+            session.flush()
+            EnrichmentService(session, owner_website_source=source_id).permit(
+                website.id, employee_id, source_id, ORIGIN + '/')
+            company_id, site_id = company.internal_id, website.id
+    finally:
+        engine.dispose()
+    adapter = DevWebsiteAdapter(owner, directory, site_id, company_id, source_id, PATHS)
+    worker = WorkerService.create(adapter.worker_path, provider_registry=DevWebsiteRegistry(adapter))
+    now = datetime.now(timezone.utc)
+    spec = TaskSpec.model_validate(dict(provider=DEV_WEBSITE_PROVIDER, handler='provider', website_permission_id=site_id,
+        scope=dict(country_code='ZZ', region='dev_local_website_validation', industries=['public_website'],
+                   purposes=['contact_evidence'], providers=[DEV_WEBSITE_PROVIDER]),
+        schedule=dict(timezone='UTC', local_time='00:00:00', anchor_date=now.date()),
+        limits=dict(max_requests=len(adapter.urls), max_records=20, max_bytes=len(adapter.urls)*adapter.config.max_response_bytes)))
+    plan = worker.create_plan(spec, enabled=True)
+    grant = DevWebsiteAuthorization(authority_id=worker.authority_id, scope_hash=plan['scope_hash'],
+        valid_from=now, valid_until=now+timedelta(minutes=30), minimum_interval_seconds=1,
+        maximum_requests=len(adapter.urls), maximum_requests_per_run=len(adapter.urls), maximum_requests_per_day=len(adapter.urls),
+        license_version=adapter.permission_version, actor=employee_id, reference='Owner-approved VerdantRock site DEV_LOCAL test')
+    adapter.bind_grant(grant)
+    worker.install_authorization(grant)
+    worker.bind_authorization(plan['plan_id'], grant.authorization_id)
+    worker.set_source_policy(DEV_WEBSITE_PROVIDER, approved=True, license_version=adapter.permission_version)
+    run = worker.trigger(plan['plan_id'], TASK)
+    registration = {'rights': RIGHTS, 'rights_sha256': source_id, 'company_id': company_id, 'website_permission_id': site_id,
+        'plan_id': plan['plan_id'], 'execution_id': run['execution_id'], 'grant': grant.model_dump(mode='json')}
+    write_json(directory / 'authorization-registration.json', registration)
+    print(json.dumps({'phase': 'prepared', 'execution_id': run['execution_id'], 'expires_at': grant.valid_until.isoformat()}))
+
+
+def execute(directory, owner, employee_id):
+    registration = read_json(directory / 'authorization-registration.json')
+    if registration['rights'] != RIGHTS or registration['rights_sha256'] != fingerprint(RIGHTS):
+        raise ValueError('website_scope_changed')
+    grant = DevWebsiteAuthorization.model_validate(registration['grant'])
+    if grant.actor != employee_id:
+        raise ValueError('dev_local_owner_mismatch')
+    adapter = DevWebsiteAdapter(owner, directory, registration['website_permission_id'], registration['company_id'],
+                                registration['rights_sha256'], PATHS)
+    adapter.bind_grant(grant)
+    worker = WorkerService(adapter.worker_path, provider_registry=DevWebsiteRegistry(adapter))
+    identity = registration['execution_id']
+    if worker.run(identity)['status'] != 'queued' or worker.run(identity)['plan_id'] != registration['plan_id']:
+        raise ValueError('website_pilot_already_started')
+    began = datetime.now(timezone.utc)
+    claimed = Worker(worker).run_once()
+    run = worker.run(identity)
+    with worker.store.connect() as connection:
+        usage = [dict(row) for row in connection.execute('SELECT id,operation,status,cost_microusd FROM provider_usage WHERE run_id=? ORDER BY id', (identity,))]
+    with Session(adapter.engine) as session:
+        job = session.get(EnrichmentRun, identity)
+        proposals = [{key:getattr(row,key) for key in ('evidence_id','field_name','field_value','source_url','verification_status','notes')}
+                     for row in session.scalars(select(FieldEvidence).order_by(FieldEvidence.field_name))]
+        review = [dict(review_id=row.id,evidence_id=row.source_record_id) for row in session.scalars(select(ReviewItem))]
+        result = {'execution_id': identity, 'status': run['status'], 'error_code': run['error_code'], 'claimed': claimed,
+                  'elapsed_ms': round((datetime.now(timezone.utc)-began).total_seconds()*1000, 3),
+                  'receipt': run['receipt'], 'usage': usage, 'enrichment': json.loads(job.metrics_json) if job else None,
+                  'field_evidence': proposals, 'manual_review': review,
+                  'company_fact_rows': session.scalar(select(func.count()).select_from(CompanyFact)),
+                  'company_verification_rows': session.scalar(select(func.count()).select_from(CompanyVerification)),
+                  'owner_binding_sha256': sha256(employee_id.encode()).hexdigest()}
+    write_json(directory / 'run-result.json', result)
+    print(json.dumps({'phase': 'executed', 'status': run['status'], 'requests': len(usage), 'fields': len(proposals)}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('phase', choices=('prepare','execute'))
+    args = parser.parse_args()
+    directory = base_path() / PILOT_NAME
+    owner, employee_id = registered_owner()
+    (prepare if args.phase == 'prepare' else execute)(directory, owner, employee_id)
+
+
+if __name__ == '__main__':
+    main()

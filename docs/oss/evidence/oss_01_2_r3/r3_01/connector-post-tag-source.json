@@ -1,0 +1,25 @@
+{
+  "url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-01-tag.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "content": "#!/usr/bin/env bash\n#\n# Licensed to the Apache Software Foundation (ASF) under one\n# or more contributor license agreements.  See the NOTICE file\n# distributed with this work for additional information\n# regarding copyright ownership.  The ASF licenses this file\n# to you under the Apache License, Version 2.0 (the\n# \"License\"); you may not use this file except in compliance\n# with the License.  You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing,\n# software distributed under the License is distributed on an\n# \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n# KIND, either express or implied.  See the License for the\n# specific language governing permissions and limitations\n# under the License.\n\nset -eu\nset -o pipefail\n\nif [ \"$#\" -ne 2 ]; then\n  echo \"Usage: $0 <version> <rc-num>\"\n  exit\nfi\n\nversion=$1\nrc=$2\n\n# Create the release tag and trigger the Publish Release workflow.\nrelease_tag=apache-arrow-${version}\nrelease_candidate_tag=${release_tag}-rc${rc}\ngit tag -a \"${release_tag}\" \"${release_candidate_tag}\" -m \"[Release] Apache Arrow Release ${version}\"\ngit push upstream \"${release_tag}\"\n",
+      "title": "post-01-tag.sh",
+      "modified_date": null,
+      "url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-01-tag.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+      "display_url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-01-tag.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+      "display_title": "post-01-tag.sh",
+      "structuredContent": {
+        "title": "post-01-tag.sh",
+        "content": "#!/usr/bin/env bash\n#\n# Licensed to the Apache Software Foundation (ASF) under one\n# or more contributor license agreements.  See the NOTICE file\n# distributed with this work for additional information\n# regarding copyright ownership.  The ASF licenses this file\n# to you under the Apache License, Version 2.0 (the\n# \"License\"); you may not use this file except in compliance\n# with the License.  You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing,\n# software distributed under the License is distributed on an\n# \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n# KIND, either express or implied.  See the License for the\n# specific language governing permissions and limitations\n# under the License.\n\nset -eu\nset -o pipefail\n\nif [ \"$#\" -ne 2 ]; then\n  echo \"Usage: $0 <version> <rc-num>\"\n  exit\nfi\n\nversion=$1\nrc=$2\n\n# Create the release tag and trigger the Publish Release workflow.\nrelease_tag=apache-arrow-${version}\nrelease_candidate_tag=${release_tag}-rc${rc}\ngit tag -a \"${release_tag}\" \"${release_candidate_tag}\" -m \"[Release] Apache Arrow Release ${version}\"\ngit push upstream \"${release_tag}\"\n",
+        "display_url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-01-tag.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90"
+      }
+    },
+    "isError": false
+  }
+}

@@ -58,6 +58,11 @@ def preflight(config,database: Path) -> dict:
 
 def handle(args,app) -> int:
     engine=None
+    if (args.acra_command=='search' and not args.dry_run or
+            args.acra_command=='batch' and args.batch_action in {'execute','discover'}):
+        print(json.dumps(dict(error_code='worker_execution_required',network_requests=0,
+            replacement='/v1/worker/plans/{id}/trigger')))
+        return 2
     try:
         config=load_acra(args.config_dir);path=database_path(app);name=args.acra_command
         if name=='batch':

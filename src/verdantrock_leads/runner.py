@@ -45,6 +45,12 @@ def run(config: Config, country_code: str, region_name: str, industry_group: str
         max_records: int | None = None, max_scan_records: int | None = None,
         dry_run: bool = False, provider: ProviderAdapter | None = None,
         max_read_mb: int | None = None) -> tuple[str, Metrics]:
+    from .multi_source.types import ProviderError
+    if provider is None or isinstance(provider,OvertureAdapter):
+        raise ProviderError('worker_execution_required')
+    from .multi_source.service import database_path,require_offline_database
+    if not dry_run:
+        require_offline_database(database_path(config))
     country = config.country(country_code)
     region = config.region(country_code, region_name)
     industries = [x for x in config.industries if industry_group is None or x.group == industry_group]

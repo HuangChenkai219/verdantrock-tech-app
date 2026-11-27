@@ -1,0 +1,32 @@
+{
+  "status": "BLOCKED",
+  "executed": false,
+  "items": [
+    {
+      "path": "scripts/d22_windows.py",
+      "function": "main",
+      "effect": "provision then manager(start); --prepare-only skips GUI but still provisions/starts; not a safe read-only diagnostic"
+    },
+    {
+      "path": "scripts/d22_owner_host.py",
+      "function": "provision / load_host",
+      "effect": "Existing host enforces EXE pin; absent host creation must not be invoked here"
+    },
+    {
+      "path": "scripts/d4_workspaces.py",
+      "function": "start / refresh_session / mutation",
+      "effect": "Writes Management challenges/sessions/audit, desktop-connection and workspace registry even when reusing startup"
+    },
+    {
+      "path": "scripts/d4_workspaces.py",
+      "function": "supervise / internal_child",
+      "effect": "Worker may heartbeat/poll/update queues; cannot infer DB immutability from launching only"
+    },
+    {
+      "path": "desktop/src-tauri/src/owner.rs",
+      "function": "host",
+      "effect": "Verifies actual EXE, SID and original workspace; preserves rejection on mismatch"
+    }
+  ],
+  "resolution": "Before runtime startup, explicitly approve bounded original operational session/lifecycle writes or review a contract-preserving alternative. This task does not bypass session checks or approve writes."
+}

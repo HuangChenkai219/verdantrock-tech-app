@@ -1,0 +1,492 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "unique_ids": 32,
+  "counts": {
+    "PASS": 32,
+    "FAIL": 0
+  },
+  "cases": [
+    {
+      "id": "UNIT-01",
+      "test": "test_prototype.PrototypeContract.test_01_inclusive_bbox",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-02",
+      "test": "test_prototype.PrototypeContract.test_02_strict_bbox",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-03",
+      "test": "test_prototype.PrototypeContract.test_03_projection",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-04",
+      "test": "test_prototype.PrototypeContract.test_04_geometry_metadata_preserved",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-05",
+      "test": "test_prototype.PrototypeContract.test_05_missing_geometry_is_explicit",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-06",
+      "test": "test_prototype.PrototypeContract.test_06_writer_metadata",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-07",
+      "test": "test_prototype.PrototypeContract.test_07_decoder_budget_rejects_oversized_batch",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-08",
+      "test": "test_prototype.PrototypeContract.test_08_raw_limit",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-09",
+      "test": "test_prototype.PrototypeContract.test_09_missing_projection",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-10",
+      "test": "test_prototype.PrototypeContract.test_10_invalid_geometry_type",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-11",
+      "test": "test_prototype.PrototypeContract.test_11_no_geometry_projection_works",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "UNIT-12",
+      "test": "test_prototype.PrototypeContract.test_12_missing_geo_metadata",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "id": "INT-01",
+      "title": "Pinned official source identity and installed source match",
+      "status": "PASS",
+      "evidence": [
+        {
+          "file": "core.py",
+          "sha256": "724639d0e5e432864e9b5d961129dc2a923a7cd8d80d2506664b393d88278dbe",
+          "git_blob": "45250fa3e525d445a1e7d922773fb618d57dd693",
+          "installed_copy_matches": true
+        },
+        {
+          "file": "models.py",
+          "sha256": "a3f50f4807fa7f6a58a82702ea78fe258c6d9f75198709ed416e3773fb5c0a7f",
+          "git_blob": "b88d9b89fc12b9b0bf03eae34a5f976d1277c326",
+          "installed_copy_matches": true
+        },
+        {
+          "file": "writers.py",
+          "sha256": "23c199b4dd11b146959acf7570335eb1f6c8cc96f796bcc937d5591bfc6f7155",
+          "git_blob": "855a268da909b24abdcc7f3043f94f82756e727c",
+          "installed_copy_matches": true
+        }
+      ],
+      "seconds": 0.00442120002117008
+    },
+    {
+      "id": "INT-02",
+      "title": "Actual production locator / official / adapted reader on real512",
+      "status": "PASS",
+      "evidence": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "parity": "MATCH"
+      },
+      "seconds": 0.29263300000457093
+    },
+    {
+      "id": "INT-03",
+      "title": "Strict versus inclusive boundaries are not silently equated",
+      "status": "PASS",
+      "evidence": {
+        "A_rows": 3,
+        "B_rows": 1,
+        "C_rows": 3,
+        "parity": "SEMANTIC_DIFFERENCE",
+        "reason": "upstream strict bbox; project inclusive"
+      },
+      "seconds": 0.03637450002133846
+    },
+    {
+      "id": "INT-04",
+      "title": "Full real divisions, exact WKB and nested fields; admission scope preserved",
+      "status": "PASS",
+      "evidence": {
+        "rows": 11553,
+        "digest": "d75d89260b0b071ad61a40024479b469419892ecbee176265f223264440fb87f",
+        "wkb_and_nested_values_exact": true,
+        "source_and_geo_metadata_exact": true,
+        "A_scope": "existing Dataset API primitive; not full Provider",
+        "original_locator": {
+          "status": "REJECTED",
+          "error": "ValidationError:1 validation error for VerifiedRegionalParquet\nbyte_size\n  Input should be less than or equal to 2097152 [type=less_than_equal]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"
+        },
+        "parity": "MATCH for Dataset primitive; full locator NOT COMPARABLE (>2MiB)"
+      },
+      "seconds": 2.092634500004351
+    },
+    {
+      "id": "INT-05",
+      "title": "Projection and batching differences measured explicitly",
+      "status": "PASS",
+      "evidence": {
+        "B_columns": [
+          "id",
+          "bbox",
+          "names",
+          "geometry"
+        ],
+        "C_columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "B_batch_max": 16,
+        "C_batch_max": 1,
+        "B_decoded_bytes": 68876,
+        "C_decoded_bytes": 59162,
+        "parity": "VALUES_MATCH; B projection/batch configuration NOT COMPARABLE"
+      },
+      "seconds": 0.14024020003853366
+    },
+    {
+      "id": "INT-06",
+      "title": "NULL/error policy differences block a drop-in locator replacement",
+      "status": "PASS",
+      "evidence": {
+        "A": {
+          "status": "REJECTED",
+          "error": "LocatorError:schema_incompatible"
+        },
+        "B_rows": 0,
+        "C_rows": 2,
+        "parity": "SEMANTIC_DIFFERENCE",
+        "reason": "A rejects bad bbox atomically; Dataset filters omit NULL comparisons; strict edge exclusion also differs"
+      },
+      "seconds": 0.0451875000144355
+    },
+    {
+      "id": "INT-07",
+      "title": "int64/decimal128 and NULL geometry precision",
+      "status": "PASS",
+      "evidence": {
+        "int64": 9223372036854775806,
+        "decimal": "12345678901234567890.123456789012",
+        "parity": "MATCH; A Dataset primitive"
+      },
+      "seconds": 0.032050799985881895
+    },
+    {
+      "id": "INT-08",
+      "title": "Missing required field is not hidden by upstream success",
+      "status": "PASS",
+      "evidence": {
+        "A": {
+          "status": "REJECTED",
+          "error": "LocatorError:schema_incompatible"
+        },
+        "C": {
+          "status": "REJECTED",
+          "error": "ValueError:schema_incompatible"
+        },
+        "B_rows": 3,
+        "parity": "A/C reject required field; B has no application contract"
+      },
+      "seconds": 0.02249669999582693
+    },
+    {
+      "id": "INT-09",
+      "title": "Incompatible multi-file schemas reject lazily decoded casts",
+      "status": "PASS",
+      "evidence": {
+        "results": {
+          "A": {
+            "status": "REJECTED",
+            "error": "ArrowInvalid:Failed to parse string: 'boundary-0' as a scalar of type int64"
+          },
+          "B": {
+            "status": "REJECTED",
+            "error": "ArrowInvalid:Failed to parse string: 'boundary-0' as a scalar of type int64"
+          },
+          "C": {
+            "status": "REJECTED",
+            "error": "ArrowInvalid:Failed to parse string: 'boundary-0' as a scalar of type int64"
+          }
+        },
+        "parity": "ALL_REJECT incompatible fragment casts"
+      },
+      "seconds": 0.032258399995043874
+    },
+    {
+      "id": "INT-10",
+      "title": "Corrupt Parquet errors propagate with no fallback network",
+      "status": "PASS",
+      "evidence": {
+        "A": {
+          "status": "REJECTED",
+          "error": "LocatorError:schema_incompatible"
+        },
+        "B": {
+          "status": "REJECTED",
+          "error": "ArrowInvalid:Error creating dataset. Could not read schema from 'D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/oss-01-2-r3-04-02/corrupt.parquet'. Is this a 'parquet' file?: Could not open Parquet input source 'D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/oss-01-2-r3-04-02/corrupt.parquet': Parquet file size is 14 bytes, smaller than the size r"
+        },
+        "C": {
+          "status": "REJECTED",
+          "error": "ArrowInvalid:Error creating dataset. Could not read schema from 'D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/oss-01-2-r3-04-02/corrupt.parquet'. Is this a 'parquet' file?: Could not open Parquet input source 'D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/oss-01-2-r3-04-02/corrupt.parquet': Parquet file size is 14 bytes, smaller than the size r"
+        }
+      },
+      "seconds": 0.007836699951440096
+    },
+    {
+      "id": "INT-11",
+      "title": "Resource guards have distinct scopes, not a false safety equivalence",
+      "status": "PASS",
+      "evidence": {
+        "A_scan_preflight": {
+          "status": "REJECTED",
+          "error": "LocatorError:scan_limit"
+        },
+        "C_post_decode_budget": {
+          "status": "REJECTED",
+          "error": "ValueError:decode_limit"
+        },
+        "B_rows": 3,
+        "parity": "NOT_EQUIVALENT_SAFETY",
+        "note": "C batch byte guard is not A pre-decode expansion bound or atomic admission; B has no requested cap"
+      },
+      "seconds": 0.020159700012300164
+    },
+    {
+      "id": "INT-12",
+      "title": "Original Provider raw limit and mapper remain authoritative",
+      "status": "PASS",
+      "evidence": {
+        "A": [],
+        "C": [],
+        "raw_rows_seen": 1,
+        "parity": "MATCH with unchanged business mapper; limit before mapping"
+      },
+      "seconds": 0.05573189997812733
+    },
+    {
+      "id": "INT-13",
+      "title": "Multi-file Dataset management without custom file scanner",
+      "status": "PASS",
+      "evidence": {
+        "rows": 1024,
+        "fragments": 2,
+        "digest": "c600a12a1114605751ff0de3f4a11ca64652964e7419851dbb626fcd2e414f78",
+        "parity": "MATCH"
+      },
+      "seconds": 0.11255260003963485
+    },
+    {
+      "id": "INT-14",
+      "title": "100000-row uncompressed stress file streams in bounded batches",
+      "status": "PASS",
+      "evidence": {
+        "rows": {
+          "A": 100000,
+          "B": 100000,
+          "C": 100000
+        },
+        "decoded_bytes": {
+          "A": 10162500,
+          "B": 10162500,
+          "C": 10162500
+        },
+        "batch_max": {
+          "A": 512,
+          "B": 512,
+          "C": 512
+        },
+        "digests": {
+          "A": "d575d56badc2981704de929389ec19bc5bb9f6623e0a2b2e1d7428c29d8b0402",
+          "B": "d575d56badc2981704de929389ec19bc5bb9f6623e0a2b2e1d7428c29d8b0402",
+          "C": "d575d56badc2981704de929389ec19bc5bb9f6623e0a2b2e1d7428c29d8b0402"
+        },
+        "original_locator": {
+          "status": "REJECTED",
+          "error": "ValidationError:1 validation error for VerifiedRegionalParquet\nbyte_size\n  Input should be less than or equal to 2097152 [type=less_than_equal]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"
+        },
+        "file_bytes": 9949268,
+        "parity": "Dataset primitives MATCH; business locator rejects out-of-scope size"
+      },
+      "seconds": 0.2795627000159584
+    },
+    {
+      "id": "INT-15",
+      "title": "Upstream field-metadata replacement requires explicit adaptation",
+      "status": "PASS",
+      "evidence": {
+        "B_field_metadata": "replaced",
+        "C_field_metadata": "preserved and augmented",
+        "parity": "INTENTIONAL_ADAPTATION"
+      },
+      "seconds": 0.01583249995019287
+    },
+    {
+      "id": "INT-16",
+      "title": "Official/adapted GeoParquet writer round trip and CRS",
+      "status": "PASS",
+      "evidence": {
+        "rows": 512,
+        "geo_equal": true,
+        "wkb_exact": true,
+        "source_metadata_preserved": true,
+        "stale_extent_removed": true,
+        "parity": "MATCH; no current production export path replaced"
+      },
+      "seconds": 0.06269529997371137
+    },
+    {
+      "id": "INT-17",
+      "title": "Runtime network/SQLite/write denial self-test",
+      "status": "PASS",
+      "evidence": {
+        "expected_denials": [
+          {
+            "event": "socket.getaddrinfo",
+            "target": "localhost"
+          },
+          {
+            "event": "sqlite3.connect",
+            "target": ":memory:"
+          },
+          {
+            "event": "open",
+            "target": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\r30402-must-not-exist.tmp"
+          }
+        ],
+        "unexpected_runtime_events": [],
+        "writes_outside_scratch": false
+      },
+      "seconds": 0.010226499987766147
+    },
+    {
+      "id": "INT-18",
+      "title": "Missing geometry is not silently treated as a valid WKB schema",
+      "status": "PASS",
+      "evidence": {
+        "B": {
+          "status": "REJECTED",
+          "error": "ArrowInvalid:Invalid column index to set field."
+        },
+        "C": {
+          "status": "REJECTED",
+          "error": "ValueError:geometry_missing"
+        },
+        "parity": "C makes required geometry identity explicit"
+      },
+      "seconds": 0.011655399983283132
+    },
+    {
+      "id": "INT-19",
+      "status": "PASS",
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "original_production_defaults": {
+        "max_bytes": "2097152",
+        "max_records": "100",
+        "max_scanned": "1000",
+        "max_decoded_bytes": "4194304"
+      },
+      "parameters": {
+        "A": {
+          "bbox": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "max_output_records": 1000,
+          "max_source_scanned": 10000,
+          "max_bytes": 2097152,
+          "max_decoded_bytes": 134217728,
+          "predecode_expansion_bound": true,
+          "atomic": true
+        },
+        "B": {
+          "bbox": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "columns": "ALL; comparison selects common columns after read",
+          "batch_size": "upstream default",
+          "spatial_boundary": "strict",
+          "max_records": "UNSUPPORTED",
+          "max_decoded_bytes": "UNSUPPORTED",
+          "atomic": false
+        },
+        "C": {
+          "bbox": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "max_raw_records": 1000,
+          "max_decoded_bytes": 134217728,
+          "spatial_boundary": "inclusive",
+          "source_scan_cap": "NOT EQUIVALENT",
+          "predecode_expansion_bound": false,
+          "atomic": false
+        }
+      },
+      "parity": "Same nominal 512 selected values at aligned supported A/C call limits. Not a claim of equivalent admission, scan cap or error semantics.",
+      "note": "128MiB is an explicit allowed test argument; original default4MiB and all production code/config remain unchanged. Earlier measured C runs used default1,000,000 rows and must not be relabelled as this aligned run.",
+      "guard_events": []
+    },
+    {
+      "id": "LIFE-01",
+      "status": "PASS",
+      "evidence": "runs/retest-03/controlled-read-exit.json and run-summary.json",
+      "reason": "Controlled read-only process exit 73, new process reopens same official sample, 11553 rows"
+    }
+  ],
+  "arrow23_same_UNIT_ids": {
+    "count": 12,
+    "all_pass": true,
+    "counts_as_additional_unique_tests": false
+  },
+  "performance_repetitions_are_not_unique_tests": true,
+  "historical_R1_R2_tests_not_counted": true,
+  "full_production_provider_compatibility": "NOT RUN; actual original source was exercised via explicit offline I/O seam",
+  "complete_Places_schema": "NOT RUN; real public sample is administrative divisions",
+  "Windows_desktop_native_acceptance": "NOT RUN; no UI or production integration changes"
+}

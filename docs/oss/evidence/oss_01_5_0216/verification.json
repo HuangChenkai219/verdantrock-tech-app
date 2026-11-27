@@ -1,0 +1,122 @@
+{
+  "task": "OSS-01.5.2.16",
+  "status": "CONDITIONAL",
+  "date": "2026-11-27",
+  "areas": {
+    "actual_owner_session": "PASS",
+    "immutable_rights_and_revocation": "PASS_ISOLATED",
+    "field_screening": "PASS_ISOLATED",
+    "retention_lifecycle": "PASS_ISOLATED_WITH_OPERATIONAL_GAPS",
+    "local_quota_policy": "PASS_ISOLATED",
+    "actual_candidate_api": "PASS_RESTRICTED_READ",
+    "actual_rights": "PENDING_OWNER_REVIEW",
+    "actual_deployment_region": "PENDING_OWNER_ATTESTATION",
+    "native_updated_exe": "NOT_EVALUATED",
+    "official_source_quota": "UNKNOWN",
+    "actual_pilot_preflight": "BLOCKED",
+    "live_collection": "NOT_EVALUATED",
+    "execution_authorization": "NOT_ISSUED",
+    "official_inquiry": "DRAFT_UNSENT"
+  },
+  "tests": {
+    "python": {
+      "final": {
+        "tests": 191,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "native-test": {
+        "tests": 1,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "compat": {
+        "tests": 35,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "node": {
+      "passed": 136,
+      "failed": 0
+    },
+    "frontend_build": "PASS",
+    "coverage_governance": {
+      "passed": 19,
+      "failed": 0
+    },
+    "python_total": {
+      "passed": 227,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "owner": {
+    "status": "RECOVERED",
+    "owner_id": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+    "expires_at": "2026-12-04T11:58:19.624590+00:00",
+    "worker_authority": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+    "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+    "startup_profile": "SAFE_START",
+    "worker_state": "WORKER_DISABLED",
+    "worker_started": false,
+    "scheduler_enabled": false,
+    "execution_authorization_issued": false,
+    "management_comparison": {
+      "objects": {
+        "before": 24,
+        "after": 24,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "b6cefe842cb3a98ea9c4a6e6f240ffb9a9da08fdb035cab7d701087cf86e40b9"
+      },
+      "sessions": {
+        "before": 26,
+        "after": 27,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "a691051a1011ddb469aefa80901c7fb4a076977a79a36b9e81a7a5c66fbbd59e"
+      },
+      "commands": {
+        "before": 15,
+        "after": 15,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "d9ded9cb2fccb8397170527ec041503dabcf7e1a9aee783d2940f29fef791b2f"
+      },
+      "audit": {
+        "before": 53,
+        "after": 54,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "979b6ba1a94054dbd84bbba28516b5a682b7854afb36722e322c1198e63415b2"
+      }
+    }
+  },
+  "phase": "SAFE_START / WORKER_DISABLED",
+  "activity": {
+    "external_http": 0,
+    "csv_downloads": 0,
+    "worker_starts": 0,
+    "scheduler_starts": 0,
+    "global_recover": 0,
+    "new_business_runs": 0,
+    "execution_authorizations": 0,
+    "usage_reservations": 0,
+    "candidate_writes": 0,
+    "business_writes": 0,
+    "crm_writes": 0,
+    "official_inquiry_sends": 0
+  },
+  "protection": {
+    "verified_count": 102,
+    "unchanged_sha256": 98,
+    "intentional_changes": 4,
+    "unexpected_changes": 0,
+    "git_head_and_index_preserved": true
+  },
+  "scope_limitations": [
+    "No fresh live transport or native executable activation",
+    "Production-level audit rotation, OS-level cache remnants, and physical backup disposal not verified",
+    "Physical deployment and local-only processing require the current Owner attestation"
+  ]
+}

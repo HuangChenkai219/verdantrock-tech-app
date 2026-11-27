@@ -1,0 +1,71 @@
+{
+  "id": "INT-19",
+  "status": "PASS",
+  "rows": 512,
+  "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+  "original_production_defaults": {
+    "max_bytes": "2097152",
+    "max_records": "100",
+    "max_scanned": "1000",
+    "max_decoded_bytes": "4194304"
+  },
+  "parameters": {
+    "A": {
+      "bbox": [
+        -180,
+        -90,
+        180,
+        90
+      ],
+      "columns": [
+        "id",
+        "bbox",
+        "names"
+      ],
+      "batch_size": 1,
+      "max_output_records": 1000,
+      "max_source_scanned": 10000,
+      "max_bytes": 2097152,
+      "max_decoded_bytes": 134217728,
+      "predecode_expansion_bound": true,
+      "atomic": true
+    },
+    "B": {
+      "bbox": [
+        -180,
+        -90,
+        180,
+        90
+      ],
+      "columns": "ALL; comparison selects common columns after read",
+      "batch_size": "upstream default",
+      "spatial_boundary": "strict",
+      "max_records": "UNSUPPORTED",
+      "max_decoded_bytes": "UNSUPPORTED",
+      "atomic": false
+    },
+    "C": {
+      "bbox": [
+        -180,
+        -90,
+        180,
+        90
+      ],
+      "columns": [
+        "id",
+        "bbox",
+        "names"
+      ],
+      "batch_size": 1,
+      "max_raw_records": 1000,
+      "max_decoded_bytes": 134217728,
+      "spatial_boundary": "inclusive",
+      "source_scan_cap": "NOT EQUIVALENT",
+      "predecode_expansion_bound": false,
+      "atomic": false
+    }
+  },
+  "parity": "Same nominal 512 selected values at aligned supported A/C call limits. Not a claim of equivalent admission, scan cap or error semantics.",
+  "note": "128MiB is an explicit allowed test argument; original default4MiB and all production code/config remain unchanged. Earlier measured C runs used default1,000,000 rows and must not be relabelled as this aligned run.",
+  "guard_events": []
+}

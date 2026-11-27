@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import runpy,sys;sys.path.insert(0,sys.argv[1]);sys.argv=sys.argv[2:];runpy.run_path(sys.argv[0],run_name="__main__")
+                                                                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "docs/acceptance/d-series/evidence/d22_release_candidate/register.py", line 62, in <module>
+    if __import__('sys').argv[1:] == ['derive']:derive()
+                                                ~~~~~~^^
+  File "docs/acceptance/d-series/evidence/d22_release_candidate/register.py", line 47, in derive
+    assert all(f['requirements'][k]['signature']==v for k,v in requirements.items())
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -14,6 +14,7 @@ from d4_workspaces import ROOT, base_path, read_json, workspace_path
 
 PROFILE = 'dev_local_fixture_v1'
 DELAY = 5
+GRANT_REASON = 'D24 synthetic offline development only'
 
 
 def registered(directory):
@@ -53,7 +54,29 @@ def fixture_operator(management, directory, *, create=False):
     return Principal(employee_id=actor_row['id'], role='admin', countries=['SG', 'MY'])
 
 
-def prepare(directory):
+def _ensure_offline_grant(control, actor):
+    """Renew only the fixed zero-network fixture scope after natural expiry."""
+    grants = [g for g in control.catalog(actor)['grants']
+              if g['employee_id'] == actor.employee_id
+              and g['definition']['reason'] == GRANT_REASON
+              and g['definition']['provider_ids'] == ['fixture']
+              and g['definition']['countries'] == actor.countries
+              and all(g['definition'][key] == 0 for key in (
+                  'max_requests', 'daily_max_requests', 'max_cost_microusd', 'daily_max_cost_microusd'))]
+    latest = grants[0] if grants else None
+    now = control.worker.clock()
+    if latest:
+        end = OfflineGrant.model_validate(latest['definition']).valid_until
+        if latest['revoked'] or now < end:
+            return
+    key = PROFILE + '-grant' if latest is None else PROFILE + '-renew-' + latest['grant_id']
+    control.issue_grant(actor, key, OfflineGrant(employee_id=actor.employee_id, countries=actor.countries,
+        provider_ids=['fixture'], valid_from=now, valid_until=now + timedelta(days=7), maximum_runs=100,
+        max_requests=0, daily_max_requests=0, max_cost_microusd=0, daily_max_cost_microusd=0,
+        reason=GRANT_REASON))
+
+
+def prepare(directory, *, renew_offline=False):
     """Idempotent metadata seed. No business databases or existing queue rows are migrated."""
     if not registered(directory):
         raise ValueError('dev_local_collection_workspace_required')
@@ -61,7 +84,10 @@ def prepare(directory):
     with worker.store.connect() as con:
         marker = con.execute('SELECT value FROM worker_meta WHERE key=?', (PROFILE,)).fetchone()
     if marker:
-        return compose(directory)
+        control, scoped_principal = compose(directory)
+        if renew_offline:
+            _ensure_offline_grant(control, fixture_operator(management, directory))
+        return control, scoped_principal
     actor = fixture_operator(management, directory, create=True)
     control = CollectionControlService(worker, management, config_dir=ROOT / 'config', fixture_step_delay_seconds=DELAY)
     def seed(operation, kind, **value):
@@ -77,16 +103,7 @@ def prepare(directory):
             name=name+' · 合成下级城市', level='city', parent_id=parent['id'])
         seed(code+'-keyword', 'keyword', country_code=code, industry=industry, language='zh-CN',
             terms=['预拌混凝土'], exclusions=['咨询'])
-    now = worker.clock()
-    try:
-        control.operation(actor, PROFILE + '-grant')
-    except ApiError as error:
-        if error.status != 404:
-            raise
-        control.issue_grant(actor, PROFILE + '-grant', OfflineGrant(employee_id=actor.employee_id, countries=actor.countries,
-            provider_ids=['fixture'], valid_from=now, valid_until=now + timedelta(days=7), maximum_runs=100,
-            max_requests=0, daily_max_requests=0, max_cost_microusd=0, daily_max_cost_microusd=0,
-            reason='D24 synthetic offline development only'))
+    _ensure_offline_grant(control, actor)
     with worker.store.connect(True) as con:
         con.execute('INSERT INTO worker_meta VALUES (?,?)', (PROFILE, actor.employee_id))
     return compose(directory)
@@ -106,10 +123,16 @@ def compose(directory):
     def scoped_principal(principal):
         if principal.employee_id != parent_id or principal.role != 'admin':
             raise ApiError('scope_forbidden', 403)
+        from dev_local_owner import owner_employee
+
         with management.connect() as con:
             parent = management._actor(con, principal, admin=True)['value']
-        if parent['issuer'] != FixtureIdentityAdapter.issuer or parent['subject'] != directory.name + '-admin':
-            raise ApiError('scope_forbidden', 403)
+            owner = owner_employee(management, con)
+            if owner:
+                if owner['id'] != parent_id:
+                    raise ApiError('scope_forbidden', 403)
+            elif parent['issuer'] != FixtureIdentityAdapter.issuer or parent['subject'] != directory.name + '-admin':
+                raise ApiError('scope_forbidden', 403)
         return actor
 
     return control, scoped_principal

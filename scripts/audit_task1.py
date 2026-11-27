@@ -75,6 +75,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--release", default="2026-09-23.1")
     args = parser.parse_args()
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     config = load_config("config")
     root = Path("config/baselines")
     industries = [Industry.model_validate(item) for item in yaml.safe_load((root / "task1_industries.yaml").read_text(encoding="utf-8"))]

@@ -1,0 +1,155 @@
+"""DEV_LOCAL API with a narrow Owner-only candidate review exception."""
+import secrets
+import re
+import socket
+import threading
+import time
+from uuid import uuid4
+from types import SimpleNamespace
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPBearer
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from verdantrock_leads.api.acra_candidates import install as install_acra_candidates
+from verdantrock_leads.api.auth import ApiError, Principal
+
+import d4_workspaces as workspaces
+from dev_local_owner import DevLocalOwner
+
+
+def create_safe_api(directory, connection, *, candidate_stores=None):
+    owner = DevLocalOwner(directory, read_only=True)
+    expected = workspaces.read_json(directory / 'd14b-employees.json')['admin']
+    if owner.require_existing(connection)['id'] != expected:
+        raise workspaces.WorkspaceError('dev_local_owner_workspace_mismatch')
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.settings = SimpleNamespace(isolated_root=directory)
+    app.state.owner_runtime = None
+
+    def response(data, error=None, status=200):
+        payload = {'api_version': 'lead-http.v1', 'request_id': str(uuid4())}
+        payload.update({'data': data} if error is None else {'error': {'code': error, 'fields': []}})
+        return JSONResponse(payload, status_code=status, headers={'Cache-Control': 'no-store'})
+
+    def existing_owner(request):
+        supplied = request.headers.get('authorization', '').encode('utf-8')
+        wanted = ('Bearer ' + connection['token']).encode('utf-8')
+        if not secrets.compare_digest(supplied, wanted):
+            return None
+        try:
+            employee = owner.require_existing(connection)
+        except workspaces.WorkspaceError:
+            return None
+        return employee if employee['id'] == expected else None
+
+    @app.middleware('http')
+    async def read_only(request, call_next):
+        if request.method != 'GET':
+            allowed=request.method=='POST' and (re.fullmatch(r'/v1/acra-candidates/[a-f0-9-]{36}/review',request.url.path)
+                                               or request.url.path=='/v1/acra-candidates/retention/cleanup')
+            if not allowed:return response(None, 'dev_local_safe_start_read_only', 403)
+            if existing_owner(request) is None:return response(None, 'owner_session_required',401)
+            if request.headers.get('content-type','').split(';')[0]!='application/json':
+                return response(None,'json_required',400)
+            chunks=[]; size=0
+            async for chunk in request.stream():
+                size+=len(chunk)
+                if size>8192:return response(None,'request_too_large',413)
+                chunks.append(chunk)
+            request._body=b''.join(chunks)
+        return await call_next(request)
+
+    @app.exception_handler(ApiError)
+    async def candidate_error(request, error):
+        return response(None,error.code,error.status)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def unavailable_route(request, error):
+        if error.status_code == 404:
+            return response(None,'safe_start_route_unavailable',404)
+        return response(None,'safe_start_http_error',error.status_code)
+
+    def require_owner(_permission):
+        def require(request:Request):
+            employee=existing_owner(request)
+            if employee is None:raise ApiError('owner_session_required',401)
+            return Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
+        return require
+
+    install_acra_candidates(app,require=require_owner,ok=lambda request,data:response(data),
+                            bearer=HTTPBearer(auto_error=False),verified_owner_session=True,
+                            candidate_stores=candidate_stores)
+
+    @app.get('/v1/health')
+    def health():
+        return response(dict(status='ok', api_version='lead-http.v1', lead_contract='lead-collection.v1',
+                             worker_contract='lead-worker.v1', mode='development',
+                             production_auth_configured=False, real_network_enabled=False,
+                             startup_profile='SAFE_START', worker_state='WORKER_DISABLED', scheduler_enabled=False))
+
+    @app.get('/v1/session')
+    def session(request: Request):
+        employee = existing_owner(request)
+        if employee is None:
+            return response(None, 'owner_session_required', 401)
+        return response(dict(employee_id=employee['id'], role='admin', countries=employee['value']['countries']))
+
+    @app.get('/v1/me')
+    def profile(request: Request):
+        employee = existing_owner(request)
+        if employee is None:
+            return response(None, 'owner_session_required', 401)
+        value = {key: employee['value'][key] for key in ('display_name', 'role', 'countries', 'enabled', 'issuer')}
+        preferences = employee['value'].get('preferences', {})
+        value['preferences'] = {key: preferences[key] for key in ('locale', 'theme', 'timezone') if key in preferences}
+        public = {key: employee[key] for key in ('id', 'kind', 'owner', 'revision')}
+        return response(public | {'value': value})
+
+    @app.get('/v1/owner/desktop-status')
+    def owner_status(request: Request):
+        if existing_owner(request) is None:
+            return response(None, 'owner_session_required', 401)
+        return response(dict(schema='owner-desktop-status.v1', enrolled=True, native_host_configured=False,
+                             startup_profile='SAFE_START', worker_state='WORKER_DISABLED'))
+
+    return app
+
+
+def serve_safe_start(directory, connection, launch_window=None, *, candidate_stores=None):
+    """Keep the local API alive for the GUI, or until interrupted in API-only mode."""
+    import uvicorn
+
+    with (workspaces.file_lock(directory / 'd4-start.lock'),
+          workspaces.file_lock(directory / 'd4-run.lock')):
+        run = workspaces.read_run(directory)
+        if (run and workspaces.process_owned(run, directory)) or workspaces.foreign_running(directory):
+            raise workspaces.WorkspaceError('safe_start_backend_already_running')
+        app = create_safe_api(directory, connection, candidate_stores=candidate_stores)
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            listener.bind(('127.0.0.1', connection['port']))
+            listener.listen()
+            server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level='error',
+                                                  proxy_headers=False, server_header=False,
+                                                  timeout_graceful_shutdown=5))
+            thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
+            thread.start()
+            try:
+                deadline = time.monotonic() + 15
+                while not server.started and thread.is_alive() and time.monotonic() < deadline:
+                    time.sleep(.05)
+                if not server.started:
+                    raise workspaces.WorkspaceError('safe_start_api_not_ready')
+                print('SAFE_START / WORKER_DISABLED | Loopback API ready.', flush=True)
+                if launch_window is not None:
+                    launch_window()
+                else:
+                    while thread.is_alive():
+                        thread.join(timeout=.2)
+            finally:
+                server.should_exit = True
+                thread.join(timeout=10)
+                if thread.is_alive():
+                    raise workspaces.WorkspaceError('safe_start_api_shutdown_incomplete')

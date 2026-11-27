@@ -163,6 +163,8 @@ def replay_hook(original, audit):
 
 
 def execute() -> dict:
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if GUARD.exists() or RESULT.exists():
         raise ValueError('trial_already_claimed')
     verify(); baseline = json.loads(BASE.read_text(encoding='utf-8')); validate_plan(baseline['plan'])

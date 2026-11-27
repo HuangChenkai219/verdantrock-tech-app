@@ -1,0 +1,445 @@
+[
+  {
+    "id": "overture",
+    "name": "Overture Maps",
+    "countries": [
+      "MY",
+      "SG(受控/原型)"
+    ],
+    "fetch": "真实 STAC/S3 代码；受控本地/Range 代码",
+    "history": "RETAINED_REAL：MY 5主体/5来源/5地点；公开 division 非 Places",
+    "normalization": "adapt_overture → PlaceRecord → Candidate；逐记录许可/版本",
+    "worker": "离线 compiled fixture；通用真实网络没有被当前 ExecutionFence 接纳",
+    "ingress": "旧路径已有5行；当前 BusinessIngress 不接真实 Overture；需受控地点写入权威",
+    "ui": "OvertureMapBridge + map_places；受字段许可/同工作区约束",
+    "stop": "当前合格 Places 资产、精确请求计量、真实 Worker 与目标绑定",
+    "refs": [
+      "providers",
+      "adapt",
+      "legacy-overture",
+      "locator",
+      "parquet",
+      "worker-gate",
+      "business",
+      "overture-read",
+      "task3",
+      "prototype"
+    ],
+    "current_real_collection": "NEEDS_AUTHORIZED_REAL_VALIDATION",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/providers.py",
+      "src/verdantrock_leads/providers.py",
+      "src/verdantrock_leads/multi_source/overture.py",
+      "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py",
+      "src/verdantrock_leads/multi_source/overture_controlled/parquet.py",
+      "src/verdantrock_leads/worker/service.py",
+      "src/verdantrock_leads/lead_collection/business_ingress.py",
+      "src/verdantrock_leads/lead_collection/overture_bridge.py",
+      "docs/acceptance/lead-collection/TASK3_ACCEPTANCE_REPORT.md",
+      "docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md"
+    ]
+  },
+  {
+    "id": "osm",
+    "name": "OpenStreetMap（Overpass / PBF / BBBike）",
+    "countries": [
+      "MY",
+      "SG"
+    ],
+    "fetch": "真实 Overpass POST；本地 OSM/PBF 接收/解析",
+    "history": "RETAINED_REAL：MY 27要素；SG504，D10另一次超时结果未知",
+    "normalization": "OSM type/id/version/坐标 → Candidate；要素≠公司",
+    "worker": "OsmPackageRegistry 已接原 Worker；合格真实 SG 包尚缺",
+    "ingress": "旧独立 ODbL 库27；OsmIngress 合成/隔离许可包事务已实现",
+    "ui": "MapBridge/StoredPlaces + 国家及ODbL投影",
+    "stop": "新授权的有界成功响应或合格PBF包，原Key账本和回执",
+    "refs": [
+      "legacy-osm",
+      "osm-pbf",
+      "osm-provider",
+      "osm-ingress",
+      "bridges",
+      "task3",
+      "task51",
+      "d10"
+    ],
+    "current_real_collection": "NEEDS_AUTHORIZED_REAL_VALIDATION",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/multi_source/osm.py",
+      "src/verdantrock_leads/lead_collection/osm_pbf.py",
+      "src/verdantrock_leads/worker/osm_package_provider.py",
+      "src/verdantrock_leads/lead_collection/osm_ingress.py",
+      "src/verdantrock_leads/lead_collection/bridges.py",
+      "docs/acceptance/lead-collection/TASK3_ACCEPTANCE_REPORT.md",
+      "docs/acceptance/lead-collection/TASK5_1_ACCEPTANCE_REPORT.md",
+      "docs/acceptance/d-series/D10_REAL_TRIAL_RESULT.md"
+    ]
+  },
+  {
+    "id": "google_places",
+    "name": "Google Places API (New)",
+    "countries": [
+      "MY",
+      "候选SG/ID/VN/TH/CN"
+    ],
+    "fetch": "Text Search POST + Details GET；Field Mask/分页/上限",
+    "history": "RETAINED_REAL：Task3.2一次HTTP200/20个ID；历史库累计38个ID",
+    "normalization": "Candidate 可短暂表达字段；本地仅持久化允许的Place ID",
+    "worker": "未发现当前治理真实 Google transport/registry 完整接线",
+    "ingress": "IDs-only；无已获证据的通用CRM内容入库权利",
+    "ui": "来源诊断/历史账本；不能用38个ID冒充38家线索",
+    "stop": "当前凭据/Billing/额度/条款/允许存储字段均需新验证",
+    "refs": [
+      "google",
+      "legacy-service",
+      "fence",
+      "source-api",
+      "task32"
+    ],
+    "current_real_collection": "NEEDS_AUTHORIZED_REAL_VALIDATION",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/multi_source/google_places.py",
+      "src/verdantrock_leads/multi_source/service.py",
+      "src/verdantrock_leads/worker/execution_fence.py",
+      "src/verdantrock_leads/api/source_routes.py",
+      "docs/acceptance/lead-collection/TASK3_2_ACCEPTANCE_REPORT.md"
+    ]
+  },
+  {
+    "id": "sg_acra",
+    "name": "ACRA（Filtered / Datastore / 人工CSV / 既有重放）",
+    "countries": [
+      "SG"
+    ],
+    "fetch": "Filtered真实链路；Datastore真实GET但严格Schema失败；CSV为人工提供",
+    "history": "RETAINED_REAL：Filtered6行→2暂存；历史库7候选；D14 HTTP200/7未校验；USER_PROVIDED_REAL：D20 CSV",
+    "normalization": "UEN/Local Company/活跃状态/SSIC精确规则/RightsGrant；不证明实际工厂",
+    "worker": "Retained/Received/Csv/OwnerCsvRegistry 已有；实际批准的当前CSV闭环未完成",
+    "ingress": "D8真实保留数据2候选、1目标receipt；isolated_business且production_authorized=false",
+    "ui": "登记候选/证据/复核/CSV/Owner；D8有历史Windows回读",
+    "stop": "当前Owner/来源权利/合格原始包与正式目标授权，不是再写一套CSV解析器",
+    "refs": [
+      "filtered",
+      "batch",
+      "acra-stage",
+      "datastore",
+      "csv",
+      "owner-csv",
+      "received-provider",
+      "owner-provider",
+      "business",
+      "read",
+      "desktop-csv",
+      "d14",
+      "task524"
+    ],
+    "current_real_collection": "NEEDS_AUTHORIZED_REAL_VALIDATION",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py",
+      "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
+      "src/verdantrock_leads/b2b_sources/acra/service.py",
+      "src/verdantrock_leads/lead_collection/acra_datastore.py",
+      "src/verdantrock_leads/lead_collection/acra_csv.py",
+      "src/verdantrock_leads/lead_collection/owner_csv.py",
+      "src/verdantrock_leads/worker/received_acra_provider.py",
+      "src/verdantrock_leads/worker/owner_csv_provider.py",
+      "src/verdantrock_leads/lead_collection/business_ingress.py",
+      "src/verdantrock_leads/lead_collection/service.py",
+      "desktop/src/api/AcraCsvPanel.tsx",
+      "docs/acceptance/d-series/D14_ACCEPTANCE.md",
+      "docs/acceptance/lead-collection/TASK5_2_4_ACCEPTANCE_REPORT.md"
+    ]
+  },
+  {
+    "id": "amap",
+    "name": "高德地图",
+    "countries": [
+      "CN"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "baidu_maps",
+    "name": "百度地图",
+    "countries": [
+      "CN"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "cn_registry",
+    "name": "中国企业登记候选",
+    "countries": [
+      "CN"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "my_cidb",
+    "name": "马来西亚 CIDB",
+    "countries": [
+      "MY"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "id_ahu",
+    "name": "印尼 AHU",
+    "countries": [
+      "ID"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "vn_registry",
+    "name": "越南企业登记",
+    "countries": [
+      "VN"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "th_dbd",
+    "name": "泰国 DBD",
+    "countries": [
+      "TH"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "kompass",
+    "name": "Kompass",
+    "countries": [
+      "global"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "opencorporates",
+    "name": "OpenCorporates",
+    "countries": [
+      "global"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "foursquare",
+    "name": "Foursquare API / Enterprise",
+    "countries": [
+      "global"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "dnb",
+    "name": "D&B",
+    "countries": [
+      "global"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  },
+  {
+    "id": "uk_companies_house",
+    "name": "Companies House",
+    "countries": [
+      "GB"
+    ],
+    "fetch": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "history": "UNKNOWN：未找到本仓库可信真实成功批次",
+    "normalization": "无该来源已验证字段映射",
+    "worker": "无该来源运行适配器证据",
+    "ingress": "无端到端入库证据",
+    "ui": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "stop": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "refs": [
+      "catalog",
+      "router"
+    ],
+    "current_real_collection": "NOT_IMPLEMENTED_OR_DISABLED",
+    "continuous_real_closed_loop": "NOT VERIFIED",
+    "evidence_links": [
+      "src/verdantrock_leads/b2b_sources/catalog.py",
+      "src/verdantrock_leads/lead_collection/router.py"
+    ]
+  }
+]

@@ -56,14 +56,15 @@ def migrate(config: Config) -> dict:
 
 
 def boundary_for(config: Config, country: str, region: str) -> tuple[Boundary, str | None]:
-    """Reuse the licensed, pinned Task 2 boundary; fetch only if not available."""
+    """Read a pinned historical boundary only; never fetch outside the Worker."""
+    if not database_path(config).is_file():
+        raise ProviderError('worker_execution_required')
     with Session(make_engine(config.app.database_url)) as session:
         job = session.scalar(select(ScanJob).where(ScanJob.country_code==country, ScanJob.region==region,
                                                   ScanJob.status=="completed").order_by(ScanJob.created_at.desc()))
         if job:
             return Boundary(wkt.loads(job.boundary_wkt), job.boundary_url, job.boundary_license, job.boundary_id), job.source_version
-    return fetch_boundary(config.country(country), config.region(country, region),
-                          config.app.request_timeout_seconds, config.app.user_agent), None
+    raise ProviderError('worker_execution_required')
 
 
 def _save_ids(path: Path, candidates: list[Candidate], policies: dict) -> int:
@@ -83,6 +84,14 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
                   *, boundary: Boundary | None = None, adapter=None, enable_once: bool = False,
                   details_id: str | None = None) -> dict:
     """Do not return raw Google contents to CLI/logging callers; details DTOs belong in adapter API."""
+    # No approved Worker plan/Operation/modern reservation is carried by this
+    # legacy call. enable_once is not admission. Explicit adapters remain an
+    # isolated offline test seam, never an option on the runtime CLI.
+    configured = providers.providers.get(provider)
+    if adapter is not None:
+        require_offline_adapter(adapter)
+    if adapter is None and not (configured and provider == 'osm' and configured.options.get('mode') == 'local'):
+        raise ProviderError('worker_execution_required')
     if provider not in providers.providers:
         raise ProviderError("unknown_provider")
     spec = providers.providers[provider].model_copy(deep=True)
@@ -93,6 +102,9 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
     path = database_path(config)
     if not path.exists():
         raise ProviderError("run_init_db_first")
+    require_offline_database(path)
+    if provider == 'osm':
+        require_offline_database(Path(spec.options.get('database','data/osm_leads.sqlite3')))
     local_osm = provider=='osm' and (spec.options.get('mode')=='local' or getattr(adapter,'mode',None)=='local')
     local_backups=[]
     if local_osm:
@@ -121,7 +133,8 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
         con.execute("INSERT INTO provider_runs VALUES (?,?,?,?,?,?,?,?)",
                     (run_id,provider,started,None,"running",json.dumps(parameters),"{}",None))
     ledger = UsageLedger(path, initialize=False)
-    transport = Transport(ledger,provider,run_id,providers.limits[provider],config.app.user_agent)
+    # Local parsing / explicit in-memory adapter fixtures require no HTTP client.
+    transport = None if adapter is not None or local_osm else Transport(ledger,provider,run_id,providers.limits[provider],config.app.user_agent)
     error_code = None
     try:
         if enable_once:
@@ -229,7 +242,7 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
         stats['unfinished_bbox'] = list(request.bbox)
     usage = ledger.summary(run_id=run_id)
     stats.update(requests=usage["requests"],estimated_usd=usage["estimated_usd"])
-    stats.update(response_bytes_received=transport.response_bytes_received,http_status_codes=transport.http_status_codes,
+    stats.update(response_bytes_received=getattr(transport,'response_bytes_received',0),http_status_codes=getattr(transport,'http_status_codes',[]),
                  resource_measurement_scope='HTTP 200 body bytes and decoded Arrow data; error/S3 network bytes unavailable')
     if not stats["data_available"] and usage["requests"]:
         stats["queries"] = 1  # one attempted logical query/extraction, no successful result
@@ -242,6 +255,25 @@ def search_source(config: Config, providers: ProviderConfig, provider: str, requ
     log_path.write_text(json.dumps({"started_at":started,"ended_at":ended,"parameters":parameters,"statistics":stats,
                                     "error_code":error_code},ensure_ascii=False,indent=2),encoding="utf-8")
     return {**stats,"error_code":error_code}
+
+
+def require_offline_adapter(adapter):
+    """Known online adapters cannot use the isolated fixture injection seam."""
+    from .google_places import GooglePlaces
+    from .overture import OvertureSource
+    from .osm import OSMSource
+    if (adapter is None or isinstance(adapter,(GooglePlaces,OvertureSource)) or
+            isinstance(adapter,OSMSource) and adapter.options.get('mode','online')!='local'):
+        raise ProviderError('worker_execution_required')
+
+
+def require_offline_database(path):
+    """Legacy fixtures/local parsing cannot become a desktop authority writer."""
+    from ..worker.store import protect
+    protect(path)
+    if any((Path(path).parent/name).exists() for name in
+            ('windows-dev-profile.json','owner-host.json','desktop-connection.json')):
+        raise ProviderError('worker_execution_required')
 
 
 def source_runs(config: Config, provider: str | None = None, limit: int = 20) -> list[dict]:

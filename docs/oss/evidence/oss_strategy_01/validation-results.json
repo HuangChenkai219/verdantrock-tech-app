@@ -1,0 +1,529 @@
+{
+  "task": "OSS-STRATEGY-01",
+  "runs": [
+    {
+      "task": "OSS-STRATEGY-01",
+      "phase": "gate",
+      "run": 1,
+      "utc": "2026-11-17T11:35:36.472300+00:00",
+      "records": [
+        {
+          "id": "DOC-01",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "tools/doc_archive/archive.py",
+            "check-location",
+            "--summary"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-01.log"
+        },
+        {
+          "id": "DOC-02",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "tools/doc_archive/task_documents.py",
+            "check"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-02.log"
+        },
+        {
+          "id": "DOC-03",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "tools/doc_archive/task_documents.py",
+            "verify"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-03.log"
+        },
+        {
+          "id": "DOC-04",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "tools/doc_archive/relocate.py",
+            "verify"
+          ],
+          "exit_code": 1,
+          "status": "FAIL",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-04.log"
+        },
+        {
+          "id": "DOC-05",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "-m",
+            "pytest",
+            "tests/test_feature_coverage.py",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--basetemp=.pytest-tmp/oss-strategy-01-coverage",
+            "--junitxml=D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\oss\\evidence\\oss_strategy_01\\gate-01-coverage.xml"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-05.log"
+        },
+        {
+          "id": "DOC-06",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "scripts/feature_coverage.py",
+            "--render"
+          ],
+          "exit_code": 1,
+          "status": "FAIL",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-06.log"
+        },
+        {
+          "id": "DOC-07",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "scripts/feature_coverage.py"
+          ],
+          "exit_code": 1,
+          "status": "FAIL",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-07.log"
+        },
+        {
+          "id": "DOC-08",
+          "command": [
+            "git",
+            "-c",
+            "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-08.log"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "task": "OSS-STRATEGY-01",
+      "phase": "policy",
+      "run": 1,
+      "utc": "2026-11-17T11:41:48.176086+00:00",
+      "records": [
+        {
+          "id": "POL-01",
+          "status": "PASS",
+          "detail": "37 unique component records"
+        },
+        {
+          "id": "POL-02",
+          "status": "PASS",
+          "detail": "All 33 original candidates retained, plus four adjacent components"
+        },
+        {
+          "id": "POL-03",
+          "status": "PASS",
+          "detail": "User-required component fields present"
+        },
+        {
+          "id": "POL-04",
+          "status": "PASS",
+          "detail": "Valid grades; no implied integration authorisation"
+        },
+        {
+          "id": "POL-05",
+          "status": "PASS",
+          "detail": "Original business feature objects unchanged"
+        },
+        {
+          "id": "POL-06",
+          "status": "PASS",
+          "detail": "25 historical OSS Markdown files byte-identical"
+        },
+        {
+          "id": "POL-07",
+          "status": "PASS",
+          "detail": "One canonical task category"
+        },
+        {
+          "id": "POL-08",
+          "status": "PASS",
+          "detail": "Four canonical MD documents, all in acceptance/oss"
+        },
+        {
+          "id": "POL-09",
+          "status": "PASS",
+          "detail": "Reviewed document signatures are current"
+        },
+        {
+          "id": "POL-10",
+          "status": "PASS",
+          "detail": {
+            "broken_local_links": []
+          }
+        },
+        {
+          "id": "POL-11",
+          "status": "PASS",
+          "detail": "Production dependency declaration unchanged"
+        },
+        {
+          "id": "POL-12",
+          "status": "PASS",
+          "detail": {
+            "missing_component_evidence": []
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "task": "OSS-STRATEGY-01",
+      "phase": "policy",
+      "run": 2,
+      "utc": "2026-11-17T11:43:54.625243+00:00",
+      "records": [
+        {
+          "id": "POL-01",
+          "status": "PASS",
+          "detail": "37 unique component records"
+        },
+        {
+          "id": "POL-02",
+          "status": "PASS",
+          "detail": "All 33 original candidates retained, plus four adjacent components"
+        },
+        {
+          "id": "POL-03",
+          "status": "PASS",
+          "detail": "User-required component fields present"
+        },
+        {
+          "id": "POL-04",
+          "status": "PASS",
+          "detail": "Valid grades; no implied integration authorisation"
+        },
+        {
+          "id": "POL-05",
+          "status": "PASS",
+          "detail": "Original business feature objects unchanged"
+        },
+        {
+          "id": "POL-06",
+          "status": "PASS",
+          "detail": "25 historical OSS Markdown files byte-identical"
+        },
+        {
+          "id": "POL-07",
+          "status": "PASS",
+          "detail": "One canonical task category"
+        },
+        {
+          "id": "POL-08",
+          "status": "PASS",
+          "detail": "Four canonical MD documents, all in acceptance/oss"
+        },
+        {
+          "id": "POL-09",
+          "status": "PASS",
+          "detail": "Reviewed document signatures are current"
+        },
+        {
+          "id": "POL-10",
+          "status": "PASS",
+          "detail": {
+            "broken_local_links": []
+          }
+        },
+        {
+          "id": "POL-11",
+          "status": "PASS",
+          "detail": "Production dependency declaration unchanged"
+        },
+        {
+          "id": "POL-12",
+          "status": "PASS",
+          "detail": {
+            "missing_component_evidence": []
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "task": "OSS-STRATEGY-01",
+      "phase": "refresh",
+      "run": 1,
+      "utc": "2026-11-17T11:40:22.260313+00:00",
+      "records": [
+        {
+          "id": "DOC-06",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "scripts/feature_coverage.py",
+            "--render"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/refresh-01-DOC-06.log"
+        },
+        {
+          "id": "DOC-07",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "scripts/feature_coverage.py"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/refresh-01-DOC-07.log"
+        },
+        {
+          "id": "DOC-08",
+          "command": [
+            "git",
+            "-c",
+            "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/refresh-01-DOC-08.log"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "task": "OSS-STRATEGY-01",
+      "phase": "refresh",
+      "run": 2,
+      "utc": "2026-11-17T11:43:57.299754+00:00",
+      "records": [
+        {
+          "id": "DOC-06",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "scripts/feature_coverage.py",
+            "--render"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/refresh-02-DOC-06.log"
+        },
+        {
+          "id": "DOC-07",
+          "command": [
+            "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+            "-B",
+            "scripts/feature_coverage.py"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/refresh-02-DOC-07.log"
+        },
+        {
+          "id": "DOC-08",
+          "command": [
+            "git",
+            "-c",
+            "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0,
+          "status": "PASS",
+          "log": "docs/oss/evidence/oss_strategy_01/refresh-02-DOC-08.log"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "latest_unique_records": [
+    {
+      "id": "DOC-01",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-01.log"
+    },
+    {
+      "id": "DOC-02",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-02.log"
+    },
+    {
+      "id": "DOC-03",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-03.log"
+    },
+    {
+      "id": "DOC-04",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/relocate.py",
+        "verify"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-04.log"
+    },
+    {
+      "id": "DOC-05",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_feature_coverage.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=.pytest-tmp/oss-strategy-01-coverage",
+        "--junitxml=D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\oss\\evidence\\oss_strategy_01\\gate-01-coverage.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/gate-01-DOC-05.log"
+    },
+    {
+      "id": "DOC-06",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/refresh-02-DOC-06.log"
+    },
+    {
+      "id": "DOC-07",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/refresh-02-DOC-07.log"
+    },
+    {
+      "id": "DOC-08",
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_strategy_01/refresh-02-DOC-08.log"
+    },
+    {
+      "id": "POL-01",
+      "status": "PASS",
+      "detail": "37 unique component records"
+    },
+    {
+      "id": "POL-02",
+      "status": "PASS",
+      "detail": "All 33 original candidates retained, plus four adjacent components"
+    },
+    {
+      "id": "POL-03",
+      "status": "PASS",
+      "detail": "User-required component fields present"
+    },
+    {
+      "id": "POL-04",
+      "status": "PASS",
+      "detail": "Valid grades; no implied integration authorisation"
+    },
+    {
+      "id": "POL-05",
+      "status": "PASS",
+      "detail": "Original business feature objects unchanged"
+    },
+    {
+      "id": "POL-06",
+      "status": "PASS",
+      "detail": "25 historical OSS Markdown files byte-identical"
+    },
+    {
+      "id": "POL-07",
+      "status": "PASS",
+      "detail": "One canonical task category"
+    },
+    {
+      "id": "POL-08",
+      "status": "PASS",
+      "detail": "Four canonical MD documents, all in acceptance/oss"
+    },
+    {
+      "id": "POL-09",
+      "status": "PASS",
+      "detail": "Reviewed document signatures are current"
+    },
+    {
+      "id": "POL-10",
+      "status": "PASS",
+      "detail": {
+        "broken_local_links": []
+      }
+    },
+    {
+      "id": "POL-11",
+      "status": "PASS",
+      "detail": "Production dependency declaration unchanged"
+    },
+    {
+      "id": "POL-12",
+      "status": "PASS",
+      "detail": {
+        "missing_component_evidence": []
+      }
+    }
+  ],
+  "latest_counts": {
+    "PASS": 19,
+    "FAIL": 1
+  },
+  "repeat_runs_not_additional_unique_tests": true,
+  "business_runtime_and_windows_tests": "NOT RUN; documentation-only change",
+  "official_web_failures": "Direct GNU page timeouts separately retained in license-source-review.json; not a licence exemption"
+}

@@ -118,6 +118,24 @@ def test_locked_version_drift_stops_before_csv_and_never_rebinds(tmp_path):
     engine.dispose()
 
 
+def test_c_pilot_strict_projection_reaches_candidate_through_version_gate(tmp_path):
+    from verdantrock_leads.b2b_sources.acra.version_binding import execute_with_versions
+
+    store, config, engine, legacy, old = environment(tmp_path)
+    selected = dict(shard='C', dataset_id=C, side='primary', code='23951')
+    transport = Transport(meta(selected), initiation(), ready(), meta(selected), Response(200, data(selected,1)))
+    grant = authorization(budget=7) | {'selections':[selected], 'live_company_only':True}
+    result = execute_with_versions(store,engine,legacy,config.model_copy(update={'min_interval_seconds':13}),
+        grant,session=transport,sleeper=lambda _:None,synthetic=True)
+    assert result['phase']=='completed' and result['outcomes'][0]['new_reviews']==1
+    assert result['network_requests']==5
+    assert all(kw['json']['filters'][-1]['value']=='Live Company' for _,url,kw in transport.calls
+               if url.endswith(('/initiate-download','/poll-download')))
+    assert all(store.job(job['id'])==job for job in old)
+    assert result['outcomes'][0]['csv_sha256']
+    engine.dispose()
+
+
 def test_total_budget_includes_three_discovery_metadata_calls(tmp_path):
     from verdantrock_leads.b2b_sources.acra.version_binding import execute_with_versions
     store,config,engine,legacy,_ = environment(tmp_path)

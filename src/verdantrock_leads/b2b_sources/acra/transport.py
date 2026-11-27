@@ -66,8 +66,11 @@ def read_error_body(response, *, byte_limit: int, deadline: float, diagnostic_si
 
 class BoundedClient:
     def __init__(self,config: ACRAConfig,*,reserve,finish,session=None,credential=None,sleeper=time.sleep):
+        from ...multi_source.types import legacy_network_client
+        if legacy_network_client(session):
+            raise ACRAError('worker_execution_required')
         self.config=config;self.reserve=reserve;self.finish=finish
-        self.session=session or requests.Session();self.credential=credential;self.sleeper=sleeper
+        self.session=session;self.credential=credential;self.sleeper=sleeper
         self.requests=0;self.received_bytes=0;self.started=time.monotonic();self.last_attempt=None
         self.http_statuses=[]
 

@@ -22,6 +22,8 @@ class Boundary:
 
 
 def fetch_boundary(country: Country, region: Region, timeout: int, user_agent: str) -> Boundary:
+    from .multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if region.boundary_provider != "geoboundaries_gbopen":
         raise ValueError(f"Unsupported boundary provider: {region.boundary_provider}")
     url = f"https://www.geoboundaries.org/api/current/gbOpen/{country.iso3}/{region.admin_level}/"

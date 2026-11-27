@@ -1,0 +1,22 @@
+{
+  "scope": "audit tooling only; no business defects or history modified",
+  "retained_errors": [
+    {
+      "error": "UnicodeDecodeError gbk on UTF8 JSON",
+      "resolution": "explicit encoding=utf-8"
+    },
+    {
+      "error": "rg Windows wildcard path passed literally",
+      "resolution": "read bounded actual files"
+    },
+    {
+      "error": "R301-C01 first assertion omitted outer tag layer",
+      "first_result": "evidence-checks.json: 9 PASS/1 FAIL",
+      "resolution": "read preserved outer tag object; retest separate file"
+    },
+    {
+      "error": "source index first assembly KeyError: result",
+      "resolution": "handle both allSettled and direct result wrappers; no prior source-index file overwritten"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'src'), str(ROOT/'scripts')]
 import m3_offline_tests  # Denies non-loopback DNS/socket and all requests transports.
+from verdantrock_leads.legacy_archive import RETIRED, is_d22_archive
 
 
 def check_directory(directory):
@@ -125,6 +126,7 @@ def prepare(*,review_writes=False,export_writes=False,configuration_writes=False
 
 
 def api_child(directory, *, locked=False, stop_file=None, read_only_mode=False, startup_progress=None):
+    if is_d22_archive(directory):raise ValueError(RETIRED)
     progress=startup_progress or (lambda stage:None)
     progress('api_import_begin')
     import asyncio
@@ -237,6 +239,8 @@ def api_child(directory, *, locked=False, stop_file=None, read_only_mode=False, 
             if material_writes and ((request.method=='POST' and (re.fullmatch(r'/v1/material/(products|projects|templates|formulas|trials|folders|plans|results|files)',request.url.path) or re.fullmatch(r'/v1/material/files/[0-9a-f-]{36}/versions',request.url.path))) or
                     (request.method=='PUT' and re.fullmatch(r'/v1/material/(products|projects|templates|formulas|trials|folders|plans|results|files)/[0-9a-f-]{36}',request.url.path))):permitted=True
             if owner_runtime is not None and request.method=='POST' and request.url.path=='/v1/owner/control':permitted=True
+            if owner_runtime is not None and request.method=='POST' and re.fullmatch(r'/v1/acra-candidates/[0-9a-f-]{36}/review',request.url.path):permitted=True
+            if owner_runtime is not None and request.method=='POST' and request.url.path=='/v1/acra-candidates/retention/cleanup':permitted=True
             if not permitted:
                 return JSONResponse({'api_version':'lead-http.v1','error':{'code':'d14a_write_not_allowed' if review_writes else 'd13_read_only','fields':[]},'request_id':str(uuid4())},status_code=403)
         response=await call_next(request)
@@ -271,6 +275,7 @@ def api_child(directory, *, locked=False, stop_file=None, read_only_mode=False, 
 
 
 def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
+    if is_d22_archive(directory):raise ValueError(RETIRED)
     from verdantrock_leads.worker.service import WorkerService
     from verdantrock_leads.worker.runtime import Worker,ExecutionContext
     manifest=json.loads((directory/'d13-manifest.json').read_text())
@@ -326,6 +331,7 @@ def worker_child(directory, *, initialize=True, idle=False, stop_file=None):
 
 def supervise(directory):
     directory=check_directory(directory)
+    if is_d22_archive(directory):raise ValueError(RETIRED)
     before=json.loads((directory/'d13-manifest.json').read_text())['formal_before']
     children=[]
     try:

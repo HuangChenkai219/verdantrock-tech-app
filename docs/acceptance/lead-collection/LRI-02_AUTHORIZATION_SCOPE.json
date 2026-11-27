@@ -1,0 +1,151 @@
+{
+  "version": "lri02.authorization_preparation.v1",
+  "task": "LRI-02",
+  "document_kind": "DRAFT_NOT_A_GRANT",
+  "executable": false,
+  "status": "BLOCKED",
+  "owner": {
+    "mode": "Single Owner",
+    "identity_id": null,
+    "policy_id": null,
+    "current_identity_evidence": "No owner_identity in inspected existing Management databases",
+    "manual_native_windows_verification_required": true
+  },
+  "source_selected": {
+    "channel": "existing_owner_CSV_pending_projection",
+    "pending_id": "7a19d2d5-013a-4d61-9885-bc42ddd7bda4",
+    "projected_records": 3,
+    "selection_evidence": "evidence/lri_02/owner-selection.json"
+  },
+  "target_selected": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\leads.sqlite3",
+  "production_target_selected": null,
+  "selection_scope": "PREPARATION_ONLY; no execution, seal, ingestion or production approval",
+  "approval_receipt": null,
+  "valid_from": null,
+  "valid_until": null,
+  "country": "SG",
+  "provider": "sg_acra",
+  "product": "corporate_entities",
+  "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "proposed_primary": {
+    "channel": "existing_owner_CSV_pending_review",
+    "classification": "USER_PROVIDED_REAL",
+    "pending_id": "7a19d2d5-013a-4d61-9885-bc42ddd7bda4",
+    "pending_revision": 0,
+    "original_file_sha256": "f95687759df45b5fc1c1995953ba861294882f8f86d20852799c9f7de9afa547",
+    "projection_sha256": "f64a4c77127717f01c3660f001a6341842c1c6ee2fc71cbfedf658cc343fa135",
+    "current_processing_sha256": "7cda4fdd80236c6b3baeaa3c86534b459266878d2b6dabb89e06c33f44d523ea",
+    "source_version": "2026-10-14",
+    "original_file_bytes": 45802100,
+    "retention_until": "2026-11-25T04:04:38.076735+00:00",
+    "input_columns": [
+      "uen",
+      "entity_name",
+      "entity_type_description",
+      "entity_status_description",
+      "registration_incorporation_date",
+      "primary_ssic_code"
+    ],
+    "business_fact_fields": [
+      "company_name"
+    ],
+    "identity_and_provenance_fields": [
+      "uen",
+      "entity_type_description",
+      "entity_status_description",
+      "registration_incorporation_date",
+      "primary_ssic_code"
+    ],
+    "processing_purpose": "registry_identity; internal lead analysis and human review only",
+    "worker_region": "sg_west_tile8",
+    "geographical_limit": "SG legal-entity registration; Worker region is an execution configuration, not evidence of factory/site location",
+    "eligibility": {
+      "entity_type": "Local Company",
+      "primary_ssic": "23951",
+      "status": "Live Company/configured live statuses",
+      "personal_records": false,
+      "addresses": false
+    },
+    "proposed_exports": [
+      "company_name"
+    ],
+    "export_authorized": false,
+    "sharing_authorized": false,
+    "sales_or_CRM_conversion_authorized": false,
+    "maximum_requests": 0,
+    "maximum_daily_requests": 0,
+    "maximum_cost_microusd": 0,
+    "usage": "N/A",
+    "maximum_selected_records": 10,
+    "current_projected_records": 3,
+    "validity_rule": "Owner must set explicit current dates; end must not exceed original pending retention, active policy, source rights or decision expiry; no extension/reset by this document"
+  },
+  "target_options": {
+    "A": {
+      "recommendation": "isolation_validation_only",
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\leads.sqlite3",
+      "management": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\management.sqlite3",
+      "worker": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\worker.sqlite3",
+      "selected": true,
+      "initialized_by_this_task": false
+    },
+    "B": {
+      "recommendation": "future_formal_takeover_candidate_only",
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\leads.sqlite3",
+      "nonempty": true,
+      "selected": false,
+      "production_authorized": false,
+      "requires": "Owner target decision, independent LRI-04 nonempty-authority design/isolated validation and separate formal-write approval; never clear or rewrite authority_path"
+    }
+  },
+  "proposed_network_alternative": {
+    "selected": false,
+    "network_authorized": false,
+    "current_official_terms_verified": false,
+    "contract_basis": "Existing AcraReception six-response contract, not a current provider guarantee",
+    "source": "ACRA Filtered Download",
+    "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+    "side": "primary",
+    "ssic": "23951",
+    "entity_type": "Local Company",
+    "endpoint_sequence": [
+      "GET https://data.gov.sg/open-data-licence",
+      "GET https://api-production.data.gov.sg/v2/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/metadata",
+      "GET https://api-open.data.gov.sg/v1/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/initiate-download (existing JSON body contract)",
+      "GET https://api-open.data.gov.sg/v1/public/api/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/poll-download (existing JSON body contract)",
+      "GET metadata recheck",
+      "GET exact poll-issued allowlisted HTTPS file URL"
+    ],
+    "maximum_requests": 6,
+    "maximum_polls": 1,
+    "maximum_download_bytes": 2097152,
+    "maximum_total_response_bytes": 3145728,
+    "maximum_selected_records": 10,
+    "maximum_real_fees_microusd": 0,
+    "actual_current_unit_price": "UNKNOWN; a draft zero-fee ceiling is not a pricing assertion",
+    "timeout_seconds": 20,
+    "minimum_interval_seconds": 12.1,
+    "maximum_duration_seconds": 90,
+    "automatic_retry": false,
+    "redirect_following": false,
+    "missing_inputs": [
+      "Current official API/method/schema and terms verification",
+      "Exact source release",
+      "Human approval window and exact scope",
+      "Original Worker per-attempt transport admission",
+      "No fake or padded receipt to match six-step contract",
+      "Legacy six-receipt capture_authority requires a distinct reviewer/approval owner. No admitted Single Owner network replacement exists; do not invent a second real administrator or bypass this contract"
+    ]
+  },
+  "failure_rules": [
+    "Default deny without current Owner/policy/source decision",
+    "Revoked, expired or changed scope/hash/rights/target/lease stops affected writes",
+    "No receipt alone is not NOT_COMMITTED",
+    "UNKNOWN retains original Usage, reservation and concurrency lock; no refund/release/new Key resend",
+    "Committed Target records remain; original receipt recovery only; no second target.persist",
+    "Historical one-shot approvals cannot become standing grants"
+  ],
+  "execution_authorization": false,
+  "production_authorized": false,
+  "follow_up_started": false
+}

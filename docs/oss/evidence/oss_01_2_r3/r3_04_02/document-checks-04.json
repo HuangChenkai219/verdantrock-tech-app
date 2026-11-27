@@ -1,0 +1,45 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "run": 4,
+  "records": [
+    {
+      "id": "DOC-RENDER",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-04-DOC-RENDER.log"
+    },
+    {
+      "id": "DOC-CHECK",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-04-DOC-CHECK.log"
+    },
+    {
+      "id": "DOC-WHITESPACE",
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-04-DOC-WHITESPACE.log"
+    }
+  ],
+  "passed": true,
+  "original_PowerShell_entry_status": "BLOCKED by system execution policy; preserved in document-checks-01.json",
+  "note": "Existing 19-node coverage-gate suite is separate; repeated runs do not add unique tests or increase the 32 prototype IDs"
+}

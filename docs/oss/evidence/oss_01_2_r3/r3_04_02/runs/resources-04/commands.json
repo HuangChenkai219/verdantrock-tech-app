@@ -1,0 +1,1337 @@
+[
+  {
+    "label": "benchmark-A-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117067776,
+    "process_wall_seconds": 3.0958867000299506,
+    "observed_pids": [
+      21512,
+      23224,
+      42616
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.15522289997898042,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 23224,
+      "peak_working_set_bytes": 112189440,
+      "working_set_bytes": 112189440,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-B-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 121073664,
+    "process_wall_seconds": 2.676660199998878,
+    "observed_pids": [
+      22912,
+      41384,
+      43260
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.04502280004089698,
+      "decoded_bytes": 68876,
+      "batch_max": 16,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 22912,
+      "peak_working_set_bytes": 116178944,
+      "working_set_bytes": 116178944,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-C-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117161984,
+    "process_wall_seconds": 2.8218438999610953,
+    "observed_pids": [
+      36508,
+      37356,
+      37388
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.14223579998360947,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 36508,
+      "peak_working_set_bytes": 112205824,
+      "working_set_bytes": 112205824,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-locator-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A-locator",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 115662848,
+    "process_wall_seconds": 2.987023500027135,
+    "observed_pids": [
+      17076,
+      42020,
+      43268
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.1294748000218533,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "guard_events": [],
+      "reader_pid": 42020,
+      "peak_working_set_bytes": 110804992,
+      "working_set_bytes": 110804992,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-B-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 121323520,
+    "process_wall_seconds": 2.6610593000077643,
+    "observed_pids": [
+      15492,
+      22508,
+      36100
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.04087099997559562,
+      "decoded_bytes": 68876,
+      "batch_max": 16,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 36100,
+      "peak_working_set_bytes": 116375552,
+      "working_set_bytes": 115978240,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-C-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117698560,
+    "process_wall_seconds": 2.826931899995543,
+    "observed_pids": [
+      19432,
+      30704,
+      36904
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.13942050002515316,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 36904,
+      "peak_working_set_bytes": 112807936,
+      "working_set_bytes": 112807936,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-locator-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A-locator",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 115441664,
+    "process_wall_seconds": 2.798951799981296,
+    "observed_pids": [
+      15996,
+      41160,
+      44320
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.1652114000171423,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "guard_events": [],
+      "reader_pid": 15996,
+      "peak_working_set_bytes": 110579712,
+      "working_set_bytes": 110579712,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 116973568,
+    "process_wall_seconds": 2.7060593999922276,
+    "observed_pids": [
+      11600,
+      19748,
+      27104
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.1262490000226535,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 11600,
+      "peak_working_set_bytes": 112103424,
+      "working_set_bytes": 112103424,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-C-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117956608,
+    "process_wall_seconds": 2.831816499994602,
+    "observed_pids": [
+      24032,
+      40732,
+      43308
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.14390540000749752,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 40732,
+      "peak_working_set_bytes": 113090560,
+      "working_set_bytes": 113090560,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-locator-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A-locator",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 115875840,
+    "process_wall_seconds": 2.7708476000116207,
+    "observed_pids": [
+      8012,
+      18048,
+      33668
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.12994200002867728,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "guard_events": [],
+      "reader_pid": 18048,
+      "peak_working_set_bytes": 110919680,
+      "working_set_bytes": 110919680,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117116928,
+    "process_wall_seconds": 3.0105020999908447,
+    "observed_pids": [
+      23672,
+      25176,
+      38220
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.13063790003070608,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 23672,
+      "peak_working_set_bytes": 112242688,
+      "working_set_bytes": 112242688,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-B-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 121311232,
+    "process_wall_seconds": 2.748492500046268,
+    "observed_pids": [
+      5360,
+      21408,
+      43616
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.04538140003569424,
+      "decoded_bytes": 68876,
+      "batch_max": 16,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 5360,
+      "peak_working_set_bytes": 116428800,
+      "working_set_bytes": 116428800,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-locator-4",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A-locator",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 115585024,
+    "process_wall_seconds": 2.771290200005751,
+    "observed_pids": [
+      3448,
+      18680,
+      40796
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.11881439998978749,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "guard_events": [],
+      "reader_pid": 40796,
+      "peak_working_set_bytes": 110714880,
+      "working_set_bytes": 110714880,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-4",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 116584448,
+    "process_wall_seconds": 2.8127295000012964,
+    "observed_pids": [
+      30512,
+      40540,
+      41744
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.13908739999169484,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 40540,
+      "peak_working_set_bytes": 111702016,
+      "working_set_bytes": 111702016,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-B-4",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 121057280,
+    "process_wall_seconds": 2.658312499988824,
+    "observed_pids": [
+      7528,
+      25988,
+      42876
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.04734799999278039,
+      "decoded_bytes": 68876,
+      "batch_max": 16,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 42876,
+      "peak_working_set_bytes": 116101120,
+      "working_set_bytes": 115515392,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-C-4",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117547008,
+    "process_wall_seconds": 2.837653999973554,
+    "observed_pids": [
+      15348,
+      23400,
+      27408
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.158936400024686,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 23400,
+      "peak_working_set_bytes": 112590848,
+      "working_set_bytes": 112590848,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-5",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117657600,
+    "process_wall_seconds": 2.7831657999777235,
+    "observed_pids": [
+      17644,
+      36616,
+      37168
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.13129200000548735,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 37168,
+      "peak_working_set_bytes": 112771072,
+      "working_set_bytes": 112771072,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-B-5",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 121085952,
+    "process_wall_seconds": 2.6262960000312887,
+    "observed_pids": [
+      13032,
+      28552,
+      28864
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.038476599962450564,
+      "decoded_bytes": 68876,
+      "batch_max": 16,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 13032,
+      "peak_working_set_bytes": 116174848,
+      "working_set_bytes": 116174848,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-C-5",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 117514240,
+    "process_wall_seconds": 2.8227989000151865,
+    "observed_pids": [
+      2112,
+      4228,
+      25036
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.1629508000332862,
+      "decoded_bytes": 59162,
+      "batch_max": 1,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 2112,
+      "peak_working_set_bytes": 112644096,
+      "working_set_bytes": 112644096,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "benchmark-A-locator-5",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A-locator",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "1"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 115556352,
+    "process_wall_seconds": 2.831443900009617,
+    "observed_pids": [
+      14128,
+      22268,
+      33156
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 512,
+      "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+      "scan_seconds": 0.138553700002376,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "guard_events": [],
+      "reader_pid": 33156,
+      "peak_working_set_bytes": 110686208,
+      "working_set_bytes": 110686208,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-A-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 327221248,
+    "process_wall_seconds": 3.9551286000059918,
+    "observed_pids": [
+      15080,
+      20224,
+      44460
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.2627526000142097,
+      "decoded_bytes": 9750000,
+      "batch_max": 512,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 15080,
+      "peak_working_set_bytes": 329736192,
+      "working_set_bytes": 217972736,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-B-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 343773184,
+    "process_wall_seconds": 3.9617349000182003,
+    "observed_pids": [
+      21436,
+      35428,
+      43580
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.370679999992717,
+      "decoded_bytes": 10162500,
+      "batch_max": 512,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 21436,
+      "peak_working_set_bytes": 344190976,
+      "working_set_bytes": 232923136,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-C-1",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 317898752,
+    "process_wall_seconds": 3.8324678000062704,
+    "observed_pids": [
+      24284,
+      41584,
+      41652
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.2363728999625891,
+      "decoded_bytes": 9750000,
+      "batch_max": 512,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 41652,
+      "peak_working_set_bytes": 329719808,
+      "working_set_bytes": 217255936,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-B-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 327299072,
+    "process_wall_seconds": 3.8367242999956943,
+    "observed_pids": [
+      25924,
+      28908,
+      29176
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.1864862999645993,
+      "decoded_bytes": 10162500,
+      "batch_max": 512,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 25924,
+      "peak_working_set_bytes": 343855104,
+      "working_set_bytes": 232591360,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-C-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 318599168,
+    "process_wall_seconds": 3.8338838000199758,
+    "observed_pids": [
+      26892,
+      35452,
+      38992
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.1916221000137739,
+      "decoded_bytes": 9750000,
+      "batch_max": 512,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 26892,
+      "peak_working_set_bytes": 329822208,
+      "working_set_bytes": 217341952,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-A-2",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 327143424,
+    "process_wall_seconds": 3.86883079999825,
+    "observed_pids": [
+      25616,
+      31160,
+      37868
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.22407050000038,
+      "decoded_bytes": 9750000,
+      "batch_max": 512,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 31160,
+      "peak_working_set_bytes": 328613888,
+      "working_set_bytes": 218136576,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-C-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "C",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 323723264,
+    "process_wall_seconds": 4.215037000016309,
+    "observed_pids": [
+      5376,
+      16524,
+      26676
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.2628742000088096,
+      "decoded_bytes": 9750000,
+      "batch_max": 512,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 26676,
+      "peak_working_set_bytes": 328949760,
+      "working_set_bytes": 216444928,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-A-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "A",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 320778240,
+    "process_wall_seconds": 3.8050252000102773,
+    "observed_pids": [
+      23140,
+      32044,
+      41372
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.20024450001074,
+      "decoded_bytes": 9750000,
+      "batch_max": 512,
+      "effective": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 23140,
+      "peak_working_set_bytes": 328863744,
+      "working_set_bytes": 218398720,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  },
+  {
+    "label": "stress-B-3",
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+      "-B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+      "bench",
+      "B",
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "512"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "violations": [],
+    "observed_peak_rss_bytes": 335736832,
+    "process_wall_seconds": 3.8486954999971204,
+    "observed_pids": [
+      4648,
+      15016,
+      41956
+    ],
+    "memory_measurement": "parent psutil own-process-tree summed RSS at 5ms; sampled total, not hard OS limit. Reader also reports OS PeakWorkingSet.",
+    "measurement": {
+      "rows": 100000,
+      "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+      "scan_seconds": 1.1941494999919087,
+      "decoded_bytes": 10162500,
+      "batch_max": 512,
+      "effective": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "guard_events": [],
+      "reader_pid": 4648,
+      "peak_working_set_bytes": 344674304,
+      "working_set_bytes": 231985152,
+      "memory_source": "GetProcessMemoryInfo in actual reader process; includes imports and output materialisation"
+    }
+  }
+]

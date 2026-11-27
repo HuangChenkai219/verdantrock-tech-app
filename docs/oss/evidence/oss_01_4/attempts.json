@@ -1,0 +1,25 @@
+[
+  {
+    "stage": "red test",
+    "exit": 1,
+    "diagnostic": "No module named verdantrock_leads.enrichment.offline_html"
+  },
+  {
+    "stage": "first combined run",
+    "exit": 1,
+    "passed": 83,
+    "failures_and_errors": [
+      {
+        "test": "tests.test_oss_01_4_offline_html.test_incomplete_empty_and_resource_limits",
+        "kind": "error",
+        "diagnostic": "failed on setup with \"ValueError: the environment variable is longer than 32767 characters\""
+      },
+      {
+        "test": "tests.test_enrichment_service.test_custom_osm_database_option_used_by_cli",
+        "kind": "failure",
+        "diagnostic": "sqlite3.OperationalError: unable to open database file"
+      }
+    ],
+    "correction": "Short pytest parameter IDs avoid Windows 32767-character PYTEST_CURRENT_TEST. Repository-local isolated --basetemp avoids # in OS temp interpreted as fragment by existing SQLite URI."
+  }
+]

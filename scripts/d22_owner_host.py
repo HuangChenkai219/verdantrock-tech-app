@@ -104,6 +104,9 @@ def load_host(workspace, native_exe=None):
 
 def provision(workspace, native_exe):
     workspace = validate_workspace(workspace)
+    from verdantrock_leads.legacy_archive import RETIRED, is_d22_archive
+    if is_d22_archive(workspace):
+        raise ValueError(RETIRED)
     native_exe = Path(native_exe).resolve(strict=True)
     if not native_exe.is_file() or native_exe.name.lower() not in {"verdantrock-desktop.exe","verdantrock-desktop-d22.exe"}:
         raise ValueError("native_executable_required")

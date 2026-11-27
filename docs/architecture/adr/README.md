@@ -12,6 +12,9 @@
 | [ADR-0004](0004-country-router-and-provider-contract.md) | Country Source Router与受信Provider插件 | Accepted | 2026-10-14 | 2026-10-14 |
 | [ADR-0005](0005-enterprise-master-and-rights.md) | 统一企业主数据和字段证据治理 | Accepted | 2026-10-14 | 2026-10-14 |
 | [ADR-0006](0006-storage-and-deployment-evolution.md) | 保留SQLite并受控演进共享PostgreSQL | Accepted | 2026-10-14 | 2026-10-14 |
+| [ADR-0007](0007-acra-c-observed-content-binding.md) | ACRA C 分片双阶段观测与内容快照绑定 | Accepted | 2026-11-26 | 2026-11-26 |
+
+ADR-0007 是在 Architecture Baseline v1.0 批准记录之后单独接受的 ACRA C 决策。采集执行授权仍独立。
 
 **Accepted Architecture Principles**仅表示六项核心架构原则正式接受；**Undecided Implementation Decisions**包括部署/服务器OS/服务商、最终客户端框架、PostgreSQL迁移时间、常设授权参数/调度启用、质量权重、未验证来源合同及业务模块开发顺序。原具体设计参考、方法签名和配置示例不自动成为最终选型或实施授权。各ADR均另列批准范围与未决事项。
 

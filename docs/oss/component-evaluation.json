@@ -1,0 +1,1103 @@
+{
+  "schema_version": "1.0",
+  "task": "OSS-STRATEGY-01",
+  "date": "2026-11-17",
+  "purpose": "Forward internal-use planning; not a production dependency lock, complete SBOM, or adoption authorisation",
+  "coverage": "33 historical OSS-01.1 candidates plus four relevant existing/adjacent components; not a renewed whole-project CRM/ELN selection",
+  "grade_definitions": {
+    "A": "mature/direct fit",
+    "B": "adaptation required",
+    "C": "unresolved security, compatibility or licence condition",
+    "D": "unsuitable for current scope"
+  },
+  "historical_A_to_E_not_relabelled": true,
+  "components": [
+    {
+      "project": "gosom/google-maps-scraper",
+      "github": "https://github.com/gosom/google-maps-scraper",
+      "version": "1.18.2",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "D",
+      "reuse_mode": "source study only",
+      "technical_value": "business result export and extraction patterns",
+      "security_and_conditions": "Google Maps data/website terms are not granted by MIT or internal use; duplicate control plane",
+      "windows_compatibility": "Go deployment not tested here",
+      "python_compatibility": "separate process; no Python binding verified",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "omkarcloud/google-maps-scraper",
+      "github": "https://github.com/omkarcloud/google-maps-scraper",
+      "version": "UNKNOWN",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "C",
+      "adoption_grade": "D",
+      "reuse_mode": "no adoption",
+      "technical_value": "potential business search UI",
+      "security_and_conditions": "runtime source not established; downloaded product cannot be presumed open source",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT repository only",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "pluggedspace/ProspectFinder",
+      "github": "https://github.com/pluggedspace/ProspectFinder",
+      "version": "UNKNOWN",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "C",
+      "adoption_grade": "D",
+      "reuse_mode": "no adoption",
+      "technical_value": "lead workflow ideas",
+      "security_and_conditions": "maturity and stable integration evidence insufficient",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "jqaisystems/outreachiq",
+      "github": "https://github.com/jqaisystems/outreachiq",
+      "version": "UNKNOWN",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "D",
+      "reuse_mode": "no platform takeover",
+      "technical_value": "API-driven business search",
+      "security_and_conditions": "commercial Google API rights/fees and duplicate application logic",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "backend compatibility NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "malharlakdawala/blitzapi-opensource",
+      "github": "https://github.com/malharlakdawala/blitzapi-opensource",
+      "version": "UNKNOWN",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "D",
+      "reuse_mode": "no adoption",
+      "technical_value": "B2B workflow ideas",
+      "security_and_conditions": "Blitz data/API rights are separate; no internal need established",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT repository; commercial API separate",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "crawlab-team/crawlab",
+      "github": "https://github.com/crawlab-team/crawlab",
+      "version": "0.6.3",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "C",
+      "adoption_grade": "D",
+      "reuse_mode": "no scheduler takeover",
+      "technical_value": "distributed scraping UI",
+      "security_and_conditions": "historical maintenance concern and second worker authority/deployment overhead",
+      "windows_compatibility": "server stack; NOT RUN",
+      "python_compatibility": "service integration only; NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "BSD-3-Clause",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "scrapy/scrapy",
+      "github": "https://github.com/scrapy/scrapy",
+      "version": "2.20.0",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "reuse_mode": "local parsing API or small source reuse first",
+      "technical_value": "HTML extraction, item pipelines and parser error handling",
+      "security_and_conditions": "Python3.14/dependency regression pending; built-in retries/network must remain behind project fence",
+      "windows_compatibility": "upstream Windows support; current project NOT RUN",
+      "python_compatibility": "historical >=3.11; cp314 integration NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "BSD-3-Clause",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "apify/crawlee",
+      "github": "https://github.com/apify/crawlee",
+      "version": "3.18.2",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "alternative isolated parser/browser component",
+      "technical_value": "request queue and browser parsing primitives",
+      "security_and_conditions": "Node runtime and competing queue/retry authority; only needed primitives considered",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Node service boundary; not native Python",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "apify/crawlee-python",
+      "github": "https://github.com/apify/crawlee-python",
+      "version": "1.11.2",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "reuse_mode": "alternative parsing component",
+      "technical_value": "Python scraping primitives",
+      "security_and_conditions": "no second request queue; dependency and Python3.14 checks before use",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "historical >=3.10; project NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "microsoft/playwright",
+      "github": "https://github.com/microsoft/playwright",
+      "version": "1.65.1",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "B",
+      "reuse_mode": "browser primitive only if static parsing insufficient",
+      "technical_value": "rendered page extraction",
+      "security_and_conditions": "browser payload/resource cost and site rights; no CAPTCHA/access-control evasion",
+      "windows_compatibility": "upstream Windows support; project NOT RUN",
+      "python_compatibility": "Python binding version must be separately pinned; NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "unclecode/crawl4ai",
+      "github": "https://github.com/unclecode/crawl4ai",
+      "version": "0.9.5",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "defer pending actual need",
+      "technical_value": "structured extraction",
+      "security_and_conditions": "extra attribution scope, browser/LLM dependencies and security review",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache text plus attribution conditions in historical report",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "firecrawl/firecrawl",
+      "github": "https://github.com/firecrawl/firecrawl",
+      "version": "2.11.0 historical API snapshot",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "defer service integration",
+      "technical_value": "self-hosted extraction API",
+      "security_and_conditions": "AGPL modified network interaction obligations; heavy services and historical advisory applicability unresolved",
+      "windows_compatibility": "server deployment; NOT RUN",
+      "python_compatibility": "HTTP boundary; project NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "AGPL; individual parts require scope check",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "For a modified covered version, evaluate section 13 for remote users, including employees; provide Corresponding Source access when applicable. Do not assume all independent business code is covered."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "omkarcloud/botasaurus",
+      "github": "https://github.com/omkarcloud/botasaurus",
+      "version": "4.0.97 setup snapshot",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "defer browser helper reuse",
+      "technical_value": "browser automation helpers",
+      "security_and_conditions": "maintenance concentration, dependencies, anti-access-restriction use not authorised",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "scrapinghub/portia",
+      "github": "https://github.com/scrapinghub/portia",
+      "version": "UNKNOWN archived",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "D",
+      "adoption_grade": "D",
+      "reuse_mode": "no adoption",
+      "technical_value": "historical visual scraping",
+      "security_and_conditions": "archived, obsolete stack and maintenance cost",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "obsolete stack; NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "BSD-3-Clause",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "OvertureMaps/overturemaps-py",
+      "github": "https://github.com/OvertureMaps/overturemaps-py",
+      "version": "2.1.1",
+      "commit": "UNKNOWN",
+      "version_evidence": "fixed versions in R2 offline candidate lock; historical latest research is not selected runtime",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "reuse_mode": "pin minimal local Reader/Writer source or API",
+      "technical_value": "generic stream reading/writing and schema handling",
+      "security_and_conditions": "strict bbox differs; CLI fonts/STAC/network/retries not automatically needed or authorised",
+      "windows_compatibility": "historical cp314 offline tests only",
+      "python_compatibility": "2.1.1 local Reader/Writer evidence; whole project NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT code; data licences separate",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md",
+        "docs/oss/evidence/oss_01_2_r2/fixed-requirements.lock",
+        "docs/acceptance/oss/OSS-01.2-R2_COMPATIBILITY_DECISION.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "duckdb/duckdb",
+      "github": "https://github.com/duckdb/duckdb",
+      "version": "2.0.0 historical research; tested candidate 1.5.6",
+      "commit": "UNKNOWN",
+      "version_evidence": "fixed versions in R2 offline candidate lock; historical latest research is not selected runtime",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "optional SQL query engine",
+      "technical_value": "large Parquet filtering/aggregation; not a budget ledger",
+      "security_and_conditions": "1.5.6 GeoParquet conversion flag/WKB/CRS conditions; native closure and full app integration incomplete",
+      "windows_compatibility": "historical 1.5.6 Windows cp314 evidence only",
+      "python_compatibility": "1.5.6 candidate tested; not production dependency",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT plus bundled dependency conditions",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md",
+        "docs/oss/evidence/oss_01_2_r2/fixed-requirements.lock",
+        "docs/acceptance/oss/OSS-01.2-R2_COMPATIBILITY_DECISION.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "apache/arrow",
+      "github": "https://github.com/apache/arrow",
+      "version": "26.0.1 candidate; 23.0.1 production",
+      "commit": "9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+      "version_evidence": "R2 fixed wheel and R3-01 source/workflow provenance",
+      "technical_grade": "A",
+      "adoption_grade": "C",
+      "reuse_mode": "retain existing Dataset API; evaluate fixed candidate separately",
+      "technical_value": "Parquet decode, projection and bounded batches already partly reused",
+      "security_and_conditions": "23.0.1 known CVE; 26.0.1 conflicts with production <24; actual native security/closure and strict build proof conditions remain",
+      "windows_compatibility": "23.0.1 production metadata; candidate offline Windows cp314 evidence",
+      "python_compatibility": "Python3.14.5; limited original function evidence, not complete application regression",
+      "integration_difficulty": "LOW",
+      "license_review": {
+        "identity": "Apache-2.0 plus third-party licences",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.2-R3-01_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.2-R3-02_ACCEPTANCE_REPORT.md"
+      ],
+      "commit_scope": "candidate 26.0.1 only; production 23.0.1 commit not established here",
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "osmcode/pyosmium",
+      "github": "https://github.com/osmcode/pyosmium",
+      "version": "4.3.2 historical research",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "C",
+      "reuse_mode": "retain optional PBF parser component",
+      "technical_value": "OSM PBF parsing",
+      "security_and_conditions": "actual installed optional version and cp314 binary compatibility not established; ODbL data separate",
+      "windows_compatibility": "native wheel availability/project use NOT RUN",
+      "python_compatibility": "production optional osmium>=4.3,<5; installed version UNKNOWN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "BSD-2-Clause plus native dependency conditions",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "osmcode/osmium-tool",
+      "github": "https://github.com/osmcode/osmium-tool",
+      "version": "1.19.0",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "C",
+      "reuse_mode": "optional preprocessing executable only if justified",
+      "technical_value": "PBF filtering and file operations",
+      "security_and_conditions": "Windows deployment, actual GPL mode and toolchain cost; no need to replace existing Pyosmium by default",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "external executable; N/A Python ABI",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "GPL-3.0 version scope to verify",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Distinguish private same-organisation use from conveying covered copies outside it; if conveying, comply with exact GPL version and covered-source obligations. Internal-only use does not require public release merely because code is modified."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "alltheplaces/alltheplaces",
+      "github": "https://github.com/alltheplaces/alltheplaces",
+      "version": "UNKNOWN",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "selected legal source parsers only",
+      "technical_value": "store-locator extraction patterns",
+      "security_and_conditions": "historical Python<3.12 conflict; site rights/proxies and construction-industry coverage unproven",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "historical >=3.11,<3.12 conflicts with current3.14",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT spiders; published data CC0 claim scoped historically",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "dedupeio/dedupe",
+      "github": "https://github.com/dedupeio/dedupe",
+      "version": "3.0.3 project snapshot",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "alternative entity candidate matching",
+      "technical_value": "supervised entity linkage",
+      "security_and_conditions": "native dependencies/maintenance and cp314 unknown; never replace UEN or review authority",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14/native wheels NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "moj-analytical-services/splink",
+      "github": "https://github.com/moj-analytical-services/splink",
+      "version": "5.0.0",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "reuse_mode": "probabilistic candidate generation with review",
+      "technical_value": "cross-source entity matching",
+      "security_and_conditions": "labelled representative data, false merges, DuckDB backend and optional dependency choices require tests",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT; optional GPL components separate",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Distinguish private same-organisation use from conveying covered copies outside it; if conveying, comply with exact GPL version and covered-source obligations. Internal-only use does not require public release merely because code is modified.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "OpenRefine/OpenRefine",
+      "github": "https://github.com/OpenRefine/OpenRefine",
+      "version": "3.10.1",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "B",
+      "reuse_mode": "optional manual offline cleaning tool",
+      "technical_value": "human review and clustering",
+      "security_and_conditions": "Java service/resources and data export/import mapping; not authoritative identity writer",
+      "windows_compatibility": "upstream Windows distribution; project NOT RUN",
+      "python_compatibility": "external Java tool; N/A Python ABI",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "BSD-3-Clause",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "openvenues/libpostal",
+      "github": "https://github.com/openvenues/libpostal",
+      "version": "1.1",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "reuse_mode": "defer until address evidence justifies",
+      "technical_value": "international address parsing",
+      "security_and_conditions": "large models, Windows build difficulty and model rights",
+      "windows_compatibility": "NOT RUN; native build risk",
+      "python_compatibility": "binding/version UNKNOWN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT code; models/training data separate",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "daviddrysdale/python-phonenumbers",
+      "github": "https://github.com/daviddrysdale/python-phonenumbers",
+      "version": "9.0.43 release-preparation snapshot",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "B",
+      "reuse_mode": "field parsing/normalisation component",
+      "technical_value": "phone formatting/validation",
+      "security_and_conditions": "formal release/commit pin and representative country cases required; number validity not company identity",
+      "windows_compatibility": "pure Python expectation; project NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "LOW",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "arthurdejong/python-stdnum",
+      "github": "https://github.com/arthurdejong/python-stdnum",
+      "version": "2.2",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "C",
+      "reuse_mode": "selected identifier validation only",
+      "technical_value": "standard number parsing/check digits",
+      "security_and_conditions": "actual LGPL mode/files and country semantics must be checked; not proof of registered company",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "LGPL-2.1-or-later",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Identify exact LGPL version, library boundaries and modifications. For applicable copy transfer/linking modes, verify corresponding library source, notices and user replacement/relink rights; internal use is not a blanket exception."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "agronholm/apscheduler",
+      "github": "https://github.com/agronholm/apscheduler",
+      "version": "3.11.3",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "B",
+      "reuse_mode": "time calculation helper only if duplicate logic demonstrated",
+      "technical_value": "trigger calculation",
+      "security_and_conditions": "no replacement of original scheduler/slots/receipts; not worth adding if no measured benefit",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "PrefectHQ/prefect",
+      "github": "https://github.com/PrefectHQ/prefect",
+      "version": "3.9.3",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "D",
+      "reuse_mode": "no Worker takeover",
+      "technical_value": "workflow operations in other deployments",
+      "security_and_conditions": "second control plane, state authority and server overhead exceed current need",
+      "windows_compatibility": "server stack; NOT RUN",
+      "python_compatibility": "current app integration NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "dagster-io/dagster",
+      "github": "https://github.com/dagster-io/dagster",
+      "version": "1.13.30",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "D",
+      "reuse_mode": "no Worker takeover",
+      "technical_value": "asset orchestration in other deployments",
+      "security_and_conditions": "second scheduling/state plane and operational cost; current need absent",
+      "windows_compatibility": "server stack; NOT RUN",
+      "python_compatibility": "current app integration NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "dlt-hub/dlt",
+      "github": "https://github.com/dlt-hub/dlt",
+      "version": "1.32.0",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "reuse_mode": "selected reading/schema mapping primitives",
+      "technical_value": "standard data ingestion transforms",
+      "security_and_conditions": "do not activate automatic destination writes/retries outside BusinessIngress/fence",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Apache-2.0",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain licence and applicable notices; identify modified files. Apply section 4 NOTICE/copyright conditions when distributing copies; no trademark permission implied."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "ckan/ckanapi",
+      "github": "https://github.com/ckan/ckanapi",
+      "version": "4.11",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "A",
+      "adoption_grade": "B",
+      "reuse_mode": "connector only for verified official CKAN source",
+      "technical_value": "standard CKAN pagination/metadata",
+      "security_and_conditions": "no confirmed source requirement; real API/source rights need independent approval",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "LOW",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "dgunning/edgartools",
+      "github": "https://github.com/dgunning/edgartools",
+      "version": "6.2.0",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "reuse_mode": "SEC-specific optional connector",
+      "technical_value": "US filing metadata",
+      "security_and_conditions": "SEC coverage differs from all-company registry; fair-access rules, cache and outbound gate",
+      "windows_compatibility": "NOT RUN",
+      "python_compatibility": "Python3.14 NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "airbytehq/airbyte",
+      "github": "https://github.com/airbytehq/airbyte",
+      "version": "2.0.0 historical API snapshot",
+      "commit": "UNKNOWN",
+      "version_evidence": "historical OSS-01.1 research; not refreshed latest release",
+      "technical_grade": "B",
+      "adoption_grade": "D",
+      "reuse_mode": "no platform takeover; specific file review if future need",
+      "technical_value": "connector catalogue",
+      "security_and_conditions": "source-available scope not uniformly OSS; service cost, automatic writes and licence scope",
+      "windows_compatibility": "heavy service; NOT RUN",
+      "python_compatibility": "connector-specific; NOT RUN",
+      "integration_difficulty": "MEDIUM_OR_HIGH_PENDING_EXACT_SCOPE",
+      "license_review": {
+        "identity": "Elastic-2.0 root; some individual components MIT",
+        "scope": "project-level historical screening; exact copied files and actual dependencies require binding",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights.",
+          "Review the actual file-specific Elastic-2.0 restrictions and notices; do not relabel all repository files as MIT or uniformly open source."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "shapely/shapely",
+      "github": "https://github.com/shapely/shapely",
+      "version": "2.2.0 production metadata",
+      "commit": "UNKNOWN",
+      "version_evidence": "local package METADATA or historical report as labelled",
+      "technical_grade": "A",
+      "adoption_grade": "A",
+      "reuse_mode": "retain existing geometry component",
+      "technical_value": "existing geometry processing; no custom geometry engine",
+      "security_and_conditions": "actual GEOS licence/linking obligations and security remain scoped to deployed binary",
+      "windows_compatibility": "existing local metadata only; no new runtime test",
+      "python_compatibility": "production metadata Requires-Python >=3.11",
+      "integration_difficulty": "LOW_EXISTING",
+      "license_review": {
+        "identity": "BSD-3-Clause; GEOS LGPL separately",
+        "scope": "separate code and assets/native dependencies",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Identify exact LGPL version, library boundaries and modifications. For applicable copy transfer/linking modes, verify corresponding library source, notices and user replacement/relink rights; internal use is not a blanket exception.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.0_ACCEPTANCE_REPORT.md",
+        "pyproject.toml"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "rapidfuzz/RapidFuzz",
+      "github": "https://github.com/rapidfuzz/RapidFuzz",
+      "version": "3.14.6 production metadata",
+      "commit": "UNKNOWN",
+      "version_evidence": "local package METADATA or historical report as labelled",
+      "technical_grade": "A",
+      "adoption_grade": "A",
+      "reuse_mode": "retain existing similarity component",
+      "technical_value": "existing fuzzy string matching; not company identity",
+      "security_and_conditions": "false-merge controls, UEN and human review remain authoritative",
+      "windows_compatibility": "existing local metadata only; no new runtime test",
+      "python_compatibility": "production metadata Requires-Python >=3.11",
+      "integration_difficulty": "LOW_EXISTING",
+      "license_review": {
+        "identity": "MIT",
+        "scope": "separate code and assets/native dependencies",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.0_ACCEPTANCE_REPORT.md",
+        "pyproject.toml"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "maplibre/maplibre-gl-js",
+      "github": "https://github.com/maplibre/maplibre-gl-js",
+      "version": "6.18.0 historical OSS-01.0 snapshot",
+      "commit": "UNKNOWN",
+      "version_evidence": "local package METADATA or historical report as labelled",
+      "technical_grade": "A",
+      "adoption_grade": "B",
+      "reuse_mode": "future map rendering component",
+      "technical_value": "rendering; not data acquisition",
+      "security_and_conditions": "WebView2/WebGL/resources and tile/data rights require scoped tests",
+      "windows_compatibility": "existing local metadata only; no new runtime test",
+      "python_compatibility": "NOT RUN / non-Python renderer as applicable",
+      "integration_difficulty": "MEDIUM_PENDING_SCOPE",
+      "license_review": {
+        "identity": "BSD-3-Clause",
+        "scope": "separate code and assets/native dependencies",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Retain the applicable copyright, conditions and disclaimer; satisfy non-endorsement terms where present when using supplied names/claims."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.0_ACCEPTANCE_REPORT.md",
+        "pyproject.toml"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    },
+    {
+      "project": "pwaller/pyfiglet",
+      "github": "https://github.com/pwaller/pyfiglet",
+      "version": "1.0.4 isolated candidate metadata",
+      "commit": "UNKNOWN",
+      "version_evidence": "local package METADATA or historical report as labelled",
+      "technical_grade": "A",
+      "adoption_grade": "D",
+      "reuse_mode": "do not add CLI banner dependency without need",
+      "technical_value": "ASCII banners have no material data-reading value",
+      "security_and_conditions": "571 font paths: latest rights projection 9 PASS/55 CONDITIONAL/507 UNKNOWN; none presumed excluded from a future package",
+      "windows_compatibility": "existing local metadata only; no new runtime test",
+      "python_compatibility": "NOT RUN / non-Python renderer as applicable",
+      "integration_difficulty": "MEDIUM_PENDING_SCOPE",
+      "license_review": {
+        "identity": "MIT code; individual font rights separate",
+        "scope": "separate code and assets/native dependencies",
+        "internal_obligations": [
+          "Record the pinned files, original licence/copyright, source and changes; independently check data/API/asset rights.",
+          "Keep the applicable copyright and full permission/disclaimer text with copied covered code or substantial portions; package-level MIT does not grant independent data/font rights."
+        ]
+      },
+      "integration_authorized": false,
+      "evidence": [
+        "docs/acceptance/oss/OSS-01.0_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.2-R3-04-01_ACCEPTANCE_REPORT.md"
+      ],
+      "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
+      "new_runtime_tests": "NOT RUN"
+    }
+  ]
+}

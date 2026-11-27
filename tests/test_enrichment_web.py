@@ -137,11 +137,13 @@ def test_raw_transport_pins_tls_hostname_and_limits_stream(monkeypatch):
         def close(self):captured['pool_closed']=True
     monkeypatch.setattr(http,'public_addresses',lambda h:['93.184.216.34'])
     monkeypatch.setattr(urllib3,'HTTPSConnectionPool',Pool)
-    c=http.SafeWebsiteClient(EnrichmentConfig(max_response_bytes=1024))
-    with pytest.raises(http.WebError,match='response_too_large'):c._get('https://alpha.test/contact')
-    assert captured['ip']=='93.184.216.34' and captured['server_hostname']=='alpha.test'
-    assert captured['assert_hostname']=='alpha.test' and captured['request']['redirect'] is False
-    assert captured['request']['retries'] is False and captured['closed'] and captured['pool_closed']
+    # LRI-01 retires the unmanaged live wire. Even a valid URL and available
+    # TLS implementation must not create a pool before Worker admission.
+    with pytest.raises(http.WebError,match='worker_execution_required'):
+        http.SafeWebsiteClient(EnrichmentConfig(max_response_bytes=1024))
+    with pytest.raises(http.WebError,match='worker_execution_required'):
+        http.SafeWebsiteClient._wire(None,'https://alpha.test/contact')
+    assert captured == {}
 
 
 def test_personal_tel_label_is_excluded():

@@ -24,7 +24,7 @@ class DevelopmentIdentity(SafeModel):
 
 
 PERMISSIONS = {
-    'admin': {'read','review','sales_review','tasks_read','tasks_write','budget','administration','approval_request'},
+    'admin': {'read','review','acra_candidate_review','sales_review','tasks_read','tasks_write','budget','administration','approval_request'},
     'researcher': {'read','review','tasks_read','approval_request'},
     'sales': {'read'},
     'readonly': {'read'},

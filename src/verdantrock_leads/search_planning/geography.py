@@ -24,6 +24,8 @@ LICENSES={
 
 def download(url: str,max_mb: int=8,timeout: int=25) -> bytes:
     """No retries, arbitrary endpoints, query secrets or unlimited downloads."""
+    from ..multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     session=requests.Session(); session.trust_env=False; start=time.monotonic()
     try:
         for _ in range(4):

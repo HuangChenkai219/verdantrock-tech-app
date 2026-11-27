@@ -17,3 +17,16 @@ config/catalog_backups/
 .env.*
 !.env.example
 .desktop-tools/
+# Local database sidecars, native packages and downloaded signed attestations.
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.dpapi
+*.exe
+*.msi
+/docs/oss/evidence/oss_01_2_r3/r3_01/github-file-attestations.body

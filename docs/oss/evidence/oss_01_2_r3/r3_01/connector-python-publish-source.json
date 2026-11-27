@@ -1,0 +1,25 @@
+{
+  "url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-09-python.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "content": "#!/usr/bin/env bash\n#\n# Licensed to the Apache Software Foundation (ASF) under one\n# or more contributor license agreements.  See the NOTICE file\n# distributed with this work for additional information\n# regarding copyright ownership.  The ASF licenses this file\n# to you under the Apache License, Version 2.0 (the\n# \"License\"); you may not use this file except in compliance\n# with the License.  You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing,\n# software distributed under the License is distributed on an\n# \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n# KIND, either express or implied.  See the License for the\n# specific language governing permissions and limitations\n# under the License.\n\nset -ex\nset -o pipefail\n\nSOURCE_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\n: \"${GITHUB_REPOSITORY:=apache/arrow}\"\n: \"${TEST_PYPI:=0}\"\n\nif [ \"$#\" -ne 1 ]; then\n  echo \"Usage: $0 <version>\"\n  exit\nfi\n\n. \"${SOURCE_DIR}/utils-env.sh\"\n\nversion=$1\n\ncd \"${SOURCE_DIR}\"\n\ntmp=$(mktemp -d -t \"arrow-post-python.XXXXX\")\ngh release download \\\n  \"apache-arrow-${version}\" \\\n  --dir \"${tmp}\" \\\n  --pattern \"pyarrow-*.tar.gz\" \\\n  --pattern \"pyarrow-*.whl\" \\\n  --repo \"${GITHUB_REPOSITORY}\"\n\nTWINE_ARGS=()\nif [ \"${TEST_PYPI}\" -gt 0 ]; then\n  TWINE_ARGS+=(\"--repository-url\" \"https://test.pypi.org/legacy/\")\nfi\n\ntwine upload \"${TWINE_ARGS[@]}\" \"${tmp}\"/*\n\nrm -rf \"${tmp}\"\n\necho \"Success! The released PyPI packages are available here:\"\necho \"  https://pypi.org/project/pyarrow/${version}\"\n",
+      "title": "post-09-python.sh",
+      "modified_date": null,
+      "url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-09-python.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+      "display_url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-09-python.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90",
+      "display_title": "post-09-python.sh",
+      "structuredContent": {
+        "title": "post-09-python.sh",
+        "content": "#!/usr/bin/env bash\n#\n# Licensed to the Apache Software Foundation (ASF) under one\n# or more contributor license agreements.  See the NOTICE file\n# distributed with this work for additional information\n# regarding copyright ownership.  The ASF licenses this file\n# to you under the Apache License, Version 2.0 (the\n# \"License\"); you may not use this file except in compliance\n# with the License.  You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing,\n# software distributed under the License is distributed on an\n# \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n# KIND, either express or implied.  See the License for the\n# specific language governing permissions and limitations\n# under the License.\n\nset -ex\nset -o pipefail\n\nSOURCE_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\n: \"${GITHUB_REPOSITORY:=apache/arrow}\"\n: \"${TEST_PYPI:=0}\"\n\nif [ \"$#\" -ne 1 ]; then\n  echo \"Usage: $0 <version>\"\n  exit\nfi\n\n. \"${SOURCE_DIR}/utils-env.sh\"\n\nversion=$1\n\ncd \"${SOURCE_DIR}\"\n\ntmp=$(mktemp -d -t \"arrow-post-python.XXXXX\")\ngh release download \\\n  \"apache-arrow-${version}\" \\\n  --dir \"${tmp}\" \\\n  --pattern \"pyarrow-*.tar.gz\" \\\n  --pattern \"pyarrow-*.whl\" \\\n  --repo \"${GITHUB_REPOSITORY}\"\n\nTWINE_ARGS=()\nif [ \"${TEST_PYPI}\" -gt 0 ]; then\n  TWINE_ARGS+=(\"--repository-url\" \"https://test.pypi.org/legacy/\")\nfi\n\ntwine upload \"${TWINE_ARGS[@]}\" \"${tmp}\"/*\n\nrm -rf \"${tmp}\"\n\necho \"Success! The released PyPI packages are available here:\"\necho \"  https://pypi.org/project/pyarrow/${version}\"\n",
+        "display_url": "https://api.github.com/repos/apache/arrow/contents/dev/release/post-09-python.sh?ref=9e5d6978e9acf372cc989aaaf94e863fe8582c90"
+      }
+    },
+    "isError": false
+  }
+}

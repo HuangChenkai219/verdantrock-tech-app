@@ -15,3 +15,15 @@ test('profile full write preserves supported server preferences and contains no 
 test('paged lists reject stalled offsets wrong ownership and unknown notification status',()=>{const page={items:[],total:null,partial:false,offset:0,limit:50,next_offset:50};assert.equal(validateSystemResponse({operation:'notifications'},envelope(page),actor).data.next_offset,50);for(const data of [{...page,next_offset:0},{...page,items:[{...row,kind:'notification',owner:crypto.randomUUID(),value:{read:false,event:'task_completed',resource_id:actor}}]},{...page,items:[{...row,kind:'notification',value:{read:'false',event:'task_completed',resource_id:actor}}]}])assert.throws(()=>validateSystemResponse({operation:'notifications'},envelope(data),actor));});
 
 test('one forbidden workbench module preserves other actual metrics and unknown never becomes zero',async()=>{const {loadIndependent}=await import('../src/system/workbench.ts');const modules=await loadIndependent({leads:async()=>({candidate_count:3}),crm:async()=>({customers:7}),material:async()=>{throw {status:403,code:'forbidden'};}});assert.equal(modules.leads.data.candidate_count,3);assert.equal(modules.crm.data.customers,7);assert.equal(modules.material.data,null);assert.equal(modules.material.error.status,403);});
+
+test('only the current native DEV_LOCAL Owner profile enters automatically', async () => {
+    const { isDevLocalOwnerProfile } = await import('../src/system/flow.ts');
+    const local = { ...row, value: { ...row.value, issuer: 'https://dev-local.verdantrock.invalid/windows-owner/v1' } };
+    assert.equal(isDevLocalOwnerProfile(local, actor), true);
+    assert.equal(isDevLocalOwnerProfile(local, undefined), false);
+    assert.equal(isDevLocalOwnerProfile(local, crypto.randomUUID()), false);
+    assert.equal(isDevLocalOwnerProfile(row, actor), false);
+    assert.equal(isDevLocalOwnerProfile({ ...local, value: { ...local.value, enabled: false } }, actor), false);
+    assert.equal(isDevLocalOwnerProfile({ ...local, value: { ...local.value, role: 'researcher' } }, actor), false);
+    assert.equal(isDevLocalOwnerProfile({ ...local, value: { ...local.value, issuer: 'https://local-owner.verdantrock/windows' } }, actor), false);
+});

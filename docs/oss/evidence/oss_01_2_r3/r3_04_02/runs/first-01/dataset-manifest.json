@@ -1,0 +1,221 @@
+{
+  "inputs": [
+    {
+      "path": ".pytest-tmp\\oss-01-2-r2\\real-public-divisions.parquet",
+      "sha256": "20a4552aacbba704f0820956056947c286378745c3c60d49414f91ddb0f2b3e5",
+      "bytes": 2122972,
+      "rows": 11553,
+      "row_groups": 12,
+      "schema": "id: string\ngeometry: binary\ncountry: string\nsources: list<element: struct<property: string, dataset: string, license: string, record_id: string, update_t (... 118 chars omitted)\n  child 0, element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, c (... 103 chars omitted)\n      child 0, property: string\n      child 1, dataset: string\n      child 2, license: string\n      child 3, record_id: string\n      child 4, update_time: string\n      child 5, confidence: double\n      child 6, between: list<element: double>\n          child 0, element: double\n      child 7, provider: string\n      child 8, resource: string\n      child 9, version: string\nsubtype: string\nadmin_level: int32\nclass: string\nnames: struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: (... 159 chars omitted)\n  child 0, primary: string\n  child 1, common: map<string, string ('common')>\n      child 0, common: struct<key: string not null, value: string> not null\n          child 0, key: string not null\n          child 1, value: string\n  child 2, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries (... 87 chars omitted)\n      child 0, element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element (... 72 chars omitted)\n          child 0, variant: string\n          child 1, language: string\n          child 2, perspectives: struct<mode: string, countries: list<element: string>>\n              child 0, mode: string\n              child 1, countries: list<element: string>\n                  child 0, element: string\n          child 3, value: string\n          child 4, between: list<element: double>\n              child 0, element: double\n          child 5, side: string\nwikidata: string\nperspectives: struct<mode: string, countries: list<element: string>>\n  child 0, mode: string\n  child 1, countries: list<element: string>\n      child 0, element: string\nlocal_type: map<string, string ('local_type')>\n  child 0, local_type: struct<key: string not null, value: string> not null\n      child 0, key: string not null\n      child 1, value: string\nregion: string\nhierarchies: list<element: list<element: struct<division_id: string, subtype: string, name: string>>>\n  child 0, element: list<element: struct<division_id: string, subtype: string, name: string>>\n      child 0, element: struct<division_id: string, subtype: string, name: string>\n          child 0, division_id: string\n          child 1, subtype: string\n          child 2, name: string\nparent_division_id: string\nnorms: struct<driving_side: string>\n  child 0, driving_side: string\npopulation: int32\ncapital_division_ids: list<element: string>\n  child 0, element: string\ncapital_of_divisions: list<element: struct<division_id: string, subtype: string>>\n  child 0, element: struct<division_id: string, subtype: string>\n      child 0, division_id: string\n      child 1, subtype: string\ncartography: struct<prominence: int32, min_zoom: int32, max_zoom: int32, sort_key: int32>\n  child 0, prominence: int32\n  child 1, min_zoom: int32\n  child 2, max_zoom: int32\n  child 3, sort_key: int32\nversion: int32\nbbox: struct<xmin: double, xmax: double, ymin: double, ymax: double>\n  child 0, xmin: double\n  child 1, xmax: double\n  child 2, ymin: double\n  child 3, ymax: double\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nschema_versions: '{\"overture-schema-system\": \"2.0.0.post1+main.e6b120a\", ' + 35",
+      "geo": {
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+          "geometry": {
+            "encoding": "WKB",
+            "geometry_types": [
+              "Point"
+            ],
+            "bbox": [
+              -179.9411163330078,
+              -89.99800109863281,
+              179.99063110351562,
+              82.85611724853516
+            ],
+            "covering": {
+              "bbox": {
+                "xmin": [
+                  "bbox",
+                  "xmin"
+                ],
+                "ymin": [
+                  "bbox",
+                  "ymin"
+                ],
+                "xmax": [
+                  "bbox",
+                  "xmax"
+                ],
+                "ymax": [
+                  "bbox",
+                  "ymax"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "kind": "real public re-encoded administrative data",
+      "production_data": false
+    },
+    {
+      "path": ".pytest-tmp\\oss-01-2-r2\\synthetic-places.parquet",
+      "sha256": "aab0456463f9987017857b427ea6dd51466422f921580ce2cc1e570a3871ae9c",
+      "bytes": 3634,
+      "rows": 2,
+      "row_groups": 2,
+      "schema": "id: string\nnames: struct<primary: string>\n  child 0, primary: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double",
+      "geo": null,
+      "kind": "synthetic",
+      "production_data": false
+    },
+    {
+      "path": ".pytest-tmp\\oss-01-2-r2\\synthetic-full-places.parquet",
+      "sha256": "dffcebb15fa06e424946ed0fb3dd7f2e233a6bf568f33aaa5d6955da606e6538",
+      "bytes": 21664,
+      "rows": 7,
+      "row_groups": 4,
+      "schema": "id: string\nversion: int64\nnames: struct<primary: string>\n  child 0, primary: string\nbasic_category: string\ntaxonomy: struct<primary: string, hierarchy: list<element: string>, alternates: list<element: string>>\n  child 0, primary: string\n  child 1, hierarchy: list<element: string>\n      child 0, element: string\n  child 2, alternates: list<element: string>\n      child 0, element: string\nconfidence: double\nwebsites: list<element: string>\n  child 0, element: string\nemails: list<element: string>\n  child 0, element: string\nphones: list<element: string>\n  child 0, element: string\naddresses: list<element: struct<freeform: string, locality: string>>\n  child 0, element: struct<freeform: string, locality: string>\n      child 0, freeform: string\n      child 1, locality: string\nsources: list<element: struct<dataset: string, license: string, update_time: string>>\n  child 0, element: struct<dataset: string, license: string, update_time: string>\n      child 0, dataset: string\n      child 1, license: string\n      child 2, update_time: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double\noperating_status: string",
+      "geo": null,
+      "kind": "synthetic",
+      "production_data": false
+    },
+    {
+      "path": ".pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+      "sha256": "ff50d2e13e06bc9015d4097857be5057108835ed84d345e1fc2b42f32fc23491",
+      "bytes": 155331,
+      "rows": 512,
+      "row_groups": 32,
+      "schema": "id: string\nbbox: struct<xmin: double, xmax: double, ymin: double, ymax: double>\n  child 0, xmin: double\n  child 1, xmax: double\n  child 2, ymin: double\n  child 3, ymax: double\nnames: struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: (... 159 chars omitted)\n  child 0, primary: string\n  child 1, common: map<string, string ('common')>\n      child 0, common: struct<key: string not null, value: string> not null\n          child 0, key: string not null\n          child 1, value: string\n  child 2, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries (... 87 chars omitted)\n      child 0, element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element (... 72 chars omitted)\n          child 0, variant: string\n          child 1, language: string\n          child 2, perspectives: struct<mode: string, countries: list<element: string>>\n              child 0, mode: string\n              child 1, countries: list<element: string>\n                  child 0, element: string\n          child 3, value: string\n          child 4, between: list<element: double>\n              child 0, element: double\n          child 5, side: string\ngeometry: binary\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nschema_versions: '{\"overture-schema-system\": \"2.0.0.post1+main.e6b120a\", ' + 35",
+      "geo": {
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+          "geometry": {
+            "encoding": "WKB",
+            "geometry_types": [
+              "Point"
+            ],
+            "bbox": [
+              -179.9411163330078,
+              -89.99800109863281,
+              179.99063110351562,
+              82.85611724853516
+            ],
+            "covering": {
+              "bbox": {
+                "xmin": [
+                  "bbox",
+                  "xmin"
+                ],
+                "ymin": [
+                  "bbox",
+                  "ymin"
+                ],
+                "xmax": [
+                  "bbox",
+                  "xmax"
+                ],
+                "ymax": [
+                  "bbox",
+                  "ymax"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "kind": "real public re-encoded administrative data",
+      "production_data": false
+    },
+    {
+      "path": ".pytest-tmp\\oss-01-2-r3-04-02\\boundaries.parquet",
+      "sha256": "8f83b8e8145e5419f02953fb80b2e77bcc25a08304359cf0d5f44ac5084cf70c",
+      "bytes": 6426,
+      "rows": 3,
+      "row_groups": 3,
+      "schema": "id: string\nnames: struct<primary: string>\n  child 0, primary: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double\ngeometry: binary\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nsource_version: 'SYNTHETIC-boundaries'",
+      "geo": {
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+          "geometry": {
+            "encoding": "WKB",
+            "geometry_types": [
+              "Point"
+            ],
+            "bbox": [
+              -179.9411163330078,
+              -89.99800109863281,
+              179.99063110351562,
+              82.85611724853516
+            ],
+            "covering": {
+              "bbox": {
+                "xmin": [
+                  "bbox",
+                  "xmin"
+                ],
+                "ymin": [
+                  "bbox",
+                  "ymin"
+                ],
+                "xmax": [
+                  "bbox",
+                  "xmax"
+                ],
+                "ymax": [
+                  "bbox",
+                  "ymax"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "kind": "synthetic",
+      "production_data": false
+    },
+    {
+      "path": ".pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+      "sha256": "77fd9dd21628970d04e3864209a13da88b9ed539883f4b0f00ade5aa9b034f4b",
+      "bytes": 9949268,
+      "rows": 100000,
+      "row_groups": 196,
+      "schema": "id: string\nnames: struct<primary: string>\n  child 0, primary: string\nbbox: struct<xmax: double, xmin: double, ymax: double, ymin: double>\n  child 0, xmax: double\n  child 1, xmin: double\n  child 2, ymax: double\n  child 3, ymin: double\ngeometry: binary\n-- schema metadata --\ngeo: '{\"version\": \"1.1.0\", \"primary_column\": \"geometry\", \"columns\": {\"geo' + 275\nsource_version: 'SYNTHETIC-boundaries'",
+      "geo": {
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+          "geometry": {
+            "encoding": "WKB",
+            "geometry_types": [
+              "Point"
+            ],
+            "bbox": [
+              -179.9411163330078,
+              -89.99800109863281,
+              179.99063110351562,
+              82.85611724853516
+            ],
+            "covering": {
+              "bbox": {
+                "xmin": [
+                  "bbox",
+                  "xmin"
+                ],
+                "ymin": [
+                  "bbox",
+                  "ymin"
+                ],
+                "xmax": [
+                  "bbox",
+                  "xmax"
+                ],
+                "ymax": [
+                  "bbox",
+                  "ymax"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "kind": "synthetic",
+      "production_data": false
+    }
+  ],
+  "original_source_manifest": "docs/oss/evidence/oss_01_2_r1/real-sample.json",
+  "real_data_licence": "ODbL-1.0 as frozen in original sample evidence; no new download",
+  "notes": "512 subset keeps exact selected values, same derived file for A/B/C; not full Places schema verification"
+}

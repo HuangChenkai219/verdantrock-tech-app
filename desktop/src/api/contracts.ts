@@ -16,6 +16,9 @@ export interface PlanDto { plan_id: string; revision: string; enabled: boolean; 
 export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
 export type BudgetDimension = 'company'|'provider'|'account'|'dataset'|'country'|'region'|'employee'|'grant'|'grant_revision'|'task'|'run'|'plan'|'usage'|'operation';
 export type ReadRequest =
+  | {operation:"acra_candidates";status?:string;since?:string;shard?:"C";offset?:number}
+  | {operation:"acra_candidate";id:string}
+  | {operation:"acra_candidate_review_receipt";id:string;operation_id:string}
   | {operation:'owner_desktop_status'} | {operation:'run_execution_evidence';id:string}
   | {operation:'desktop_budget';dimension:BudgetDimension;key?:string}
   | {operation:"health"|"session"|"budget"}|{operation:"reviews"|"relationships"|"plans";offset?:number}
@@ -33,7 +36,9 @@ export type ReadRequest =
   | {operation:"export_operation";operation_id:string};
 export type ReviewDimension="industry"|"production"|"factory";
 export type ReviewAction="confirm"|"reject"|"defer"|"undo";
+export type AcraDecision="evidence_usable"|"rejected"|"needs_supplement"|"undo";
 export interface ReviewWrite {operation:"registration_review";candidate_id:string;operation_id:string;expected_revision:string;action:ReviewAction;dimension:ReviewDimension;reason:string;evidence_url:string|null;rights_status:"permitted"|"unknown"|"denied"|"contract_required";rights_basis:string}
+export interface AcraReviewWrite {operation:"acra_candidate_review";candidate_id:string;operation_id:string;expected_revision:string;decision:AcraDecision;reason:string}
 export interface ReviewReceipt {candidate_id:string;operation_id:string;action_id:string;revision:string;replayed:boolean;industry_confirmation?:string;production_confirmation?:string;factory_confirmation?:string;sales_approval?:string}
 export interface ReviewCapabilities {candidate_id:string;revision:string;dimensions:ReviewDimension[];actions:Exclude<ReviewAction,"undo">[];undo_dimension:ReviewDimension|null;blocked_reason:string|null;confirmation_requires:string[]}
 export interface ReviewOperation {state:"persisted"|"not_found";operation_id:string;receipt:ReviewReceipt|null}

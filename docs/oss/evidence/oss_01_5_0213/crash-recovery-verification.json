@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "scope": "synthetic",
+  "faults": {
+    "before_commit": "rollback and UNKNOWN after ambiguous durable intent",
+    "after_commit": "read original receipt and acknowledge Worker",
+    "zero_after_commit": "read original committed zero receipt",
+    "receipt_unreadable": "UNKNOWN, no duplicate"
+  },
+  "active_lease_blocks_takeover": true,
+  "canonical_http_reservations_after_recovery": 6,
+  "actual_external_http": 0,
+  "repeat_file_downloads": 0,
+  "tests": [
+    "test_candidate_crash_uses_original_receipt[before]",
+    "test_candidate_crash_uses_original_receipt[after]",
+    "test_candidate_crash_uses_original_receipt[zero_after]",
+    "test_candidate_crash_uses_original_receipt[receipt_unreadable]"
+  ]
+}

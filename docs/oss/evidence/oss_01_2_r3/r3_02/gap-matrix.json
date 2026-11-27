@@ -1,0 +1,62 @@
+{
+  "task": "OSS-01.2-R3-02",
+  "items": [
+    {
+      "id": "N02-G01",
+      "gap": "actual static dependency closure/versions/patches",
+      "status": "BLOCKED",
+      "evidence": "static-components.json",
+      "required_to_close": "per-Wheel build SBOM, link map, resolved vcpkg and patch records"
+    },
+    {
+      "id": "N02-G02",
+      "gap": "actual Windows Loader, alias and SxS selection",
+      "status": "UNKNOWN",
+      "evidence": "continued/recursive-dependency-graph.json",
+      "required_to_close": "separately authorized controlled runtime evidence; no target execution in this task"
+    },
+    {
+      "id": "N02-G03",
+      "gap": "bounded graph frontier and optional loads",
+      "status": "BLOCKED",
+      "evidence": "continued/recursive-dependency-graph.json",
+      "required_to_close": "bounded continuation or trustworthy vendor runtime material"
+    },
+    {
+      "id": "N02-G04",
+      "gap": "MSVC/UCRT/Python/OS complete CVE applicability",
+      "status": "BLOCKED",
+      "evidence": "component-confidence-register.json",
+      "required_to_close": "verified product/KB/servicing and deployment context"
+    },
+    {
+      "id": "N02-G05",
+      "gap": "effective OpenSSL version and EOL risk",
+      "status": "CONDITIONAL",
+      "evidence": "binary-component-fingerprints.json",
+      "required_to_close": "upstream library/patch/features and supported maintenance strategy"
+    },
+    {
+      "id": "N02-G06",
+      "gap": "mixed or older VCRUNTIME candidates",
+      "status": "CONDITIONAL",
+      "evidence": "runtime-compatibility-risk.json",
+      "required_to_close": "separate target runtime prerequisite/redistribution review, no auto installation"
+    },
+    {
+      "id": "N02-G07",
+      "gap": "independent build provenance",
+      "status": "BLOCKED",
+      "evidence": "../r3_01/attestation-summary.json",
+      "required_to_close": "inherited R3-01 strict C proof remains unresolved"
+    },
+    {
+      "id": "N02-G08",
+      "gap": "native and571 noncode asset rights",
+      "status": "BLOCKED",
+      "evidence": "../../oss_01_2_r2/noncode-assets.json",
+      "required_to_close": "R3-03 per-asset origin/license/NOTICE review; not started"
+    }
+  ],
+  "not_a_runtime_governance_ledger": true
+}

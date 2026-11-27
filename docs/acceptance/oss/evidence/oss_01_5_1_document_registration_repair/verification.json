@@ -1,0 +1,160 @@
+{
+  "task_id": "OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR",
+  "result": "PASS",
+  "verified_at": "2026-11-20T17:32:08.451213+08:00",
+  "diagnosis": {
+    "report_present_in_oss": true,
+    "prior_catalog_entry": false,
+    "prior_index_entry": false,
+    "prior_requirements_mapping": false,
+    "prior_inventory_entry_and_hash_correct": true,
+    "scope": "document registration only"
+  },
+  "original_audit": {
+    "path": "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md",
+    "sha256_before": "248f2b599320392403d103550088da27f60f937cebae4ccdb806f580ee07848d",
+    "sha256_after": "248f2b599320392403d103550088da27f60f937cebae4ccdb806f580ee07848d",
+    "verdict": "CONDITIONAL",
+    "historical_evidence_preserved": true,
+    "real_source_execution": "NOT RUN",
+    "evidence": "docs/oss/evidence/oss_01_5_01/verification.json"
+  },
+  "registrations": {
+    "original": {
+      "task_id": "OSS-01.5.1",
+      "feature_id": "SOURCE-CATALOG",
+      "purpose": "document provenance"
+    },
+    "repair": {
+      "task_id": "OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR",
+      "feature_id": "COVERAGE-GOVERNANCE",
+      "purpose": "document governance"
+    },
+    "index_matches_catalog": true,
+    "inventory_matches_reviewed_requirements": true,
+    "all_feature_states_and_permissions_unchanged": true
+  },
+  "coverage": {
+    "baseline": {
+      "exit_code": 1,
+      "coverage_tests_passed": 19,
+      "bookkeeping_passed": false,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 721,
+      "requirement_documents": 391,
+      "errors": [
+        "requirements: unreviewed added/removed docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md"
+      ]
+    },
+    "render": {
+      "exit_code": 0,
+      "coverage_tests_passed": 19,
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 721,
+      "requirement_documents": 392,
+      "errors": []
+    },
+    "read_only": {
+      "exit_code": 0,
+      "coverage_tests_passed": 19,
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 721,
+      "requirement_documents": 392,
+      "errors": []
+    }
+  },
+  "local_links": {
+    "checked_by_document": {
+      "docs/acceptance/INDEX.md": 328,
+      "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md": 35,
+      "docs/acceptance/oss/OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR_ACCEPTANCE_REPORT.md": 7
+    },
+    "missing": []
+  },
+  "modified_existing_files": [
+    "docs/acceptance/INDEX.md",
+    "docs/acceptance/catalog.json",
+    "docs/acceptance/platform/generated/BACKEND_UI_GAPS.md",
+    "docs/acceptance/platform/generated/FEATURE_MATRIX.md",
+    "docs/acceptance/platform/generated/PRIORITIES.md",
+    "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md",
+    "docs/acceptance/platform/generated/UI_UNWIRED.md",
+    "docs/coverage/CONTROL_MATRIX.csv",
+    "docs/coverage/FEATURE_MATRIX.csv",
+    "docs/coverage/SOURCE_MAP.json",
+    "docs/coverage/check-result.json",
+    "docs/coverage/features.json",
+    "docs/coverage/inventory.json"
+  ],
+  "new_files": [
+    "docs/acceptance/oss/OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR_ACCEPTANCE_REPORT.md",
+    "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/ambient-runtime-observation.json",
+    "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/before.json",
+    "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/coverage-before.log",
+    "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/coverage-check.log",
+    "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/coverage-render.log",
+    "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/verification.json"
+  ],
+  "protection": {
+    "paths_compared_with_start": 4615,
+    "legacy_docs_unchanged": true,
+    "native_packages_owner_d22_and_databases_unchanged": true,
+    "unexpected_changed_or_missing_files": [],
+    "snapshot": "docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/before.json",
+    "ambient_runtime_change": {
+      "path": "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/d4-run.json",
+      "run_id": "a936ba60-2e18-44df-b6fd-52497a80a2b4",
+      "matches_previous_native_launch": true,
+      "state": "running",
+      "observed_sha256": [
+        "c79aebb8c3a7aee7f8e7ebc04fa6e8b4826a4959e432478a86182f0276bbd94d",
+        "d754bb82793787531302fa900d76a53bb937d56d32ee22bd04a602a0aceba38e"
+      ],
+      "observed_changed_fields": {
+        "heartbeat": {
+          "before": "2026-11-20T09:28:49.314595+00:00",
+          "after": "2026-11-20T09:28:51.331093+00:00"
+        }
+      },
+      "baseline_sha256": "3afd0a334e64cf246abaa665bb2499036400504ad59a69b46cdc0bec14e70cc9",
+      "sha256_at_final_comparison": "3a634225947f34ed4fd66f486cdf10ccf2a30dcec67d7bffff92621caeb3631d"
+    }
+  },
+  "git": {
+    "branch": "main",
+    "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "staged": [],
+    "tracked_count_before": 3041,
+    "untracked_count_before": 1540,
+    "status_count_before": 1612,
+    "status_count_after_including_receipt": 1619,
+    "prior_status_rows_missing": [],
+    "new_status_rows_including_receipt": [
+      "?? docs/acceptance/oss/OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR_ACCEPTANCE_REPORT.md",
+      "?? docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/ambient-runtime-observation.json",
+      "?? docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/before.json",
+      "?? docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/coverage-before.log",
+      "?? docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/coverage-check.log",
+      "?? docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/coverage-render.log",
+      "?? docs/acceptance/oss/evidence/oss_01_5_1_document_registration_repair/verification.json"
+    ],
+    "commits_created": 0
+  },
+  "report": {
+    "path": "docs/acceptance/oss/OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR_ACCEPTANCE_REPORT.md",
+    "sha256": "5088aa95bd6c189c7d4f419ea52415512c9e987eea69921cb520ddd7963bd56b"
+  },
+  "remaining_issues_in_repair_scope": []
+}

@@ -1,0 +1,209 @@
+{
+  "scope": {
+    "plan_id": "77954473-28b2-5b8d-8875-dbf16b5157aa",
+    "execution_id": "71b00958-bef4-5a08-b557-600c55e11631",
+    "scope_sha256": "ec937f7d0699fa006d327c8e8cd31645fa2b2adedf3de43524209a10e9546a19",
+    "snapshot_id": "b3fa1c06-c09f-569b-9b4b-ae976a3ca739",
+    "binding_sha256": "b565702dce38d367dad4135d58f6a268eda66cfe330f5017e5345b995c3dd193",
+    "retention_until": "2026-12-24T05:55:39.483208+00:00",
+    "requests": {
+      "initiate_download": 1,
+      "poll_download": 2,
+      "metadata": 1,
+      "download_file": 1
+    }
+  },
+  "audit_id": 48,
+  "owner_decision": {
+    "event": "owner_grant_committed",
+    "operation_id": "00d5d438-82fe-58ce-afc7-df4d942bd385",
+    "decision": {
+      "payload": {
+        "plan_id": "77954473-28b2-5b8d-8875-dbf16b5157aa",
+        "execution_id": "71b00958-bef4-5a08-b557-600c55e11631",
+        "scope_sha256": "ec937f7d0699fa006d327c8e8cd31645fa2b2adedf3de43524209a10e9546a19",
+        "snapshot_id": "b3fa1c06-c09f-569b-9b4b-ae976a3ca739",
+        "binding_sha256": "b565702dce38d367dad4135d58f6a268eda66cfe330f5017e5345b995c3dd193",
+        "retention_until": "2026-12-24T05:55:39.483208+00:00",
+        "requests": {
+          "initiate_download": 1,
+          "poll_download": 2,
+          "metadata": 1,
+          "download_file": 1
+        }
+      },
+      "authorization_id": "acra_c_download_00d5d438-82fe-58ce-afc7-df4d942bd385",
+      "issued_at": "2026-11-24T09:32:41.328382+00:00",
+      "valid_until": "2026-11-24T09:42:41.328382+00:00",
+      "id": "f7f1c166-f15f-4703-85e8-fc3c5389b2b9"
+    }
+  },
+  "native_window": {
+    "Id": 33596,
+    "SessionId": 1,
+    "MainWindowTitle": "批准一次 ACRA C 真实 Filtered Download"
+  },
+  "run": {
+    "status": "blocked",
+    "error_code": "provider_error",
+    "external_pending": 0,
+    "source_version": "b565702dce38d367dad4135d58f6a268eda66cfe330f5017e5345b995c3dd193",
+    "receipt": {
+      "schema_version": "lead-collection.v1",
+      "execution_id": "71b00958-bef4-5a08-b557-600c55e11631",
+      "task_id": "77954473-28b2-5b8d-8875-dbf16b5157aa",
+      "plan_id": "77954473-28b2-5b8d-8875-dbf16b5157aa",
+      "scope_hash": "813aa460eccdfd3e4e61a401a4fa13cdba8066c57f87e8250eeeacd73c2beeff",
+      "authorization_id": "acra_c_download_00d5d438-82fe-58ce-afc7-df4d942bd385",
+      "status": "blocked",
+      "actual_requests": 5,
+      "processed_records": 0,
+      "known_total_records": null,
+      "synthetic": false
+    }
+  },
+  "canonical_usage": [
+    {
+      "id": 2,
+      "operation": "acra_c_metadata_discovery",
+      "status": "ok",
+      "created_at": "2026-11-24T07:51:09.239067+00:00",
+      "scheduled_at": 1795506669.2400858,
+      "cost_microusd": 0
+    },
+    {
+      "id": 3,
+      "operation": "acra_initiate_download",
+      "status": "ok",
+      "created_at": "2026-11-24T09:32:42.579949+00:00",
+      "scheduled_at": 1795512762.7617075,
+      "cost_microusd": 0
+    },
+    {
+      "id": 4,
+      "operation": "acra_poll_download",
+      "status": "ok",
+      "created_at": "2026-11-24T09:32:56.402919+00:00",
+      "scheduled_at": 1795512776.5552452,
+      "cost_microusd": 0
+    },
+    {
+      "id": 5,
+      "operation": "acra_metadata",
+      "status": "ok",
+      "created_at": "2026-11-24T09:33:10.443075+00:00",
+      "scheduled_at": 1795512790.5986092,
+      "cost_microusd": 0
+    },
+    {
+      "id": 6,
+      "operation": "acra_download_file",
+      "status": "ok",
+      "created_at": "2026-11-24T09:33:24.449990+00:00",
+      "scheduled_at": 1795512804.602195,
+      "cost_microusd": 0
+    }
+  ],
+  "mirrored_worker_calls": [
+    {
+      "usage_id": 3,
+      "operation": "initiate_download",
+      "status": "ok",
+      "acra_call_id": "e078aa78-94be-458b-ac05-c7914e502f51",
+      "http_status": 201,
+      "response_bytes": 103,
+      "acknowledged": 1
+    },
+    {
+      "usage_id": 4,
+      "operation": "poll_download",
+      "status": "ok",
+      "acra_call_id": "d23932c1-5aa1-4701-bb30-1b818d435baa",
+      "http_status": 201,
+      "response_bytes": 1897,
+      "acknowledged": 1
+    },
+    {
+      "usage_id": 5,
+      "operation": "metadata",
+      "status": "ok",
+      "acra_call_id": "35e0f1e7-c711-47d3-a351-5784796b265d",
+      "http_status": 200,
+      "response_bytes": 12865,
+      "acknowledged": 1
+    },
+    {
+      "usage_id": 6,
+      "operation": "download_file",
+      "status": "ok",
+      "acra_call_id": "2b63d089-6e52-4449-b4b1-e7bed9f12494",
+      "http_status": 200,
+      "response_bytes": 588,
+      "acknowledged": 1
+    }
+  ],
+  "protocol_calls": [
+    {
+      "operation": "initiate_download",
+      "status": "ok",
+      "started_at": "2026-11-24T09:32:42.226773+00:00",
+      "ended_at": "2026-11-24T09:32:45.455183+00:00",
+      "http_status": 201,
+      "response_bytes": 103
+    },
+    {
+      "operation": "poll_download",
+      "status": "ok",
+      "started_at": "2026-11-24T09:32:56.259297+00:00",
+      "ended_at": "2026-11-24T09:32:59.120884+00:00",
+      "http_status": 201,
+      "response_bytes": 1897
+    },
+    {
+      "operation": "metadata",
+      "status": "ok",
+      "started_at": "2026-11-24T09:33:10.200444+00:00",
+      "ended_at": "2026-11-24T09:33:12.935094+00:00",
+      "http_status": 200,
+      "response_bytes": 12865
+    },
+    {
+      "operation": "download_file",
+      "status": "ok",
+      "started_at": "2026-11-24T09:33:24.304258+00:00",
+      "ended_at": "2026-11-24T09:33:27.501965+00:00",
+      "http_status": 200,
+      "response_bytes": 588
+    }
+  ],
+  "request_counts": {
+    "initiate_download": 1,
+    "poll_download": 1,
+    "metadata": 1,
+    "download_file": 1
+  },
+  "remaining_api": 1,
+  "remaining_file": 0,
+  "initial_metadata_usage_id": 2,
+  "old_binding_preserved": true,
+  "schema_recheck_persisted": 1,
+  "initial_owner_result": {
+    "event": "directed_run_finished",
+    "ran": true,
+    "status": "blocked",
+    "error": "provider_error",
+    "receipt": {
+      "schema_version": "lead-collection.v1",
+      "execution_id": "71b00958-bef4-5a08-b557-600c55e11631",
+      "task_id": "77954473-28b2-5b8d-8875-dbf16b5157aa",
+      "plan_id": "77954473-28b2-5b8d-8875-dbf16b5157aa",
+      "scope_hash": "813aa460eccdfd3e4e61a401a4fa13cdba8066c57f87e8250eeeacd73c2beeff",
+      "authorization_id": "acra_c_download_00d5d438-82fe-58ce-afc7-df4d942bd385",
+      "status": "blocked",
+      "actual_requests": 5,
+      "processed_records": 0,
+      "known_total_records": null,
+      "synthetic": false
+    }
+  }
+}

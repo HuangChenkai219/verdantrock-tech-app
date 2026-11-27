@@ -178,6 +178,8 @@ def base_result(status):
 
 
 def execute():
+    from ..multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if (OUT/'intent.json').exists():raise ValueError('attempt_already_consumed')
     p,owner,network,end=preflight()
     if PAYLOAD.exists():raise ValueError('capture_target_not_fresh')
@@ -206,6 +208,8 @@ def execute():
 
 
 def child(token):
+    from ..multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     p,owner,network,end=preflight();intent=load(OUT/'intent.json')
     if (not isinstance(token,str) or len(token)>128 or not hmac.compare_digest(intent['nonce_sha256'],sha256(token.encode()).hexdigest())
         or intent['owner_sha256']!=sha256((OUT/'owner-approval.json').read_bytes()).hexdigest()

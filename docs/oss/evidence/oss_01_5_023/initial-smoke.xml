@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="7.345" timestamp="2026-11-24T13:51:36.281882+08:00" hostname="HUANG219"><testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_pilot_confirmation_records_three_decisions_atomically" time="0.875" /><testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_readiness_stages_only_a_disabled_plan_and_audits_owner_scope" time="2.071"><failure message="PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\oss01523-smoke\\test_acra_readiness_stages_onl0\\project\\data\\test_tmp\\d1_3_1ecb89f4-8c20-4dd2-8689-ab3d69a07dd6\\acra-c-pilot-build-yd37l_5j\\acra-c-pilot-candidates.sqlite3'">scripts\dev_acra_c_readiness.py:93: in provision_stores
+    if source.exists():source.rename(path)
+                       ^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\pathlib\__init__.py:1076: in rename
+    os.rename(self, target)
+E   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\oss01523-smoke\\test_acra_readiness_stages_onl0\\project\\data\\test_tmp\\d1_3_1ecb89f4-8c20-4dd2-8689-ab3d69a07dd6\\acra-c-pilot-build-yd37l_5j\\acra-c-pilot-candidates.sqlite3' -&gt; 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\oss01523-smoke\\test_acra_readiness_stages_onl0\\project\\data\\test_tmp\\d1_3_1ecb89f4-8c20-4dd2-8689-ab3d69a07dd6\\acra-c-pilot-candidates.sqlite3'
+
+During handling of the above exception, another exception occurred:
+D:\Python\Lib\shutil.py:701: in _rmtree_unsafe
+    os.unlink(fullname)
+E   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\oss01523-smoke\\test_acra_readiness_stages_onl0\\project\\data\\test_tmp\\d1_3_1ecb89f4-8c20-4dd2-8689-ab3d69a07dd6\\acra-c-pilot-build-yd37l_5j\\acra-c-pilot-candidates.sqlite3'
+
+During handling of the above exception, another exception occurred:
+tests\test_owner_dev_bootstrap.py:238: in test_acra_readiness_stages_only_a_disabled_plan_and_audits_owner_scope
+    draft, stores = readiness.prepare(owner, connection)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\dev_acra_c_readiness.py:157: in prepare
+    stores=provision_stores(directory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\dev_acra_c_readiness.py:79: in provision_stores
+    with TemporaryDirectory(prefix='acra-c-pilot-build-',dir=directory) as temporary:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\tempfile.py:971: in __exit__
+    self.cleanup()
+D:\Python\Lib\tempfile.py:975: in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+D:\Python\Lib\tempfile.py:955: in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+D:\Python\Lib\shutil.py:852: in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+D:\Python\Lib\shutil.py:705: in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+D:\Python\Lib\tempfile.py:930: in onexc
+    _os.unlink(path)
+E   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\oss01523-smoke\\test_acra_readiness_stages_onl0\\project\\data\\test_tmp\\d1_3_1ecb89f4-8c20-4dd2-8689-ab3d69a07dd6\\acra-c-pilot-build-yd37l_5j\\acra-c-pilot-candidates.sqlite3'</failure></testcase><testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_readiness_refuses_existing_unowned_database" time="0.713" /></testsuite></testsuites>

@@ -12,7 +12,7 @@ import sqlite3
 from ..api.auth import ApiError
 from ..lead_collection.acra_csv import _pending, _pending_records, processing_sha, DATASET_ID
 from ..lead_collection.contracts import fingerprint
-from ..lead_collection.owner_csv import OwnerCsvReception, PROTOCOL
+from ..lead_collection.owner_csv import OwnerCsvReception, PROTOCOL, require_original_asset
 
 FIXED_PENDING = '7a19d2d5-013a-4d61-9885-bc42ddd7bda4'
 LEGACY_SUBJECT = '0f0cde22daf472be7ff2fbdc3ef36700caae8b6544d40b92dc9a38b0336ced49'
@@ -28,12 +28,17 @@ class OwnerBusiness:
         self.pending_id = pending_id
         self.runtime = None
 
-    def _original(self, con=None):
+    def _original(self, con=None, *, verify_original=False):
         row, value = _pending(self.management, self.pending_id, con)
         if not value['synthetic'] and self.pending_id != FIXED_PENDING:
             raise ApiError('owner_source_outside_scope', 403)
         records, grant, config = _pending_records(value, self.config_dir)
         if not records: raise ApiError('csv_no_candidates', 422)
+        if verify_original:
+            try:
+                require_original_asset(self.root, value)
+            except ValueError as exc:
+                raise ApiError(str(exc), 409) from None
         return row, value, records, grant, config
 
     def _subject(self, payload, con=None):
@@ -150,18 +155,19 @@ class OwnerBusiness:
                         or payload.get('external_requirement')!='no_external_dual_identified'):
                     raise ApiError('owner_source_declaration_required',403)
                 # No client-supplied boolean can override an explicit external requirement.
-                _, original, _, grant, _ = self._original(con)
+                _, original, _, grant, _ = self._original(con, verify_original=True)
                 if original.get('external_dual_required') or getattr(grant,'external_dual_required',False):
                     raise ApiError('external_dual_review_required',403)
             elif action=='seal':
                 decision=self._latest_decision('source_review',sha)
                 if decision is None: raise ApiError('owner_source_review_required',403)
                 self.runtime.validate_decision(con,decision['id'],'source_review',sha,actor)
+                self._original(con, verify_original=True)
             elif action=='worker_execution':
                 seals=self._valid_seals(subject['id'])
                 if not seals: raise ApiError('owner_seal_required',403)
                 source=OwnerCsvReception(self.management,seals[-1]['id'],config_dir=self.config_dir,runtime=self.runtime)
-                source._validate(con)
+                source._validate(con, verify_original=True)
                 refs=self._configuration_refs(con)
                 if payload.get('configuration_refs')!=refs:raise ApiError('configuration_changed',409)
             else: raise ApiError('invalid_input',422)
@@ -222,14 +228,14 @@ class OwnerBusiness:
             source=self._latest_decision('source_review',sha)
             if source is None: raise ApiError('owner_source_review_required',403)
             self.runtime.validate_decision(con,source['id'],'source_review',sha,actor)
-            row,v,records,grant,_=self._original(con)
+            row,v,records,grant,_=self._original(con, verify_original=True)
             sealed=dict(version=1,protocol=PROTOCOL,origin='synthetic_owner_csv' if v['synthetic'] else 'owner_reviewed_official_csv',
                 synthetic=v['synthetic'],source_version=v['source_version'],dataset_id=DATASET_ID,source_request_id=row['id'],
                 captured_at=v['observed_at'],retention_until=v['retention_until'],owner_policy_id=policy['id'],
                 owner_subject_id=subject['id'],source_decision_id=source['id'],seal_decision_id=payload['decision_id'],
                 csv_evidence={k:v[k] for k in ('file_sha256','projection_sha256','bytes','metadata','source_authenticity')},
                 sealed_by=actor.employee_id,rows=[dict(registry=r.model_dump(mode='json'),grant=grant.model_dump(mode='json')) for r in records],
-                statistics=v['statistics'],new_real_collection=not v['synthetic'],external_requests_by_reception=0,production_authorized=False)
+                statistics=v['statistics'],new_real_collection=False,external_requests_by_reception=0,production_authorized=False)
             natural='owner-csv:'+subject['id']+':'+payload['decision_id']
             old=con.execute("SELECT * FROM objects WHERE kind='acra_observation_seal' AND natural_key=?",(natural,)).fetchone()
             if old:return self.management._row(old)
@@ -253,7 +259,7 @@ class OwnerBusiness:
         if not seals:raise ApiError('owner_seal_required',403)
         source=OwnerCsvReception(self.management,seals[-1]['id'],config_dir=self.config_dir,runtime=self.runtime)
         database=self.root/'leads.sqlite3'
-        with source.admission_guard():
+        with source.admission_guard(verify_original=True):
             con=source._admission_con
             if con.execute("SELECT 1 FROM objects WHERE kind='lifecycle_recovery'").fetchone():raise ApiError('management_recovery_required',403)
             with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as target:

@@ -1,0 +1,1320 @@
+{
+  "schema_version": 1,
+  "scope": "审计局部LRI-F编号；唯一历史问题仍为docs/d6/issues.json，本轮不修改其ID/状态",
+  "findings": [
+    {
+      "id": "LRI-F01",
+      "severity": "P0",
+      "title": "真实 Provider 尚未组成当前治理 Worker 的完整执行能力",
+      "sources": [
+        "overture",
+        "osm",
+        "google_places",
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D6-PROVIDER-CONTRACT",
+        "D23-03"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/worker/service.py",
+          "symbol": "_provider_gate",
+          "line": 38
+        },
+        {
+          "path": "src/verdantrock_leads/worker/execution_fence.py",
+          "symbol": "ExecutionFence",
+          "line": 102
+        },
+        {
+          "path": "scripts/d24_environment.py",
+          "symbol": "services",
+          "line": 30
+        },
+        {
+          "path": "src/verdantrock_leads/worker/received_acra_provider.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D6-PROVIDER-CONTRACT",
+        "D23-03"
+      ],
+      "evidence": [
+        "worker-gate",
+        "fence",
+        "dev",
+        "received-provider"
+      ],
+      "root_cause_category": "WORKER",
+      "root_cause": "ExecutionFence 精确限定 FixtureRoute/SyntheticTransport；其他注册器是受控文件/历史包，不是持续实时来源。D24已修好合成宿主，不能重新说fixture也没装配。",
+      "business_impact": "阻止获准后的持续真实执行；已有离线成功不弥补该缺口。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "在原 Worker/OwnerRuntime/UsageLedger 下按一个来源逐步组成真实执行能力；保持默认拒绝，禁止放宽类型检查作为“修复”。",
+      "dependencies": "F05/F06及来源协议",
+      "acceptance_criteria": "同一批准scope、原Run/Operation/Usage，发送前预留、交接可证、UNKNOWN保留；目标receipt与UI均能追溯。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F02",
+      "severity": "P0",
+      "title": "旧来源执行与现代统一预算权威尚未取得完整接管证明",
+      "sources": [
+        "overture",
+        "osm",
+        "google_places",
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D6-PROVIDER-CONTRACT"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/multi_source/cli.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/service.py",
+          "symbol": "search_source",
+          "line": 82
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/usage.py",
+          "symbol": "_require_legacy_writer",
+          "line": 23
+        },
+        {
+          "path": "src/verdantrock_leads/search_planning/executor.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/overture.py",
+          "symbol": "OvertureSource",
+          "line": 11
+        },
+        {
+          "path": "src/verdantrock_leads/worker/usage_governance.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/worker/queue_guard.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D6-PROVIDER-CONTRACT"
+      ],
+      "evidence": [
+        "legacy-cli",
+        "legacy-service",
+        "legacy-usage",
+        "scheduler-old",
+        "legacy-overture",
+        "usage",
+        "queue"
+      ],
+      "root_cause_category": "BUDGET",
+      "root_cause": "旧CLI/planning调用search_source；原leads库历史provider_usage与治理worker库是不同物理账本。旧写入保护只检查同库usage_governed_insert。Overture计一次逻辑提取，不等于统计全部S3 GET。",
+      "business_impact": "阻止真实执行统一预算和安全接管；不是已证明当前API正在绕过权限，也不否定P0-07旧Worker修复。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "冻结未经治理旧实时写入口或使其仅委托原受控路由；明确历史账本只读兼容，不新建第二账本，不相加重计、不重置旧24条Usage。",
+      "dependencies": "",
+      "acceptance_criteria": "逐入口证明未批准不能发送/写入，批准后统一provider_usage和Operation；底层每次请求与资源边界可核对；旧只读正常。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F03",
+      "severity": "P0",
+      "title": "已有 BusinessIngress 不代表正式非空业务库已接管",
+      "sources": [
+        "sg_acra",
+        "overture",
+        "osm"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D6-MULTISOURCE-INGRESS",
+        "ACRA-CSV-REAL-ADMISSION"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/lead_collection/business_ingress.py",
+          "symbol": "BusinessIngress",
+          "line": 20
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/osm_ingress.py",
+          "symbol": "OsmIngress",
+          "line": 11
+        },
+        {
+          "path": "src/verdantrock_leads/worker/batch_commit.py",
+          "symbol": "commit_batch",
+          "line": 6
+        },
+        {
+          "path": "src/verdantrock_leads/worker/batch_commit.py",
+          "symbol": "recover_committed_batch",
+          "line": 40
+        },
+        {
+          "path": "src/verdantrock_leads/models.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D6-MULTISOURCE-INGRESS",
+        "ACRA-CSV-REAL-ADMISSION"
+      ],
+      "evidence": [
+        "business",
+        "osm-ingress",
+        "commit",
+        "recover",
+        "models"
+      ],
+      "root_cause_category": "BUSINESS_INGRESS",
+      "root_cause": "ACRA received初始化要求空隔离库；receipt固定isolated_business/production_authorized=false。主库已有5主体7候选，不能直接套用空库初始化。真实Overture没有等价通用BusinessIngress路径。",
+      "business_impact": "阻止正式入库；已完成的D8真实隔离入库仍有效。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "先定义唯一目标路径/权威及隔离与正式标准；在副本设计原数据结构的最小增量绑定和来源特定写入，再单独审批正式启用。禁止删除历史数据满足空库条件。",
+      "dependencies": "F01/F05/F06",
+      "acceptance_criteria": "保留旧ID/历史/预留，目标行和receipt原子提交；重启原Key恢复、无重复；正式授权和目标identity明确。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F04",
+      "severity": "P0",
+      "title": "历史数据与当前桌面工作区、目标路径未形成同一业务闭环",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/lead_collection/service.py",
+          "symbol": "LeadCollectionService",
+          "line": 19
+        },
+        {
+          "path": "src/verdantrock_leads/api/app.py",
+          "symbol": "create_app",
+          "line": 137
+        },
+        {
+          "path": "desktop/src/api/ConnectedDatabasePage.tsx",
+          "symbol": "operation:\"leads\"",
+          "line": 33
+        },
+        {
+          "path": "scripts/d24_environment.py",
+          "symbol": "services",
+          "line": 30
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "read",
+        "api",
+        "desktop-db",
+        "dev"
+      ],
+      "root_cause_category": "STORAGE",
+      "root_cause": "当前DEV_LOCAL 667...与历史data及D8/D20为不同物理工作区；当前leads表为空。读取门禁按scope与字段许可投影，不能任意切到历史数据库。",
+      "business_impact": "阻止当前页面看到已获准正式入库的真实线索；不能据此认定历史记录丢失或列表API坏了。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "将获准的同一Worker、Management、Target及桌面连接绑定成一套可解释权威；保留日常DEV_LOCAL隔离，不直接改指针冒充正式接管。",
+      "dependencies": "F03/F05",
+      "acceptance_criteria": "从该桌面创建任务→原Run/targetreceipt→相同会话列表/详情/来源/重开读回；权限不足时正确隐藏。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F05",
+      "severity": "P0",
+      "title": "真实 Owner 与执行/写入授权不能由 DEV_LOCAL 代替",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "ACRA-CSV-REAL-ADMISSION"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/lead_collection/owner_csv.py",
+          "symbol": "OwnerCsvReception",
+          "line": 15
+        },
+        {
+          "path": "src/verdantrock_leads/management/owner_business.py",
+          "symbol": "recover",
+          "line": 204
+        },
+        {
+          "path": "src/verdantrock_leads/api/app.py",
+          "symbol": "create_app",
+          "line": 137
+        },
+        {
+          "path": "docs/acceptance/d-series/D22_ACCEPTANCE.md",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "ACRA-CSV-REAL-ADMISSION"
+      ],
+      "evidence": [
+        "owner-csv",
+        "owner-business",
+        "api",
+        "d22"
+      ],
+      "root_cause_category": "AUTHORIZATION",
+      "root_cause": "Single Owner代码存在，历史真实登记/政策/封存未完成；本轮未读私密身份或启动宿主，当前有效性不能凭历史假定。",
+      "business_impact": "阻止真实执行和正式入库，是必要授权边界，不是应删除的代码缺陷。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "否",
+      "recommendation": "由唯一负责人本人通过原可信Windows宿主完成必要登记/当前政策及精确范围批准；审计不代签、不收PIN/密码、不增加第二管理员。",
+      "dependencies": "一次集中明确范围批准；身份仍由本人操作",
+      "acceptance_criteria": "原身份验证、policy revision、批准subject/hash、有效时间及操作回执可复核；未批准默认拒绝。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F06",
+      "severity": "P0",
+      "title": "候选来源准入与当前数据权利未取得可执行证据",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/b2b_sources/catalog.py",
+          "symbol": "Supplier",
+          "line": 21
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/router.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/business_ingress.py",
+          "symbol": "BusinessIngress",
+          "line": 20
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/bridges.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "catalog",
+        "router",
+        "business",
+        "bridges"
+      ],
+      "root_cause_category": "DATA_RIGHTS",
+      "root_cause": "23条候选enabled=false、runtime_enabled=false、请求/费用上限0。内部使用不自动授予外部网站数据许可、保留/导出权或当前版本权利。",
+      "business_impact": "阻止获准范围以外真实获取与正式入库；不把这23条改为“已启用”。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "按试点来源冻结产品/数据集/版本/字段/用途/国家/保留/署名/预算，复用原RightsGrant和Owner批准。未用来源继续关闭。",
+      "dependencies": "负责人选择试点来源及用途",
+      "acceptance_criteria": "每个实际接收字段有当前权利投影；到期、撤销、字段不足时拒绝；未知不当作允许。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F07",
+      "severity": "P0",
+      "title": "ACRA Datastore 曾响应但严格协议未形成可接收包",
+      "sources": [
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D13-DATASTORE-TRIAL",
+        "D14-REAL-RESPONSE-SCHEMA",
+        "D12-CURRENT-ACRA-PROTOCOL"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "docs/acceptance/d-series/D14_ACCEPTANCE.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "docs/acceptance/d-series/D17_ACCEPTANCE.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/acra_datastore.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/acra_reception.py",
+          "symbol": "CapturePolicy",
+          "line": 43
+        },
+        {
+          "path": "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py",
+          "symbol": "FilteredDownloadClient",
+          "line": 184
+        }
+      ],
+      "historical_record": [
+        "D13-DATASTORE-TRIAL",
+        "D14-REAL-RESPONSE-SCHEMA",
+        "D12-CURRENT-ACRA-PROTOCOL"
+      ],
+      "evidence": [
+        "d14",
+        "d17",
+        "datastore",
+        "acra-receive",
+        "filtered"
+      ],
+      "root_cause_category": "SCHEMA",
+      "root_cause": "D14已HTTP200/2527字节/records7，但response_schema_stopped，原文未保留；无法定位具体字段条件。Filtered Download曾成功是另一条协议，不能套六回执伪造Datastore证明。",
+      "business_impact": "阻止该Datastore批次获取后标准化及正式入库；不阻止另选合法人工CSV/Filtered试点。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "优先选择证据更成熟的CSV/Filtered；如继续Datastore，先限定原协议诊断字段，再取得新批准的单次响应与必要脱敏差异证据，不能凭猜测放宽schema。",
+      "dependencies": "F05/F06；NEEDS_AUTHORIZED_REAL_VALIDATION",
+      "acceptance_criteria": "实际字段/数据集/过滤/完整性/版本通过；失败保持原分类、未知候选数不补零；新请求独立批准。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F08",
+      "severity": "P0",
+      "title": "真实用户 CSV 尚未完成当前 Single Owner→原Worker闭环",
+      "sources": [
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "ACRA-CSV-REAL-ADMISSION"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/lead_collection/acra_csv.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/owner_csv.py",
+          "symbol": "OwnerCsvReception",
+          "line": 15
+        },
+        {
+          "path": "src/verdantrock_leads/worker/owner_csv_provider.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/management/owner_business.py",
+          "symbol": "recover",
+          "line": 204
+        },
+        {
+          "path": "desktop/src/api/AcraCsvPanel.tsx",
+          "symbol": "export",
+          "line": 16
+        }
+      ],
+      "historical_record": [
+        "ACRA-CSV-REAL-ADMISSION"
+      ],
+      "evidence": [
+        "csv",
+        "owner-csv",
+        "owner-provider",
+        "owner-business",
+        "desktop-csv"
+      ],
+      "root_cause_category": "AUTHORIZATION",
+      "root_cause": "D20收到45,802,100字节文件并接收3观察，不是本次联网。历史2个已见UEN+1未见不能直接当1个新客户；D22未真实封存/执行，当前目标库为空。",
+      "business_impact": "阻止该真实文件正式入库；CSV解析与原Worker适配代码已存在，不应重写。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "核验当前文件版本、用途/保留与处理hash，使用原Single Owner subject→seal→publication→Worker→targetreceipt；首次仅隔离业务闭环，正式另按F03。",
+      "dependencies": "F03/F05/F06",
+      "acceptance_criteria": "Usage N/A且maximum_requests=0；同一Run/Operation/文件SHA、UEN和receipt，复核/重开可见；不制造6个HTTP回执。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F09",
+      "severity": "P0",
+      "title": "新加坡 OSM 缺少当前合格有界来源包",
+      "sources": [
+        "osm"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D10-SG-OSM-EXTERNAL",
+        "D10-REAL-ODBL-E2E",
+        "D10-ODBL-CLI",
+        "D13-BBBIKE-SG-ASSET"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "docs/acceptance/lead-collection/TASK5_1_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "docs/acceptance/d-series/D10_REAL_TRIAL_RESULT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/osm_pbf.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/worker/osm_package_provider.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/osm_ingress.py",
+          "symbol": "OsmIngress",
+          "line": 11
+        }
+      ],
+      "historical_record": [
+        "D10-SG-OSM-EXTERNAL",
+        "D10-REAL-ODBL-E2E",
+        "D10-ODBL-CLI",
+        "D13-BBBIKE-SG-ASSET"
+      ],
+      "evidence": [
+        "task51",
+        "d10",
+        "osm-pbf",
+        "osm-provider",
+        "osm-ingress"
+      ],
+      "root_cause_category": "PROVIDER_INTEGRATION",
+      "root_cause": "Task5.1 HTTP504；D10另一次35秒超时且是否到达未知，两者都无SG合格包。BBBike目录约37MB超过原32MiB cap，已有PBF解析器不代表资产合格。",
+      "business_impact": "阻止SG真实获取/真实ODbL正式闭环；MY27要素不代表SG成功。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "选明确授权的小区域PBF或新一次有界Overpass，保持许可/版本/hash/范围/大小；旧授权不可复用。超额方案先由负责人批准，不改cap掩盖。",
+      "dependencies": "F01/F05/F06",
+      "acceptance_criteria": "合格SG包通过完整性/ODbL/current rights→原Worker→独立ODbL receipt→页面许可投影，重复0新增。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F10",
+      "severity": "P0",
+      "title": "Overture Places 实际资产接收和受控执行仍比Reader替换优先",
+      "sources": [
+        "overture"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D6-MULTISOURCE-INGRESS"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/providers.py",
+          "symbol": "OvertureAdapter",
+          "line": 30
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/overture.py",
+          "symbol": "OvertureSource",
+          "line": 11
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py",
+          "symbol": "select_local_records",
+          "line": 54
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/overture_controlled/parquet.py",
+          "symbol": "batches",
+          "line": 114
+        },
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D6-MULTISOURCE-INGRESS"
+      ],
+      "evidence": [
+        "providers",
+        "legacy-overture",
+        "locator",
+        "parquet",
+        "prototype"
+      ],
+      "root_cause_category": "PROVIDER_INTEGRATION",
+      "root_cause": "原nativeS3读取有真实历史，但当前受控区域资产与准确底层请求计量/Places Schema/目标路径没有完整真实闭环。R1/R2 division为行政区样本，不能证明Places。",
+      "business_impact": "阻止当前受控真实获取和自动正式入库；移植四函数不能解决资产/权利/治理。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "先固定release、Places文件/hash/schema/区域/许可/预算和原Worker交接；保留既有有界Reader。获得真实Places证据后才评估局部schema助手。",
+      "dependencies": "F01/F03/F06",
+      "acceptance_criteria": "相同文件和过滤条件可追溯；区域无遗漏/误包含解释、原始行数和解码cap；原Run/receipt/Usage一致。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F11",
+      "severity": "P0",
+      "title": "Google 当前可用性和企业内容持久化不等于历史IDs成功",
+      "sources": [
+        "google_places"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/multi_source/google_places.py",
+          "symbol": "GooglePlaces",
+          "line": 48
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/service.py",
+          "symbol": "search_source",
+          "line": 82
+        },
+        {
+          "path": "docs/acceptance/lead-collection/TASK3_2_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/api/source_routes.py",
+          "symbol": "install",
+          "line": 9
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "google",
+        "legacy-service",
+        "task32",
+        "source-api"
+      ],
+      "root_cause_category": "DATA_RIGHTS",
+      "root_cause": "当前配置关闭；历史Text Search成功只证明当时20个ID。本轮不查看Key、不请求Billing；字段/费用估算为代码历史值。IDs-only是保存策略，不是丢字段bug。",
+      "business_impact": "阻止Google真实获取及企业内容正式入库；Google不是SG首闭环必选依赖。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "若确需Google，单独确认当前产品条款/账号/Billing/预算/field mask/保留与署名；只在许可范围执行一次新验证。不能用开源scraper绕过。",
+      "dependencies": "可选分支，不阻塞CSV试点",
+      "acceptance_criteria": "新批准请求与实际费用/Usage相连；ID与内容保存分别验收，未经许可内容不进CRM。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F12",
+      "severity": "P0",
+      "title": "其他12来源族是研究/候选，不是已有全球运行能力",
+      "sources": [
+        "amap",
+        "baidu_maps",
+        "cn_registry",
+        "my_cidb",
+        "id_ahu",
+        "vn_registry",
+        "th_dbd",
+        "kompass",
+        "opencorporates",
+        "foursquare",
+        "dnb",
+        "uk_companies_house"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/b2b_sources/catalog.py",
+          "symbol": "Supplier",
+          "line": 21
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/router.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "catalog",
+        "router"
+      ],
+      "root_cause_category": "PROVIDER_INTEGRATION",
+      "root_cause": "配置目录列出产品和可用性研究；未发现完整该来源Adapter、真实回执或Worker接线。14国配置不构成14国来源覆盖。",
+      "business_impact": "阻止这些来源真实获取和正式入库；不作为已实现4来源的统一故障。",
+      "blocks_real_fetch": true,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "按国家需求只选一个具有明确权利和成本价值的产品，先协议契约、最小Adapter与映射，再接原Worker。无价值产品继续停用。",
+      "dependencies": "首个SG闭环稳定后；F05/F06",
+      "acceptance_criteria": "每个选中来源获得独立真实获取、字段/身份/许可、Worker和targetreceipt、UI回读；不能只验配置存在。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F13",
+      "severity": "P0",
+      "title": "自动调度合成闭环不能证明每日真实净新增",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D23-03"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/worker/runtime.py",
+          "symbol": "Worker",
+          "line": 48
+        },
+        {
+          "path": "src/verdantrock_leads/worker/execution_fence.py",
+          "symbol": "ExecutionFence",
+          "line": 102
+        },
+        {
+          "path": "desktop/src/api/CollectionControlPanel.tsx",
+          "symbol": "export",
+          "line": 17
+        },
+        {
+          "path": "src/verdantrock_leads/api/collection_control_routes.py",
+          "symbol": "install",
+          "line": 13
+        },
+        {
+          "path": "scripts/d24_environment.py",
+          "symbol": "services",
+          "line": 30
+        }
+      ],
+      "historical_record": [
+        "D23-03"
+      ],
+      "evidence": [
+        "runtime",
+        "fence",
+        "desktop-control",
+        "collection-api",
+        "dev"
+      ],
+      "root_cause_category": "SCHEDULER",
+      "root_cause": "D25/D26已具备原Run暂停继续停止/急停合成证据；当前daily有13run但不能作为真实来源净新增。缺少被许可来源的长期真实执行和业务结果口径。",
+      "business_impact": "阻止持续自动采集验收；不能再重做已通过Worker架构。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": true,
+      "blocks_automatic_collection": true,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "来源闭环后仅补自动到期、手动派发、暂停/恢复/停止、急停及原Key对账的真实受控集成；新记录/重复/待复核/未知分别计数。",
+      "dependencies": "F01–F10适用项完成后",
+      "acceptance_criteria": "至少跨预定时隙与重启证据，零重复/超预算；UNKNOWN锁保留；每条净新增追溯targetreceipt和来源。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F14",
+      "severity": "P1",
+      "title": "旧 ACRA batch 与新跨库恢复不能混认同一完成事实",
+      "sources": [
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
+          "symbol": "execute_batch",
+          "line": 107
+        },
+        {
+          "path": "src/verdantrock_leads/worker/batch_commit.py",
+          "symbol": "commit_batch",
+          "line": 6
+        },
+        {
+          "path": "src/verdantrock_leads/worker/batch_commit.py",
+          "symbol": "recover_committed_batch",
+          "line": 40
+        },
+        {
+          "path": "src/verdantrock_leads/management/publication.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/management/owner_business.py",
+          "symbol": "recover",
+          "line": 204
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "batch",
+        "commit",
+        "recover",
+        "publication",
+        "owner-business"
+      ],
+      "root_cause_category": "RECOVERY",
+      "root_cause": "旧acra_tasks jobs/calls与业务stage/终态是不同事务；新recover_committed_batch严格限定有本地目标receipt的路径。不能把旧job完成自动当新Worker/Usage结算。",
+      "business_impact": "影响失败后重复提交/重复计量判断；当前未运行重现或证明旧路径发生重复。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "接管选定旧入口时逐断点映射原job、Operation、Run与目标receipt；旧记录保持只读、UNKNOWN不退款；有完整receipt才补原检查点。",
+      "dependencies": "",
+      "acceptance_criteria": "提交前/后崩溃、重复恢复、权限撤销/租约过期均保留原ID且不重发；保持Worker→Management→Target。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F15",
+      "severity": "P1",
+      "title": "企业、注册主体、地点与工厂仍需独立证据关联",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D6-MULTISOURCE-INGRESS"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/models.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/relationships.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/b2b_sources/acra/service.py",
+          "symbol": "stage",
+          "line": 140
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/bridges.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D6-MULTISOURCE-INGRESS"
+      ],
+      "evidence": [
+        "models",
+        "relations",
+        "acra-stage",
+        "bridges"
+      ],
+      "root_cause_category": "IDENTITY_MATCHING",
+      "root_cause": "UEN、Place ID、OSM type/id、Overture id属于不同命名空间；名称/域名近似只能形成建议，现有关系复核有独立待核实状态。",
+      "business_impact": "影响真实线索质量和去重净新增，不允许地点数量冒充企业数。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "保留UEN精确身份，地点多址独立；建立证据充分才确认的运营/工厂关系。弱线索保持UNKNOWN，不重写已完成规则。",
+      "dependencies": "",
+      "acceptance_criteria": "同名不同法人不误并、一法人多地点不丢失、关联撤销保留审计；客户准入独立验证。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F16",
+      "severity": "P1",
+      "title": "ACRA SSIC命中不证明混凝土生产经营或有效客户",
+      "sources": [
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/b2b_sources/acra/service.py",
+          "symbol": "stage",
+          "line": 140
+        },
+        {
+          "path": "docs/acceptance/lead-collection/TASK5_2_4_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/enrichment/service.py",
+          "symbol": "EnrichmentService",
+          "line": 22
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "acra-stage",
+        "task524",
+        "enrich"
+      ],
+      "root_cause_category": "NORMALIZATION",
+      "root_cause": "历史2候选存在description_conflict/description_missing；当前7 staged，未获得对应实际工厂/生产/销售证据。",
+      "business_impact": "影响准入及销售用途；自动提升会制造虚假“有效线索”。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "登记身份、行业相关、生产设施、销售资格分层；复用现有field evidence/人工复核，官网需独立许可。",
+      "dependencies": "",
+      "acceptance_criteria": "SSIC只作为候选规则，证据来源/时间/字段许可可追溯；未知不提升。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F17",
+      "severity": "P1",
+      "title": "真实结果的当前Windows展示/导出验收仍缺独立证据",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "desktop/src/pages/leads/DatabasePage.tsx",
+          "symbol": "export { default }",
+          "line": 2
+        },
+        {
+          "path": "desktop/src/api/ConnectedDatabasePage.tsx",
+          "symbol": "operation:\"leads\"",
+          "line": 33
+        },
+        {
+          "path": "desktop/src/api/SourceWorkspace.tsx",
+          "symbol": "export",
+          "line": 17
+        },
+        {
+          "path": "desktop/src/api/client.ts",
+          "symbol": "export const api",
+          "line": 49
+        },
+        {
+          "path": "desktop/src-tauri/src/main.rs",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/api/app.py",
+          "symbol": "create_app",
+          "line": 137
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/service.py",
+          "symbol": "LeadCollectionService",
+          "line": 19
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "desktop-page",
+        "desktop-db",
+        "desktop-source",
+        "bridge-client",
+        "rust",
+        "api",
+        "read"
+      ],
+      "root_cause_category": "FRONTEND",
+      "root_cause": "真实渲染入口已有列表/详情/地点/来源/RBAC；D8历史Windows证明保留，当前真实新批次未执行。CLI受控CSV导出不等于所有来源桌面导出已验收。",
+      "business_impact": "影响负责人确认实际业务可用；静态路由/HTTP200不能代替原生回读。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "仅在获准同一目标入库后验证国家/地区/详情/采集时间/许可/复核/导出及重开；未接线动作保持未验证。",
+      "dependencies": "F03/F04",
+      "acceptance_criteria": "原生记录与原targetreceipt/Run一致；无Mock、跨国泄露或受限字段导出；不删除22页面。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F18",
+      "severity": "P2",
+      "title": "读取端先投影再Python筛选，有规模上限",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/lead_collection/service.py",
+          "symbol": "LeadCollectionService",
+          "line": 19
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/bridges.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/lead_collection/overture_bridge.py",
+          "symbol": "OvertureMapBridge",
+          "line": 44
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "read",
+        "bridges",
+        "overture-read"
+      ],
+      "root_cause_category": "INTERNAL_CODE",
+      "root_cause": "query先取得受许可views再筛选/分页，MapBridge读取READ_CAP+1并partial。不能把page limit当数据库级流式全量查询。",
+      "business_impact": "影响大规模读取效率/完整计数；现阶段不证明数据丢失。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "真实数据量增长后再对权限投影安全前提下的索引/SQL下推做有界基准；不为性能引入第二数据库。",
+      "dependencies": "",
+      "acceptance_criteria": "受限字段无法通过计数/排序泄露，partial和total未知语义保留；同scope输出一致。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F19",
+      "severity": "P1",
+      "title": "跨来源契约存在多代模型，生产字段映射尚未全覆盖",
+      "sources": [
+        "all"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D6-PROVIDER-CONTRACT"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "src/verdantrock_leads/providers.py",
+          "symbol": "adapt_overture",
+          "line": 101
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/google_places.py",
+          "symbol": "GooglePlaces",
+          "line": 48
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/osm.py",
+          "symbol": "OSMSource",
+          "line": 55
+        },
+        {
+          "path": "src/verdantrock_leads/b2b_sources/acra/service.py",
+          "symbol": "stage",
+          "line": 140
+        },
+        {
+          "path": "src/verdantrock_leads/worker/received_acra_provider.py",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/models.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D6-PROVIDER-CONTRACT"
+      ],
+      "evidence": [
+        "adapt",
+        "google",
+        "legacy-osm",
+        "acra-stage",
+        "received-provider",
+        "models"
+      ],
+      "root_cause_category": "NORMALIZATION",
+      "root_cause": "PlaceRecord/Candidate、ACRAEnterprise与ProviderBatch并存，各有许可及身份差异；不能只统一名称字段就宣称全来源契约完成。",
+      "business_impact": "影响字段版本/许可传递、真实来源交接与正式入库完整性。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": true,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "只给首批试点补显式边界映射，保留原来源ID/版本/权益/原始证据；所有来源状态逐行记录，避免全架构重构。",
+      "dependencies": "",
+      "acceptance_criteria": "同一来源样本从输入到DTO到receipt到UI关键字段/精度/身份/许可一致；缺字段明确UNKNOWN。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F20",
+      "severity": "P3",
+      "title": "Reader开源替换暂无已证明净维护收益",
+      "sources": [
+        "overture"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py",
+          "symbol": "select_local_records",
+          "line": 54
+        },
+        {
+          "path": "src/verdantrock_leads/multi_source/overture_controlled/parquet.py",
+          "symbol": "batches",
+          "line": 114
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "prototype",
+        "locator",
+        "parquet"
+      ],
+      "root_cause_category": "INTERNAL_CODE",
+      "root_cause": "32项为隔离原型历史结果；四函数56行移植伴随适配，strict/inclusive、NULL与解码界限不同，性能未显示优势、已退役生产行数0。",
+      "business_impact": "不阻塞真实闭环；强行替换反而增加语义风险。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": false,
+      "needs_supplier": "条件性",
+      "recommendation": "暂停以替换Reader为目标的生产接管；仅在明确GeoParquet输出/schema需求时复用小助手并登记固定Commit/版权。",
+      "dependencies": "",
+      "acceptance_criteria": "净删除维护代码且同条件输出/资源/许可安全不退化，否则保留现有实现。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "离线定向开发与隔离测试先行；真实闭环另授权"
+    },
+    {
+      "id": "LRI-F21",
+      "severity": "P1",
+      "title": "生产Arrow安全遗留不能用候选原型通过代替整改",
+      "sources": [
+        "overture"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R2_SECURITY_SUPPLY_CHAIN_REPORT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": "本轮跨链路审计观察，不变更唯一问题台账",
+      "evidence": [
+        "r2",
+        "prototype"
+      ],
+      "root_cause_category": "INTERNAL_CODE",
+      "root_cause": "历史R2已记录23.0.1安全问题及26候选兼容/供应链边界；生产约束仍<24。本轮未联网更新漏洞扫描，不能宣称新零漏洞。",
+      "business_impact": "影响未来不可信真实Parquet处理准入，不是本轮修改依赖许可。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "单独批准最小生产依赖安全兼容任务；继承固定wheel/原型/内部使用策略，重点安全与实际native依赖，不恢复无关商业字体关键路径。",
+      "dependencies": "独立安全任务；不启动R3-04-03",
+      "acceptance_criteria": "最新供应商证据、可信输入边界、精确依赖/兼容回归及回退通过；负责人批准后才改生产锁。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    },
+    {
+      "id": "LRI-F22",
+      "severity": "P2",
+      "title": "历史外部失败根因仍不能补猜",
+      "sources": [
+        "osm",
+        "sg_acra"
+      ],
+      "countries": "SG优先；按来源适用范围",
+      "historical_issue_ids": [
+        "D11-PAST-TIMEOUT-ROOT-CAUSE",
+        "D14-REAL-RESPONSE-SCHEMA"
+      ],
+      "status": "OPEN / 需后续授权实施或验证",
+      "functions": [
+        {
+          "path": "docs/acceptance/d-series/D10_REAL_TRIAL_RESULT.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "docs/acceptance/d-series/D14_ACCEPTANCE.md",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "docs/acceptance/lead-collection/TASK5_1_ACCEPTANCE_REPORT.md",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "historical_record": [
+        "D11-PAST-TIMEOUT-ROOT-CAUSE",
+        "D14-REAL-RESPONSE-SCHEMA"
+      ],
+      "evidence": [
+        "d10",
+        "d14",
+        "task51"
+      ],
+      "root_cause_category": "UNKNOWN",
+      "root_cause": "OSM504只有网关类别；D10超时没有远端完成证据；D14 strict schema没有脱敏字段差异，均不能确定更细原因。",
+      "business_impact": "影响诊断效率，不能靠无授权重试获得“修复”。",
+      "blocks_real_fetch": false,
+      "blocks_formal_ingress": false,
+      "blocks_automatic_collection": false,
+      "needs_code": false,
+      "needs_external_authorization_or_credentials": true,
+      "needs_supplier": "条件性",
+      "recommendation": "新批准试验中保存有界安全阶段/错误分类/字段差异证据；旧失败原样保留，禁止重放旧授权。",
+      "dependencies": "",
+      "acceptance_criteria": "只确认有证据的根因；请求未知时保留预算/并发锁和原Key，不填零、不自动换端点。",
+      "uncertainty": "所有本次动态源健康/凭据/真实调用均未验证；不据此猜测具体外部故障",
+      "validation_required": "NEEDS_AUTHORIZED_REAL_VALIDATION"
+    }
+  ]
+}

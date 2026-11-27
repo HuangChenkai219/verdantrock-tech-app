@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\docs\acceptance\lead-collection\evidence\lri_02\runtime_snapshot.py", line 19, in <module>
+    for conn in psutil.net_connections(kind='tcp'):
+                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\psutil\__init__.py", line 2225, in net_connections
+    return _psplatform.net_connections(kind)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\.venv\Lib\site-packages\psutil\_pswindows.py", line 344, in net_connections
+    rawlist = cext.net_connections(_pid, families, types)
+RuntimeError: GetExtendedTcpTable failed

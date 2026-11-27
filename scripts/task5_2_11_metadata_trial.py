@@ -45,6 +45,8 @@ def prepare() -> dict:
 
 def execute(*, environment_authorized: bool = False) -> dict:
     """Check this task identity before delegating to the existing one-shot executor."""
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if (ROOT / 'claimed.json').exists() or (ROOT / 'call.json').exists():
         raise ValueError('metadata_trial_already_claimed')
     value = json.loads((ROOT / 'authorization_plan.json').read_text(encoding='utf-8'))

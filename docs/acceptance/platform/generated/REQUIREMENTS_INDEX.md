@@ -13,8 +13,8 @@
 | docs/architecture/adr/0006-storage-and-deployment-evolution.md | DATA-EVOLUTION |
 | docs/architecture/adr/README.md | COVERAGE-GOVERNANCE, WORKER-AUTHORITY, WORKER-RUNTIME |
 | docs/architecture/ARCHITECTURE_BASELINE.md | SOURCE-ACRA, ACRA-FILTERED, ACRA-BATCH, ACRA-VERSION, ACRA-PROMOTE, SOURCE-OSM, SOURCE-OSM-LOCAL, SOURCE-OVERTURE, OVERTURE-ADMISSION, SOURCE-GOOGLE, SOURCE-CATALOG, SOURCE-COMPARE, SOURCE-RELIABILITY, SOURCE-USAGE, PLAN-CATALOG, PLAN-GEOGRAPHY, PLAN-RULES, PLAN-EXECUTE, PLAN-STATS, SCAN-TILES, QUALITY-DEDUPE, QUALITY-CLASSIFY, QUALITY-REPORT, ENRICH-DISCOVER, ENRICH-PERMIT, ENRICH-EXTRACT, ENRICH-FIELD-REVIEW, ENRICH-SALES-ROWS, LEGACY-REVIEW, DATA-BACKUP, MAP-SAMPLE-IMPORT, ROUTER-PLAN, QUALITY-PROFILE |
-| docs/architecture/CONTRACTS.md | QUALITY-PROFILE |
-| docs/architecture/DATA_GOVERNANCE.md | DATA-RETENTION, SOURCE-COMMERCIAL |
+| docs/architecture/CONTRACTS.md | QUALITY-PROFILE, ACRA-C-ISOLATED-REVIEW |
+| docs/architecture/DATA_GOVERNANCE.md | DATA-RETENTION, SOURCE-COMMERCIAL, ACRA-C-ISOLATED-REVIEW |
 | docs/architecture/README.md | COVERAGE-GOVERNANCE |
 | docs/architecture/SYSTEM_ARCHITECTURE.md | COVERAGE-GOVERNANCE |
 | M1_CONTRACT_SPEC.md | ROUTER-PLAN |
@@ -355,6 +355,80 @@
 | docs/acceptance/oss/OSS-01.2-R2_TEST_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
 | docs/acceptance/oss/OSS-01.2-R3-00_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
 | docs/acceptance/oss/OSS-01.2-R3_GAP_MATRIX.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-01_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3_BUILD_PROVENANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3_BUILD_REPRODUCIBILITY_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-02_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-03_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-04_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-04_IMPLEMENTATION_PLAN.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-04-01_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-04_FONT_RIGHTS_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-STRATEGY-01_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-04_INTERNAL_USE_REPLAN.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/lead-collection/LEAD-REAL-INGRESS-AUDIT-01_ACCEPTANCE_REPORT.md | SOURCE-ACRA, ACRA-FILTERED, SOURCE-OSM, SOURCE-OVERTURE, SOURCE-GOOGLE, WORKER-RUNTIME, WORKER-BUDGET, WORKER-RETAINED-INGRESS |
+| docs/acceptance/lead-collection/LEAD-REAL-INGRESS-AUDIT-01_IMPLEMENTATION_ROADMAP.md | SOURCE-ACRA, ACRA-FILTERED, SOURCE-OSM, SOURCE-OVERTURE, SOURCE-GOOGLE, WORKER-RUNTIME, WORKER-BUDGET, WORKER-RETAINED-INGRESS |
+| docs/acceptance/lead-collection/LRI-01_ACCEPTANCE_REPORT.md | SOURCE-OVERTURE, SOURCE-OSM, SOURCE-GOOGLE, SOURCE-ACRA, WORKER-AUTHORITY, WORKER-RUNTIME, WORKER-BUDGET |
+| docs/acceptance/lead-collection/LRI-02_ACCEPTANCE_REPORT.md | SOURCE-ACRA, ACRA-FILTERED, SOURCE-ACRA-CSV, SOURCE-ACRA-RECEPTION, GOVERNANCE-SINGLE-OWNER, WORKER-RUNTIME, WORKER-AUTHORITY, WORKER-BUDGET, WORKER-RETAINED-INGRESS |
+| docs/acceptance/lead-collection/LRI-02_OWNER_AUTHORIZATION_REPORT.md | SOURCE-ACRA, ACRA-FILTERED, SOURCE-ACRA-CSV, SOURCE-ACRA-RECEPTION, GOVERNANCE-SINGLE-OWNER, WORKER-RUNTIME, WORKER-AUTHORITY, WORKER-BUDGET, WORKER-RETAINED-INGRESS |
+| docs/acceptance/d-series/D22-01_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKER-RUNTIME, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-02_EXE_RECOVERY_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-03_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKER-RUNTIME, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-03_EXACT_REBIND_PLAN.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKER-RUNTIME, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-03_TRUSTED_RUNTIME_PLAN.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKER-RUNTIME, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-03_STARTUP_WRITE_SCOPE.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKER-RUNTIME, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22_RELEASE_CANDIDATE_BUILD_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md | GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-BUILD-UNBLOCK_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| VERDANTROCK_PROJECT_MASTER_PLAN.md | COVERAGE-GOVERNANCE |
+| docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md | COVERAGE-GOVERNANCE |
+| docs/acceptance/platform/M0-D22-05-SYNC_ACCEPTANCE_REPORT.md | COVERAGE-GOVERNANCE |
+| docs/acceptance/platform/M0-BASELINE-GOVERNANCE_ACCEPTANCE_REPORT.md | COVERAGE-GOVERNANCE |
+| docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md | LEAD-RELATION-READ |
+| docs/acceptance/platform/M0-HISTORICAL-SOURCE-INTEGRITY_ACCEPTANCE_REPORT.md | COVERAGE-GOVERNANCE |
+| docs/acceptance/platform/OWNER-RESTORE-PREFLIGHT_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER |
+| docs/acceptance/oss/OSS-01.4-HTML-PARSER-ACCEPTANCE_REPORT.md | ENRICH-EXTRACT |
+| docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md | WORKSPACE-DEVELOPMENT, COLLECT-STANDING-DELEGATION |
+| docs/acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md | WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md | SOURCE-CATALOG |
+| docs/acceptance/oss/OSS-01.5.1-DOCUMENT-REGISTRATION-REPAIR_ACCEPTANCE_REPORT.md | COVERAGE-GOVERNANCE |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-02_ACCEPTANCE_REPORT.md | ENRICH-EXTRACT |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md | ENRICH-EXTRACT, WORKER-RUNTIME, WORKER-CHECKPOINT, WORKER-BUDGET, WORKER-RUN-PAUSE |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md | ENRICH-EXTRACT, ENRICH-PERMIT, WORKER-AUTHORITY, WORKER-RUNTIME, WORKER-BUDGET, ENRICH-FIELD-REVIEW |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-05_ACCEPTANCE_REPORT.md | SOURCE-ACRA-CSV, SOURCE-ACRA-RECEPTION, WORKER-RETAINED-INGRESS, GOVERNANCE-SINGLE-OWNER |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-06_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_ACCEPTANCE_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_CLOSEOUT_REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKER-AUTHORITY, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/global-leads/GLOBAL-07-SAFE-START-ACCEPTANCE-REPORT.md | GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT, WORKER-AUTHORITY |
+| docs/acceptance/oss/OSS-01.5.2_ACRA_C_PILOT_ACCEPTANCE_REPORT.md | SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, GOVERNANCE-SINGLE-OWNER |
+| docs/acceptance/oss/OSS-01.5.2.1_AUTHORIZATION_AND_LIVE_ACRA_ACCEPTANCE_REPORT.md | SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, GOVERNANCE-SINGLE-OWNER |
+| docs/acceptance/oss/OSS-01.5.2.2_WORKER_AUTHORIZATION_TRANSPORT_ACCEPTANCE_REPORT.md | SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.5.2.3_C_PILOT_READINESS_ACCEPTANCE_REPORT.md | SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.5.2.4_ACRA_METADATA_DISCOVERY_ACCEPTANCE_REPORT.md | SOURCE-ACRA, WORKER-AUTHORITY, GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.5.2.5_ACRA_FILTERED_DOWNLOAD_ACCEPTANCE_REPORT.md | SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, GOVERNANCE-SINGLE-OWNER, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.5.2.6_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, WORKER-HISTORY |
+| docs/acceptance/oss/OSS-01.5.2.7_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, WORKER-HISTORY |
+| docs/acceptance/oss/OSS-01.5.2.8_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, WORKER-HISTORY |
+| docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, SOURCE-ACRA-RECEPTION, WORKER-AUTHORITY, WORKER-HISTORY |
+| docs/acceptance/OSS-01.5.2.10_ACRA_VERSION_BINDING_RESEARCH_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, WORKER-AUTHORITY |
+| docs/architecture/adr/0007-acra-c-observed-content-binding.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, WORKER-AUTHORITY, COVERAGE-GOVERNANCE |
+| docs/acceptance/oss/OSS-01.5.2.11_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, WORKER-AUTHORITY, COVERAGE-GOVERNANCE |
+| docs/acceptance/oss/OSS-01.5.2.11_IMPLEMENTATION_BLUEPRINT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, WORKER-AUTHORITY |
+| docs/acceptance/oss/OSS-01.5.2.11_DATA_GOV_SG_INQUIRY_DRAFT.md | SOURCE-ACRA, ACRA-FILTERED |
+| docs/acceptance/oss/OSS-01.5.2.12_ACCEPTANCE_REPORT.md | ACRA-BATCH, ACRA-FILTERED, SOURCE-ACRA, WORKER-AUTHORITY |
+| docs/acceptance/oss/OSS-01.5.2.13_ACCEPTANCE_REPORT.md | ACRA-C-ISOLATED-REVIEW, ACRA-BATCH, WORKER-AUTHORITY |
+| docs/acceptance/oss/OSS-01.5.2.14_ACCEPTANCE_REPORT.md | ACRA-C-ISOLATED-REVIEW, WORKSPACE-DEVELOPMENT |
+| docs/acceptance/oss/OSS-01.5.2.15_ACCEPTANCE_REPORT.md | ACRA-C-ISOLATED-REVIEW |
+| docs/acceptance/oss/source-register.md | ACRA-C-ISOLATED-REVIEW |
+| docs/acceptance/oss/retention-policy-proposal.md | ACRA-C-ISOLATED-REVIEW |
+| docs/acceptance/oss/official-inquiry-draft.md | ACRA-C-ISOLATED-REVIEW |
+| docs/acceptance/oss/OSS-01.5.2.16_ACCEPTANCE_REPORT.md | ACRA-C-ISOLATED-REVIEW |
+| docs/acceptance/oss/OSS-01.5.2.16_OFFICIAL_INQUIRY_DRAFT.md | ACRA-C-ISOLATED-REVIEW |
+| docs/acceptance/platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md | ACRA-C-ISOLATED-REVIEW, WORKSPACE-DEVELOPMENT |
 
 ## 本对话明确要求
 
@@ -414,3 +488,31 @@
 | user:DOC-ARCHIVE-01 | 历史正式MD按系列／模块集中检索，保护原件、摘要、原结论与证据；新任务分类MD验收及索引维护，不自动提交。 负责人随后精确批准136份原件、37份文档、126处URL的唯一正文迁移；原保护基线不改，新增文档迁移证明核验原字节，不授予业务权限。 追加归档174份任务报告/配套MD；49份非报告保持原位，3份规范仅按另行批准适配6个URL，Owner运行政策不变。 |
 | user:OSS-01.2-R2 | 独立Windows Python3.14环境验证Arrow正式修复版、原生供应链、SPDX/SBOM及公开CVE，不改pyarrow<24、生产代码/数据库/治理/账本/发送围栏；报告集中归档，未知保持BLOCKED，不自动提交或生产接管。 |
 | user:OSS-01.2-R3-00 | 只核对当前Git/生产/历史保护基线、R2报告/650组件SBOM/关键证据，冻结构建来源/原生闭包/571资产许可缺口；不联网下载、不安装、不构建，不执行R3-01～04，阶段结束等待负责人确认，不提交Git。 |
+| user:OSS-01.2-R3-01 | 仅公开官方构建来源审计：核对精确Wheel、Git对象类型、专属CI及证明，评估重建但不完整编译；保留历史与生产，P-01至P-04分别判定，不自动执行R3-02，不提交Git。 |
+| user:OSS-01.2-R3-02 | 仅现有工具静态读取候选Wheel/68PE及有界递归依赖，记录真实归属、版本证据、原生CVE适用性和缺口；不安装/执行候选、不改生产或旧证据，不自动R3-03/04，不提交Git。 |
+| user:OSS-01.2-R3-03 | 仅固定候选链许可/资产审计：571项/569组、34PE、47未确认静态候选逐项追溯；区分商用许可、分发义务及实际履约；不安装/执行/整改/升级，不改旧证据，不自动R3-04，不提交Git。 |
+| user:OSS-01.2-R3-04 | 仅总体规划：继承R3-03许可证据及R3-01/02阻断，拆分字体、Microsoft DLL、实际原生依赖、商业分发履约四项中型任务；不执行子任务，不改变资产/生产/历史状态，不提交Git。 |
+| user:OSS-01.2-R3-04-01 | 已批准字体审计：核对571路径/569组，对511原UNKNOWN逐项有界调查、真实使用和未来交付范围；保护原9PASS/51CONDITIONAL，只以内容级证据支持条件路径，未证授权仍UNKNOWN；仅提排除/替换方案，不执行、不联系作者、不安装、不改生产或历史，不自动04-02、不提交Git。 |
+| user:OSS-STRATEGY-01 | 内部员工使用场景下优先复用成熟源码；技术A-D、许可和执行授权分离；重排R3-04后续任务，不改历史结论，不实施业务/依赖/数据库/真实来源，不提交Git。 |
+| user:OSS-01.2-R3-04-02 | 独立最小离线源码复用：固定Overture2.1.1提交/许可/原SHA，实际A/B/C对照、异常和资源实测；保留原准入/预算/围栏，不装新依赖、不改生产或历史，不提交Git、不启动03/04。 |
+| user:GLOBAL-LEADS-ACCELERATION-01 | 负责人批准仅DEV_LOCAL隔离改进既有企业匹配和人工复核建议，优先成熟本地开源复用，不自动合并；补充要求问题驱动、源码本地复用优先和固定来源许可。 |
+| user:OSS-01.4 | 负责人批准隔离HTML/JSON-LD适配、合成对照及字段追溯，不联网、不切换原生产解析。 |
+| user:OWNER-DEV-BOOTSTRAP | DEV_LOCAL唯一Windows账户一次登记，复用原Management身份与Worker；日常启动和合成任务无需逐次审批。D22及真实来源授权保持独立，要求冷启动、关窗再开、权限和完整性验收。 |
+| user:OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE | 复用或补齐现有工具链，按锁文件独立构建并验收 DEV_LOCAL Debug；原生冷启动、关窗重开、注销及恢复通过后，仅切换 DEV_LOCAL 日常包，保留 D22 和旧 EXE。 |
+| user:GLOBAL-LEADS-ACCELERATION-02 | Integrate the existing authorized HTML parser with source evidence and fallback. Preserve identity, review and production gates. |
+| user:GLOBAL-LEADS-ACCELERATION-03 | Connect the existing Worker, UsageLedger and website enrichment; verify controlled transport, evidence, recovery and review in isolation. |
+| user:GLOBAL-LEADS-ACCELERATION-04 | Reuse the DEV_LOCAL Owner and existing Worker ledger for a once-only GET pilot of the explicitly authorized VerdantRock corporate site. |
+| user:GLOBAL-LEADS-ACCELERATION-05 | Verify the original fixed ACRA CSV under the native single Owner chain before zero-network intake into the original isolated D22 target. |
+| user:GLOBAL-LEADS-ACCELERATION-06 | Reuse the verified DEV_LOCAL Owner for scoped D22 authorization without a duplicate enrollment or sharing credentials. |
+| user:GLOBAL-LEADS-ACCELERATION-07 | Retire the fixed D22 Owner and Worker without moving data, retain DEV_LOCAL as the sole current development Owner authority and preserve historical records. |
+| user:GLOBAL-07-SAFE-START | Start the registered DEV_LOCAL GUI and read-only loopback API without launching the Worker or changing Owner, queue, Usage, policy or business data. |
+| user:OSS-01.5.2 | Use DEV_LOCAL single Owner and the existing Worker to validate a one-time ACRA C Filtered Download pilot and preserve historical queue, Usage and source boundaries. |
+| user:OSS-01.5.2.1 | Bind three audited decisions from a single DEV_LOCAL Owner to one strictly bounded ACRA C pilot and isolated candidate review, with real sending gated. |
+| user:OSS-01.5.2.2 | Consume one DEV_LOCAL Owner review for an exact ACRA C execution with candidate-only rights and single-run Worker transport, validated offline with sends disabled. |
+| user:OSS-01.5.2.3 | Stage one DEV_LOCAL ACRA C plan and two isolated stores, collect only attended Owner scope decisions, and verify the execution gate with real ACRA requests disabled. |
+| user:OSS-01.5.2.4 | Perform one attended ACRA C metadata GET under the existing Worker authority, consume one API request, and lock the two schema fingerprints without download admission. |
+| user:OSS-01.5.2.5 | Run one DEV_LOCAL ACRA C Filtered Download using its previous Metadata budget and exact scope, and accept only fully validated data into the isolated candidate and review tables. |
+| user:OSS-01.5.2.6 | Preserve the exact bounded C-pilot file response before parsing, distinguish CSV refusals, and reconcile authorization and usage offline without a new live run. |
+| user:OSS-01.5.2.7 | Connect bound ACRA C expiry maintenance and preview a fresh independently budgeted single-Owner execution offline. |
+| user:OSS-01.5.2.8 | Verify the ACRA C single-run configuration, bind field retention to Owner review, and enforce the authorized metadata quota window. |
+| user:OSS-01.5.2.9 | Review fresh ACRA C quota and Owner decisions, send a single approved Metadata GET, and stop on ambiguous official version before CSV authorization. |

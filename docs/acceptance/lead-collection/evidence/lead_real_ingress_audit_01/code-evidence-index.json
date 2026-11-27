@@ -1,0 +1,554 @@
+{
+  "providers": {
+    "path": "src/verdantrock_leads/providers.py",
+    "symbol": "OvertureAdapter",
+    "line": 30,
+    "end": 98,
+    "sha256": "2e51ea7d9e0cc9074afab34e55d0aeb9e48a7f8246ddadb4f3a353563121b4c3",
+    "proves": "STAC/版本与 S3 Arrow 扫描；不是当前生产授权"
+  },
+  "adapt": {
+    "path": "src/verdantrock_leads/providers.py",
+    "symbol": "adapt_overture",
+    "line": 101,
+    "end": 141,
+    "sha256": "2e51ea7d9e0cc9074afab34e55d0aeb9e48a7f8246ddadb4f3a353563121b4c3",
+    "proves": "Places 字段到 PlaceRecord"
+  },
+  "legacy-overture": {
+    "path": "src/verdantrock_leads/multi_source/overture.py",
+    "symbol": "OvertureSource",
+    "line": 11,
+    "end": 34,
+    "sha256": "721044ae7559bcd5316714aa4fc0369b351e8879caa3367aa4ca13f0f57d583c",
+    "proves": "旧多来源 Overture 提取与逻辑计量"
+  },
+  "legacy-osm": {
+    "path": "src/verdantrock_leads/multi_source/osm.py",
+    "symbol": "OSMSource",
+    "line": 55,
+    "end": 98,
+    "sha256": "9b01cf51d28499495bf5de10185fcd921f55c26294c836d2ff7b950bc63e3d48",
+    "proves": "Overpass 与本地模式入口"
+  },
+  "google": {
+    "path": "src/verdantrock_leads/multi_source/google_places.py",
+    "symbol": "GooglePlaces",
+    "line": 48,
+    "end": 147,
+    "sha256": "79c0508fca46a0af38910b6141926a529ecd34898701ef5ede1d7648e2171cf6",
+    "proves": "Text Search/Details、字段掩码与分页"
+  },
+  "legacy-service": {
+    "path": "src/verdantrock_leads/multi_source/service.py",
+    "symbol": "search_source",
+    "line": 82,
+    "end": 244,
+    "sha256": "8504447aefe5cbb1a050f6eb3dfebd907d39b5fd2a108a578b1e8b2859e7a89a",
+    "proves": "旧来源执行及来源特定持久化"
+  },
+  "legacy-cli": {
+    "path": "src/verdantrock_leads/multi_source/cli.py",
+    "symbol": null,
+    "line": 1,
+    "end": 156,
+    "sha256": "0557f0fae4c6859d05079fe26bcdba0222fcdeee7d4159a98df95a593890f69f",
+    "proves": "enable-once 来源 CLI，不能据此授予现代治理权限"
+  },
+  "legacy-usage": {
+    "path": "src/verdantrock_leads/multi_source/usage.py",
+    "symbol": "_require_legacy_writer",
+    "line": 23,
+    "end": 25,
+    "sha256": "3c033cd8febad4b796d30f75be88b5bd3f4b6cef8c349449e4433ae20b86e534",
+    "proves": "同库治理 trigger 阻止旧 Usage 写入"
+  },
+  "scheduler-old": {
+    "path": "src/verdantrock_leads/search_planning/executor.py",
+    "symbol": null,
+    "line": 1,
+    "end": 99,
+    "sha256": "4acc6c6627428c17e22ecb017c5bc0629d595163c7d7f8f46eb44d462b30619f",
+    "proves": "规划执行与旧 search_source 交接"
+  },
+  "router": {
+    "path": "src/verdantrock_leads/lead_collection/router.py",
+    "symbol": null,
+    "line": 1,
+    "end": 150,
+    "sha256": "86aab3c86f429dc960785086ecc7e4a929d56586882fdf0adfdc52ef4d07e960",
+    "proves": "路由能力/现存记录投影与新执行阻断"
+  },
+  "locator": {
+    "path": "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py",
+    "symbol": "select_local_records",
+    "line": 54,
+    "end": 106,
+    "sha256": "9afe35ef488e745f220c554adb7c82f0f708dcf51a608bf2f2b6b6b1b053c8e6",
+    "proves": "有界本地文件、Schema/区域校验"
+  },
+  "parquet": {
+    "path": "src/verdantrock_leads/multi_source/overture_controlled/parquet.py",
+    "symbol": "batches",
+    "line": 114,
+    "end": 138,
+    "sha256": "0e8e68b72434ed681d2ec44e3a6af6ced7bbb376e1c51eb96f1024973a084973",
+    "proves": "范围读取与解码限制"
+  },
+  "catalog": {
+    "path": "src/verdantrock_leads/b2b_sources/catalog.py",
+    "symbol": "Supplier",
+    "line": 21,
+    "end": 54,
+    "sha256": "a937690546ee1ec4258cf26249f5f0396fd005fc45aa24283f0d164e4cd5454d",
+    "proves": "研究候选，禁止直接 enabled"
+  },
+  "filtered": {
+    "path": "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py",
+    "symbol": "FilteredDownloadClient",
+    "line": 184,
+    "end": 365,
+    "sha256": "38ffaabd06c088a6825c8f4393db460daa45f22a528f3411592b9cde3d425ab1",
+    "proves": "真实有界 Filtered Download 协议实现"
+  },
+  "filtered-offline": {
+    "path": "src/verdantrock_leads/b2b_sources/acra/filtered_download.py",
+    "symbol": null,
+    "line": 1,
+    "end": 143,
+    "sha256": "b6a135f5a6a26cade520d53266e05f7486360f54627af6477476e93e1fbafc97",
+    "proves": "离线适配模型不是唯一真实传输实现"
+  },
+  "batch": {
+    "path": "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
+    "symbol": "execute_batch",
+    "line": 107,
+    "end": 259,
+    "sha256": "5708a3c4b2452f7c69a92fd3d6c40ccd2bce4040bdb7e7b7ca4f59242944fd7a",
+    "proves": "acra_tasks calls/jobs 与业务库分库交接"
+  },
+  "acra-stage": {
+    "path": "src/verdantrock_leads/b2b_sources/acra/service.py",
+    "symbol": "stage",
+    "line": 140,
+    "end": 167,
+    "sha256": "ae109b94c4b094f95e95f98aba87d9b176b57dc705638483ea41d062cd12bb23",
+    "proves": "UEN 候选与观察暂存，不能直接当已核实客户"
+  },
+  "acra-receive": {
+    "path": "src/verdantrock_leads/lead_collection/acra_reception.py",
+    "symbol": "CapturePolicy",
+    "line": 43,
+    "end": 51,
+    "sha256": "cadb40d20a7da880446988914ea745ca8486f8b5686f49a54d26e435a078701c",
+    "proves": "Filtered 六回执接收协议"
+  },
+  "datastore": {
+    "path": "src/verdantrock_leads/lead_collection/acra_datastore.py",
+    "symbol": null,
+    "line": 1,
+    "end": 111,
+    "sha256": "2d53dde55fe221263683671772ac1c75cf277b04bf96ddbdab874ccccfc7345b",
+    "proves": "独立 Datastore 接收/验证协议"
+  },
+  "csv": {
+    "path": "src/verdantrock_leads/lead_collection/acra_csv.py",
+    "symbol": null,
+    "line": 1,
+    "end": 341,
+    "sha256": "52b4c1496019c94d6c0b77ecede22e7ba11544cbf511003e9a56d6008ed26895",
+    "proves": "人工文件接收与处理指纹"
+  },
+  "owner-csv": {
+    "path": "src/verdantrock_leads/lead_collection/owner_csv.py",
+    "symbol": "OwnerCsvReception",
+    "line": 15,
+    "end": 78,
+    "sha256": "63c301b34a65781e15c973f5fe3b511d7ac99eca1b4fd1c8f781b3ef028f15ad",
+    "proves": "Single Owner 批准、版本与当前权限"
+  },
+  "owner-business": {
+    "path": "src/verdantrock_leads/management/owner_business.py",
+    "symbol": "recover",
+    "line": 204,
+    "end": 216,
+    "sha256": "6aa5f9fe64ac1d18fa5d1f240030cfbc27e73fb3ba901383750aff2452e46982",
+    "proves": "原操作只读恢复查询，不隐式重发"
+  },
+  "publication": {
+    "path": "src/verdantrock_leads/management/publication.py",
+    "symbol": null,
+    "line": 1,
+    "end": 312,
+    "sha256": "cb3b3542686550bf5429d16157e932f2d9ea1c0e9eb21715c7b6d75fe201842a",
+    "proves": "固定 Operation/计划 Key 发布及部分进度"
+  },
+  "worker-gate": {
+    "path": "src/verdantrock_leads/worker/service.py",
+    "symbol": "_provider_gate",
+    "line": 38,
+    "end": 56,
+    "sha256": "afbe3f15618628ca61f74bfab2db20eb9dd22d210466922e9140b807e4109c1a",
+    "proves": "真实可接受的注册器类型白名单"
+  },
+  "runtime": {
+    "path": "src/verdantrock_leads/worker/runtime.py",
+    "symbol": "Worker",
+    "line": 48,
+    "end": 124,
+    "sha256": "7514d725219b189074d77acf393f3000891fd378448e7bbf4ee9042323567a5c",
+    "proves": "领取、租约、执行与终态"
+  },
+  "fence": {
+    "path": "src/verdantrock_leads/worker/execution_fence.py",
+    "symbol": "ExecutionFence",
+    "line": 102,
+    "end": 447,
+    "sha256": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f",
+    "proves": "当前只接受 FixtureRoute/SyntheticTransport；UNKNOWN 锁"
+  },
+  "usage": {
+    "path": "src/verdantrock_leads/worker/usage_governance.py",
+    "symbol": null,
+    "line": 1,
+    "end": 421,
+    "sha256": "c84bf866b00d9468d1faa56cef4fd50d5c90136045a2a3a3b4ccb40ec2d310b2",
+    "proves": "现代 provider_usage 及未决预算状态"
+  },
+  "accounting": {
+    "path": "src/verdantrock_leads/worker/provider_accounting.py",
+    "symbol": "RequestAuthority",
+    "line": 32,
+    "end": 143,
+    "sha256": "48a720c0db2fda0a7388ecaab393f44d47e417ce1bfa55b4a6ac7e0700d48d78",
+    "proves": "Original Worker usage authority with ACRA call mirrors"
+  },
+  "acra-provider": {
+    "path": "src/verdantrock_leads/worker/acra_provider.py",
+    "symbol": "AcraProvider",
+    "line": 56,
+    "end": 149,
+    "sha256": "b86ed4acc5fb0cff95c15a6fae46f4e253b1958bbe927dcedbd7053ed0570abc",
+    "proves": "ACRA protocol integration accepts OfflineAcraTransport only"
+  },
+  "queue": {
+    "path": "src/verdantrock_leads/worker/queue_guard.py",
+    "symbol": null,
+    "line": 1,
+    "end": 129,
+    "sha256": "9629264829951754004eb1b4d4d6884eae946af2263b462f3eed36dc8d0429c1",
+    "proves": "旧 Worker 数据库队列写入围栏"
+  },
+  "received-provider": {
+    "path": "src/verdantrock_leads/worker/received_acra_provider.py",
+    "symbol": null,
+    "line": 1,
+    "end": 48,
+    "sha256": "4a5d05b3c7790fd6bf7935129d643cba9af56b8c698666c1f434940827fc07db",
+    "proves": "已接收 ACRA 包 → 原 Worker → commit_batch"
+  },
+  "owner-provider": {
+    "path": "src/verdantrock_leads/worker/owner_csv_provider.py",
+    "symbol": null,
+    "line": 1,
+    "end": 48,
+    "sha256": "b880e25c71e60789cab44a5a2708fe0b2c4983f4c3a0125c65ec18b9cceb0e88",
+    "proves": "Single Owner CSV 原 Worker 接线"
+  },
+  "retained-provider": {
+    "path": "src/verdantrock_leads/worker/retained_provider.py",
+    "symbol": null,
+    "line": 1,
+    "end": 64,
+    "sha256": "6bcad3dd3cfff3b739615fb92b19876e83c1b08142ef4f894ef385362700dae0",
+    "proves": "既有历史真实记录重放；非新采集"
+  },
+  "osm-provider": {
+    "path": "src/verdantrock_leads/worker/osm_package_provider.py",
+    "symbol": null,
+    "line": 1,
+    "end": 77,
+    "sha256": "6213ddfd4fa30c22a566f32e14c958830bc35401f9532a3957872bfd15b2358d",
+    "proves": "许可 OSM 包 Worker 路径，非自动在线 Overpass"
+  },
+  "compiled-provider": {
+    "path": "src/verdantrock_leads/worker/compiled_provider.py",
+    "symbol": null,
+    "line": 1,
+    "end": 91,
+    "sha256": "c7ad969e28d23c1c51072931b388a54fca4eb5c8c66974b4bcd54b0d385b68e0",
+    "proves": "离线编译 fixture 与测试入库"
+  },
+  "commit": {
+    "path": "src/verdantrock_leads/worker/batch_commit.py",
+    "symbol": "commit_batch",
+    "line": 6,
+    "end": 26,
+    "sha256": "73ad28541c50810e0bce87334059a012d8af9149ebb00e4be4254709081e6e12",
+    "proves": "原 intent → 目标本地事务 → 完成检查点"
+  },
+  "recover": {
+    "path": "src/verdantrock_leads/worker/batch_commit.py",
+    "symbol": "recover_committed_batch",
+    "line": 40,
+    "end": 62,
+    "sha256": "73ad28541c50810e0bce87334059a012d8af9149ebb00e4be4254709081e6e12",
+    "proves": "只核对原 receipt/租约/权利并补全，不再次 persist"
+  },
+  "business": {
+    "path": "src/verdantrock_leads/lead_collection/business_ingress.py",
+    "symbol": "BusinessIngress",
+    "line": 20,
+    "end": 157,
+    "sha256": "05755ef0c44b692b3d5252e4b7aa5cf6824a52a61d2f395483cb4fa871b24d25",
+    "proves": "ACRA 限定、空隔离库初始化及原子 receipt"
+  },
+  "osm-ingress": {
+    "path": "src/verdantrock_leads/lead_collection/osm_ingress.py",
+    "symbol": "OsmIngress",
+    "line": 11,
+    "end": 127,
+    "sha256": "df62ea7a772fb380c7d6daef254eaef4686b3e517e1d2ad8d5c2c93697844a42",
+    "proves": "独立 ODbL 业务库存储及 receipt"
+  },
+  "osm-pbf": {
+    "path": "src/verdantrock_leads/lead_collection/osm_pbf.py",
+    "symbol": null,
+    "line": 1,
+    "end": 60,
+    "sha256": "391c87a3b0f9999e3913acc4ad8d6a8804958201f1f62935225e271881200010",
+    "proves": "BBBike 有界包、许可/哈希/文件核验"
+  },
+  "relations": {
+    "path": "src/verdantrock_leads/lead_collection/relationships.py",
+    "symbol": null,
+    "line": 1,
+    "end": 172,
+    "sha256": "e8129d289cef1392a539bb69e748e6fe02b33fec4e79d19c565074b321d6e237",
+    "proves": "注册主体/地点独立证据及人工关联"
+  },
+  "read": {
+    "path": "src/verdantrock_leads/lead_collection/service.py",
+    "symbol": "LeadCollectionService",
+    "line": 19,
+    "end": 351,
+    "sha256": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
+    "proves": "来源投影、查询、受控写入与导出"
+  },
+  "bridges": {
+    "path": "src/verdantrock_leads/lead_collection/bridges.py",
+    "symbol": null,
+    "line": 1,
+    "end": 223,
+    "sha256": "63791cb69ff0d6951d3f4cab85047aec2f5a8ab670a4f98582b5d246a37d4bf8",
+    "proves": "Registry/Map 许可投影和 ODbL 分离"
+  },
+  "overture-read": {
+    "path": "src/verdantrock_leads/lead_collection/overture_bridge.py",
+    "symbol": "OvertureMapBridge",
+    "line": 44,
+    "end": 192,
+    "sha256": "47d9d20dc76b1fd6aabfd22c66f008e165fd35cc1000df050b43d71cc60aab46",
+    "proves": "已有 Overture 地点权限投影"
+  },
+  "models": {
+    "path": "src/verdantrock_leads/models.py",
+    "symbol": null,
+    "line": 1,
+    "end": 233,
+    "sha256": "5cd26cfeac7704fe8fe8e75cc7ff6ed24fded1cd06d2946549ae455ea2f7f9f1",
+    "proves": "实际主体、地点、来源与复核表"
+  },
+  "api": {
+    "path": "src/verdantrock_leads/api/app.py",
+    "symbol": "create_app",
+    "line": 137,
+    "end": 734,
+    "sha256": "622e1b22ec5cb2c9bbf094a6f9e9b7401c9af9a6cc17046916ee1ba4217e17f2",
+    "proves": "生产默认锁定；development 注入服务；RBAC 路由"
+  },
+  "source-api": {
+    "path": "src/verdantrock_leads/api/source_routes.py",
+    "symbol": "install",
+    "line": 9,
+    "end": 25,
+    "sha256": "f58016439d3216d1bd91979c999af10a5bf7032cd12b4ef813b5360728409bd0",
+    "proves": "source-runs/usage 显式国家及权限"
+  },
+  "csv-api": {
+    "path": "src/verdantrock_leads/api/acra_csv_routes.py",
+    "symbol": "install",
+    "line": 19,
+    "end": 128,
+    "sha256": "bdb884a6a809a4815c610c3427039f5809f630344abb5ada519625e529aab62b",
+    "proves": "CSV 接收页面的后端受控契约"
+  },
+  "collection-api": {
+    "path": "src/verdantrock_leads/api/collection_control_routes.py",
+    "symbol": "install",
+    "line": 13,
+    "end": 93,
+    "sha256": "a4e6468f62e13f61305be9e4206b8f1321f766bd3659c29d80e86e686d1f04f9",
+    "proves": "自动/手动任务及控制回执"
+  },
+  "desktop-db": {
+    "path": "desktop/src/api/ConnectedDatabasePage.tsx",
+    "symbol": "operation:\"leads\"",
+    "line": 33,
+    "end": 33,
+    "sha256": "9142488452bb9195a0940bc1b2a9d1723f911171fbfb14e27fe89487ce2c7701",
+    "proves": "实际列表、详情、证据/关联读取"
+  },
+  "desktop-page": {
+    "path": "desktop/src/pages/leads/DatabasePage.tsx",
+    "symbol": "export { default }",
+    "line": 2,
+    "end": 2,
+    "sha256": "85f5bb1723641ef37b128e2b907a7c50dbc605a8cce809a2598644347c64f5a6",
+    "proves": "真实渲染入口重导出；同文件 Demo 不能当真实入口"
+  },
+  "desktop-source": {
+    "path": "desktop/src/api/SourceWorkspace.tsx",
+    "symbol": "export",
+    "line": 17,
+    "end": 17,
+    "sha256": "d9a4e25bee0d8329f7b6e8ffcb0bf84e1c403c3c4122f67f73266a079d4407c2",
+    "proves": "来源配置草稿/运行/账本/地点，联网测试禁用"
+  },
+  "desktop-control": {
+    "path": "desktop/src/api/CollectionControlPanel.tsx",
+    "symbol": "export",
+    "line": 17,
+    "end": 17,
+    "sha256": "f210cee173900a07cd0f879217e6899b3d5c34182b8741ea46a2425d4da1613c",
+    "proves": "每日自动、原运行控制与未知数量显示"
+  },
+  "desktop-csv": {
+    "path": "desktop/src/api/AcraCsvPanel.tsx",
+    "symbol": "export",
+    "line": 16,
+    "end": 16,
+    "sha256": "4c582300d1d1bc23ec9e3ead4bf2d88e53e6afc13d6f748ad878af3d7b5d3dcb",
+    "proves": "人工 CSV/Owner 流程界面"
+  },
+  "bridge-client": {
+    "path": "desktop/src/api/client.ts",
+    "symbol": "export const api",
+    "line": 49,
+    "end": 49,
+    "sha256": "9cef2427feb58015eb671e100b31aa51feab9e603650c11295f385a3a63c449a",
+    "proves": "固定 Tauri command 传输与 DTO 检查"
+  },
+  "rust": {
+    "path": "desktop/src-tauri/src/main.rs",
+    "symbol": null,
+    "line": 1,
+    "end": 51,
+    "sha256": "f809c6d4ca8002dd64835fd7a8e2e39521d261c7cc38982cfbd1e482ddabf783",
+    "proves": "固定原生桥，禁止任意HTTP/Shell"
+  },
+  "dev": {
+    "path": "scripts/d24_environment.py",
+    "symbol": "services",
+    "line": 30,
+    "end": 38,
+    "sha256": "778e7126a87aaf97becb6f3c8d7d00d79b614449e25b4262f7d74cbd65077dcf",
+    "proves": "已补齐的 synthetic 原 Worker 宿主，不能说仍未接 fixture"
+  },
+  "enrich": {
+    "path": "src/verdantrock_leads/enrichment/service.py",
+    "symbol": "EnrichmentService",
+    "line": 22,
+    "end": 294,
+    "sha256": "39474920af3df3d23eb6bfe3e1e344e38c850b0bc7374f458da6f0920c81e7f3",
+    "proves": "独立官网证据/许可/身份核对"
+  },
+  "geo": {
+    "path": "src/verdantrock_leads/geo.py",
+    "symbol": null,
+    "line": 1,
+    "end": 54,
+    "sha256": "429681cd007f4c9acec25515cd9b13267272e9f204982814e74d9ecf20918861",
+    "proves": "geoBoundaries 行政区辅助源"
+  },
+  "d14": {
+    "path": "docs/acceptance/d-series/D14_ACCEPTANCE.md",
+    "symbol": null,
+    "line": 1,
+    "end": 62,
+    "sha256": "17df80352ff1cc88ef8c984a7f5e1c44099ae062d423e7807fb03a16574ba511",
+    "proves": "HTTP200 records7，但 schema stopped；不是一直409"
+  },
+  "d10": {
+    "path": "docs/acceptance/d-series/D10_REAL_TRIAL_RESULT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 46,
+    "sha256": "325940153ae54ca074f8cb8f457f0374d8c59f5046dda456efe1c89aa7f62080",
+    "proves": "单次超时，是否交接未知，授权已消耗"
+  },
+  "d17": {
+    "path": "docs/acceptance/d-series/D17_ACCEPTANCE.md",
+    "symbol": null,
+    "line": 1,
+    "end": 69,
+    "sha256": "cb31661aa85b8ac838906aadbba58574404eeb87fe9b8b1df79ffeefea18f2da",
+    "proves": "新审批边界，不能复用旧GET"
+  },
+  "d22": {
+    "path": "docs/acceptance/d-series/D22_ACCEPTANCE.md",
+    "symbol": null,
+    "line": 1,
+    "end": 48,
+    "sha256": "4491eb612b79db3ba10ffdd517b92fe5e80b8d09fe27082c7bc9eaf02831612b",
+    "proves": "Single Owner 实现与真实治理未验收边界"
+  },
+  "task3": {
+    "path": "docs/acceptance/lead-collection/TASK3_ACCEPTANCE_REPORT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 97,
+    "sha256": "68e9e0643f71c6e53c35114e1712770cc3253e943b5cdc2e3b88d447d94e054e",
+    "proves": "历史 MY Overture/OSM 成功与早期500/504"
+  },
+  "task32": {
+    "path": "docs/acceptance/lead-collection/TASK3_2_ACCEPTANCE_REPORT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 325,
+    "sha256": "9072aa61abd49b222426cc0b76a3100fa794fd758dd71cc1b18378e7ab7d411d",
+    "proves": "Google 初次400与后续20个ID成功分开记录"
+  },
+  "task51": {
+    "path": "docs/acceptance/lead-collection/TASK5_1_ACCEPTANCE_REPORT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 104,
+    "sha256": "8413527207ca4e31a96081445455baaa0ddb01489262fcfd4ef54e32ac6233da",
+    "proves": "SG OSM HTTP504，服务端根因未知"
+  },
+  "task524": {
+    "path": "docs/acceptance/lead-collection/TASK5_2_4_ACCEPTANCE_REPORT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 166,
+    "sha256": "979cde63669dbf78a327f287285bd72243c913bd31bec17105413a01d2bf68e5",
+    "proves": "真实 Filtered Download 六次HTTP、6行、2暂存"
+  },
+  "prototype": {
+    "path": "docs/acceptance/oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 184,
+    "sha256": "d5262188c50c23793886bcec62cac0cad98da8aece97def734bdc9a69c054fdd",
+    "proves": "32个原型检查；无生产替换及明显性能净收益"
+  },
+  "r2": {
+    "path": "docs/acceptance/oss/OSS-01.2-R2_SECURITY_SUPPLY_CHAIN_REPORT.md",
+    "symbol": null,
+    "line": 1,
+    "end": 52,
+    "sha256": "57f378a67e882da3e74f7567f5d2924a59e97c765d5e316381b45b7aabbb131d",
+    "proves": "历史生产23与候选26安全/闭包边界"
+  }
+}

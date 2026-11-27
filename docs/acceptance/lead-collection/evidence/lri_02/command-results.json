@@ -1,0 +1,309 @@
+[
+  {
+    "id": "local-inspection-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/inspect_local.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/local-inspection-01.txt",
+    "sha256": "59b3b045c3a9c532c1bffb8a9e0d517cb4a4402c700bf5e89e7734af382222ef",
+    "utc": "2026-11-18T04:48:20.835259+00:00"
+  },
+  {
+    "id": "runtime-snapshot-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/runtime_snapshot.py"
+    ],
+    "exit_code": 1,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/runtime-snapshot-01.txt",
+    "sha256": "82ac315204259b97fc7597dc125df27f84a73c3d7cbc4215332e1cbc4685d013",
+    "utc": "2026-11-18T04:51:42.970468+00:00"
+  },
+  {
+    "id": "runtime-snapshot-02",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/runtime_snapshot.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/runtime-snapshot-02.txt",
+    "sha256": "f35f01212b307cad36ad8b65d45c721c9c29023cb127f1e6386061c15efb8899",
+    "utc": "2026-11-18T04:52:08.982444+00:00"
+  },
+  {
+    "id": "authorization-tests-02",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/offline_tests.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp=.pytest-tmp/lri-02/authorization-02",
+      "--junitxml=docs/acceptance/lead-collection/evidence/lri_02/authorization-tests-02.xml",
+      "docs/acceptance/lead-collection/evidence/lri_02/test_lri02_owner.py",
+      "tests/test_d22_owner_runtime.py::test_unsigned_control_rejected_without_mutation",
+      "tests/test_d22_owner_runtime.py::test_credentials_and_bound_sid_required_and_challenge_is_one_use",
+      "tests/test_d22_owner_runtime.py::test_expired_or_payload_changed_challenge_denied",
+      "tests/test_d22_owner_runtime.py::test_policy_requires_current_owner_bearer_and_document_bound_fresh_proof",
+      "tests/test_d22_owner_runtime.py::test_fixture_admin_cannot_enroll_or_decide_and_missing_business_denies",
+      "tests/test_d22_owner_runtime.py::test_revocation_blocks_policy_and_receipt_recovery_does_not_repeat",
+      "tests/test_d22_owner_runtime.py::test_decision_subject_revision_and_policy_revoke_fail_closed",
+      "tests/test_d22_owner_runtime.py::test_claim_reauth_revokes_previous_session_and_fixture_token_is_rejected",
+      "tests/test_d22_business.py",
+      "tests/test_d19_real_admission.py",
+      "tests/test_d19_csv.py::test_current_review_denials",
+      "tests/test_d19_csv.py::test_csv_worker_commit_query_reopen_and_closed_type",
+      "tests/test_d26_2_standing.py::test_multicountry_shape_does_not_expand_d22_owner_scope_or_policy_window",
+      "tests/test_d26_2_standing.py::test_no_arbitrary_endpoints_budgets_or_unsupported_rights",
+      "tests/test_d12_authority.py",
+      "tests/test_d8_retained.py::test_snapshot_tamper_unlicensed_country_and_transaction_failure",
+      "tests/test_d8_retained.py::test_retained_budget_and_untrusted_rights_mirror_fail_closed"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/authorization-tests-02.txt",
+    "sha256": "a66efa0b923bcee37cb29a7e9a1dc9b42ea5781bc0687a44f72627f13415c0fd",
+    "utc": "2026-11-18T04:54:34.024187+00:00"
+  },
+  {
+    "id": "pending-verify-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/verify_pending.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/pending-verify-01.txt",
+    "sha256": "a03b9405e45c5d8cd6720309599f5d7465578a64879c636027841d16cb214912",
+    "utc": "2026-11-18T04:54:58.371974+00:00"
+  },
+  {
+    "id": "historical-authority-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/offline_tests.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp=.pytest-tmp/lri-02/historical-01",
+      "--junitxml=docs/acceptance/lead-collection/evidence/lri_02/historical-authority-01.xml",
+      "tests/test_task5_2_10_metadata_trial.py::test_historical_authorization_kind_and_bigger_request_limits_rejected"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/historical-authority-01.txt",
+    "sha256": "240f5d41a1fa71c3a85b403a1d67964c7295291da9ecead653fb168e24cb5cd2",
+    "utc": "2026-11-18T04:56:50.464277+00:00"
+  },
+  {
+    "id": "prepare-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "prepare"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/prepare-01.txt",
+    "sha256": "68e58d8ce5330720d93456272936b9b470dd530c49c62b9b4b5fd7265576493a",
+    "utc": "2026-11-18T05:01:19.081247+00:00"
+  },
+  {
+    "id": "reports-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "reports"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/reports-01.txt",
+    "sha256": "4f41dce731efe0c6c8bc63a5b269a486f27e18b5ad70c35025d34814baa546a2",
+    "utc": "2026-11-18T05:01:22.805702+00:00"
+  },
+  {
+    "id": "prepare-02",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "prepare"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/prepare-02.txt",
+    "sha256": "68e58d8ce5330720d93456272936b9b470dd530c49c62b9b4b5fd7265576493a",
+    "utc": "2026-11-18T05:02:35.998866+00:00"
+  },
+  {
+    "id": "reports-02",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "reports"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/reports-02.txt",
+    "sha256": "4f41dce731efe0c6c8bc63a5b269a486f27e18b5ad70c35025d34814baa546a2",
+    "utc": "2026-11-18T05:02:38.224961+00:00"
+  },
+  {
+    "id": "coverage-inventory-01",
+    "args": [
+      "scripts/feature_coverage.py",
+      "--inventory"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/coverage-inventory-01.txt",
+    "sha256": "30ad55d4069f578cac3da0888ec53032aa3a2bf92ec023d689c734a33379b613",
+    "utc": "2026-11-18T05:02:57.279529+00:00"
+  },
+  {
+    "id": "prepare-selected",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "prepare"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/prepare-selected.txt",
+    "sha256": "68e58d8ce5330720d93456272936b9b470dd530c49c62b9b4b5fd7265576493a",
+    "utc": "2026-11-18T05:04:46.827068+00:00"
+  },
+  {
+    "id": "reports-selected",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "reports"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/reports-selected.txt",
+    "sha256": "4f41dce731efe0c6c8bc63a5b269a486f27e18b5ad70c35025d34814baa546a2",
+    "utc": "2026-11-18T05:04:50.578970+00:00"
+  },
+  {
+    "id": "prepare-final",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "prepare"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/prepare-final.txt",
+    "sha256": "68e58d8ce5330720d93456272936b9b470dd530c49c62b9b4b5fd7265576493a",
+    "utc": "2026-11-18T05:06:06.680355+00:00"
+  },
+  {
+    "id": "reports-final",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/deliver.py",
+      "reports"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/reports-final.txt",
+    "sha256": "4f41dce731efe0c6c8bc63a5b269a486f27e18b5ad70c35025d34814baa546a2",
+    "utc": "2026-11-18T05:06:08.853363+00:00"
+  },
+  {
+    "id": "register-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "register"
+    ],
+    "exit_code": 1,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/register-01.txt",
+    "sha256": "9149b0529163d858f02494934df97cc70ba6fb683d9edd27502ef5b8609ee8dc",
+    "utc": "2026-11-18T05:07:26.396217+00:00"
+  },
+  {
+    "id": "register-02",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "register"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/register-02.txt",
+    "sha256": "bdac55002297e0acd4708d144106dd8ad7b663caf61138b2d006cc9548ecaf3a",
+    "utc": "2026-11-18T05:07:52.177275+00:00"
+  },
+  {
+    "id": "acceptance-index-01",
+    "args": [
+      "tools/doc_archive/archive.py",
+      "index"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/acceptance-index-01.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "utc": "2026-11-18T05:08:05.591065+00:00"
+  },
+  {
+    "id": "register-index-01",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "register"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/register-index-01.txt",
+    "sha256": "bdac55002297e0acd4708d144106dd8ad7b663caf61138b2d006cc9548ecaf3a",
+    "utc": "2026-11-18T05:08:07.797100+00:00"
+  },
+  {
+    "id": "register-report-final",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "register"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/register-report-final.txt",
+    "sha256": "bdac55002297e0acd4708d144106dd8ad7b663caf61138b2d006cc9548ecaf3a",
+    "utc": "2026-11-18T05:09:03.013835+00:00"
+  },
+  {
+    "id": "target-identity-final",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/target_identity.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/target-identity-final.txt",
+    "sha256": "df314a48fc84a163deb2c0c70890affc02bcf60acc456b9b6e2c67270171a70e",
+    "utc": "2026-11-18T05:11:50.961245+00:00"
+  },
+  {
+    "id": "integrity-final",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "integrity"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/integrity-final.txt",
+    "sha256": "907112163aecf07e58f800c4c6fedefeddb4dc215dd020761d76716c5fb6cb87",
+    "utc": "2026-11-18T05:12:39.624425+00:00"
+  },
+  {
+    "id": "register-complete",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "register"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/register-complete.txt",
+    "sha256": "bdac55002297e0acd4708d144106dd8ad7b663caf61138b2d006cc9548ecaf3a",
+    "utc": "2026-11-18T05:14:28.281342+00:00"
+  },
+  {
+    "id": "coverage-render-complete",
+    "args": [
+      "scripts/feature_coverage.py",
+      "--render"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/coverage-render-complete.txt",
+    "sha256": "130147605083f29499bd8487f11d41815e2c04dc1a1977ea61220455f66fa0f4",
+    "utc": "2026-11-18T05:15:03.974107+00:00"
+  },
+  {
+    "id": "coverage-check-complete",
+    "args": [
+      "scripts/feature_coverage.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/coverage-check-complete.txt",
+    "sha256": "130147605083f29499bd8487f11d41815e2c04dc1a1977ea61220455f66fa0f4",
+    "utc": "2026-11-18T05:15:21.773641+00:00"
+  },
+  {
+    "id": "integrity-complete",
+    "args": [
+      "docs/acceptance/lead-collection/evidence/lri_02/finalize.py",
+      "integrity"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/lead-collection/evidence/lri_02/integrity-complete.txt",
+    "sha256": "790f249231df5f69b8a6bd3035c8fe1380107ffa02e7f86523db60b60c70e034",
+    "utc": "2026-11-18T05:17:10.058556+00:00"
+  }
+]

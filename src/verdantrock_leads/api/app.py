@@ -707,6 +707,8 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     install_csv(app,require=require,ok=ok)
     from .owner_routes import install as install_owner
     install_owner(app,ok=ok)
+    from .acra_candidates import install as install_acra_candidates
+    install_acra_candidates(app,require=require,ok=ok,bearer=BEARER)
     original_openapi=app.openapi
 
     def documented_openapi():
@@ -714,7 +716,7 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
         for path,operations in schema['paths'].items():
             for method,operation in operations.items():
                 # Owner preconditions and operation UUID are covered by its signed body.
-                if path=='/v1/owner/control':
+                if path in {'/v1/owner/control','/v1/acra-candidates/retention/cleanup'}:
                     continue
                 if method not in {'post','put'} or path in {'/v1/crm/lead-links/preview','/v1/experience/eteams-preview','/v1/experience/compile','/v1/experience/preview','/v1/auth/login','/v1/auth/callback','/v1/auth/oidc/start','/v1/auth/oidc/callback','/v1/auth/wecom/start','/v1/auth/wecom/callback'}:
                     continue

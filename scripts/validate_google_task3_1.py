@@ -44,6 +44,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-real", action="store_true", help="Authorised single request; cannot repeat this acceptance trial")
     args = parser.parse_args()
+    from verdantrock_leads.multi_source.types import ProviderError
+    if args.execute_real:raise ProviderError('worker_execution_required')
     os.chdir(ROOT)
     config = load_config(ROOT / "config")
     providers = load_provider_config(ROOT / "config")

@@ -1,0 +1,17 @@
+{
+  "existing_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\verdantrock-desktop.exe",
+  "existing_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+  "existing_bytes": 18946560,
+  "historical_comparison_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+  "decision": "Do not select existing Debug for final trusted rebind. Select a dedicated offline Release + custom-protocol build from reviewed frozen source after approval.",
+  "exact_final_binary_status": "BLOCKED: not built in this planning-only stage; final SHA must be produced and reviewed before any rebind",
+  "planned_final_path": "D:/Thoma/VerdantRock-D22-Trusted/releases/d22-r001/desktop/verdantrock-desktop.exe",
+  "final_sha256": null,
+  "no_build_deployment_or_execution": true,
+  "rationale": [
+    "Existing artifact lacks exact current-source/build-input binding evidence",
+    "Current Debug source permits 127.0.0.1:1420 navigation; historical D22 build log is not proof of this specific binary",
+    "Release removes debug-only navigation; dedicated startup guard must constrain fixed runtime/source/config/workspace before final build"
+  ],
+  "reproducibility": "Freeze source/lock/tool hashes, offline build log and actual output SHA. Byte-identical rebuilding not established; no claim of reproducibility PASS."
+}

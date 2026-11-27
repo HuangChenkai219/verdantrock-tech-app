@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "source": "OfflineAcraTransport",
+  "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "ordered_operations": [
+    "metadata_before",
+    "initiate",
+    "poll",
+    "poll",
+    "download_file",
+    "metadata_after"
+  ],
+  "canonical_usage": 6,
+  "api_requests": 5,
+  "file_get": 1,
+  "settled_usage": 6,
+  "minimum_interval_seconds": 13,
+  "minimum_first_to_last_at_limit_seconds": 65,
+  "file_evidence": "Windows DPAPI with read-back SHA verification",
+  "row_count_normal": 1,
+  "row_count_valid_header_only": 0,
+  "candidate_contract_accepted": true,
+  "candidate_committed": false,
+  "crm_writes": 0,
+  "external_http": 0,
+  "test_cases": [
+    "test_worker_observed_snapshot",
+    "test_end_to_end_admission_boundary[drift-release_time_changed-6]",
+    "test_end_to_end_admission_boundary[invalid_after-metadata_update_time-6]",
+    "test_end_to_end_admission_boundary[limited-api_http_error-6]",
+    "test_end_to_end_admission_boundary[denied_projection-filter_unverified-5]",
+    "test_end_to_end_admission_boundary[zero-completed-6]",
+    "test_end_to_end_admission_boundary[invalid_file-invalid_encoding-5]"
+  ]
+}

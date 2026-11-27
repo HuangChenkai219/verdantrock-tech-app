@@ -1,7 +1,8 @@
 """Task 5.2.4 bounded official Filtered Download transport, with no retry fallback.
 
 The caller must reserve every HTTP attempt in a durable authorization ledger.
-Returned URLs and raw error/CSV bodies remain in memory and never enter logs.
+Returned URLs and raw bodies never enter logs. A pinned file can be captured
+before interpretation by the authorized caller's retention callback.
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import io
 import json
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 import requests
@@ -41,15 +42,21 @@ class FilteredDownloadError(ValueError):
         return safe_diagnostics(self._diagnostic) if self._diagnostic is not None else None
 
 
-def download_body(*,side: str='primary',code: str='23951',columns=None) -> dict:
+def download_body(*,side: str='primary',code: str='23951',columns=None,live_company_only=False) -> dict:
     """Nine Column legend names, exact SSIC and corporate entity conditions."""
     columns=columns or CANDIDATE_COLUMNS
     if side not in {'primary','secondary'} or not re.fullmatch(r'\d{5}',code) or set(columns)!=set(CANDIDATE_COLUMNS):
         raise FilteredDownloadError('request_scope')
-    return {'columnNames': list(columns.values()), 'filters': [
+    filters = [
         {'columnName': columns[side+'_ssic_code'], 'type': 'EQ', 'value': code},
         {'columnName': columns['entity_type'], 'type': 'EQ', 'value': 'Local Company'},
-    ]}
+    ]
+    if live_company_only:
+        if side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS:
+            raise FilteredDownloadError('request_scope')
+        columns = CANDIDATE_COLUMNS
+        filters.append({'columnName': columns['registration_status'], 'type': 'EQ', 'value': 'Live Company'})
+    return {'columnNames': list(columns.values()), 'filters': filters}
 
 
 def audit_metadata(payload: dict) -> tuple[DatasetSchema, dict]:
@@ -100,7 +107,7 @@ def validate_download_url(url: str) -> str:
     return url
 
 
-def _strict_json(content: bytes) -> dict:
+def _strict_json(content: bytes, *, parse_float=None) -> dict:
     def unique(pairs):
         value = {}
         for key, item in pairs:
@@ -111,7 +118,8 @@ def _strict_json(content: bytes) -> dict:
     def reject(_):
         raise ValueError
     try:
-        payload = json.loads(content.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject)
+        payload = json.loads(content.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject,
+                             parse_float=parse_float)
         if not isinstance(payload, dict):
             raise ValueError
         return payload
@@ -122,14 +130,16 @@ def _strict_json(content: bytes) -> dict:
 def parse_projected_csv(content: bytes, config: ACRAConfig, *, observed_at: datetime,
                         source_release_at: datetime | None = None, synthetic: bool = False,
                         dataset_id: str=DATASET_ID,side: str='primary',code: str='23951',
-                        columns=None,max_records: int=MAX_ROWS) -> tuple[list, dict]:
+                        columns=None,max_records: int=MAX_ROWS,live_company_only=False) -> tuple[list, dict]:
     """Verify only the first twenty projected corporate rows; keep unknown facts.
 
     A valid sample proves that its rows satisfy both conditions; it cannot prove
     the service's universal AND semantics or completeness for the whole shard.
     """
     columns=columns or CANDIDATE_COLUMNS
-    download_body(side=side,code=code,columns=columns)
+    download_body(side=side,code=code,columns=columns,live_company_only=live_company_only)
+    if live_company_only and (dataset_id!=DATASET_ID or max_records>20):
+        raise FilteredDownloadError('dataset_scope')
     if dataset_id not in {d.dataset_id for d in config.datasets} or not 1<=max_records<=5000:
         raise FilteredDownloadError('dataset_scope')
     if len(content) > MAX_BYTES:
@@ -146,6 +156,7 @@ def parse_projected_csv(content: bytes, config: ACRAConfig, *, observed_at: date
         truncated = False
         for cells in reader:
             if len(rows) == max_records:
+                if live_company_only:raise FilteredDownloadError('row_limit')
                 truncated = True
                 break
             if len(cells) != 9 or any(len(c) > 65536 for c in cells):
@@ -156,6 +167,8 @@ def parse_projected_csv(content: bytes, config: ACRAConfig, *, observed_at: date
                 raise FilteredDownloadError('entity_filter_unverified')
             if raw[columns[side+'_ssic_code']] != code:
                 raise FilteredDownloadError('filter_unverified')
+            if live_company_only and raw[columns['registration_status']]!='Live Company':
+                raise FilteredDownloadError('status_filter_unverified')
             rows.append(raw)
     except StopIteration:
         raise FilteredDownloadError('missing_header') from None
@@ -187,22 +200,24 @@ class FilteredDownloadClient:
     def __init__(self, *, reserve, finish, session=None, sleeper=time.sleep,
                  min_interval: float = 12.1,dataset_id: str=DATASET_ID,
                  side: str='primary',code: str='23951',columns=None,
-                 maximum_requests: int=8,maximum_polls: int=3,maximum_bytes: int=MAX_BYTES):
+                 maximum_requests: int=8,maximum_polls: int=3,maximum_bytes: int=MAX_BYTES,
+                 live_company_only=False):
+        from ...multi_source.types import legacy_network_client
+        if legacy_network_client(session):
+            raise FilteredDownloadError('worker_execution_required')
         if not callable(reserve) or not callable(finish) or min_interval < 12.1:
             raise FilteredDownloadError('authorization_required')
         self.reserve = reserve
         if (not re.fullmatch(r'd_[a-f0-9]{32}',dataset_id) or not 1<=maximum_requests<=600
                 or not 1<=maximum_polls<=3 or not 1024<=maximum_bytes<=MAX_BYTES):
             raise FilteredDownloadError('resource_scope')
+        if live_company_only and (dataset_id!=DATASET_ID or min_interval<13 or maximum_requests>7):
+            raise FilteredDownloadError('resource_scope')
         self.dataset_id=dataset_id;self.base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset_id}'
-        self.body=download_body(side=side,code=code,columns=columns)
+        self.body=download_body(side=side,code=code,columns=columns,live_company_only=live_company_only)
         self.maximum_requests=maximum_requests;self.maximum_polls=maximum_polls;self.maximum_bytes=maximum_bytes
         self.finish = finish
-        self.session = session or requests.Session()
-        # Disable implicit library retry, environment proxy/credential forwarding.
-        if session is None:
-            self.session.trust_env = False
-            self.session.mount('https://', requests.adapters.HTTPAdapter(max_retries=0))
+        self.session = session
         self.sleeper = sleeper
         self.min_interval = min_interval
         self.requests = 0
@@ -212,9 +227,10 @@ class FilteredDownloadClient:
         self.download_bytes = 0
         self.file_complete = False
         self.file_origin_kind = None
+        self.file_response = None
         self._issued_url = None
 
-    def _request(self, operation: str, url: str, *, body=None) -> bytes:
+    def _request(self, operation: str, url: str, *, body=None, require_json=False, capture=None) -> bytes:
         if self.stopped:
             raise FilteredDownloadError('batch_stopped')
         if self.requests >= self.maximum_requests:
@@ -258,7 +274,44 @@ class FilteredDownloadClient:
                                                       deadline=time.monotonic() + 3)
                 diagnostic = diagnose_body(status, error, body_state=state)
                 raise FilteredDownloadError('api_http_error', diagnostic)
-            if operation == 'download_file':
+            if require_json:
+                media = response.headers.get('Content-Type', '').split(';', 1)[0].strip().casefold()
+                if media != 'application/json':
+                    raise FilteredDownloadError('metadata_content_type')
+                if response.headers.get('Content-Encoding', '').casefold() not in {'', 'identity'}:
+                    raise FilteredDownloadError('unsupported_encoding')
+            if capture is not None:
+                # Do not decode or inspect CSV before the caller saves evidence.
+                media = response.headers.get('Content-Type', '').split(';', 1)[0].strip().lower()
+                encoding = response.headers.get('Content-Encoding', '').strip().lower()
+                self.file_response = dict(http_status=status,
+                    content_type=media if re.fullmatch(r'[a-z0-9.+-]{1,60}/[a-z0-9.+-]{1,60}', media) else None,
+                    content_encoding=encoding if encoding in {'', 'identity','gzip','br','deflate','zstd'} else 'other')
+                length = response.headers.get('Content-Length')
+                declared = None
+                if length is not None:
+                    if not re.fullmatch(r'[0-9]{1,18}', length):
+                        raise FilteredDownloadError('invalid_content_length')
+                    declared = int(length)
+                    self.file_response['declared_bytes'] = declared
+                    if declared > self.maximum_bytes:
+                        raise FilteredDownloadError('file_size_limit')
+                content = bytearray()
+                while True:
+                    if time.monotonic() - started > 30:
+                        raise FilteredDownloadError('time_limit')
+                    chunk = response.raw.read(min(4096, self.maximum_bytes - size + 1))
+                    size += len(chunk)
+                    if size > self.maximum_bytes:
+                        raise FilteredDownloadError('file_size_limit')
+                    if not chunk:
+                        break
+                    content.extend(chunk)
+                if declared is not None and declared != size:
+                    raise FilteredDownloadError('invalid_content_length')
+                self.file_complete = True
+                self.file_response['downloaded_at'] = datetime.now(timezone.utc).isoformat()
+            elif operation == 'download_file':
                 encoding = response.headers.get('Content-Encoding', '').casefold()
                 if encoding not in {'', 'identity'}:
                     raise FilteredDownloadError('unsupported_encoding')
@@ -309,16 +362,22 @@ class FilteredDownloadClient:
                         raise FilteredDownloadError('network_error', diagnostic)
                     raise FilteredDownloadError('response_limit' if state == 'too_large' else 'response_read')
             code = 'ok'
-            return bytes(content)
+            raw = bytes(content)
+            if capture is not None:
+                capture(raw, self.file_response)
+            return raw
         except FilteredDownloadError as error:
             self.stopped = True
-            code = error.code
+            if code != 'ok':
+                code = error.code
             raise
         except Exception as error:
             self.stopped = True
             diagnostic = classify_network_error(error, http_status=status)
             raise FilteredDownloadError('network_error', diagnostic) from None
         finally:
+            if capture is not None:
+                self.download_bytes = size
             if response is not None:
                 response.close()
             if download_session is not None:download_session.close()
@@ -334,8 +393,12 @@ class FilteredDownloadClient:
             raise FilteredDownloadError('response_format')
 
     def metadata(self) -> dict:
-        return _strict_json(self._request('metadata',
-            f'https://api-production.data.gov.sg/v2/public/api/datasets/{self.dataset_id}/metadata'))
+        return _strict_json(self.metadata_bytes())
+
+    def metadata_bytes(self, *, require_json=False) -> bytes:
+        return self._request('metadata',
+            f'https://api-production.data.gov.sg/v2/public/api/datasets/{self.dataset_id}/metadata',
+            require_json=require_json)
 
     def discover(self) -> dict:
         return _strict_json(self._request('discovery',
@@ -356,10 +419,13 @@ class FilteredDownloadClient:
                                  else 'official_poll_delegated_cloudfront' if host.endswith('.cloudfront.net')
                                  else 'official_poll_delegated_s3')
         self._issued_url = url
+        from ...worker.acra_pilot import FilteredDownloadTransport
+        if type(self.session) is FilteredDownloadTransport:
+            self.session.accept_polled_url(url)
         return url
 
-    def download(self, url: str) -> bytes:
-        host = urlsplit(validate_download_url(url)).hostname
+    def download(self, url: str, *, capture=None) -> bytes:
+        url = validate_download_url(url)
         if url != self._issued_url:
             raise FilteredDownloadError('download_not_delegated')
-        return self._request('download_file', validate_download_url(url))
+        return self._request('download_file', url, capture=capture)

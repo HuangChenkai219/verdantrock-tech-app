@@ -183,3 +183,9 @@ TaskDefinition是稳定计划；TaskExecution是某次获准运行；Attempt/Htt
 示例事件：master.observation_accepted.v1、master.identity_linked.v1、review.decision_recorded.v1、crm.account_assigned.v1、jobs.execution_completed.v1。默认只传资源ID与安全状态；消费者需从授权服务读取明细。许可必须覆盖事件、派生指标、备份及云传输，不把Google原文塞进outbox。
 
 多个DB之间用接入operation_id、提交回执、幂等补偿和reconciliation处理：企业暂存成功而任务统计未写入时，可补记回执，不能重发下载。丢失回执状态标为needs_reconciliation，不自动视为失败重采。拆出微服务后保持同一契约，禁止双写且无补偿。共享预算预留不可离线最终一致；控制面失联时Worker停止新HTTP，避免不同部署各自花同一份额度。
+
+## 7. DEV_LOCAL ACRA C 权利修订及来源限流
+
+管理命令日志记录 `acra_rights_approved` 和 `acra_rights_revoked`。相同操作键返回原回执。隔离库路径、候选 Authority、Worker Authority、九字段、来源证据、筛查策略、地域及留存政策进入修订摘要。读取按记录关联的当前修订验证，撤销、过期、修订不匹配或绑定错误均拒绝内容访问。RightsGrant 允许后续匹配任务引用；每项执行仍需自己的授权、请求预算及 Worker 租约。
+
+双阶段 ACRA C 试点使用唯一 Worker UsageLedger。Metadata、Initiate、Poll 和文件 GET 共用本地保守滚动窗口，每 10 秒最多 2 次、每 60 秒最多 5 次，任意两次请求发起间隔至少 13 秒。发送前同时核验预留时隙和实际时钟。试点内部以 UTC 统计同源 6 次预留上限，每执行最多 5 API、1 文件、2 Poll，零费用、零自动重试。UTC 上限由公司制定；供应商账户限制和跨端点计数另行核验。旧计划预算不能结转。本地配额预检和权利批准均不签发执行授权。[OSS-01.5.2.16 验收](../acceptance/oss/OSS-01.5.2.16_ACCEPTANCE_REPORT.md)

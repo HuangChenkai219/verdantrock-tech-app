@@ -14,6 +14,12 @@ PLACE_DISCOVERY_COLUMNS = ['id','version','names','basic_category','taxonomy','a
 STAC_URL = "https://stac.overturemaps.org/catalog.json"
 
 
+def _worker_s3_required(**kwargs):
+    """Native S3 GETs cannot use a legacy logical-extraction reservation."""
+    from .multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
+
+
 class ProviderAdapter(ABC):
     @abstractmethod
     def version(self) -> str: ...
@@ -44,12 +50,8 @@ class OvertureAdapter(ProviderAdapter):
 
     def version(self) -> str:
         if self._version is None:
-            response = requests.get(STAC_URL, headers={"User-Agent": self.user_agent}, timeout=self.timeout)
-            response.raise_for_status()
-            value = response.json().get("latest")
-            if not isinstance(value, str) or not value:
-                raise ValueError("STAC latest release missing")
-            self._version = value
+            from .multi_source.types import ProviderError
+            raise ProviderError('worker_execution_required')
         return self._version
 
     def iter_places(self, bbox: tuple[float, float, float, float], country_code: str,
@@ -64,7 +66,7 @@ class OvertureAdapter(ProviderAdapter):
             raise ValueError("Invalid bounding box")
         release = self.version()
         path = f"overturemaps-us-west-2/release/{release}/theme=places/type=place/"
-        filesystem = fs.S3FileSystem(anonymous=True, region="us-west-2",
+        filesystem = _worker_s3_required(anonymous=True, region="us-west-2",
                                      connect_timeout=self.timeout, request_timeout=self.timeout)
         dataset = ds.dataset(path, filesystem=filesystem, format="parquet")
         missing = set(self.columns) - set(dataset.schema.names)

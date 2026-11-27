@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "schema_definitions": "schema-definitions.json",
+  "task": "OSS-01.2-R3-04-01",
+  "reason": "Recorded actual18/18 evidence check result in final report; report title/paths/links and licence states unchanged",
+  "gate_commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "exit_code": 0,
+      "seconds": 0.493,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/archive-index-final.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--inventory"
+      ],
+      "exit_code": 0,
+      "seconds": 11.797,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-inventory-final.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 10.879,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-render-final.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 10.988,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/coverage-check-final.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.238,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_01/whitespace-final.log"
+    }
+  ],
+  "location_gates_still_valid": "Earlier report-location/task-location retest passed; only result wording changed",
+  "not_additional_unique_tests": true
+}

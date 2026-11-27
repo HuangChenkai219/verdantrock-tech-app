@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "scope": "synthetic only",
+  "mode": "acra_c_observed_v1",
+  "default_enabled": false,
+  "snapshot_confidence": "observed_metadata_stable",
+  "official_version_for_fixture": null,
+  "metadata_fingerprints": [
+    "raw_metadata_sha256",
+    "full_source_schema_sha256",
+    "projected_schema_sha256",
+    "release_observation_sha256"
+  ],
+  "tested": {
+    "decimal_exact": true,
+    "equivalent_json": true,
+    "metadata_drift": true,
+    "duplicate_key": true,
+    "immutable_snapshot": true,
+    "persisted_mode_no_legacy_fallback": true
+  },
+  "test_cases": [
+    "test_exact_metadata_observations",
+    "test_worker_observed_snapshot",
+    "test_directed_cold_start_preserves_original_calls[snapshot_committed-6]",
+    "test_observed_metadata_drift_aborts[time-release_time_changed]",
+    "test_observed_metadata_drift_aborts[manager-dataset_manager_changed]",
+    "test_observed_metadata_drift_aborts[coverageEnd-release_properties_changed]",
+    "test_observed_metadata_drift_aborts[unknown-release_properties_changed]",
+    "test_observed_metadata_drift_aborts[full-full_schema_changed]",
+    "test_observed_metadata_drift_aborts[type-projection_changed]",
+    "test_observed_metadata_drift_aborts[id-metadata_dataset_identity]",
+    "test_observed_metadata_drift_aborts[order-metadata_field_mapping]",
+    "test_observed_metadata_drift_aborts[count-metadata_full_schema_structure]",
+    "test_observed_metadata_drift_aborts[zone-metadata_update_time]",
+    "test_metadata_duplicate_and_invalid_encoding",
+    "test_end_to_end_admission_boundary[invalid_after-metadata_update_time-6]"
+  ],
+  "security_boundary": "official publication identity and external quota were not evaluated"
+}

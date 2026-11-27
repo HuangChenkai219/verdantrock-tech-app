@@ -1,0 +1,85 @@
+{
+  "task": "OSS-01.2-R3-04-PLANNING",
+  "reason": "Full inherited problem IDs written out and first validation failure documented; no checker/risk standard changed",
+  "commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "exit_code": 0,
+      "seconds": 0.682,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/archive-index-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--inventory"
+      ],
+      "exit_code": 0,
+      "seconds": 19.296,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/coverage-inventory-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 6.667,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/report-location-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 2.434,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/task-location-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 21.186,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/coverage-render-retest.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 21.692,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/coverage-check-retest.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.42,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/whitespace-retest.log"
+    }
+  ],
+  "retests_not_additional_unique_tests": true
+}

@@ -1,0 +1,19 @@
+{
+  "task": "LRI-01",
+  "approved_spec": "User LRI-01 + prior audit roadmap",
+  "approach": "Keep original Worker API as the only approved executor; default-deny legacy calls without original plan/actor/Operation. Do not synthesize a delegation.",
+  "alternatives_rejected": [
+    "Implicitly create Worker runs from enable_once or old authorization files",
+    "Reopen native S3 against one logical ticket",
+    "New scheduler/budget/identity/target writer"
+  ],
+  "rulings": [
+    "Current main checkout and prior uncommitted artifacts preserved as explicitly requested; no worktree/branch switch/commit",
+    "D14 failed raw response has no valid saved projection; D15 has no capture, so retire execute/child without any historical digest acceptance. D15 status uses existing read-only status function",
+    "Loopback permission needed for Windows asyncio/TestClient and child fixtures; process-local nonlocal network block remains. Not real Provider authorization",
+    "Standard modules and wrapped standard request methods are not offline fixtures; arbitrary malicious in-process Python remains outside the compatibility boundary"
+  ],
+  "no_database_migration": true,
+  "no_new_dependency": true,
+  "no_real_owner_action": true
+}

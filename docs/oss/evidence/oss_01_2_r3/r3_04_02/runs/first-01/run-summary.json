@@ -1,0 +1,63 @@
+{
+  "run": "first-01",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "logical_cpus": 8,
+  "physical_memory_bytes": 17007267840,
+  "python_candidate": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+  "memory_cap_bytes": 536870912,
+  "timeout_seconds": 60,
+  "records": [
+    {
+      "label": "prepare",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "prepare"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5074944,
+      "process_wall_seconds": 3.3868229999789037,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak"
+    },
+    {
+      "label": "units",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "units"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 1.2259542000247166,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak"
+    },
+    {
+      "label": "integration",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "suite"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 0,
+      "status": "FAIL",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 5.296003900002688,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak"
+    }
+  ],
+  "performance": [],
+  "passed": false,
+  "repeated_performance_runs_are_not_unique_tests": true
+}

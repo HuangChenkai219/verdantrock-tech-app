@@ -14,7 +14,7 @@ LABELS={'uen':'Uen','company_name':'Entity Name','entity_type':'Entity Type Desc
     'primary_ssic_code':'Primary Ssic Code','primary_ssic_description':'Primary Ssic Description',
     'secondary_ssic_code':'Secondary Ssic Code','secondary_ssic_description':'Secondary Ssic Description'}
 REQUIRED={'uen','company_name','entity_type','registration_status','primary_ssic_code','secondary_ssic_code'}
-ERRORS={'authorization_required','request_limit','time_limit','response_limit','network_error','api_quota',
+ERRORS={'worker_execution_required','authorization_required','request_limit','time_limit','response_limit','network_error','api_quota',
     'api_access_denied','api_http_error','response_format','schema_changed','filter_unverified','dataset_scope','record_limit'}
 
 

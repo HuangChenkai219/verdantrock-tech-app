@@ -25,6 +25,8 @@ def code_sha():
 def compose_owner(directory,management=None):
     """No owner-host file => locked/unconfigured. Never create identity/authority."""
     directory=Path(directory).resolve()
+    from verdantrock_leads.legacy_archive import is_d22_archive
+    if is_d22_archive(directory):return None
     if not (directory/'owner-host.json').exists():return None
     from d22_owner_host import validate_workspace
     validate_workspace(directory)
@@ -34,6 +36,7 @@ def compose_owner(directory,management=None):
     management=management or ManagementService(directory/'management.sqlite3',isolated_root=directory)
     business=OwnerBusiness(management,config_dir=ROOT/'config')
     runtime=OwnerRuntime(management,load_host_binding(directory),business,
-        policy_document_sha256=hashlib.sha256(POLICY.read_bytes()).hexdigest(),code_sha256=code_sha())
+        policy_document_sha256=hashlib.sha256(POLICY.read_bytes()).hexdigest(),code_sha256=code_sha(),
+        local_identity_enabled=False)
     business.runtime=runtime
     return runtime

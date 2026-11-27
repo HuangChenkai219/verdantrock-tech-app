@@ -119,6 +119,10 @@ def main(argv: list[str] | None = None) -> int:
     logs = sub.add_parser("logs", help="Print error lines from a run log")
     logs.add_argument("--run-id", required=True)
     args = parser.parse_args(argv)
+    if args.command in {'collect','scan'}:
+        print(json.dumps(dict(status='stopped',error_code='worker_execution_required',
+            replacement='/v1/worker/plans/{id}/trigger',requires='approved plan, authenticated actor and original Operation ID')))
+        return 2
     config = load_config(args.config_dir)
     if args.command == 'leads':
         return handle_leads(args, config)

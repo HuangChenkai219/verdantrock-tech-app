@@ -1,33 +1,61 @@
 """Reusable enrichment orchestration; CLI and future services share this layer."""
 import csv
 import json
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..models import Company,CompanyVerification,SourceRecord,BusinessLocation,utcnow
 from ..quality import license_status
-from ..cleaning import website_domain
+from ..cleaning import normalize_match_text, website_domain
 from .config import EnrichmentConfig
 from .discovery import ExistingWebsiteDiscovery
 from .models import WebsitePermission,EnrichmentRun,FieldEvidence,FieldAction,Proposal
 from .evidence import EvidenceManager
 from .extractor import parse_page
+from .offline_html import OfflineResult, Observation, parse_offline_html
 from .contacts import extract_contacts
 from .resolver import assess_identity
 from .industry import assess_business
 from .http import validate_url,SafeWebsiteClient,WebError
 
 
+def _corroborated_names(parsed: OfflineResult, company: Company) -> list[Observation]:
+    """Associate extra name claims with the existing company, for human review only."""
+    expected = normalize_match_text(company.company_name)
+    if parsed.status != 'parsed' or not expected:
+        return []
+    countries = {}
+    names = {}
+    for observation in parsed.observations:
+        if observation.method != 'jsonld':
+            continue
+        if observation.field == 'country_code':
+            countries[observation.locator.removesuffix('/address/addressCountry')] = observation.value
+        elif observation.field in {'company_name', 'legal_name'}:
+            node = observation.locator.rsplit('/', 1)[0]
+            if node not in names or observation.field == 'legal_name':
+                names[node] = observation
+    return [observation for node, observation in names.items()
+            if countries.get(node) == company.country_code
+            and normalize_match_text(observation.value) == expected]
+
+
 class EnrichmentService:
-    def __init__(self,session: Session,config: EnrichmentConfig | None=None,*,industry_config=None):
+    def __init__(self,session: Session,config: EnrichmentConfig | None=None,*,industry_config=None,owner_website_source=None):
         self.session=session;self.config=config or EnrichmentConfig();self.evidence=EvidenceManager(session)
         self.industry_config=industry_config
+        self.owner_website_source = owner_website_source
 
     def company(self,company_id: str) -> Company:
         c=self.session.get(Company,company_id)
         if not c:raise ValueError('company_not_found')
         sources=self.session.scalars(select(SourceRecord).where(SourceRecord.company_id==company_id)).all()
+        if (self.owner_website_source and not sources and self.session.scalar(select(WebsitePermission.id).where(
+                WebsitePermission.company_id == company_id, WebsitePermission.discovery_provider == 'manual',
+                WebsitePermission.rights_basis == self.owner_website_source))):
+            return c
         from ..b2b_sources.acra.service import approved_link,registration_link
         registration=registration_link(self.session,company_id)
         if registration:
@@ -166,14 +194,21 @@ class EnrichmentService:
             self.session.add(item);self.session.flush()
         return apply_action(self.session,item.id,'verify',actor,reason,dimension=dimension,value=value,evidence_url=evidence_url)
 
-    def run(self,company_id: str,*,wire=None,probe_only: bool=False,website_id: str | None=None) -> dict:
-        c=self.company(company_id);self.discover(company_id)
-        run=EnrichmentRun(company_id=company_id,status='running');self.session.add(run);self.session.flush()
+    def run(self,company_id: str,*,wire=None,probe_only: bool=False,website_id: str | None=None,
+            execution_id: str | None=None, approved_pages: tuple[str, ...] | None=None) -> dict:
+        c=self.company(company_id)
+        if approved_pages is not None and not (self.owner_website_source and execution_id and website_id):
+            raise ValueError('worker_website_scope_required')
+        if execution_id is None:
+            self.discover(company_id)
+        elif website_id is None or probe_only:
+            raise ValueError('worker_website_scope_required')
+        run=EnrichmentRun(id=execution_id,company_id=company_id,status='running');self.session.add(run);self.session.flush()
         began=monotonic();client=SafeWebsiteClient(self.config,wire=wire)
         metrics={'run_id':run.id,'company_id':company_id,'status':'awaiting_discovery','pages':0,'requests':0,
             'website_found':False,'website_confirmed':False,'website_accessed':False,'profile_extracted':False,
             'phone_count':0,'email_count':0,'field_count':0,'conflicts':0,'identity_verified':False,
-            'industry_verified':False,'human_review_required':True,'business_value':'unknown'}
+            'industry_verified':False,'human_review_required':True,'business_value':'unknown','html_parsing':[]}
         query=select(WebsitePermission).where(WebsitePermission.company_id==company_id)
         if website_id:query=query.where(WebsitePermission.id==website_id)
         websites=self.session.scalars(query.order_by(WebsitePermission.created_at.desc())).all()
@@ -190,12 +225,19 @@ class EnrichmentService:
             elif w.identity_status=='rejected':metrics['status']='website_identity_rejected'
             else:
                 try:
-                    home=parse_page(w.website_url,client.page(w.website_url));pages=[home]
+                    body, charset = client.page_content(w.website_url)
+                    home = parse_page(w.website_url, body.decode('utf-8', errors='replace'))
+                    pages = [home]
+                    content = [(body, charset)]
                     # Only the home page's selected semantic links; no recursive traversal.
-                    selected=sorted(home.links,key=lambda u:('contact' not in u.lower(),u))[:self.config.max_pages-1]
+                    selected = (approved_pages if approved_pages is not None else
+                                sorted(home.links,key=lambda u:('contact' not in u.lower(),u)))[:self.config.max_pages-1]
                     for url in selected:
                         if url==w.website_url:continue
-                        try:pages.append(parse_page(url,client.page(url)))
+                        try:
+                            body, charset = client.page_content(url)
+                            pages.append(parse_page(url, body.decode('utf-8', errors='replace')))
+                            content.append((body, charset))
                         except WebError as e:
                             metrics.setdefault('page_errors',[]).append(str(e))
                             if str(e) in {'access_control_blocked','server_failed','network_timeout','network_failed','request_limit'}:break
@@ -208,28 +250,54 @@ class EnrichmentService:
                     elif w.identity_status not in {'human_confirmed','machine_supported'}:metrics['status']='website_identity_needs_review'
                     else:
                         metrics['status']='extracted_pending_review';metrics['profile_extracted']=True
-                        self._extract(c,w,pages,metrics)
+                        self._extract(c,w,pages,content,metrics)
                 except WebError as e:metrics['status']=str(e)
                 except KeyboardInterrupt:metrics['status']='cancelled'
         metrics.update(requests=client.requests,pages=client.pages,decoded_bytes=client.bytes,duration_seconds=round(monotonic()-began,3))
         run.status=metrics['status'];run.ended_at=utcnow();run.metrics_json=json.dumps(metrics)
         self.session.flush();return metrics
 
-    def _extract(self,c,w,pages,metrics):
+    def _extract(self,c,w,pages,content,metrics):
         business=assess_business(' '.join(p.text for p in pages),self.industry_config);metrics['business']=business
         contacts={field:{} for field in ('phone','email')}
         proposals=[]
-        def add(field,value,url,confidence=0.85):
+        def add(field,value,url,confidence=0.85,*,observation=None):
             if not isinstance(value,str) or not value.strip():return
             p=Proposal(company_id=c.internal_id,field_name=field,field_value=value[:1000],source_provider='official_website',
                 source_url=url,license_status='permitted',rights_basis=w.rights_basis,permission_id=w.id,
-                confidence=confidence,notes='Published website claim; not proof of contact delivery, legal registration or facility ownership')
+                confidence=confidence,notes=observation.proposal_notes() if observation else
+                'Published website claim; not proof of contact delivery, legal registration or facility ownership')
             try:proposals.append(self.evidence.propose(p))
             except ValueError:
                 # One malformed structured field cannot discard the other page evidence.
                 metrics.setdefault('invalid_fields',[]).append(field)
-        add('website',w.website_url,w.website_url,0.95 if w.identity_status=='human_confirmed' else 0.9)
-        for page in pages:
+        if not self.owner_website_source:
+            add('website',w.website_url,w.website_url,0.95 if w.identity_status=='human_confirmed' else 0.9)
+        for index, (page, (body, encoding)) in enumerate(zip(pages, content, strict=True), 1):
+            page_id = f'page-{index}'
+            parsed = parse_offline_html(page.url, body, country=c.country_code, page_id=page_id, encoding=encoding)
+            page_summary = {
+                'page_id': page_id, 'status': parsed.status if parsed.status in {'parsed', 'partial'} else 'legacy_fallback',
+                'issues': list(parsed.issues), 'encoding': parsed.encoding,
+                'content_sha256': (parsed.observations[0].content_sha256 if parsed.observations else sha256(body).hexdigest()),
+            }
+            metrics['html_parsing'].append(page_summary)
+            if self.owner_website_source:
+                page_summary['url'] = page.url
+                page_summary['observed_methods'] = sorted({item.method for item in parsed.observations})
+                page_summary['public_descriptions'] = [dict(value=item.value, evidence=json.loads(item.proposal_notes()))
+                                                       for item in parsed.observations if item.field == 'description']
+                if page.url == w.website_url:
+                    observation = Observation('website', page.url, page.url, page_id, page_summary['content_sha256'],
+                                              'authorized_response_url', 'GET response URL')
+                    add('website', page.url, page.url, 0.95, observation=observation)
+                for item in parsed.observations:
+                    if (item.field == 'company_name' and item.method == 'html_meta'
+                            and normalize_match_text(item.value) == normalize_match_text(c.company_name)):
+                        add('company_name', item.value, page.url, observation=item)
+            structured = {(item.field, item.value): item for item in parsed.observations if item.method == 'jsonld'}
+            for observation in _corroborated_names(parsed, c):
+                add('company_name', observation.value, page.url, observation=observation)
             page_business=assess_business(page.text,self.industry_config)
             if page_business['role']!='unknown':add('business_role',page_business['role'],page.url)
             if page_business['industry_candidates']:
@@ -243,13 +311,17 @@ class EnrichmentService:
                 for value in values:
                     if value not in contacts[field]:contacts[field][value]=page.url;add(field,value,page.url,0.9)
             for org in page.organizations:
-                if isinstance(org.get('legalName') or org.get('name'),str):add('company_name',org.get('legalName') or org['name'],page.url)
+                name = org.get('legalName') or org.get('name')
+                if isinstance(name, str):
+                    observation = structured.get(('legal_name' if org.get('legalName') else 'company_name', name))
+                    add('company_name', name, page.url, observation=observation)
                 address=org.get('address')
                 if isinstance(address,dict):
                     for field,key in (('country_code','addressCountry'),('region','addressRegion'),('city','addressLocality')):
                         value=address.get(key)
                         if field=='country_code' and value!=c.country_code:continue
-                        add(field,value,page.url)
+                        observation = structured.get((field, value)) if isinstance(value, str) else None
+                        add(field,value,page.url,observation=observation)
                     # Address belongs to a website organization/HQ, not automatically to a candidate plant.
                     if isinstance(address.get('streetAddress'),str):metrics['unassigned_address_requires_review']=True
         metrics['phone_count']=len(contacts['phone']);metrics['email_count']=len(contacts['email'])

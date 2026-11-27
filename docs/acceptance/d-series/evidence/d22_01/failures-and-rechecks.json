@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "id": "readonly-checks-01",
+      "result": "FAIL",
+      "cause": "Audit helper queried objects.type; real schema uses kind",
+      "production_defect": false,
+      "log": "readonly-checks-01.txt"
+    },
+    {
+      "id": "readonly-checks-02",
+      "result": "PASS",
+      "change": "Only new audit helper query corrected to objects.kind; original Low negative evidence reused unchanged",
+      "log": "readonly-checks-02.txt"
+    },
+    {
+      "id": "register-01",
+      "result": "FAIL",
+      "cause": "Original index generator direct write OSError 22",
+      "production_defect": false,
+      "log": "register-01.txt"
+    },
+    {
+      "id": "register-02",
+      "result": "PASS",
+      "change": "Exact original renderer output applied with file editor; full-text equality verified",
+      "log": "register-02.txt"
+    },
+    {
+      "id": "coverage-render-01",
+      "result": "BLOCKED",
+      "cause": "Windows PowerShell execution policy blocked script; no policy adjustment",
+      "log": "coverage-render-01.txt"
+    },
+    {
+      "id": "coverage-render-02",
+      "result": "PASS",
+      "change": "Run unchanged original Python/pytest equivalents per project policy",
+      "log": "coverage-render-02.txt"
+    },
+    {
+      "id": "finalize-01",
+      "result": "FAIL",
+      "cause": "Self-referencing validation.json was checked before first write; file now exists. No checker assertions changed; rerun same checker against fully materialized deliverables.",
+      "evidence": "validation-first-attempt.json"
+    }
+  ],
+  "expected_low_exit": {
+    "result": "PASS",
+    "exit_code": 1,
+    "reason": "Expected safety refusal, not startup success",
+    "log": "low-launch-first-attempt.txt"
+  }
+}

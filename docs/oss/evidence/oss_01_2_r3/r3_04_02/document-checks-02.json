@@ -1,0 +1,88 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "run": 2,
+  "records": [
+    {
+      "id": "DOC-LOCATION",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-02-DOC-LOCATION.log"
+    },
+    {
+      "id": "DOC-TASK-DOCUMENTS",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-02-DOC-TASK-DOCUMENTS.log"
+    },
+    {
+      "id": "DOC-COVERAGE-TESTS",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_feature_coverage.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=.pytest-tmp/oss-r30402-coverage",
+        "--junitxml=D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\oss\\evidence\\oss_01_2_r3\\r3_04_02\\coverage-tests.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-02-DOC-COVERAGE-TESTS.log"
+    },
+    {
+      "id": "DOC-RENDER",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-02-DOC-RENDER.log"
+    },
+    {
+      "id": "DOC-CHECK",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-02-DOC-CHECK.log"
+    },
+    {
+      "id": "DOC-WHITESPACE",
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_02/document-02-DOC-WHITESPACE.log"
+    }
+  ],
+  "passed": true,
+  "original_PowerShell_entry_status": "BLOCKED by system execution policy; preserved in document-checks-01.json",
+  "note": "Existing 19-node coverage-gate suite may run twice through original entry; do not count 38 unique tests or add to 31 prototype IDs"
+}

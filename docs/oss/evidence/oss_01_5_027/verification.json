@@ -1,0 +1,82 @@
+{
+  "task": "OSS-01.5.2.7",
+  "status": "PASS",
+  "live_trial": "BLOCKED",
+  "checks": {
+    "maintenance_wired": true,
+    "owner_valid": true,
+    "scope_hashes_valid": true,
+    "successor_dry_run_complete": true,
+    "successor_same_release_isolated_passed": true,
+    "failure_stops_before_http": true,
+    "protected_files_match": true
+  },
+  "owner_authorization": "PREVIEW_ONLY",
+  "production_cleanup_performed": false,
+  "real_download_preflight": {
+    "event": "stopped",
+    "error_type": "WorkspaceError",
+    "error": "acra_pilot_plan_required",
+    "maintenance": null
+  },
+  "historical_588_byte_root_cause": "NOT_EVALUATED",
+  "new_live_runs": 0,
+  "live_worker_started": false,
+  "scheduler_started": false,
+  "global_recover": false,
+  "live_api_requests": 0,
+  "live_file_requests": 0,
+  "live_new_candidates": 0,
+  "live_new_reviews": 0,
+  "protected_files": 29,
+  "protected_changed": 0,
+  "protected_ledger_rows_unchanged": true,
+  "git_head_and_index_unchanged": true,
+  "isolated_tests": {
+    "independent_passed": 109,
+    "full": {
+      "tests": 108,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "initial": {
+      "tests": 2,
+      "failed": 2,
+      "reason": "Pre-implementation test confirmed missing successor and maintenance entry points."
+    },
+    "commands": [
+      "offline_tests.py -q -p no:cacheprovider --tb=short tests/test_acra_c_pinned_download.py tests/test_acra_c_metadata.py tests/test_task5_2_9_versions.py tests/test_task5_2_4_filtered_transport.py tests/test_m2_worker.py",
+      "offline_tests.py -q -p no:cacheprovider --tb=short tests/test_acra_c_pinned_download.py tests/test_acra_c_metadata.py -k 'successor or cleanup or modified_expiry or metadata_get'"
+    ],
+    "artifact": "regression.xml"
+  },
+  "coverage": {
+    "coverage-render": {
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 737,
+      "requirement_documents": 408,
+      "errors": []
+    },
+    "coverage-final": {
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 737,
+      "requirement_documents": 408,
+      "errors": []
+    }
+  }
+}

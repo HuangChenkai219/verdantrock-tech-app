@@ -1,0 +1,315 @@
+{
+  "rapidfuzz": "3.14.6",
+  "legacy_commit": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+  "legacy_blob_sha256": "dca5750e67ff19aeecb372c8ea2ac99ef9e8471d9bbccb1b27d88a7ba0e78a31",
+  "dataset": "synthetic pairs; target is review candidate, not same-entity labels",
+  "real_accuracy": "NOT EVALUATED",
+  "results": {
+    "legacy": {
+      "true_positive": 8,
+      "false_positive": 1,
+      "recall": 0.8,
+      "accuracy": 0.8,
+      "automatic_merges": 0,
+      "median_ms_for_7500_pairs": 130.79979992471635,
+      "elapsed_samples_ms": [
+        130.53329999092966,
+        144.7433999273926,
+        135.0094999652356,
+        126.88990007154644,
+        130.79979992471635
+      ],
+      "python_peak_bytes_one_batch": 5992,
+      "cases": [
+        {
+          "case": "same_UEN",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": null
+        },
+        {
+          "case": "different_country_same_name",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "explicit_translated_alias",
+          "expected_review_candidate": true,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "unlicensed_translated_alias",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "spelling_difference",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": null
+        },
+        {
+          "case": "legal_suffix_variant",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": null
+        },
+        {
+          "case": "same_name_distinct_registration",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "conflict",
+          "scores": null
+        },
+        {
+          "case": "parent_subsidiary_distinct_registration",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "conflict",
+          "scores": null
+        },
+        {
+          "case": "factory_place_only",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": null
+        },
+        {
+          "case": "incomplete_address",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": null
+        },
+        {
+          "case": "empty_names",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "unrelated",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "unrelated_registration_collision_noise",
+          "expected_review_candidate": false,
+          "suggested": true,
+          "status": "conflict",
+          "scores": null
+        },
+        {
+          "case": "cross_provider_duplicate_candidate",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": null
+        },
+        {
+          "case": "address_supported_name_variation",
+          "expected_review_candidate": true,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        }
+      ]
+    },
+    "new": {
+      "true_positive": 10,
+      "false_positive": 0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "automatic_merges": 0,
+      "median_ms_for_7500_pairs": 727.4672999046743,
+      "elapsed_samples_ms": [
+        780.9027000330389,
+        802.3551000514999,
+        725.3545999992639,
+        670.72520009242,
+        727.4672999046743
+      ],
+      "python_peak_bytes_one_batch": 23608,
+      "cases": [
+        {
+          "case": "same_UEN",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100
+          }
+        },
+        {
+          "case": "different_country_same_name",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "explicit_translated_alias",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100.0
+          }
+        },
+        {
+          "case": "unlicensed_translated_alias",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "spelling_difference",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 96.3,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 96.3
+          }
+        },
+        {
+          "case": "legal_suffix_variant",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100.0
+          }
+        },
+        {
+          "case": "same_name_distinct_registration",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "conflict",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100.0
+          }
+        },
+        {
+          "case": "parent_subsidiary_distinct_registration",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "conflict",
+          "scores": {
+            "name": 90.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 90.0
+          }
+        },
+        {
+          "case": "factory_place_only",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100.0
+          }
+        },
+        {
+          "case": "incomplete_address",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100.0
+          }
+        },
+        {
+          "case": "empty_names",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "unrelated",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "unrelated_registration_collision_noise",
+          "expected_review_candidate": false,
+          "suggested": false,
+          "status": null,
+          "scores": null
+        },
+        {
+          "case": "cross_provider_duplicate_candidate",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 100.0,
+            "address": null,
+            "country": 100,
+            "region": null,
+            "candidate": 100.0
+          }
+        },
+        {
+          "case": "address_supported_name_variation",
+          "expected_review_candidate": true,
+          "suggested": true,
+          "status": "pending_review",
+          "scores": {
+            "name": 79.25,
+            "address": 100.0,
+            "country": 100,
+            "region": null,
+            "candidate": 84.12
+          }
+        }
+      ]
+    }
+  }
+}

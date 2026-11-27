@@ -1,0 +1,31 @@
+LRI_CASE_START tests/test_lri_01.py::test_legacy_website_default_wire_cannot_bypass_worker
+FLRI_CASE_RESULT tests/test_lri_01.py::test_legacy_website_default_wire_cannot_bypass_worker failed
+                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_legacy_website_default_wire_cannot_bypass_worker ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021AD82AD6E0>
+
+    def test_legacy_website_default_wire_cannot_bypass_worker(monkeypatch):
+     from verdantrock_leads.enrichment import http
+     monkeypatch.setattr(http,'public_addresses',trap)
+     with pytest.raises(http.WebError,match='worker_execution_required'):
+>     http.SafeWebsiteClient._wire(None,'https://example.org/')
+
+tests\test_lri_01.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\enrichment\http.py:71: in _wire
+    p=urlsplit(validate_url(url));host=p.hostname;address=public_addresses(host)[0]
+                                                          ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = ('example.org',), k = {}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:24: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_lri_01.py::test_legacy_website_default_wire_cannot_bypass_worker
+1 failed in 4.30s

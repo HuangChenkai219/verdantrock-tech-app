@@ -1,0 +1,75 @@
+{
+  "task": "OSS-01.5.2.14",
+  "date": "2026-11-27",
+  "status": "CONDITIONAL",
+  "areas": {
+    "candidate_schema": "PASS",
+    "protocol_binding": "PASS",
+    "sqlite_integrity": "PASS",
+    "owner_session_worker_binding": "PASS",
+    "local_candidate_api": "PASS",
+    "windows_exe": "PASS",
+    "native_ui": "PASS",
+    "synthetic_review": "PASS",
+    "synthetic_recovery": "PASS",
+    "actual_rights_and_retention": "BLOCKED",
+    "actual_candidate_read_write": "BLOCKED",
+    "legacy_safe_start_module_data": "PARTIAL",
+    "live_acra": "NOT EVALUATED",
+    "source_quota": "NOT CONFIRMED",
+    "real_execution_authorization": "NOT ISSUED"
+  },
+  "tests": {
+    "python": 84,
+    "node": 136,
+    "rust": 51,
+    "failures": 0,
+    "initial_failure_and_setup_issue_preserved": true,
+    "independent_retest_passed": 2,
+    "governance_passed": 19
+  },
+  "operations": {
+    "real_external_http": 0,
+    "real_csv": 0,
+    "real_worker": 0,
+    "real_run": 0,
+    "real_usage_reservations": 0,
+    "real_charge": 0,
+    "owner_execution_grants": 0,
+    "scheduler": 0,
+    "global_recover": 0,
+    "formal_business_writes": 0,
+    "crm_writes": 0
+  },
+  "safety": {
+    "mode": "SAFE_START",
+    "worker": "WORKER_DISABLED",
+    "real_network_enabled": false,
+    "scheduler_enabled": false,
+    "real_candidate_content_enabled": false
+  },
+  "protection": {
+    "status": "PASS",
+    "exact_match": 67,
+    "intended_profile_change": 1,
+    "original_worktree_files_checked": 4796,
+    "historical_and_formal_databases_checked": 18,
+    "git_head_unchanged": true,
+    "git_index_unchanged": true,
+    "other_prior_changes_preserved": true
+  },
+  "coverage": {
+    "status": "PASS",
+    "check": {
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 160,
+      "controls": 1875,
+      "api_operations": 220,
+      "source_files": 746,
+      "requirement_documents": 418,
+      "errors": []
+    },
+    "acceptance_links_checked": 8
+  }
+}

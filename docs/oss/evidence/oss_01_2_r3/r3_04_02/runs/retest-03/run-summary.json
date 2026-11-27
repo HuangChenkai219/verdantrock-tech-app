@@ -1,0 +1,1494 @@
+{
+  "run": "retest-03",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "logical_cpus": 8,
+  "physical_memory_bytes": 17007267840,
+  "python_candidate": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+  "memory_cap_bytes": 536870912,
+  "timeout_seconds": 60,
+  "records": [
+    {
+      "label": "units",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "units"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5394432,
+      "process_wall_seconds": 2.8750214999890886,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak"
+    },
+    {
+      "label": "integration",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "suite"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 5.96726080001099,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak"
+    },
+    {
+      "label": "benchmark-A-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5029888,
+      "process_wall_seconds": 3.133937100006733,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.1252647999790497,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 2.614423600025475,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.12304360000416636,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 2.993133999989368,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.11966920003760606,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-4",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5079040,
+      "process_wall_seconds": 2.7478675000020303,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.1270962000126019,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-5",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5201920,
+      "process_wall_seconds": 2.7067696999874897,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.1423190999776125,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-B-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5009408,
+      "process_wall_seconds": 2.6254019999760203,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.04754769999999553,
+        "decoded_bytes": 68876,
+        "batch_max": 16,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-B-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 2.6212380999932066,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.03980630001751706,
+        "decoded_bytes": 68876,
+        "batch_max": 16,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-B-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4980736,
+      "process_wall_seconds": 2.618317599990405,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.0448960000067018,
+        "decoded_bytes": 68876,
+        "batch_max": 16,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-B-4",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5074944,
+      "process_wall_seconds": 2.6497480000252835,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.03951470000902191,
+        "decoded_bytes": 68876,
+        "batch_max": 16,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-B-5",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 2.655468799988739,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.038089899986516684,
+        "decoded_bytes": 68876,
+        "batch_max": 16,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-C-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4993024,
+      "process_wall_seconds": 2.783343799994327,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.15057310002157465,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-C-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 2.831295800046064,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.15647119999630377,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-C-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 3.1251337999710813,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.19942450005328283,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-C-4",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 3.466549800010398,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.19553199998335913,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-C-5",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 3.0767460000352003,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.15915680001489818,
+        "decoded_bytes": 59162,
+        "batch_max": 1,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-locator-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A-locator",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5074944,
+      "process_wall_seconds": 2.776241299987305,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.10913840000284836,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "predecode_guard": true
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-locator-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A-locator",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 2.8310978999943472,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.13197859999490902,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "predecode_guard": true
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-locator-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A-locator",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5001216,
+      "process_wall_seconds": 2.7283576000481844,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.13244339998345822,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "predecode_guard": true
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-locator-4",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A-locator",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5079040,
+      "process_wall_seconds": 2.672520699969027,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.11916060000658035,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "predecode_guard": true
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "benchmark-A-locator-5",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A-locator",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\real-divisions-512.parquet",
+        "1"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 2.7467783999745734,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 512,
+        "digest": "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "scan_seconds": 0.1206504000001587,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 1,
+          "predecode_guard": true
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-A-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5079040,
+      "process_wall_seconds": 3.992843299987726,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.1918306999723427,
+        "decoded_bytes": 9750000,
+        "batch_max": 512,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 512,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-A-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 3.7952164000016637,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.1898021000088193,
+        "decoded_bytes": 9750000,
+        "batch_max": 512,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 512,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-A-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "A",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5025792,
+      "process_wall_seconds": 3.9643159999977797,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.3250540999579243,
+        "decoded_bytes": 9750000,
+        "batch_max": 512,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 512,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-B-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 3.7980297000030987,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.1590152000426315,
+        "decoded_bytes": 10162500,
+        "batch_max": 512,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-B-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 3.806496200035326,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.1761673000291921,
+        "decoded_bytes": 10162500,
+        "batch_max": 512,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-B-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 3.831133200030308,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.1859417000086978,
+        "decoded_bytes": 10162500,
+        "batch_max": 512,
+        "effective": {
+          "columns": "ALL then result projection",
+          "batch_size": "upstream default",
+          "use_threads": true,
+          "batch_readahead": 16,
+          "fragment_readahead": 4,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-C-1",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 3.8075245000072755,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.2131430000299588,
+        "decoded_bytes": 9750000,
+        "batch_max": 512,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 512,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-C-2",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 3.7831207000417635,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.208707100013271,
+        "decoded_bytes": 9750000,
+        "batch_max": 512,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 512,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "stress-C-3",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r3-04-02\\stress-100000.parquet",
+        "512"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 3.8054394999635406,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 100000,
+        "digest": "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "scan_seconds": 1.1974129000445828,
+        "decoded_bytes": 9750000,
+        "batch_max": 512,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 512,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    },
+    {
+      "label": "controlled-exit",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "crash"
+      ],
+      "exit_code": 73,
+      "expected_exit_code": 73,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 4956160,
+      "process_wall_seconds": 2.4098851999733597,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak"
+    },
+    {
+      "label": "reopen-after-exit",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+        "-B",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\prototypes\\oss_01_2_r3_04_02\\integration.py",
+        "bench",
+        "C",
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\real-public-divisions.parquet",
+        "64"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "status": "PASS",
+      "violations": [],
+      "observed_peak_rss_bytes": 5046272,
+      "process_wall_seconds": 2.951102900027763,
+      "memory_measurement": "parent psutil RSS polling at 5ms; observed sample peak, not guaranteed true peak",
+      "measurement": {
+        "rows": 11553,
+        "digest": "a977e1eeaf13d46f5fc15f322cc3883b60d58dedc03a9d15209c8bf763253bd9",
+        "scan_seconds": 0.26629549998324364,
+        "decoded_bytes": 1232961,
+        "batch_max": 64,
+        "effective": {
+          "columns": [
+            "id",
+            "bbox",
+            "names"
+          ],
+          "batch_size": 64,
+          "use_threads": false,
+          "batch_readahead": 1,
+          "fragment_readahead": 1,
+          "predecode_guard": false
+        },
+        "guard_events": []
+      }
+    }
+  ],
+  "performance": [
+    {
+      "label": "benchmark-A",
+      "runs": 5,
+      "scan_seconds": [
+        0.1252647999790497,
+        0.12304360000416636,
+        0.11966920003760606,
+        0.1270962000126019,
+        0.1423190999776125
+      ],
+      "median_scan_seconds": 0.1252647999790497,
+      "observed_peak_rss_bytes": [
+        5029888,
+        5046272,
+        4956160,
+        5079040,
+        5201920
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "benchmark-B",
+      "runs": 5,
+      "scan_seconds": [
+        0.04754769999999553,
+        0.03980630001751706,
+        0.0448960000067018,
+        0.03951470000902191,
+        0.038089899986516684
+      ],
+      "median_scan_seconds": 0.03980630001751706,
+      "observed_peak_rss_bytes": [
+        5009408,
+        4956160,
+        4980736,
+        5074944,
+        5046272
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "benchmark-C",
+      "runs": 5,
+      "scan_seconds": [
+        0.15057310002157465,
+        0.15647119999630377,
+        0.19942450005328283,
+        0.19553199998335913,
+        0.15915680001489818
+      ],
+      "median_scan_seconds": 0.15915680001489818,
+      "observed_peak_rss_bytes": [
+        4993024,
+        4956160,
+        4956160,
+        5046272,
+        4956160
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "benchmark-A-locator",
+      "runs": 5,
+      "scan_seconds": [
+        0.10913840000284836,
+        0.13197859999490902,
+        0.13244339998345822,
+        0.11916060000658035,
+        0.1206504000001587
+      ],
+      "median_scan_seconds": 0.1206504000001587,
+      "observed_peak_rss_bytes": [
+        5074944,
+        5046272,
+        5001216,
+        5079040,
+        5046272
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "stress-A",
+      "runs": 3,
+      "scan_seconds": [
+        1.1918306999723427,
+        1.1898021000088193,
+        1.3250540999579243
+      ],
+      "median_scan_seconds": 1.1918306999723427,
+      "observed_peak_rss_bytes": [
+        5079040,
+        4956160,
+        5025792
+      ],
+      "rows": [
+        100000,
+        100000,
+        100000
+      ],
+      "digests": [
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "stress-B",
+      "runs": 3,
+      "scan_seconds": [
+        1.1590152000426315,
+        1.1761673000291921,
+        1.1859417000086978
+      ],
+      "median_scan_seconds": 1.1761673000291921,
+      "observed_peak_rss_bytes": [
+        4956160,
+        5046272,
+        5046272
+      ],
+      "rows": [
+        100000,
+        100000,
+        100000
+      ],
+      "digests": [
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60"
+      ],
+      "effective_parameters": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "stress-C",
+      "runs": 3,
+      "scan_seconds": [
+        1.2131430000299588,
+        1.208707100013271,
+        1.1974129000445828
+      ],
+      "median_scan_seconds": 1.208707100013271,
+      "observed_peak_rss_bytes": [
+        4956160,
+        4956160,
+        5046272
+      ],
+      "rows": [
+        100000,
+        100000,
+        100000
+      ],
+      "digests": [
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "reopen-after-exit",
+      "runs": 1,
+      "scan_seconds": [
+        0.26629549998324364
+      ],
+      "median_scan_seconds": 0.26629549998324364,
+      "observed_peak_rss_bytes": [
+        5046272
+      ],
+      "rows": [
+        11553
+      ],
+      "digests": [
+        "a977e1eeaf13d46f5fc15f322cc3883b60d58dedc03a9d15209c8bf763253bd9"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 64,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    }
+  ],
+  "passed": true,
+  "repeated_performance_runs_are_not_unique_tests": true
+}

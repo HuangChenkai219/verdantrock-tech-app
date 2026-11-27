@@ -1,0 +1,13 @@
+{
+  "scope": "Document-output errors only, unrelated to Provider or business tests",
+  "observations": [
+    {"target": "docs/acceptance/INDEX.md", "attempt": "index-01", "error": "OSError: [Errno 22] Invalid argument", "raw_log": "index-01.txt", "subsequent_attempt": "index-02.txt", "result": "Original generator succeeded without source or permission changes"},
+    {"target": "docs/acceptance/catalog.json", "attempts": "Two direct registration calls after report regeneration", "error": "OSError: [Errno 22] Invalid argument", "raw_log": "Tool transcript only; no raw file was captured for these two direct calls", "subsequent_attempt": "registration-03.txt", "result": "Same registration helper succeeded; no business code or file permission changes"},
+    {"target": "Coverage requirements registration", "attempt": "coverage-render-02", "error": "New report SHA not yet registered because of the preceding catalog write error", "raw_log": "coverage-render-02.txt", "subsequent_attempt": "coverage-render-final.txt", "result": "Reviewed document SHA registered; original generator and no-render gate passed"},
+    {"target": "Audit validator", "attempt": "validation-first", "error": "KeyError: id", "raw_log": "validation-first-failure.json", "result": "Corrected source field name in this audit's helper; 16-source equality assertion retained"},
+    {"target": "Report self-check artifact link", "attempt": "validation-recheck", "error": "validation.json did not exist until this first completed validation wrote its real result", "raw_log": "validation-links-first.json", "subsequent_attempt": "validation-final.txt", "result": "Real validation result now exists and all 142 links pass; no placeholder created"}
+  ],
+  "transient_windows_write_cause": "UNKNOWN",
+  "production_files_modified": false,
+  "business_test_failures_created_or_retested": false
+}

@@ -27,6 +27,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-authorized-once", action="store_true")
     args = parser.parse_args()
+    from verdantrock_leads.multi_source.types import ProviderError
+    if args.execute_authorized_once:raise ProviderError('worker_execution_required')
     config = load_config(ROOT / "config")
     # Resolve output paths explicitly; do not depend on the caller's current directory.
     config.app.database_url = f"sqlite:///{ROOT.joinpath('data/leads.sqlite3').as_posix()}"

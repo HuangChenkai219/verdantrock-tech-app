@@ -36,6 +36,7 @@ class NoCookies(DefaultCookiePolicy):
 
 
 def live_session():
+    raise TrialError('worker_execution_required')
     session=requests.Session()
     session.adapters.clear()
     session.mount('https://',HTTPAdapter(max_retries=Retry(total=0,connect=0,read=0,redirect=0,status=0)))
@@ -60,6 +61,8 @@ def asset_valid(asset,release):
 
 class ControlledHTTP:
     def __init__(self,campaign,*,sender=None,network_confirmed=False):
+        from ..types import legacy_network_client
+        if legacy_network_client(sender):raise TrialError('worker_execution_required')
         if sender is not None and not campaign.approval.synthetic:raise TrialError('configuration_error')
         self.campaign=campaign;self.sender=sender or live_session()
         self.network_confirmed=network_confirmed

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.496" timestamp="2026-11-24T00:52:38.650551+08:00" hostname="HUANG219"><testcase classname="tests.test_gla07_retirement" name="test_old_launcher_exits_before_accessing_host" time="0.077"><failure message="RuntimeError: d22_development_exe_missing">launchers = (&lt;module 'd22_windows' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d22_windows.py'&gt;, &lt;module 'd4_workspaces' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d4_workspaces.py'&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026E366A7360&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x0000026E3683E510&gt;
+
+    def test_old_launcher_exits_before_accessing_host(launchers, monkeypatch, capsys):
+        launcher, _ = launchers
+        monkeypatch.setattr(sys, 'argv', ['d22_windows.py', '--prepare-only', '--restart-owned'])
+        monkeypatch.setattr(launcher, 'EXE', Path('never-load-this-executable'))
+&gt;       assert launcher.main() == 2
+               ^^^^^^^^^^^^^^^
+
+tests\test_gla07_retirement.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def main():
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--restart-owned',action='store_true')
+        parser.add_argument('--prepare-only',action='store_true')
+        args=parser.parse_args()
+        if not args.prepare_only:
+            integrity=current_integrity_rid()
+            if integrity&lt;8192:
+                raise RuntimeError(f'normal_windows_desktop_launch_required: integrity RID {integrity}')
+        sys.path.insert(0,str(ROOT/'scripts'))
+        from d22_owner_host import provision
+&gt;       if not EXE.is_file():raise RuntimeError('d22_development_exe_missing')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: d22_development_exe_missing
+
+scripts\d22_windows.py:120: RuntimeError</failure></testcase><testcase classname="tests.test_gla07_retirement" name="test_workspace_start_denied_before_operation_journal" time="0.005"><failure message="Failed: opened operation journal">launchers = (&lt;module 'd22_windows' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d22_windows.py'&gt;, &lt;module 'd4_workspaces' from 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\scripts\\d4_workspaces.py'&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026E36813E10&gt;
+
+    def test_workspace_start_denied_before_operation_journal(launchers, monkeypatch):
+        launcher, manager = launchers
+        monkeypatch.setattr(manager, 'mutation', lambda *args: pytest.fail('opened operation journal'))
+        with pytest.raises(manager.WorkspaceError, match='legacy_workspace_retired'):
+&gt;           manager.start(launcher.WORKSPACE_ID, 'admin', str(uuid4()))
+
+tests\test_gla07_retirement.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\d4_workspaces.py:378: in start
+    return mutation(operation,'start',[identity,role],work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('3330aa2b-efb8-4baa-90a0-57743550ff1d', 'start', ['d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1', 'admin'], &lt;function start.&lt;locals&gt;.work at 0x0000026E368E5010&gt;)
+
+&gt;   monkeypatch.setattr(manager, 'mutation', lambda *args: pytest.fail('opened operation journal'))
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: opened operation journal
+
+tests\test_gla07_retirement.py:27: Failed</failure></testcase></testsuite></testsuites>

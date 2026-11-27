@@ -75,6 +75,8 @@ def execute_diagnostic(engine, config: ACRAConfig, schema: DatasetSchema,
                        authorization: DiagnosticAuthorization, *, session=None, credential=None,
                        sort_enabled: bool=True) -> dict:
     """Claim once, GET once, persist aggregate diagnostics only. No staging call."""
+    from ...multi_source.types import ProviderError,legacy_network_client
+    if legacy_network_client(session):raise ProviderError('worker_execution_required')
     plan = diagnostic_plan(config, schema, sort_enabled=sort_enabled)
     grant = rights_for(config, DATASET_ID)
     if not all(getattr(grant, field) == 'permitted' for field in ('commercial_internal', 'b2b_prospecting', 'retention')):

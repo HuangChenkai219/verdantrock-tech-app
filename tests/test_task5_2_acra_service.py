@@ -16,8 +16,8 @@ from verdantrock_leads.b2b_sources.acra.adapter import ACRAAdapter,parse_metadat
 from verdantrock_leads.enrichment.service import EnrichmentService
 from test_task5_2_acra_adapter import row,page,metadata,DATASET,NOW,Wire,Response
 
-def setup_db(tmp_path):
-    config=load_config('config');config.app.database_url=f'sqlite:///{(tmp_path/"test.sqlite3").as_posix()}'
+def setup_db(tmp_path, database='test.sqlite3'):
+    config=load_config('config');config.app.database_url=f'sqlite:///{(tmp_path/database).as_posix()}'
     result=migrate(config);engine=make_engine(config.app.database_url)
     return engine,load_acra('config'),result
 

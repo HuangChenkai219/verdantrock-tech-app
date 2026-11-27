@@ -7,11 +7,14 @@ from alembic import command
 from alembic.config import Config
 from ..multi_source.usage import UsageLedger
 from .contracts import WorkerError
+from ..legacy_archive import D22_WORKER_AUTHORITY_ID, RETIRED, is_d22_database
 
 ROOT=Path(__file__).resolve().parents[3]
 
 
 def protect(path:Path):
+    if is_d22_database(path, 'worker.sqlite3'):
+        raise WorkerError(RETIRED)
     for name in ('leads.sqlite3','osm_leads.sqlite3','acra_tasks.sqlite3'):
         formal=ROOT/'data'/name
         if path.resolve()==formal.resolve() or path.exists() and formal.exists() and path.samefile(formal):
@@ -45,6 +48,8 @@ class Store:
                 raise WorkerError('schema_version')
             meta=dict(con.execute('SELECT key,value FROM worker_meta'))
         if meta.get('authority_path')!=str(self.path):raise WorkerError('authority_path_mismatch')
+        if meta.get('authority_id') == D22_WORKER_AUTHORITY_ID:
+            raise WorkerError(RETIRED)
         if meta.get('mode')!='isolated_only':raise WorkerError('real_network_disabled')
         self.authority_id=meta['authority_id']
 

@@ -113,6 +113,9 @@ def handle(args, config) -> int:
                 output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
         else:
             provider = args.provider if args.source_command=="search" else "google_places"
+            if not (provider == 'osm' and providers.providers.get(provider)
+                    and providers.providers[provider].options.get('mode') == 'local'):
+                raise ProviderError('worker_execution_required')
             if provider not in providers.providers:
                 raise ProviderError("unknown_provider")
             if not (1 <= args.query_count <= 20 and 1 <= args.max_requests <= providers.limits[provider].max_requests_per_run):

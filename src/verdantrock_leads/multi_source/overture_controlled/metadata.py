@@ -176,6 +176,8 @@ def inspect_footer(footer:bytes,tail:bytes)->dict:
 
 
 def check_metadata(campaign,permission,*,sender=None,network_confirmed=False):
+    from ..types import legacy_network_client
+    if legacy_network_client(sender):raise TrialError('worker_execution_required')
     permission=validate_technical(campaign,permission)
     campaign.claim('waiting_metadata_admission')
     scope=fingerprint(dict(business_scope=campaign.scope_hash(),technical_admission=permission.model_dump(mode='json')))

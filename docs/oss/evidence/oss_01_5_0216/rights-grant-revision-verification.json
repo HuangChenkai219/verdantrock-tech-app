@@ -1,0 +1,145 @@
+{
+  "status": "PASS_ISOLATED",
+  "actual_revision_status": "PENDING_OWNER_REVIEW",
+  "management_session_recovery": {
+    "status": "RECOVERED",
+    "owner_id": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+    "expires_at": "2026-12-04T11:58:19.624590+00:00",
+    "worker_authority": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+    "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+    "startup_profile": "SAFE_START",
+    "worker_state": "WORKER_DISABLED",
+    "worker_started": false,
+    "scheduler_enabled": false,
+    "execution_authorization_issued": false,
+    "management_comparison": {
+      "objects": {
+        "before": 24,
+        "after": 24,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "b6cefe842cb3a98ea9c4a6e6f240ffb9a9da08fdb035cab7d701087cf86e40b9"
+      },
+      "sessions": {
+        "before": 26,
+        "after": 27,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "a691051a1011ddb469aefa80901c7fb4a076977a79a36b9e81a7a5c66fbbd59e"
+      },
+      "commands": {
+        "before": 15,
+        "after": 15,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "d9ded9cb2fccb8397170527ec041503dabcf7e1a9aee783d2940f29fef791b2f"
+      },
+      "audit": {
+        "before": 53,
+        "after": 54,
+        "all_prior_rows_preserved": true,
+        "prior_rows_sha256": "979b6ba1a94054dbd84bbba28516b5a682b7854afb36722e322c1198e63415b2"
+      }
+    }
+  },
+  "actual_binding": {
+    "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+    "worker_authority": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+    "candidate": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-candidates.sqlite3",
+    "protocol": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-protocol.sqlite3",
+    "candidate_authority": "372838f0-d20d-499b-b5b5-bca044fa86dd"
+  },
+  "actual_rights": {
+    "status": "BLOCKED",
+    "historical_scopes": [
+      {
+        "pilot": "OSS-01.5.2.3",
+        "dataset_matches": true,
+        "projection_matches": true,
+        "filters_match": true,
+        "retention_until": "2026-12-24T05:55:39.483208+00:00",
+        "scope_valid_until": "2026-11-24T06:25:39.483208+00:00",
+        "time_current": false,
+        "active_for_deployment": false
+      },
+      {
+        "pilot": "OSS-01.5.2.7",
+        "dataset_matches": true,
+        "projection_matches": true,
+        "filters_match": true,
+        "retention_until": "2026-12-24T05:55:39.483208+00:00",
+        "scope_valid_until": "2026-11-25T15:34:58.438849+00:00",
+        "time_current": false,
+        "active_for_deployment": false
+      }
+    ],
+    "current_revision": null,
+    "retention_until": null,
+    "content_enabled": false,
+    "dpapi_policy": "existing sealed envelope and earliest deadline",
+    "reason": "no_current_rights_bound_to_new_review_sidecars"
+  },
+  "actual_get_checks": {
+    "health": {
+      "status": 200,
+      "cache_control": "no-store",
+      "result": {
+        "status": "ok",
+        "api_version": "lead-http.v1",
+        "lead_contract": "lead-collection.v1",
+        "worker_contract": "lead-worker.v1",
+        "mode": "development",
+        "production_auth_configured": false,
+        "real_network_enabled": false,
+        "startup_profile": "SAFE_START",
+        "worker_state": "WORKER_DISABLED",
+        "scheduler_enabled": false
+      }
+    },
+    "session": {
+      "status": 200,
+      "cache_control": "no-store",
+      "result": {
+        "employee_id": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+        "role": "admin",
+        "countries": [
+          "SG"
+        ]
+      }
+    },
+    "list": {
+      "status": 200,
+      "cache_control": "no-store",
+      "result": {
+        "items": [],
+        "next_offset": null
+      }
+    },
+    "detail": {
+      "status": 403,
+      "cache_control": "no-store",
+      "result": {
+        "code": "acra_candidate_rights_unverified",
+        "fields": []
+      }
+    },
+    "unauthenticated": {
+      "status": 401,
+      "cache_control": "no-store",
+      "result": {
+        "code": "owner_session_required",
+        "fields": []
+      }
+    }
+  },
+  "tested": [
+    "draft denied",
+    "owner verified before mutation",
+    "same operation replay",
+    "immutable approved and revocation events",
+    "independent session window",
+    "wrong candidate authority",
+    "retired revision and revocation deny",
+    "expiry",
+    "default no and synchronization guard"
+  ],
+  "management_activation_migration": "append-only trigger installation at first actual approval; tested in isolation",
+  "execution_authorization_issued": false
+}

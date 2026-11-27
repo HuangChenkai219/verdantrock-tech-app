@@ -1,6 +1,6 @@
 import {fault,normalizeFault} from '../api/client.ts';
 import type {ApiFault,ApiPage,Envelope} from '../api/contracts.ts';
-export interface Employee {id:string;kind:'employee';owner:string;revision:string;value:{display_name:string;role:string;countries:string[];enabled:boolean;preferences?:Partial<ProfileBody>};created_at?:string;updated_at?:string}
+export interface Employee {id:string;kind:'employee';owner:string;revision:string;value:{display_name:string;role:string;countries:string[];enabled:boolean;issuer?:string;preferences?:Partial<ProfileBody>};created_at?:string;updated_at?:string}
 export interface ProfileBody {display_name:string;locale:'zh-CN'|'en'|'ms';theme:'system'|'light'|'dark';timezone:string}
 export interface Notification {id:string;kind:'notification';owner:string;revision:string;created_at:string;updated_at:string;value:{event:string;resource_id:string;read:boolean}}
 export interface Audit {id:number;actor:string;target:string|null;action:string;result:string;at:string;detail:Record<string,unknown>}
@@ -15,6 +15,12 @@ const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&
 const employee=(v:unknown):v is Employee=>{const e=v as Employee;if(!object(e)||!uuid(e.id)||e.kind!=='employee'||typeof e.revision!=='string'||!object(e.value)||typeof e.value.display_name!=='string'||!['admin','sales','researcher','readonly'].includes(e.value.role)||!Array.isArray(e.value.countries)||!e.value.countries.every(c=>typeof c==='string'&&/^[A-Z]{2}$/.test(c))||typeof e.value.enabled!=='boolean')return false;const p=e.value.preferences;return p===undefined||object(p)&&(p.locale===undefined||['zh-CN','en','ms'].includes(p.locale))&&(p.theme===undefined||['system','light','dark'].includes(p.theme))&&(p.timezone===undefined||typeof p.timezone==='string'&&!!p.timezone);};
 const notification=(v:unknown):v is Notification=>{const n=v as Notification;return object(n)&&uuid(n.id)&&n.kind==='notification'&&typeof n.revision==='string'&&uuid(n.owner)&&object(n.value)&&typeof n.value.event==='string'&&typeof n.value.read==='boolean'&&uuid(n.value.resource_id)&&typeof n.created_at==='string';};
 export function profileBody(row:Employee):ProfileBody {const p=row.value.preferences;return {display_name:row.value.display_name,locale:p?.locale||'zh-CN',theme:p?.theme||'system',timezone:p?.timezone||'Asia/Singapore'};}
+
+export function isDevLocalOwnerProfile(profile: Employee | null, employeeId: string | undefined): boolean {
+    return !!profile && profile.id === employeeId && profile.value.enabled && profile.value.role === 'admin'
+        && profile.value.issuer === 'https://dev-local.verdantrock.invalid/windows-owner/v1';
+}
+
 export function validateSystemResponse(request:SystemRead|SystemWrite,value:unknown,actor:string):Envelope<unknown>{
  const r=value as Envelope<unknown>;if(!object(r)||r.api_version!=='lead-http.v1'||typeof r.request_id!=='string'||!('data'in r))throw fault('invalid_api_response');
  if(request.operation==='profile'&&(!employee(r.data)||r.data.id!==actor))throw fault('invalid_system_profile');

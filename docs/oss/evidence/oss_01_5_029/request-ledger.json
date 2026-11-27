@@ -1,0 +1,56 @@
+{
+  "status": "ONE_GET_CONSUMED",
+  "quota_before": {
+    "observed_at": "2026-11-25T09:16:32.715425+00:00",
+    "not_before": "2026-11-25T00:00:00+00:00",
+    "status": "AVAILABLE",
+    "daily_reservations": 0,
+    "daily_cap": 5
+  },
+  "canonical_usage": [
+    {
+      "id": 7,
+      "run_id": "a5e6646c-6dc9-57a9-a5ed-162faf736fc5",
+      "operation": "acra_c_metadata_discovery",
+      "status": "ok",
+      "provider": "sg_acra",
+      "cost_microusd": 0,
+      "created_at": "2026-11-25T09:17:49.832007+00:00",
+      "scheduled_at": 1795598269.8340092
+    }
+  ],
+  "protocol_calls": [
+    {
+      "id": "aa403d45-6595-455e-9006-0ab556e2f9ea",
+      "operation": "metadata",
+      "status": "ok",
+      "http_status": 200,
+      "response_bytes": 12865,
+      "started_at": "2026-11-25T09:17:49.705433+00:00",
+      "ended_at": "2026-11-25T09:17:51.964156+00:00"
+    }
+  ],
+  "actual_attempt": {
+    "event": "metadata_attempt_finished",
+    "status": "BLOCKED",
+    "snapshot": null,
+    "usage_id": 7,
+    "protocol_call_id": "aa403d45-6595-455e-9006-0ab556e2f9ea",
+    "real_get_attempts": 1,
+    "http_status": 200,
+    "response_bytes": 12865,
+    "elapsed_seconds": 2.096,
+    "transport_status": "ok",
+    "diagnostic": null,
+    "raw_metadata_sha256": "6f7c89be632c46536c296398458da61c0610b9bb8e32cc8a07183932aaa7e075",
+    "error": "metadata_dataset_version_missing",
+    "api_budget_remaining": 4
+  },
+  "api_remaining": 4,
+  "file_remaining": 1,
+  "initiate": 0,
+  "poll": 0,
+  "metadata_recheck": 0,
+  "csv_get": 0,
+  "retries": 0
+}

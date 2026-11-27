@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "synthetic",
+  "schema": "acra_candidate0001",
+  "multi_record_count": 2,
+  "zero_record_count": 0,
+  "zero_has_committed_receipt": true,
+  "immutable_receipt": true,
+  "same_key_conflict_rejected": true,
+  "foreign_key_check": "ok",
+  "formal_company_count": 0,
+  "tests": [
+    "test_worker_commits_candidate_receipt[normal-1]",
+    "test_worker_commits_candidate_receipt[multi-2]",
+    "test_worker_commits_candidate_receipt[zero-0]",
+    "test_invalid_csv_never_reaches_candidate_transaction[empty]",
+    "test_invalid_csv_never_reaches_candidate_transaction[utf8]",
+    "test_invalid_csv_never_reaches_candidate_transaction[projection]",
+    "test_invalid_csv_never_reaches_candidate_transaction[filters]",
+    "test_invalid_csv_never_reaches_candidate_transaction[duplicate]",
+    "test_invalid_csv_never_reaches_candidate_transaction[too_many]",
+    "test_invalid_csv_never_reaches_candidate_transaction[wide]",
+    "test_invalid_csv_never_reaches_candidate_transaction[oversize]"
+  ]
+}

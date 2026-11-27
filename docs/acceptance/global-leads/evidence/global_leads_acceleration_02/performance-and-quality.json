@@ -1,0 +1,245 @@
+{
+  "python": "3.14.5",
+  "platform": "Windows",
+  "baseline_commit": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+  "fixture_count": 5,
+  "html_bytes": {
+    "flat_utf8": 224,
+    "nested_mixed_cp1252": 455,
+    "unsupported_encoding": 224,
+    "partial_jsonld": 273,
+    "two_pages_64k_markup": 64261
+  },
+  "repetitions": 3,
+  "rounds": 5,
+  "results": {
+    "before": {
+      "round_ms": [
+        1278.267,
+        1333.561,
+        1692.27,
+        1517.216,
+        1302.846
+      ],
+      "quality": {
+        "flat_utf8": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [],
+          "evidence": [
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            },
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "nested_mixed_cp1252": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [],
+          "evidence": [],
+          "human_identity_rows": 0
+        },
+        "unsupported_encoding": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [],
+          "evidence": [
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            },
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "partial_jsonld": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [],
+          "evidence": [
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            },
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "two_pages_64k_markup": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 3,
+          "pages": 2,
+          "parser_statuses": [],
+          "evidence": [
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            },
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        }
+      },
+      "median_ms": 1333.561,
+      "python_peak_bytes": 427471
+    },
+    "after": {
+      "round_ms": [
+        1542.395,
+        1182.162,
+        1718.124,
+        2140.537,
+        1545.726
+      ],
+      "quality": {
+        "flat_utf8": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [
+            "parsed"
+          ],
+          "evidence": [
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": true
+            },
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "nested_mixed_cp1252": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [
+            "parsed"
+          ],
+          "evidence": [
+            {
+              "field": "company_name",
+              "value": "ALPHA Concrete Sdn Bhd",
+              "review_status": "conflict",
+              "structured_provenance": true
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "unsupported_encoding": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [
+            "legacy_fallback"
+          ],
+          "evidence": [
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            },
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "partial_jsonld": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 2,
+          "pages": 1,
+          "parser_statuses": [
+            "partial"
+          ],
+          "evidence": [
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            },
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": true
+            }
+          ],
+          "human_identity_rows": 0
+        },
+        "two_pages_64k_markup": {
+          "status": "extracted_pending_review",
+          "fixture_requests": 3,
+          "pages": 2,
+          "parser_statuses": [
+            "parsed",
+            "parsed"
+          ],
+          "evidence": [
+            {
+              "field": "company_name",
+              "value": "Alpha Concrete Sdn Bhd",
+              "review_status": "pending",
+              "structured_provenance": true
+            },
+            {
+              "field": "email",
+              "value": "sales@alpha.test",
+              "review_status": "pending",
+              "structured_provenance": false
+            }
+          ],
+          "human_identity_rows": 0
+        }
+      },
+      "median_ms": 1545.726,
+      "python_peak_bytes": 439843
+    }
+  }
+}

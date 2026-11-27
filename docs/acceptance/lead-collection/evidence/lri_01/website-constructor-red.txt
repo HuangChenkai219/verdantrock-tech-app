@@ -1,0 +1,19 @@
+LRI_CASE_START tests/test_lri_01.py::test_legacy_website_default_wire_cannot_bypass_worker
+FLRI_CASE_RESULT tests/test_lri_01.py::test_legacy_website_default_wire_cannot_bypass_worker failed
+                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_legacy_website_default_wire_cannot_bypass_worker ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002627F699810>
+
+    def test_legacy_website_default_wire_cannot_bypass_worker(monkeypatch):
+     from verdantrock_leads.enrichment import http
+     monkeypatch.setattr(http,'public_addresses',trap)
+>    with pytest.raises(http.WebError,match='worker_execution_required'):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE WebError
+
+tests\test_lri_01.py:309: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_lri_01.py::test_legacy_website_default_wire_cannot_bypass_worker
+1 failed in 9.02s

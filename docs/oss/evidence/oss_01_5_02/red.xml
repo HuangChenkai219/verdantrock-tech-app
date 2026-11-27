@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="3.846" timestamp="2026-11-24T02:00:54.058158+08:00" hostname="HUANG219"><testcase classname="tests.test_m2_worker" name="test_directed_worker_never_claims_another_run_or_recovers" time="0.334"><failure message="TypeError: Worker.run_once() got an unexpected keyword argument 'execution_id'">setup = (&lt;verdantrock_leads.worker.service.WorkerService object at 0x0000022DCF6AD2B0&gt;, [datetime.datetime(2026, 10, 15, 1, 0,...e660b157fb4b212cf155006a3bf1f2b', 'revision': 1, 'enabled': 1, 'next_run_at': '2026-10-15T01:00:02.000000+00:00', ...})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000022DCF741940&gt;
+
+    def test_directed_worker_never_claims_another_run_or_recovers(setup, monkeypatch):
+        service, now, _, plan = setup
+        authorize(setup)
+        old = service.trigger(plan['plan_id'], 'older-queued-run')
+        now[0] += timedelta(seconds=2)
+        selected = service.trigger(plan['plan_id'], 'directed-run')
+        monkeypatch.setattr(service, 'recover', lambda: pytest.fail('unexpected recovery'))
+        monkeypatch.setattr(service, 'tick', lambda: pytest.fail('unexpected scheduler'))
+        worker = Worker(service)
+&gt;       assert worker.run_once(execution_id=selected['execution_id'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Worker.run_once() got an unexpected keyword argument 'execution_id'
+
+tests\test_m2_worker.py:78: TypeError</failure></testcase><testcase classname="tests.test_task5_2_4_filtered_transport" name="test_live_company_pilot_uses_explicit_server_filter_without_changing_legacy_body" time="0.001"><failure message="TypeError: FilteredDownloadClient.__init__() got an unexpected keyword argument 'live_company_only'">def test_live_company_pilot_uses_explicit_server_filter_without_changing_legacy_body():
+        original = download_body()
+&gt;       value = FilteredDownloadClient(reserve=lambda *_: 1, finish=lambda *args, **kwargs: None,
+                                       session=Transport(), live_company_only=True)
+E       TypeError: FilteredDownloadClient.__init__() got an unexpected keyword argument 'live_company_only'
+
+tests\test_task5_2_4_filtered_transport.py:68: TypeError</failure></testcase><testcase classname="tests.test_task5_2_4_filtered_transport" name="test_live_company_pilot_rejects_status_mismatch_or_too_many_rows[Struck Off-1-status_filter_unverified]" time="0.024"><failure message="TypeError: parse_projected_csv() got an unexpected keyword argument 'live_company_only'">status = 'Struck Off', count = 1, error = 'status_filter_unverified'
+
+    @pytest.mark.parametrize(('status','count','error'), [('Struck Off',1,'status_filter_unverified'),
+                                                           ('Live Company',21,'row_limit')])
+    def test_live_company_pilot_rejects_status_mismatch_or_too_many_rows(status, count, error):
+        header = ','.join(CANDIDATE_COLUMNS.values())
+        row = f'000012345A,Example Pte Ltd,Local Company,{status},2020-01-01,23951,Concrete,01111,Other'
+        content = ('\n'.join([header] + [row]*count) + '\n').encode()
+        with pytest.raises(FilteredDownloadError, match=error):
+&gt;           parse_projected_csv(content, load_acra('config'), observed_at=datetime.now(timezone.utc),
+                                synthetic=True, max_records=20, live_company_only=True)
+E           TypeError: parse_projected_csv() got an unexpected keyword argument 'live_company_only'
+
+tests\test_task5_2_4_filtered_transport.py:82: TypeError</failure></testcase><testcase classname="tests.test_task5_2_4_filtered_transport" name="test_live_company_pilot_rejects_status_mismatch_or_too_many_rows[Live Company-21-row_limit]" time="0.016"><failure message="TypeError: parse_projected_csv() got an unexpected keyword argument 'live_company_only'">status = 'Live Company', count = 21, error = 'row_limit'
+
+    @pytest.mark.parametrize(('status','count','error'), [('Struck Off',1,'status_filter_unverified'),
+                                                           ('Live Company',21,'row_limit')])
+    def test_live_company_pilot_rejects_status_mismatch_or_too_many_rows(status, count, error):
+        header = ','.join(CANDIDATE_COLUMNS.values())
+        row = f'000012345A,Example Pte Ltd,Local Company,{status},2020-01-01,23951,Concrete,01111,Other'
+        content = ('\n'.join([header] + [row]*count) + '\n').encode()
+        with pytest.raises(FilteredDownloadError, match=error):
+&gt;           parse_projected_csv(content, load_acra('config'), observed_at=datetime.now(timezone.utc),
+                                synthetic=True, max_records=20, live_company_only=True)
+E           TypeError: parse_projected_csv() got an unexpected keyword argument 'live_company_only'
+
+tests\test_task5_2_4_filtered_transport.py:82: TypeError</failure></testcase></testsuite></testsuites>

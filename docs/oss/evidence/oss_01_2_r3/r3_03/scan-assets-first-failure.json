@@ -1,0 +1,10 @@
+{
+  "command": "./.venv/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_03/scan_assets.py",
+  "exit_code": 1,
+  "error": "IndexError: list index out of range at parts[5]",
+  "cause": "12 original .tlf assets are ZIP containers; plaintext-only header assumption was invalid",
+  "first_affected": "pyfiglet/fonts/ascii12.tlf",
+  "follow_on_missing_output_error": "asset-header-review.json not produced after early failure",
+  "production_or_history_mutated": false,
+  "resolution_plan": "Read one bounded internal font in memory, preserve original outer path/SHA and record inner member separately; no extraction/execution"
+}

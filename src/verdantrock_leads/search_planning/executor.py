@@ -36,10 +36,18 @@ def classifier_config(catalog: Catalog,base: Config,task: dict) -> Config:
 
 
 def execute(catalog: Catalog,config: Config,providers: ProviderConfig,task: dict,*,adapter=None) -> dict:
+    from ..multi_source.types import ProviderError
+    if adapter is None:
+        raise ProviderError('worker_execution_required')
+    from ..multi_source.service import require_offline_adapter
+    require_offline_adapter(adapter)
     """Refresh plan, atomically claim task, never retry a claimed failed/cancelled task."""
     if task.get('provider')=='google_places':raise ValueError('New google authorization requires the existing dedicated validation workflow')
     if task.get('provider') not in {'osm','overture'}:raise ValueError('Unsupported provider')
-    path=database_path(config);store=RuleStore(path,catalog,providers)
+    path=database_path(config)
+    from ..multi_source.service import require_offline_database
+    require_offline_database(path)
+    store=RuleStore(path,catalog,providers)
     store.require_migration()
     with sqlite3.connect(path) as con:
         if con.execute('SELECT 1 FROM planning_executions WHERE task_id=?',(task['task_id'],)).fetchone():raise ValueError('Task already claimed; historical markers cannot be reused')

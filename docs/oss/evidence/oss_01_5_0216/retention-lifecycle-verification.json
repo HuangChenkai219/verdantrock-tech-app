@@ -1,0 +1,27 @@
+{
+  "status": "PASS_ISOLATED_WITH_OPERATIONAL_GAPS",
+  "terms": {
+    "metadata_days": 30,
+    "csv_hours": 72,
+    "candidate_days": 30,
+    "review_days": 30,
+    "audit_days": 365
+  },
+  "terms_active": false,
+  "tests": [
+    "valid and expired DPAPI reads",
+    "72-hour CSV cleanup leaves candidate accessible",
+    "independent Metadata, candidate and review cleanup",
+    "idempotent repeated cleanup",
+    "immutable non-content receipt",
+    "revocation denies content",
+    "cache-control no-store"
+  ],
+  "application_secure_delete_used": true,
+  "source_receipt_noncircular_refs": true,
+  "desktop_updated_exe_bound": false,
+  "physical_wal_and_webview2_residuals": "NOT_EVALUATED",
+  "system_backups_and_remote_support": "PENDING_OWNER_ATTESTATION",
+  "audit_365_day_cross_store_rollover": "NOT_IMPLEMENTED",
+  "raw_contents_in_artifacts": false
+}

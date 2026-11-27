@@ -1,0 +1,287 @@
+{
+  "status": "BLOCKED",
+  "checked_at": "2026-11-27T12:07:00.075959+00:00",
+  "read_only": true,
+  "scope": {
+    "state": "pending_owner",
+    "reviewed": false,
+    "execution_authorized": false,
+    "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+    "country": "SG",
+    "shard": "C",
+    "columnNames": [
+      "uen",
+      "entity_name",
+      "entity_type_description",
+      "entity_status_description",
+      "registration_incorporation_date",
+      "primary_ssic_code",
+      "primary_ssic_description",
+      "secondary_ssic_code",
+      "secondary_ssic_description"
+    ],
+    "filters": [
+      {
+        "columnName": "primary_ssic_code",
+        "type": "EQ",
+        "value": "23951"
+      },
+      {
+        "columnName": "entity_type_description",
+        "type": "EQ",
+        "value": "Local Company"
+      },
+      {
+        "columnName": "entity_status_description",
+        "type": "EQ",
+        "value": "Live Company"
+      }
+    ],
+    "binding": {
+      "workspace_id": "66709c82-9db4-4896-903c-546aa261a430",
+      "worker_authority": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+      "candidate": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-candidates.sqlite3",
+      "protocol": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-protocol.sqlite3",
+      "candidate_authority": "372838f0-d20d-499b-b5b5-bca044fa86dd"
+    },
+    "licence_version": "Singapore Open Data Licence 1.0",
+    "evidence": [
+      "https://developers.data.gov.sg/open-data-licence",
+      "https://developers.data.gov.sg/privacy-and-terms",
+      "https://www.acra.gov.sg/resources/open-data-initiative/",
+      "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view"
+    ],
+    "purposes": [
+      "internal_research",
+      "lead_discovery",
+      "human_review"
+    ],
+    "screening_policy": "acra-c-content-screen-v1",
+    "terms": null,
+    "proposed_review_days": 90,
+    "proposed_retention": {
+      "metadata_days": 30,
+      "csv_hours": 72,
+      "candidate_days": 30,
+      "review_days": 30,
+      "audit_days": 365
+    },
+    "attribution": "ACRA / data.gov.sg, dataset name, acquisition date, current licence link",
+    "content_backup": "disabled",
+    "cloud_sync": false,
+    "remote_processing": false,
+    "official_inquiry_sent": false,
+    "live_acra_enabled": false,
+    "scheduler": false,
+    "master_data": false,
+    "crm": false,
+    "export": false
+  },
+  "session_verified": true,
+  "rights": {
+    "status": "BLOCKED",
+    "historical_scopes": [
+      {
+        "pilot": "OSS-01.5.2.3",
+        "dataset_matches": true,
+        "projection_matches": true,
+        "filters_match": true,
+        "retention_until": "2026-12-24T05:55:39.483208+00:00",
+        "scope_valid_until": "2026-11-24T06:25:39.483208+00:00",
+        "time_current": false,
+        "active_for_deployment": false
+      },
+      {
+        "pilot": "OSS-01.5.2.7",
+        "dataset_matches": true,
+        "projection_matches": true,
+        "filters_match": true,
+        "retention_until": "2026-12-24T05:55:39.483208+00:00",
+        "scope_valid_until": "2026-11-25T15:34:58.438849+00:00",
+        "time_current": false,
+        "active_for_deployment": false
+      }
+    ],
+    "current_revision": null,
+    "retention_until": null,
+    "content_enabled": false,
+    "dpapi_policy": "existing sealed envelope and earliest deadline",
+    "reason": "no_current_rights_bound_to_new_review_sidecars"
+  },
+  "budget": {
+    "api_requests": 5,
+    "total_requests": 6,
+    "polls": 2,
+    "file_requests": 1,
+    "bytes": 2097152,
+    "rows": 20,
+    "interval_seconds": 13,
+    "cost_microusd": 0,
+    "retries": 0
+  },
+  "request_spacing_seconds": 13,
+  "local_rolling_windows": [
+    [
+      10,
+      2
+    ],
+    [
+      60,
+      5
+    ]
+  ],
+  "local_utc_day": {
+    "reserved_attempts": 0,
+    "maximum": 6,
+    "remaining": 6,
+    "reset_at": "2026-11-28T00:00:00+00:00"
+  },
+  "source_cross_endpoint_and_utc_daily_quota": "UNKNOWN",
+  "sidecars": {
+    "candidate": {
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-candidates.sqlite3",
+      "sha256": "75a4db7c6566761fb06ec17a4c550fa396bf3d0b0dc5d18f1b458a78dc4b01af",
+      "revision": "0007",
+      "integrity": "ok",
+      "foreign_key_violations": 0,
+      "counts": {
+        "acra_actions": 0,
+        "acra_c_candidate_cases": 0,
+        "acra_c_candidate_receipts": 0,
+        "acra_c_candidate_schema": 1,
+        "acra_c_retention_events": 0,
+        "acra_calls": 0,
+        "acra_candidates": 0,
+        "acra_observations": 0,
+        "acra_runs": 0,
+        "alembic_version": 1,
+        "business_locations": 0,
+        "companies": 0,
+        "company_facts": 0,
+        "company_verifications": 0,
+        "enrichment_runs": 0,
+        "field_actions": 0,
+        "field_evidence": 0,
+        "industry_assessments": 0,
+        "planning_executions": 0,
+        "planning_rule_history": 0,
+        "planning_rules": 0,
+        "provider_identifiers": 0,
+        "provider_runs": 0,
+        "provider_usage": 0,
+        "review_actions": 0,
+        "review_queue": 0,
+        "scan_jobs": 0,
+        "scan_tiles": 0,
+        "search_tasks": 0,
+        "source_records": 0,
+        "task_runs": 0,
+        "website_actions": 0,
+        "website_permissions": 0
+      },
+      "uen_unique": true,
+      "candidate_revision": "acra_candidate0001",
+      "candidate_authority": "372838f0-d20d-499b-b5b5-bca044fa86dd"
+    },
+    "protocol": {
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\acra-c-review-v1\\acra-c-pilot-protocol.sqlite3",
+      "sha256": "29fd851644f87f72768662d038acf83edfc9338faf8d8d9db3ba352ef31047ec",
+      "revision": "acra_batch0003",
+      "integrity": "ok",
+      "foreign_key_violations": 0,
+      "counts": {
+        "alembic_version": 1,
+        "calls": 0,
+        "changes": 0,
+        "datasets": 1,
+        "grants": 0,
+        "industry_links": 0,
+        "jobs": 0,
+        "observed_c_files": 0,
+        "observed_c_metadata": 0,
+        "observed_c_runs": 0,
+        "observed_c_snapshots": 0,
+        "record_states": 0,
+        "schema_history": 0,
+        "version_batches": 0,
+        "version_calls": 0,
+        "version_selections": 0
+      },
+      "catalog": [
+        [
+          "d_c0650f23e94c42e7a20921f4c5b75c24",
+          "C",
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "blockers": [
+    "live_transport_disabled",
+    "new_directed_execution_authorization_required",
+    "current_rights_and_retention_pending_owner_review"
+  ],
+  "safe_start": "WORKER_DISABLED",
+  "scheduler": false,
+  "external_requests": 0,
+  "execution_authorization_issued": false,
+  "deployment_region": "OWNER_ATTESTATION_REQUIRED",
+  "candidate_schema": "acra_candidate0001",
+  "protocol_schema": "acra_batch0003",
+  "old_protocol_schema": "acra_batch0002",
+  "actual_get_checks": {
+    "health": {
+      "status": 200,
+      "cache_control": "no-store",
+      "result": {
+        "status": "ok",
+        "api_version": "lead-http.v1",
+        "lead_contract": "lead-collection.v1",
+        "worker_contract": "lead-worker.v1",
+        "mode": "development",
+        "production_auth_configured": false,
+        "real_network_enabled": false,
+        "startup_profile": "SAFE_START",
+        "worker_state": "WORKER_DISABLED",
+        "scheduler_enabled": false
+      }
+    },
+    "session": {
+      "status": 200,
+      "cache_control": "no-store",
+      "result": {
+        "employee_id": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+        "role": "admin",
+        "countries": [
+          "SG"
+        ]
+      }
+    },
+    "list": {
+      "status": 200,
+      "cache_control": "no-store",
+      "result": {
+        "items": [],
+        "next_offset": null
+      }
+    },
+    "detail": {
+      "status": 403,
+      "cache_control": "no-store",
+      "result": {
+        "code": "acra_candidate_rights_unverified",
+        "fields": []
+      }
+    },
+    "unauthenticated": {
+      "status": 401,
+      "cache_control": "no-store",
+      "result": {
+        "code": "owner_session_required",
+        "fields": []
+      }
+    }
+  },
+  "rights_review_receipt_issued": false
+}

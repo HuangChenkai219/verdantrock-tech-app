@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task": "D22-03",
+  "mode": "PREPARATION_ONLY",
+  "implementation_approved": false,
+  "rebind_executed": false,
+  "new_runtime_deployed": false,
+  "old_host_sha256": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+  "old_native_pin": "0cdb46cd895f347fd6cf358071af8fe16d80e7fb4c5343012df61c0e5e3d1948",
+  "target_path": "D:/Thoma/VerdantRock-D22-Trusted/releases/d22-r001/desktop/verdantrock-desktop.exe",
+  "target_sha256": null,
+  "target_approval_status": "BLOCKED - must review actual Release artifact SHA, not a future version wildcard",
+  "mutable_plaintext_fields": [
+    "native_exe_sha256"
+  ],
+  "preserved_plaintext_fields": [
+    "version",
+    "key_hex",
+    "workspace_path",
+    "sid_sha256"
+  ],
+  "security_targets": "security-change-proposal.json",
+  "sqlite_sidecars": "sqlite-sidecar-proposal.json",
+  "startup_scope": "D22-03_STARTUP_WRITE_SCOPE.md",
+  "worker_database_writes_allowed": 0,
+  "owner_registration_approved": false,
+  "provider_requests_allowed": 0,
+  "business_ingress_allowed": false,
+  "next_gate": "Approve bounded candidate preparation first; after actual artifact and exact security inventory exist, review one precise implementation bundle. No per-command approvals, no implicit approval of unknown binary."
+}

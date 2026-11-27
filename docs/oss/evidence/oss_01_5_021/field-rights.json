@@ -1,0 +1,120 @@
+{
+  "status": "PROPOSED_NOT_ACTIVE",
+  "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "policy_scope": "ACRA C internal candidate observation and human review",
+  "licence": "Singapore Open Data Licence 1.0",
+  "source": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+  "licence_url": "https://data.gov.sg/open-data-licence",
+  "rights_grant_preview": {
+    "provider_id": "sg_acra",
+    "product_id": "corporate_entities",
+    "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+    "contract_reference": "Singapore Open Data Licence 1.0; non-personal corporate fields only",
+    "license_url": "https://data.gov.sg/open-data-licence",
+    "countries": [
+      "SG"
+    ],
+    "identity_kinds": [
+      "legal_entity"
+    ],
+    "fields": [
+      "company_name"
+    ],
+    "commercial_internal": "permitted",
+    "b2b_prospecting": "permitted",
+    "crm_storage": "denied",
+    "csv_export": "denied",
+    "retention": "permitted",
+    "retention_note": "C shard candidate observation and human review only; non-personal, no addresses or redistribution.",
+    "restricted_for_marketing": false,
+    "reviewer": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+    "reviewed_at": "2026-11-24T04:10:42.364782Z",
+    "expires_at": "2026-12-24T04:10:42.364782Z"
+  },
+  "fields": [
+    {
+      "csv_column": "uen",
+      "source_path": "csv.header.uen",
+      "destination": "ACRAEnterprise.registration_number / source_record_id",
+      "type": "string",
+      "semantics": "registry identity",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "entity_name",
+      "source_path": "csv.header.entity_name",
+      "destination": "ACRAEnterprise.raw_company_name / facts.company_name",
+      "type": "string",
+      "semantics": "existing company_name grant only",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "entity_type_description",
+      "source_path": "csv.header.entity_type_description",
+      "destination": "ACRAEnterprise.entity_type",
+      "type": "string",
+      "semantics": "registry evidence",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "entity_status_description",
+      "source_path": "csv.header.entity_status_description",
+      "destination": "ACRAEnterprise.registration_status",
+      "type": "string",
+      "semantics": "registry evidence",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "registration_incorporation_date",
+      "source_path": "csv.header.registration_incorporation_date",
+      "destination": "ACRAEnterprise.incorporation_date",
+      "type": "calendar date",
+      "semantics": "registry evidence",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "primary_ssic_code",
+      "source_path": "csv.header.primary_ssic_code",
+      "destination": "ACRAEnterprise.primary_ssic_code",
+      "type": "string",
+      "semantics": "primary registration classification",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "primary_ssic_description",
+      "source_path": "csv.header.primary_ssic_description",
+      "destination": "ACRAEnterprise.primary_ssic_description",
+      "type": "string",
+      "semantics": "primary registration classification",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "secondary_ssic_code",
+      "source_path": "csv.header.secondary_ssic_code",
+      "destination": "ACRAEnterprise.secondary_ssic_code",
+      "type": "string",
+      "semantics": "secondary registration classification",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    },
+    {
+      "csv_column": "secondary_ssic_description",
+      "source_path": "csv.header.secondary_ssic_description",
+      "destination": "ACRAEnterprise.secondary_ssic_description",
+      "type": "string",
+      "semantics": "secondary registration classification",
+      "candidate_projection": "proposed",
+      "formal_fact_extension": false
+    }
+  ],
+  "real_field_write_gate_connected": false,
+  "automatic_crm": false,
+  "automatic_production_confirmation": false
+}

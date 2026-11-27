@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="14" time="5.871" timestamp="2026-11-17T22:02:07.436579+07:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[overture]" time="2.278"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293B6EA3490&gt;
+provider = 'overture'
+
+    @pytest.mark.parametrize('provider',['overture','osm','google_places'])
+    def test_legacy_search_denied_before_database_run_or_budget(config,monkeypatch,provider):
+     from verdantrock_leads.multi_source import service
+     p=load_provider_config(ROOT/'config');p.providers[provider].enabled=True
+     monkeypatch.setattr(service,'database_path',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.search_source(config,p,provider,request(),enable_once=True)
+
+tests\test_lri_01.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:93: in search_source
+    path = database_path(config)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\tes...urce_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}),)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[osm]" time="0.046"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293C80928B0&gt;
+provider = 'osm'
+
+    @pytest.mark.parametrize('provider',['overture','osm','google_places'])
+    def test_legacy_search_denied_before_database_run_or_budget(config,monkeypatch,provider):
+     from verdantrock_leads.multi_source import service
+     p=load_provider_config(ROOT/'config');p.providers[provider].enabled=True
+     monkeypatch.setattr(service,'database_path',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.search_source(config,p,provider,request(),enable_once=True)
+
+tests\test_lri_01.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:93: in search_source
+    path = database_path(config)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\tes...urce_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}),)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[google_places]" time="0.053"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293C828C5F0&gt;
+provider = 'google_places'
+
+    @pytest.mark.parametrize('provider',['overture','osm','google_places'])
+    def test_legacy_search_denied_before_database_run_or_budget(config,monkeypatch,provider):
+     from verdantrock_leads.multi_source import service
+     p=load_provider_config(ROOT/'config');p.providers[provider].enabled=True
+     monkeypatch.setattr(service,'database_path',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.search_source(config,p,provider,request(),enable_once=True)
+
+tests\test_lri_01.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:93: in search_source
+    path = database_path(config)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\tes...urce_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}),)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[search]" time="0.736"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293C81DD6A0&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x00000293C81C2660&gt;
+command = 'search'
+
+    @pytest.mark.parametrize('command',['search','google-test','details'])
+    def test_source_cli_denied_before_boundary_and_credentials(config,monkeypatch,capsys,command):
+     from verdantrock_leads.multi_source import cli
+     from verdantrock_leads.cli import main
+     monkeypatch.setattr(cli,'boundary_for',trap)
+     args=['--config-dir',str(ROOT/'config'),'sources',command,'--country','MY','--region','Kuala Lumpur','--enable-once']
+     if command=='search':args+=['--provider','overture']
+     if command=='details':args+=['--place-id','fixture-place']
+&gt;    assert main(args)==2
+            ^^^^^^^^^^
+
+tests\test_lri_01.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\cli.py:132: in main
+    return handle(args, config)
+           ^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\multi_source\cli.py:126: in handle
+    boundary, release = boundary_for(config,args.country,args.region)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///data/leads.sqlite3', log_dir='logs', user_agent='VerdantRockLeads/0.1 (busines...ntral': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}), 'MY', 'Kuala Lumpur')
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[google-test]" time="0.227"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409C60490&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x0000029409B7EFD0&gt;
+command = 'google-test'
+
+    @pytest.mark.parametrize('command',['search','google-test','details'])
+    def test_source_cli_denied_before_boundary_and_credentials(config,monkeypatch,capsys,command):
+     from verdantrock_leads.multi_source import cli
+     from verdantrock_leads.cli import main
+     monkeypatch.setattr(cli,'boundary_for',trap)
+     args=['--config-dir',str(ROOT/'config'),'sources',command,'--country','MY','--region','Kuala Lumpur','--enable-once']
+     if command=='search':args+=['--provider','overture']
+     if command=='details':args+=['--place-id','fixture-place']
+&gt;    assert main(args)==2
+            ^^^^^^^^^^
+
+tests\test_lri_01.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\cli.py:132: in main
+    return handle(args, config)
+           ^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\multi_source\cli.py:126: in handle
+    boundary, release = boundary_for(config,args.country,args.region)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///data/leads.sqlite3', log_dir='logs', user_agent='VerdantRockLeads/0.1 (busines...ntral': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}), 'MY', 'Kuala Lumpur')
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[details]" time="0.211"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293B6A73550&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x0000029409B7F4D0&gt;
+command = 'details'
+
+    @pytest.mark.parametrize('command',['search','google-test','details'])
+    def test_source_cli_denied_before_boundary_and_credentials(config,monkeypatch,capsys,command):
+     from verdantrock_leads.multi_source import cli
+     from verdantrock_leads.cli import main
+     monkeypatch.setattr(cli,'boundary_for',trap)
+     args=['--config-dir',str(ROOT/'config'),'sources',command,'--country','MY','--region','Kuala Lumpur','--enable-once']
+     if command=='search':args+=['--provider','overture']
+     if command=='details':args+=['--place-id','fixture-place']
+&gt;    assert main(args)==2
+            ^^^^^^^^^^
+
+tests\test_lri_01.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\cli.py:132: in main
+    return handle(args, config)
+           ^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\multi_source\cli.py:126: in handle
+    boundary, release = boundary_for(config,args.country,args.region)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///data/leads.sqlite3', log_dir='logs', user_agent='VerdantRockLeads/0.1 (busines...ntral': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}), 'MY', 'Kuala Lumpur')
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[runner-run]" time="0.068"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">a = (&lt;requests.sessions.Session object at 0x00000293C81C1FD0&gt;, &lt;PreparedRequest [GET]&gt;)
+k = {'timeout': 30, 'allow_redirects': True, 'proxies': OrderedDict({'http': 'http://localhost:15236', 'https': 'http://localhost:15236', 'ftp': 'http://localhost:15236'}), 'stream': False, ...}
+
+&gt;   def deny(*a,**k):pytest.fail('LRI-01 attempted external I/O')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: LRI-01 attempted external I/O
+
+tests\test_lri_01.py:12: Failed
+
+During handling of the above exception, another exception occurred:
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293B6A72E50&gt;
+module = 'runner', function = 'run'
+
+    @pytest.mark.parametrize('module,function',[('runner','run'),('scanning','scan_region')])
+    def test_collect_scan_deny_even_dry_run_before_files(config,monkeypatch,module,function):
+     from importlib import import_module
+     m=import_module('verdantrock_leads.'+module)
+     monkeypatch.setattr(m,'make_engine',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     getattr(m,function)(config,'MY','Kuala Lumpur')
+
+tests\test_lri_01.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+country_code = 'MY', region_name = 'Kuala Lumpur', industry_group = None
+max_records = 300, max_scan_records = 5000, dry_run = False
+provider = &lt;verdantrock_leads.providers.OvertureAdapter object at 0x00000293C81C2510&gt;
+max_read_mb = 128
+
+    def run(config: Config, country_code: str, region_name: str, industry_group: str | None = None,
+            max_records: int | None = None, max_scan_records: int | None = None,
+            dry_run: bool = False, provider: ProviderAdapter | None = None,
+            max_read_mb: int | None = None) -&gt; tuple[str, Metrics]:
+        country = config.country(country_code)
+        region = config.region(country_code, region_name)
+        industries = [x for x in config.industries if industry_group is None or x.group == industry_group]
+        if not industries:
+            raise ValueError(f"Unknown or empty industry group: {industry_group}")
+        max_records = max_records or config.search_rules.max_records
+        max_scan_records = max_scan_records or config.search_rules.max_scan_records
+        max_read_mb = max_read_mb or config.search_rules.max_download_mb
+        if not (1 &lt;= max_records &lt;= 100_000 and max_records &lt;= max_scan_records &lt;= 1_000_000
+                and 1 &lt;= max_read_mb &lt;= 4096):
+            raise ValueError("Invalid record limits")
+        run_id = str(uuid4())
+        logger = _logger(config.app.log_dir, run_id)
+        start = time.monotonic()
+        metrics = Metrics()
+        provider = provider or OvertureAdapter(config.app.request_timeout_seconds, config.app.user_agent)
+        current_rule_hash = rule_hash(config)
+        logger.info("run_id=%s started country=%s region=%s industry_group=%s dry_run=%s", run_id,
+                    country_code, region_name, industry_group, dry_run)
+        engine = None
+        task_id = None
+        try:
+            boundary = fetch_boundary(country, region, config.app.request_timeout_seconds, config.app.user_agent)
+            source_version = provider.version()
+            logger.info("boundary=%s bbox=%s boundary_license=%s source=Overture version=%s",
+                        boundary.boundary_id, boundary.bbox, boundary.license, source_version)
+            if not dry_run:
+                engine = make_engine(config.app.database_url)
+                with Session(engine) as session, session.begin():
+                    task = SearchTask(country_code=country_code, region=region_name, industry_group=industry_group,
+                                      parameters_json=json.dumps({"max_records": max_records,
+                                                                  "max_scan_records": max_scan_records,
+                                                                  "max_read_mb": max_read_mb,
+                                                                  "bbox": boundary.bbox, "boundary_id": boundary.boundary_id}))
+                    session.add(task)
+                    session.flush()
+                    task_id = task.id
+                    session.add(TaskRun(id=run_id, task_id=task_id, status="running", source_version=source_version))
+            for record in provider.iter_places(boundary.bbox, country_code, region_name,
+                                               max_scan_records, config.search_rules.batch_size,
+                                               max_read_mb):
+                require_central(record.source_provider)
+                if config.provider_field_policies is not None:
+                    require_fields(record.source_provider,set(record.model_dump()),"log",config.provider_field_policies)
+                    require_fields(record.source_provider,set(record.model_dump()),"central",config.provider_field_policies)
+                metrics.raw_candidates += 1
+                if not boundary.contains(record.longitude, record.latitude):
+                    metrics.outside_boundary += 1
+                    continue
+                try:
+                    match = classify(record, industries, config.scoring, config.taxonomy_map, config.roles)
+                    if match.status == "excluded":
+                        metrics.excluded += 1
+                        logger.info("industry_excluded source_record_id=%s name=%s evidence=%s",
+                                    record.source_record_id, record.company_name, match.evidence)
+                        if not dry_run and engine is not None:
+                            with Session(engine) as session, session.begin():
+                                record_assessment(session, record, match, current_rule_hash)
+                        continue
+                    if match.status == "unmatched":
+                        continue
+                    metrics.industry_passed += 1
+                    if match.status == "review":
+                        metrics.review_candidates += 1
+                    if dry_run:
+                        logger.info("dry_candidate id=%s name=%s score=%s status=%s", record.source_record_id,
+                                    record.company_name, match.match_score, match.status)
+                    elif engine is not None:
+                        with Session(engine) as session, session.begin():
+                            record_assessment(session, record, match, current_rule_hash)
+                            if match.match_score &lt; config.search_rules.review_min_score:
+                                if add_review(session, record, "weak industry evidence", match.evidence):
+                                    metrics.review_items += 1
+                            else:
+                                outcome = persist(session, record, match)
+                                if outcome == "new": metrics.new_companies += 1
+                                elif outcome == "updated": metrics.updated_companies += 1
+                                elif outcome == "duplicate": metrics.duplicate_records += 1
+                                elif outcome == "review": metrics.review_items += 1
+                                if match.status == "review" and outcome in ("new", "updated"):
+                                    if add_review(session, record, "industry classification needs verification", match.evidence):
+                                        metrics.review_items += 1
+                    if metrics.industry_passed &gt;= max_records:
+                        break
+                except Exception:
+                    metrics.errors += 1
+                    logger.exception("record_error source_record_id=%s", record.source_record_id)
+            invalid_records = getattr(provider, "invalid_records", 0)
+            metrics.raw_candidates = max(metrics.raw_candidates, getattr(provider, "scanned_records", 0))
+            metrics.errors += invalid_records
+            source_exhausted = bool(getattr(provider, "exhausted", False))
+            logger.info("source_exhausted=%s read_limit_reached=%s; a bounded collect is not a region coverage claim",
+                        source_exhausted, getattr(provider, "limit_reached", False))
+            if invalid_records:
+                logger.warning("invalid_source_records=%s", invalid_records)
+            logger.info("source_scan raw_records=%s decoded_bytes=%s bbox=%s", metrics.raw_candidates,
+                        getattr(provider, "decoded_bytes", "unknown"), boundary.bbox)
+            status = "completed"
+        except KeyboardInterrupt:
+            status = "cancelled"
+            logger.warning("run cancelled")
+        except Exception:
+            status = "failed"
+            metrics.errors += 1
+            logger.exception("run failed")
+        finally:
+            metrics.duration_seconds = round(time.monotonic() - start, 3)
+            if engine is not None and task_id is not None:
+                with Session(engine) as session, session.begin():
+                    row = session.get(TaskRun, run_id)
+                    row.status = status
+                    row.ended_at = utcnow()
+                    row.metrics_json = json.dumps(asdict(metrics))
+                    if status == "failed": row.error = "See run log"
+&gt;           logger.info("run_id=%s finished status=%s metrics=%s", run_id, status, json.dumps(asdict(metrics)))
+                                                                           ^^^^^^
+E           UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+src\verdantrock_leads\runner.py:162: UnboundLocalError</failure></testcase><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[scanning-scan_region]" time="0.058"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409C809B0&gt;
+module = 'scanning', function = 'scan_region'
+
+    @pytest.mark.parametrize('module,function',[('runner','run'),('scanning','scan_region')])
+    def test_collect_scan_deny_even_dry_run_before_files(config,monkeypatch,module,function):
+     from importlib import import_module
+     m=import_module('verdantrock_leads.'+module)
+     monkeypatch.setattr(m,'make_engine',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     getattr(m,function)(config,'MY','Kuala Lumpur')
+
+tests\test_lri_01.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\scanning.py:105: in scan_region
+    engine = make_engine(config.app.database_url)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = ('sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test_collect_scan_deny_even_dr1\\leads.sqlite3',)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_global_execution_denied_before_claim_or_preview" time="0.053"><failure message="ValueError: Unsupported provider">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409C80140&gt;
+
+    def test_global_execution_denied_before_claim_or_preview(config,monkeypatch):
+     from verdantrock_leads.search_planning import executor
+     monkeypatch.setattr(executor,'plan',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     executor.execute(None,config,None,{})
+
+tests\test_lri_01.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+catalog = None
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+providers = None, task = {}, adapter = None
+
+    def execute(catalog: Catalog,config: Config,providers: ProviderConfig,task: dict,*,adapter=None) -&gt; dict:
+        """Refresh plan, atomically claim task, never retry a claimed failed/cancelled task."""
+        if task.get('provider')=='google_places':raise ValueError('New google authorization requires the existing dedicated validation workflow')
+&gt;       if task.get('provider') not in {'osm','overture'}:raise ValueError('Unsupported provider')
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Unsupported provider
+
+src\verdantrock_leads\search_planning\executor.py:41: ValueError</failure></testcase><testcase classname="tests.test_lri_01" name="test_boundary_fallback_cannot_issue_unmetered_request" time="0.048"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409CC8D70&gt;
+
+    def test_boundary_fallback_cannot_issue_unmetered_request(config,monkeypatch):
+     from verdantrock_leads.multi_source import service
+     monkeypatch.setattr(service,'make_engine',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.boundary_for(config,'MY','Kuala Lumpur')
+
+tests\test_lri_01.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:60: in boundary_for
+    with Session(make_engine(config.app.database_url)) as session:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = ('sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-02\\test_boundary_fallback_cannot_0\\leads.sqlite3',)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_default_http_transport_rejects_before_session_or_reservation" time="0.023"><failure message="Failed: legacy side effect reached before Worker admission">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/red-02/test_default_http_transport_re0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409E34C90&gt;
+
+    def test_default_http_transport_rejects_before_session_or_reservation(tmp_path,monkeypatch):
+     from verdantrock_leads.multi_source import http
+     from verdantrock_leads.multi_source.usage import UsageLedger
+     monkeypatch.setattr(http.requests,'Session',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     http.Transport(UsageLedger(tmp_path/'usage.sqlite3'),'osm','original',Limits(),'test')
+
+tests\test_lri_01.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\http.py:35: in __init__
+    self.session = session or requests.Session()
+                              ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[version]" time="0.002"><failure message="Failed: legacy side effect reached before Worker admission">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000293C8171F30&gt;
+method = 'version'
+
+    @pytest.mark.parametrize('method',['version','iter_places'])
+    def test_native_overture_cannot_hide_s3_requests(monkeypatch,method):
+     from verdantrock_leads import providers
+     monkeypatch.setattr(providers.requests,'get',trap);monkeypatch.setattr(providers.fs,'S3FileSystem',trap)
+     source=providers.OvertureAdapter(release=None if method=='version' else 'fixed-fixture')
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     if method=='version':source.version()
+                           ^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\providers.py:47: in version
+    response = requests.get(STAC_URL, headers={"User-Agent": self.user_agent}, timeout=self.timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = ('https://stac.overturemaps.org/catalog.json',)
+k = {'headers': {'User-Agent': 'VerdantRockLeads/0.1'}, 'timeout': 30}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[iter_places]" time="0.002"><failure message="Failed: legacy side effect reached before Worker admission">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409D58B90&gt;
+method = 'iter_places'
+
+    @pytest.mark.parametrize('method',['version','iter_places'])
+    def test_native_overture_cannot_hide_s3_requests(monkeypatch,method):
+     from verdantrock_leads import providers
+     monkeypatch.setattr(providers.requests,'get',trap);monkeypatch.setattr(providers.fs,'S3FileSystem',trap)
+     source=providers.OvertureAdapter(release=None if method=='version' else 'fixed-fixture')
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+      if method=='version':source.version()
+&gt;     else:list(source.iter_places(request().bbox,'MY','Kuala Lumpur',1,1,1))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\providers.py:67: in iter_places
+    filesystem = fs.S3FileSystem(anonymous=True, region="us-west-2",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = ()
+k = {'anonymous': True, 'region': 'us-west-2', 'connect_timeout': 30, 'request_timeout': 30}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_acra_batch_default_denied_before_authorization_claim" time="0.001"><failure message="Failed: legacy side effect reached before Worker admission">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000029409D58C50&gt;
+
+    def test_acra_batch_default_denied_before_authorization_claim(monkeypatch):
+     from verdantrock_leads.b2b_sources.acra import batch_executor
+     monkeypatch.setattr(batch_executor,'claim_grant',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     batch_executor.execute_batch(None,None,None,None,None)
+
+tests\test_lri_01.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\b2b_sources\acra\batch_executor.py:118: in execute_batch
+    grant=claim_grant(store,authorization,config);outcomes=[]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (None, None, None), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase></testsuite></testsuites>

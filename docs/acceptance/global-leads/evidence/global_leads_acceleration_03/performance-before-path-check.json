@@ -1,0 +1,781 @@
+{
+  "python": "3.14.5",
+  "platform": "Windows",
+  "rounds": 3,
+  "html_bytes": {
+    "flat_utf8": 224,
+    "nested_mixed_cp1252": 455,
+    "unsupported_encoding": 224,
+    "partial_jsonld": 273,
+    "two_pages_64k_markup": 64261
+  },
+  "historical_phase_02": {
+    "median_ms_for_15_direct_runs": 1545.726,
+    "python_peak_bytes_for_five_direct_runs": 439843,
+    "method": "In-memory SQLite with savepoints, historical host load."
+  },
+  "method": "Isolated file SQLite. Timed scopes include service and commit for direct, plus Worker claim, ledger, control checks and durable checkpoint for Worker. Setup, profiling and tracemalloc are outside timing rounds.",
+  "summary": {
+    "direct": {
+      "mean_run_ms": 239.306,
+      "mean_ms_per_page": 199.421,
+      "pages": 18,
+      "parse_statuses": {
+        "parsed": 12,
+        "legacy_fallback": 3,
+        "partial": 3
+      },
+      "fixture_gets": 33,
+      "duplicate_gets": 0,
+      "max_python_peak_bytes": 632611,
+      "ledger_requests": null
+    },
+    "worker": {
+      "mean_run_ms": 1069.326,
+      "mean_ms_per_page": 891.105,
+      "pages": 18,
+      "parse_statuses": {
+        "parsed": 12,
+        "legacy_fallback": 3,
+        "partial": 3
+      },
+      "fixture_gets": 33,
+      "duplicate_gets": 0,
+      "max_python_peak_bytes": 654348,
+      "ledger_requests": 33
+    }
+  },
+  "samples": {
+    "flat_utf8": {
+      "direct": {
+        "rounds": [
+          {
+            "elapsed_ms": 253.475,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 277.313,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 239.513,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          }
+        ],
+        "median_ms": 253.475,
+        "memory_sample": {
+          "elapsed_ms": 534.818,
+          "python_peak_bytes": 595590,
+          "pages": 1,
+          "statuses": [
+            "parsed"
+          ],
+          "fields": 5,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": null,
+          "cost_microusd": null
+        }
+      },
+      "worker": {
+        "rounds": [
+          {
+            "elapsed_ms": 1986.759,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 964.434,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 1007.762,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          }
+        ],
+        "median_ms": 1007.762,
+        "memory_sample": {
+          "elapsed_ms": 1238.186,
+          "python_peak_bytes": 613970,
+          "pages": 1,
+          "statuses": [
+            "parsed"
+          ],
+          "fields": 5,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": 2,
+          "cost_microusd": 0
+        }
+      }
+    },
+    "nested_mixed_cp1252": {
+      "direct": {
+        "rounds": [
+          {
+            "elapsed_ms": 201.476,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 3,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 189.657,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 3,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 173.027,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 3,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          }
+        ],
+        "median_ms": 189.657,
+        "memory_sample": {
+          "elapsed_ms": 558.689,
+          "python_peak_bytes": 632611,
+          "pages": 1,
+          "statuses": [
+            "parsed"
+          ],
+          "fields": 3,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": null,
+          "cost_microusd": null
+        }
+      },
+      "worker": {
+        "rounds": [
+          {
+            "elapsed_ms": 889.135,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 3,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 960.486,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 3,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 843.471,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "parsed"
+            ],
+            "fields": 3,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          }
+        ],
+        "median_ms": 889.135,
+        "memory_sample": {
+          "elapsed_ms": 1481.844,
+          "python_peak_bytes": 618593,
+          "pages": 1,
+          "statuses": [
+            "parsed"
+          ],
+          "fields": 3,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": 2,
+          "cost_microusd": 0
+        }
+      }
+    },
+    "unsupported_encoding": {
+      "direct": {
+        "rounds": [
+          {
+            "elapsed_ms": 197.109,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "legacy_fallback"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 222.509,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "legacy_fallback"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 242.665,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "legacy_fallback"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          }
+        ],
+        "median_ms": 222.509,
+        "memory_sample": {
+          "elapsed_ms": 599.826,
+          "python_peak_bytes": 598361,
+          "pages": 1,
+          "statuses": [
+            "legacy_fallback"
+          ],
+          "fields": 5,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": null,
+          "cost_microusd": null
+        }
+      },
+      "worker": {
+        "rounds": [
+          {
+            "elapsed_ms": 894.064,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "legacy_fallback"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 978.094,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "legacy_fallback"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 929.66,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "legacy_fallback"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          }
+        ],
+        "median_ms": 929.66,
+        "memory_sample": {
+          "elapsed_ms": 1355.501,
+          "python_peak_bytes": 628320,
+          "pages": 1,
+          "statuses": [
+            "legacy_fallback"
+          ],
+          "fields": 5,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": 2,
+          "cost_microusd": 0
+        }
+      }
+    },
+    "partial_jsonld": {
+      "direct": {
+        "rounds": [
+          {
+            "elapsed_ms": 211.223,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "partial"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 235.893,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "partial"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 221.227,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "partial"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          }
+        ],
+        "median_ms": 221.227,
+        "memory_sample": {
+          "elapsed_ms": 499.452,
+          "python_peak_bytes": 626432,
+          "pages": 1,
+          "statuses": [
+            "partial"
+          ],
+          "fields": 5,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": null,
+          "cost_microusd": null
+        }
+      },
+      "worker": {
+        "rounds": [
+          {
+            "elapsed_ms": 969.349,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "partial"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 756.971,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "partial"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 978.153,
+            "python_peak_bytes": null,
+            "pages": 1,
+            "statuses": [
+              "partial"
+            ],
+            "fields": 5,
+            "fixture_gets": 2,
+            "duplicate_gets": 0,
+            "ledger_requests": 2,
+            "cost_microusd": 0
+          }
+        ],
+        "median_ms": 969.349,
+        "memory_sample": {
+          "elapsed_ms": 1261.113,
+          "python_peak_bytes": 613825,
+          "pages": 1,
+          "statuses": [
+            "partial"
+          ],
+          "fields": 5,
+          "fixture_gets": 2,
+          "duplicate_gets": 0,
+          "ledger_requests": 2,
+          "cost_microusd": 0
+        }
+      }
+    },
+    "two_pages_64k_markup": {
+      "direct": {
+        "rounds": [
+          {
+            "elapsed_ms": 284.158,
+            "python_peak_bytes": null,
+            "pages": 2,
+            "statuses": [
+              "parsed",
+              "parsed"
+            ],
+            "fields": 6,
+            "fixture_gets": 3,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 354.419,
+            "python_peak_bytes": null,
+            "pages": 2,
+            "statuses": [
+              "parsed",
+              "parsed"
+            ],
+            "fields": 6,
+            "fixture_gets": 3,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          },
+          {
+            "elapsed_ms": 285.922,
+            "python_peak_bytes": null,
+            "pages": 2,
+            "statuses": [
+              "parsed",
+              "parsed"
+            ],
+            "fields": 6,
+            "fixture_gets": 3,
+            "duplicate_gets": 0,
+            "ledger_requests": null,
+            "cost_microusd": null
+          }
+        ],
+        "median_ms": 285.922,
+        "memory_sample": {
+          "elapsed_ms": 831.022,
+          "python_peak_bytes": 629555,
+          "pages": 2,
+          "statuses": [
+            "parsed",
+            "parsed"
+          ],
+          "fields": 6,
+          "fixture_gets": 3,
+          "duplicate_gets": 0,
+          "ledger_requests": null,
+          "cost_microusd": null
+        }
+      },
+      "worker": {
+        "rounds": [
+          {
+            "elapsed_ms": 1444.334,
+            "python_peak_bytes": null,
+            "pages": 2,
+            "statuses": [
+              "parsed",
+              "parsed"
+            ],
+            "fields": 6,
+            "fixture_gets": 3,
+            "duplicate_gets": 0,
+            "ledger_requests": 3,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 1315.499,
+            "python_peak_bytes": null,
+            "pages": 2,
+            "statuses": [
+              "parsed",
+              "parsed"
+            ],
+            "fields": 6,
+            "fixture_gets": 3,
+            "duplicate_gets": 0,
+            "ledger_requests": 3,
+            "cost_microusd": 0
+          },
+          {
+            "elapsed_ms": 1121.724,
+            "python_peak_bytes": null,
+            "pages": 2,
+            "statuses": [
+              "parsed",
+              "parsed"
+            ],
+            "fields": 6,
+            "fixture_gets": 3,
+            "duplicate_gets": 0,
+            "ledger_requests": 3,
+            "cost_microusd": 0
+          }
+        ],
+        "median_ms": 1315.499,
+        "memory_sample": {
+          "elapsed_ms": 2286.283,
+          "python_peak_bytes": 654348,
+          "pages": 2,
+          "statuses": [
+            "parsed",
+            "parsed"
+          ],
+          "fields": 6,
+          "fixture_gets": 3,
+          "duplicate_gets": 0,
+          "ledger_requests": 3,
+          "cost_microusd": 0
+        }
+      }
+    }
+  },
+  "flat_worker_profile": {
+    "elapsed_ms": 1437.694,
+    "python_peak_bytes": null,
+    "pages": 1,
+    "statuses": [
+      "parsed"
+    ],
+    "fields": 5,
+    "fixture_gets": 2,
+    "duplicate_gets": 0,
+    "ledger_requests": 2,
+    "cost_microusd": 0,
+    "cumulative_profile_top": [
+      {
+        "file": "runtime.py",
+        "line": 55,
+        "function": "run_once",
+        "calls": 1,
+        "total_ms": 0.1,
+        "cumulative_ms": 1430.68
+      },
+      {
+        "file": "threading.py",
+        "line": 1097,
+        "function": "join",
+        "calls": 1,
+        "total_ms": 0.03,
+        "cumulative_ms": 1377.42
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'join' of '_thread._ThreadHandle' objects>",
+        "calls": 1,
+        "total_ms": 0.24,
+        "cumulative_ms": 1377.28
+      },
+      {
+        "file": "threading.py",
+        "line": 1030,
+        "function": "_bootstrap",
+        "calls": 1,
+        "total_ms": 0.02,
+        "cumulative_ms": 1377.02
+      },
+      {
+        "file": "threading.py",
+        "line": 1065,
+        "function": "_bootstrap_inner",
+        "calls": 1,
+        "total_ms": 0.26,
+        "cumulative_ms": 1376.98
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'run' of '_contextvars.Context' objects>",
+        "calls": 1,
+        "total_ms": 0.01,
+        "cumulative_ms": 1376.72
+      },
+      {
+        "file": "threading.py",
+        "line": 1013,
+        "function": "run",
+        "calls": 1,
+        "total_ms": 0.04,
+        "cumulative_ms": 1376.71
+      },
+      {
+        "file": "runtime.py",
+        "line": 60,
+        "function": "beat",
+        "calls": 1,
+        "total_ms": 0.01,
+        "cumulative_ms": 1376.58
+      },
+      {
+        "file": "threading.py",
+        "line": 651,
+        "function": "wait",
+        "calls": 2,
+        "total_ms": 0.09,
+        "cumulative_ms": 1376.58
+      },
+      {
+        "file": "runtime.py",
+        "line": 81,
+        "function": "execute",
+        "calls": 1,
+        "total_ms": 0.08,
+        "cumulative_ms": 1362.26
+      },
+      {
+        "file": "website_provider.py",
+        "line": 102,
+        "function": "execute",
+        "calls": 1,
+        "total_ms": 0.39,
+        "cumulative_ms": 1310.37
+      },
+      {
+        "file": "service.py",
+        "line": 192,
+        "function": "run",
+        "calls": 1,
+        "total_ms": 0.33,
+        "cumulative_ms": 1050.7
+      },
+      {
+        "file": "website_provider.py",
+        "line": 23,
+        "function": "_fixture_database",
+        "calls": 24,
+        "total_ms": 2.22,
+        "cumulative_ms": 560.66
+      },
+      {
+        "file": "website_provider.py",
+        "line": 93,
+        "function": "validate",
+        "calls": 23,
+        "total_ms": 0.25,
+        "cumulative_ms": 542.41
+      },
+      {
+        "file": "website_provider.py",
+        "line": 88,
+        "function": "validate_worker",
+        "calls": 23,
+        "total_ms": 0.41,
+        "cumulative_ms": 542.17
+      },
+      {
+        "file": "http.py",
+        "line": 149,
+        "function": "page_content",
+        "calls": 1,
+        "total_ms": 0.03,
+        "cumulative_ms": 532.89
+      }
+    ]
+  }
+}

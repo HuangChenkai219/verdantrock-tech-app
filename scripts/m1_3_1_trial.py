@@ -25,6 +25,8 @@ def main(argv=None):
     p.add_argument('--admission',type=Path)
     sub.add_parser('verify')
     args=parser.parse_args(argv)
+    from verdantrock_leads.multi_source.types import ProviderError
+    if args.stage == 'execute':raise ProviderError('worker_execution_required')
     try:
         if args.stage=='preflight':
             result=preflight()

@@ -1,0 +1,115 @@
+{
+  "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "provider_id": "sg_acra",
+  "product_id": "corporate_entities",
+  "status": "OFFLINE_FIELD_MAP_ONLY",
+  "licence": {
+    "name": "Singapore Open Data Licence v1.0",
+    "url": "https://data.gov.sg/open-data-licence",
+    "policy_page_reviewed_on": "2026-11-24",
+    "excluded": [
+      "personal_data",
+      "unlicensed_third_party_material",
+      "government_endorsement",
+      "external_redistribution_under_pilot"
+    ]
+  },
+  "null_policy": "retain unknown; do not infer",
+  "fields": [
+    {
+      "csv_column": "uen",
+      "source_path": "csv.header.uen",
+      "destination": "ACRAEnterprise.registration_number / source_record_id",
+      "type": "string",
+      "semantics": "registry identity"
+    },
+    {
+      "csv_column": "entity_name",
+      "source_path": "csv.header.entity_name",
+      "destination": "ACRAEnterprise.raw_company_name / facts.company_name",
+      "type": "string",
+      "semantics": "existing company_name grant only"
+    },
+    {
+      "csv_column": "entity_type_description",
+      "source_path": "csv.header.entity_type_description",
+      "destination": "ACRAEnterprise.entity_type",
+      "type": "string",
+      "semantics": "registry evidence"
+    },
+    {
+      "csv_column": "entity_status_description",
+      "source_path": "csv.header.entity_status_description",
+      "destination": "ACRAEnterprise.registration_status",
+      "type": "string",
+      "semantics": "registry evidence"
+    },
+    {
+      "csv_column": "registration_incorporation_date",
+      "source_path": "csv.header.registration_incorporation_date",
+      "destination": "ACRAEnterprise.incorporation_date",
+      "type": "calendar date",
+      "semantics": "registry evidence"
+    },
+    {
+      "csv_column": "primary_ssic_code",
+      "source_path": "csv.header.primary_ssic_code",
+      "destination": "ACRAEnterprise.primary_ssic_code",
+      "type": "string",
+      "semantics": "primary registration classification"
+    },
+    {
+      "csv_column": "primary_ssic_description",
+      "source_path": "csv.header.primary_ssic_description",
+      "destination": "ACRAEnterprise.primary_ssic_description",
+      "type": "string",
+      "semantics": "primary registration classification"
+    },
+    {
+      "csv_column": "secondary_ssic_code",
+      "source_path": "csv.header.secondary_ssic_code",
+      "destination": "ACRAEnterprise.secondary_ssic_code",
+      "type": "string",
+      "semantics": "secondary registration classification"
+    },
+    {
+      "csv_column": "secondary_ssic_description",
+      "source_path": "csv.header.secondary_ssic_description",
+      "destination": "ACRAEnterprise.secondary_ssic_description",
+      "type": "string",
+      "semantics": "secondary registration classification"
+    }
+  ],
+  "scope": {
+    "columnNames": [
+      "uen",
+      "entity_name",
+      "entity_type_description",
+      "entity_status_description",
+      "registration_incorporation_date",
+      "primary_ssic_code",
+      "primary_ssic_description",
+      "secondary_ssic_code",
+      "secondary_ssic_description"
+    ],
+    "filters": [
+      {
+        "columnName": "primary_ssic_code",
+        "type": "EQ",
+        "value": "23951"
+      },
+      {
+        "columnName": "entity_type_description",
+        "type": "EQ",
+        "value": "Local Company"
+      },
+      {
+        "columnName": "entity_status_description",
+        "type": "EQ",
+        "value": "Live Company"
+      }
+    ]
+  },
+  "rights_grant_changed": false,
+  "production_enabled": false
+}

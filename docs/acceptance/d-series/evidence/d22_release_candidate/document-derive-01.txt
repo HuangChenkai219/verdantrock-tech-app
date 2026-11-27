@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import runpy,sys;sys.path.insert(0,sys.argv[1]);sys.argv=sys.argv[2:];runpy.run_path(sys.argv[0],run_name="__main__")
+                                                                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "docs/acceptance/d-series/evidence/d22_release_candidate/register.py", line 61, in <module>
+    if __import__('sys').argv[1:] == ['derive']:derive()
+                                                ~~~~~~^^
+  File "docs/acceptance/d-series/evidence/d22_release_candidate/register.py", line 37, in derive
+    if sha(ROOT/rel)!=digest:source_mismatches.append(rel)
+       ~~~^^^^^^^^^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\docs\acceptance\d-series\evidence\d22_release_candidate\audit.py", line 9, in sha
+    with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+         ~~~~~~~~~~~~^^^^^^
+  File "D:\Python\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\template\\src\\App.tsx'

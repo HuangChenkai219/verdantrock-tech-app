@@ -1,0 +1,72 @@
+{
+  "task": "OSS-01.5.2.13",
+  "date": "2026-11-26",
+  "status": "PASS",
+  "areas": {
+    "candidate_transaction": "PASS",
+    "candidate_receipt": "PASS",
+    "committed_zero": "PASS",
+    "crash_recovery": "PASS",
+    "independent_review": "PASS",
+    "desktop_ui_local": "PASS",
+    "retention": "PASS",
+    "synthetic_e2e": "PASS",
+    "historical_compatibility": "PASS",
+    "live_preflight": "BLOCKED",
+    "installed_exe_runtime": "NOT EVALUATED",
+    "live_acra": "NOT EVALUATED",
+    "real_owner_execution": "NOT ISSUED"
+  },
+  "tests": {
+    "python": 49,
+    "node": 136,
+    "rust": 12,
+    "chromium_checks": 7,
+    "final_focused_retest": {
+      "passed": 2,
+      "already_counted_in_python": true
+    }
+  },
+  "operations": {
+    "real_external_http": 0,
+    "real_csv": 0,
+    "real_owner_grants": 0,
+    "formal_db_writes": 0,
+    "real_dev_local_writes": 0,
+    "real_migrations": 0,
+    "real_workers": 0,
+    "scheduler": 0,
+    "global_recover": 0,
+    "official_inquiries_sent": 0
+  },
+  "governance": {
+    "status": "PASS",
+    "feature_id": "ACRA-C-ISOLATED-REVIEW",
+    "coverage_gate_tests": 19,
+    "archive_location": "PASS",
+    "task_documents": "PASS",
+    "local_acceptance_links_checked": 11,
+    "api_operations": 220,
+    "controls": 1875
+  },
+  "protected_integrity": {
+    "status": "PASS",
+    "protected_sha256_equal": 50,
+    "original_path_hashes_checked": 4777,
+    "git_head_unchanged": true,
+    "git_index_unchanged": true,
+    "unrelated_worktree_changes_unchanged": true
+  },
+  "evidence": [
+    "candidate-transaction-verification.json",
+    "crash-recovery-verification.json",
+    "desktop-verification.json",
+    "initial-failure.xml",
+    "pilot-preflight.json",
+    "regression.xml",
+    "retention-verification.json",
+    "review-permission-verification.json",
+    "verification.json",
+    "file-changes.json"
+  ]
+}

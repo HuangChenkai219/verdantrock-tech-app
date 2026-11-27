@@ -1,0 +1,322 @@
+{
+  "task_id": "GLOBAL-LEADS-ACCELERATION-04",
+  "result": "CONDITIONAL",
+  "verified_at": "2026-11-20T20:14:20.094358+08:00",
+  "acceptance": {
+    "A_existing_owner_and_one_time_grant": "PASS",
+    "B_narrow_live_registry": "PASS",
+    "C_real_safe_https": "PASS",
+    "D_live_dns_tls": "PASS",
+    "E_domain_and_path_allowlist": "PASS",
+    "F_redirects": {
+      "offline": "PASS",
+      "real_3xx": "NOT EVALUATED"
+    },
+    "G_real_usage_ledger": "PASS",
+    "H_real_oss_parser": {
+      "html_and_open_graph": "PASS",
+      "json_ld_accuracy": "NOT EVALUATED"
+    },
+    "I_field_evidence": {
+      "stored": "PASS",
+      "per_element_location_for_legacy_derived_fields": "NOT EVALUATED"
+    },
+    "J_manual_review": "PASS",
+    "K_request_recovery": {
+      "replay_refused": "PASS",
+      "live_failure": "NOT EVALUATED"
+    },
+    "L_database_isolation": "PASS",
+    "M_regression": "PASS",
+    "LRI-02": "BLOCKED (unchanged)"
+  },
+  "evidence": {
+    "owner_and_site_rights": "source-registration.json",
+    "one_time_authorization": "authorization-registration.json",
+    "request_and_usage_events": "real-website-requests.json",
+    "real_fields_and_review": "field-evidence.json",
+    "performance_and_quality": "web-evaluation.json",
+    "regression": "regression.xml"
+  },
+  "operation": {
+    "authorized_domain": "verdantrocktech.com",
+    "worker_execution_id": "38325b24-3b65-5ff8-b6af-d5eed720d887",
+    "request_count": 3,
+    "source_diagnostics_http_count": 2,
+    "paid_calls": 0,
+    "dedicated_stores": [
+      "website-worker.sqlite3",
+      "website-evidence.sqlite3"
+    ],
+    "dedicated_store_sha256": {
+      "website-evidence.sqlite3": "ad4ab3009821c0c41dd06ae1318938f7058a62e8215e4bd2aeaef8916dae6c02",
+      "website-worker.sqlite3": "87963dcce893d76b2834a84dd47a2d3b88ea6dae891698b11d787b35ac4e7fa0"
+    },
+    "existing_dev_database_writes": 0,
+    "official_db_writes": 0,
+    "new_owner_registrations": 0,
+    "d22_enabled": false,
+    "default_runtime_enabled_for_live_sites": false
+  },
+  "tests": {
+    "initial_red_missing_live_module": 1,
+    "pre_change_baseline_passed": 138,
+    "final_offline_exit_code": 0,
+    "tests": 141,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "live_only": "One Worker invocation, exit 0",
+    "replay_attempt": {
+      "exit_code": 1,
+      "error": "website_pilot_already_started",
+      "request_log_unchanged": true
+    }
+  },
+  "coverage": {
+    "render": {
+      "location": {
+        "markdown_scanned": 1157,
+        "acceptance_reports_found": 128,
+        "outside_acceptance": [],
+        "unreadable_report_candidates": [],
+        "passed": true
+      },
+      "classification": {
+        "task_related_md_outside_acceptance": [],
+        "current_project_documents": {
+          "VERDANTROCK_PROJECT_MASTER_PLAN.md": "active project governance baseline"
+        },
+        "missing_current_project_documents": [],
+        "passed": true
+      },
+      "coverage": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 725,
+        "requirement_documents": 395,
+        "errors": []
+      },
+      "coverage_tests_passed": 19
+    },
+    "read_only": {
+      "location": {
+        "markdown_scanned": 1157,
+        "acceptance_reports_found": 128,
+        "outside_acceptance": [],
+        "unreadable_report_candidates": [],
+        "passed": true
+      },
+      "classification": {
+        "task_related_md_outside_acceptance": [],
+        "current_project_documents": {
+          "VERDANTROCK_PROJECT_MASTER_PLAN.md": "active project governance baseline"
+        },
+        "missing_current_project_documents": [],
+        "passed": true
+      },
+      "coverage": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 725,
+        "requirement_documents": 395,
+        "errors": []
+      },
+      "coverage_tests_passed": 19
+    },
+    "local_links": {
+      "docs/acceptance/INDEX.md": 331,
+      "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md": 18
+    }
+  },
+  "git": {
+    "before": {
+      "captured_at": "2026-11-20T19:46:01.413051+08:00",
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+      "staged": [],
+      "tracked_count": 3041,
+      "tracked_list_sha256": "108611d9e96a33e6a908d135f62b22e59c18f67a34eeb0d4f3892e54d5644653",
+      "modified_count": 76,
+      "untracked_count": 1561,
+      "status_counts": {
+        " M": 76,
+        "??": 1561
+      }
+    },
+    "after": {
+      "captured_at": "2026-11-20T20:13:33.404896+08:00",
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+      "staged": [],
+      "tracked_count": 3041,
+      "tracked_list_sha256": "108611d9e96a33e6a908d135f62b22e59c18f67a34eeb0d4f3892e54d5644653",
+      "modified_count": 76,
+      "untracked_count": 1573,
+      "status_counts": {
+        " M": 76,
+        "??": 1573
+      }
+    },
+    "previous_files_changed": [
+      "docs/acceptance/INDEX.md",
+      "docs/acceptance/catalog.json",
+      "docs/acceptance/platform/generated/BACKEND_UI_GAPS.md",
+      "docs/acceptance/platform/generated/FEATURE_MATRIX.md",
+      "docs/acceptance/platform/generated/PRIORITIES.md",
+      "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md",
+      "docs/acceptance/platform/generated/UI_UNWIRED.md",
+      "docs/coverage/CONTROL_MATRIX.csv",
+      "docs/coverage/FEATURE_MATRIX.csv",
+      "docs/coverage/SOURCE_MAP.json",
+      "docs/coverage/check-result.json",
+      "docs/coverage/features.json",
+      "docs/coverage/inventory.json",
+      "src/verdantrock_leads/enrichment/http.py",
+      "src/verdantrock_leads/enrichment/service.py",
+      "src/verdantrock_leads/worker/contracts.py",
+      "src/verdantrock_leads/worker/service.py"
+    ],
+    "new_paths": [
+      "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/authorization-registration.json",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/field-evidence.json",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/inspect_sources.py",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/real-website-requests.json",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/regression.xml",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/source-registration.json",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/verification.json",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_04/web-evaluation.json",
+      "scripts/dev_local_website_pilot.py",
+      "src/verdantrock_leads/worker/dev_website.py",
+      "tests/test_dev_website_admission.py"
+    ],
+    "previous_paths_missing": [],
+    "out_of_scope_changes": [],
+    "committed": false,
+    "pushed": false
+  },
+  "protection": {
+    "sha256_before": {
+      "config/b2b_providers.yaml": "93be36c228c53baddb9b24d0edc7885fadbd08fd6631c2625e06b2b73df29cc3",
+      "config/providers.yaml": "a45aebfdcc03ea956d1e4e945ba6890ab2bdaf4a1755c21d822649e3908fa2ed",
+      "config/source_admission.disabled.json": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
+      "config/windows_dev.json": "0bb225d4c025be55a207ba0a3a77a36793e63bab67bbdf1fb75d9973ba5984ce",
+      "data/acra_tasks.sqlite3": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "data/leads.sqlite3": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "data/osm_leads.sqlite3": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/crm.sqlite3": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/management.sqlite3": "633fd2865f5e0c4e6a2179c211f43122b10881ac714db09c399340a49109ae22",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/material.sqlite3": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/owner-host.json": null,
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/worker.sqlite3": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/crm.sqlite3": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/management.sqlite3": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/material.sqlite3": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/owner-host.json": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/protocol.sqlite3": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/worker.sqlite3": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b",
+      "desktop/artifacts/windows/dev-local/backup/verdantrock-desktop-893de9c32844.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "desktop/artifacts/windows/dev-local/backup/windows_dev.previous.json": "d22ce18ac3b001ed402fb540bae7cf8e5fe7518e2d25d43da1b416adeb077555",
+      "desktop/artifacts/windows/dev-local/verdantrock-desktop.exe": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b",
+      "desktop/artifacts/windows/verdantrock-desktop-d22.exe": "5691f50cf06f739504bc728193c8708a1af95be1545ee6ef5cb91f1d92e1e11d",
+      "desktop/src-tauri/target/debug/verdantrock-desktop.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "docs/acceptance/catalog.json": "a6d4e667201e66d7ebea56c735993e174ffbd5d4a9efaa24add7888e484ba976",
+      "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md": "484b1c65ae6a74051e2cb8339c49bd0c0523ac6ed4ab42624544ea92507b9fd5",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_03/verification.json": "b1acae347b0438799d0ac4258f3b240eafbf818900df5e1b6d8e2d99abd200f2",
+      "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md": "fab697662cff9ea8584c4af356d34cfbfcae9d1d72c17d903dd0f1135a486149",
+      "docs/acceptance/oss/OSS-01.4-HTML-PARSER-ACCEPTANCE_REPORT.md": "0ece23bb990d76fa818c9a9196234ca5b646370e5f454d563f042009e6edd96e",
+      "docs/coverage/features.json": "221b011bdac230c3b227450e929a8acaa39bf1da4177d84328be040fe5659a3a",
+      "src/verdantrock_leads/enrichment/evidence.py": "cf5c06d8d7c3e80d23a92dc980ec6dcebe86cab8dfcc417a071f69841605a939",
+      "src/verdantrock_leads/enrichment/extractor.py": "bdea429e1e25cc86428231f5e528211984a170100382a8b6543f577bfa218399",
+      "src/verdantrock_leads/enrichment/http.py": "458bd52a97669251e4e6946d661d9a2284ab5792188665d6955eabcc27ca8e5e",
+      "src/verdantrock_leads/enrichment/offline_html.py": "dc7c16ade9c691b8226c3b26304fdd0bf60303f36b60e510ba939aef5e0b101c",
+      "src/verdantrock_leads/enrichment/service.py": "00536d1402ff02c163a3676664f1ce3d25c2e43d97e572371bacb6448e2eadb3",
+      "src/verdantrock_leads/lead_collection/business_ingress.py": "05755ef0c44b692b3d5252e4b7aa5cf6824a52a61d2f395483cb4fa871b24d25",
+      "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
+      "src/verdantrock_leads/multi_source/usage.py": "3c033cd8febad4b796d30f75be88b5bd3f4b6cef8c349449e4433ae20b86e534",
+      "src/verdantrock_leads/worker/contracts.py": "8e578c8364a0c06b18f22feb37d4987081504a9be32a4b5cff72be23a04db30d",
+      "src/verdantrock_leads/worker/execution_fence.py": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f",
+      "src/verdantrock_leads/worker/runtime.py": "7514d725219b189074d77acf393f3000891fd378448e7bbf4ee9042323567a5c",
+      "src/verdantrock_leads/worker/schedule.py": "60c0bf1861c6a98425b51f52574427021fdc038c0df0c087abe3336aa55ce5ec",
+      "src/verdantrock_leads/worker/service.py": "08830ae7ba2d8ce40eb4c9b0c96f32bc90666a7a76ce87daa94064c9b7284ae3",
+      "tests/test_enrichment_service.py": "a6819b159ae0200f798d828ffbf8a4fa71ac2f8a8438227d1642576965330bd0"
+    },
+    "sha256_after": {
+      "config/b2b_providers.yaml": "93be36c228c53baddb9b24d0edc7885fadbd08fd6631c2625e06b2b73df29cc3",
+      "config/providers.yaml": "a45aebfdcc03ea956d1e4e945ba6890ab2bdaf4a1755c21d822649e3908fa2ed",
+      "config/source_admission.disabled.json": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
+      "config/windows_dev.json": "0bb225d4c025be55a207ba0a3a77a36793e63bab67bbdf1fb75d9973ba5984ce",
+      "data/acra_tasks.sqlite3": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "data/leads.sqlite3": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "data/osm_leads.sqlite3": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/crm.sqlite3": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/management.sqlite3": "633fd2865f5e0c4e6a2179c211f43122b10881ac714db09c399340a49109ae22",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/material.sqlite3": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/owner-host.json": null,
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/worker.sqlite3": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/crm.sqlite3": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/management.sqlite3": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/material.sqlite3": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/owner-host.json": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/protocol.sqlite3": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/worker.sqlite3": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b",
+      "desktop/artifacts/windows/dev-local/backup/verdantrock-desktop-893de9c32844.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "desktop/artifacts/windows/dev-local/backup/windows_dev.previous.json": "d22ce18ac3b001ed402fb540bae7cf8e5fe7518e2d25d43da1b416adeb077555",
+      "desktop/artifacts/windows/dev-local/verdantrock-desktop.exe": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b",
+      "desktop/artifacts/windows/verdantrock-desktop-d22.exe": "5691f50cf06f739504bc728193c8708a1af95be1545ee6ef5cb91f1d92e1e11d",
+      "desktop/src-tauri/target/debug/verdantrock-desktop.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "docs/acceptance/catalog.json": "9f0b79adff417e246eb594f6c4ee5ba0e5d6956147d0886029a26066d7e9d724",
+      "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md": "484b1c65ae6a74051e2cb8339c49bd0c0523ac6ed4ab42624544ea92507b9fd5",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_03/verification.json": "b1acae347b0438799d0ac4258f3b240eafbf818900df5e1b6d8e2d99abd200f2",
+      "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md": "fab697662cff9ea8584c4af356d34cfbfcae9d1d72c17d903dd0f1135a486149",
+      "docs/acceptance/oss/OSS-01.4-HTML-PARSER-ACCEPTANCE_REPORT.md": "0ece23bb990d76fa818c9a9196234ca5b646370e5f454d563f042009e6edd96e",
+      "docs/coverage/features.json": "27fe9cfd0d7d73b302f1ee6d051663eee4c23398d431867358cd9a541953bee0",
+      "src/verdantrock_leads/enrichment/evidence.py": "cf5c06d8d7c3e80d23a92dc980ec6dcebe86cab8dfcc417a071f69841605a939",
+      "src/verdantrock_leads/enrichment/extractor.py": "bdea429e1e25cc86428231f5e528211984a170100382a8b6543f577bfa218399",
+      "src/verdantrock_leads/enrichment/http.py": "408890e82ef87daf4552e50aca46ba6f137ab20f96d7fc718c3aee99d8adbd6c",
+      "src/verdantrock_leads/enrichment/offline_html.py": "dc7c16ade9c691b8226c3b26304fdd0bf60303f36b60e510ba939aef5e0b101c",
+      "src/verdantrock_leads/enrichment/service.py": "86f5f0ab8c1936e8d7725b44f7f2861796b8595bae39dc20859560a680282ee4",
+      "src/verdantrock_leads/lead_collection/business_ingress.py": "05755ef0c44b692b3d5252e4b7aa5cf6824a52a61d2f395483cb4fa871b24d25",
+      "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
+      "src/verdantrock_leads/multi_source/usage.py": "3c033cd8febad4b796d30f75be88b5bd3f4b6cef8c349449e4433ae20b86e534",
+      "src/verdantrock_leads/worker/contracts.py": "d7c29ef5d1840022b2e325f3013a56f5d6df09698c7a80b2ffbf2f552fc752ef",
+      "src/verdantrock_leads/worker/execution_fence.py": "8ab9eea774790c3f3e1876f77478336b4140b3b311ed15c1dc2d7b64be07f84f",
+      "src/verdantrock_leads/worker/runtime.py": "7514d725219b189074d77acf393f3000891fd378448e7bbf4ee9042323567a5c",
+      "src/verdantrock_leads/worker/schedule.py": "60c0bf1861c6a98425b51f52574427021fdc038c0df0c087abe3336aa55ce5ec",
+      "src/verdantrock_leads/worker/service.py": "6581118d0bbf24841c0dbbd853accf6483a86d9d7858b42fc416de16d4e97af7",
+      "tests/test_enrichment_service.py": "a6819b159ae0200f798d828ffbf8a4fa71ac2f8a8438227d1642576965330bd0"
+    },
+    "intentional_changes": [
+      "docs/acceptance/catalog.json",
+      "docs/coverage/features.json",
+      "src/verdantrock_leads/enrichment/http.py",
+      "src/verdantrock_leads/enrichment/service.py",
+      "src/verdantrock_leads/worker/contracts.py",
+      "src/verdantrock_leads/worker/service.py"
+    ],
+    "protected_database_count": 16
+  },
+  "remaining": [
+    "No live JSON-LD in selected pages or independently labelled ground truth.",
+    "No live redirect or transport fault in the pilot; controlled offline regression passed.",
+    "Live memory peak was not measured; three legacy text-derived fields have page-level provenance only.",
+    "Owner grant is once-only; no broader source activation. LRI-02 remains blocked."
+  ]
+}

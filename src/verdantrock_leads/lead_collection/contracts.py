@@ -138,6 +138,17 @@ class PlanSnapshot(SafeModel):
     automatic_fallback: Literal[False] = False
 
 
+class AcraPinnedReceiptDetail(SafeModel):
+    owner_scope_sha256: str
+    worker_scope_sha256: str
+    prior_api_reservations: int
+    execution_api_reservations: int
+    execution_file_reservations: int
+    execution_http_responses: int
+    remaining_api: int
+    remaining_file: int
+
+
 class ExecutionReceipt(SafeModel):
     """New receipts never embed planning flags as if they were execution facts."""
     schema_version: Literal['lead-collection.v1'] = CONTRACT_VERSION
@@ -151,6 +162,7 @@ class ExecutionReceipt(SafeModel):
     processed_records: int = Field(ge=0)
     known_total_records: int | None = Field(default=None, ge=0)
     synthetic: bool
+    acra_pinned: AcraPinnedReceiptDetail | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class RelationshipPermission(SafeModel):

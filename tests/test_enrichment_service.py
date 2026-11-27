@@ -54,6 +54,83 @@ def test_licensed_run_proposes_fields_without_confirming_human_dimensions(db):
     assert emails[0].source_provider=='official_website' and emails[0].permission_id==w.id
 
 
+def test_authorized_nested_name_keeps_original_bytes_and_review_boundary(db):
+    from hashlib import sha256
+    from verdantrock_leads.enrichment.config import EnrichmentConfig
+    from verdantrock_leads.enrichment.models import CompanyFact, FieldEvidence
+    from verdantrock_leads.enrichment.offline_html import RULESET, COMPONENT_VERSION
+    from verdantrock_leads.enrichment.service import EnrichmentService
+    from verdantrock_leads.models import ReviewItem
+
+    session, company, _ = db
+    service = EnrichmentService(session, EnrichmentConfig(auto_apply=True, min_interval_seconds=0))
+    website = service.add_website(company.internal_id, 'https://alpha.test/', 'manual', 'reviewer', 'Fixture', confirmed=True)
+    service.permit(website.id, 'reviewer', 'Fixture permission', 'https://alpha.test/terms')
+    nested = '''<script type="application/ld+json">{"mainEntity":{"@graph":[
+      {"@type":"Corporation","legalName":"ALPHA Concrete Sdn Bhd","description":"Café",
+       "address":{"addressCountry":"MY","addressLocality":"Claimed town","streetAddress":"Unassigned place"},
+       "email":"sales@alpha.test"},
+      {"@type":"LocalBusiness","name":"Alpha Concrete LLC","address":{"addressCountry":"MY"}},
+      {"@type":"Corporation","name":"alpha concrete sdn bhd","address":{"addressCountry":"US"}}
+    ]}}</script>'''.encode('cp1252')
+    calls = []
+
+    def wire(url):
+        calls.append(url)
+        if url.endswith('robots.txt'):
+            return synthetic_wire(url)
+        return 200, 'text/html; charset="windows-1252"', nested
+
+    report = service.run(company.internal_id, wire=wire)
+    assert calls == ['https://alpha.test/robots.txt', 'https://alpha.test/']
+    assert report['status'] == 'extracted_pending_review'
+    assert report['html_parsing'][0]['status'] == 'parsed'
+    observations = session.scalars(select(FieldEvidence).where(FieldEvidence.field_name == 'company_name')).all()
+    assert [e.field_value for e in observations] == ['ALPHA Concrete Sdn Bhd']
+    evidence = observations[0]
+    assert evidence.verification_status == 'conflict' and evidence.permission_id == website.id
+    assert evidence.source_url == website.website_url and evidence.business_location_id is None
+    assert json.loads(evidence.notes) == {
+        'claim': 'unverified_page_observation', 'page_id': 'page-1', 'content_sha256': sha256(nested).hexdigest(),
+        'method': 'jsonld', 'locator': 'JSON-LD script 1 at 1:1 $/mainEntity/@graph/0/legalName',
+        'ruleset': RULESET, 'component_version': COMPONENT_VERSION,
+    }
+    assert session.scalar(select(ReviewItem).where(ReviewItem.source_record_id == evidence.evidence_id))
+    assert not session.scalars(select(FieldEvidence).where(FieldEvidence.field_name.in_(('address', 'city', 'email')))).all()
+    assert session.scalar(select(CompanyFact).where(CompanyFact.field_name == 'company_name')) is None
+    assert company.company_name == 'Alpha Concrete Sdn Bhd'
+    assert session.get(CompanyVerification, company.internal_id) is None
+    service.run(company.internal_id, wire=wire)
+    assert session.scalars(select(FieldEvidence).where(FieldEvidence.field_name == 'company_name')).all() == observations
+
+
+def test_structured_enrichment_respects_legacy_identity_and_decode_fallback(db):
+    from verdantrock_leads.enrichment.config import EnrichmentConfig
+    from verdantrock_leads.enrichment.models import FieldEvidence
+    from verdantrock_leads.enrichment.service import EnrichmentService
+
+    session, company, _ = db
+    service = EnrichmentService(session, EnrichmentConfig(min_interval_seconds=0))
+    website = service.add_website(company.internal_id, 'https://alpha.test/', 'manual', 'reviewer', 'Fixture')
+    service.permit(website.id, 'reviewer', 'Fixture permission', 'https://alpha.test/terms')
+
+    def wire(url):
+        status, mime, body = synthetic_wire(url)
+        return status, mime if url.endswith('robots.txt') else 'text/html; charset=unsupported', body
+
+    blocked = service.run(company.internal_id, wire=lambda url: (
+        synthetic_wire(url) if url.endswith('robots.txt') else (200, 'text/html', b'<title>Alpha Concrete Sdn Bhd</title>')))
+    assert blocked['status'] == 'website_identity_needs_review' and blocked['html_parsing'] == []
+    assert not session.scalars(select(FieldEvidence)).all()
+
+    service.verify_website(website.id, 'reviewer', 'Fixture confirmation')
+    fallback = service.run(company.internal_id, wire=wire)
+    assert [page['status'] for page in fallback['html_parsing']] == ['legacy_fallback', 'legacy_fallback']
+    assert all(page['issues'] == ['encoding_not_supported'] for page in fallback['html_parsing'])
+    assert fallback['status'] == 'extracted_pending_review' and fallback['email_count'] == 1
+    assert session.scalar(select(FieldEvidence).where(FieldEvidence.field_name == 'company_name'))
+
+
 def test_source_mismatch_and_unlicensed_company_are_rejected(db):
     from verdantrock_leads.enrichment.service import EnrichmentService
     s,c,_=db;svc=EnrichmentService(s)

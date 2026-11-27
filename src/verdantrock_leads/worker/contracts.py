@@ -8,9 +8,13 @@ from pydantic import Field, field_validator, model_validator
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import CollectionScope, PlanLimits, fingerprint
 from ..b2b_sources.acra.version_binding import FixedSelection
+from ..b2b_sources.acra.pinned_csv import PINNED_CSV_CODES
 from ..lead_collection.provider_protocol import ProviderQuery
 
-CODES = {'queue_guard_upgrade_required','queue_write_scope_required','queue_guard_definition_conflict','not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
+WEBSITE_FIXTURE_PROVIDER = 'website_enrichment_fixture'
+DEV_WEBSITE_PROVIDER = 'website_enrichment_dev'
+
+CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_scope_required','queue_guard_definition_conflict','not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
     'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
     'authorization_missing','authorization_expired','authorization_revoked','authorization_scope',
     'source_rights','source_version_changed','frequency_limit','run_budget','request_budget','cost_budget',
@@ -18,7 +22,13 @@ CODES = {'queue_guard_upgrade_required','queue_write_scope_required','queue_guar
     'interrupted','worker_stopped','step_conflict','operation_conflict','resource_limit','schema_version',
     'provider_error','provider_request_mapped','provider_checkpoint','provider_completed',
     'run_paused','emergency_stopped','configuration_changed','configuration_unpinned',
-    'authorization_paused','price_unapproved','concurrency_budget','rate_limit_busy'}
+    'authorization_paused','price_unapproved','concurrency_budget','rate_limit_busy',
+    'csv_evidence_cleanup_failed',
+    'dataset_identity_changed','dataset_manager_changed','release_time_changed','projection_changed',
+    'full_schema_changed','release_properties_changed','metadata_invalid','metadata_update_time',
+    'metadata_dataset_identity','metadata_manager_missing','metadata_schema_missing','metadata_field_mapping',
+    'metadata_full_schema_structure','metadata_catalog_order_mismatch','metadata_projection_mismatch',
+    'metadata_projected_types_missing','metadata_content_type','api_http_error'} | PINNED_CSV_CODES
 
 
 class WorkerError(Exception):
@@ -79,10 +89,17 @@ class TaskSpec(SafeModel):
     acra_selection: FixedSelection | None = None
     compiled_query: ProviderQuery | None = None
     compile_hash: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
+    website_permission_id: str | None = Field(default=None, pattern=r'^[a-f0-9-]{36}$', exclude_if=lambda value: value is None)
 
     @model_validator(mode='after')
     def exact_provider(self):
         if self.scope.providers != [self.provider]:raise ValueError('explicit_single_provider_required')
+        if self.provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER}:
+            if (self.handler != 'provider' or not self.website_permission_id or self.scope.purposes != ['contact_evidence']
+                    or self.source_database or self.osm_database or self.acra_selection or self.limits.max_cost_usd != 0):
+                raise ValueError('website_fixture_scope_required')
+        elif self.website_permission_id is not None:
+            raise ValueError('website_fixture_provider_required')
         if self.handler=='offline_fixture' and self.provider not in {'fixture','fixture_b'}:raise ValueError('fixture_provider_required')
         if self.handler=='local_query' and (self.provider!='sg_acra' or not self.source_database or not self.osm_database):
             raise ValueError('registry_read_paths_required')
@@ -120,6 +137,27 @@ class StandingAuthorization(SafeModel):
         if self.valid_until<=self.valid_from:raise ValueError('invalid_validity')
         if self.version_policy=='pinned' and not self.pinned_version:raise ValueError('pinned_version_required')
         return self
+
+
+class DevWebsiteAuthorization(StandingAuthorization):
+    """One Owner-authorized DEV_LOCAL trial; never an executable standing source grant."""
+
+    authorization_id: str = Field(default_factory=lambda: 'dev_website_' + str(uuid4()),
+                                  pattern=r'^dev_website_[a-f0-9-]{36}$')
+    synthetic: Literal[False] = False
+    maximum_runs: Literal[1] = 1
+    maximum_cost_microusd: Literal[0] = 0
+
+
+class AcraCDownloadAuthorization(StandingAuthorization):
+    authorization_id: str = Field(pattern=r'^acra_c_download_[a-f0-9-]{36}$')
+    synthetic: Literal[False] = False
+    maximum_runs: Literal[1] = 1
+    maximum_requests: Literal[6] = 6
+    maximum_requests_per_run: Literal[6] = 6
+    maximum_requests_per_day: Literal[6] = 6
+    maximum_cost_microusd: Literal[0] = 0
+    minimum_interval_seconds: Literal[13] = 13
 
 
 def task_hash(spec:TaskSpec)->str:

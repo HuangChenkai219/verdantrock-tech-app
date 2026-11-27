@@ -1,0 +1,596 @@
+{
+  "task": "OSS-01.5.2.2",
+  "status": "CONDITIONAL",
+  "report": "docs/acceptance/oss/OSS-01.5.2.2_WORKER_AUTHORIZATION_TRANSPORT_ACCEPTANCE_REPORT.md",
+  "observed_at_before": "2026-11-24T12:46:16.860134+08:00",
+  "observed_at_after": "2026-11-24T13:14:27.740783+08:00",
+  "tests": {
+    "final_full": {
+      "tests": 147,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 147,
+      "seconds": 279.84,
+      "artifact": "regression.xml"
+    },
+    "full_first_run": {
+      "tests": 147,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 146,
+      "seconds": 356.306,
+      "artifact": "regression-first-run.xml"
+    },
+    "final_targeted": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 14,
+      "seconds": 70.12,
+      "artifact": "targeted-final.xml"
+    },
+    "independent_retest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "seconds": 24.777,
+      "artifact": "independent-retest.xml"
+    },
+    "files": [
+      "tests/test_owner_dev_bootstrap.py",
+      "tests/test_m2_1_provider.py",
+      "tests/test_task5_2_9_versions.py",
+      "tests/test_task5_2_4_filtered_transport.py",
+      "tests/test_task5_2_5_batch.py",
+      "tests/test_task5_2_acra_service.py",
+      "tests/test_m2_worker.py"
+    ],
+    "runner": "docs/acceptance/lead-collection/evidence/lri_02/offline_tests.py -q -p no:cacheprovider --tb=short",
+    "initial_failure": "Legacy test expected invalid old grant before the existing worker_execution_required gate. The corrected test asserts both distinct rejections and zero transport calls.",
+    "early_fixture_failure": "Invalid synthetic Worker authorization ID corrected in fixture; subsequent ordered projection failure corrected by canonical nine-field request."
+  },
+  "protected_files": {
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\acceptance\\global-leads\\evidence\\global_leads_acceleration_07\\verification.json": {
+      "before": "49ae1088a87c14a9b1ad6b5f4a2792f0ffa803de4a8b0bd514361859410dee07",
+      "after": "49ae1088a87c14a9b1ad6b5f4a2792f0ffa803de4a8b0bd514361859410dee07"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\acceptance\\global-leads\\GLOBAL-LEADS-ACCELERATION-07_ACCEPTANCE_REPORT.md": {
+      "before": "c2ce721ec3dc8f8e03640c1f3657ab82bccc8818582e9002d1f17d5149110295",
+      "after": "c2ce721ec3dc8f8e03640c1f3657ab82bccc8818582e9002d1f17d5149110295"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\config\\windows_dev.json": {
+      "before": "0bb225d4c025be55a207ba0a3a77a36793e63bab67bbdf1fb75d9973ba5984ce",
+      "after": "0bb225d4c025be55a207ba0a3a77a36793e63bab67bbdf1fb75d9973ba5984ce"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\windows-dev-local.json": {
+      "before": "d5301c5760fe91f61f0419b1d637cb478af3d6cbe5a4f80a1812df4e50d0836e",
+      "after": "d5301c5760fe91f61f0419b1d637cb478af3d6cbe5a4f80a1812df4e50d0836e"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\artifacts\\windows\\dev-local\\verdantrock-desktop.exe": {
+      "before": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b",
+      "after": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\acra_tasks.sqlite3": {
+      "before": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "after": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\leads.sqlite3": {
+      "before": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "after": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\osm_leads.sqlite3": {
+      "before": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "after": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\acceptance\\lead-collection\\LRI-02_AUTHORIZATION_SCOPE.json": {
+      "before": "5efd9aa5c8848ed74e9982ef90765adbdc62cbd2175b01df6e9f0722dff63a29",
+      "after": "5efd9aa5c8848ed74e9982ef90765adbdc62cbd2175b01df6e9f0722dff63a29"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\crm.sqlite3": {
+      "before": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "after": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\leads.sqlite3": {
+      "before": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "after": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\management.sqlite3": {
+      "before": "633fd2865f5e0c4e6a2179c211f43122b10881ac714db09c399340a49109ae22",
+      "after": "633fd2865f5e0c4e6a2179c211f43122b10881ac714db09c399340a49109ae22"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\material.sqlite3": {
+      "before": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "after": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\osm_leads.sqlite3": {
+      "before": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "after": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\worker.sqlite3": {
+      "before": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925",
+      "after": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\settings.json": {
+      "before": "0371ff6f45852d2fcd6902f7863bea7f41571a815a46dfa188cf8a8cde70bbc9",
+      "after": "0371ff6f45852d2fcd6902f7863bea7f41571a815a46dfa188cf8a8cde70bbc9"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\d13-manifest.json": {
+      "before": "bf89e34a7ab366a7dad755d3ceb72d1bf82bc85e69f28dfd34f7b03fdd96618e",
+      "after": "bf89e34a7ab366a7dad755d3ceb72d1bf82bc85e69f28dfd34f7b03fdd96618e"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\crm.sqlite3": {
+      "before": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+      "after": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\leads.sqlite3": {
+      "before": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "after": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\management.sqlite3": {
+      "before": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+      "after": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\material.sqlite3": {
+      "before": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+      "after": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\osm_leads.sqlite3": {
+      "before": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "after": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\protocol.sqlite3": {
+      "before": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+      "after": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\worker.sqlite3": {
+      "before": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b",
+      "after": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\settings.json": {
+      "before": "86b7d6e57f6e4dabea78138f065b4bec8fface99d816e0069ee966ab8ffbdb49",
+      "after": "86b7d6e57f6e4dabea78138f065b4bec8fface99d816e0069ee966ab8ffbdb49"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\d13-manifest.json": {
+      "before": "fa202e03470256326d675712c976a047eff0bb0e4749f81cf68485134911f332",
+      "after": "fa202e03470256326d675712c976a047eff0bb0e4749f81cf68485134911f332"
+    },
+    "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\owner-host.json": {
+      "before": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+      "after": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d"
+    }
+  },
+  "protected_checks": {
+    "dev": true,
+    "d22": true,
+    "protected_hashes": true,
+    "run_markers": true,
+    "workspace_pointer": true
+  },
+  "workspace_summary": {
+    "dev_local": {
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430",
+      "management": {
+        "bound_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\management.sqlite3",
+        "kinds": {
+          "owner_identity": 1
+        },
+        "sessions": [
+          {
+            "revoked": 0,
+            "unexpired": 1,
+            "count": 1
+          },
+          {
+            "revoked": 1,
+            "unexpired": 0,
+            "count": 24
+          },
+          {
+            "revoked": 1,
+            "unexpired": 1,
+            "count": 1
+          }
+        ],
+        "owner_count": 1,
+        "uuid": "31d5cc98-770e-4e9d-ae15-114c393627d8",
+        "windows_matches": true,
+        "owner_active_sessions": 1,
+        "owner_enabled": true,
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_violations": 0
+      },
+      "worker": {
+        "metadata": {
+          "authority_id": "c7cc8a61-a438-4d6f-97a0-4fa16f7cfa26",
+          "authority_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_66709c82-9db4-4896-903c-546aa261a430\\worker.sqlite3",
+          "mode": "isolated_only"
+        },
+        "runs": {
+          "cancelled": 2,
+          "completed": 8,
+          "needs_reconciliation": 1,
+          "queued": 2
+        },
+        "usage": [
+          {
+            "id": 1,
+            "run_id": "645191f9-c345-517f-85f1-a1e389b9691f",
+            "provider": "fixture",
+            "operation": "fixture_request",
+            "sku": "offline_simulation",
+            "status": "reserved",
+            "cost_microusd": 0,
+            "created_at": "2026-11-09T15:54:51.977206+00:00"
+          }
+        ],
+        "provider_calls": [],
+        "special_tables": [
+          "provider_usage"
+        ],
+        "exceptions": [
+          {
+            "id": "3cb88d32-43a2-5880-9c41-fea39cb014f8",
+            "plan_id": "7ebf6e23-994c-48e0-a95b-c417986d7844",
+            "authorization_id": "m2_fixture_f9bfa736-acba-415e-855c-448dac17e42c",
+            "status": "queued",
+            "trigger_kind": "manual",
+            "external_pending": 0,
+            "lease_until": null,
+            "lease_owner_present": 0,
+            "lease_token_present": 0,
+            "error_code": null,
+            "created_at": "2026-11-09T05:28:17.683923+00:00",
+            "started_at": null,
+            "checkpoint_present": 0,
+            "receipt_present": 0,
+            "handler": "offline_fixture",
+            "provider": "fixture",
+            "plan_enabled": 1,
+            "auth_revoked": 0,
+            "steps": 0,
+            "collection_task": [],
+            "collection_budget": [],
+            "provider_call": [],
+            "authorization_limits": [
+              {
+                "max_requests": 1,
+                "max_cost_microusd": 0,
+                "valid_until": "2026-11-09T09:28:17.617801Z"
+              }
+            ]
+          },
+          {
+            "id": "a20bb46d-cc28-5466-b780-fd8debd0706d",
+            "plan_id": "dd745244-3e8f-4a74-807d-42a4c08111a9",
+            "authorization_id": null,
+            "status": "queued",
+            "trigger_kind": "manual",
+            "external_pending": 0,
+            "lease_until": null,
+            "lease_owner_present": 0,
+            "lease_token_present": 0,
+            "error_code": null,
+            "created_at": "2026-11-09T05:28:17.711223+00:00",
+            "started_at": null,
+            "checkpoint_present": 0,
+            "receipt_present": 0,
+            "handler": "offline_fixture",
+            "provider": "fixture",
+            "plan_enabled": 1,
+            "auth_revoked": null,
+            "steps": 0,
+            "collection_task": [],
+            "collection_budget": [],
+            "provider_call": [],
+            "authorization_limits": []
+          },
+          {
+            "id": "645191f9-c345-517f-85f1-a1e389b9691f",
+            "plan_id": "2eed0527-c5cf-4249-9cba-8d9b191d2cf1",
+            "authorization_id": "m2_fixture_58ded5e1-2fd8-4316-afb3-4fadca037369",
+            "status": "needs_reconciliation",
+            "trigger_kind": "manual",
+            "external_pending": 1,
+            "lease_until": null,
+            "lease_owner_present": 1,
+            "lease_token_present": 0,
+            "error_code": "unsafe_resume",
+            "created_at": "2026-11-09T15:54:51.885203+00:00",
+            "started_at": "2026-11-09T15:54:51.951439+00:00",
+            "checkpoint_present": 0,
+            "receipt_present": 1,
+            "handler": "offline_fixture",
+            "provider": "fixture",
+            "plan_enabled": 0,
+            "auth_revoked": 0,
+            "steps": 0,
+            "collection_task": [
+              {
+                "task_id": "01e19631-a99c-4da2-a32e-0c3209eeee21",
+                "country_code": "SG"
+              }
+            ],
+            "collection_budget": [
+              {
+                "task_id": "01e19631-a99c-4da2-a32e-0c3209eeee21",
+                "grant_id": "fd7b18d7-c7b7-44df-8fdd-029e4b516c1a",
+                "requests": 0,
+                "cost_microusd": 0
+              }
+            ],
+            "provider_call": [],
+            "authorization_limits": [
+              {
+                "max_requests": 1,
+                "max_cost_microusd": 0,
+                "valid_until": "2026-11-09T16:04:51.774649Z"
+              }
+            ]
+          }
+        ],
+        "automatic_gate": true,
+        "collection_tasks": [
+          {
+            "state": "active",
+            "automatic_enabled": 0,
+            "count": 5
+          },
+          {
+            "state": "stopped",
+            "automatic_enabled": 0,
+            "count": 1
+          }
+        ],
+        "collection_plans": [
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T01:00:00.000000+00:00",
+            "run_id": "d76cead0-14ca-5d4e-b8a5-a79b88f9bbb7"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T01:00:00.000000+00:00",
+            "run_id": "ef63210c-ee4d-5c37-8bb8-a615dbbd6821"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T01:00:00.000000+00:00",
+            "run_id": "e8ee728e-c1bf-59c3-b87c-093f8eab408f"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T01:00:00.000000+00:00",
+            "run_id": "bf52fe0e-1574-5467-a116-ad18fdacbeb0"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T01:00:00.000000+00:00",
+            "run_id": "645191f9-c345-517f-85f1-a1e389b9691f"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T12:39:07.000000+00:00",
+            "run_id": "d7270307-2cb2-51ab-885d-a75674de3f73"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-11-10T12:39:07.000000+00:00",
+            "run_id": "92c6ad43-57da-5798-a0eb-f0f357259795"
+          }
+        ],
+        "run_checkpoints": 8,
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_violations": 0
+      }
+    },
+    "d22": {
+      "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1",
+      "management": {
+        "bound_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\management.sqlite3",
+        "kinds": {
+          "acra_csv_pending": 2,
+          "owner_challenge": 3
+        },
+        "sessions": [
+          {
+            "revoked": 0,
+            "unexpired": 0,
+            "count": 40
+          }
+        ],
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_violations": 0
+      },
+      "worker": {
+        "metadata": {
+          "authority_id": "5075ac3c-534a-4fb4-b5f6-b38974996244",
+          "authority_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\worker.sqlite3",
+          "mode": "isolated_only"
+        },
+        "runs": {
+          "blocked": 1,
+          "cancelled": 4,
+          "completed": 9
+        },
+        "usage": [],
+        "provider_calls": [],
+        "special_tables": [
+          "provider_usage"
+        ],
+        "exceptions": [],
+        "automatic_gate": true,
+        "collection_tasks": [
+          {
+            "state": "active",
+            "automatic_enabled": 0,
+            "count": 1
+          },
+          {
+            "state": "stopped",
+            "automatic_enabled": 0,
+            "count": 2
+          }
+        ],
+        "collection_plans": [
+          {
+            "enabled": 0,
+            "next_run_at": "2026-10-25T06:30:00.000000+00:00",
+            "run_id": "bbd22160-79eb-5f88-93ed-52c413e292d1"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-10-25T06:30:00.000000+00:00",
+            "run_id": "6ecfc7de-4f6a-5be9-9f63-6ac649e53e01"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-10-26T04:34:00.000000+00:00",
+            "run_id": "c4e66e7f-5135-5edc-ac30-b4d06461e2c6"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-10-26T04:34:00.000000+00:00",
+            "run_id": "8441d116-8b50-5d08-9bc2-7a22d3b4c610"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-10-26T04:41:36.000000+00:00",
+            "run_id": "ec16c75b-c592-56cd-a2a7-71e816695758"
+          },
+          {
+            "enabled": 0,
+            "next_run_at": "2026-10-26T04:41:36.000000+00:00",
+            "run_id": "65d988ed-2aae-5807-adc9-c27483d04333"
+          }
+        ],
+        "run_checkpoints": 9,
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_violations": 0
+      }
+    },
+    "visible_processes_before": [],
+    "visible_processes_after": []
+  },
+  "real_operations": {
+    "owner_confirmation": 0,
+    "run_creation": 0,
+    "worker_execution": 0,
+    "http": 0,
+    "csv_download": 0,
+    "candidate_writes": 0
+  },
+  "source_and_test_sha256": {
+    "desktop/scripts/launch-windows-dev.cmd": "4adfc37155286437ca246b8a47aa0e5238c3a52fef12a9b8e6b6d33a38425abc",
+    "scripts/dev_acra_c_pilot.py": "34e9837e6e65db716a533bc01605b4ddb1ec7396d9064e7114175c507a2cb708",
+    "scripts/windows_dev.py": "59571e591f0f850dd8b4b283c122e8459ef71f647a3623a5bbb56e38e2589c0d",
+    "src/verdantrock_leads/b2b_sources/acra/batch.py": "67304a59e2c483d3ac2deac0cce80775db76e7ff87bf28996993b51f21e1f15f",
+    "src/verdantrock_leads/b2b_sources/acra/batch_executor.py": "797f2a412975b6e0624ee9a193df9405fb555cba0ac587a4e7266d0edc1da66c",
+    "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py": "a6d6518ca98d8c6b64e3765cc0802ad832b579b59c6b4ebfa8b4bab60b984a44",
+    "src/verdantrock_leads/b2b_sources/acra/pilot_rights.py": "0e43abb304a123cfc7178285580b961e167ba8f43d2018104abcbdbc6d791731",
+    "src/verdantrock_leads/b2b_sources/acra/service.py": "4019abbc2aa4926302b783786e86de9af0ad02873554e02278019ba0341aec4a",
+    "src/verdantrock_leads/b2b_sources/acra/version_binding.py": "fc9ac1cd5878644741616ab012d8c16a0acb4e5279e5852fe84342f192b3f55f",
+    "src/verdantrock_leads/worker/acra_pilot.py": "1911fafd6edb50fa3c5836a4780e3ec74cddbeffbfd676be7bc8639f913a5bac",
+    "src/verdantrock_leads/worker/acra_provider.py": "e2b51151ef2ad5e01779ecf1b35805e972de4754aaffa5935e809ff370450ae0",
+    "src/verdantrock_leads/worker/runtime.py": "d6c01173743be595974dc9e588876827ed4f16db35ce728288155960fa5527d7",
+    "src/verdantrock_leads/worker/service.py": "9d247b5b1d4815ed410bf6e2e00f9aadd8125ff7005484d8574836ca9a43c0e2",
+    "tests/test_m2_1_provider.py": "b5ac7a516d2216367aa17a3e4ba911af56f228b26a6a73fa4cce6df81bd00755",
+    "tests/test_owner_dev_bootstrap.py": "11ded5c29805cdf2bdd485554873aa01c77f7ba73776ed107eab2b583258df7f",
+    "tests/test_task5_2_5_batch.py": "f7ad4b262e52bb4c6e268cabd3dd486a7aadecfdcd816c804e18f034e72e0ca5",
+    "tests/test_task5_2_acra_service.py": "42892d6f99319a01354ab59d75bccfd33d76acf02466818966510fc572f786d2"
+  },
+  "git": {
+    "branch": "main",
+    "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "index_sha256_before": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "index_sha256_after": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "before": {
+      "tracked_changes": 95,
+      "untracked_files": 1634
+    },
+    "after": {
+      "tracked_changes": 99,
+      "untracked_files": 1645
+    },
+    "preexisting_paths_retained": true,
+    "preexisting_status_changes": {},
+    "task_changes": {
+      "desktop/scripts/launch-windows-dev.cmd": " M",
+      "scripts/dev_acra_c_pilot.py": "??",
+      "scripts/windows_dev.py": " M",
+      "src/verdantrock_leads/b2b_sources/acra/batch.py": " M",
+      "src/verdantrock_leads/b2b_sources/acra/batch_executor.py": " M",
+      "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py": " M",
+      "src/verdantrock_leads/b2b_sources/acra/pilot_rights.py": "??",
+      "src/verdantrock_leads/b2b_sources/acra/service.py": " M",
+      "src/verdantrock_leads/b2b_sources/acra/version_binding.py": " M",
+      "src/verdantrock_leads/worker/acra_pilot.py": "??",
+      "src/verdantrock_leads/worker/acra_provider.py": " M",
+      "src/verdantrock_leads/worker/runtime.py": " M",
+      "src/verdantrock_leads/worker/service.py": " M",
+      "tests/test_m2_1_provider.py": " M",
+      "tests/test_owner_dev_bootstrap.py": "??",
+      "tests/test_task5_2_5_batch.py": " M",
+      "tests/test_task5_2_acra_service.py": " M"
+    },
+    "commit": false,
+    "push": false
+  },
+  "remaining": [
+    "No real matching pilot plan or isolated candidate and protocol store provisioning",
+    "Official API version/Schema pin absent",
+    "Final execution confirmation and native interaction not run",
+    "Dedicated live sender inactive and no live transmission acceptance"
+  ],
+  "document_checks": {
+    "local_report_links": 17,
+    "missing": 0,
+    "catalog_index_exact_match": true,
+    "report_sha256": "a4313d6ec038f9238ad8521cc4f95228f0682f9bf4e2354c2df3db891a2260ef",
+    "coverage-render-final": {
+      "exit_code": 0,
+      "pytest_passed": 19,
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 731,
+      "requirement_documents": 403,
+      "errors": []
+    },
+    "coverage-check-final": {
+      "exit_code": 0,
+      "pytest_passed": 19,
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 159,
+      "controls": 1858,
+      "api_operations": 215,
+      "source_files": 731,
+      "requirement_documents": 403,
+      "errors": []
+    },
+    "previous_report_sha256": "5dd97d0e07884d73d55b9dcab303fabfd705777df6ce01a213321d2bf9cf3454"
+  },
+  "checks_exit_codes": {
+    "regression": 0,
+    "regression_first_run": 1,
+    "targeted_final": 0,
+    "independent_retest": 0,
+    "read_only_workspace_snapshot": 0,
+    "read_only_owner_preview": 0
+  }
+}

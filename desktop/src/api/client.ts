@@ -1,4 +1,4 @@
-import type { ApiFault, Envelope, ReadRequest, ReviewWrite, ReviewReceipt } from "./contracts.ts";
+import type { AcraReviewWrite, ApiFault, Envelope, ReadRequest, ReviewWrite, ReviewReceipt } from "./contracts.ts";
 export const fault = (code: string, status = 0): ApiFault => ({status,code,request_id:"",fields:[]});
 export function normalizeFault(error: unknown): ApiFault {
   if (error && typeof error === "object" && "code" in error) {
@@ -12,7 +12,7 @@ export function validReceipt(value:unknown): value is ReviewReceipt {
   const r=value as ReviewReceipt;
   return typeof r.candidate_id==="string"&&typeof r.operation_id==="string"&&typeof r.action_id==="string"&&typeof r.revision==="string"&&r.revision===r.action_id&&typeof r.replayed==="boolean";
 }
-export function createClient(transport: (request: ReadRequest) => Promise<unknown>,writeTransport?: (request:ReviewWrite)=>Promise<unknown>) {
+export function createClient(transport: (request: ReadRequest) => Promise<unknown>,writeTransport?: (request:ReviewWrite|AcraReviewWrite)=>Promise<unknown>) {
   return { async read<T>(request: ReadRequest): Promise<Envelope<T>> {
     try {
       const response = await transport(request) as Envelope<T>;
@@ -32,7 +32,7 @@ export function createClient(transport: (request: ReadRequest) => Promise<unknow
       if(error.status===401&&typeof window!=="undefined")window.dispatchEvent(new CustomEvent("d13:identity-invalid",{detail:error}));
       throw error;
     }
-  }, async write(request:ReviewWrite):Promise<Envelope<ReviewReceipt>> {
+  }, async write(request:ReviewWrite|AcraReviewWrite):Promise<Envelope<ReviewReceipt>> {
     try {
       if(!writeTransport)throw fault("native_review_required");
       const response=await writeTransport(request) as Envelope<ReviewReceipt>;

@@ -21,6 +21,7 @@ from uuid import UUID, uuid4
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPT=Path(__file__).resolve()
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'scripts')]
+from verdantrock_leads.legacy_archive import RETIRED, is_d22_archive
 ROLES={'researcher','admin','readonly','sales'}
 FLAGS=('review_writes','export_writes','configuration_writes','control_writes','crm_writes','material_writes')
 # Includes complete existing tree/database validation and cold Python imports.
@@ -237,6 +238,7 @@ def summary(directory,entry=None):
         if run and run.get('state')=='stop_incomplete':
             state='unavailable';reason='owned_shutdown_incomplete';cleanup_unverified=True
     except WorkspaceError as exc:state='unavailable';reason=str(exc);running=False
+    if is_d22_archive(directory):state='unavailable';reason=RETIRED
     return dict(id=identity,name=entry.get('name','Recovered '+identity[:8]),state=state,created=entry.get('created'),last_used=entry.get('last_used'),modules=modules(manifest),role=entry.get('role','researcher'),reason=reason,running=running,worker_state='cleanup_unverified' if cleanup_unverified else 'offline_approved_queue_only' if (manifest.get('d6_mode')=='offline_compiled' or manifest.get('d8_mode')=='retained_acra_replay' or (manifest.get('d10_mode')=='approved_osm_package' or manifest.get('d12_mode')=='received_acra_synthetic_test' or manifest.get('d18_mode')=='collection_control_offline')) and running else 'stopped' if manifest.get('d6_mode')=='offline_compiled' or manifest.get('d8_mode')=='retained_acra_replay' or (manifest.get('d10_mode')=='approved_osm_package' or manifest.get('d12_mode')=='received_acra_synthetic_test' or manifest.get('d18_mode')=='collection_control_offline') else 'paused_by_workspace_policy')
 
 
@@ -344,6 +346,7 @@ def foreign_running(directory):
 
 def start(identity,role,operation):
     directory=workspace_path(identity)
+    if is_d22_archive(directory):raise WorkspaceError(RETIRED)
     if role not in ROLES:raise WorkspaceError('invalid_role')
     def work(store):
         if identity not in store['items']:raise WorkspaceError('adoption_required')
@@ -460,7 +463,9 @@ def finish_children(children,identity,run_id):
 
 def supervise(identity,run_id):
     import psutil
-    directory=workspace_path(identity);canonical_uuid(run_id);validate_workspace(directory)
+    directory=workspace_path(identity)
+    if is_d22_archive(directory):raise WorkspaceError(RETIRED)
+    canonical_uuid(run_id);validate_workspace(directory)
     run_path=safe_path(directory/'d4-runs'/run_id)
     if not run_path.is_dir():raise WorkspaceError('run_missing')
     from d24_environment import registered
@@ -532,7 +537,9 @@ def internal_child(mode,identity,run_id):
         # Fixed startup checkpoints only; never include session/configuration.
         print(json.dumps({'component':mode,'stage':stage,'elapsed_seconds':round(time.monotonic()-started,3)}),flush=True)
     progress('child_enter')
-    directory=workspace_path(identity);canonical_uuid(run_id)
+    directory=workspace_path(identity)
+    if is_d22_archive(directory):raise WorkspaceError(RETIRED)
+    canonical_uuid(run_id)
     import faulthandler
     faulthandler.dump_traceback_later(20,file=sys.stderr)
     progress('workspace_validation_begin');validate_workspace(directory);progress('workspace_validation_complete')

@@ -1,0 +1,126 @@
+{
+  "task": "OSS-01.5.2.15",
+  "date": "2026-11-27",
+  "status": "RESEARCH_PARTIAL",
+  "sources": [
+    "S2",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9"
+  ],
+  "official_rate_limits": {
+    "window_seconds": 10,
+    "reset": "documented every ten seconds",
+    "rate_exceeded_http": 429,
+    "tiers": [
+      "without_api_key",
+      "developer_api_key",
+      "production_api_key"
+    ],
+    "v2_realtime": [
+      6,
+      12,
+      30
+    ],
+    "datastore_search": [
+      4,
+      8,
+      20
+    ],
+    "dataset_downloads": [
+      2,
+      4,
+      10
+    ]
+  },
+  "download_guide": {
+    "requests": 5,
+    "per_seconds": 60,
+    "scope": "Download dataset page quota notice",
+    "excess": "likely 429",
+    "additional_key_limits": "UNKNOWN",
+    "counter_sharing_and_bucket_keys": "UNKNOWN",
+    "overrides_rate_table": "UNKNOWN"
+  },
+  "endpoint_assessment": {
+    "metadata_get": {
+      "version": "v2",
+      "own_bucket": "UNKNOWN",
+      "v2_realtime_equivalence": "UNKNOWN"
+    },
+    "initiate_and_poll": {
+      "version": "v1",
+      "category": "Dataset Downloads",
+      "independent_or_shared_counters": "UNKNOWN"
+    },
+    "signed_file_get": {
+      "final_url_file_transfer": true,
+      "shared_api_counter": "UNKNOWN",
+      "separate_cap": "UNKNOWN",
+      "expiry": "UNKNOWN"
+    },
+    "datastore_search": {
+      "documented_default_rows": 100,
+      "official_max_rows": "UNKNOWN",
+      "pilot_allowed": false
+    }
+  },
+  "official_production_key_required_for_internal_operation": "UNKNOWN",
+  "official_utc_daily_quota": "UNKNOWN",
+  "official_daily_reset": "UNKNOWN",
+  "official_remaining_for_account": "UNKNOWN",
+  "official_filtered_csv_max_bytes": "UNKNOWN",
+  "official_filtered_csv_max_rows": "UNKNOWN",
+  "local_credential_presence": {
+    "variable": "DATA_GOV_SG_API_KEY",
+    "config_reference_present": true,
+    "process": false,
+    "user_environment": false,
+    "machine_environment": false,
+    "root_dotenv": false,
+    "workspace_dotenv": false,
+    "official_key_validity": "UNKNOWN",
+    "official_key_tier": "UNKNOWN",
+    "logged_into_dashboard": false
+  },
+  "internal_ledger": {
+    "utc_date": "2026-11-27",
+    "canonical_reservation_count": 0,
+    "operation_status_counts": [],
+    "database_policy_table_names": [],
+    "historical_discovery_daily_cap": 5,
+    "official_remaining": "UNKNOWN",
+    "authority": "existing DEV_LOCAL Worker UsageLedger",
+    "meter": "canonical provider_usage reserves attempts; protocol evidence not another debit",
+    "historical_029": {
+      "canonical_usage_id": 7,
+      "metadata_attempts": 1,
+      "api_remaining_historical": 4,
+      "file_remaining_historical": 1,
+      "reusable": false,
+      "old_protocol_kept": true
+    }
+  },
+  "execution_design": {
+    "status": "DRAFT_NOT_ISSUED",
+    "metadata_pre": 1,
+    "initiate": 1,
+    "poll_max": 2,
+    "metadata_post": 1,
+    "api_calls_max": 5,
+    "signed_file_get_max": 1,
+    "total_attempts_max": 6,
+    "period_between_starts_seconds": 13,
+    "min_span_all_six_seconds": 65,
+    "csv_bytes_max": 2097152,
+    "rows_max": 20,
+    "paid_budget": 0,
+    "retries": 0,
+    "scheduler": false,
+    "sizing_rule": "plan UTC and rolling-window aggregate must fit documented/provider-confirmed counter(s) without credit reuse; stop on ambiguity or HTTP 429"
+  },
+  "consultation_sent": false,
+  "real_api_calls_this_phase": 0
+}

@@ -1,0 +1,213 @@
+[
+  {
+    "id": "LRI-01",
+    "types": [
+      "A",
+      "E"
+    ],
+    "title": "真实执行边界与旧入口接管设计/修复",
+    "findings": [
+      "LRI-F01",
+      "LRI-F02"
+    ],
+    "inputs": "当前CLI/Worker/fence和两代Usage证据",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "multi_source CLI/service、原ExecutionFence与Worker组合的最小必要范围；不另建账本/调度器",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "全部旧实时入口默认阻断或委托原权威；隔离逐发送/幂等/UNKNOWN测试，旧历史只读不受损",
+    "dependencies": [],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-02",
+    "types": [
+      "C"
+    ],
+    "title": "新加坡首批来源与唯一目标授权准备",
+    "findings": [
+      "LRI-F03",
+      "LRI-F05",
+      "LRI-F06"
+    ],
+    "inputs": "负责人选择CSV/Filtered及目标范围；现有真实文件/权利",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "Owner可信宿主、当前政策/来源/国家/字段/时间/预算/目标配置，由本人完成身份",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "一套Single Owner批准证据；未批准默认拒绝；不假设第二管理员",
+    "dependencies": [],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-03",
+    "types": [
+      "B",
+      "D"
+    ],
+    "title": "ACRA合法数据包接收与统一身份映射",
+    "findings": [
+      "LRI-F07",
+      "LRI-F08",
+      "LRI-F19"
+    ],
+    "inputs": "优先已有人工CSV或保留Filtered，当前版本/许可和处理hash",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "现有CsvReception/OwnerCsvReception/Filtered接收及映射；Datastore可选独立诊断",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "用户文件/历史/新请求分类；UEN/Local Company/SSIC/状态/字段/权利/完整性一致；零网络CSV Usage N/A",
+    "dependencies": [
+      "LRI-02"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-04",
+    "types": [
+      "E",
+      "F"
+    ],
+    "title": "原Worker至唯一业务目标接管",
+    "findings": [
+      "LRI-F03",
+      "LRI-F04",
+      "LRI-F14"
+    ],
+    "inputs": "合格来源包、原批准、目标副本和历史数据清单",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "原BusinessIngress/Publication/Worker最小增量；正式非空库方案先副本验证",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "原Run/Operation/Usage连续；target行+receipt原子；原Key只补checkpoint；租约/撤销/并发/崩溃均安全；正式启用另批准",
+    "dependencies": [
+      "LRI-01",
+      "LRI-02",
+      "LRI-03"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-05",
+    "types": [
+      "J",
+      "K",
+      "G"
+    ],
+    "title": "真实ACRA原生回读与分层业务验收",
+    "findings": [
+      "LRI-F15",
+      "LRI-F16",
+      "LRI-F17"
+    ],
+    "inputs": "同一批准工作区的目标receipt/候选及人工身份/行业证据",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "已接线页面/API必要小适配；不重设计界面/身份体系",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "Windows列表/详情/国家/地区/来源/复核/重开与DB一致；登记身份≠工厂≠销售；导出只含许可字段",
+    "dependencies": [
+      "LRI-04"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-06",
+    "types": [
+      "B",
+      "D",
+      "E",
+      "F"
+    ],
+    "title": "SG OSM合格包及独立ODbL闭环",
+    "findings": [
+      "LRI-F09",
+      "LRI-F15"
+    ],
+    "inputs": "新批准小区域PBF或一次Overpass、ODbL/哈希/当前许可",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "原OSM/PBF/OsmPackageProvider/OsmIngress/MapBridge",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "真实包来源可证、要素非企业；原Run/隔离ODbLreceipt/原生回读；与ACRA独立复核关联，不并库抹许可",
+    "dependencies": [
+      "LRI-01",
+      "LRI-02",
+      "LRI-05"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-07",
+    "types": [
+      "B",
+      "D",
+      "E",
+      "F"
+    ],
+    "title": "SG Overture Places受控资产与入库",
+    "findings": [
+      "LRI-F10",
+      "LRI-F19",
+      "LRI-F21"
+    ],
+    "inputs": "获准的真实Places文件/release/许可，生产安全前置通过",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "原locator/parquet/Provider及来源特定业务入口；非强行Reader替换",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "精确请求/扫描/解码cap；Places真实schema及同scope输出；来源版本/ID/receipt/页面可追溯；division结果不冒充",
+    "dependencies": [
+      "LRI-01",
+      "LRI-02",
+      "LRI-05"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-08",
+    "types": [
+      "H",
+      "K"
+    ],
+    "title": "真实日常自动采集与原Key恢复统一验收",
+    "findings": [
+      "LRI-F13",
+      "LRI-F14",
+      "LRI-F17"
+    ],
+    "inputs": "至少一个来源真实端到端通过和当前常设授权",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "原scheduler/Worker计量与回执必要联调；不另造平台",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "跨实际时隙和重启；手动/自动同预算；原Run暂停继续停止、急停、UNKNOWN锁/不重发；真实净新增逐条对账",
+    "dependencies": [
+      "LRI-05",
+      "LRI-06或LRI-07按实际纳入来源"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  },
+  {
+    "id": "LRI-09",
+    "types": [
+      "C",
+      "B"
+    ],
+    "title": "可选Google或下一国家产品接入",
+    "findings": [
+      "LRI-F11",
+      "LRI-F12"
+    ],
+    "inputs": "SG试点完成；明确产品条款/成本/可获取性",
+    "outputs": "代码/配置的精确差异（若需要）、隔离测试原始证据、同一权威回执、正式MD验收",
+    "allowed_scope": "每次一个国家/一个产品，原Provider/DTO/Worker/来源特定存储",
+    "forbidden": "不得重置历史/UNKNOWN、创建第二写入权威/账本/Owner/调度器、扩大真实来源许可；所有真实请求/正式写入须负责人另行明确范围批准",
+    "acceptance": "当前真实请求授权与费用、许可字段/ID-only策略分开验收；不以国家配置数量充通过",
+    "dependencies": [
+      "LRI-08"
+    ],
+    "status": "PLANNED / 本轮不执行",
+    "decision_boundary": "只有负责人下一任务指令后实施；本报告不授予网络、生产或依赖升级权限"
+  }
+]

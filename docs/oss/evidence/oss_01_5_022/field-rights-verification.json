@@ -1,0 +1,50 @@
+{
+  "task": "OSS-01.5.2.2",
+  "status": "PASS_ISOLATED",
+  "actual_rights_activated": false,
+  "source_dataset": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "licence_url": "https://data.gov.sg/open-data-licence",
+  "candidate_observations": [
+    "uen",
+    "entity_name",
+    "entity_type_description",
+    "entity_status_description",
+    "registration_incorporation_date",
+    "primary_ssic_code",
+    "primary_ssic_description",
+    "secondary_ssic_code",
+    "secondary_ssic_description"
+  ],
+  "business_facts": [
+    "company_name"
+  ],
+  "purposes": [
+    "internal_research",
+    "lead_discovery",
+    "human_review"
+  ],
+  "filters": [
+    {
+      "columnName": "primary_ssic_code",
+      "type": "EQ",
+      "value": "23951"
+    },
+    {
+      "columnName": "entity_type_description",
+      "type": "EQ",
+      "value": "Local Company"
+    },
+    {
+      "columnName": "entity_status_description",
+      "type": "EQ",
+      "value": "Live Company"
+    }
+  ],
+  "allowed_retention_days": 30,
+  "crm_storage": "denied",
+  "csv_export": "denied",
+  "third_party_distribution": "denied",
+  "incomplete_rights": "rejected before claim",
+  "candidate_admission": "synthetic only",
+  "formal_candidate_count": 0
+}

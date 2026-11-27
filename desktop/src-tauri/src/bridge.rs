@@ -21,6 +21,8 @@ pub(crate) fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Res
 #[derive(Debug, Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ReadRequest {
+    AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>},
+    AcraCandidate{id:String}, AcraCandidateReviewReceipt{id:String,operation_id:String},
     Health {}, Session {}, Leads {provider:Option<LeadProvider>,country_code:Option<String>,text:Option<String>,offset:Option<u32>,region:Option<String>,industry:Option<String>,review_status:Option<String>,sort_by:Option<String>,sort_order:Option<String>},
     Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String,offset:Option<u32>}, MapPlaces{provider:MapProvider,country_code:Option<String>,offset:Option<u32>},
     RegistrationHistory{id:String,offset:Option<u32>}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {offset:Option<u32>}, Relationships {offset:Option<u32>}, Plans {offset:Option<u32>}, Plan{id:String},
@@ -49,14 +51,30 @@ pub enum ReviewDimension { Industry, Production, Factory }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
 pub enum RightsStatus { Permitted, Unknown, Denied, ContractRequired }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum AcraReviewStatus { Pending, EvidenceUsable, Rejected, NeedsSupplement }
+#[derive(Debug, Deserialize)]
+pub enum AcraShard { C }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum AcraDecision { EvidenceUsable, Rejected, NeedsSupplement, Undo }
 #[derive(Debug, Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:String, expected_revision:String,
     action:ReviewAction, dimension:ReviewDimension, reason:String, evidence_url:Option<String>,
-    rights_status:RightsStatus, rights_basis:String } }
+    rights_status:RightsStatus, rights_basis:String },
+    AcraCandidateReview { candidate_id:String,operation_id:String,expected_revision:String,decision:AcraDecision,reason:String } }
 
 fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fault> {
-    let WriteRequest::RegistrationReview{candidate_id,operation_id,expected_revision,action,dimension,reason,evidence_url,rights_status,rights_basis}=request;
+    let WriteRequest::RegistrationReview{candidate_id,operation_id,expected_revision,action,dimension,reason,evidence_url,rights_status,rights_basis}=request else {
+        let WriteRequest::AcraCandidateReview{candidate_id,operation_id,expected_revision,decision,reason}=request else { unreachable!() };
+        identifier(candidate_id)?;identifier(operation_id)?;
+        if expected_revision!="0" {identifier(expected_revision)?;}
+        if reason.trim().is_empty()||reason.chars().count()>1000{return Err(fault("invalid_input",422));}
+        return Ok((format!("/v1/acra-candidates/{candidate_id}/review"),operation_id.clone(),expected_revision.clone(),
+            serde_json::json!({"decision":decision,"reason":reason})));
+    };
     identifier(candidate_id)?;identifier(operation_id)?;
     if expected_revision!="0" {identifier(expected_revision)?;}
     if reason.is_empty() || reason.chars().count()>1000 || rights_basis.chars().count()>500 || evidence_url.as_ref().is_some_and(|s|s.len()>2048) {return Err(fault("invalid_input",422));}
@@ -77,6 +95,18 @@ pub(crate) fn page_offset(query:&mut Vec<(String,String)>,offset:Option<u32>)->R
 pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Fault> {
     let mut query=vec![];
     let path=match request {
+        ReadRequest::AcraCandidates{status,since,shard,offset}=>{
+            page_offset(&mut query,*offset)?;
+            if let Some(status)=status {query.push(("status".into(),serde_json::to_value(status).unwrap().as_str().unwrap().into()));}
+            if let Some(since)=since {
+                if chrono::NaiveDate::parse_from_str(since,"%Y-%m-%d").is_err(){return Err(fault("invalid_input",422));}
+                query.push(("since".into(),since.clone()));
+            }
+            if shard.is_some(){query.push(("shard".into(),"C".into()));}
+            "/v1/acra-candidates".into()
+        },
+        ReadRequest::AcraCandidate{id}=>format!("/v1/acra-candidates/{}",identifier(id)?),
+        ReadRequest::AcraCandidateReviewReceipt{id,operation_id}=>format!("/v1/acra-candidates/{}/review/{}",identifier(id)?,identifier(operation_id)?),
         ReadRequest::Health{}=>"/v1/health".into(),ReadRequest::Session{}=>"/v1/session".into(),
         ReadRequest::Leads{provider,country_code,text,offset,region,industry,review_status,sort_by,sort_order}=>{
             let offset=offset.unwrap_or(0);if offset>10000 {return Err(fault("invalid_offset",422));}
@@ -199,6 +229,10 @@ impl Bridge {
                 let mut request=if update{self.client.put(url)}else{self.client.post(url)};
                 if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
                 request.header("Idempotency-Key",key).json(&body)
+            }else if path.strip_prefix("/v1/acra-candidates/").and_then(|value|value.strip_suffix("/review"))
+                .is_some_and(|id|identifier(id).is_ok()) {
+                // Dedicated server-side Owner review permission, independent of legacy review/CRM flags.
+                self.client.post(url).header("Idempotency-Key",key).header("If-Match",format!("{revision:?}")).json(&body)
             }else if path=="/v1/exports" {
                 if !config.export_writes{return Err(fault("export_writes_disabled",403));}
                 self.client.post(url).header("Idempotency-Key",key).json(&body)
@@ -445,6 +479,19 @@ mod tests {
         let request:ReadRequest=serde_json::from_value(json!({"operation":"export_capabilities"})).unwrap();
         assert_eq!(endpoint(&request).unwrap().0,"/v1/exports/capabilities");
         assert!(serde_json::from_value::<ReadRequest>(json!({"operation":"export_capabilities","url":"http://evil"})).is_err());
+    }
+    #[test] fn acra_candidate_transport_is_closed_and_uses_original_review_key(){
+        let id="11111111-1111-4111-8111-111111111111";
+        let request:ReadRequest=serde_json::from_value(json!({"operation":"acra_candidate_review_receipt","id":id,"operation_id":id})).unwrap();
+        assert_eq!(endpoint(&request).unwrap().0,format!("/v1/acra-candidates/{id}/review/{id}"));
+        let mut body=json!({"operation":"acra_candidate_review","candidate_id":id,"operation_id":id,
+            "expected_revision":"0","decision":"evidence_usable","reason":"existing evidence"});
+        let command:WriteRequest=serde_json::from_value(body.clone()).unwrap();
+        let (path,key,revision,payload)=write_payload(&command).unwrap();
+        assert_eq!(path,format!("/v1/acra-candidates/{id}/review"));
+        assert_eq!(key,id);assert_eq!(revision,"0");assert_eq!(payload["decision"],"evidence_usable");
+        body["actor"]=json!("worker");
+        assert!(serde_json::from_value::<WriteRequest>(body).is_err());
     }
     #[test] fn ipc_fallback_cannot_dispatch_the_same_write_twice(){
         let keys=Mutex::new(HashSet::new());assert!(reserve_delivery(&keys,"operation").is_ok());

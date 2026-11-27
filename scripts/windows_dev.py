@@ -1,10 +1,12 @@
 """Open the persistent, synthetic-only Windows development workspace."""
 import argparse
+from functools import partial
 import hashlib
 import http.client
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -13,10 +15,11 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import d4_workspaces as workspaces
-from d22_windows import DesktopWindowError, current_integrity_rid, wait_for_window
+from d22_windows import DesktopWindowError, WORKSPACE_ID as D22_WORKSPACE_ID, current_integrity_rid, wait_for_window
 
 
 EXE = ROOT / 'desktop/src-tauri/target/debug/verdantrock-desktop.exe'
+DEV_LOCAL_PACKAGE = 'desktop/artifacts/windows/dev-local/verdantrock-desktop.exe'
 PROFILE = ROOT / 'config/windows_dev.json'
 MAIN_WINDOW = '绿磐科技 · D5 隔离开发工作区'
 LOCAL_FLAGS = {'crm_writes', 'material_writes', 'review_writes', 'export_writes'}
@@ -28,6 +31,17 @@ class LaunchError(RuntimeError):
     """A fixed diagnostic safe for console output and the local launch log."""
 
 
+def artifact_path(profile):
+    path = profile.get('desktop_path')
+    if path is None:
+        return EXE
+    versioned = isinstance(path, str) and re.fullmatch(
+        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|project-consolidation-01)/verdantrock-desktop\.exe', path)
+    if path != DEV_LOCAL_PACKAGE and not versioned:
+        raise LaunchError('development_exe_path_invalid')
+    return ROOT / path
+
+
 def check_artifact():
     if os.name != 'nt' or sys.version_info < (3, 12):
         raise LaunchError('windows_python_3_12_required')
@@ -36,15 +50,18 @@ def check_artifact():
     profile = workspaces.read_json(PROFILE)
     if profile.get('profile') != 'DEV_LOCAL':
         raise LaunchError('invalid_windows_development_profile')
-    if not workspaces.safe_path(EXE).is_file():
+    target = workspaces.safe_path(artifact_path(profile))
+    if not target.is_file():
         raise LaunchError('development_exe_missing')
-    with EXE.open('rb') as executable:
+    with target.open('rb') as executable:
         if hashlib.file_digest(executable, 'sha256').hexdigest() != profile.get('desktop_sha256'):
             raise LaunchError('development_exe_digest_mismatch')
     return profile
 
 
 def validate_local(directory):
+    if directory.name == 'd1_3_' + D22_WORKSPACE_ID:
+        raise LaunchError('workspace_is_not_dev_local')
     manifest = workspaces.validate_workspace(directory, databases=False)
     config = workspaces.read_json(directory / 'desktop-connection.json')
     marker = workspaces.read_json(directory / LOCAL_MARKER)
@@ -58,9 +75,11 @@ def validate_local(directory):
     return config
 
 
-def local_workspace():
+def local_workspace(*, create=True):
     pointer = workspaces.base_path() / 'windows-dev-local.json'
     if not pointer.exists():
+        if not create:
+            raise LaunchError('dev_local_registered_workspace_required')
         from d1_3_desktop import prepare
 
         directory = prepare(crm_writes=True, material_writes=True,
@@ -122,7 +141,7 @@ def verify_api(directory, profile):
     return run['run_id']
 
 
-def show_window(directory):
+def existing_dev_window(directory, executable=EXE):
     import psutil
 
     config = str(directory / 'desktop-connection.json')
@@ -130,45 +149,100 @@ def show_window(directory):
     for process in psutil.process_iter(['exe']):
         try:
             exe = process.info['exe']
-            if exe and Path(exe) == EXE and process.environ().get('VERDANTROCK_D13_CONFIG') == config:
+            if exe and Path(exe) == executable and process.environ().get('VERDANTROCK_D13_CONFIG') == config:
                 existing.append(process)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
     if len(existing) > 1:
         raise LaunchError('multiple_dev_local_windows')
-    if existing:
-        process = existing[0]
+    return existing[0] if existing else None
+
+
+def show_window(directory, executable=EXE, *, safe_start=False, rights_enabled=True):
+    process = existing_dev_window(directory, executable)
+    if process:
+        if safe_start:
+            raise LaunchError('dev_local_safe_start_window_already_open')
         window = SimpleNamespace(pid=process.pid, poll=lambda: None if process.is_running() else 0)
         wait_for_window(window, expected_title=MAIN_WINDOW)
         return process.pid
     environment = dict(os.environ)
-    for name in ('VERDANTROCK_DEV_ROOT', 'VERDANTROCK_DEV_ROLE',
+    for name in ('VERDANTROCK_DEV_ROOT', 'VERDANTROCK_DEV_ROLE', 'VERDANTROCK_ACRA_RIGHTS_ROOT',
                  'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', 'WEBVIEW2_BROWSER_EXECUTABLE_FOLDER'):
         environment.pop(name, None)
     environment.update(
-        VERDANTROCK_D13_CONFIG=config,
+        VERDANTROCK_D13_CONFIG=str(directory / 'desktop-connection.json'),
         WEBVIEW2_USER_DATA_FOLDER=str(workspaces.safe_path(
-            workspaces.base_path() / ('dev-local-webview-' + directory.name[5:]))),
+            workspaces.base_path() / (('dev-local-safe-webview-' if safe_start else 'dev-local-webview-')
+                                      + directory.name[5:]))),
     )
-    child = subprocess.Popen([str(EXE)], cwd=ROOT / 'desktop', env=environment,
+    if safe_start and rights_enabled:
+        environment['VERDANTROCK_ACRA_RIGHTS_ROOT'] = str(ROOT)
+    child = subprocess.Popen([str(executable)], cwd=ROOT / 'desktop', env=environment,
                              creationflags=subprocess.CREATE_NO_WINDOW)
     wait_for_window(child, expected_title=MAIN_WINDOW)
+    if safe_start and child.wait() != 0:
+        raise LaunchError('dev_local_safe_start_desktop_failed')
     return child.pid
+
+
+def start_owner_workspace(directory, owner):
+    # D22 signs the bytes of d4_workspaces.py. Compose only the launcher-local
+    # session supplier here and retain the manager's validation and process control.
+    def refresh_owner(path, role):
+        if path != directory or role != 'admin':
+            raise LaunchError('dev_local_owner_workspace_mismatch')
+        return owner.session(validate_local(path))
+
+    fixture_login = workspaces.refresh_session
+    try:
+        workspaces.refresh_session = refresh_owner
+        return workspaces.start(directory.name[5:], 'admin', str(uuid4()))
+    finally:
+        workspaces.refresh_session = fixture_login
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare-only', action='store_true')
-    parser.add_argument('--acceptance', choices=('controls', 'evidence', 'inflight'))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--acceptance', choices=('controls', 'evidence', 'inflight'))
+    mode.add_argument('--safe-start', action='store_true')
+    mode.add_argument('--worker-enabled', action='store_true')
+    mode.add_argument('--acra-review-ui-fixture', action='store_true')
     args = parser.parse_args()
+    if not args.worker_enabled and not args.acceptance:
+        from dev_safe_start import serve_safe_start
+        from dev_acra_c_review import actual_stores, fixture_stores
+        try:
+            executable = artifact_path(check_artifact())
+            with workspaces.file_lock(workspaces.base_path() / 'windows-dev-launch.lock'):
+                directory = local_workspace(create=False)
+                if existing_dev_window(directory, executable):
+                    raise LaunchError('dev_local_safe_start_window_already_open')
+                launch = None if args.prepare_only else partial(show_window, directory, executable, safe_start=True)
+                if launch and args.acra_review_ui_fixture:
+                    launch = partial(launch, rights_enabled=False)
+                connection = validate_local(directory)
+                stores = fixture_stores() if args.acra_review_ui_fixture else actual_stores(directory, connection)
+                serve_safe_start(directory, connection, launch, candidate_stores=stores)
+            return 0
+        except KeyboardInterrupt:
+            return 0
+        except (LaunchError, workspaces.WorkspaceError, DesktopWindowError) as error:
+            print(f'SAFE_START stopped: {error}', file=sys.stderr)
+            return 2
+        except (OSError, ValueError):
+            print('SAFE_START stopped: local_api_or_workspace_unavailable', file=sys.stderr)
+            return 2
     if args.acceptance:
-        check_artifact()
+        launch_window = partial(show_window, executable=artifact_path(check_artifact()))
         if args.acceptance=='inflight':
             from d2652_acceptance import launch
-            launch(show_window,get_local_api)
+            launch(launch_window,get_local_api)
             return 0
         from d2651_acceptance import launch
-        launch(args.acceptance, show_window, get_local_api)
+        launch(args.acceptance, launch_window, get_local_api)
         return 0
     base = workspaces.base_path()
     base.mkdir(parents=True, exist_ok=True)
@@ -177,22 +251,34 @@ def main():
         result = {'profile': 'DEV_LOCAL', 'started_at': workspaces.now()}
         stage = 'environment'
         try:
-            print('DEV_LOCAL | Preparing the offline test workspace...', flush=True)
+            print('DEV_LOCAL | Preparing the local development workspace...', flush=True)
             profile = check_artifact()
+            executable = artifact_path(profile)
             result['launcher_integrity_rid'] = current_integrity_rid()
             stage = 'workspace'
             directory = local_workspace()
             result['workspace_id'] = directory.name[5:]
+            stage = 'windows_local_owner'
+            from dev_local_owner import DevLocalOwner
+
+            owner = DevLocalOwner(directory)
+            enrolled = owner.enrolled()
+            if not owner.reusable(validate_local(directory)) and existing_dev_window(directory, executable):
+                raise LaunchError('dev_local_owner_close_window_and_reopen')
+            run = workspaces.read_run(directory)
+            if not enrolled and run and workspaces.process_owned(run, directory):
+                workspaces.stop(directory.name[5:], str(uuid4()))
             stage = 'synthetic_collection_profile'
             from d24_environment import prepare
-            prepare(directory)
+            prepare(directory, renew_offline=True)
             connection = validate_local(directory)
             if connection.get('synthetic_collection_writes') is not True:
                 workspaces.atomic_json(directory / 'desktop-connection.json', connection | {'synthetic_collection_writes': True})
             stage = 'api_start_or_reuse'
-            workspaces.start(directory.name[5:], 'admin', str(uuid4()))
+            start_owner_workspace(directory, owner)
             stage = 'api_verification'
             result['api_run_id'] = verify_api(directory, profile)
+            result['dev_local_owner'] = 'recognized' if enrolled else 'initialized'
             config = validate_local(directory)
             catalog = get_local_api(config['port'], '/v1/collection-control/catalog', token=config['token'])['data']
             if catalog.get('execution_mode') != 'synthetic_only' or catalog.get('real_network_enabled') is not False:
@@ -200,7 +286,7 @@ def main():
             if not args.prepare_only:
                 stage = 'desktop_window'
                 print('DEV_LOCAL | API and local session verified. Opening the desktop...', flush=True)
-                result['desktop_pid'] = show_window(directory)
+                result['desktop_pid'] = show_window(directory, executable)
                 verify_api(directory, profile)
             result['outcome'] = 'ready'
         except Exception as error:

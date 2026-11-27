@@ -1,0 +1,13 @@
+{
+  "build_status": "NOT RUN",
+  "preflight_status": "BLOCKED",
+  "attempts": [
+    {"id": "document-derive-01", "status": "FAIL", "reason": "Auxiliary tool resolved template logical paths under project root instead of existing TEMPLATE root", "log": "document-derive-01.txt"},
+    {"id": "document-derive-02", "status": "PASS", "reason": "Only auxiliary template-path mapping corrected; original generator/checker unchanged", "log": "document-derive-02.txt"},
+    {"id": "signature-refresh-01", "status": "FAIL", "exit_code": 1, "reason": "Inline metadata refresh used Windows default GBK instead of explicit UTF-8; failure occurred before any write", "raw_log": "Tool output only; no fabricated log file"},
+    {"id": "document-derive-03", "status": "FAIL", "reason": "Report signature remained stale after failed refresh; original signature assertion correctly refused it", "log": "document-derive-03.txt"},
+    {"id": "document-derive-04", "status": "PASS", "reason": "Explicit UTF-8 metadata refresh followed by unchanged document assertions", "log": "document-derive-04.txt"}
+  ],
+  "no_compiler_failure_claim": true,
+  "full_dynamic_inventory_and_pytest": "NOT RUN"
+}

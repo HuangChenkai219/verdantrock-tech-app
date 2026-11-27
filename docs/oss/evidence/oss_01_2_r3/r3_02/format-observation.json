@@ -1,0 +1,9 @@
+{
+  "observation": "During active catalog/feature registration, explicit LF output differed from existing CRLF file format. Git diff exposed excessive line-ending-only changes.",
+  "paths": [
+    "docs/coverage/features.json",
+    "docs/acceptance/catalog.json"
+  ],
+  "action": "Preserved all current JSON values and restored only original CRLF representation for these two authorized active metadata files. No protected historical files or baselines changed.",
+  "validation": "Subsequent diff-stat and CRLF-aware whitespace check; no source reset/check-out."
+}

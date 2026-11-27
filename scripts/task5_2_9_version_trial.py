@@ -142,6 +142,8 @@ def verify(*,persist=False):
 
 
 def execute():
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if GUARD.exists() or RESULT.exists():raise ValueError('trial_already_claimed')
     verify();before=json.loads(BASE.read_text(encoding='utf-8'));auth=before['authorization'];validate_scope(auth)
     save_new(GUARD,dict(execution_id=auth['execution_id'],authorization_id=auth['authorization_id'],claimed_at=datetime.now(timezone.utc).isoformat()))

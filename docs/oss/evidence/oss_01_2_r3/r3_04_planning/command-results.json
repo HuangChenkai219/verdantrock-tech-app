@@ -1,0 +1,94 @@
+{
+  "task": "OSS-01.2-R3-04-PLANNING",
+  "commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "exit_code": 0,
+      "seconds": 0.698,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/archive-index.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--inventory"
+      ],
+      "exit_code": 0,
+      "seconds": 22.692,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/coverage-inventory.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 10.496,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/report-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 2.411,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/task-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 22.68,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/coverage-render.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 22.014,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/coverage-check.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.429,
+      "log": "docs/oss/evidence/oss_01_2_r3/r3_04_planning/whitespace.log"
+    }
+  ],
+  "not_run": [
+    "R3-04-01",
+    "R3-04-02",
+    "R3-04-03",
+    "R3-04-04",
+    "business tests",
+    "full coverage pytest",
+    "candidate execution",
+    "production upgrade"
+  ],
+  "note": "Existing generator and location checks only; no checker modifications, no historical test counts reused. First path error kept separately."
+}

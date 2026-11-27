@@ -17,6 +17,7 @@ from uuid import uuid4
 
 from ..api.auth import ApiError, Principal
 from ..lead_collection.contracts import fingerprint
+from ..legacy_archive import RETIRED, is_d22_database
 from ..worker.store import protect
 from .contracts import EmployeeWrite, ConfigurationWrite, ExportRequest
 from .standing_contracts import STANDING_REVISION_KINDS
@@ -48,8 +49,11 @@ def digest(value):
 
 
 class ManagementService:
-    def __init__(self, path: Path, *, isolated_root: Path):
+    def __init__(self, path: Path, *, isolated_root: Path, read_only=False):
         self.path=Path(path).resolve()
+        self.read_only=read_only
+        if is_d22_database(self.path, 'management.sqlite3'):
+            raise ValueError(RETIRED)
         root=Path(isolated_root).resolve()
         project=Path(__file__).resolve().parents[3]
         if (project/'data').is_relative_to(root) or not self.path.is_relative_to(root):
@@ -68,6 +72,8 @@ class ManagementService:
     def create(cls, path: Path, *, isolated_root: Path):
         """Versioned initial schema only; exclusive create, no implicit upgrades."""
         path=Path(path).resolve();root=Path(isolated_root).resolve()
+        if is_d22_database(path, 'management.sqlite3'):
+            raise ValueError(RETIRED)
         project=Path(__file__).resolve().parents[3]
         if not path.is_relative_to(root) or (project/'data').is_relative_to(root):
             raise ValueError('isolated_management_required')
@@ -80,7 +86,12 @@ class ManagementService:
 
     @contextmanager
     def connect(self, write=False):
-        con=sqlite3.connect(self.path.as_uri()+'?mode=rw',uri=True,timeout=10,isolation_level=None)
+        if self.read_only and write:
+            raise ValueError('management_read_only')
+        if self.read_only and any(Path(str(self.path)+suffix).exists() for suffix in ('-wal','-shm','-journal')):
+            raise ValueError('management_sidecar_present')
+        mode='?mode=ro&immutable=1' if self.read_only else '?mode=rw'
+        con=sqlite3.connect(self.path.as_uri()+mode,uri=True,timeout=10,isolation_level=None)
         con.row_factory=sqlite3.Row
         try:
             if not write: con.execute('PRAGMA query_only=ON')

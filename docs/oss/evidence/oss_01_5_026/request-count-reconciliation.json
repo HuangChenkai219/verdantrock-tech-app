@@ -1,0 +1,115 @@
+{
+  "status": "PASS",
+  "canonical_usage": [
+    {
+      "id": 2,
+      "operation": "acra_c_metadata_discovery",
+      "status": "ok"
+    },
+    {
+      "id": 3,
+      "operation": "acra_initiate_download",
+      "status": "ok"
+    },
+    {
+      "id": 4,
+      "operation": "acra_poll_download",
+      "status": "ok"
+    },
+    {
+      "id": 5,
+      "operation": "acra_metadata",
+      "status": "ok"
+    },
+    {
+      "id": 6,
+      "operation": "acra_download_file",
+      "status": "ok"
+    }
+  ],
+  "mirrored_worker_calls": [
+    {
+      "usage_id": 3,
+      "acra_call_id": "e078aa78-94be-458b-ac05-c7914e502f51",
+      "operation": "initiate_download",
+      "status": "ok",
+      "http_status": 201,
+      "response_bytes": 103,
+      "acknowledged": 1
+    },
+    {
+      "usage_id": 4,
+      "acra_call_id": "d23932c1-5aa1-4701-bb30-1b818d435baa",
+      "operation": "poll_download",
+      "status": "ok",
+      "http_status": 201,
+      "response_bytes": 1897,
+      "acknowledged": 1
+    },
+    {
+      "usage_id": 5,
+      "acra_call_id": "35e0f1e7-c711-47d3-a351-5784796b265d",
+      "operation": "metadata",
+      "status": "ok",
+      "http_status": 200,
+      "response_bytes": 12865,
+      "acknowledged": 1
+    },
+    {
+      "usage_id": 6,
+      "acra_call_id": "2b63d089-6e52-4449-b4b1-e7bed9f12494",
+      "operation": "download_file",
+      "status": "ok",
+      "http_status": 200,
+      "response_bytes": 588,
+      "acknowledged": 1
+    }
+  ],
+  "protocol_calls": [
+    {
+      "id": "e078aa78-94be-458b-ac05-c7914e502f51",
+      "operation": "initiate_download",
+      "status": "ok",
+      "http_status": 201,
+      "response_bytes": 103
+    },
+    {
+      "id": "d23932c1-5aa1-4701-bb30-1b818d435baa",
+      "operation": "poll_download",
+      "status": "ok",
+      "http_status": 201,
+      "response_bytes": 1897
+    },
+    {
+      "id": "35e0f1e7-c711-47d3-a351-5784796b265d",
+      "operation": "metadata",
+      "status": "ok",
+      "http_status": 200,
+      "response_bytes": 12865
+    },
+    {
+      "id": "2b63d089-6e52-4449-b4b1-e7bed9f12494",
+      "operation": "download_file",
+      "status": "ok",
+      "http_status": 200,
+      "response_bytes": 588
+    }
+  ],
+  "prior_initial_api_reservation": 1,
+  "execution_counts": {
+    "initiate_download": 1,
+    "poll_download": 1,
+    "metadata": 1,
+    "download_file": 1
+  },
+  "cumulative_canonical_reservations": 5,
+  "execution_http_responses": 4,
+  "cumulative_api": 4,
+  "cumulative_file": 1,
+  "remaining_api": 1,
+  "remaining_file": 0,
+  "grant_expired": true,
+  "reserve_before_send": true,
+  "retry_allowed": false,
+  "notes": "Mirrors use the same call and UsageLedger IDs; no additional expenditure. Reservations without a response are not counted as confirmed responses."
+}

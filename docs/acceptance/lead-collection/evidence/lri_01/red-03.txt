@@ -1,0 +1,130 @@
+..............FFFF                                                       [100%]
+================================== FAILURES ===================================
+______ test_acra_live_clients_cannot_create_private_sessions[datastore] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EDDC1B0>
+kind = 'datastore'
+
+    @pytest.mark.parametrize('kind',['datastore','filtered'])
+    def test_acra_live_clients_cannot_create_private_sessions(monkeypatch,kind):
+     if kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra import transport as m
+      constructor=lambda:m.BoundedClient(None,reserve=trap,finish=trap)
+     else:
+      from verdantrock_leads.b2b_sources.acra import filtered_transport as m
+      constructor=lambda:m.FilteredDownloadClient(reserve=trap,finish=trap)
+     monkeypatch.setattr(m.requests,'Session',trap)
+>    with pytest.raises(Exception,match='worker_execution_required'):constructor()
+                                                                     ^^^^^^^^^^^^^
+
+tests\test_lri_01.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:92: in <lambda>
+    constructor=lambda:m.BoundedClient(None,reserve=trap,finish=trap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\transport.py:70: in __init__
+    self.session=session or requests.Session();self.credential=credential;self.sleeper=sleeper
+                            ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed
+_______ test_acra_live_clients_cannot_create_private_sessions[filtered] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EDDCB50>
+kind = 'filtered'
+
+    @pytest.mark.parametrize('kind',['datastore','filtered'])
+    def test_acra_live_clients_cannot_create_private_sessions(monkeypatch,kind):
+     if kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra import transport as m
+      constructor=lambda:m.BoundedClient(None,reserve=trap,finish=trap)
+     else:
+      from verdantrock_leads.b2b_sources.acra import filtered_transport as m
+      constructor=lambda:m.FilteredDownloadClient(reserve=trap,finish=trap)
+     monkeypatch.setattr(m.requests,'Session',trap)
+>    with pytest.raises(Exception,match='worker_execution_required'):constructor()
+                                                                     ^^^^^^^^^^^^^
+
+tests\test_lri_01.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:95: in <lambda>
+    constructor=lambda:m.FilteredDownloadClient(reserve=trap,finish=trap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\filtered_transport.py:201: in __init__
+    self.session = session or requests.Session()
+                              ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed
+________________ test_geographic_fetches_do_not_escape_budget _________________
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-03\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EE6EFD0>
+
+    def test_geographic_fetches_do_not_escape_budget(config,monkeypatch):
+     from verdantrock_leads import geo
+     from verdantrock_leads.search_planning import geography
+     monkeypatch.setattr(geo.requests,'Session',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+>     geo.fetch_boundary(config.country('MY'),config.region('MY','Kuala Lumpur'),1,'fixture')
+
+tests\test_lri_01.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\geo.py:28: in fetch_boundary
+    session = requests.Session()
+              ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed
+__________________ test_old_collect_cli_has_safe_diagnostic ___________________
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-03\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EE6FA70>
+capsys = <_pytest.capture.CaptureFixture object at 0x0000023B7EE23100>
+
+    def test_old_collect_cli_has_safe_diagnostic(config,monkeypatch,capsys):
+     from verdantrock_leads import cli
+     monkeypatch.setattr(cli,'run',trap)
+>    assert cli.main(['--config-dir',str(ROOT/'config'),'collect','--country','MY','--region','Kuala Lumpur','--dry-run'])==2
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\cli.py:138: in main
+    run_id, metrics = run(config, args.country, args.region, args.industry_group,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///data/leads.sqlite3', log_dir='logs', user_agent='VerdantRockLeads/0.1 (busines...'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}), 'MY', 'Kuala Lumpur', None, None, None, ...)
+k = {'max_read_mb': None}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_lri_01.py::test_acra_live_clients_cannot_create_private_sessions[datastore]
+FAILED tests/test_lri_01.py::test_acra_live_clients_cannot_create_private_sessions[filtered]
+FAILED tests/test_lri_01.py::test_geographic_fetches_do_not_escape_budget - F...
+FAILED tests/test_lri_01.py::test_old_collect_cli_has_safe_diagnostic - Faile...
+4 failed, 14 passed in 6.06s
+
+STDERR:

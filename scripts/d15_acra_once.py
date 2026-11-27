@@ -35,6 +35,13 @@ def trial_context():
 
 
 if __name__=='__main__':
+    if not sys.argv[1:] or sys.argv[1:]==['--status']:
+        from verdantrock_leads.lead_collection.acra_capture_host import next_trial_status
+        print(json.dumps(next_trial_status()))
+        raise SystemExit(0)
+    if sys.argv[1:] in (['--execute'],['--child']):
+        from verdantrock_leads.multi_source.types import ProviderError
+        raise ProviderError('worker_execution_required')
     with trial_context() as host:
         if sys.argv[1:]==['--child']:host.child(sys.stdin.read(129).strip())
         elif sys.argv[1:]==['--execute']:print(json.dumps(host.execute()))

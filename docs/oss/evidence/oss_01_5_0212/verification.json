@@ -1,0 +1,58 @@
+{
+  "task": "OSS-01.5.2.12",
+  "date": "2026-11-26",
+  "timezone": "Asia/Shanghai",
+  "status": "PASS",
+  "scope": "synthetic implementation A/B/C",
+  "adr_0007": "Accepted",
+  "adr_0006_prior_difference": {
+    "decision": "historic authorized link relocation only",
+    "before_sha256": "085ca651fef56a00a679d7498485d36b4c8a522c679f5cdbd32d572ea098e5f7",
+    "after_sha256": "d4f64b0a3ad699b2136cb5574f26c2c3007d1e8a2fb2bd5d6009bbdc35ea60b2",
+    "evidence": "docs/acceptance/platform/evidence/doc_archive_01/task-documents-ledger.json",
+    "changed_this_task": false
+  },
+  "test_results": {
+    "passed": 151
+  },
+  "new_observed_cases": 30,
+  "coverage": "PASS",
+  "local_markdown_links": 37,
+  "regression_execution": {
+    "aggregate_junit": true,
+    "groups": [
+      "regression-observed-core.xml",
+      "regression-legacy-core.xml",
+      "regression-m3-portal.xml"
+    ],
+    "windows_recovery": "Use short test basetemp for legacy path lengths. Run the isolated FastAPI case outside the sandbox after a traced local asyncio socketpair ACL hang; no external HTTP.",
+    "first_failure": "initial-failure.xml"
+  },
+  "counts": {
+    "actual_source_http": 0,
+    "actual_csv_download": 0,
+    "actual_owner_authorization": 0,
+    "actual_source_quota_consumed": 0,
+    "formal_db_write": 0,
+    "real_dev_local_db_write": 0,
+    "real_migration": 0,
+    "real_scheduler": 0,
+    "real_global_recover": 0,
+    "official_contact": 0
+  },
+  "status_by_area": {
+    "implementation": "PASS",
+    "synthetic_integration": "PASS",
+    "migration_compatibility": "PASS",
+    "fault_recovery": "PASS",
+    "live_acra": "NOT EVALUATED",
+    "formal_candidate_reception": "NOT EVALUATED",
+    "independent_reviewer": "NOT EVALUATED"
+  },
+  "history_unchanged": {
+    "protected_paths": 39,
+    "head_and_index": true,
+    "prior_worktree": true
+  },
+  "next_recommended": "OSS-01.5.2.13"
+}

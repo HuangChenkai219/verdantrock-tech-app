@@ -1,0 +1,77 @@
+{
+  "task": "OSS-01.2-R3-02",
+  "gate_commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 4.696,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\report-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.124,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\task-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_feature_coverage.py",
+        "-q",
+        "--basetemp=C:\\Users\\Thoma\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{bd34bbb5-af69-4075-a607-e785d4d67aa0}\\Temp\\verdant-r302-706477cdce6b4af79ebf02dd2cd274f5",
+        "--junitxml=docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\coverage-tests.xml"
+      ],
+      "exit_code": 0,
+      "seconds": 11.268,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\coverage-tests.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 10.22,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\coverage-render.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 10.123,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\coverage-check.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.203,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_02\\whitespace.log"
+    }
+  ],
+  "analysis_invocations": "execution-observations.json"
+}

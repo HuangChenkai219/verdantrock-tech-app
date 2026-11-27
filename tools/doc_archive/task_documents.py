@@ -8,6 +8,11 @@ import relocate
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=run.OUT
+# Current classifications added after the frozen migration plan and ledger.
+CURRENT_PROJECT_DOCUMENTS = {
+    'VERDANTROCK_PROJECT_MASTER_PLAN.md': 'active project governance baseline',
+    'docs/architecture/adr/0007-acra-c-observed-content-binding.md': 'active Accepted ACRA C-only ADR in the architecture register',
+}
 GENERATED={'API_MAP.md','BACKEND_UI_GAPS.md','CLI_MAP.md','FEATURE_MATRIX.md','PRIORITIES.md','REQUIREMENTS_INDEX.md','REQUIREMENT_GAPS.md','UI_UNWIRED.md'}
 
 
@@ -39,7 +44,7 @@ def read_previous_bytes(rel,root=ROOT,journal=None):
 
 
 def scope_violations(root,retained,paths=None):
-    root=Path(root).resolve();retained=set(retained)
+    root=Path(root).resolve();retained=set(retained) | CURRENT_PROJECT_DOCUMENTS.keys()
     if paths is None:
         tr,ot=run.owned();paths=sorted(tr|ot)
     bad=[]
@@ -125,8 +130,14 @@ def verify():
 
 def check():
     plan=run.load('task-documents-plan.json');bad=scope_violations(ROOT,[r['path'] for r in plan['retained_non_reports']])
-    print(json.dumps({'task_related_md_outside_acceptance':bad,'passed':not bad},ensure_ascii=False,indent=2))
-    if bad:raise SystemExit(1)
+    missing = sorted(path for path in CURRENT_PROJECT_DOCUMENTS if not (ROOT / path).is_file())
+    passed = not bad and not missing
+    print(json.dumps({'task_related_md_outside_acceptance': bad,
+                      'current_project_documents': CURRENT_PROJECT_DOCUMENTS,
+                      'missing_current_project_documents': missing,
+                      'passed': passed}, ensure_ascii=False, indent=2))
+    if not passed:
+        raise SystemExit(1)
 
 
 if __name__=='__main__':

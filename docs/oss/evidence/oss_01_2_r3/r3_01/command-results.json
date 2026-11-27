@@ -1,0 +1,84 @@
+{
+  "task": "OSS-01.2-R3-01",
+  "checks": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 17.049,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_01\\report-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.916,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_01\\task-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_feature_coverage.py",
+        "-q",
+        "--basetemp=C:\\Users\\Thoma\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{acb23771-2c56-41aa-922b-8c1fff59377c}\\Temp\\verdant-r301-cde57bb129524665817317adc090df4d",
+        "--junitxml=docs\\oss\\evidence\\oss_01_2_r3\\r3_01\\coverage-tests.xml"
+      ],
+      "exit_code": 0,
+      "seconds": 14.473,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_01\\coverage-tests.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 1,
+      "seconds": 11.649,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_01\\coverage-render.log"
+    }
+  ],
+  "previous_explicit_runs": [
+    {
+      "command": "validate_evidence.py",
+      "exit_code": 1,
+      "result": "9PASS/1FAIL; first file retained"
+    },
+    {
+      "command": "validate_evidence.py --output evidence-checks-retest.json",
+      "exit_code": 0,
+      "result": "10PASS/0FAIL; same 10 IDs"
+    },
+    {
+      "command": "query_build_log.py",
+      "exit_code": 0,
+      "http_result": 403
+    },
+    {
+      "command": "query_public.py",
+      "exit_code": 0,
+      "note": "per endpoint status in http.json, not all endpoints succeeded"
+    },
+    {
+      "command": "archive.py index",
+      "exit_code": 0
+    },
+    {
+      "command": "feature_coverage.py --inventory",
+      "exit_code": 0
+    }
+  ]
+}

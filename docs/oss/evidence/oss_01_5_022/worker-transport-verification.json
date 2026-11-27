@@ -1,0 +1,217 @@
+{
+  "task": "OSS-01.5.2.2",
+  "status": "PASS_ISOLATED",
+  "scenarios": {
+    "single_poll": {
+      "synthetic": true,
+      "execution_status": "completed",
+      "receipt": {
+        "schema_version": "lead-collection.v1",
+        "execution_id": "96e7add2-ce0a-5e4f-bbb4-a2fe23905a1f",
+        "task_id": "22e8e631-40bf-4988-b541-2e4376a17615",
+        "plan_id": "22e8e631-40bf-4988-b541-2e4376a17615",
+        "scope_hash": "de79e476bb78f4d35bf1df4174e4a72f505c20b61252c5323d70422f5fa7c364",
+        "authorization_id": "m2_fixture_4302bbf3-457b-47f5-80dd-47cced42b1c4",
+        "status": "completed",
+        "actual_requests": 5,
+        "processed_records": 1,
+        "known_total_records": null,
+        "synthetic": true
+      },
+      "operations": [
+        {
+          "operation": "metadata",
+          "status": "ok",
+          "response_bytes": 2153
+        },
+        {
+          "operation": "initiate_download",
+          "status": "ok",
+          "response_bytes": 39
+        },
+        {
+          "operation": "poll_download",
+          "status": "ok",
+          "response_bytes": 75
+        },
+        {
+          "operation": "metadata",
+          "status": "ok",
+          "response_bytes": 2153
+        },
+        {
+          "operation": "download_file",
+          "status": "ok",
+          "response_bytes": 329
+        }
+      ],
+      "api_calls": 4,
+      "poll_calls": 1,
+      "file_calls": 1,
+      "worker_usage_rows": 5,
+      "candidate_records": 1,
+      "human_review_records": 1,
+      "confirmed_company_records": 0,
+      "untouched_queued_runs": 1,
+      "fixture_download": {
+        "csv_sha256": "c0cd29ca884c4d10a6bbb410ceeba14e1d7a521e80ddbff449b22029588e9744",
+        "file_bytes": 329,
+        "csv_records": 1,
+        "initial_source_version": "2026-10-14T09:16:54+00:00",
+        "pre_download_source_version": "2026-10-14T09:16:54+00:00",
+        "unique_uen": 1,
+        "new_reviews": 1,
+        "schema_sha256": "3b1a352092d48141bfd01492390581846da312891e5d47f99a8227c11f74842a"
+      }
+    },
+    "second_poll_ready": {
+      "synthetic": true,
+      "execution_status": "completed",
+      "receipt": {
+        "schema_version": "lead-collection.v1",
+        "execution_id": "993a2e4d-cc26-5cbc-a5b3-aa1f5acef458",
+        "task_id": "11934b44-01ca-41a5-9dfe-5159c5297eaf",
+        "plan_id": "11934b44-01ca-41a5-9dfe-5159c5297eaf",
+        "scope_hash": "de79e476bb78f4d35bf1df4174e4a72f505c20b61252c5323d70422f5fa7c364",
+        "authorization_id": "m2_fixture_c4737efd-d3c3-4ac1-b12a-4e3fbe24ec1a",
+        "status": "completed",
+        "actual_requests": 6,
+        "processed_records": 1,
+        "known_total_records": null,
+        "synthetic": true
+      },
+      "operations": [
+        {
+          "operation": "metadata",
+          "status": "ok",
+          "response_bytes": 2153
+        },
+        {
+          "operation": "initiate_download",
+          "status": "ok",
+          "response_bytes": 39
+        },
+        {
+          "operation": "poll_download",
+          "status": "ok",
+          "response_bytes": 38
+        },
+        {
+          "operation": "poll_download",
+          "status": "ok",
+          "response_bytes": 75
+        },
+        {
+          "operation": "metadata",
+          "status": "ok",
+          "response_bytes": 2153
+        },
+        {
+          "operation": "download_file",
+          "status": "ok",
+          "response_bytes": 329
+        }
+      ],
+      "api_calls": 5,
+      "poll_calls": 2,
+      "file_calls": 1,
+      "worker_usage_rows": 6,
+      "candidate_records": 1,
+      "human_review_records": 1,
+      "confirmed_company_records": 0,
+      "untouched_queued_runs": 1,
+      "fixture_download": {
+        "csv_sha256": "c0cd29ca884c4d10a6bbb410ceeba14e1d7a521e80ddbff449b22029588e9744",
+        "file_bytes": 329,
+        "csv_records": 1,
+        "initial_source_version": "2026-10-14T09:16:54+00:00",
+        "pre_download_source_version": "2026-10-14T09:16:54+00:00",
+        "unique_uen": 1,
+        "new_reviews": 1,
+        "schema_sha256": "3b1a352092d48141bfd01492390581846da312891e5d47f99a8227c11f74842a"
+      }
+    },
+    "second_poll_waiting": {
+      "synthetic": true,
+      "execution_status": "waiting",
+      "receipt": {
+        "schema_version": "lead-collection.v1",
+        "execution_id": "e6a657fa-6e5c-50cc-a4a9-e9b32a3b60ec",
+        "task_id": "58c77bf0-e53b-4429-9aea-d895ca46cbc7",
+        "plan_id": "58c77bf0-e53b-4429-9aea-d895ca46cbc7",
+        "scope_hash": "de79e476bb78f4d35bf1df4174e4a72f505c20b61252c5323d70422f5fa7c364",
+        "authorization_id": "m2_fixture_4b643315-b3f8-4250-ba59-ae3868815b84",
+        "status": "waiting",
+        "actual_requests": 4,
+        "processed_records": 0,
+        "known_total_records": null,
+        "synthetic": true
+      },
+      "operations": [
+        {
+          "operation": "metadata",
+          "status": "ok",
+          "response_bytes": 2153
+        },
+        {
+          "operation": "initiate_download",
+          "status": "ok",
+          "response_bytes": 39
+        },
+        {
+          "operation": "poll_download",
+          "status": "ok",
+          "response_bytes": 38
+        },
+        {
+          "operation": "poll_download",
+          "status": "ok",
+          "response_bytes": 38
+        }
+      ],
+      "api_calls": 4,
+      "poll_calls": 2,
+      "file_calls": 0,
+      "worker_usage_rows": 4,
+      "candidate_records": 0,
+      "human_review_records": 0,
+      "confirmed_company_records": 0,
+      "untouched_queued_runs": 1
+    }
+  },
+  "limits": {
+    "api_requests": 5,
+    "total_requests": 6,
+    "polls": 2,
+    "file_requests": 1,
+    "bytes": 2097152,
+    "rows": 20,
+    "interval_seconds": 13,
+    "cost_microusd": 0,
+    "retries": 0
+  },
+  "negative_checks": [
+    "missing command",
+    "incomplete decisions",
+    "revoked session",
+    "expired scope",
+    "incomplete rights",
+    "scope mismatch",
+    "dataset mismatch",
+    "grant over budget",
+    "live disabled",
+    "wrong execution",
+    "other provider",
+    "untargeted claim",
+    "Scheduler disabled"
+  ],
+  "real_network_enabled": false,
+  "real_api_requests": 0,
+  "real_file_requests": 0,
+  "real_worker_runs": 0,
+  "runtime_pending": [
+    "real scoped plan and isolated target provisioning",
+    "verified API version and Schema hash",
+    "final Owner action and live activation"
+  ]
+}

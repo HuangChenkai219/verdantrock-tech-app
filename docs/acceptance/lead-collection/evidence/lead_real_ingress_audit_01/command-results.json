@@ -1,0 +1,352 @@
+{
+  "task": "LEAD-REAL-INGRESS-AUDIT-01",
+  "scope": "Local read-only audit and document output only",
+  "executed": [
+    {
+      "id": "AUD-BASELINE",
+      "command": "python -B audit.py baseline",
+      "status": "PASS",
+      "evidence": "baseline.json",
+      "note": "Initial git read-only check preceded helper: 8 modified, 834 untracked, 0 staged; baseline after helper 835 untracked"
+    },
+    {
+      "id": "AUD-INVENTORY",
+      "command": "python -B collect.py inventory",
+      "status": "PASS",
+      "evidence": "source-discovery.json; code-symbol-index.json; historical-issue-snapshot.json"
+    },
+    {
+      "id": "AUD-SQLITE-01",
+      "command": "python -B collect.py schemas",
+      "status": "PASS",
+      "evidence": "database-schema-audit-01.json",
+      "note": "23 existing DBs immutable metadata and quick_check; no Store initialization"
+    },
+    {
+      "id": "AUD-SQLITE-02",
+      "command": "python -B collect.py schemas",
+      "status": "PASS",
+      "evidence": "database-schema-audit.json",
+      "note": "Same 23 DBs; added actual OSM and ACRA task table aggregation; not 46 independent DBs"
+    },
+    {
+      "id": "AUD-DOC-GEN-01",
+      "command": "python -B deliver.py",
+      "status": "FAIL",
+      "reason": "Reference validation rejected nonexistent desktop/src-tauri/src/lib.rs; actual entry main.rs; no generated report on this attempt"
+    },
+    {
+      "id": "AUD-DOC-GEN-02",
+      "command": "python -B deliver.py",
+      "status": "PASS",
+      "note": "Corrected only audit reference; no business code changed"
+    },
+    {
+      "id": "AUD-STATIC-READS",
+      "command": "rg / Get-Content / bounded local Python JSON and AST reads",
+      "status": "PASS",
+      "evidence": "code-evidence-index.json; reading-record.json",
+      "note": "A few initial guessed wildcard/file paths were rejected; located actual canonical paths. These are discovery errors, not business tests."
+    },
+    {
+      "id": "index-01",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "started_at": "2026-11-17T14:20:42.258288+00:00",
+      "completed_at": "2026-11-17T14:20:42.735760+00:00",
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/index-01.txt",
+      "sha256": "5a37b874e70c263bedbdaac338d34f0d7b09758a29ee22fa41297aea1e6be46a"
+    },
+    {
+      "id": "index-02",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "started_at": "2026-11-17T14:21:16.317007+00:00",
+      "completed_at": "2026-11-17T14:21:16.789577+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/index-02.txt",
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    {
+      "id": "archive-location-01",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "started_at": "2026-11-17T14:21:45.191811+00:00",
+      "completed_at": "2026-11-17T14:21:52.994845+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/archive-location-01.txt",
+      "sha256": "3876bcdd5d62f287cf1d22383f415f5fee786f767c67d92a2bfd5d7071079d18"
+    },
+    {
+      "id": "coverage-unit-01",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_feature_coverage.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=.pytest-tmp/lead-real-ingress-audit-01/coverage",
+        "--junitxml=docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/coverage-unit.xml"
+      ],
+      "started_at": "2026-11-17T14:22:26.927954+00:00",
+      "completed_at": "2026-11-17T14:22:39.473104+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/coverage-unit-01.txt",
+      "sha256": "8f55ae2eb6c37fc438147eeb066f5f77652a18ffc84fe43b6daeabeb4e3124c6"
+    },
+    {
+      "id": "coverage-render-01",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "started_at": "2026-11-17T14:22:49.278084+00:00",
+      "completed_at": "2026-11-17T14:23:01.540043+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/coverage-render-01.txt",
+      "sha256": "528c088b05276f1bc6f01e6d4b74bb655320f595884f32d70a8f8ff381e8de74"
+    },
+    {
+      "id": "index-03",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "started_at": "2026-11-17T14:25:17.639979+00:00",
+      "completed_at": "2026-11-17T14:25:18.301053+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/index-03.txt",
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    {
+      "id": "coverage-render-02",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "started_at": "2026-11-17T14:25:24.274380+00:00",
+      "completed_at": "2026-11-17T14:25:44.350072+00:00",
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/coverage-render-02.txt",
+      "sha256": "64e9958c6843dba914e3d8019efdb02a27a4c9322170198fd19fcf329d2e4a43"
+    },
+    {
+      "id": "registration-03",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/verify.py",
+        "register"
+      ],
+      "started_at": "2026-11-17T14:26:00.394036+00:00",
+      "completed_at": "2026-11-17T14:26:01.029033+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/registration-03.txt",
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    {
+      "id": "report-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/deliver.py"
+      ],
+      "started_at": "2026-11-17T14:27:01.016922+00:00",
+      "completed_at": "2026-11-17T14:27:02.575438+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/report-final.txt",
+      "sha256": "23f2b859f06e351b8b9a26f85a3ea834d07903ae8fc43d616e251fd149493726"
+    },
+    {
+      "id": "registration-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/verify.py",
+        "register"
+      ],
+      "started_at": "2026-11-17T14:27:05.696765+00:00",
+      "completed_at": "2026-11-17T14:27:06.430173+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/registration-final.txt",
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    {
+      "id": "index-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "index"
+      ],
+      "started_at": "2026-11-17T14:27:09.594649+00:00",
+      "completed_at": "2026-11-17T14:27:10.258069+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/index-final.txt",
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    {
+      "id": "registration-index-sync",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/verify.py",
+        "register"
+      ],
+      "started_at": "2026-11-17T14:27:24.946038+00:00",
+      "completed_at": "2026-11-17T14:27:25.559277+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/registration-index-sync.txt",
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    {
+      "id": "coverage-render-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "started_at": "2026-11-17T14:27:28.530373+00:00",
+      "completed_at": "2026-11-17T14:27:49.058393+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/coverage-render-final.txt",
+      "sha256": "528c088b05276f1bc6f01e6d4b74bb655320f595884f32d70a8f8ff381e8de74"
+    },
+    {
+      "id": "coverage-check-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "started_at": "2026-11-17T14:28:29.001415+00:00",
+      "completed_at": "2026-11-17T14:28:50.709795+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/coverage-check-final.txt",
+      "sha256": "528c088b05276f1bc6f01e6d4b74bb655320f595884f32d70a8f8ff381e8de74"
+    },
+    {
+      "id": "validation-recheck",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/verify.py",
+        "validate"
+      ],
+      "started_at": "2026-11-17T14:29:35.060317+00:00",
+      "completed_at": "2026-11-17T14:29:35.860355+00:00",
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/validation-recheck.txt",
+      "sha256": "68f32271ae9449d4d7caeeeabac6f68f7769d4fe959470d3159732cc608261c1"
+    },
+    {
+      "id": "validation-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/verify.py",
+        "validate"
+      ],
+      "started_at": "2026-11-17T14:30:07.302820+00:00",
+      "completed_at": "2026-11-17T14:30:08.434485+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/validation-final.txt",
+      "sha256": "f39b42bd24d7377d1a63ab1e7d965d08c3878914b9307b1780c0bd52e4947311"
+    },
+    {
+      "id": "archive-location-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "started_at": "2026-11-17T14:30:11.477095+00:00",
+      "completed_at": "2026-11-17T14:30:18.958820+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/archive-location-final.txt",
+      "sha256": "3876bcdd5d62f287cf1d22383f415f5fee786f767c67d92a2bfd5d7071079d18"
+    },
+    {
+      "id": "task-documents-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "started_at": "2026-11-17T14:30:51.166360+00:00",
+      "completed_at": "2026-11-17T14:30:53.451445+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/task-documents-final.txt",
+      "sha256": "f460232bdbec263129e0d7bc70330cdf70e0cc6a5517bf2099e2da5c9e83525e"
+    },
+    {
+      "id": "integrity-final",
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/audit.py",
+        "final"
+      ],
+      "started_at": "2026-11-17T14:30:56.391069+00:00",
+      "completed_at": "2026-11-17T14:31:43.140568+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/acceptance/lead-collection/evidence/lead_real_ingress_audit_01/integrity-final.txt",
+      "sha256": "ed44646ee77f0c65a0ee0fc735d5e6dab2b1f401f459a7fcc92adf46cbcdaad6"
+    }
+  ],
+  "not_executed": [
+    "external HTTP/API/DNS/probes/downloads",
+    "credential or .env reads",
+    "Provider/Worker/Owner activation",
+    "business writes/migrations",
+    "full historical regressions",
+    "UI/native runtime actions",
+    "git add/commit/push/reset/clean/checkout"
+  ]
+}

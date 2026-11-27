@@ -1,0 +1,270 @@
+[
+  {
+    "source": "overture",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "真实 STAC/S3 代码；受控本地/Range 代码",
+    "normalization": "adapt_overture → PlaceRecord → Candidate；逐记录许可/版本",
+    "identity": "UEN/来源ID分命名空间；关系人工独立复核",
+    "worker": "离线 compiled fixture；通用真实网络没有被当前 ExecutionFence 接纳",
+    "target": "旧路径已有5行；当前 BusinessIngress 不接真实 Overture；需受控地点写入权威",
+    "readback": "OvertureMapBridge + map_places；受字段许可/同工作区约束",
+    "first_unproven_boundary": "当前合格 Places 资产、精确请求计量、真实 Worker 与目标绑定",
+    "code_refs": [
+      "providers",
+      "adapt",
+      "legacy-overture",
+      "locator",
+      "parquet",
+      "worker-gate",
+      "business",
+      "overture-read",
+      "task3",
+      "prototype"
+    ]
+  },
+  {
+    "source": "osm",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "真实 Overpass POST；本地 OSM/PBF 接收/解析",
+    "normalization": "OSM type/id/version/坐标 → Candidate；要素≠公司",
+    "identity": "UEN/来源ID分命名空间；关系人工独立复核",
+    "worker": "OsmPackageRegistry 已接原 Worker；合格真实 SG 包尚缺",
+    "target": "旧独立 ODbL 库27；OsmIngress 合成/隔离许可包事务已实现",
+    "readback": "MapBridge/StoredPlaces + 国家及ODbL投影",
+    "first_unproven_boundary": "新授权的有界成功响应或合格PBF包，原Key账本和回执",
+    "code_refs": [
+      "legacy-osm",
+      "osm-pbf",
+      "osm-provider",
+      "osm-ingress",
+      "bridges",
+      "task3",
+      "task51",
+      "d10"
+    ]
+  },
+  {
+    "source": "google_places",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "Text Search POST + Details GET；Field Mask/分页/上限",
+    "normalization": "Candidate 可短暂表达字段；本地仅持久化允许的Place ID",
+    "identity": "UEN/来源ID分命名空间；关系人工独立复核",
+    "worker": "未发现当前治理真实 Google transport/registry 完整接线",
+    "target": "IDs-only；无已获证据的通用CRM内容入库权利",
+    "readback": "来源诊断/历史账本；不能用38个ID冒充38家线索",
+    "first_unproven_boundary": "当前凭据/Billing/额度/条款/允许存储字段均需新验证",
+    "code_refs": [
+      "google",
+      "legacy-service",
+      "fence",
+      "source-api",
+      "task32"
+    ]
+  },
+  {
+    "source": "sg_acra",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "Filtered真实链路；Datastore真实GET但严格Schema失败；CSV为人工提供",
+    "normalization": "UEN/Local Company/活跃状态/SSIC精确规则/RightsGrant；不证明实际工厂",
+    "identity": "UEN/来源ID分命名空间；关系人工独立复核",
+    "worker": "Retained/Received/Csv/OwnerCsvRegistry 已有；实际批准的当前CSV闭环未完成",
+    "target": "D8真实保留数据2候选、1目标receipt；isolated_business且production_authorized=false",
+    "readback": "登记候选/证据/复核/CSV/Owner；D8有历史Windows回读",
+    "first_unproven_boundary": "当前Owner/来源权利/合格原始包与正式目标授权，不是再写一套CSV解析器",
+    "code_refs": [
+      "filtered",
+      "batch",
+      "acra-stage",
+      "datastore",
+      "csv",
+      "owner-csv",
+      "received-provider",
+      "owner-provider",
+      "business",
+      "read",
+      "desktop-csv",
+      "d14",
+      "task524"
+    ]
+  },
+  {
+    "source": "amap",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "baidu_maps",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "cn_registry",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "my_cidb",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "id_ahu",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "vn_registry",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "th_dbd",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "kompass",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "opencorporates",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "foursquare",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "dnb",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  },
+  {
+    "source": "uk_companies_house",
+    "ui": "SourceWorkspace/CollectionControlPanel/AcraCsvPanel（适用者）；研究目录不等于可执行配置",
+    "provider": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+    "normalization": "无该来源已验证字段映射",
+    "identity": "NOT IMPLEMENTED",
+    "worker": "无该来源运行适配器证据",
+    "target": "无端到端入库证据",
+    "readback": "可能有研究/草稿信息；不是可用开关或真实采集",
+    "first_unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺",
+    "code_refs": [
+      "catalog",
+      "router"
+    ]
+  }
+]

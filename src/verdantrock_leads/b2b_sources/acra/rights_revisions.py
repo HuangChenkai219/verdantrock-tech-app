@@ -1,0 +1,195 @@
+"""Append-only ACRA C data-use decisions in the existing Management authority."""
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, model_validator
+
+from ...api.auth import ApiError
+from ...lead_collection.contracts import fingerprint, stable_id
+from ..models import RightsGrant, SafeModel
+from .filtered_download import DATASET_ID
+from .filtered_transport import download_body
+from .pilot_rights import CandidateObservationRights
+
+
+REVISION_KIND = 'acra_c_rights_revision'
+REVOCATION_KIND = 'acra_c_rights_revocation'
+LICENCE_URL = 'https://data.gov.sg/open-data-licence'
+EVIDENCE = (
+    'https://developers.data.gov.sg/open-data-licence',
+    'https://developers.data.gov.sg/privacy-and-terms',
+    'https://www.acra.gov.sg/resources/open-data-initiative/',
+    'https://data.gov.sg/datasets/' + DATASET_ID + '/view',
+)
+PURPOSES = ['internal_research', 'lead_discovery', 'human_review']
+
+
+class RightsError(ValueError):
+    pass
+
+
+class RetentionTerms(SafeModel):
+    metadata_days: int = Field(default=30, gt=0, le=30, strict=True)
+    csv_hours: int = Field(default=72, gt=0, le=72, strict=True)
+    candidate_days: int = Field(default=30, gt=0, le=30, strict=True)
+    review_days: int = Field(default=30, gt=0, le=30, strict=True)
+    audit_days: int = Field(default=365, gt=0, le=365, strict=True)
+
+    def deadlines(self, anchor, *, content_limit, audit_limit=None):
+        if not anchor.tzinfo or not content_limit.tzinfo or (audit_limit and not audit_limit.tzinfo):
+            raise RightsError('acra_retention_clock_invalid')
+        dates = dict(metadata=anchor+timedelta(days=self.metadata_days), csv=anchor+timedelta(hours=self.csv_hours),
+                     candidate=anchor+timedelta(days=self.candidate_days), review=anchor+timedelta(days=self.review_days),
+                     audit=anchor+timedelta(days=self.audit_days))
+        result = {name:min(dates[name], content_limit) for name in ('metadata','csv','candidate','review')}
+        result.update(candidate_receipt=result['candidate'], source_snapshot=result['candidate'],
+                      audit=min(dates['audit'],audit_limit) if audit_limit else dates['audit'])
+        return result
+
+
+class ReviewTerms(SafeModel):
+    processing_country: str = Field(pattern=r'^[A-Z]{2}$')
+    storage_country: str = Field(pattern=r'^[A-Z]{2}$')
+    local_only_attested: Literal[True]
+    review_days: int = Field(default=90, gt=0, le=90, strict=True)
+    retention: RetentionTerms = Field(default_factory=RetentionTerms)
+    backup_policy: Literal['disabled'] = 'disabled'
+    source_content_until: datetime | None = None
+    audit_until: datetime | None = None
+
+    @model_validator(mode='after')
+    def same_local_host(self):
+        if self.processing_country!=self.storage_country:
+            raise ValueError('acra_local_region_mismatch')
+        if any(value is not None and value.utcoffset() is None for value in (self.source_content_until,self.audit_until)):
+            raise ValueError('acra_retention_clock_invalid')
+        return self
+
+
+class RightsRevision(SafeModel):
+    grant_id: str
+    revision_id: str
+    rights: CandidateObservationRights
+    terms: ReviewTerms
+    effective_at: datetime
+    review_expires_at: datetime
+
+    def deadlines(self, anchor):
+        content_limit = min(self.review_expires_at,self.terms.source_content_until or self.review_expires_at)
+        return self.terms.retention.deadlines(anchor,content_limit=content_limit,audit_limit=self.terms.audit_until)
+
+
+class RightsRegistry:
+    def __init__(self, management, binding, *, clock=None):
+        if set(binding)!={'workspace_id','candidate','protocol','candidate_authority','worker_authority'}:
+            raise RightsError('acra_rights_target_mismatch')
+        candidate, protocol = (Path(binding[k]) for k in ('candidate','protocol'))
+        if (candidate.resolve()!=candidate or protocol.resolve()!=protocol or candidate.parent!=protocol.parent
+                or candidate.name!='acra-c-pilot-candidates.sqlite3' or protocol.name!='acra-c-pilot-protocol.sqlite3'
+                or not candidate.is_relative_to(management.path.parent)):
+            raise RightsError('acra_rights_target_mismatch')
+        self.management, self.binding = management,binding.copy()
+        self.grant_id = stable_id('acra-c-rights',self.binding['workspace_id'],DATASET_ID)
+        self.clock = clock or (lambda:datetime.now(timezone.utc))
+
+    def _latest(self, con):
+        return con.execute("SELECT * FROM objects WHERE kind=? AND natural_key LIKE ? ORDER BY rowid DESC LIMIT 1",
+                           (REVISION_KIND,self.grant_id+':%')).fetchone()
+
+    @staticmethod
+    def _verified(con, actor, verify_owner):
+        current=verify_owner(con)
+        if not current or current['id']!=actor.employee_id or actor.role!='admin' or 'SG' not in actor.countries:
+            raise ApiError('owner_session_required',401)
+
+    def _ensure_immutable(self, con):
+        for change in ('UPDATE','DELETE'):
+            con.execute(f'''CREATE TRIGGER IF NOT EXISTS acra_rights_no_{change.lower()} BEFORE {change} ON objects
+                WHEN OLD.kind IN ('{REVISION_KIND}','{REVOCATION_KIND}')
+                BEGIN SELECT RAISE(ABORT,'acra_rights_immutable'); END''')
+
+    def approve(self, actor, operation, terms, *, verify_owner):
+        if not isinstance(terms,ReviewTerms):
+            raise ApiError('acra_rights_review_invalid',422)
+        with self.management.connect() as con:
+            self._verified(con,actor,verify_owner)
+        payload=dict(binding=self.binding,terms=terms.model_dump(mode='json'),evidence=EVIDENCE,licence_version='1.0')
+
+        def work(con, _):
+            from .content_screening import POLICY_REVISION
+
+            self._verified(con,actor,verify_owner)
+            self._ensure_immutable(con)
+            now=self.clock()
+            until=now+timedelta(days=terms.review_days)
+            if ((terms.source_content_until and terms.source_content_until<=now)
+                    or (terms.audit_until and terms.audit_until<=now)):
+                raise ApiError('acra_rights_review_expired',422)
+            project=download_body(live_company_only=True)
+            rights=CandidateObservationRights(grant=RightsGrant(provider_id='sg_acra',product_id='corporate_entities',
+                dataset_id=DATASET_ID,contract_reference='OSS-01.5.2.16 / Singapore Open Data Licence 1.0',
+                license_url=LICENCE_URL,countries=['SG'],identity_kinds=['legal_entity'],fields=['company_name'],
+                commercial_internal='permitted',b2b_prospecting='permitted',crm_storage='denied',csv_export='denied',
+                retention='permitted',reviewer=actor.employee_id,reviewed_at=now,expires_at=until),
+                source_fields=project['columnNames'],purposes=PURPOSES)
+            value=dict(grant_id=self.grant_id, operation=operation, binding=self.binding, licence_version='1.0',
+                       evidence=EVIDENCE, shard='C', filters=project['filters'], terms=payload['terms'],
+                       screening_policy=POLICY_REVISION,rights=rights.model_dump(mode='json'),
+                       effective_at=now.isoformat(),review_expires_at=until.isoformat())
+            value['sha256']=fingerprint(value)
+            latest=self._latest(con)
+            row=self.management._insert(con,REVISION_KIND,actor.employee_id,value,self.grant_id+':'+operation)
+            return dict(id=row['id'],revision_id=row['id'],grant_id=self.grant_id,scope_sha256=value['sha256'],
+                        previous_revision_id=latest['id'] if latest else None,state='approved',execution_authorized=False)
+
+        return self.management._command(actor,operation,None,'acra_rights_approved',None,payload,work,admin=True)
+
+    def revoke(self, actor, operation, revision_id, *, verify_owner):
+        with self.management.connect() as con:
+            self._verified(con,actor,verify_owner)
+
+        def work(con, _):
+            self._verified(con,actor,verify_owner)
+            row=self._latest(con)
+            if not row or row['id']!=revision_id:
+                raise ApiError('acra_rights_revision_conflict',409)
+            event=self.management._insert(con,REVOCATION_KIND,actor.employee_id,
+                dict(revision_id=revision_id,grant_id=self.grant_id,operation=operation,revoked_at=self.clock().isoformat()),revision_id)
+            return dict(id=event['id'],revision_id=revision_id,grant_id=self.grant_id,state='revoked',execution_authorized=False)
+
+        return self.management._command(actor,operation,None,'acra_rights_revoked',None,
+                                        dict(revision_id=revision_id),work,admin=True)
+
+    def require(self, revision_id=None):
+        from .content_screening import POLICY_REVISION
+
+        now=self.clock()
+        with self.management.connect() as con:
+            row=self._latest(con)
+            if (not row or row['revision']!=0 or revision_id not in (None,row['id'])
+                    or con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',
+                                   (REVOCATION_KIND,row['id'])).fetchone()):
+                raise RightsError('acra_candidate_rights_unverified')
+            value=self.management._row(row)['value']
+            scope_sha=value.pop('sha256',None)
+            command=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
+                                (row['owner'],value['operation'])).fetchone()
+            if (scope_sha!=fingerprint(value) or value['binding']!=self.binding
+                    or value['screening_policy']!=POLICY_REVISION or not command
+                    or self._receipt_identity(command[0])!=(row['id'],scope_sha)
+                    or not con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action='acra_rights_approved' AND result='success'",
+                                       (row['owner'],row['id'])).fetchone()):
+                raise RightsError('acra_candidate_rights_unverified')
+            revision=RightsRevision(revision_id=row['id'],**{key:value[key] for key in
+                ('grant_id','rights','terms','effective_at','review_expires_at')})
+        if (not revision.effective_at<=now<revision.review_expires_at
+                or (revision.terms.source_content_until and now>=revision.terms.source_content_until)):
+            raise RightsError('acra_candidate_rights_unverified')
+        return revision
+
+    @staticmethod
+    def _receipt_identity(raw):
+        import json
+        receipt=json.loads(raw)
+        return receipt.get('revision_id'),receipt.get('scope_sha256')

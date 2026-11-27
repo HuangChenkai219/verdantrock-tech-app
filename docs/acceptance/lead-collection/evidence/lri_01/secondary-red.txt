@@ -1,0 +1,71 @@
+LRI_CASE_START tests/test_lri_01.py::test_offline_osm_secondary_target_must_be_isolated
+FLRI_CASE_RESULT tests/test_lri_01.py::test_offline_osm_secondary_target_must_be_isolated failed
+LRI_CASE_START tests/test_lri_01.py::test_planning_cannot_claim_in_desktop_database
+FLRI_CASE_RESULT tests/test_lri_01.py::test_planning_cannot_claim_in_desktop_database failed
+                                                                       [100%]
+================================== FAILURES ===================================
+_____________ test_offline_osm_secondary_target_must_be_isolated ______________
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\secondary-re...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_offline_osm_secondary_tar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023F0921D6E0>
+
+    def test_offline_osm_secondary_target_must_be_isolated(config,tmp_path,monkeypatch):
+     from verdantrock_leads.multi_source import service
+     from verdantrock_leads.worker.contracts import WorkerError
+     class Adapter:
+      def search(self,r):return trap()
+     (tmp_path/'leads.sqlite3').touch()
+     monkeypatch.setattr(service.sqlite3,'connect',trap)
+     # The unchanged provider config points at protected data/osm_leads.sqlite3.
+     with pytest.raises(WorkerError,match='protected_database'):
+>     service.search_source(config,load_provider_config(ROOT/'config'),'osm',request(),adapter=Adapter())
+
+tests\test_lri_01.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:130: in search_source
+    with sqlite3.connect(path) as con:
+         ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_offline_osm_secondary_tar0/leads.sqlite3'),)
+k = {}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:24: Failed
+_______________ test_planning_cannot_claim_in_desktop_database ________________
+
+config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\secondary-re...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_planning_cannot_claim_in_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023F499AC640>
+
+    def test_planning_cannot_claim_in_desktop_database(config,tmp_path,monkeypatch):
+     from verdantrock_leads.search_planning import executor
+     class Adapter:pass
+     (tmp_path/'windows-dev-profile.json').write_text('{}')
+     monkeypatch.setattr(executor,'RuleStore',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+>     executor.execute(None,config,None,{'provider':'osm'},adapter=Adapter())
+
+tests\test_lri_01.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\search_planning\executor.py:47: in execute
+    path=database_path(config);store=RuleStore(path,catalog,providers)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_planning_cannot_claim_in_0/leads.sqlite3'), None, None)
+k = {}
+
+>   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:24: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_lri_01.py::test_offline_osm_secondary_target_must_be_isolated
+FAILED tests/test_lri_01.py::test_planning_cannot_claim_in_desktop_database
+2 failed in 4.50s

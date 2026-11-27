@@ -1,0 +1,86 @@
+[
+  {
+    "id": "T01",
+    "item": "普通 Explorer 双击启动",
+    "status": "BLOCKED",
+    "execution": "NOT RUN",
+    "evidence": "未创建可信运行目录；现有 EXE 与原绑定不符"
+  },
+  {
+    "id": "T02",
+    "item": "CMD 启动链",
+    "status": "BLOCKED",
+    "execution": "STATIC ONLY",
+    "evidence": "原 batch 引号和根目录解析已核对；完整新链未执行"
+  },
+  {
+    "id": "T03",
+    "item": "Python 进程完整性",
+    "status": "CONDITIONAL",
+    "execution": "ACTUAL PREREQUISITE",
+    "evidence": "系统 Python 只读进程实测 8192；D22 完整可信运行环境未建立"
+  },
+  {
+    "id": "T04",
+    "item": "桌面 EXE 完整性",
+    "status": "BLOCKED",
+    "execution": "STATIC LABEL ONLY",
+    "evidence": "现有 debug 文件继承 Low；未启动 EXE，不能推称 Medium"
+  },
+  {
+    "id": "T05",
+    "item": "原有安全检查",
+    "status": "PASS",
+    "execution": "ACTUAL NEGATIVE + STATIC",
+    "evidence": "8192 阈值不变；实际拒绝发生在 provision 前"
+  },
+  {
+    "id": "T06",
+    "item": "Low 进程启动拒绝",
+    "status": "PASS",
+    "execution": "ACTUAL NEGATIVE",
+    "evidence": "实际 4096，exit 1，原错误保留"
+  },
+  {
+    "id": "T07",
+    "item": "D22 数据库原始绑定",
+    "status": "PASS",
+    "execution": "ACTUAL READ ONLY",
+    "evidence": "D22 7库、DEV_LOCAL 6库只读核验，路径与摘要不变"
+  },
+  {
+    "id": "T08",
+    "item": "DPAPI / SID 绑定",
+    "status": "PASS",
+    "execution": "ACTUAL READ ONLY",
+    "evidence": "当前用户可解密；SID/路径/密钥长度校验通过，不代表 Owner 凭据认证"
+  },
+  {
+    "id": "T09",
+    "item": "Owner Host 绑定",
+    "status": "BLOCKED",
+    "execution": "ACTUAL HASH COMPARISON",
+    "evidence": "加密原件未变；38路径/36摘要未找到原生 pin 对应 EXE"
+  },
+  {
+    "id": "T10",
+    "item": "后端 API 健康检查",
+    "status": "BLOCKED",
+    "execution": "NOT RUN",
+    "evidence": "不启动原管理器：其会写入原 Management，超出本轮原库不变边界"
+  },
+  {
+    "id": "T11",
+    "item": "关闭后重新启动",
+    "status": "BLOCKED",
+    "execution": "NOT RUN",
+    "evidence": "完整新运行链未启动"
+  },
+  {
+    "id": "T12",
+    "item": "DEV_LOCAL 独立启动",
+    "status": "BLOCKED",
+    "execution": "STATIC/INTEGRITY ONLY",
+    "evidence": "配置、代码及历史库不变；实际启动同样涉及原库会话/运行写入，未运行"
+  }
+]

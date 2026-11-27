@@ -19,6 +19,7 @@ import type { ApiPage, EvidenceDto, LeadDto } from "./contracts";
 import { leadView, pageSummary } from "./view-model";
 import { ReviewPanel } from "./ReviewPanel";
 import { ExportPanel } from "./ExportPanel";
+import { AcraCandidatePanel } from "./AcraCandidatePanel";
 
 type Row=ReturnType<typeof leadView>;
 const labels:Record<string,string>={name:"企业名称",country:"国家",region:"省份/城市",category:"企业类别",address:"企业地址",phone:"联系电话",website:"企业网站",source:"数据来源",production:"验证状态",review:"复核状态",sync:"E-teams 同步"};
@@ -29,6 +30,7 @@ function DatabaseSession(){
   const [selected,setSelected]=useState<string[]>([]);const [current,setCurrent]=useState<LeadDto|null>(null);
   const [tab,setTab]=useState("basic");const [visible,setVisible]=useState(Object.keys(labels));const [menu,setMenu]=useState(false);
   const connection=useConnection();const [query,setQuery]=useSearchParams();const [reviewQueue,setReviewQueue]=useState(false);
+  const [acraCandidates,setAcraCandidates]=useState(false);
   const [filter,setFilter]=useState({provider:'sg_acra' as 'sg_acra'|'osm'|'overture'|'all',country_code:useConnection().session?.countries[0]||'',region:'',industry:'',review_status:'',sort_by:'id' as 'id'|'company_name',sort_order:'asc' as 'asc'|'desc'});const [applied,setApplied]=useState(filter);
   const list=useRead<ApiPage<LeadDto>>({operation:"leads",...applied,region:applied.region||undefined,industry:applied.industry||undefined,review_status:applied.review_status||undefined,text:search,offset});
   useEffect(()=>{if(query.get('lead'))setReviewQueue(false);},[query]);
@@ -59,6 +61,7 @@ function DatabaseSession(){
       <input className="input" aria-label="筛选复核状态" placeholder="后台复核状态" value={filter.review_status} onChange={e=>setFilter(f=>({...f,review_status:e.target.value}))}/>
       <select className="select" aria-label="服务端排序字段" value={filter.sort_by} onChange={e=>setFilter(f=>({...f,sort_by:e.target.value as 'id'|'company_name'}))}><option value="id">编号排序</option><option value="company_name">名称排序</option></select><select className="select" aria-label="服务端排序方向" value={filter.sort_order} onChange={e=>setFilter(f=>({...f,sort_order:e.target.value as 'asc'|'desc'}))}><option value="asc">升序</option><option value="desc">降序</option></select>
       <button className="btn" onClick={()=>setReviewQueue(true)}>复核汇总</button>
+      <button className="btn" onClick={()=>setAcraCandidates(true)}>ACRA C 隔离候选</button>
       <div style={{position:"relative"}}><button className="btn" onClick={()=>setMenu(!menu)}>显示列</button>{menu&&<div style={{position:"absolute",zIndex:20,background:"var(--color-bg-white)",padding:8,minWidth:140}}>{Object.keys(labels).map(k=><label key={k} style={{display:"block"}}><input type="checkbox" checked={visible.includes(k)} onChange={()=>setVisible(v=>v.includes(k)?v.filter(x=>x!==k):[...v,k])}/>{labels[k]}</label>)}</div>}</div>
       <span className="toolbar__spacer"/><button className="btn" disabled>批量确认有效 · 只读</button><span className="toolbar__meta">已选 {selected.length} 项</span></div>
     <Table columns={columns} data={rows} rowKey={r=>r.id} selectable selectedKeys={selected} onSelectionChange={setSelected} onRowClick={r=>{setCurrent(r.raw);setTab("basic");}} resizable emptyTitle={list.loading?"正在读取后台":"没有可显示的后台候选"} emptyDesc={list.error?"请查看真实错误并重新连接，不使用Mock补齐":"空值和受限字段保持原状"}/>
@@ -75,5 +78,6 @@ function DatabaseSession(){
       {tab==='quality'&&<><ErrorNotice error={quality.error}/><QualityPanel data={quality.data} canReview={!!current?.candidate_id} onReview={()=>setTab('review')} onRelationships={()=>setTab('dedup')}/><FieldReviewPanel key={current!.id} leadId={current!.id} onResult={()=>{list.refresh();detail.refresh();quality.refresh();}}/></>}
       </div></>}{current?.candidate_id&&(tab==="basic"||tab==="review")&&<ReviewPanel key={current.candidate_id} candidateId={current.candidate_id} onResult={()=>{list.refresh();detail.refresh();}}/>}</Drawer>
     <Drawer open={reviewQueue} width={1000} title="复核汇总" onClose={()=>setReviewQueue(false)}><ReviewQueue/></Drawer>
+    <Drawer open={acraCandidates} width={1000} title="ACRA C 隔离候选" onClose={()=>setAcraCandidates(false)}>{acraCandidates&&<AcraCandidatePanel/>}</Drawer>
   </div>;
 }

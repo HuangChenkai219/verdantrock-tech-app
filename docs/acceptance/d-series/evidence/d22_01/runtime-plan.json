@@ -1,0 +1,25 @@
+{
+  "status": "BLOCKED",
+  "implemented": false,
+  "proposed_directory": "D:/Thoma/VerdantRock-D22-Trusted",
+  "directory_created": false,
+  "parent_evidence": "windows-and-toolchain.json",
+  "parent_label": "No explicit Low label observed; implicit Medium is not proof of effective write protection",
+  "intended_toolchain": "Existing Python 3.14.5 and reviewed byte-identical existing dependency/native closure; no new packages or rebuild yet",
+  "dependency_versions": "windows-and-toolchain.json",
+  "original_workspace": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1",
+  "deployment_steps_after_approval": [
+    "Resolve exact EXE pin without creating a new identity or workspace",
+    "Recheck parent/child DACL, owner, MIC, reparse points, Low write access and exact normal-user process before trusting runtime",
+    "CreateNew byte-write only reviewed runtime closure; do not copy source SACL or whole repository; record per-file source/destination/hash/version",
+    "Keep original authority/database/DPAPI identity paths; original launcher ROOT-relative code cannot simply be copied and executed",
+    "Review writable original data/host path as a residual trust boundary; do not claim a protected executable alone protects all identity data",
+    "Use Worker/Management original contract; resolve session-write authorization separately before starting any original services",
+    "Verify per-file MIC and actual child tokens, Low write denial and no elevation; stop if descriptors must change",
+    "Then test original GUI, API health, restart and independent DEV_LOCAL under explicitly approved write bounds"
+  ],
+  "low_write_access_test": "NOT RUN",
+  "runtime_closure_copy": "NOT RUN",
+  "new_security_descriptors": "NOT RUN",
+  "security_descriptor_change_requires_fresh_approval": true
+}

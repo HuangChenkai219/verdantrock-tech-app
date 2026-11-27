@@ -110,17 +110,28 @@ class BatchStore:
             raise
         finally:connection.close()
 
-    def initialize(self):
+    def initialize(self, *, observed=False):
+        if observed:
+            root=Path(__file__).resolve().parents[4]
+            if (self.path.resolve().is_relative_to((root/'data').resolve())
+                    or self.path.name!='acra-c-pilot-protocol.sqlite3'
+                    or not self.path.is_file() or not self.dataset('C')['synthetic']):
+                raise ValueError('observed_projection_requires_isolated_fixture')
         self.path.parent.mkdir(parents=True,exist_ok=True)
+        target = 'acra_batch0003' if observed else 'acra_batch0002'
         if self.path.exists():
             with self.connect() as c:
                 if c.execute("SELECT 1 FROM sqlite_master WHERE name='companies'").fetchone():raise ValueError('batch_database_path_conflict')
                 if c.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('batch_integrity')
+                if c.execute("SELECT 1 FROM sqlite_master WHERE name='alembic_version'").fetchone():
+                    active = c.execute('SELECT version_num FROM alembic_version').fetchone()
+                    if active and active[0] == 'acra_batch0003':
+                        target = active[0]
             dest=self.path.parent/'backups'/f'acra_batch_{uuid4()}.sqlite3';dest.parent.mkdir(exist_ok=True)
-            with self.connect() as c,sqlite3.connect(dest) as target:c.backup(target)
+            with self.connect() as c,sqlite3.connect(dest) as backup:c.backup(backup)
         migration=AlembicConfig();migration.set_main_option('script_location',str(Path(__file__).resolve().parents[4]/'acra_batch_migrations'))
         migration.set_main_option('sqlalchemy.url','sqlite:///'+self.path.resolve().as_posix())
-        command.upgrade(migration,'head')
+        command.upgrade(migration,target)
         with self.connect() as c:revision=c.execute('SELECT version_num FROM alembic_version').fetchone()[0]
         return {'revision':revision,'network_requests':0}
 
@@ -287,7 +298,49 @@ class RegisteredCodeService(ACRAService):
             production_confirmation='unknown',factory_confirmation='unknown',independent_industry_confirmation='unknown',requires_review=bool(matches))
 
 
-def ingest_csv(store,engine,legacy,batch_config,task,content,*,observed_at,synthetic=False):
+def ingest_pinned_csv(engine,legacy,batch_config,task,content,observed_at,rights,scope,usage,*,evidence,synthetic=False):
+    """One candidate transaction after strict validation of all bytes and rows."""
+    from .adapter import ACRAAdapter, ACRAError
+    from .models import DatasetSchema
+    from .pinned_csv import CsvRejected, validate_rows
+
+    if evidence['csv_sha256'] != sha256(content).hexdigest() or evidence['file_bytes'] != len(content):
+        raise CsvRejected('csv_evidence_mismatch', 'evidence')
+    rows = validate_rows(content, scope['columns'], task['max_download_bytes'], task['max_records'],
+                         media=evidence['content_type'], encoding=evidence['content_encoding'])
+    config=runtime_config(legacy,batch_config,task)
+    release=datetime.fromisoformat(task['source_version'])
+    schema=DatasetSchema(dataset_id=task['dataset_id'],name='C',release_at=release,columns=task['columns'])
+    payload={'success':True,'result':{'resource_id':task['dataset_id'],
+        'fields':[{'id':name} for name in scope['columns']],'records':rows,'total':len(rows)}}
+    try:
+        records,stats=ACRAAdapter(config,synthetic=synthetic).parse_page(payload,schema,
+            observed_at=observed_at,side=task['side'],code=task['code'],limit=task['max_records'],offset=0)
+    except ACRAError:
+        raise CsvRejected('invalid_registry_row', 'registry_adapter') from None
+    if len(records)!=len(rows) or stats['invalid'] or stats['inactive_excluded']:
+        raise CsvRejected('invalid_registry_row', 'registry_adapter')
+    snapshot=scope['pinned_snapshot']
+    source_receipt=dict(provider='sg_acra',dataset_id=task['dataset_id'],source_url=scope['source_page'],
+        attribution='ACRA / data.gov.sg',licence_url=rights.grant.license_url,retention_until=scope['retention_until'],
+        snapshot_id=snapshot['snapshot_id'],scope_sha256=snapshot['scope_sha256'],
+        owner_scope_sha256=evidence['owner_scope_sha256'],worker_scope_sha256=evidence['worker_scope_sha256'],
+        binding_sha256=evidence['binding_sha256'],file_response=evidence,
+        csv_sha256=evidence['csv_sha256'],file_bytes=evidence['file_bytes'],observed_at=observed_at.isoformat(),
+        official_last_updated_at=snapshot['timestamps']['lastUpdatedAt'],fields=snapshot['fields'],filters=scope['filters'],
+        execution_id=scope['execution_id'],usage_ledger_ids=usage,synthetic=synthetic)
+    source_receipt['receipt_id']=signature(source_receipt)
+    inserted=0
+    with Session(engine) as session,session.begin():
+        service=RegisteredCodeService(session,config,batch_config=batch_config,allow_synthetic=synthetic)
+        for record in records:
+            result=service.stage(record,rights.grant,run_id=None,observation_rights=rights,source_receipt=source_receipt)
+            inserted+=int(not result['duplicate'])
+    return dict(csv_records=len(records),sample_truncated=False,invalid_records=0,unique_uen=len(rows),
+                new_candidates=inserted,new_reviews=inserted,csv_sha256=source_receipt['csv_sha256'],source_receipt=source_receipt)
+
+
+def ingest_csv(store,engine,legacy,batch_config,task,content,*,observed_at,synthetic=False,live_company_only=False,observation_rights=None):
     """Validate in memory, then UEN stage + immutable associations/change history.
 
     Separate DB commits are recoverable: stage first, journal idempotently second;
@@ -312,7 +365,7 @@ def ingest_csv(store,engine,legacy,batch_config,task,content,*,observed_at,synth
     records,stats=parse_projected_csv(content,parse_config,observed_at=observed_at,
         source_release_at=datetime.fromisoformat(task['source_version']) if task['source_version'] else None,
         synthetic=synthetic,dataset_id=task['dataset_id'],side=task['side'],code=task['code'],
-        columns=task.get('columns',CANDIDATE_COLUMNS),max_records=task['max_records'])
+        columns=task.get('columns',CANDIDATE_COLUMNS),max_records=task['max_records'],live_company_only=live_company_only)
     from .adapter import valid_uen
     uen_column=task.get('columns',CANDIDATE_COLUMNS)['uen']
     valid_ids=[row.get(uen_column) for row in raw_rows if valid_uen(row.get(uen_column) or '')]
@@ -325,6 +378,8 @@ def ingest_csv(store,engine,legacy,batch_config,task,content,*,observed_at,synth
         contact_statistics_scope='registry publication only; independent contacts are evaluated in Task4')
     result['primary_matches']=sum(r.primary_ssic_code==task['code'] for r in records)
     result['secondary_matches']=sum(r.secondary_ssic_code==task['code'] for r in records)
+    if live_company_only:
+        result['csv_sha256']=sha256(content).hexdigest()
     # Freeze identity/association knowledge before processing this file. Repeated
     # rows within a file must not turn a newly observed UEN into a prior UEN.
     identifiers={r.registration_number for r in records};old_core={};old_links={};old_dtos={}
@@ -393,12 +448,14 @@ def ingest_csv(store,engine,legacy,batch_config,task,content,*,observed_at,synth
             existing=session.scalar(select(ACRACandidate).where(ACRACandidate.uen==uen))
             candidate_id=existing.id if existing else None
             if active:
-                outcome=RegisteredCodeService(session,config,batch_config=batch_config,allow_synthetic=synthetic).stage(record,rights_for(config,record.dataset_id),run_id=None)
+                grant=observation_rights.grant if observation_rights else rights_for(config,record.dataset_id)
+                outcome=RegisteredCodeService(session,config,batch_config=batch_config,allow_synthetic=synthetic).stage(
+                    record,grant,run_id=None, observation_rights=observation_rights)
                 candidate_id=outcome['candidate_id']
                 result['new_candidates']+=int(not outcome['duplicate']);result['new_reviews']+=int(not outcome['duplicate'])
                 result['updated_candidates']+=int(outcome['duplicate'] and bool(changed))
                 result['reobserved']+=int(outcome['duplicate'] and not changed)
-            if existing and changed:
+            if existing and changed and observation_rights is None:
                 fingerprint=signature([uen,record.source_version,changed,dto])
                 reason='acra_registration_change_'+fingerprint
                 found=session.scalar(select(ReviewItem).where(ReviewItem.source_provider=='sg_acra',ReviewItem.source_record_id==uen,

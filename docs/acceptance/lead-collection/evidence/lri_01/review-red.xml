@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="15" skipped="0" tests="36" time="5.945" timestamp="2026-11-17T23:24:33.821643+08:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[overture]" time="2.060" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[osm]" time="0.047" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[google_places]" time="0.044" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[search]" time="0.844" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[google-test]" time="0.154" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[details]" time="0.178" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[runner-run]" time="0.044" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[scanning-scan_region]" time="0.040" /><testcase classname="tests.test_lri_01" name="test_global_execution_denied_before_claim_or_preview" time="0.034" /><testcase classname="tests.test_lri_01" name="test_boundary_fallback_cannot_issue_unmetered_request" time="0.033" /><testcase classname="tests.test_lri_01" name="test_default_http_transport_rejects_before_session_or_reservation" time="0.018" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[version]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[iter_places]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_batch_default_denied_before_authorization_claim" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[datastore]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[filtered]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_geographic_fetches_do_not_escape_budget" time="0.041" /><testcase classname="tests.test_lri_01" name="test_old_collect_cli_has_safe_diagnostic" time="0.113" /><testcase classname="tests.test_lri_01" name="test_acra_search_does_not_read_old_credential_or_authorization_file" time="0.124" /><testcase classname="tests.test_lri_01" name="test_pilot_and_version_execution_reject_before_old_claim" time="0.015" /><testcase classname="tests.test_lri_01" name="test_controlled_overture_cannot_create_live_session" time="0.010" /><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[generic]" time="0.005"><failure message="Failed: DID NOT RAISE Exception">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B681A2970&gt;
+kind = 'generic'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE Exception
+
+tests\test_lri_01.py:160: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[datastore]" time="0.006"><failure message="Failed: DID NOT RAISE Exception">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B683718D0&gt;
+kind = 'datastore'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE Exception
+
+tests\test_lri_01.py:160: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[filtered]" time="0.005"><failure message="Failed: DID NOT RAISE Exception">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B68371EF0&gt;
+kind = 'filtered'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE Exception
+
+tests\test_lri_01.py:160: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[batch]" time="0.004"><failure message="Failed: legacy side effect reached before Worker admission">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B682B19B0&gt;
+kind = 'batch'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+                                                                     ^^^^^^
+
+tests\test_lri_01.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:147: in &lt;lambda&gt;
+    call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\batch_executor.py:121: in execute_batch
+    grant=claim_grant(store,authorization,config);outcomes=[]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (None, None, None), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[pilot]" time="0.006"><failure message="Failed: legacy side effect reached before Worker admission">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B682B0130&gt;
+kind = 'pilot'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+                                                                     ^^^^^^
+
+tests\test_lri_01.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:151: in &lt;lambda&gt;
+    call=lambda:service.execute_pilot(None,None,None,session=requests)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\service.py:278: in execute_pilot
+    preview=pilot_plan(config)
+            ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (None,), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[versions]" time="0.005"><failure message="Failed: legacy side effect reached before Worker admission">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_5')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B681A2890&gt;
+kind = 'versions'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+                                                                     ^^^^^^
+
+tests\test_lri_01.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:155: in &lt;lambda&gt;
+    call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\version_binding.py:265: in execute_with_versions
+    auth=authorize_versions(store,config,authorization,synthetic=synthetic)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (None, None, None), k = {'synthetic': True}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_standard_requests_module_is_not_an_offline_fixture[controlled]" time="0.005"><failure message="Failed: DID NOT RAISE Exception">tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_standard_requests_module_6')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B681A0670&gt;
+kind = 'controlled'
+
+    @pytest.mark.parametrize('kind',['generic','datastore','filtered','batch','pilot','versions','controlled'])
+    def test_standard_requests_module_is_not_an_offline_fixture(tmp_path,monkeypatch,kind):
+     import requests
+     if kind=='generic':
+      from verdantrock_leads.multi_source.http import Transport
+      call=lambda:Transport(None,'osm','original',Limits(),'fixture',session=requests)
+     elif kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra.transport import BoundedClient
+      call=lambda:BoundedClient(None,reserve=trap,finish=trap,session=requests)
+     elif kind=='filtered':
+      from verdantrock_leads.b2b_sources.acra.filtered_transport import FilteredDownloadClient
+      call=lambda:FilteredDownloadClient(reserve=trap,finish=trap,session=requests)
+     elif kind=='batch':
+      from verdantrock_leads.b2b_sources.acra import batch_executor
+      monkeypatch.setattr(batch_executor,'claim_grant',trap)
+      call=lambda:batch_executor.execute_batch(None,None,None,None,None,session=requests,synthetic=True)
+     elif kind=='pilot':
+      from verdantrock_leads.b2b_sources.acra import service
+      monkeypatch.setattr(service,'pilot_plan',trap)
+      call=lambda:service.execute_pilot(None,None,None,session=requests)
+     elif kind=='versions':
+      from verdantrock_leads.b2b_sources.acra import version_binding
+      monkeypatch.setattr(version_binding,'authorize_versions',trap)
+      call=lambda:version_binding.execute_with_versions(None,None,None,None,None,session=requests,synthetic=True)
+     else:
+      from types import SimpleNamespace
+      from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP
+      call=lambda:ControlledHTTP(SimpleNamespace(approval=SimpleNamespace(synthetic=True)),sender=requests)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    Failed: DID NOT RAISE Exception
+
+tests\test_lri_01.py:160: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[google]" time="0.075"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'worker_execution_required'&#10;  Actual message: 'provider_disabled'">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\review-red\\...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B681A0980&gt;
+kind = 'google'
+
+    @pytest.mark.parametrize('kind',['google','osm','overture'])
+    def test_online_adapter_injection_cannot_create_run(config,monkeypatch,kind):
+     from verdantrock_leads.multi_source import service
+     from verdantrock_leads.multi_source.google_places import GooglePlaces
+     from verdantrock_leads.multi_source.osm import OSMSource
+     from verdantrock_leads.multi_source.overture import OvertureSource
+     adapter={'google':GooglePlaces,'osm':OSMSource,'overture':OvertureSource}[kind](None)
+     monkeypatch.setattr(service,'database_path',trap)
+&gt;    with pytest.raises(ProviderError,match='worker_execution_required'):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AssertionError: Regex pattern did not match.
+E      Expected regex: 'worker_execution_required'
+E      Actual message: 'provider_disabled'
+
+tests\test_lri_01.py:170: AssertionError</failure></testcase><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[osm]" time="0.056"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\review-red\\...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B681A2120&gt;
+kind = 'osm'
+
+    @pytest.mark.parametrize('kind',['google','osm','overture'])
+    def test_online_adapter_injection_cannot_create_run(config,monkeypatch,kind):
+     from verdantrock_leads.multi_source import service
+     from verdantrock_leads.multi_source.google_places import GooglePlaces
+     from verdantrock_leads.multi_source.osm import OSMSource
+     from verdantrock_leads.multi_source.overture import OvertureSource
+     adapter={'google':GooglePlaces,'osm':OSMSource,'overture':OvertureSource}[kind](None)
+     monkeypatch.setattr(service,'database_path',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.search_source(config,load_provider_config(ROOT/'config'),'google_places' if kind=='google' else kind,request(),adapter=adapter)
+
+tests\test_lri_01.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:100: in search_source
+    path = database_path(config)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\review-red\...urce_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}),)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_online_adapter_injection_cannot_create_run[overture]" time="0.042"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\review-red\\...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021B6811A190&gt;
+kind = 'overture'
+
+    @pytest.mark.parametrize('kind',['google','osm','overture'])
+    def test_online_adapter_injection_cannot_create_run(config,monkeypatch,kind):
+     from verdantrock_leads.multi_source import service
+     from verdantrock_leads.multi_source.google_places import GooglePlaces
+     from verdantrock_leads.multi_source.osm import OSMSource
+     from verdantrock_leads.multi_source.overture import OvertureSource
+     adapter={'google':GooglePlaces,'osm':OSMSource,'overture':OvertureSource}[kind](None)
+     monkeypatch.setattr(service,'database_path',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     service.search_source(config,load_provider_config(ROOT/'config'),'google_places' if kind=='google' else kind,request(),adapter=adapter)
+
+tests\test_lri_01.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:100: in search_source
+    path = database_path(config)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\review-red\...urce_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}),)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[diagnostic]" time="0.011"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'worker_execution_required'&#10;  Actual message: &quot;'NoneType' object has no attribute 'dataset_id'&quot;">kind = 'diagnostic'
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_old_diagnostic_hosts_deny0')
+
+    @pytest.mark.parametrize('kind',['diagnostic','metadata','trial','footer','supplemental'])
+    def test_old_diagnostic_hosts_deny_before_claim_or_file(kind,tmp_path):
+     if kind=='diagnostic':
+      from verdantrock_leads.b2b_sources.acra.diagnostic import execute_diagnostic
+      call=lambda:execute_diagnostic(None,None,None,None)
+     elif kind=='metadata':
+      from verdantrock_leads.b2b_sources.acra.metadata_diagnostic import execute_metadata_diagnostic
+      call=lambda:execute_metadata_diagnostic(None,tmp_path/'unclaimed')
+     elif kind=='trial':
+      from verdantrock_leads.multi_source.overture_controlled.trial import execute
+      call=lambda:execute(None)
+     elif kind=='footer':
+      from verdantrock_leads.multi_source.overture_controlled.metadata import check_metadata
+      call=lambda:check_metadata(None,None)
+     else:
+      from verdantrock_leads.multi_source.overture_controlled.supplemental import execute
+      call=lambda:execute(None)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AssertionError: Regex pattern did not match.
+E      Expected regex: 'worker_execution_required'
+E      Actual message: "'NoneType' object has no attribute 'dataset_id'"
+
+tests\test_lri_01.py:190: AssertionError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[metadata]" time="0.010"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'worker_execution_required'&#10;  Actual message: 'metadata_authorization_scope'">kind = 'metadata'
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_old_diagnostic_hosts_deny1')
+
+    @pytest.mark.parametrize('kind',['diagnostic','metadata','trial','footer','supplemental'])
+    def test_old_diagnostic_hosts_deny_before_claim_or_file(kind,tmp_path):
+     if kind=='diagnostic':
+      from verdantrock_leads.b2b_sources.acra.diagnostic import execute_diagnostic
+      call=lambda:execute_diagnostic(None,None,None,None)
+     elif kind=='metadata':
+      from verdantrock_leads.b2b_sources.acra.metadata_diagnostic import execute_metadata_diagnostic
+      call=lambda:execute_metadata_diagnostic(None,tmp_path/'unclaimed')
+     elif kind=='trial':
+      from verdantrock_leads.multi_source.overture_controlled.trial import execute
+      call=lambda:execute(None)
+     elif kind=='footer':
+      from verdantrock_leads.multi_source.overture_controlled.metadata import check_metadata
+      call=lambda:check_metadata(None,None)
+     else:
+      from verdantrock_leads.multi_source.overture_controlled.supplemental import execute
+      call=lambda:execute(None)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AssertionError: Regex pattern did not match.
+E      Expected regex: 'worker_execution_required'
+E      Actual message: 'metadata_authorization_scope'
+
+tests\test_lri_01.py:190: AssertionError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[trial]" time="0.041"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'worker_execution_required'&#10;  Actual message: &quot;'NoneType' object has no attribute 'check_approval'&quot;">kind = 'trial'
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_old_diagnostic_hosts_deny2')
+
+    @pytest.mark.parametrize('kind',['diagnostic','metadata','trial','footer','supplemental'])
+    def test_old_diagnostic_hosts_deny_before_claim_or_file(kind,tmp_path):
+     if kind=='diagnostic':
+      from verdantrock_leads.b2b_sources.acra.diagnostic import execute_diagnostic
+      call=lambda:execute_diagnostic(None,None,None,None)
+     elif kind=='metadata':
+      from verdantrock_leads.b2b_sources.acra.metadata_diagnostic import execute_metadata_diagnostic
+      call=lambda:execute_metadata_diagnostic(None,tmp_path/'unclaimed')
+     elif kind=='trial':
+      from verdantrock_leads.multi_source.overture_controlled.trial import execute
+      call=lambda:execute(None)
+     elif kind=='footer':
+      from verdantrock_leads.multi_source.overture_controlled.metadata import check_metadata
+      call=lambda:check_metadata(None,None)
+     else:
+      from verdantrock_leads.multi_source.overture_controlled.supplemental import execute
+      call=lambda:execute(None)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AssertionError: Regex pattern did not match.
+E      Expected regex: 'worker_execution_required'
+E      Actual message: "'NoneType' object has no attribute 'check_approval'"
+
+tests\test_lri_01.py:190: AssertionError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[footer]" time="0.014"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'worker_execution_required'&#10;  Actual message: &quot;'NoneType' object has no attribute 'model_dump'&quot;">kind = 'footer'
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_old_diagnostic_hosts_deny3')
+
+    @pytest.mark.parametrize('kind',['diagnostic','metadata','trial','footer','supplemental'])
+    def test_old_diagnostic_hosts_deny_before_claim_or_file(kind,tmp_path):
+     if kind=='diagnostic':
+      from verdantrock_leads.b2b_sources.acra.diagnostic import execute_diagnostic
+      call=lambda:execute_diagnostic(None,None,None,None)
+     elif kind=='metadata':
+      from verdantrock_leads.b2b_sources.acra.metadata_diagnostic import execute_metadata_diagnostic
+      call=lambda:execute_metadata_diagnostic(None,tmp_path/'unclaimed')
+     elif kind=='trial':
+      from verdantrock_leads.multi_source.overture_controlled.trial import execute
+      call=lambda:execute(None)
+     elif kind=='footer':
+      from verdantrock_leads.multi_source.overture_controlled.metadata import check_metadata
+      call=lambda:check_metadata(None,None)
+     else:
+      from verdantrock_leads.multi_source.overture_controlled.supplemental import execute
+      call=lambda:execute(None)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AssertionError: Regex pattern did not match.
+E      Expected regex: 'worker_execution_required'
+E      Actual message: "'NoneType' object has no attribute 'model_dump'"
+
+tests\test_lri_01.py:190: AssertionError</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_diagnostic_hosts_deny_before_claim_or_file[supplemental]" time="0.011"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'worker_execution_required'&#10;  Actual message: &quot;'NoneType' object has no attribute 'check_approval'&quot;">kind = 'supplemental'
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/review-red/test_old_diagnostic_hosts_deny4')
+
+    @pytest.mark.parametrize('kind',['diagnostic','metadata','trial','footer','supplemental'])
+    def test_old_diagnostic_hosts_deny_before_claim_or_file(kind,tmp_path):
+     if kind=='diagnostic':
+      from verdantrock_leads.b2b_sources.acra.diagnostic import execute_diagnostic
+      call=lambda:execute_diagnostic(None,None,None,None)
+     elif kind=='metadata':
+      from verdantrock_leads.b2b_sources.acra.metadata_diagnostic import execute_metadata_diagnostic
+      call=lambda:execute_metadata_diagnostic(None,tmp_path/'unclaimed')
+     elif kind=='trial':
+      from verdantrock_leads.multi_source.overture_controlled.trial import execute
+      call=lambda:execute(None)
+     elif kind=='footer':
+      from verdantrock_leads.multi_source.overture_controlled.metadata import check_metadata
+      call=lambda:check_metadata(None,None)
+     else:
+      from verdantrock_leads.multi_source.overture_controlled.supplemental import execute
+      call=lambda:execute(None)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):call()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    AssertionError: Regex pattern did not match.
+E      Expected regex: 'worker_execution_required'
+E      Actual message: "'NoneType' object has no attribute 'check_approval'"
+
+tests\test_lri_01.py:190: AssertionError</failure></testcase></testsuite></testsuites>

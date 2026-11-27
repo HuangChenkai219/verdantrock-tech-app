@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="4.508" timestamp="2026-11-17T23:50:45.828629+08:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_offline_osm_secondary_target_must_be_isolated" time="0.093"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\secondary-re...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_offline_osm_secondary_tar0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023F0921D6E0&gt;
+
+    def test_offline_osm_secondary_target_must_be_isolated(config,tmp_path,monkeypatch):
+     from verdantrock_leads.multi_source import service
+     from verdantrock_leads.worker.contracts import WorkerError
+     class Adapter:
+      def search(self,r):return trap()
+     (tmp_path/'leads.sqlite3').touch()
+     monkeypatch.setattr(service.sqlite3,'connect',trap)
+     # The unchanged provider config points at protected data/osm_leads.sqlite3.
+     with pytest.raises(WorkerError,match='protected_database'):
+&gt;     service.search_source(config,load_provider_config(ROOT/'config'),'osm',request(),adapter=Adapter())
+
+tests\test_lri_01.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\multi_source\service.py:130: in search_source
+    with sqlite3.connect(path) as con:
+         ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_offline_osm_secondary_tar0/leads.sqlite3'),)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:24: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_planning_cannot_claim_in_desktop_database" time="0.049"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\secondary-re...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+tmp_path = WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_planning_cannot_claim_in_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023F499AC640&gt;
+
+    def test_planning_cannot_claim_in_desktop_database(config,tmp_path,monkeypatch):
+     from verdantrock_leads.search_planning import executor
+     class Adapter:pass
+     (tmp_path/'windows-dev-profile.json').write_text('{}')
+     monkeypatch.setattr(executor,'RuleStore',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     executor.execute(None,config,None,{'provider':'osm'},adapter=Adapter())
+
+tests\test_lri_01.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\search_planning\executor.py:47: in execute
+    path=database_path(config);store=RuleStore(path,catalog,providers)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (WindowsPath('D:/Thoma/Codex files/verdantrock-tech-app/.pytest-tmp/lri-01/secondary-red/test_planning_cannot_claim_in_0/leads.sqlite3'), None, None)
+k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:24: Failed</failure></testcase></testsuite></testsuites>

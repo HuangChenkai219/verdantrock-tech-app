@@ -1,0 +1,176 @@
+{
+  "date": "2026-11-19",
+  "task": "D22-BUILD-UNBLOCK",
+  "kind": "APPENDED_USER_NATIVE_TOOL_QUERY",
+  "source_type": "USER_PROVIDED_SCREENSHOTS",
+  "raw_json_available": false,
+  "not_a_full_json_transcription": true,
+  "captured_at_visible": "2026-11-19T00:52:29.5721476+08:00",
+  "powershell": "5.1.26100.9818",
+  "human_medium_rid8192": "PASS - inherited accepted evidence, not repeated",
+  "query_completed": "PASS",
+  "observed_tool_count": 5,
+  "observed_tools": [
+    {
+      "name": "node.exe",
+      "version": "24.16.0",
+      "signature": "Valid",
+      "signer": "OpenJS Foundation",
+      "scope": "candidate reuse; full npm/tool closure not yet accepted"
+    },
+    {
+      "name": "npm-cli.js",
+      "signature": "NotSigned",
+      "scope": "script; check distribution provenance, not automatic malicious finding"
+    },
+    {
+      "name": "npm.cmd",
+      "signature": "UnknownError",
+      "scope": "wrapper; no automatic vulnerability conclusion"
+    },
+    {
+      "name": "hermes/git/usr/bin/link.exe",
+      "signature": "NotSigned",
+      "scope": "not accepted as Microsoft MSVC linker; not executed"
+    },
+    {
+      "name": "Windows PowerShell/powershell.exe",
+      "signature": "Valid",
+      "signer": "Microsoft Windows"
+    }
+  ],
+  "not_detected_in_requested_scope": [
+    "rustc",
+    "cargo",
+    "MSVC cl/link",
+    "Windows SDK rc",
+    "Visual Studio instances"
+  ],
+  "computer_wide_absence_proven": false,
+  "visual_studio_instances_visible": [],
+  "directories": {
+    "independent_build_root_exists": false,
+    "user_cargo_registry_exists": false,
+    "user_npm_cache_exists": true,
+    "original_project_cargo_and_npm_cache_label": "Low"
+  },
+  "toolchain_preparation": "BLOCKED - qualified toolchain/package provenance and preparation approval incomplete",
+  "release_build": "NOT RUN",
+  "candidate_exe": null,
+  "images": [
+    {
+      "source": "C:\\Users\\Thoma\\AppData\\Local\\Temp\\codex-clipboard-154601e6-ab88-4292-b405-a4d0a369b18b.png",
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-1.png",
+      "bytes": 224147,
+      "sha256": "f301b5bcb2d11e67c1a656a38f5de6d39eb791d317ab13fedcb3ec55186a02c4"
+    },
+    {
+      "source": "C:\\Users\\Thoma\\AppData\\Local\\Temp\\codex-clipboard-fcd2445b-615e-42e1-a25e-f0140fa101f2.png",
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-2.png",
+      "bytes": 273726,
+      "sha256": "07109e233adccce3a020ff47c2459208bfebbf65ce8ae13964891a2078a71a5e"
+    },
+    {
+      "source": "C:\\Users\\Thoma\\AppData\\Local\\Temp\\codex-clipboard-6a52a297-e317-44f9-9b64-92a8cebc36a0.png",
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-3.png",
+      "bytes": 203716,
+      "sha256": "7cc723b7ed551ac5ed9c14ecc840cc0f4542da5881e2b313fec7a375c0345744"
+    },
+    {
+      "source": "C:\\Users\\Thoma\\AppData\\Local\\Temp\\codex-clipboard-3cb61124-cd81-4cf4-8f69-6e7db979cfe5.png",
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-4.png",
+      "bytes": 51977,
+      "sha256": "a338eccb057f20af19b28f450c3d71ec520df0117bd3e8327b8cdab77534f38a"
+    }
+  ],
+  "official_sources": [
+    "https://rust-lang.org/install",
+    "https://rust-lang.github.io/rustup/installation/windows-msvc.html",
+    "https://v2.tauri.app/start/prerequisites/",
+    "https://learn.microsoft.com/en-us/visualstudio/install/create-an-offline-installation-of-visual-studio?view=vs-2022"
+  ],
+  "fixed_rust_manifest_query": {
+    "url": "https://static.rust-lang.org/dist/channel-rust-1.99.1.toml",
+    "web_tool_result": "not accessible",
+    "system_python_result": "WinError10013 before HTTP response; no payload downloaded",
+    "official_version_availability": "UNKNOWN",
+    "no_escalation_or_retry": true
+  },
+  "protection": {
+    "seven_original_databases_and_opaque_host_unchanged": true,
+    "no_identity_or_security_descriptor_operations": true,
+    "production_source_dependencies_unmodified_by_this_task": true,
+    "historical_reports_and_evidence_not_rewritten": true
+  },
+  "checks": {
+    "plan_local_links": 6,
+    "original_catalog_index_consistent": true,
+    "original_doc_renderers_only": true,
+    "full_dynamic_inventory": "NOT RUN",
+    "pytest": "NOT RUN"
+  },
+  "git_before": {
+    "branch": "main",
+    "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "staged": "",
+    "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "tracked": 56,
+    "untracked": 1447
+  },
+  "git_after": {
+    "branch": "main",
+    "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "staged": "",
+    "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "tracked": 56,
+    "untracked": 1452
+  },
+  "changed_documents": [
+    "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md",
+    "docs/coverage/features.json",
+    "docs/coverage/SOURCE_MAP.json"
+  ],
+  "note": "Supplement only. No new acceptance task; old formal report and old verification retained. No new download/install/execution authorization inferred from screenshots.",
+  "delivery_files": [
+    {
+      "path": "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md",
+      "sha256": "b99dcc40a67a49eac16c83ae9bd708c1abb36e02023809520147afa78b54ae8b",
+      "bytes": 22573
+    },
+    {
+      "path": "docs/coverage/features.json",
+      "sha256": "b643cd5a5958db9f9e656d6b9e54e5326117223ce6b648e19fa459aab370473b",
+      "bytes": 2143578
+    },
+    {
+      "path": "docs/coverage/SOURCE_MAP.json",
+      "sha256": "9c2871d9d498daae5f4762898a988a3e72d96b2c48c6b5321d71561caab15bc9",
+      "bytes": 690575
+    },
+    {
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-1.png",
+      "sha256": "f301b5bcb2d11e67c1a656a38f5de6d39eb791d317ab13fedcb3ec55186a02c4",
+      "bytes": 224147
+    },
+    {
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-2.png",
+      "sha256": "07109e233adccce3a020ff47c2459208bfebbf65ce8ae13964891a2078a71a5e",
+      "bytes": 273726
+    },
+    {
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-3.png",
+      "sha256": "7cc723b7ed551ac5ed9c14ecc840cc0f4542da5881e2b313fec7a375c0345744",
+      "bytes": 203716
+    },
+    {
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-4.png",
+      "sha256": "a338eccb057f20af19b28f450c3d71ec520df0117bd3e8327b8cdab77534f38a",
+      "bytes": 51977
+    },
+    {
+      "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/register_receipt.py",
+      "sha256": "a2bd14c45b4cedec586fe1fd39eeab2de99b068ffdf5ec1b5aef379b9f0e551e",
+      "bytes": 8361
+    }
+  ]
+}

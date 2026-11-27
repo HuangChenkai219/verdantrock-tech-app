@@ -52,11 +52,23 @@ class Worker:
         self.heartbeat_seconds=heartbeat_seconds;self.stop=stop_event or threading.Event()
         self.before_poll=before_poll
 
-    def run_once(self):
-        self.service.recover()
-        run=self.service.claim(self.worker_id,lease_seconds=self.lease_seconds)
+    def run_once(self, *, execution_id=None, resume_observed=False):
+        from .acra_pilot import FilteredDownloadTransport
+        adapter=getattr(getattr(self.service,'provider_registry',None),'adapter',None)
+        transport=getattr(adapter,'transport',None)
+        if (type(transport) is FilteredDownloadTransport or getattr(adapter,'observed_pilot',None)
+                or resume_observed) and execution_id is None:
+            raise WorkerError('real_network_disabled')
+        if execution_id is None:
+            self.service.recover()
+            run=self.service.claim(self.worker_id,lease_seconds=self.lease_seconds)
+        else:
+            if self.stop.is_set():return False
+            options={'resume_observed':True} if resume_observed else {}
+            run=self.service.claim(self.worker_id,lease_seconds=self.lease_seconds,execution_id=execution_id,**options)
         if not run:return False
         context=ExecutionContext(self.service,run,self.stop);done=threading.Event()
+        context.resume_observed=resume_observed
         def beat():
             while not done.wait(self.heartbeat_seconds):
                 try:self.service.heartbeat(run['execution_id'],run['lease_token'],lease_seconds=self.lease_seconds)
@@ -113,6 +125,10 @@ class Worker:
         return ResultEnvelope('completed',spec.fixture_steps)
 
     def serve(self,*,poll_seconds=.5,max_seconds=None):
+        from .acra_pilot import FilteredDownloadTransport
+        registry=getattr(self.service,'provider_registry',None)
+        if type(getattr(getattr(registry,'adapter',None),'transport',None)) is FilteredDownloadTransport:
+            raise WorkerError('real_network_disabled')
         if not .05<=poll_seconds<=60 or max_seconds is not None and max_seconds<=0:raise WorkerError('invalid_input')
         start=time.monotonic();executed=0
         while not self.stop.is_set() and (max_seconds is None or time.monotonic()-start<max_seconds):

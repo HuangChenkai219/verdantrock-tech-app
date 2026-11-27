@@ -137,6 +137,8 @@ def validate_admission(campaign,admission):
 
 
 def execute(campaign,*,admission=None,sender=None,network_confirmed=False):
+    from ..types import legacy_network_client
+    if legacy_network_client(sender):raise TrialError('worker_execution_required')
     campaign.check_approval(campaign.approval)
     if not campaign.approval.synthetic and network_permission(explicitly_authorized=network_confirmed)!='explicitly_authorized':
         raise TrialError('network_prohibited')

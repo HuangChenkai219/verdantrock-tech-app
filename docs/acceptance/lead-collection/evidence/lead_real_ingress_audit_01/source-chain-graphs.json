@@ -1,0 +1,1014 @@
+{
+  "task": "LEAD-REAL-INGRESS-AUDIT-01",
+  "graphs": [
+    {
+      "source": "overture",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "SourceWorkspace / controlled collection and file panels",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "真实 STAC/S3 代码；受控本地/Range 代码",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "adapt_overture → PlaceRecord → Candidate；逐记录许可/版本",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "离线 compiled fixture；通用真实网络没有被当前 ExecutionFence 接纳",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "旧路径已有5行；当前 BusinessIngress 不接真实 Overture；需受控地点写入权威",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "OvertureMapBridge + map_places；受字段许可/同工作区约束",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "当前合格 Places 资产、精确请求计量、真实 Worker 与目标绑定"
+    },
+    {
+      "source": "osm",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "SourceWorkspace / controlled collection and file panels",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "真实 Overpass POST；本地 OSM/PBF 接收/解析",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "OSM type/id/version/坐标 → Candidate；要素≠公司",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "OsmPackageRegistry 已接原 Worker；合格真实 SG 包尚缺",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "旧独立 ODbL 库27；OsmIngress 合成/隔离许可包事务已实现",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "MapBridge/StoredPlaces + 国家及ODbL投影",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "新授权的有界成功响应或合格PBF包，原Key账本和回执"
+    },
+    {
+      "source": "google_places",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "SourceWorkspace / controlled collection and file panels",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "Text Search POST + Details GET；Field Mask/分页/上限",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "Candidate 可短暂表达字段；本地仅持久化允许的Place ID",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "未发现当前治理真实 Google transport/registry 完整接线",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "IDs-only；无已获证据的通用CRM内容入库权利",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "来源诊断/历史账本；不能用38个ID冒充38家线索",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "当前凭据/Billing/额度/条款/允许存储字段均需新验证"
+    },
+    {
+      "source": "sg_acra",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "SourceWorkspace / controlled collection and file panels",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "Filtered真实链路；Datastore真实GET但严格Schema失败；CSV为人工提供",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "UEN/Local Company/活跃状态/SSIC精确规则/RightsGrant；不证明实际工厂",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "Retained/Received/Csv/OwnerCsvRegistry 已有；实际批准的当前CSV闭环未完成",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "D8真实保留数据2候选、1目标receipt；isolated_business且production_authorized=false",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "登记候选/证据/复核/CSV/Owner；D8有历史Windows回读",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "当前Owner/来源权利/合格原始包与正式目标授权，不是再写一套CSV解析器"
+    },
+    {
+      "source": "amap",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "baidu_maps",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "cn_registry",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "my_cidb",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "id_ahu",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "vn_registry",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "th_dbd",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "kompass",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "opencorporates",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "foursquare",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "dnb",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    },
+    {
+      "source": "uk_companies_house",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Research/catalog only; executable UI not verified",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "provider",
+          "label": "仅研究目录/禁用候选；未发现该来源可执行 Provider",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "normalize",
+          "label": "无该来源已验证字段映射",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "worker",
+          "label": "无该来源运行适配器证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "target",
+          "label": "无端到端入库证据",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        },
+        {
+          "id": "readback",
+          "label": "可能有研究/草稿信息；不是可用开关或真实采集",
+          "evidence_scope": "Static implementation / historical evidence; see capability matrix"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "ui",
+          "to_node": "provider",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "provider",
+          "to_node": "normalize",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "normalize",
+          "to_node": "worker",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "worker",
+          "to_node": "target",
+          "status": "Must not infer current execution from static edges"
+        },
+        {
+          "from_node": "target",
+          "to_node": "readback",
+          "status": "Must not infer current execution from static edges"
+        }
+      ],
+      "unproven_boundary": "产品/条款/授权/凭据/API合同及最小Adapter尚缺"
+    }
+  ],
+  "rendering": "Each source has an explicit six-stage directed path; unresolved paths are labelled, not claimed as working"
+}

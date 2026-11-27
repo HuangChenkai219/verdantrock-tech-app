@@ -18,6 +18,7 @@ from uuid import UUID
 
 from ..api.auth import ApiError, Principal
 from ..lead_collection.contracts import fingerprint
+from ..legacy_archive import RETIRED, is_d22_archive
 from .service import digest
 from .standing_contracts import STANDING_ACTIONS
 
@@ -71,6 +72,8 @@ def _unprotect(data: bytes, entropy: bytes) -> bytes:
 def load_host_binding(workspace: Path) -> HostBinding:
     """Load only the fixed, current-Windows-user DPAPI host binding."""
     workspace = Path(workspace).resolve(strict=True)
+    if is_d22_archive(workspace):
+        raise ValueError(RETIRED)
     path = workspace/'owner-host.json'
     if path.is_symlink() or path.resolve() != path or path.stat().st_size > 16384:
         raise ValueError('owner_host_path_denied')
@@ -134,7 +137,8 @@ def _date(value):
 
 class OwnerRuntime:
     def __init__(self, service, host_binding: HostBinding, business=None, *,
-                 policy_document_sha256, code_sha256, clock=None, standing_manifests=()):
+                 policy_document_sha256, code_sha256, clock=None, standing_manifests=(),
+                 local_identity_enabled=True):
         if not all(HEX.fullmatch(v) for v in (policy_document_sha256, code_sha256)):
             raise ValueError('owner_policy_binding_invalid')
         if not service.path.is_relative_to(host_binding.workspace_path):
@@ -144,6 +148,7 @@ class OwnerRuntime:
         self.business = business
         self.policy_document_sha256 = policy_document_sha256
         self.code_sha256 = code_sha256
+        self.local_identity_enabled = local_identity_enabled
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.standing = None
         if standing_manifests:
@@ -233,6 +238,8 @@ class OwnerRuntime:
         return row
 
     def control(self, body, signature, raw_body, bearer=None):
+        if is_d22_archive(self.host_binding.workspace_path):
+            raise ApiError(RETIRED, 403)
         if (not isinstance(raw_body,bytes) or len(raw_body)>65536
                 or not isinstance(signature,str) or not HEX.fullmatch(signature)
                 or not hmac.compare_digest(signature, sign_control(self.host_binding,raw_body))):
@@ -268,6 +275,8 @@ class OwnerRuntime:
         action = body['action']
         if not isinstance(action,str) or not isinstance(body['payload'],dict):
             raise ApiError('invalid_input',422)
+        if not self.local_identity_enabled and action in {'enroll', 'reauth'}:
+            raise ApiError('owner_local_identity_disabled', 403)
         standing_action = action in STANDING_ACTIONS
         if standing_action:
             if self.standing is None: raise ApiError('standing_unconfigured',503)

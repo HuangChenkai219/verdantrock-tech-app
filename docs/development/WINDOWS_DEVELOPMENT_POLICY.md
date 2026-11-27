@@ -6,25 +6,29 @@
 
 | 模式 | 入口和身份 | 存储及授权 |
 | --- | --- | --- |
-| `DEV_LOCAL` | 双击 `desktop/scripts/launch-windows-dev.cmd`。本机开发 API 使用隔离 fixture 员工。自主采集通过单独的 SG/MY 合成执行身份，只供采集控制接口使用。 | 首次生成空线索、OSM、CRM、研发和管理测试库，再次启动复用。Worker 只处理经自主控制器登记且符合当前委托的合成运行，旧队列保留只读。真实来源接收写入、发布服务、Owner 宿主和业务入库继续关闭。 |
+| `DEV_LOCAL` | 双击 `desktop/scripts/launch-windows-dev.cmd`。本机开发 API 以 Windows 登录用户识别唯一 DEV_LOCAL Owner，沿用原开发 admin UUID。SG/MY 合成执行通过原有内部执行身份，仅供采集控制使用。 | 初始化后复用独立的线索、OSM、CRM、研发及管理工作区。Worker 处理合成运行并受原委托约束，旧队列保留只读，真实来源与业务入库保持关闭。 |
 | `DEV_REAL_SOURCE` | 使用对应 Provider 的现有受控接收或经批准的试验入口。先确认独立外部凭据、许可、适用范围及额度。 | 独立来源隔离接收区保存来源、许可、质量与审计。每次运行绑定授权及数据版本。仅在现行权限和已实现执行入口都满足时重复使用常设授权。旧单次许可沿用原义。 |
-| `BUSINESS_CONTROLLED` | 原有受控服务和可信 Windows Owner 身份。Owner 管理入口使用 `scripts/d22_windows.py` 所属的 D22 工作区。 | 真实封存、Worker 业务写入、销售资格和客户转换各有独立准入。使用原事务、幂等、去重、回滚、审计和撤权。正式数据库与发布保持既有授权边界。 |
+| `BUSINESS_CONTROLLED` | 原有受控服务。开发阶段只使用 DEV_LOCAL 管理开发 Owner。正式业务入口和部署须按原批准流程确定。 | 真实封存、Worker 业务写入、销售资格和客户转换各有独立准入。使用原事务、幂等、去重、回滚、审计和撤权。正式数据库与发布保持既有授权边界。 |
 
 三个名称描述入口、身份、存储和授权的组合。默认启动器只识别 `config/windows_dev.json` 的 `DEV_LOCAL`，不接受真实模式或工作区参数。历史工作区不会自动接纳、标记或升级。调度、联网和正式写入继续由服务端实际装配、有效授权和权限决定。
 
 ## Windows 启动与构建
 
-双击 `desktop/scripts/launch-windows-dev.cmd`。启动器验证项目 Python、开发 EXE 的 SHA256、所属工作区和监听进程，再检查本机 API、lead/Worker 契约和隔离 admin 会话。可见桌面窗口出现后结束启动检查。最后一次启动记录位于 `data/test_tmp/windows-dev-launch.json`，所属 API 和 Worker 日志继续由原工作区管理器保存。关闭窗口后后台可复用。仅调试后台时运行 `./.venv/Scripts/python.exe -I -X utf8 scripts/windows_dev.py --prepare-only`。
+日常只使用一个 DEV_LOCAL 主窗口及 `desktop/scripts/launch-windows-dev.cmd`。无参数默认 SAFE_START，`worker-enabled` 是显式隔离开发模式。系统设置 → 线索采集包含 ACRA C 数据使用权审阅，原生确认仍由 Windows 提供。历史 `launch-d*.ps1` 等脚本用于追溯或专项隔离验收。活动 EXE 由现有配置的路径与 SHA256 决定。新版通过安全启动验证后切换，上一版及其配置快照作为回退依据。
 
-D24 首次更新在同一工作区追加合成配置与限期离线委托，原计划和历史保留。新建任务的默认外部请求和费用上限为零。关闭自动只阻止后续自动时隙；停止任务和查询旧运行从采集任务页进入。
+双击 `desktop/scripts/launch-windows-dev.cmd`。启动器验证项目 Python、开发 EXE 的 SHA256、所属工作区和监听进程，再检查本机 API、lead/Worker 契约和 DEV_LOCAL Owner 管理会话。可见桌面窗口出现后结束启动检查。最后一次启动记录位于 `data/test_tmp/windows-dev-launch.json`，所属 API 和 Worker 日志继续由原工作区管理器保存。关闭窗口后后台可复用。仅调试后台时运行 `./.venv/Scripts/python.exe -I -X utf8 scripts/windows_dev.py --prepare-only`。
 
-日常代码和构建输出继续留在现有工作区。重建 `DEV_LOCAL` EXE 后先核对源码、构建输出和摘要，更新 `config/windows_dev.json` 中的本地开发摘要。这个摘要用于检测开发产物漂移，既不授予真实 Owner 身份，也不替代 D22 的 DPAPI 宿主绑定。未修改 Workbuddy 原模板及其设计语言。
+D24 合成配置继续使用原 Worker。日常启动器在原默认委托自然到期后为新合成任务续发同范围委托，外部请求及费用上限为零。手工撤销继续有效，已有任务保留原委托、运行和回执。关闭自动只阻止后续自动时隙；停止任务和查询旧运行从采集任务页进入。
+
+日常启动器按 `config/windows_dev.json` 中的路径及 SHA256 加载 `desktop/artifacts/windows/dev-local/verdantrock-desktop.exe`。重建时沿用项目 Tauri `--debug --no-bundle`，在独立目录构建并完成原生验收后再更新开发包及摘要。[原生构建与启动验收](../acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md)
 
 D22 的 `RID 4096` 已追到工作区继承的 Low 文件标签。Explorer 即使是 Medium，低标签 Python 或 EXE 仍会以 Low 运行。`DEV_LOCAL` 允许原隔离上下文打开应用，因为该配置不装配真实 Owner。涉及真实身份的构建，应由本人在正常 Windows 用户上下文下，从已审阅源码和可信依赖在普通用户受保护位置构建。记录 EXE 摘要和完整性，按既有宿主契约处理绑定，再由本人验证凭据。普通用户构建位置须与 Low 可写的开发目录分离。仅当受信单个产物确实需要更正标签并通过变更审查时，才考虑最小范围变更。
 
 ## 单一管理员体验
 
-日常隔离开发由本机 fixture 员工提供必要模块权限。真实 Owner 一次登记后持久化，后续使用有期限的 DPAPI 会话，过期执行续验。D22 当前有效会话一小时，敏感操作的新鲜验证窗口五分钟。同一有效窗口内复用 Windows 验证，每项敏感业务决定仍确认自己的对象和权限。已有签名、一次性挑战、SID/EXE 绑定、RBAC、审计、撤权和外部独立审核要求继续由原服务执行。本轮复用这些行为，不更改 TTL、政策摘要算法、敏感动作分类或历史绑定。模拟 Owner 留在隔离测试，不具备真实授权能力。
+DEV_LOCAL 首次启动先备份本地 Management 数据库，使用当前 Windows TokenUser 派生的工作区绑定登记 Owner，并沿用原 admin 的 UUID 和本地管理权限。后续启动校验相同 Windows 用户，复用或按原规则签发有期限的会话，并自动进入工作台。显式注销会撤销当前会话，保留退出状态直至关闭窗口并用日常入口重开。[首次登记验收](../acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md) · [原生验收](../acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md)
+
+D22 状态为 `LEGACY_RETIRED / READ_ONLY_ARCHIVE`。保留原目录、数据库、Host、EXE 和审计。旧入口提示使用 DEV_LOCAL，历史记录通过只读核验访问。开发工作区之间不建设跨工作区签发通道。Owner 身份、来源权利、具体执行授权、预算及实际执行分别验证。[GLOBAL-07 验收](../acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_ACCEPTANCE_REPORT.md)
 
 ## 常设来源授权设计
 

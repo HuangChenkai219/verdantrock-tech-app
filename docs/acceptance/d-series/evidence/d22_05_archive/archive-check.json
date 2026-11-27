@@ -1,0 +1,1838 @@
+{
+  "status": "CONDITIONAL",
+  "scope": "Retrospective document archival checks only; original D22-05 not rerun",
+  "original_acceptance": "CONDITIONAL",
+  "report_and_archived_data_consistency": "PASS",
+  "catalog_and_original_index_renderer": "PASS",
+  "source_checksum_cross_reference_count": 11,
+  "pe_pdb_guid_age_cross_reference": "PASS",
+  "asset_counts_preserved": "10 byte matches; HTML not identical; no browser test",
+  "existing_files_outside_allowed_doc_changes_preserved": "PASS",
+  "preserved_input_files": 24,
+  "changed_existing_paths": [
+    "docs/coverage/features.json",
+    "docs/acceptance/catalog.json",
+    "docs/acceptance/INDEX.md",
+    "docs/coverage/SOURCE_MAP.json",
+    "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md"
+  ],
+  "inverse_patch_matches_original_catalog_and_features_sha": "PASS",
+  "business_feature_states_unchanged": true,
+  "deterministic_document_derivatives": "PASS",
+  "historical_live_inventory_and_check_result_unchanged": true,
+  "full_dynamic_feature_inventory": "NOT RUN",
+  "original_D22_PE_PDB_DLL_MIC_or_identity_checks_repeated": false,
+  "full_md_requirement_registration": {
+    "status": "FAIL",
+    "preexisting_unregistered_paths": [
+      "VERDANTROCK_PROJECT_MASTER_PLAN.md",
+      "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md"
+    ]
+  },
+  "acceptance_report_location": {
+    "status": "PASS",
+    "reports_found": 115
+  },
+  "task_document_legacy_scope": {
+    "status": "FAIL",
+    "preexisting_violations": [
+      "VERDANTROCK_PROJECT_MASTER_PLAN.md"
+    ],
+    "checker_and_historical_allowlist_unchanged": true
+  },
+  "attempts": [
+    {
+      "id": "ARCHIVE-DOC-01",
+      "status": "FAIL",
+      "reason": "Initial inverse-patch check assumed LF JSON and old INDEX signature equal to old actual INDEX SHA; CRLF and pre-existing signature difference observed",
+      "scope": "archive verifier, not E2",
+      "retained_in_original_conversation": true
+    },
+    {
+      "id": "ARCHIVE-DOC-02",
+      "status": "PASS",
+      "reason": "Untouched pre-change SOURCE_MAP supplied previous INDEX mapping; inverse reconstructed exact original catalog/features byte SHA with CRLF"
+    },
+    {
+      "id": "ARCHIVE-DOC-03",
+      "status": "FAIL",
+      "reason": "Full requirement registration found two pre-existing M0 documents not registered; remains unresolved, not waived"
+    },
+    {
+      "id": "ARCHIVE-DOC-04",
+      "status": "PASS",
+      "reason": "D22-05 own mapping/data/index/links and original pure document renderer checked separately; no global coverage PASS claimed"
+    }
+  ],
+  "protection_method": "This archival operation compares existing documentary hashes, Git index and business-source diff only. It does not rehash/reinspect E2/PDB/Host/databases as a new D22-05 test.",
+  "original_screenshots_preserved": true,
+  "old_D22_M0_reports_and_MASTER_AGENTS_preserved": true,
+  "git_before": {
+    "branch": "main",
+    "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "status_sha256": "a5f8c8c4921c03ebe7fbbfdd379e54504c18510116d4763be6a6f2895df6d176",
+    "tracked": 56,
+    "untracked": 1458,
+    "staged": "",
+    "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "files": {
+      "AGENTS.md": "b64bc20f600d68c8d4a9e6f4ba10ef0b29f7efcdef030db33e22c72b903c0bf9",
+      "VERDANTROCK_PROJECT_MASTER_PLAN.md": "6c7ebb25d2e99b19994a3bead80ea0980b8132928d1e2e43f40ceae107275d85",
+      "tools/doc_archive/archive.py": "5a5e9da1610df9566a069c2663ac197afd316407eba49560bf481776d7233f4a",
+      "tools/doc_archive/task_documents.py": "a9f21baee7feaa90d11ca5c0a12ad955483214871bf09a19c210187b7a9dcffe",
+      "scripts/feature_coverage.py": "327cffeab518069711585cec553d11bd1a67516b0ad69f9df842564c05fd3ca4",
+      "docs/coverage/features.json": "b643cd5a5958db9f9e656d6b9e54e5326117223ce6b648e19fa459aab370473b",
+      "docs/coverage/inventory.json": "97ddd72c7c72820e700ff59aa19d10579b503a27530f5c00570d47841fa5f726",
+      "docs/coverage/check-result.json": "c95d575caf2a9ff42b962fc7cd8d2ca41d73501e6a84643a125c4a1f453e733a",
+      "docs/acceptance/catalog.json": "c8a4b14efbe95bfda18bf83f9cec59a2dcf2260bcf0840cccfa0cc7a73150459",
+      "docs/acceptance/INDEX.md": "a8417d25d9b325661b4c6cdd7069956d713a434e2f460f4ad1d5a06c4ad1cfd6",
+      "docs/coverage/SOURCE_MAP.json": "9c2871d9d498daae5f4762898a988a3e72d96b2c48c6b5321d71561caab15bc9",
+      "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md": "a0c9fefa85f8faea272dd60750ba8ce2b95fae5a9c2f3565d24e3a86c04a4fac",
+      "docs/acceptance/d-series/D22-01_ACCEPTANCE_REPORT.md": "efc71a508ba4ec984a047b94c6c03b5fce69a1e67ee5d2347848a879185da353",
+      "docs/acceptance/d-series/D22-02_EXE_RECOVERY_ACCEPTANCE_REPORT.md": "cbd9872d55132e5c8583c2f735c279d82c126c5d55087fabdaf203cc73aff8d5",
+      "docs/acceptance/d-series/D22-03_ACCEPTANCE_REPORT.md": "4665c49d93a8398a1366c1969f912c75fd2b760372aad923ad3a1330332712aa",
+      "docs/acceptance/d-series/D22-03_EXACT_REBIND_PLAN.md": "b68e021b9b9389311f831178d1fd47e8c156f084c25b7b1b133d3552b269aa81",
+      "docs/acceptance/d-series/D22-03_STARTUP_WRITE_SCOPE.md": "ada31e02242bfab70cdb634357ae2936d10acb330c14cc99176643e53dab9fd8",
+      "docs/acceptance/d-series/D22-03_TRUSTED_RUNTIME_PLAN.md": "95b8bbe1ceb5cacba8e8d0d2fb0362266972c8b6a0fbb5f708338bc686e1df36",
+      "docs/acceptance/d-series/D22-BUILD-UNBLOCK_ACCEPTANCE_REPORT.md": "30c489f6297c78efbe80dba541b3fe125f9e9ed603da9f8654b1fa896db31047",
+      "docs/acceptance/d-series/D22_ACCEPTANCE.md": "4491eb612b79db3ba10ffdd517b92fe5e80b8d09fe27082c7bc9eaf02831612b",
+      "docs/acceptance/d-series/D22_FIX_ACCEPTANCE.md": "e76a53a193a19cd67cc38b4ec056333188fc77901ce0931596ef93ec33938444",
+      "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md": "b99dcc40a67a49eac16c83ae9bd708c1abb36e02023809520147afa78b54ae8b",
+      "docs/acceptance/d-series/D22_RELEASE_CANDIDATE_BUILD_REPORT.md": "ba5b2793fa4a2313ef7a7c560eb6968342f8cf90f38bfb28fd7f57815e5dad13",
+      "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md": "9d8bb1cc0b53d223ff83d25feda28e7173a2643c20ff0a787e4f66b4db28c6ab",
+      "docs/acceptance/d-series/evidence/d22_medium_build/manual-medium-powershell.png": "dd78b0f2de0d87d05b07d0fd3c7e0838ab89066038cfda6f4010fa71550240c3",
+      "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-1.png": "f301b5bcb2d11e67c1a656a38f5de6d39eb791d317ab13fedcb3ec55186a02c4",
+      "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-2.png": "07109e233adccce3a020ff47c2459208bfebbf65ce8ae13964891a2078a71a5e",
+      "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-3.png": "7cc723b7ed551ac5ed9c14ecc840cc0f4542da5881e2b313fec7a375c0345744",
+      "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-4.png": "a338eccb057f20af19b28f450c3d71ec520df0117bd3e8327b8cdab77534f38a"
+    },
+    "business_diff_sha256": "d3d549007f6ffdcfe155b6ef250a68bb1baa883f6ab0f6b59ca148d43a07c7a1"
+  },
+  "git_after": {
+    "branch": "main",
+    "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+    "tracked": 56,
+    "untracked": 1461,
+    "staged": "",
+    "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+    "business_diff_sha256": "d3d549007f6ffdcfe155b6ef250a68bb1baa883f6ab0f6b59ca148d43a07c7a1"
+  },
+  "new_files": [
+    "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+    "docs/acceptance/d-series/evidence/d22_05_archive/source-records.json",
+    "docs/acceptance/d-series/evidence/d22_05_archive/archive-check.json"
+  ],
+  "modified_files": [
+    "docs/acceptance/catalog.json",
+    "docs/acceptance/INDEX.md",
+    "docs/coverage/features.json",
+    "docs/coverage/SOURCE_MAP.json",
+    "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md"
+  ],
+  "deleted": [],
+  "moved": [],
+  "commits_created": 0,
+  "next_task_started": false,
+  "local_links": {
+    "status": "PASS",
+    "checked": 330,
+    "broken": [],
+    "links": [
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "evidence/d22_05_archive/source-records.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "D22_FIX_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "D22-03_EXACT_REBIND_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "D22-03_TRUSTED_RUNTIME_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "D22_MEDIUM_BUILD_RECOVERY_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "evidence/d22_medium_build/manual-medium-powershell.png",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "evidence/d22_medium_build/manual-tool-discovery-20261119/receipt.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "../../../desktop/src-tauri/src/owner.rs",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "../../../desktop/src-tauri/src/main.rs",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "../../../desktop/src/api/OwnerGovernancePanel.tsx",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "../../../desktop/src/api/owner.ts",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "url": "evidence/d22_05_archive/archive-check.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "catalog.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.0_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_1_D1_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_1_D1_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_3_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4A_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4B_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4C_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4C1_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_5_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D10_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D11_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D12_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D13_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D14_ACCEPTANCE.before-execution.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D14_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D15_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D16_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D17_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D18_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D19_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/report-before-identity-fix.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D2_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D20_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D21_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22_FIX_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D23_AUDIT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D24_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D25_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26_BASELINE_AUDIT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.3_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.4_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.5_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.5_FINAL_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.5.1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.5.2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.5.3_UNIFIED_AUDIT_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.0_PREIMPLEMENTATION_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.2_FINAL_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.2_FIX_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.3.1_CROSS_STORE_AUDIT_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.3.2_FINAL_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D26.6.3.3_FINAL_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D3_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D4_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D5_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D6_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D7_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D8_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D9_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_SUPPLEMENTAL_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK3_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK3_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK3_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK3_3_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK4_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_1_DIAGNOSTIC_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_10_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_11_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_12_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_12_FINAL_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_4_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_5_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_6_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_7_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_8_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_9_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/ACRA_CSV_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M2_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_1_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_SECURITY_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_1_SECURITY_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M4_LITE_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/WINDOWS_DEVELOPMENT_ACCEPTANCE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/AUDIT_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/ARCHITECTURE_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R2_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-00_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3_BUILD_PROVENANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3_BUILD_REPRODUCIBILITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-02_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-03_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-04_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-04-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-STRATEGY-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-04-02_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LEAD-REAL-INGRESS-AUDIT-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LRI-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LRI-02_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LRI-02_OWNER_AUTHORIZATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-02_EXE_RECOVERY_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-03_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22_RELEASE_CANDIDATE_BUILD_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-BUILD-UNBLOCK_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-05_ACCEPTANCE_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/DEFERRED_ISSUES_REGISTER.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/DESKTOP_SHELL_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/DEVELOPMENT_SEQUENCE_AND_NEXT_TASK.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LEAD_MVP_DELIVERY_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LEAD_MVP_GAP_ANALYSIS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_1_LOCAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_1_SOURCE_READINESS_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_1_TRIAL_EXECUTION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_2_MINIMAL_OUTPUT_PROTOCOL.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_2_NEXT_ACTION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_2_SOURCE_ADMISSION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_1_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_1_LIVE_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_1_LOCAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_1_TRANSPORT_BUDGET_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_1_AUTHORIZATION_DRAFT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_1_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_1_LOCAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_1_NEXT_DECISION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_ASSET_LOCATION_RESOLUTION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_ASSET_SELECTION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_AUTHORIZATION_COMPLETION_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_AUTHORIZATION_FINAL_CHECK.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_AUTHORIZATION_PACKAGE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_AUTHORIZATION_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_DISCOVERY_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_GEO_ASSET_LOCATION_DECISION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_LICENSE_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_LIVE_AUTHORIZATION_HANDOFF.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_LOCAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_METADATA_SAFETY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_STAC_STRUCTURE_ANALYSIS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_SUPPLEMENTAL_AUTHORIZATION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_SUPPLEMENTAL_EVIDENCE_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_SUPPLEMENTAL_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_SUPPLEMENTAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_2_TECHNICAL_ADMISSION_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_INTEGRATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_LIVE_TRIAL_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_3_SOURCE_DECISION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/M1_SG_SOURCE_TRIAL_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M2_1_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M2_1_LIVE_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M2_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M2_M3_INTEGRATION_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_1_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_1_M4_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_2_IDENTITY_DECISION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_2_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_2_M4_HANDOFF.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_1_ENVIRONMENT_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_1_LIVE_TRIAL_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_1_WECOM_CONFIG_CHECKLIST.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_LIVE_LOGIN_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_OFFICIAL_PROTOCOL_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_3_WECOM_SETUP_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_DESKTOP_HANDOFF.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M3_SECURITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/M4_LITE_ACCEPTANCE_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK2_DIAGNOSTIC.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK2_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK3_LICENSE_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_1_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_1_PROVIDER_COMPARISON.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_10_NETWORK_DIAGNOSTIC_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_12_EXECUTION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_12_FINAL_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_12_LOCAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_12_NEXT_STAGE_RECOMMENDATIONS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_1_DIAGNOSTIC_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_3_DATA_ACCESS_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_4_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_5_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_5_EXPANSION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_6_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_7_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_7_EXPANSION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_8_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_8_EXECUTION_SUMMARY.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_9_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_9_EXECUTION_SUMMARY.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_ACRA_DATA_QUALITY_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_SSIC_MAPPING_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/architecture-history/2026-10-21-baseline.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/architecture-history/validation-report.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D10_REAL_TRIAL_RESULT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_3_API_COVERAGE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_3_IMPLEMENTATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_3_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4A_API_COVERAGE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4A_IMPLEMENTATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4B_API_COVERAGE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4B_IMPLEMENTATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4B_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4C1_API_COVERAGE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4C1_IMPLEMENTATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4C_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_4_READINESS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D1_5_OPEN_ISSUES.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D2_OPEN_ISSUES.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D3_OPEN_ISSUES.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/IMPLEMENTATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/VISUAL_CHECKS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/acra_csv/domain-report.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d19/file-confirm-report.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d19/review.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d21/review.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_1_OPERATIONS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_11_LOCAL_POWERSHELL_GUIDE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/TASK5_2_OPERATIONS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/acra_csv/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/architecture/AUDIT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/architecture/EVOLUTION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/architecture/VALIDATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/API_MAP.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/BACKEND_UI_GAPS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/CLI_MAP.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/FEATURE_MATRIX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/coverage/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/PRIORITIES.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/REQUIREMENTS_INDEX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/REQUIREMENT_GAPS.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/generated/UI_UNWIRED.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d23/D24_D29_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d23/SOURCES.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d10/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d10/SOURCE_LICENSE_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d11/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d12/ACRA_RECEPTION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d12/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d13/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d13/SOURCE_REVIEW.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d14/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d15/IMPLEMENTATION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d16/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d18/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d19/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d21/SINGLE_OWNER_GOVERNANCE_PROPOSAL.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.2_DATA_MODEL.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.3_LEDGER_SCHEMA.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.4_EXECUTION_FENCE_ARCHITECTURE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.4_LEGACY_USAGE_RECONCILIATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.5_CARRYOVER_DISPOSITION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.6.3.1_FAILURE_POINT_MATRIX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.6.3.1_IMPLEMENTATION_DESIGN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.6_ACCEPTANCE_MATRIX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26.6_IMPLEMENTATION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26_AUTHORIZATION_ARCHITECTURE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26_IMPLEMENTATION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d26/D26_RISK_REGISTER.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d6/D6_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d7/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d8/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/d9/PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/desktop/D1_DELIVERY_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/desktop/DESKTOP_BACKEND_INTEGRATION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/desktop/UI_PARITY_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/desktop/WORKBUDDY_ARCHITECTURE_AUDIT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/desktop/WORKBUDDY_PAGE_INTERACTION_INVENTORY.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/2026-10-16-m1-3-1-controlled-overture.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/2026-10-16-m1-3-integration.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/task5-search-planning.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/task5_1-provider-reliability.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/2026-10-09-multi-source.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/2026-10-10-google-real-validation.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/2026-10-12-acra-enterprise-integration.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/plans/2026-10-12-company-enrichment.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R2_IMPLEMENTATION_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R2_TEST_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R2_SECURITY_SUPPLY_CHAIN_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R2_COMPATIBILITY_DECISION.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R2_SBOM.cdx.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3_GAP_MATRIX.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-04_IMPLEMENTATION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-04_FONT_RIGHTS_REPORT.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS_OPEN_SOURCE_REUSE_POLICY.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01_IMPLEMENTATION_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "oss/OSS-01.2-R3-04_INTERNAL_USE_REPLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "lead-collection/LEAD-REAL-INGRESS-AUDIT-01_IMPLEMENTATION_ROADMAP.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-03_EXACT_REBIND_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-03_TRUSTED_RUNTIME_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22-03_STARTUP_WRITE_SCOPE.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/evidence/doc_archive_01/path-mapping.csv",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/evidence/doc_archive_01/archive-ledger.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/evidence/doc_archive_01/relocation-ledger.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/evidence/doc_archive_01/relocation-integrity.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/evidence/doc_archive_01/markdown-inventory.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/evidence/doc_archive_01/missing-sources.json",
+        "exists": true
+      },
+      {
+        "source": "docs/acceptance/INDEX.md",
+        "url": "platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md",
+        "exists": true
+      }
+    ]
+  },
+  "delivery": [
+    {
+      "path": "docs/acceptance/d-series/D22-05_ACCEPTANCE_REPORT.md",
+      "bytes": 23746,
+      "sha256": "54236358a4cbb79f7ddc68e687c9ef9538c71ab80296288c141ea565c1e18ac7",
+      "change": "added"
+    },
+    {
+      "path": "docs/acceptance/d-series/evidence/d22_05_archive/source-records.json",
+      "bytes": 83060,
+      "sha256": "8006721885f67b539bbaabbbe70dc578cc85928bcab082afca99a2d6d94580ed",
+      "change": "added"
+    },
+    {
+      "path": "docs/acceptance/catalog.json",
+      "bytes": 177874,
+      "sha256": "5bfbfe90e8335f6469845bdf60acc214246aa33c8c15da4753ace3495ff93886",
+      "change": "modified"
+    },
+    {
+      "path": "docs/acceptance/INDEX.md",
+      "bytes": 56341,
+      "sha256": "ef19ecc2595c6172d20c9db3c32a16e47ae2ef5395834e34f5ca631fc13978fb",
+      "change": "modified"
+    },
+    {
+      "path": "docs/coverage/features.json",
+      "bytes": 2144014,
+      "sha256": "6a1aae6d792756f769f07c3efdab1bbdfe7beefbd91d25f611ce31fb293b3ab6",
+      "change": "modified"
+    },
+    {
+      "path": "docs/coverage/SOURCE_MAP.json",
+      "bytes": 691003,
+      "sha256": "65179b8d75172a9da1af8e494824efc3682b02b0005284be5e5f982ecece0341",
+      "change": "modified"
+    },
+    {
+      "path": "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md",
+      "bytes": 63272,
+      "sha256": "ced1ffe27f0e7ab7b74b4068b8ed1456cecc4316c3ad04e4278ef67961723d19",
+      "change": "modified"
+    }
+  ],
+  "self_hash_excluded": "docs/acceptance/d-series/evidence/d22_05_archive/archive-check.json"
+}

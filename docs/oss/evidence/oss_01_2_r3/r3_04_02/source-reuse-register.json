@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "task": "OSS-01.2-R3-04-02",
+  "repository": "https://github.com/OvertureMaps/overturemaps-py",
+  "tag": "v2.1.1",
+  "commit": "3e693010468962c7cac6246904117fd2b42f6a0e",
+  "tag_evidence": "upstream/tag.json",
+  "tree_evidence": "upstream/tree.json",
+  "source_version_note": "Tag source pyproject has 0.0.0 placeholder; frozen installed 2.1.1 core/models/writers are byte-identical to this commit. Do not infer version from placeholder.",
+  "license": {
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2024 Overture Maps",
+    "path": "prototypes/oss_01_2_r3_04_02/upstream/LICENSE.txt",
+    "sha256": "1300131785ead51fadc8a9c529f3e025ecb5e50e91f67687c1bc40a46e7c5960",
+    "obligations": "Retain applicable copyright and full licence with copies/substantial portions; record modifications. No rights to independent data/assets inferred.",
+    "scope": "Only the actually copied source files, not pyfiglet fonts, data licences, or whole native dependencies"
+  },
+  "sources": [
+    {
+      "upstream_path": "overturemaps/core.py",
+      "local_path": "prototypes/oss_01_2_r3_04_02/upstream/overturemaps/core.py",
+      "sha256": "724639d0e5e432864e9b5d961129dc2a923a7cd8d80d2506664b393d88278dbe",
+      "bytes": 24106,
+      "git_blob_sha1": "45250fa3e525d445a1e7d922773fb618d57dd693",
+      "url": "https://github.com/OvertureMaps/overturemaps-py/blob/3e693010468962c7cac6246904117fd2b42f6a0e/overturemaps/core.py",
+      "purpose": "Pinned reference; only selected function ASTs execute, no CLI/HTTP/module-level imports",
+      "full_copy_unmodified": true
+    },
+    {
+      "upstream_path": "overturemaps/writers.py",
+      "local_path": "prototypes/oss_01_2_r3_04_02/upstream/overturemaps/writers.py",
+      "sha256": "23c199b4dd11b146959acf7570335eb1f6c8cc96f796bcc937d5591bfc6f7155",
+      "bytes": 5852,
+      "git_blob_sha1": "855a268da909b24abdcc7f3043f94f82756e727c",
+      "url": "https://github.com/OvertureMaps/overturemaps-py/blob/3e693010468962c7cac6246904117fd2b42f6a0e/overturemaps/writers.py",
+      "purpose": "Pinned reference; only selected function ASTs execute, no CLI/HTTP/module-level imports",
+      "full_copy_unmodified": true
+    },
+    {
+      "upstream_path": "overturemaps/models.py",
+      "local_path": "prototypes/oss_01_2_r3_04_02/upstream/overturemaps/models.py",
+      "sha256": "a3f50f4807fa7f6a58a82702ea78fe258c6d9f75198709ed416e3773fb5c0a7f",
+      "bytes": 2328,
+      "git_blob_sha1": "b88d9b89fc12b9b0bf03eae34a5f976d1277c326",
+      "url": "https://github.com/OvertureMaps/overturemaps-py/blob/3e693010468962c7cac6246904117fd2b42f6a0e/overturemaps/models.py",
+      "purpose": "Pinned reference; only selected function ASTs execute, no CLI/HTTP/module-level imports",
+      "full_copy_unmodified": true
+    },
+    {
+      "upstream_path": "LICENSE",
+      "local_path": "prototypes/oss_01_2_r3_04_02/upstream/LICENSE.txt",
+      "sha256": "1300131785ead51fadc8a9c529f3e025ecb5e50e91f67687c1bc40a46e7c5960",
+      "bytes": 1070,
+      "git_blob_sha1": "cc59915087e661d17da00e78c0de14932d605c88",
+      "url": "https://github.com/OvertureMaps/overturemaps-py/blob/3e693010468962c7cac6246904117fd2b42f6a0e/LICENSE",
+      "purpose": "Pinned reference; only selected function ASTs execute, no CLI/HTTP/module-level imports",
+      "full_copy_unmodified": true
+    },
+    {
+      "upstream_path": "pyproject.toml",
+      "local_path": "prototypes/oss_01_2_r3_04_02/upstream/pyproject.toml",
+      "sha256": "0d2b92d64b76485413c96c02995df26b9133d303de18caec1afb4e164d6b1aae",
+      "bytes": 2337,
+      "git_blob_sha1": "9015bcd5651709b6b91326e02c9a984909625fc8",
+      "url": "https://github.com/OvertureMaps/overturemaps-py/blob/3e693010468962c7cac6246904117fd2b42f6a0e/pyproject.toml",
+      "purpose": "Pinned reference; only selected function ASTs execute, no CLI/HTTP/module-level imports",
+      "full_copy_unmodified": true
+    }
+  ],
+  "ported_functions": [
+    {
+      "local_function": "geoarrow_schema_adapter",
+      "local_file": "prototypes/oss_01_2_r3_04_02/reused.py",
+      "local": {
+        "name": "geoarrow_schema_adapter",
+        "start_line": 19,
+        "end_line": 29,
+        "physical_lines": 11,
+        "code_lines_excluding_blank_comment_docstring": 10,
+        "text_segment_sha256": "530ebd4365875f11f357b89892fc198aa11393635cf168dae87cf28cbc8dd2df"
+      },
+      "upstream_file": "overturemaps/core.py",
+      "upstream_function": {
+        "name": "geoarrow_schema_adapter",
+        "start_line": 475,
+        "end_line": 500,
+        "physical_lines": 26,
+        "code_lines_excluding_blank_comment_docstring": 8,
+        "text_segment_sha256": "5a18f96ab2b023bc73ba5ba4ccc83f2f3f7973fc6f2dc51f26b17532566bbcd4"
+      },
+      "modification": "Preserve existing field metadata; require a named binary WKB field",
+      "modified_by": "VerdantRock",
+      "modified_on": "2026-11-17"
+    },
+    {
+      "local_function": "geoparquet_output_schema",
+      "local_file": "prototypes/oss_01_2_r3_04_02/reused.py",
+      "local": {
+        "name": "geoparquet_output_schema",
+        "start_line": 32,
+        "end_line": 47,
+        "physical_lines": 16,
+        "code_lines_excluding_blank_comment_docstring": 15,
+        "text_segment_sha256": "2ea406a48124d13fa59749aa4f6b28865e3d6a675cd79c1adce3bd033b9411eb"
+      },
+      "upstream_file": "overturemaps/writers.py",
+      "upstream_function": {
+        "name": "get_writer",
+        "start_line": 18,
+        "end_line": 57,
+        "physical_lines": 40,
+        "code_lines_excluding_blank_comment_docstring": 32,
+        "text_segment_sha256": "d4d62cf46603b83c7016caa8545ec2bc6c9713072bfa0657654de684b7b08740"
+      },
+      "modification": "Only GeoParquet metadata branch; no format selector, CLI, GeoJSON, tqdm or orjson",
+      "modified_by": "VerdantRock",
+      "modified_on": "2026-11-17"
+    },
+    {
+      "local_function": "bbox_filter",
+      "local_file": "prototypes/oss_01_2_r3_04_02/reused.py",
+      "local": {
+        "name": "bbox_filter",
+        "start_line": 50,
+        "end_line": 61,
+        "physical_lines": 12,
+        "code_lines_excluding_blank_comment_docstring": 10,
+        "text_segment_sha256": "ff1640903322afaa5d0b0a9f68e1bee2b7014734ec3834c72f72e3d8040af2f4"
+      },
+      "upstream_file": "overturemaps/core.py",
+      "upstream_function": {
+        "name": "_prepare_query",
+        "start_line": 344,
+        "end_line": 389,
+        "physical_lines": 46,
+        "code_lines_excluding_blank_comment_docstring": 34,
+        "text_segment_sha256": "e996dc8227266a05800452a6b10ead43786a030d40ca3029c31be33875d71ca8"
+      },
+      "modification": "Only bbox expression structure; inclusive mode retains project semantics; validate finite ranges",
+      "modified_by": "VerdantRock",
+      "modified_on": "2026-11-17"
+    },
+    {
+      "local_function": "local_reader",
+      "local_file": "prototypes/oss_01_2_r3_04_02/reused.py",
+      "local": {
+        "name": "local_reader",
+        "start_line": 64,
+        "end_line": 89,
+        "physical_lines": 26,
+        "code_lines_excluding_blank_comment_docstring": 21,
+        "text_segment_sha256": "80aa0c7af370495df8940fb96524fefe0b2d1c24bb162329a8f75262f09fc1be"
+      },
+      "upstream_file": "overturemaps/core.py",
+      "upstream_function": {
+        "name": "_record_batch_reader_from_dataset",
+        "start_line": 307,
+        "end_line": 341,
+        "physical_lines": 35,
+        "code_lines_excluding_blank_comment_docstring": 17,
+        "text_segment_sha256": "6f0fa6261c69a63d4d0dd8caacf621d4414200af9af4d7f9794e808bcf5cfb16"
+      },
+      "modification": "Explicit local Dataset, columns, batch/readahead, byte and raw-row limits; propagate errors rather than return None",
+      "modified_by": "VerdantRock",
+      "modified_on": "2026-11-17"
+    }
+  ],
+  "B_exact_functions": [
+    {
+      "upstream_file": "overturemaps/core.py",
+      "name": "_coerce_bbox",
+      "start_line": 141,
+      "end_line": 159,
+      "physical_lines": 19,
+      "code_lines_excluding_blank_comment_docstring": 15,
+      "text_segment_sha256": "864f24db2e1f554af3927f32678767a1b8737f414866e3f8f9adbb23c0d9aa65"
+    },
+    {
+      "upstream_file": "overturemaps/core.py",
+      "name": "_prepare_query",
+      "start_line": 344,
+      "end_line": 389,
+      "physical_lines": 46,
+      "code_lines_excluding_blank_comment_docstring": 34,
+      "text_segment_sha256": "e996dc8227266a05800452a6b10ead43786a030d40ca3029c31be33875d71ca8"
+    },
+    {
+      "upstream_file": "overturemaps/core.py",
+      "name": "_dataset_path",
+      "start_line": 522,
+      "end_line": 534,
+      "physical_lines": 13,
+      "code_lines_excluding_blank_comment_docstring": 5,
+      "text_segment_sha256": "8f3d36cc88c4650d791a891c9a047176c79108683e3706002f9200e1ebd449c6"
+    },
+    {
+      "upstream_file": "overturemaps/core.py",
+      "name": "record_batch_reader",
+      "start_line": 411,
+      "end_line": 431,
+      "physical_lines": 21,
+      "code_lines_excluding_blank_comment_docstring": 18,
+      "text_segment_sha256": "c7c6a7143993e68556b28d1d5806ea6d3ca8de4439ad47793ef18e58fba0520b"
+    },
+    {
+      "upstream_file": "overturemaps/core.py",
+      "name": "_record_batch_reader_from_dataset",
+      "start_line": 307,
+      "end_line": 341,
+      "physical_lines": 35,
+      "code_lines_excluding_blank_comment_docstring": 17,
+      "text_segment_sha256": "6f0fa6261c69a63d4d0dd8caacf621d4414200af9af4d7f9794e808bcf5cfb16"
+    },
+    {
+      "upstream_file": "overturemaps/core.py",
+      "name": "geoarrow_schema_adapter",
+      "start_line": 475,
+      "end_line": 500,
+      "physical_lines": 26,
+      "code_lines_excluding_blank_comment_docstring": 8,
+      "text_segment_sha256": "5a18f96ab2b023bc73ba5ba4ccc83f2f3f7973fc6f2dc51f26b17532566bbcd4"
+    },
+    {
+      "upstream_file": "overturemaps/writers.py",
+      "name": "get_writer",
+      "start_line": 18,
+      "end_line": 57,
+      "physical_lines": 40,
+      "code_lines_excluding_blank_comment_docstring": 32,
+      "text_segment_sha256": "d4d62cf46603b83c7016caa8545ec2bc6c9713072bfa0657654de684b7b08740"
+    },
+    {
+      "upstream_file": "overturemaps/models.py",
+      "name": "BBox",
+      "start_line": 17,
+      "end_line": 47,
+      "physical_lines": 31,
+      "code_lines_excluding_blank_comment_docstring": 26,
+      "text_segment_sha256": "ab633dcd12d64d065e20d1c7137d571908048026eb7694cccd2e80438df7323b"
+    }
+  ],
+  "B_loader_seams": "Local dataset resolver and denied STAC/latest-release path only; function ASTs unchanged",
+  "new_dependencies": [],
+  "production_files_modified": [],
+  "fonts_or_cli_copied": false,
+  "lines_note": "Upstream function ranges include docstrings and unselected branches. They are not all newly ported lines; no reuse-percent or proven deleted-line claim."
+}

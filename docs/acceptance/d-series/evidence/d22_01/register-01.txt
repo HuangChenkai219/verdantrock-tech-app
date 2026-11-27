@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\tools\doc_archive\archive.py", line 278, in <module>
+    main()
+    ~~~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\tools\doc_archive\archive.py", line 268, in main
+    (root/'docs/acceptance/INDEX.md').write_text(render_index(catalog,root),encoding='utf-8',newline='')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 22] Invalid argument: 'D:\\Thoma\\Codex files\\verdantrock-tech-app\\docs\\acceptance\\INDEX.md'
+Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\docs\acceptance\d-series\evidence\d22_01\register.py", line 14, in <module>
+    subprocess.run([sys.executable,'-B','tools/doc_archive/archive.py','index'],cwd=ROOT,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe', '-B', 'tools/doc_archive/archive.py', 'index']' returned non-zero exit status 1.

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="18" time="6.054" timestamp="2026-11-17T22:08:16.151011+07:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[overture]" time="2.235" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[osm]" time="0.077" /><testcase classname="tests.test_lri_01" name="test_legacy_search_denied_before_database_run_or_budget[google_places]" time="0.080" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[search]" time="1.111" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[google-test]" time="0.239" /><testcase classname="tests.test_lri_01" name="test_source_cli_denied_before_boundary_and_credentials[details]" time="0.214" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[runner-run]" time="0.055" /><testcase classname="tests.test_lri_01" name="test_collect_scan_deny_even_dry_run_before_files[scanning-scan_region]" time="0.048" /><testcase classname="tests.test_lri_01" name="test_global_execution_denied_before_claim_or_preview" time="0.047" /><testcase classname="tests.test_lri_01" name="test_boundary_fallback_cannot_issue_unmetered_request" time="0.039" /><testcase classname="tests.test_lri_01" name="test_default_http_transport_rejects_before_session_or_reservation" time="0.017" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[version]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_native_overture_cannot_hide_s3_requests[iter_places]" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_batch_default_denied_before_authorization_claim" time="0.001" /><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[datastore]" time="0.001"><failure message="Failed: legacy side effect reached before Worker admission">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EDDC1B0&gt;
+kind = 'datastore'
+
+    @pytest.mark.parametrize('kind',['datastore','filtered'])
+    def test_acra_live_clients_cannot_create_private_sessions(monkeypatch,kind):
+     if kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra import transport as m
+      constructor=lambda:m.BoundedClient(None,reserve=trap,finish=trap)
+     else:
+      from verdantrock_leads.b2b_sources.acra import filtered_transport as m
+      constructor=lambda:m.FilteredDownloadClient(reserve=trap,finish=trap)
+     monkeypatch.setattr(m.requests,'Session',trap)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):constructor()
+                                                                     ^^^^^^^^^^^^^
+
+tests\test_lri_01.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:92: in &lt;lambda&gt;
+    constructor=lambda:m.BoundedClient(None,reserve=trap,finish=trap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\transport.py:70: in __init__
+    self.session=session or requests.Session();self.credential=credential;self.sleeper=sleeper
+                            ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_acra_live_clients_cannot_create_private_sessions[filtered]" time="0.002"><failure message="Failed: legacy side effect reached before Worker admission">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EDDCB50&gt;
+kind = 'filtered'
+
+    @pytest.mark.parametrize('kind',['datastore','filtered'])
+    def test_acra_live_clients_cannot_create_private_sessions(monkeypatch,kind):
+     if kind=='datastore':
+      from verdantrock_leads.b2b_sources.acra import transport as m
+      constructor=lambda:m.BoundedClient(None,reserve=trap,finish=trap)
+     else:
+      from verdantrock_leads.b2b_sources.acra import filtered_transport as m
+      constructor=lambda:m.FilteredDownloadClient(reserve=trap,finish=trap)
+     monkeypatch.setattr(m.requests,'Session',trap)
+&gt;    with pytest.raises(Exception,match='worker_execution_required'):constructor()
+                                                                     ^^^^^^^^^^^^^
+
+tests\test_lri_01.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_lri_01.py:95: in &lt;lambda&gt;
+    constructor=lambda:m.FilteredDownloadClient(reserve=trap,finish=trap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\verdantrock_leads\b2b_sources\acra\filtered_transport.py:201: in __init__
+    self.session = session or requests.Session()
+                              ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_geographic_fetches_do_not_escape_budget" time="0.058"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-03\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EE6EFD0&gt;
+
+    def test_geographic_fetches_do_not_escape_budget(config,monkeypatch):
+     from verdantrock_leads import geo
+     from verdantrock_leads.search_planning import geography
+     monkeypatch.setattr(geo.requests,'Session',trap)
+     with pytest.raises(ProviderError,match='worker_execution_required'):
+&gt;     geo.fetch_boundary(config.country('MY'),config.region('MY','Kuala Lumpur'),1,'fixture')
+
+tests\test_lri_01.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\geo.py:28: in fetch_boundary
+    session = requests.Session()
+              ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase><testcase classname="tests.test_lri_01" name="test_old_collect_cli_has_safe_diagnostic" time="0.196"><failure message="Failed: legacy side effect reached before Worker admission">config = Config(app=App(database_url='sqlite:///D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\lri-01\\red-03\\test...source_record_id'], 'central': [], 'csv': [], 'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023B7EE6FA70&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x0000023B7EE23100&gt;
+
+    def test_old_collect_cli_has_safe_diagnostic(config,monkeypatch,capsys):
+     from verdantrock_leads import cli
+     monkeypatch.setattr(cli,'run',trap)
+&gt;    assert cli.main(['--config-dir',str(ROOT/'config'),'collect','--country','MY','--region','Kuala Lumpur','--dry-run'])==2
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_lri_01.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\cli.py:138: in main
+    run_id, metrics = run(config, args.country, args.region, args.industry_group,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = (Config(app=App(database_url='sqlite:///data/leads.sqlite3', log_dir='logs', user_agent='VerdantRockLeads/0.1 (busines...'log': []}, 'osm': {'odbl': ['*'], 'central': [], 'csv': [], 'log': []}}), 'MY', 'Kuala Lumpur', None, None, None, ...)
+k = {'max_read_mb': None}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:23: Failed</failure></testcase></testsuite></testsuites>

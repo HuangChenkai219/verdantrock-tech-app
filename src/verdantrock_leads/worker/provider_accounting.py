@@ -11,28 +11,48 @@ from .contracts import CODES,WorkerError
 from .management import _TransactionView
 
 
+def pinned_receipt_detail(con, identity, scope):
+    from .acra_pilot import LIMITS
+
+    counts = dict(con.execute('SELECT operation,count(*) FROM provider_usage WHERE run_id=? GROUP BY operation',
+                             (identity,)))
+    prior = counts.pop('acra_c_metadata_discovery', 0)
+    files = counts.pop('acra_download_file', 0)
+    api = sum(counts.values())
+    responses = con.execute('SELECT count(*) FROM worker_provider_calls WHERE run_id=? AND http_status IS NOT NULL',
+                            (identity,)).fetchone()[0]
+    return dict(owner_scope_sha256=scope['pinned_snapshot']['scope_sha256'],
+        worker_scope_sha256=scope['worker_scope_hash'], prior_api_reservations=prior,
+        execution_api_reservations=api, execution_file_reservations=files,
+        execution_http_responses=responses, remaining_api=max(0, LIMITS['api_requests']-prior-api),
+        remaining_file=max(0, LIMITS['file_requests']-files))
+
+
 def status(service,identity):
     with service.store.connect() as con:
-        run=con.execute('SELECT status,external_pending FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        run=con.execute('SELECT status,external_pending,authorization_id FROM worker_runs WHERE id=?',(identity,)).fetchone()
         if not run:raise WorkerError('not_found')
         if not con.execute("SELECT 1 FROM sqlite_master WHERE name='worker_provider_runs'").fetchone():return None
         binding=con.execute('SELECT * FROM worker_provider_runs WHERE run_id=?',(identity,)).fetchone()
         if not binding:return None
         rows=con.execute('SELECT * FROM worker_provider_calls WHERE run_id=?',(identity,)).fetchall()
         used=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(identity,)).fetchone()[0]
-    return dict(execution_mode='isolated_acra_protocol',synthetic=True,real_network_enabled=False,
+        prior=con.execute("SELECT count(*) FROM provider_usage WHERE run_id=? AND operation='acra_c_metadata_discovery'",(identity,)).fetchone()[0]
+    real=str(run['authorization_id']).startswith('acra_c_download_')
+    return dict(execution_mode='pinned_acra_c_protocol' if real else 'isolated_acra_protocol',synthetic=not real,real_network_enabled=False,
         budget_authority='worker_usage_ledger',child_authorization_id=binding['child_authorization_id'],
         canonical_reservations=used,mapped_calls=len(rows),mirrored_calls=sum(r['status']!='reserved' for r in rows),
         settled_calls=sum(bool(r['acknowledged']) for r in rows),
         response_bytes=sum(r['response_bytes'] for r in rows),
         reconciliation_required=bool(run['external_pending']) or run['status']=='needs_reconciliation'
-            or used!=len(rows),last_error=binding['last_error'])
+            or used!=len(rows)+prior,last_error=binding['last_error'])
 
 
 class RequestAuthority:
     """Trusted per-execution delegate. The HTTP layer cannot construct or invoke it."""
     def __init__(self,context,store,child_id):
         self.context,self.service,self.store,self.child_id=context,context.service,store,child_id
+        self.quota = None
 
     def error(self,code):
         code=code if code in CODES else 'provider_error'
@@ -95,8 +115,11 @@ class RequestAuthority:
                     snapshot=con.execute('SELECT initial_schema_json FROM version_selections WHERE authorization_id=?',
                         (identity,)).fetchone()
                 if not snapshot or not snapshot[0]:raise WorkerError('unsafe_resume')
-                self.context.lock_version(json.loads(snapshot[0])['source_version'])
+                value=json.loads(snapshot[0])
+                self.context.lock_version(value.get('binding_sha256') or value['source_version'])
             ledger=self.service.ledger(self.context.execution_id,self.context.token)
+            if self.quota is not None:
+                ledger.reservation_recorder = self.quota.record
             usage=ledger.reserve('sg_acra',self.context.execution_id,'acra_'+operation,'acra_free_api',0,
                 self.service.request_limits(self.context.execution_id))
             with self.service.store.queue_write('request') as con:
@@ -107,6 +130,30 @@ class RequestAuthority:
         except WorkerError as error:
             self.error(error.code)
             raise
+
+    def cooldown(self, ticket):
+        if self.quota is None:
+            return 0
+        with self.service.store.connect() as con:
+            row = con.execute("""SELECT u.scheduled_at FROM worker_provider_calls c
+                JOIN provider_usage u ON u.id=c.usage_id WHERE c.run_id=? AND c.acra_call_id=?
+                AND c.status='audit_reserved'""", (self.context.execution_id, ticket)).fetchone()
+        if row is None:
+            raise WorkerError('unsafe_resume')
+        return max(0, row[0] - self.service.clock().timestamp())
+
+    def start(self, ticket):
+        if self.quota is None:
+            return
+        with self.service.store.queue_write('request') as con:
+            self.service._checked(con, self.context.execution_id, self.context.token)
+            row = con.execute("""SELECT usage_id FROM worker_provider_calls
+                WHERE run_id=? AND acra_call_id=? AND status='audit_reserved' AND acknowledged=0""",
+                (self.context.execution_id, ticket)).fetchone()
+            if row is None:
+                raise WorkerError('unsafe_resume')
+            self.quota.start(con, row[0], self.service.clock())
+            con.execute("UPDATE worker_provider_calls SET status='sending' WHERE usage_id=?", (row[0],))
 
     def finish(self,ticket,values):
         # Accounting can record a late response, but cannot clear a lease or

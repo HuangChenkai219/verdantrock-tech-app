@@ -30,6 +30,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-authorized-batch", action="store_true")
     args = parser.parse_args()
+    from verdantrock_leads.multi_source.types import ProviderError
+    if args.execute_authorized_batch:raise ProviderError('worker_execution_required')
     logging.disable(logging.CRITICAL)
     config = load_config(ROOT / "config")
     database = ROOT / "data/leads.sqlite3"

@@ -1,0 +1,2409 @@
+{
+  "schema": "d22_05_retrospective_evidence.v1",
+  "archive_date": "2026-11-19",
+  "task_id": "D22-05",
+  "archive_operation": "retrospective documentation only",
+  "original_execution_repeated": false,
+  "original_verdict": "CONDITIONAL",
+  "original_final_quote": "D22-05 结论：E2 值得保留，具备继续评估“不重新编译恢复”的充分依据，判定为 CONDITIONAL。",
+  "provenance": {
+    "primary": "本对话中D22-05用户任务、实际工具调用返回及紧接其后的最终答复",
+    "persistence": "本次将原执行时保留的工具返回对象序列化；不是本次重新检测产物，也不是当时已经存在的独立日志文件",
+    "original_platform_message_id": null,
+    "original_exact_start_end_timestamps": null,
+    "unavailable": "未取得独立完整原始控制台日志文件、完整签名构建证明、完整源码到前端构建映射或E2 Medium运行/身份验证截图",
+    "current_memory_not_used_as_primary_evidence": true
+  },
+  "original": {
+    "pe": {
+      "exe_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "bytes": 18946560,
+      "pe32_plus": true,
+      "machine": "0x8664",
+      "subsystem": 3,
+      "dll_characteristics": "0x8160",
+      "sections": [
+        [
+          ".text",
+          4096,
+          13975472,
+          1024,
+          13975552
+        ],
+        [
+          ".rdata",
+          13979648,
+          3854122,
+          13976576,
+          3854336
+        ],
+        [
+          ".data",
+          17833984,
+          15304,
+          17830912,
+          4608
+        ],
+        [
+          ".pdata",
+          17850368,
+          1062264,
+          17835520,
+          1062400
+        ],
+        [
+          ".rsrc",
+          18915328,
+          4928,
+          18897920,
+          5120
+        ],
+        [
+          ".reloc",
+          18923520,
+          43104,
+          18903040,
+          43520
+        ]
+      ],
+      "section_bounds_valid": true,
+      "debug": [
+        {
+          "type": 2,
+          "bytes": 48,
+          "guid": "ec4c2743-d360-4006-960c-a939097630ba",
+          "age": 1,
+          "pdb": "verdantrock_desktop.pdb"
+        },
+        {
+          "type": 12,
+          "bytes": 20
+        },
+        {
+          "type": 13,
+          "bytes": 1044
+        }
+      ],
+      "version": {},
+      "imports": [
+        {
+          "dll": "USER32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "PostThreadMessageW",
+            "TranslateMessage",
+            "RegisterClassExW",
+            "EnumChildWindows",
+            "DispatchMessageW",
+            "DispatchMessageA",
+            "AdjustWindowRect",
+            "DefWindowProcW",
+            "TranslateAcceleratorW",
+            "SetWindowPos",
+            "PostMessageW",
+            "PeekMessageW",
+            "GetMessageW",
+            "GetMessageA",
+            "MessageBoxW",
+            "GetUpdateRect",
+            "ValidateRect",
+            "RedrawWindow",
+            "DestroyWindow",
+            "MapVirtualKeyW"
+          ]
+        },
+        {
+          "dll": "kernel32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "LCIDToLocaleName",
+            "LoadLibraryA",
+            "GetModuleHandleA",
+            "Sleep",
+            "GetProcAddress",
+            "GetLastError",
+            "CloseHandle",
+            "FreeLibrary",
+            "LoadLibraryExW",
+            "HeapFree",
+            "CreateFileW",
+            "SetNamedPipeHandleState",
+            "LoadLibraryExA",
+            "GetProcessHeap",
+            "GetModuleFileNameW",
+            "OutputDebugStringW",
+            "lstrlenW",
+            "OutputDebugStringA",
+            "LoadLibraryW",
+            "TlsFree",
+            "TlsSetValue",
+            "TlsGetValue",
+            "TlsAlloc",
+            "EncodePointer",
+            "GetCurrentProcess",
+            "RtlPcToFileHeader",
+            "IsProcessorFeaturePresent",
+            "IsDebuggerPresent",
+            "GetSystemTimeAsFileTime",
+            "SleepConditionVariableSRW",
+            "WakeAllConditionVariable",
+            "AcquireSRWLockExclusive",
+            "ReleaseSRWLockExclusive",
+            "SetHandleInformation",
+            "ReadFile",
+            "GetOverlappedResult",
+            "WriteFile",
+            "CancelIoEx",
+            "GetUserDefaultUILanguage",
+            "LocalFree",
+            "GetModuleHandleW",
+            "HeapAlloc",
+            "SetFileCompletionNotificationModes",
+            "CreateIoCompletionPort",
+            "PostQueuedCompletionStatus",
+            "GetQueuedCompletionStatusEx",
+            "GetFileAttributesW",
+            "GetConsoleMode",
+            "RaiseException",
+            "FormatMessageW",
+            "GetCurrentThreadId",
+            "GetFileInformationByHandle"
+          ]
+        },
+        {
+          "dll": "bcryptprimitives.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "ProcessPrng"
+          ]
+        },
+        {
+          "dll": "advapi32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "ConvertSidToStringSidW",
+            "RegGetValueW",
+            "RegCloseKey",
+            "RegOpenKeyExW",
+            "LogonUserW",
+            "GetTokenInformation",
+            "RegQueryValueExW",
+            "OpenProcessToken"
+          ]
+        },
+        {
+          "dll": "ntdll.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "NtReadFile",
+            "RtlNtStatusToDosError",
+            "NtCreateFile",
+            "NtWriteFile",
+            "NtOpenFile",
+            "NtCreateNamedPipeFile",
+            "NtCancelIoFileEx",
+            "RtlGetVersion",
+            "NtDeviceIoControlFile"
+          ]
+        },
+        {
+          "dll": "api-ms-win-core-synch-l1-2-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "WaitOnAddress",
+            "WakeByAddressSingle",
+            "WakeByAddressAll"
+          ]
+        },
+        {
+          "dll": "ole32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "RegisterDragDrop",
+            "CoInitializeEx",
+            "RevokeDragDrop",
+            "OleInitialize",
+            "CoUninitialize",
+            "CoCreateInstance"
+          ]
+        },
+        {
+          "dll": "combase.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "CoTaskMemFree",
+            "CoTaskMemAlloc",
+            "CoCreateFreeThreadedMarshaler"
+          ]
+        },
+        {
+          "dll": "shlwapi.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "SHCreateMemStream"
+          ]
+        },
+        {
+          "dll": "comctl32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "TaskDialogIndirect",
+            "SetWindowSubclass",
+            "RemoveWindowSubclass",
+            "DefSubclassProc"
+          ]
+        },
+        {
+          "dll": "user32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "GetTouchInputInfo",
+            "SetCursor",
+            "IsIconic",
+            "SystemParametersInfoW",
+            "GetForegroundWindow",
+            "AdjustWindowRectEx",
+            "GetSystemMetrics",
+            "GetWindowLongW",
+            "RegisterTouchWindow",
+            "FlashWindowEx",
+            "SetCursorPos",
+            "SendMessageW",
+            "GetCursorPos",
+            "GetIconInfo",
+            "LoadCursorW",
+            "MonitorFromWindow",
+            "CloseTouchInputHandle",
+            "TrackMouseEvent",
+            "FillRect",
+            "GetClientRect",
+            "MonitorFromRect",
+            "GetMonitorInfoW",
+            "ScreenToClient",
+            "UpdateWindow",
+            "FindWindowExW",
+            "GetWindowRect",
+            "GetWindowLongPtrW",
+            "IsProcessDPIAware",
+            "SetWindowLongPtrW",
+            "GetWindowPlacement",
+            "GetParent",
+            "EnableWindow",
+            "IsWindowEnabled",
+            "SetWindowRgn",
+            "GetDC",
+            "ReleaseDC",
+            "InvalidateRect",
+            "InvalidateRgn",
+            "MapWindowPoints",
+            "SetFocus",
+            "RegisterWindowMessageA",
+            "ShowWindow",
+            "GetWindow",
+            "SetParent",
+            "GetActiveWindow",
+            "DestroyMenu",
+            "ClientToScreen",
+            "TrackPopupMenu",
+            "PostQuitMessage",
+            "AppendMenuW",
+            "InsertMenuW",
+            "SetMenuItemInfoW",
+            "CheckMenuItem",
+            "RemoveMenu",
+            "CreatePopupMenu",
+            "CreateMenu",
+            "DrawMenuBar",
+            "SetMenu",
+            "CreateAcceleratorTableW",
+            "DestroyAcceleratorTable",
+            "DrawTextW",
+            "GetMenuItemInfoW",
+            "GetWindowDC",
+            "OffsetRect",
+            "GetMenuBarInfo",
+            "DrawIconEx",
+            "VkKeyScanW",
+            "SendInput",
+            "GetKeyboardLayout",
+            "MapVirtualKeyExW",
+            "GetKeyboardState",
+            "GetAsyncKeyState",
+            "ReleaseCapture",
+            "ToUnicodeEx",
+            "GetKeyState",
+            "SetCapture",
+            "RegisterRawInputDevices",
+            "GetRawInputData",
+            "DestroyIcon",
+            "EnumDisplayMonitors",
+            "MonitorFromPoint",
+            "GetMenu",
+            "MsgWaitForMultipleObjectsEx",
+            "SetWindowDisplayAffinity",
+            "SystemParametersInfoA",
+            "GetWindowTextLengthW",
+            "SetForegroundWindow",
+            "SetWindowPlacement",
+            "IsWindowVisible",
+            "SetWindowLongW",
+            "GetWindowTextW",
+            "EnableMenuItem",
+            "GetSystemMenu",
+            "GetClipCursor",
+            "ShowCursor",
+            "CreateIcon",
+            "ClipCursor",
+            "ChangeDisplaySettingsExW",
+            "SetPropW",
+            "CreateWindowExW",
+            "SetWindowTextW",
+            "LoadImageW"
+          ]
+        },
+        {
+          "dll": "gdi32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "SetBkMode",
+            "CreateCompatibleDC",
+            "SelectObject",
+            "CreateSolidBrush",
+            "CreateDIBSection",
+            "SetTextColor",
+            "GetDIBits",
+            "GetDeviceCaps",
+            "DeleteObject",
+            "DeleteDC",
+            "BitBlt",
+            "CombineRgn",
+            "CreateRectRgn"
+          ]
+        },
+        {
+          "dll": "dwmapi.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "DwmGetWindowAttribute",
+            "DwmEnableBlurBehindWindow",
+            "DwmSetWindowAttribute"
+          ]
+        },
+        {
+          "dll": "shell32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "DragFinish",
+            "DragQueryFileW",
+            "SHGetStockIconInfo",
+            "SHGetKnownFolderPath",
+            "SHAppBarMessage"
+          ]
+        },
+        {
+          "dll": "imm32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "ImmGetCompositionStringW",
+            "ImmGetContext",
+            "ImmReleaseContext"
+          ]
+        },
+        {
+          "dll": "oleaut32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "GetErrorInfo",
+            "SysFreeString",
+            "SysStringLen",
+            "SetErrorInfo"
+          ]
+        },
+        {
+          "dll": "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "RoOriginateErrorW"
+          ]
+        },
+        {
+          "dll": "comdlg32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "CommDlgExtendedError",
+            "GetOpenFileNameW",
+            "GetSaveFileNameW"
+          ]
+        },
+        {
+          "dll": "credui.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "CredUnPackAuthenticationBufferW",
+            "CredUIPromptForWindowsCredentialsW"
+          ]
+        },
+        {
+          "dll": "crypt32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "CryptProtectData",
+            "CryptUnprotectData"
+          ]
+        },
+        {
+          "dll": "ws2_32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "closesocket",
+            "shutdown",
+            "connect",
+            "WSASocketW",
+            "send",
+            "recv",
+            "bind",
+            "WSAIoctl",
+            "WSASend",
+            "ioctlsocket",
+            "getsockname",
+            "getpeername",
+            "setsockopt",
+            "getsockopt",
+            "WSAGetLastError"
+          ]
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "EventSetInformation",
+            "EventWriteTransfer",
+            "EventUnregister",
+            "EventRegister"
+          ]
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "GetEnvironmentVariableW",
+            "CompareStringOrdinal",
+            "FreeEnvironmentStringsW",
+            "WaitForSingleObject",
+            "SetLastError",
+            "GetFullPathNameW",
+            "MoveFileExW",
+            "SetFileInformationByHandle",
+            "GetStdHandle",
+            "DuplicateHandle",
+            "HeapReAlloc",
+            "QueryPerformanceCounter",
+            "CreateThread",
+            "DeleteCriticalSection",
+            "RtlUnwindEx",
+            "SetUnhandledExceptionFilter",
+            "UnhandledExceptionFilter",
+            "InitializeSListHead",
+            "FindNextFileW",
+            "QueryPerformanceFrequency",
+            "GetTempPathW",
+            "FlsSetValue",
+            "IsThreadAFiber",
+            "GetModuleHandleExW",
+            "FlsAlloc",
+            "FlsFree",
+            "SetWaitableTimer",
+            "CreateWaitableTimerExW",
+            "GetConsoleOutputCP",
+            "WriteConsoleW",
+            "MultiByteToWideChar",
+            "SetEnvironmentVariableW",
+            "GetFinalPathNameByHandleW",
+            "ReleaseMutex",
+            "CreateMutexA",
+            "WaitForSingleObjectEx",
+            "WideCharToMultiByte",
+            "SwitchToThread",
+            "GetSystemInfo",
+            "ExitProcess",
+            "FindClose",
+            "FindFirstFileExW",
+            "GetCommandLineW",
+            "GetCurrentDirectoryW",
+            "GetCurrentThread",
+            "SetThreadStackGuarantee",
+            "AddVectoredExceptionHandler",
+            "SetFilePointerEx",
+            "CreateDirectoryW",
+            "GetExitCodeProcess",
+            "GetEnvironmentStringsW",
+            "TerminateProcess",
+            "CreateProcessW",
+            "GetWindowsDirectoryW",
+            "GetSystemDirectoryW",
+            "GetFileInformationByHandleEx",
+            "SetFileTime",
+            "GetSystemTimePreciseAsFileTime",
+            "RtlVirtualUnwind",
+            "RtlLookupFunctionEntry",
+            "RtlCaptureContext",
+            "FlushFileBuffers",
+            "WriteFileEx",
+            "SleepEx",
+            "ReadFileEx",
+            "GetCurrentProcessId",
+            "InitializeCriticalSectionAndSpinCount"
+          ]
+        },
+        {
+          "dll": "WS2_32.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "getaddrinfo",
+            "#115",
+            "freeaddrinfo"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-math-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "trunc",
+            "roundf",
+            "floor",
+            "round",
+            "__setusermatherr",
+            "pow"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-string-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "strcpy_s",
+            "strcmp",
+            "strlen",
+            "wcscmp",
+            "_wcsicmp",
+            "wcslen",
+            "wcsncmp"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "wcstol",
+            "_ultow_s",
+            "_wtoi"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "_seh_filter_exe",
+            "abort",
+            "_configure_narrow_argv",
+            "_initialize_narrow_environment",
+            "_get_initial_narrow_environment",
+            "_initterm",
+            "_initterm_e",
+            "exit",
+            "_exit",
+            "_set_app_type",
+            "__p___argc",
+            "_crt_atexit",
+            "__p___argv",
+            "_cexit",
+            "_c_exit",
+            "_register_thread_local_exe_atexit_callback",
+            "_register_onexit_function",
+            "_initialize_onexit_table",
+            "terminate"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "_set_fmode",
+            "__p__commode"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "_configthreadlocale"
+          ]
+        },
+        {
+          "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+          "kind": "ordinary",
+          "symbols": [
+            "malloc",
+            "free",
+            "_set_new_mode",
+            "_callnewh",
+            "calloc"
+          ]
+        }
+      ],
+      "direct_runtime_resolution": [
+        {
+          "dll": "USER32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\USER32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "kernel32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\kernel32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "bcryptprimitives.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+          "exists": true,
+          "file_version": {
+            "FileVersion": "10.0.26100.9974 (WinBuild.160101.0800)",
+            "ProductVersion": "10.0.26100.9974",
+            "OriginalFilename": "bcryptprimitives.dll",
+            "CompanyName": "Microsoft Corporation",
+            "ProductName": "Microsoft® Windows® Operating System"
+          }
+        },
+        {
+          "dll": "advapi32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\advapi32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "ntdll.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\ntdll.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-core-synch-l1-2-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "ole32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\ole32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "combase.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\combase.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "shlwapi.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\shlwapi.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "comctl32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\comctl32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "user32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\user32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "gdi32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\gdi32.dll",
+          "exists": true,
+          "file_version": {
+            "FileVersion": "10.0.26100.8328 (WinBuild.160101.0800)",
+            "ProductVersion": "10.0.26100.8328",
+            "OriginalFilename": "gdi32",
+            "CompanyName": "Microsoft Corporation",
+            "ProductName": "Microsoft® Windows® Operating System"
+          }
+        },
+        {
+          "dll": "dwmapi.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\dwmapi.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "shell32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\shell32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "imm32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\imm32.dll",
+          "exists": true,
+          "file_version": {
+            "FileVersion": "10.0.26100.9818 (WinBuild.160101.0800)",
+            "ProductVersion": "10.0.26100.9818",
+            "OriginalFilename": "imm32",
+            "CompanyName": "Microsoft Corporation",
+            "ProductName": "Microsoft® Windows® Operating System"
+          }
+        },
+        {
+          "dll": "oleaut32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\oleaut32.dll",
+          "exists": true,
+          "file_version": {
+            "FileVersion": "10.0.26100.9974 (WinBuild.160101.0800)",
+            "ProductVersion": "10.0.26100.9974",
+            "OriginalFilename": "OLEAUT32.DLL",
+            "CompanyName": "Microsoft Corporation",
+            "ProductName": "Microsoft® Windows® Operating System"
+          }
+        },
+        {
+          "dll": "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "comdlg32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\comdlg32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "credui.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\credui.dll",
+          "exists": true,
+          "file_version": {
+            "FileVersion": "10.0.26100.9818 (WinBuild.160101.0800)",
+            "ProductVersion": "10.0.26100.9818",
+            "OriginalFilename": "credui.dll",
+            "CompanyName": "Microsoft Corporation",
+            "ProductName": "Microsoft® Windows® Operating System"
+          }
+        },
+        {
+          "dll": "crypt32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\crypt32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "ws2_32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\ws2_32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\ADVAPI32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\KERNEL32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "WS2_32.dll",
+          "contract": false,
+          "path": "C:\\Windows\\System32\\WS2_32.dll",
+          "exists": true,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-math-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-string-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        },
+        {
+          "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+          "contract": true,
+          "path": null,
+          "exists": false,
+          "file_version": {}
+        }
+      ],
+      "pdb_exists": true
+    },
+    "pdb": {
+      "pdb_guid": "ec4c2743-d360-4006-960c-a939097630ba",
+      "age": 1,
+      "bytes": 151261184,
+      "stream_count": 864,
+      "module_count": 865,
+      "app_module_count": 258,
+      "named_streams": [
+        "/LinkInfo",
+        "/TMCache",
+        "/src/headerblock",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\.desktop-tools\\rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\etc\\intrinsic.natvis",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\.desktop-tools\\rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\etc\\liballoc.natvis",
+        "/names",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\.desktop-tools\\rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\etc\\libstd.natvis",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\deps\\rustcogymqz\\verdantrock_desktop-2.natvis",
+        "/UDTSRCLINEUNDONE",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\deps\\rustcogymqz\\verdantrock_desktop-0.natvis",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\deps\\rustcogymqz\\verdantrock_desktop-1.natvis",
+        "/src/files/d:\\thoma\\codex files\\verdantrock-tech-app\\.desktop-tools\\rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\lib\\rustlib\\etc\\libcore.natvis"
+      ],
+      "project_file_checksums": [
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\main.rs",
+          "algorithm": 3,
+          "checksum": "f809c6d4ca8002dd64835fd7a8e2e39521d261c7cc38982cfbd1e482ddabf783",
+          "current_exists": true,
+          "current_checksum": "f809c6d4ca8002dd64835fd7a8e2e39521d261c7cc38982cfbd1e482ddabf783",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\acra_csv.rs",
+          "algorithm": 3,
+          "checksum": "a68f03ceaeb8135c300d40183a5f69f6d79627ce7ee5ab3e49767ebf3c16c804",
+          "current_exists": true,
+          "current_checksum": "a68f03ceaeb8135c300d40183a5f69f6d79627ce7ee5ab3e49767ebf3c16c804",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\exports.rs",
+          "algorithm": 3,
+          "checksum": "44372ba0c7c891026ec0de54b34492e3ca6b828f45be53f409a4395889ae7706",
+          "current_exists": true,
+          "current_checksum": "44372ba0c7c891026ec0de54b34492e3ca6b828f45be53f409a4395889ae7706",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\material.rs",
+          "algorithm": 3,
+          "checksum": "939bdce5197e7732874eae66602d9a00e7253da1085efb48c98ff005895f38c7",
+          "current_exists": true,
+          "current_checksum": "939bdce5197e7732874eae66602d9a00e7253da1085efb48c98ff005895f38c7",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\bridge.rs",
+          "algorithm": 3,
+          "checksum": "af644cf1c6c1abe0d0e4ec88b69e91afc36decf6ca74846d714a9fcd6fa6d9d5",
+          "current_exists": true,
+          "current_checksum": "af644cf1c6c1abe0d0e4ec88b69e91afc36decf6ca74846d714a9fcd6fa6d9d5",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\crm.rs",
+          "algorithm": 3,
+          "checksum": "c410b71c966aab7f5725ae181ad2f06764d2d176a3e02252ab35996ff43cb300",
+          "current_exists": true,
+          "current_checksum": "c410b71c966aab7f5725ae181ad2f06764d2d176a3e02252ab35996ff43cb300",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\system.rs",
+          "algorithm": 3,
+          "checksum": "02b9e83a7040dfc894e608a43a30b4204129aa54f639c852efccdcf1f2bb119e",
+          "current_exists": true,
+          "current_checksum": "02b9e83a7040dfc894e608a43a30b4204129aa54f639c852efccdcf1f2bb119e",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\owner.rs",
+          "algorithm": 3,
+          "checksum": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
+          "current_exists": true,
+          "current_checksum": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\workspaces.rs",
+          "algorithm": 3,
+          "checksum": "79408072f4805f551878a049c6e5f39b71c1a860d79e22e2ae4a723323774f28",
+          "current_exists": true,
+          "current_checksum": "79408072f4805f551878a049c6e5f39b71c1a860d79e22e2ae4a723323774f28",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\controls.rs",
+          "algorithm": 3,
+          "checksum": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
+          "current_exists": true,
+          "current_checksum": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\src\\configurations.rs",
+          "algorithm": 3,
+          "checksum": "2c6a210519fc0e1f1bcce342cf4e6afcb2cdd644e9e18263e755bdd071421d5f",
+          "current_exists": true,
+          "current_checksum": "2c6a210519fc0e1f1bcce342cf4e6afcb2cdd644e9e18263e755bdd071421d5f",
+          "matches": true
+        },
+        {
+          "file": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\build\\verdantrock-desktop-1a3c29c3210955f7\\out\\resource.lib",
+          "algorithm": 3,
+          "checksum": "eb53369708efe1bcf7dfaddc4481c55d792401f60762a36b0e0a9c86d0483ee2",
+          "current_exists": true,
+          "current_checksum": "eb53369708efe1bcf7dfaddc4481c55d792401f60762a36b0e0a9c86d0483ee2",
+          "matches": true
+        }
+      ],
+      "caution": "PDB checksums are local build correspondence, not signed provenance; not complete project source/lock/build coverage."
+    },
+    "pe_resource_evidence": {
+      "evidence_id": "ev_a7b2c4211d1ba6e6efdf9c3955b384e155149d2f345b212eecc09c5582250197",
+      "subject": {
+        "name": "verdantrock-desktop.exe",
+        "digest": {
+          "sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061"
+        },
+        "local_path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\verdantrock-desktop.exe",
+        "format": "pe",
+        "architecture": "x86_64"
+      },
+      "provider": {
+        "id": "rea-pe-resources",
+        "name": "REA PE resource parser",
+        "version": "1"
+      },
+      "analysis_profile": null,
+      "predicate_type": "rea.analysis",
+      "operation": "inspect_pe_resources",
+      "parameters": {
+        "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\verdantrock-desktop.exe",
+        "max_file_bytes": 33554432,
+        "max_entries": 1024
+      },
+      "raw_result": null,
+      "normalized_result": {
+        "artifact": {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\verdantrock-desktop.exe",
+          "sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+          "bytes": 18946560
+        },
+        "format": "pe32-plus",
+        "machine": 34404,
+        "directory": {
+          "rva": 18915328,
+          "location": {
+            "offset": 18897920,
+            "bytes": 4928
+          },
+          "data_directory_location": {
+            "offset": 392,
+            "bytes": 8
+          }
+        },
+        "directories": [
+          {
+            "location": {
+              "offset": 18897920,
+              "bytes": 48
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 4
+          },
+          {
+            "location": {
+              "offset": 18897968,
+              "bytes": 64
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 6
+          },
+          {
+            "location": {
+              "offset": 18898104,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898128,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898152,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898176,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898200,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898224,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898032,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898248,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898056,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898272,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898080,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          },
+          {
+            "location": {
+              "offset": 18898296,
+              "bytes": 24
+            },
+            "characteristics": 0,
+            "timestamp": 0,
+            "major_version": 0,
+            "minor_version": 0,
+            "named_entries": 0,
+            "id_entries": 1
+          }
+        ],
+        "resources": [
+          {
+            "index": 0,
+            "type": {
+              "kind": "id",
+              "id": 3
+            },
+            "name": {
+              "kind": "id",
+              "id": 1
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897936,
+                "bytes": 8
+              },
+              {
+                "offset": 18897984,
+                "bytes": 8
+              },
+              {
+                "offset": 18898120,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898320,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18916360,
+              "location": {
+                "offset": 18898952,
+                "bytes": 402
+              },
+              "sha256": "21d301ae18a8bba6ea560f6051c962610a2a7f1645a240c84a4a3debe886346a"
+            }
+          },
+          {
+            "index": 1,
+            "type": {
+              "kind": "id",
+              "id": 3
+            },
+            "name": {
+              "kind": "id",
+              "id": 2
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897936,
+                "bytes": 8
+              },
+              {
+                "offset": 18897992,
+                "bytes": 8
+              },
+              {
+                "offset": 18898144,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898336,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18916768,
+              "location": {
+                "offset": 18899360,
+                "bytes": 475
+              },
+              "sha256": "1371b0a19ed0a4fd9c15e37a851dc4d0665482e3d67cd1fa119750999aa52bc8"
+            }
+          },
+          {
+            "index": 2,
+            "type": {
+              "kind": "id",
+              "id": 3
+            },
+            "name": {
+              "kind": "id",
+              "id": 3
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897936,
+                "bytes": 8
+              },
+              {
+                "offset": 18898000,
+                "bytes": 8
+              },
+              {
+                "offset": 18898168,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898352,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18917248,
+              "location": {
+                "offset": 18899840,
+                "bytes": 529
+              },
+              "sha256": "fab3e9b999d030f4ff6493693004da8bb3034c135188895cc4f48ad7df2d2c56"
+            }
+          },
+          {
+            "index": 3,
+            "type": {
+              "kind": "id",
+              "id": 3
+            },
+            "name": {
+              "kind": "id",
+              "id": 4
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897936,
+                "bytes": 8
+              },
+              {
+                "offset": 18898008,
+                "bytes": 8
+              },
+              {
+                "offset": 18898192,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898368,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18917784,
+              "location": {
+                "offset": 18900376,
+                "bytes": 638
+              },
+              "sha256": "dc2192e263f641d3437a53c29f7712fe679a33137987af1aef3020692fd3c823"
+            }
+          },
+          {
+            "index": 4,
+            "type": {
+              "kind": "id",
+              "id": 3
+            },
+            "name": {
+              "kind": "id",
+              "id": 5
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897936,
+                "bytes": 8
+              },
+              {
+                "offset": 18898016,
+                "bytes": 8
+              },
+              {
+                "offset": 18898216,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898384,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18918424,
+              "location": {
+                "offset": 18901016,
+                "bytes": 696
+              },
+              "sha256": "647001a839f7a135a9975b0dcfc7bb2e3fd9772f101c815ece8037b704439671"
+            }
+          },
+          {
+            "index": 5,
+            "type": {
+              "kind": "id",
+              "id": 3
+            },
+            "name": {
+              "kind": "id",
+              "id": 6
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897936,
+                "bytes": 8
+              },
+              {
+                "offset": 18898024,
+                "bytes": 8
+              },
+              {
+                "offset": 18898240,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898400,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18919120,
+              "location": {
+                "offset": 18901712,
+                "bytes": 702
+              },
+              "sha256": "728822fa51598bd4b4adb8a539cf7a2ae7766d3bb5944f6ce515bfd8d073d8a8"
+            }
+          },
+          {
+            "index": 6,
+            "type": {
+              "kind": "id",
+              "id": 14
+            },
+            "name": {
+              "kind": "id",
+              "id": 32512
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897944,
+                "bytes": 8
+              },
+              {
+                "offset": 18898048,
+                "bytes": 8
+              },
+              {
+                "offset": 18898264,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898416,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18919824,
+              "location": {
+                "offset": 18902416,
+                "bytes": 90
+              },
+              "sha256": "e8cc9b81db0f10be44dc4c4087828773330ca2921d6b546cf9e376a7d7d11e7f"
+            }
+          },
+          {
+            "index": 7,
+            "type": {
+              "kind": "id",
+              "id": 16
+            },
+            "name": {
+              "kind": "id",
+              "id": 1
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897952,
+                "bytes": 8
+              },
+              {
+                "offset": 18898072,
+                "bytes": 8
+              },
+              {
+                "offset": 18898288,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898432,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18915872,
+              "location": {
+                "offset": 18898464,
+                "bytes": 488
+              },
+              "sha256": "28cd506ecf42c2047d953fd79326af82c0fba196d39b8d5d12561a1f56a59571"
+            }
+          },
+          {
+            "index": 8,
+            "type": {
+              "kind": "id",
+              "id": 24
+            },
+            "name": {
+              "kind": "id",
+              "id": 1
+            },
+            "language": {
+              "kind": "id",
+              "id": 1033
+            },
+            "entry_locations": [
+              {
+                "offset": 18897960,
+                "bytes": 8
+              },
+              {
+                "offset": 18898096,
+                "bytes": 8
+              },
+              {
+                "offset": 18898312,
+                "bytes": 8
+              }
+            ],
+            "data_entry_location": {
+              "offset": 18898448,
+              "bytes": 16
+            },
+            "code_page": 0,
+            "reserved": 0,
+            "payload": {
+              "rva": 18919920,
+              "location": {
+                "offset": 18902512,
+                "bytes": 334
+              },
+              "sha256": "b1cb832f790c153aa0e9a66f76e75460263cf1d41971d2dbcc9a4d87ec18b7d8"
+            }
+          }
+        ],
+        "icon_groups": [
+          {
+            "resource_index": 6,
+            "images": [
+              {
+                "location": {
+                  "offset": 18902422,
+                  "bytes": 14
+                },
+                "width": 16,
+                "height": 16,
+                "color_count": 0,
+                "reserved": 0,
+                "planes": 1,
+                "bit_count": 32,
+                "declared_bytes": 402,
+                "resource_id": 1,
+                "candidate_resource_indices": [
+                  0
+                ],
+                "same_language_resource_index": 0,
+                "size_matches": true
+              },
+              {
+                "location": {
+                  "offset": 18902436,
+                  "bytes": 14
+                },
+                "width": 24,
+                "height": 24,
+                "color_count": 0,
+                "reserved": 0,
+                "planes": 1,
+                "bit_count": 32,
+                "declared_bytes": 475,
+                "resource_id": 2,
+                "candidate_resource_indices": [
+                  1
+                ],
+                "same_language_resource_index": 1,
+                "size_matches": true
+              },
+              {
+                "location": {
+                  "offset": 18902450,
+                  "bytes": 14
+                },
+                "width": 32,
+                "height": 32,
+                "color_count": 0,
+                "reserved": 0,
+                "planes": 1,
+                "bit_count": 32,
+                "declared_bytes": 529,
+                "resource_id": 3,
+                "candidate_resource_indices": [
+                  2
+                ],
+                "same_language_resource_index": 2,
+                "size_matches": true
+              },
+              {
+                "location": {
+                  "offset": 18902464,
+                  "bytes": 14
+                },
+                "width": 48,
+                "height": 48,
+                "color_count": 0,
+                "reserved": 0,
+                "planes": 1,
+                "bit_count": 32,
+                "declared_bytes": 638,
+                "resource_id": 4,
+                "candidate_resource_indices": [
+                  3
+                ],
+                "same_language_resource_index": 3,
+                "size_matches": true
+              },
+              {
+                "location": {
+                  "offset": 18902478,
+                  "bytes": 14
+                },
+                "width": 64,
+                "height": 64,
+                "color_count": 0,
+                "reserved": 0,
+                "planes": 1,
+                "bit_count": 32,
+                "declared_bytes": 696,
+                "resource_id": 5,
+                "candidate_resource_indices": [
+                  4
+                ],
+                "same_language_resource_index": 4,
+                "size_matches": true
+              },
+              {
+                "location": {
+                  "offset": 18902492,
+                  "bytes": 14
+                },
+                "width": 0,
+                "height": 0,
+                "color_count": 0,
+                "reserved": 0,
+                "planes": 1,
+                "bit_count": 32,
+                "declared_bytes": 702,
+                "resource_id": 6,
+                "candidate_resource_indices": [
+                  5
+                ],
+                "same_language_resource_index": 5,
+                "size_matches": true
+              }
+            ]
+          }
+        ],
+        "coverage": {
+          "status": "complete",
+          "examined_entries": 22,
+          "resources": 9
+        },
+        "limitations": [
+          "Static PE32/PE32+ type/name/language resource inventory; payloads other than RT_GROUP_ICON remain opaque.",
+          "Icon candidates are resource-table relationships. Language fallback, image decoding and actual shell/window loading are not observed.",
+          "Exact shared byte ranges are retained; non-identical overlapping resource structures or payloads are rejected."
+        ]
+      },
+      "confidence": "observed",
+      "authority": "shipped-artifact",
+      "environment": null,
+      "limitations": [
+        "Static PE32/PE32+ type/name/language resource inventory; payloads other than RT_GROUP_ICON remain opaque.",
+        "Icon candidates are resource-table relationships. Language fallback, image decoding and actual shell/window loading are not observed.",
+        "Exact shared byte ranges are retained; non-identical overlapping resource structures or payloads are rejected."
+      ],
+      "relationship_coverage": null,
+      "locations": [
+        {
+          "kind": "artifact-path",
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\verdantrock-desktop.exe"
+        }
+      ],
+      "evidence_links": []
+    },
+    "embedded_assets": [
+      {
+        "asset": "1a72b51ff67ce492457683d74b5205efec8fe2ca72cd788b7473afeddb387fe4.js",
+        "decompressedBytes": 598580,
+        "sha256": "edd9a901363ebc0beda4451eb530d97f6b121deedb10eafa8e379868d7f2ec86",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\index-CBPa824I.js"
+      },
+      {
+        "asset": "1ec26c62dad0b9e21af1b4a49a5041527cde3557f9efb84a9dd7d1421109585d.js",
+        "decompressedBytes": 26766,
+        "sha256": "6add1559fe97eb95f6ead173f5b63ef1eacf70d7ef0dd3e523ece80076c30010",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\MatFilesPage-CydLZgdJ.js"
+      },
+      {
+        "asset": "329aad0d601344c367bff20b33b9fe6333bda6f389032263a542f97b0b8b4ef8.js",
+        "decompressedBytes": 30312,
+        "sha256": "8a9ef04f6dda322492a7bb4d548169f8f749bdfd3e34f2cdcc92d99e58d83f14",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\MatExperimentsPage-Dn7pUsvk.js"
+      },
+      {
+        "asset": "4c8d1fdbc4b3c2bcb719a52e58d9890740718a956db09aaee9fc07e969fb505f.js",
+        "decompressedBytes": 12317,
+        "sha256": "353b671c595dc750050dfd4f85f62e1eeac2790c7c3427fc5b6b47cfd7b89ffd",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\MatResultsPage-CKccdl4q.js"
+      },
+      {
+        "asset": "5609b8a645c527897aebfad38dabb7716e20096ae543886a62b1ceb21d6e44ef.js",
+        "decompressedBytes": 1102,
+        "sha256": "d2a2d60440296bce22ef050f86c39769a9d6d2df0a7002f68e315232fe6903fd",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\parts-BPIQAiT6.js"
+      },
+      {
+        "asset": "5c3303293832721dfe9772484ff340b4957324d680c833c8a1c375d551a81091.js",
+        "decompressedBytes": 23806,
+        "sha256": "db1e5944e08c490f92cfb633a3fdcbf151fa322f7aab5222274f5d247543b630",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\MatPlanPage-BsbhEDDx.js"
+      },
+      {
+        "asset": "70fe73efaf8418813bfa4d0562627329e47f202b5680437e3609bcdfbaa0ef27.js",
+        "decompressedBytes": 25317,
+        "sha256": "531382b15fe4e28383bd4cf926ae05bbdea54d4bd347fba7d48eb0a78598f86a",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\MatProductsPage-BkMGVapO.js"
+      },
+      {
+        "asset": "97cd8662fcf2bb1f7af68c6283d05dbce674db9d55c09f6fe193575036b64696.css",
+        "decompressedBytes": 66886,
+        "sha256": "0bb4107d9835f8c35aab50973c0bf9f0420291780a5e98fa6037a3a9057fe8cc",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\index-CuZ5oJL5.css"
+      },
+      {
+        "asset": "db0d1b705d9d28334c84191ddd8c895541b9540a48cba57917d5045289cf8522.js",
+        "decompressedBytes": 48475,
+        "sha256": "caf8d121a199af18e337cd0cde7cb880e0f7878b800af7d4a0af725094d2ad10",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\material-CAiwj3S_.js"
+      },
+      {
+        "asset": "e2f3de8e606d663dbe912a28f545ec183c5bc130fe9b1d28f72f5bc769db0a3e.js",
+        "decompressedBytes": 5641,
+        "sha256": "da2e5145763ad01e66818b8125a869c1a014fcc2bc5b839cbe4f6e036b1d9ac2",
+        "matchesCurrentDist": true,
+        "distPath": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\MatOverviewPage-DR5MIgDK.js"
+      },
+      {
+        "asset": "ebbb381c233cb44a1cbc27a68fd6677109531dd7768b07262c36a0183645dbab.html",
+        "decompressedBytes": 651,
+        "sha256": "7e94d09c0a62d053a4532ef22511c492e7ae571e01f547a11e457fb6fa5484bd",
+        "matchesCurrentDist": false,
+        "distPath": null
+      }
+    ],
+    "build_data": {
+      "fingerprint_count": 1,
+      "fingerprints": [
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\.fingerprint\\verdantrock-desktop-01fd4ca2fce5fa59\\bin-verdantrock-desktop.json",
+          "features": "[\"custom-protocol\"]",
+          "mtime": 1794303324.5160213,
+          "excluded_fields": "64-bit numeric fingerprint IDs excluded to avoid JS integer precision loss; consult original raw tool output if needed"
+        }
+      ],
+      "selected_asset_count": 11,
+      "assets": [
+        {
+          "file": "1a72b51ff67ce492457683d74b5205efec8fe2ca72cd788b7473afeddb387fe4.js",
+          "exists": true,
+          "bytes": 183374,
+          "prefix_hex": "8bff5f0080aaaaaa",
+          "sha256": "7e943f02feb84adafb3e83b8f0bebb195ec572cf965ef98b7d8727c9a01eccae",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "1ec26c62dad0b9e21af1b4a49a5041527cde3557f9efb84a9dd7d1421109585d.js",
+          "exists": true,
+          "bytes": 8224,
+          "prefix_hex": "1b8d680080aaaaaa",
+          "sha256": "0f1a4f3842f5876a2bdab94e33a399c433deafd622be67c72bbfefc18db1b307",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "329aad0d601344c367bff20b33b9fe6333bda6f389032263a542f97b0b8b4ef8.js",
+          "exists": true,
+          "bytes": 8757,
+          "prefix_hex": "1b67760080aaaaaa",
+          "sha256": "d090c601bceceae1e5c62caf84aab24ec841983e120d381f6c6974482fc938dd",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "4c8d1fdbc4b3c2bcb719a52e58d9890740718a956db09aaee9fc07e969fb505f.js",
+          "exists": true,
+          "bytes": 4125,
+          "prefix_hex": "1b1c300080aaaaaa",
+          "sha256": "ec17d70114f74a64a502ffaebf6f43b4725f84ec030b35bcf2b3683d5a5ce3fb",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "5609b8a645c527897aebfad38dabb7716e20096ae543886a62b1ceb21d6e44ef.js",
+          "exists": true,
+          "bytes": 640,
+          "prefix_hex": "1b4d040080aaaaaa",
+          "sha256": "f68c5a01673251456aa15e55eaa221412eec292f339c7f2dd7a972d2b28f1f96",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "5c3303293832721dfe9772484ff340b4957324d680c833c8a1c375d551a81091.js",
+          "exists": true,
+          "bytes": 7557,
+          "prefix_hex": "1bfd5c0080aaaaaa",
+          "sha256": "c51cdccda1a3a7e7a3114f85e2d48e84ec1616ff315e76aef350591f910e83d6",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "70fe73efaf8418813bfa4d0562627329e47f202b5680437e3609bcdfbaa0ef27.js",
+          "exists": true,
+          "bytes": 7085,
+          "prefix_hex": "1be4620080aaaaaa",
+          "sha256": "a54106c7ee42e3449e998d00f4e8174e8deb6a72690cd3c4ca10860d10ba83d1",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "97cd8662fcf2bb1f7af68c6283d05dbce674db9d55c09f6fe193575036b64696.css",
+          "exists": true,
+          "bytes": 12939,
+          "prefix_hex": "5b45050100a8aaaa",
+          "sha256": "3953493871ee03b442526e926d50952789cc55800076c58762b81cc730e6303b",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "db0d1b705d9d28334c84191ddd8c895541b9540a48cba57917d5045289cf8522.js",
+          "exists": true,
+          "bytes": 14603,
+          "prefix_hex": "1b5abd0080aaaaaa",
+          "sha256": "86873fab4f245a0374b3fe12c1e389eb7dbfb62c24879d47ebfe13e968a4a43b",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "e2f3de8e606d663dbe912a28f545ec183c5bc130fe9b1d28f72f5bc769db0a3e.js",
+          "exists": true,
+          "bytes": 2190,
+          "prefix_hex": "1b08160080aaaaaa",
+          "sha256": "145b685c19044d50a561fce28a2cc3b7493decfb697937085c6a90928418b906",
+          "full_bytes_embedded": true
+        },
+        {
+          "file": "ebbb381c233cb44a1cbc27a68fd6677109531dd7768b07262c36a0183645dbab.html",
+          "exists": true,
+          "bytes": 548,
+          "prefix_hex": "1b8a020080aaaaaa",
+          "sha256": "9c4b314417729975c4d4a5161a3f42f7e881a31ab5a3bb2a68cc0ead1cecb881",
+          "full_bytes_embedded": true
+        }
+      ],
+      "frontend_bundles": [
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\dist\\assets\\index-CBPa824I.js",
+          "bytes": 598580,
+          "sha256": "edd9a901363ebc0beda4451eb530d97f6b121deedb10eafa8e379868d7f2ec86",
+          "markers": {
+            "登记本机 Owner": true,
+            "本机 Owner 治理": true,
+            "owner_not_dispatched": true,
+            "api_owner": true,
+            "owner-governance-auth-pending.v1": true,
+            "账户与安全": true
+          },
+          "has_source_map": false
+        }
+      ],
+      "source_files": [
+        {
+          "path": "desktop/src/api/OwnerGovernancePanel.tsx",
+          "sha256": "e33dd4a2c82f719cca4b0eb649454226501424a9b912575b85cc2312f7de4a43",
+          "mtime": 1794396966.4086
+        },
+        {
+          "path": "desktop/src/api/owner.ts",
+          "sha256": "bf950e1f3519f43f0ae04db609914e493aacf8276f29c5c2d207c1d8583baf58",
+          "mtime": 1794396966.5421786
+        },
+        {
+          "path": "desktop/src-tauri/src/owner.rs",
+          "sha256": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
+          "mtime": 1794396966.301448
+        },
+        {
+          "path": "desktop/src-tauri/Cargo.lock",
+          "sha256": "ffecaf7557dd27d566a9032a794264a0d06511008577306f227d5c26865f4d64",
+          "mtime": 1794396966.203596
+        },
+        {
+          "path": "desktop/package-lock.json",
+          "sha256": "9cb4d61f9c556060cf7a5b1658b4e9fa9fb511f327ec2303c1540b9cc4f23336",
+          "mtime": 1792245947.4202156
+        },
+        {
+          "path": "desktop/src-tauri/tauri.conf.json",
+          "sha256": "64c6c73b9d5e359a3057c73b02309ce2e3a9ed1d21ebf6dc9347c8aeb377456a",
+          "mtime": 1792499044.6777487
+        }
+      ],
+      "webview2_files": [
+        {
+          "path": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "bytes": 4532040,
+          "version_directory": "157.0.4341.46"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.60\\msedgewebview2.exe",
+          "bytes": 4531520,
+          "version_directory": "157.0.4341.60"
+        }
+      ]
+    },
+    "security_labels": {
+      "paths": [
+        {
+          "path": "D:\\",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "a9f4fc9c05b587e0083e79f0b7e5c66abb155fe45f065e18f757c4cac11cb890",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "0cc9e56b651459f41e48968d7ea4f13d2225a62b9837d556f999658750bd0f07",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "3d458c3c6a72fb2f77e52f2f1320845ddc1e25f1bda083deabe6a11ffe0ec3fa",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICI;NW;;;LW)",
+          "dacl_sha256": "acfb3f301ec53b9e7442807a5fc58c29cd729f09a0c22b0c10cd4ea36c8fe230",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\src-tauri\\target\\debug\\verdantrock-desktop.exe",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;ID;NW;;;LW)",
+          "dacl_sha256": "65bee1732b633cefc249f63de916e5b0afe8091fed6fb7d25aa6beb37e03c8fd",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;ID;NW;;;LW)",
+          "dacl_sha256": "65bee1732b633cefc249f63de916e5b0afe8091fed6fb7d25aa6beb37e03c8fd",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\desktop\\scripts\\d22-launch-from-explorer.cmd",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;ID;NW;;;LW)",
+          "dacl_sha256": "65bee1732b633cefc249f63de916e5b0afe8091fed6fb7d25aa6beb37e03c8fd",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Python",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "60870330d17b77a8e3340ccb7f01e427dd3176d1ce390449692a0e5b9e54a07f",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Python\\python.exe",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "e91bad63348e8e60607562632ebbbdeb3c6cbca8e71a849d110cc569bd079a21",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "C:\\Users",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "9a09647cf98147275fa040d2e55d02720acd9df51b4074f7a0ad3c7f5e3cc784",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "C:\\Users\\Thoma",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "601d97ed557d2117fc846fd3189397457414e131330bf353274fd33080b0bd59",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "C:\\Users\\Thoma\\AppData",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "736cc958dd23168aac73fab972f36084d455222281804d60e35d129ca37b6bb9",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "C:\\Users\\Thoma\\AppData\\Local",
+          "exists": true,
+          "mandatory_label_sddl": "",
+          "dacl_sha256": "758f9f24bc64e74a30e07bd2e87c83a1f867a6ac84a7117b1419bc23485173da",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "C:\\Users\\Thoma\\AppData\\Local\\VerdantRockRuntime",
+          "exists": false,
+          "mandatory_label_sddl": null,
+          "dacl_sha256": null,
+          "errors": {},
+          "reparse": null
+        },
+        {
+          "path": "D:\\Thoma\\VerdantRock-D22-Trusted",
+          "exists": false,
+          "mandatory_label_sddl": null,
+          "dacl_sha256": null,
+          "errors": {},
+          "reparse": null
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;OICIID;NW;;;LW)",
+          "dacl_sha256": "0e38a2028cbd400921622c0e9999fe6748db528c5b69069da348f5c48fc8f206",
+          "errors": {},
+          "reparse": false
+        },
+        {
+          "path": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\data\\test_tmp\\d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1\\owner-host.json",
+          "exists": true,
+          "mandatory_label_sddl": "S:AI(ML;ID;NW;;;LW)",
+          "dacl_sha256": "65bee1732b633cefc249f63de916e5b0afe8091fed6fb7d25aa6beb37e03c8fd",
+          "errors": {},
+          "reparse": false
+        }
+      ],
+      "diagnostic_python_rid": 4096,
+      "diagnostic_only": true,
+      "human_medium_retested": false
+    },
+    "protection_before": {
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "status_sha256": "68dcd8d4cb336fdec838a1afc182580d397c3d33dc48d4e4ae65c924409521b8",
+      "tracked": 56,
+      "untracked": 1452,
+      "staged": "",
+      "hashes": {
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/crm.sqlite3": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/management.sqlite3": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/material.sqlite3": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/protocol.sqlite3": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/worker.sqlite3": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b",
+        "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/owner-host.json": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+        ".git/index": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+        "desktop/src-tauri/target/debug/verdantrock-desktop.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+        "desktop/src-tauri/src/owner.rs": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
+        "desktop/src-tauri/src/main.rs": "f809c6d4ca8002dd64835fd7a8e2e39521d261c7cc38982cfbd1e482ddabf783",
+        "desktop/src-tauri/src/bridge.rs": "af644cf1c6c1abe0d0e4ec88b69e91afc36decf6ca74846d714a9fcd6fa6d9d5",
+        "desktop/src-tauri/Cargo.lock": "ffecaf7557dd27d566a9032a794264a0d06511008577306f227d5c26865f4d64",
+        "desktop/package-lock.json": "9cb4d61f9c556060cf7a5b1658b4e9fa9fb511f327ec2303c1540b9cc4f23336",
+        "desktop/src/api/OwnerGovernancePanel.tsx": "e33dd4a2c82f719cca4b0eb649454226501424a9b912575b85cc2312f7de4a43",
+        "desktop/src/api/owner.ts": "bf950e1f3519f43f0ae04db609914e493aacf8276f29c5c2d207c1d8583baf58",
+        "scripts/d22_windows.py": "25c48ffedc0e5d4545898717726e9a277b63d2affd647da18f0ad2ea0e717a76",
+        "scripts/d22_environment.py": "8f81fa8e5c541506195411516df55acd697c94f23c86c1060084731baed0cc3e",
+        "scripts/d22_owner_host.py": "f8e39b04ea828fda97209dd0072fa0d6961c8c3c1c14c41607f2c3d7d3636895",
+        "desktop/src-tauri/tauri.conf.json": "64c6c73b9d5e359a3057c73b02309ce2e3a9ed1d21ebf6dc9347c8aeb377456a"
+      }
+    },
+    "protection_after": {
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "status_sha256": "68dcd8d4cb336fdec838a1afc182580d397c3d33dc48d4e4ae65c924409521b8",
+      "tracked": 56,
+      "untracked": 1452,
+      "staged": "",
+      "protected_objects": 21,
+      "protected_changes": [],
+      "security_objects": 23,
+      "security_changes": [],
+      "pdb_sha256": "8dfce054b460b9f5954d1d84a7737ec9c99c23a39495f1419c7a565d3f7a9a5f"
+    },
+    "resource_version_and_manifest_transcription": {
+      "source": "D22-05实际PE版本资源及manifest读取的工具返回；本次仅转录",
+      "fixed_file_version": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "fixed_product_version": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "string_translation": "000004b0",
+      "file_flags": 0,
+      "warning": "FileFlags=0不能用来认定Release；前一个040904b0字符串查询为空不是资源缺失证明",
+      "manifest_requires_administrator": false,
+      "manifest_requested_execution_level_declared": false,
+      "manifest_dependency": "Microsoft.Windows.Common-Controls 6.0.0.0",
+      "runtime_integrity_verified": false
+    },
+    "html_comparison_transcription": {
+      "source": "D22-05原对话中Brotli内存解压及HTML对照工具返回",
+      "embedded_html_bytes": 651,
+      "dist_html_bytes": 653,
+      "byte_identical": false,
+      "visible_differences": [
+        "doctype大小写",
+        "元素空白和换行",
+        "meta的自闭合写法",
+        "crossorigin规范化为空属性值"
+      ],
+      "same_script_reference": "./assets/index-CBPa824I.js",
+      "same_style_reference": "./assets/index-CuZ5oJL5.css",
+      "browser_semantics_test": "NOT RUN"
+    },
+    "binding_transcription": {
+      "source": "D22-05原工具读取的现存重绑定审计、Host/备份摘要；未解密DPAPI",
+      "workspace": "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1",
+      "current_host_sha256": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+      "inherited_bound_exe_sha256": "0cdb46cd895f347fd6cf358071af8fe16d80e7fb4c5343012df61c0e5e3d1948",
+      "e1_sha256": "5691f50cf06f739504bc728193c8708a1af95be1545ee6ef5cb91f1d92e1e11d",
+      "e2_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "pre_fix_backup_sha256": "4e711fd801eaaa73d457375dcb700e1d492ec59456d5a080d63741a3d3011428",
+      "owner_bound_exists": false,
+      "owner_session_dpapi_exists": false,
+      "dpapi_decrypted": false,
+      "current_sid_or_key_revalidated": "NOT VERIFIED",
+      "actual_owner_enrollment_state_revalidated": "NOT VERIFIED"
+    },
+    "helper_attempts": {
+      "source": "原执行对话中实际失败工具输出",
+      "entries": [
+        {
+          "stage": "PE辅助解析首轮",
+          "result": "SyntaxError: expected 'else' after 'if' expression",
+          "scope": "临时只读分析代码；不是E2运行结果"
+        },
+        {
+          "stage": "PDB辅助解析首轮",
+          "result": "MSF magic前缀长度断言错误；随后修正分析代码",
+          "scope": "临时解析器断言；不是PDB损坏结论"
+        },
+        {
+          "stage": "部分大输出读取",
+          "result": "输出截断后JSON解析失败；随后缩小输出范围",
+          "scope": "工具返回处理；不是E2功能测试"
+        }
+      ],
+      "first_failures_remain_in_original_conversation": true,
+      "standalone_original_stdout_logs": null,
+      "fabricated_logs_created": false
+    }
+  },
+  "screenshots": {
+    "scope": "既有截图仅证明人工Medium会话/工具查询，不是E2启动、GUI或Owner认证证据",
+    "files": [
+      {
+        "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-medium-powershell.png",
+        "sha256": "dd78b0f2de0d87d05b07d0fd3c7e0838ab89066038cfda6f4010fa71550240c3",
+        "preserved_existing": true
+      },
+      {
+        "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-1.png",
+        "sha256": "f301b5bcb2d11e67c1a656a38f5de6d39eb791d317ab13fedcb3ec55186a02c4",
+        "preserved_existing": true
+      },
+      {
+        "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-2.png",
+        "sha256": "07109e233adccce3a020ff47c2459208bfebbf65ce8ae13964891a2078a71a5e",
+        "preserved_existing": true
+      },
+      {
+        "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-3.png",
+        "sha256": "7cc723b7ed551ac5ed9c14ecc840cc0f4542da5881e2b313fec7a375c0345744",
+        "preserved_existing": true
+      },
+      {
+        "path": "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-4.png",
+        "sha256": "a338eccb057f20af19b28f450c3d71ec520df0117bd3e8327b8cdab77534f38a",
+        "preserved_existing": true
+      }
+    ],
+    "e2_medium_execution_screenshot": "NOT OBTAINED"
+  },
+  "supporting_existing_documents": [
+    "docs/acceptance/d-series/D22-03_TRUSTED_RUNTIME_PLAN.md",
+    "docs/acceptance/d-series/D22-03_EXACT_REBIND_PLAN.md",
+    "docs/acceptance/d-series/D22_FIX_ACCEPTANCE.md",
+    "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md"
+  ],
+  "archive_checks_not_original_acceptance": {
+    "git_before": {
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "status_sha256": "a5f8c8c4921c03ebe7fbbfdd379e54504c18510116d4763be6a6f2895df6d176",
+      "tracked": 56,
+      "untracked": 1458,
+      "staged": "",
+      "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+      "files": {
+        "AGENTS.md": "b64bc20f600d68c8d4a9e6f4ba10ef0b29f7efcdef030db33e22c72b903c0bf9",
+        "VERDANTROCK_PROJECT_MASTER_PLAN.md": "6c7ebb25d2e99b19994a3bead80ea0980b8132928d1e2e43f40ceae107275d85",
+        "tools/doc_archive/archive.py": "5a5e9da1610df9566a069c2663ac197afd316407eba49560bf481776d7233f4a",
+        "tools/doc_archive/task_documents.py": "a9f21baee7feaa90d11ca5c0a12ad955483214871bf09a19c210187b7a9dcffe",
+        "scripts/feature_coverage.py": "327cffeab518069711585cec553d11bd1a67516b0ad69f9df842564c05fd3ca4",
+        "docs/coverage/features.json": "b643cd5a5958db9f9e656d6b9e54e5326117223ce6b648e19fa459aab370473b",
+        "docs/coverage/inventory.json": "97ddd72c7c72820e700ff59aa19d10579b503a27530f5c00570d47841fa5f726",
+        "docs/coverage/check-result.json": "c95d575caf2a9ff42b962fc7cd8d2ca41d73501e6a84643a125c4a1f453e733a",
+        "docs/acceptance/catalog.json": "c8a4b14efbe95bfda18bf83f9cec59a2dcf2260bcf0840cccfa0cc7a73150459",
+        "docs/acceptance/INDEX.md": "a8417d25d9b325661b4c6cdd7069956d713a434e2f460f4ad1d5a06c4ad1cfd6",
+        "docs/coverage/SOURCE_MAP.json": "9c2871d9d498daae5f4762898a988a3e72d96b2c48c6b5321d71561caab15bc9",
+        "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md": "a0c9fefa85f8faea272dd60750ba8ce2b95fae5a9c2f3565d24e3a86c04a4fac",
+        "docs/acceptance/d-series/D22-01_ACCEPTANCE_REPORT.md": "efc71a508ba4ec984a047b94c6c03b5fce69a1e67ee5d2347848a879185da353",
+        "docs/acceptance/d-series/D22-02_EXE_RECOVERY_ACCEPTANCE_REPORT.md": "cbd9872d55132e5c8583c2f735c279d82c126c5d55087fabdaf203cc73aff8d5",
+        "docs/acceptance/d-series/D22-03_ACCEPTANCE_REPORT.md": "4665c49d93a8398a1366c1969f912c75fd2b760372aad923ad3a1330332712aa",
+        "docs/acceptance/d-series/D22-03_EXACT_REBIND_PLAN.md": "b68e021b9b9389311f831178d1fd47e8c156f084c25b7b1b133d3552b269aa81",
+        "docs/acceptance/d-series/D22-03_STARTUP_WRITE_SCOPE.md": "ada31e02242bfab70cdb634357ae2936d10acb330c14cc99176643e53dab9fd8",
+        "docs/acceptance/d-series/D22-03_TRUSTED_RUNTIME_PLAN.md": "95b8bbe1ceb5cacba8e8d0d2fb0362266972c8b6a0fbb5f708338bc686e1df36",
+        "docs/acceptance/d-series/D22-BUILD-UNBLOCK_ACCEPTANCE_REPORT.md": "30c489f6297c78efbe80dba541b3fe125f9e9ed603da9f8654b1fa896db31047",
+        "docs/acceptance/d-series/D22_ACCEPTANCE.md": "4491eb612b79db3ba10ffdd517b92fe5e80b8d09fe27082c7bc9eaf02831612b",
+        "docs/acceptance/d-series/D22_FIX_ACCEPTANCE.md": "e76a53a193a19cd67cc38b4ec056333188fc77901ce0931596ef93ec33938444",
+        "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md": "b99dcc40a67a49eac16c83ae9bd708c1abb36e02023809520147afa78b54ae8b",
+        "docs/acceptance/d-series/D22_RELEASE_CANDIDATE_BUILD_REPORT.md": "ba5b2793fa4a2313ef7a7c560eb6968342f8cf90f38bfb28fd7f57815e5dad13",
+        "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md": "9d8bb1cc0b53d223ff83d25feda28e7173a2643c20ff0a787e4f66b4db28c6ab",
+        "docs/acceptance/d-series/evidence/d22_medium_build/manual-medium-powershell.png": "dd78b0f2de0d87d05b07d0fd3c7e0838ab89066038cfda6f4010fa71550240c3",
+        "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-1.png": "f301b5bcb2d11e67c1a656a38f5de6d39eb791d317ab13fedcb3ec55186a02c4",
+        "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-2.png": "07109e233adccce3a020ff47c2459208bfebbf65ce8ae13964891a2078a71a5e",
+        "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-3.png": "7cc723b7ed551ac5ed9c14ecc840cc0f4542da5881e2b313fec7a375c0345744",
+        "docs/acceptance/d-series/evidence/d22_medium_build/manual-tool-discovery-20261119/query-output-4.png": "a338eccb057f20af19b28f450c3d71ec520df0117bd3e8327b8cdab77534f38a"
+      },
+      "business_diff_sha256": "d3d549007f6ffdcfe155b6ef250a68bb1baa883f6ab0f6b59ca148d43a07c7a1"
+    },
+    "rerun_original_tests": false
+  }
+}

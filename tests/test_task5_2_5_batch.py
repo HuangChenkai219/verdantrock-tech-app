@@ -21,8 +21,8 @@ C = 'd_c0650f23e94c42e7a20921f4c5b75c24'
 NOW = datetime(2026,10,13,tzinfo=timezone.utc)
 
 
-def catalog(tmp_path):
-    store = BatchStore(tmp_path/'batch.sqlite3')
+def catalog(tmp_path, database='batch.sqlite3'):
+    store = BatchStore(tmp_path/database)
     store.initialize()
     store.import_catalog([
         {'dataset_id':C,'shard':'C','name':"ACRA Information on Corporate Entities ('C')",'source_version':'2026-09-16T10:00:37+08:00'},
@@ -121,10 +121,17 @@ def test_registered_code_is_not_disproved_by_free_text_and_never_confirms_produc
 
 def test_unauthorized_batch_and_old_task_authorizations_are_rejected(tmp_path):
     from verdantrock_leads.b2b_sources.acra.batch_executor import execute_batch
+    from verdantrock_leads.multi_source.types import ProviderError
+    from verdantrock_leads.worker.acra_provider import OfflineAcraTransport
+
     store,conf=catalog(tmp_path);engine,legacy,_=setup_db(tmp_path)
+    old={'authorization_id':'task5_2_4_old'}
+    with pytest.raises(ProviderError,match='worker_execution_required'):
+        execute_batch(store,engine,legacy,conf,old,session=None)
+    fixture=OfflineAcraTransport([])
     with pytest.raises(ValueError,match='authorization'):
-        execute_batch(store,engine,legacy,conf,{'authorization_id':'task5_2_4_old'},session=None)
-    assert store.calls()==[]
+        execute_batch(store,engine,legacy,conf,old,session=fixture,synthetic=True)
+    assert store.calls()==fixture.calls==[]
     engine.dispose()
 
 

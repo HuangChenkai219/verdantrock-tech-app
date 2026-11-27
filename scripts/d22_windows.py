@@ -1,19 +1,9 @@
-"""Start the fixed D22 development EXE and the original owned D18 workspace.
-
-No Owner enrollment, policy activation, approval, seal or provider request.
-"""
+"""Retired D22 entry and shared Windows window/integrity helpers."""
 from pathlib import Path
-from uuid import uuid4
-import argparse
 import ctypes
 from ctypes import wintypes
-import json
 import os
-import subprocess
-import sys
 import time
-import urllib.request
-import urllib.error
 
 ROOT=Path(__file__).resolve().parents[1]
 WORKSPACE_ID='d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1'
@@ -49,15 +39,6 @@ def current_integrity_rid():
         if not 0<count<=15:raise RuntimeError('launch_integrity_unavailable')
         return security.GetSidSubAuthority(sid,count-1).contents.value
     finally:kernel.CloseHandle(token)
-
-
-def manager(command):
-    result=subprocess.run([sys.executable,'-I','-X','utf8',str(ROOT/'scripts/d4_workspaces.py'),command,
-        '--id',WORKSPACE_ID,'--role','admin','--operation-id',str(uuid4())],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
-    if result.returncode:raise RuntimeError('owned_workspace_'+command+'_failed')
-    value=json.loads(result.stdout)
-    if not value.get('ok'):raise RuntimeError('owned_workspace_'+command+'_failed')
-    return value['data']
 
 
 class DesktopWindowError(RuntimeError):
@@ -107,44 +88,10 @@ def wait_for_window(process, timeout=60, *, expected_title=None):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--restart-owned',action='store_true')
-    parser.add_argument('--prepare-only',action='store_true')
-    args=parser.parse_args()
-    if not args.prepare_only:
-        integrity=current_integrity_rid()
-        if integrity<8192:
-            raise RuntimeError(f'normal_windows_desktop_launch_required: integrity RID {integrity}')
-    sys.path.insert(0,str(ROOT/'scripts'))
-    from d22_owner_host import provision
-    if not EXE.is_file():raise RuntimeError('d22_development_exe_missing')
-    prepared=provision(WORKSPACE,EXE)
-    if args.restart_owned:manager('stop')
-    workspace=manager('start')
-    connection=json.loads((WORKSPACE/'desktop-connection.json').read_text('utf-8'))
-    port=connection['port']
-    if type(port) is not int or not 1024<=port<=65535:raise RuntimeError('invalid_local_port')
-    # Process ownership is not API readiness. Only show the GUI after the
-    # original local API actually binds its verified health endpoint.
-    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    ready=False;deadline=time.monotonic()+90
-    while time.monotonic()<deadline:
-        try:
-            with opener.open('http://127.0.0.1:'+str(port)+'/v1/health',timeout=2) as response:
-                value=json.load(response)
-            if value.get('api_version')=='lead-http.v1':ready=True;break
-        except (OSError,ValueError,urllib.error.URLError):pass
-        time.sleep(.5)
-    if not ready:raise RuntimeError('owned_api_not_ready_window_not_launched')
-    print(json.dumps(dict(host=prepared,workspace=workspace,owner_enrolled_by_launcher=False),ensure_ascii=False))
-    if not args.prepare_only:
-        environment=dict(os.environ,VERDANTROCK_D13_CONFIG=str(WORKSPACE/'desktop-connection.json'),
-            WEBVIEW2_USER_DATA_FOLDER=str(WORKSPACE/'d22-native-profile'))
-        print('API ready. Waiting for the desktop window...',flush=True)
-        # The debug EXE can inherit a console. Give its GUI a lifetime independent of the batch window.
-        process=subprocess.Popen([str(EXE)],cwd=ROOT/'desktop',env=environment,
-            creationflags=subprocess.CREATE_NO_WINDOW)
-        wait_for_window(process)
+    print('D22 is retired (LEGACY_RETIRED / READ_ONLY_ARCHIVE). '
+          'Use DEV_LOCAL: desktop/scripts/launch-windows-dev.cmd')
+    return 2
 
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    raise SystemExit(main())

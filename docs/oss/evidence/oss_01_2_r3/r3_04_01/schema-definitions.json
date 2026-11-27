@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "schema_definitions": "schema-definitions.json",
+  "task": "OSS-01.2-R3-04-01",
+  "purpose": "Machine-readable field definitions for stage-authored JSON; external original API bodies are raw source observations, not rewritten to this schema",
+  "status_values": {
+    "PASS": "Sufficient evidence within the precise recorded scope; no whole-product approval",
+    "CONDITIONAL": "Specific rights/fulfilment path exists with unmet stated conditions",
+    "BLOCKED": "Required clearance/material unavailable or a release gate not satisfied",
+    "UNKNOWN": "Identity/grant/version/scope unverified"
+  },
+  "records": {
+    "font-rights.json": {
+      "record_type": "font_rights",
+      "collection": "assets",
+      "expected_count": 571,
+      "key": "record_id",
+      "required": [
+        "record_id",
+        "path",
+        "sha256",
+        "content_group",
+        "bytes",
+        "font_name",
+        "package",
+        "reported_authors_or_copyright",
+        "verified_rights_holder",
+        "original_source",
+        "font_version",
+        "license",
+        "permissions",
+        "obligations",
+        "original_decision",
+        "status",
+        "reason",
+        "commercial_release_clearance",
+        "current_fulfilment",
+        "investigation",
+        "evidence",
+        "unresolved",
+        "next_action"
+      ],
+      "fields": {
+        "path": "Original package-relative frozen font path; never renamed",
+        "sha256": "64hex SHA256 of original outer asset bytes",
+        "content_group": "Original SHA256 content identity; does not imply shared rights",
+        "reported_authors_or_copyright": "Public header claims with line numbers; not authenticated ownership",
+        "verified_rights_holder": "null unless reliable independent proof; does not erase preserved attributions",
+        "font_version": "Raw explicit header claims and content revision; package1.0.4 is not invented font version",
+        "license": "Exact SPDX/LicenseRef/UNKNOWN and text_evidence; scope explicit",
+        "permissions": "commercial_use/modification/binary_redistribution adjudicated separately",
+        "original_decision": "Unmodified R3-03 record",
+        "status": "Font risk decision; separate from task/release result",
+        "investigation": "originalUNKNOWN membership, bounded completion, observations and limits",
+        "evidence": "Workspace-relative file references with SHA, record keys/URLs as applicable",
+        "unresolved": "Remaining specific gaps; empty list only where narrowly justified"
+      }
+    },
+    "font-scope.json": {
+      "record_type": "font_scope",
+      "collection": "assets",
+      "expected_count": 571,
+      "key": "path",
+      "required": [
+        "path",
+        "sha256",
+        "current_production",
+        "isolated_candidate",
+        "future_commercial_deliverable",
+        "call_sites"
+      ],
+      "fields": {
+        "future_commercial_deliverable.status": "PROPOSED_INCLUDED / EXCLUDED_FOR_SPECIFIC_DELIVERABLE / UNDETERMINED; only UNKNOWN scope observed in this run",
+        "deliverable_id": "null without an actual approved deliverable identity",
+        "manifest_sha256": "null when no reviewed file BOM",
+        "current_production": "Current project venv/file observation only; not all EXE exclusion",
+        "isolated_candidate": "Actual current R2 SDK presence, not production approval"
+      }
+    },
+    "font-disposition-proposal.json": {
+      "record_type": "font_disposition",
+      "collection": "proposals",
+      "expected_count": 511,
+      "key": "record_id",
+      "required": [
+        "record_id",
+        "path",
+        "sha256",
+        "content_group",
+        "licence_status",
+        "future_delivery_status",
+        "code_call_sites",
+        "affects_cli_banner",
+        "affects_generic_default",
+        "primary_recommendation",
+        "alternative_ids",
+        "compatibility_impacts",
+        "future_tests",
+        "rollback_plan",
+        "owner_approval_required",
+        "executed"
+      ],
+      "fields": {
+        "executed": "Always false in this task",
+        "alternative_ids": "Refer to alternatives[]; replacement scopes/grants do not license original",
+        "rollback_plan": "Future reversible package plan, never approval to modify production",
+        "owner_approval_required": "Always true for any asset/selection/packaging change"
+      }
+    },
+    "font-source-verification.json": {
+      "record_type": "source_verification",
+      "collection": "sources",
+      "key": "id",
+      "required": [
+        "id",
+        "url",
+        "utc",
+        "http_status",
+        "metadata_file",
+        "scope"
+      ],
+      "fields": {
+        "http_status": "integer response code or null for transport failure; no fictitious upstream status",
+        "sha256": "Raw received body hash when a body exists",
+        "decoded_sha256": "Decoded blob text hash, independently distinct from API JSON SHA",
+        "source date": "Observed request UTC, not inferred historical creation date",
+        "raw_evidence": "Saved raw body; public quoted links/tokens inside comments are never followed or used"
+      }
+    },
+    "font-decision-transitions.json": {
+      "record_type": "font_transitions",
+      "collection": "records",
+      "expected_count": 511,
+      "key": "path",
+      "required": [
+        "path",
+        "sha256",
+        "from",
+        "to",
+        "reason",
+        "no_original_changed"
+      ]
+    },
+    "investigation-summary.json": {
+      "record_type": "summary",
+      "fields": {
+        "final_counts": "Counts over571 distinct paths, not569 content groups or web requests",
+        "original_unknown_outcomes": "Counts over511 originallyUNKNOWN paths",
+        "exact_upstream_content_matches": "Git blob identity matches only, not grant/ownership",
+        "task_delivery": "Audit deliverable status, independent of full_font_clearance"
+      }
+    },
+    "baseline.json": {
+      "fields": {
+        "files": "Starting repository-existing non-secret file hashes; no file cleanup authorised",
+        "protected_groups": "499/39/31/3 SHA maps using existing approved document byte reconstruction only",
+        "frozen_decisions": "Original R3-03 decisions",
+        "state_sets": "Exact original9PASS/51CONDITIONAL/511UNKNOWN path memberships",
+        "git": "Branch/HEAD/status/staged/index hash and counts",
+        "historical_manifests": "Unchanged manifest bodies and permitted shared active-index snapshot differences"
+      }
+    },
+    "*.http.json": {
+      "fields": {
+        "id": "Unique query attempt ID",
+        "url": "Public request URI, no private credentials",
+        "utc": "Observed UTC request time",
+        "http_status": "null means transport failure, not HTTP404/403",
+        "sha256": "Exact received body hash",
+        "transport_error": "Actual exception, no inferred legal meaning"
+      }
+    },
+    "validation*.json": {
+      "fields": {
+        "checks": "Unique assertion IDs; PASS/FAIL evidence integrity results, not legal release",
+        "pass": "Number of unique passing assertions in that run",
+        "fail": "Number failing; retries not extra independent tests"
+      }
+    },
+    "final-integrity*.json": {
+      "fields": {
+        "status": "File/database/Git boundary comparison only",
+        "git_before": "Frozen initial state",
+        "git_after": "Observed final state",
+        "allowlist": "Only active docs/catalog/coverage files allowed to change",
+        "protected_groups": "Checked counts and mismatches, no baseline resigning"
+      }
+    },
+    "evidence-index.json": {
+      "fields": {
+        "records": "Existing file paths, purposes, byte sizes and SHA256; not a second acceptance index",
+        "final_projections": "Which newly generated projections consumers should use"
+      }
+    },
+    "delivery-manifest.json": {
+      "fields": {
+        "files": "Path keyed SHA256 and size for delivered files except self to avoid hash cycle",
+        "self_excluded": "true; no fabricated self digest"
+      }
+    },
+    "other_stage_records": {
+      "files": [
+        "first-failure-record.json",
+        "execution-rulings.json",
+        "query-policy.json",
+        "counterpart-comparison-first.json",
+        "counterpart-comparison-reviewed.json",
+        "command-results.json",
+        "independent-review.json"
+      ],
+      "fields": {
+        "purpose": "Named observation/method/ruling/actual command record, not an authorization source",
+        "file/hash references": "Existing workspace path and actualSHA256",
+        "first vs reviewed": "Earlier evidence retained; reviewed fields do not overwrite historical records"
+      }
+    }
+  }
+}

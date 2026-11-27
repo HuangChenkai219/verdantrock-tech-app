@@ -219,3 +219,8 @@
 | GET /v1/experience/acra-csv/operations/{key} | SOURCE-ACRA-CSV |
 | POST /v1/experience/acra-csv/receive | SOURCE-ACRA-CSV |
 | POST /v1/owner/control | GOVERNANCE-SINGLE-OWNER, SOURCE-ACRA-CSV |
+| GET /v1/acra-candidates | ACRA-C-ISOLATED-REVIEW |
+| GET /v1/acra-candidates/{id} | ACRA-C-ISOLATED-REVIEW |
+| POST /v1/acra-candidates/{id}/review | ACRA-C-ISOLATED-REVIEW |
+| GET /v1/acra-candidates/{id}/review/{operation} | ACRA-C-ISOLATED-REVIEW |
+| POST /v1/acra-candidates/retention/cleanup | ACRA-C-ISOLATED-REVIEW |

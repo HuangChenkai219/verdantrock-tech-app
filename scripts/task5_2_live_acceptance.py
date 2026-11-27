@@ -151,6 +151,8 @@ def verify(*,persist=True) -> dict:
 
 
 def execute() -> None:
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if GUARD.exists() or RESULT.exists():raise ValueError('Trial already claimed; no retry authorized')
     baseline=json.loads(BASE.read_text(encoding='utf-8'));app,config,main,osm=context();authorize_scope(config)
     if not preflight(config,main)['offline_ready']:raise ValueError('Offline preflight failed')

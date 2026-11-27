@@ -1,0 +1,59 @@
+{
+  "task": "OSS-01.2-R3-01",
+  "kind": "saved-evidence consistency checks, not functionality tests or signature validation",
+  "unique_checks": 10,
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "id": "R301-C01",
+      "check": "Typed nested tag chain resolves to Wheel git_id",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C02",
+      "check": "Correct compare is identical; wrong tag-as-commit returns 404",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C03",
+      "check": "Exact filename/size/hash agree across PyPI, Arrow release and Crossbow asset",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C04",
+      "check": "Specific immutable workflow targets same RC, ABI and package version",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C05",
+      "check": "Exact Crossbow run and build job succeeded",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C06",
+      "check": "Final release publisher is distinct from Windows compilation",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C07",
+      "check": "Two exact-digest release statements are not SLSA build statements",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C08",
+      "check": "Unavailable proof endpoints preserve actual negative outcomes",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C09",
+      "check": "Original build-info evidence contains the resolved commit",
+      "status": "PASS"
+    },
+    {
+      "id": "R301-C10",
+      "check": "Host-readiness evidence does not claim an actual build",
+      "status": "PASS"
+    }
+  ]
+}

@@ -92,6 +92,8 @@ def verify(*, persist=False) -> dict:
 
 
 def execute() -> dict:
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if GUARD.exists() or RESULT.exists():
         raise ValueError('diagnostic_already_claimed_no_retry')
     before = json.loads(BASE.read_text(encoding='utf-8'))

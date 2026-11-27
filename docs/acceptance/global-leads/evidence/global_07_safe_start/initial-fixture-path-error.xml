@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="7.552" timestamp="2026-11-24T01:26:15.691363+08:00" hostname="HUANG219"><testcase classname="tests.test_owner_dev_bootstrap" name="test_safe_start_uses_existing_owner_and_only_exposes_read_only_api" time="0.031"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Thoma\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{5c066edf-640d-41ae-b214-a7bea67c0a19}\\Temp\\pytest-of-Thoma\\pytest-0\\test_safe_start_uses_existing_0\\project\\data\\test_tmp\\d1_3_8cdd392e-ca0d-42e2-8f01-cea713cef2c9\\d13-manifest.json.382909da-ee1b-418b-b5fb-0132282722b7.tmp'&quot;">tmp_path = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{5c066edf-640d-41ae-b214-a7bea67c0a19}/Temp/pytest-of-Thoma/pytest-0/test_safe_start_uses_existing_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000020A07F46190&gt;
+
+    @pytest.fixture
+    def workspace(tmp_path, monkeypatch):
+        root = tmp_path / 'project'
+        monkeypatch.setattr(ws, 'ROOT', root)
+        directory = root / 'data' / 'test_tmp' / ('d1_3_' + str(uuid4()))
+        directory.mkdir(parents=True)
+        (directory / 'settings.json').write_text(json.dumps(dict(
+            isolated_root=str(directory), database=str(directory / 'leads.sqlite3'),
+            osm_database=str(directory / 'osm_leads.sqlite3'), worker_database=str(directory / 'worker.sqlite3'),
+            config_dir=str(root / 'config'), mode='development', host='127.0.0.1', port=18765)), encoding='utf-8')
+        flags = {flag: flag in windows_dev.LOCAL_FLAGS for flag in ws.FLAGS}
+&gt;       ws.atomic_json(directory / 'd13-manifest.json',
+                       dict(flags, directory=str(directory), development_only=True, real_network_enabled=False))
+
+tests\test_owner_dev_bootstrap.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\d4_workspaces.py:80: in atomic_json
+    with temporary.open('x',encoding='utf-8') as stream:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/Thoma/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{5c066edf-640d-41ae-b214-a7...ct/data/test_tmp/d1_3_8cdd392e-ca0d-42e2-8f01-cea713cef2c9/d13-manifest.json.382909da-ee1b-418b-b5fb-0132282722b7.tmp')
+mode = 'x', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Thoma\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{5c066edf-640d-41ae-b214-a7bea67c0a19}\\Temp\\pytest-of-Thoma\\pytest-0\\test_safe_start_uses_existing_0\\project\\data\\test_tmp\\d1_3_8cdd392e-ca0d-42e2-8f01-cea713cef2c9\\d13-manifest.json.382909da-ee1b-418b-b5fb-0132282722b7.tmp'
+
+D:\Python\Lib\pathlib\__init__.py:771: FileNotFoundError</error></testcase></testsuite></testsuites>

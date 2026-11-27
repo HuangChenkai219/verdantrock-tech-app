@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "migration": "acra_batch0002 -> acra_batch0003 on an isolated synthetic protocol store",
+  "added_tables": [
+    "observed_c_runs",
+    "observed_c_metadata",
+    "observed_c_files",
+    "observed_c_snapshots"
+  ],
+  "default_legacy_initialize": "acra_batch0002",
+  "real_migrations": 0,
+  "integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "comparison": "version tables, dataset catalog and protocol calls preserved on the test upgrade",
+  "legacy_regression_test_files": [
+    "test_acra_c_metadata.py",
+    "test_acra_c_pinned_download.py",
+    "test_m2_1_provider.py",
+    "test_task5_2_4_filtered_transport.py",
+    "test_task5_2_5_batch.py",
+    "test_task5_2_9_versions.py"
+  ]
+}

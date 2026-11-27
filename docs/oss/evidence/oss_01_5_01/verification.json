@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "task_id": "OSS-01.5.1",
+  "audit_date": "2026-11-20",
+  "verdict": "CONDITIONAL",
+  "verification_started_at": "2026-11-20T00:18:09.752947+08:00",
+  "verification_finished_at": "2026-11-20T00:19:04.376359+08:00",
+  "report": {
+    "complete": true,
+    "path": "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md",
+    "report_sha256": "248f2b599320392403d103550088da27f60f937cebae4ccdb806f580ee07848d",
+    "path_rule_default": "OSS-01.5-01_ACCEPTANCE_REPORT.md",
+    "naming_basis": "Explicit user filename within the OSS acceptance directory; only newly created audit report/evidence authorized. catalog.json, INDEX.md and feature matrix not edited."
+  },
+  "country_document_review": {
+    "SG": 2,
+    "MY": 12,
+    "PH": 3,
+    "TH": 4,
+    "US": 2
+  },
+  "official_evidence": {
+    "total": 57,
+    "by_access": {
+      "verified_document": 35,
+      "official_indexed_excerpt_only": 19,
+      "blocked_direct_403": 3
+    },
+    "local": 13
+  },
+  "rights": {
+    "field_rows": 460,
+    "purpose_cells": 4600,
+    "status_counts": {
+      "conditional": 177,
+      "denied": 34,
+      "unknown": 3809,
+      "blocked": 580
+    },
+    "authorization": "no provider authorized or enabled"
+  },
+  "provider_design": {
+    "candidates": 23,
+    "acra_shards": 27,
+    "live_run": "NOT RUN",
+    "rights_application": "designed within existing contracts; no executable bindings added"
+  },
+  "unknown_and_blocked": [
+    {
+      "country": "SG",
+      "item": "current execution authorization, Datastore HTTP 409 exact cause, payload schema and versions",
+      "status": "BLOCKED/UNKNOWN"
+    },
+    {
+      "country": "MY",
+      "item": "actual Listing A layout and commercial retention/export terms, CIDB bulk licence",
+      "status": "UNKNOWN"
+    },
+    {
+      "country": "PH",
+      "item": "two technical documents and listing product link returned 403; complete pagination/subscription retention terms unknown",
+      "status": "BLOCKED/UNKNOWN"
+    },
+    {
+      "country": "TH",
+      "item": "actual BDEX asset, metadata licence version, identity and delivery conditions",
+      "status": "UNKNOWN"
+    },
+    {
+      "country": "US",
+      "item": "productive use eligibility of specific fields not approved; state registrations out of scope",
+      "status": "NOT RUN"
+    }
+  ],
+  "operations": {
+    "code_changed": false,
+    "config_changed": false,
+    "database_connections": 0,
+    "database_writes": 0,
+    "formal_database_inspection": "file SHA256 before/after only; no database opened by engine",
+    "external_business_data_api_requests": 0,
+    "actual_dataset_downloads": 0,
+    "real_company_queries": 0,
+    "new_api_keys_or_subscriptions": 0,
+    "paid_actions": 0,
+    "money_spent": 0,
+    "scope_note": "Only official documentation or indexed document endpoints were consulted. Operation counts describe this audit; no packet capture or claim about unrelated processes."
+  },
+  "git": {
+    "branch": {
+      "before": "main",
+      "after": "main"
+    },
+    "head": {
+      "before": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "after": "da99f8f4b417526aad25c5ca9f50497db986fe94"
+    },
+    "tracked": {
+      "before": 3041,
+      "after": 3041
+    },
+    "untracked": {
+      "before": 1507,
+      "after": 1514
+    },
+    "unstaged_tracked": {
+      "before": 65,
+      "after": 65
+    },
+    "staged": {
+      "before": [],
+      "after": []
+    },
+    "index_sha256": {
+      "before": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+      "after": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c"
+    },
+    "added_audit_files": [
+      "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md",
+      "docs/oss/evidence/oss_01_5_01/before.json",
+      "docs/oss/evidence/oss_01_5_01/evidence-index.json",
+      "docs/oss/evidence/oss_01_5_01/field-mapping.json",
+      "docs/oss/evidence/oss_01_5_01/rights-matrix.csv",
+      "docs/oss/evidence/oss_01_5_01/source-register.json",
+      "docs/oss/evidence/oss_01_5_01/verification.json"
+    ],
+    "commit_push": false
+  },
+  "checks": [
+    {
+      "check": "countries and unique source ids",
+      "result": "PASS",
+      "detail": {
+        "SG": 2,
+        "MY": 12,
+        "PH": 3,
+        "TH": 4,
+        "US": 2
+      }
+    },
+    {
+      "check": "official and local evidence identifiers",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "official links and access labels",
+      "result": "PASS",
+      "detail": {
+        "verified_document": 35,
+        "official_indexed_excerpt_only": 19,
+        "blocked_direct_403": 3
+      }
+    },
+    {
+      "check": "local evidence digest receipts",
+      "result": "PASS",
+      "detail": 13
+    },
+    {
+      "check": "candidate evidence references",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "all field maps and source pairs",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "15 manifest keys and no enabled candidates",
+      "result": "PASS",
+      "detail": 23
+    },
+    {
+      "check": "27 official ACRA shards match historical ID set",
+      "result": "PASS",
+      "detail": {
+        "current": 27,
+        "historical": 27,
+        "C": "d_c0650f23e94c42e7a20921f4c5b75c24",
+        "Others": "d_300ddc8da4e8f7bdc1bfc62d0d99e2e7"
+      }
+    },
+    {
+      "check": "rights matrix schema, provenance and complete grid",
+      "result": "PASS",
+      "detail": {
+        "conditional": 177,
+        "denied": 34,
+        "unknown": 3809,
+        "blocked": 580
+      }
+    },
+    {
+      "check": "audit is non-operational",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "formal report content and local link targets",
+      "result": "PASS",
+      "detail": {
+        "sections": 10,
+        "local_links_including_verification": 35,
+        "missing": []
+      }
+    },
+    {
+      "check": "formal report directory check",
+      "result": "PASS",
+      "detail": {
+        "markdown_scanned": 1060,
+        "acceptance_reports_found": 121,
+        "outside_acceptance": [],
+        "unreadable_report_candidates": [],
+        "passed": true
+      }
+    },
+    {
+      "check": "static project-document classification",
+      "result": "PASS",
+      "detail": {
+        "task_related_md_outside_acceptance": [],
+        "current_project_documents": {
+          "VERDANTROCK_PROJECT_MASTER_PLAN.md": "active project governance baseline"
+        },
+        "missing_current_project_documents": [],
+        "passed": true
+      }
+    },
+    {
+      "check": "protected and pre-existing files intact",
+      "result": "PASS",
+      "detail": {
+        "hashes": 4559,
+        "explicit_protected": 11,
+        "changed": []
+      }
+    },
+    {
+      "check": "Git branch HEAD index and previous worktree rows intact",
+      "result": "PASS",
+      "detail": {
+        "new_status_pre_verification": [
+          "?? docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md",
+          "?? docs/oss/evidence/oss_01_5_01/before.json",
+          "?? docs/oss/evidence/oss_01_5_01/evidence-index.json",
+          "?? docs/oss/evidence/oss_01_5_01/field-mapping.json",
+          "?? docs/oss/evidence/oss_01_5_01/rights-matrix.csv",
+          "?? docs/oss/evidence/oss_01_5_01/source-register.json"
+        ],
+        "missing_previous_status": []
+      }
+    },
+    {
+      "check": "final receipt exists and exactly seven new files are reported by Git",
+      "result": "PASS",
+      "detail": {
+        "untracked": 1514,
+        "new_files": 7
+      }
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "path",
+        "OSS-01.5-01",
+        "--module",
+        "leads"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.quotepath=false",
+        "ls-files",
+        "-z"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.quotepath=false",
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "-z"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--name-status"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "--git-path",
+        "index"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.quotepath=false",
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "-z"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "final_report_recheck": {
+    "local_links_verified": 35,
+    "missing": [],
+    "receipt_read_back": true
+  }
+}

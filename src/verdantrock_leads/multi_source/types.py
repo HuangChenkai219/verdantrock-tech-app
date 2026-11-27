@@ -9,10 +9,28 @@ PRO_VALIDATION_QUERIES = (
 )
 
 
+def legacy_network_client(value) -> bool:
+    """Reject default/standard live clients; fixture injection is not authority.
+
+    A compatibility guard, not a sandbox for arbitrary Python callbacks.
+    Runtime entrypoints cannot supply an injected fixture transport.
+    """
+    from types import ModuleType
+    from requests.sessions import Session
+    from functools import partial
+    if value is None or isinstance(value,(Session,ModuleType)):
+        return True
+    operation=getattr(value,'request',None)
+    while isinstance(operation,partial):operation=operation.func
+    module=getattr(operation,'__module__','')
+    return (isinstance(getattr(operation,'__self__',None),Session)
+            or module.split('.')[0] in {'requests','urllib3','urllib','httpx','http','aiohttp'})
+
+
 class ProviderError(Exception):
     """Only application-controlled codes may cross a source exception boundary."""
     def __init__(self, code: str, *, diagnostics: dict | None = None):
-        codes = {"adapter_error", "invalid_price", "run_quota", "daily_quota", "monthly_budget", "invalid_usage_status",
+        codes = {"worker_execution_required", "adapter_error", "invalid_price", "run_quota", "daily_quota", "monthly_budget", "invalid_usage_status",
                  "response_limit", "response_format", "api_access_denied", "api_quota", "network_error", "request_failed",
                  "invalid_field_profile", "invalid_place_id", "missing_api_key", "response_page_limit", "pagination_token_invalid",
                  "details_id_mismatch", "osm_mapping_invalid", "osm_element_invalid", "osm_area_limit", "insecure_endpoint",

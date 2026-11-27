@@ -1,0 +1,1273 @@
+{
+  "schema_version": 1,
+  "task_id": "OSS-01.5.1",
+  "audit_date": "2026-11-20",
+  "sources_total": 23,
+  "official_evidence_count": 57,
+  "repository_evidence_count": 13,
+  "sha256_policy": "No external pages or real datasets persisted; no digest without actual bytes. Local evidence references existing file and its byte digest. Indexed excerpts and direct blocks are explicitly labeled.",
+  "entries": [
+    {
+      "evidence_id": "SG-COL",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "ACRA Information on Corporate Entities",
+      "url": "https://data.gov.sg/collections/2/view",
+      "access_date": "2026-11-20",
+      "supports": "集合2；月更27个CSV，A–Z加Others；说明部分列因Companies Act s12(2A)有关情形移除；指向独立UEN集合。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-C",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities C metadata and column legend",
+      "url": "https://data.gov.sg/datasets/d_c0650f23e94c42e7a20921f4c5b75c24/view",
+      "access_date": "2026-11-20",
+      "supports": "C 分片；2026-11-16、约43.8 MB/141.5K行（目录四舍五入）；UEN、类型/状态、登记成立日期、地址构件、主副SSIC与描述/申报活动。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-UEN",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Entities Registered with ACRA",
+      "url": "https://data.gov.sg/datasets/d_3f960c10fed6145404ca7b821f263b87/view",
+      "access_date": "2026-11-20",
+      "supports": "独立UEN集合产品；8列，无SSIC；约224.1 MB/2.1M行，页面当前索引显示2026-11-16；UEN issue date语义不能提升为公司成立日期。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_uen"
+      ],
+      "source_id": "sg_acra_uen"
+    },
+    {
+      "evidence_id": "SG-LIC",
+      "official_agency": "Singapore Government / GovTech",
+      "page_title": "Singapore Open Data Licence v1.0",
+      "url": "https://data.gov.sg/open-data-licence",
+      "access_date": "2026-11-20",
+      "supports": "可商用、复制、分发与衍生分析；长期许可受条款/终止约束；不得从该许可取得个人资料、无权转授第三方权利或背书；署名含来源、数据集、访问日期及许可链接。",
+      "category": "official_licence",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-SEARCH",
+      "official_agency": "GovTech",
+      "page_title": "Search and filter within dataset",
+      "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset",
+      "access_date": "2026-11-20",
+      "supports": "Datastore JSON；resource_id=dataset ID，limit默认100、offset、fields、filters、q、sort及next；不证明某列在生产服务器兼容。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-DL",
+      "official_agency": "GovTech",
+      "page_title": "Download dataset",
+      "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset",
+      "access_date": "2026-11-20",
+      "supports": "v1 GET initiate/poll 文档列JSON body columnNames 与 EQ/LIKE/ILIKE。文件是后续受控步骤；没有服务器SSIC组合的普遍验证。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-META",
+      "official_agency": "GovTech",
+      "page_title": "Get dataset metadata",
+      "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/get-dataset-metadata",
+      "access_date": "2026-11-20",
+      "supports": "v2 metadata 命名、版本/更新时间及列映射，设计须逐文件锁版本。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-RATE",
+      "official_agency": "GovTech",
+      "page_title": "API Rate Limits",
+      "url": "https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits",
+      "access_date": "2026-11-20",
+      "supports": "官方免费；每10秒无Key/Dev/Prod，Datastore 4/8/20，下载 2/4/10；上限不代替项目预算。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-KEY",
+      "official_agency": "GovTech",
+      "page_title": "API overview",
+      "url": "https://guide.data.gov.sg/developer-guide/api-overview",
+      "access_date": "2026-11-20",
+      "supports": "公开访问和有Key额度区分；没有创建Key。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-COLLAPI",
+      "official_agency": "GovTech",
+      "page_title": "Collection APIs",
+      "url": "https://guide.data.gov.sg/developer-guide/collection-apis",
+      "access_date": "2026-11-20",
+      "supports": "目录发现与产品数据请求分开；只阅规范。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "MY-SSM",
+      "official_agency": "SSM",
+      "page_title": "Company Information / Company Listing",
+      "url": "https://www.ssm.com.my/Pages/Product/Company-Information.aspx",
+      "access_date": "2026-11-20",
+      "supports": "Company Profile 基础字段；Company Listing A–D；A列基础、注册/营业地址及business code，定制批量Excel；RM20五次/24小时与RM3/公司，另服务费及服务费8%服务税；官方列四个服务渠道。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "MY-CBID",
+      "official_agency": "SSM",
+      "page_title": "Corporate and Business Information Data (CBID)",
+      "url": "https://www.ssm.com.my/Pages/Product/Corporate-and-Business-Information-Data-%28CBID%29.aspx",
+      "access_date": "2026-11-20",
+      "supports": "官方索引说明含营销用途选项、需申请；报价和交付/再利用合同须核实。二次定点读取 UnexpectedStatusCode，无绕过。",
+      "category": "official_product_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "my_ssm_cbid"
+      ],
+      "source_id": "my_ssm_cbid"
+    },
+    {
+      "evidence_id": "MY-CODE",
+      "official_agency": "SSM",
+      "page_title": "SSM BizCodEX",
+      "url": "https://www.ssm.com.my/Pages/Services/Other-Services/SSM-BizCodEX.aspx",
+      "access_date": "2026-11-20",
+      "supports": "官方索引描述把 CIDB 专业代码与 MSIC 2008 等匹配；不是逐企业行业证明。",
+      "category": "official_product_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_cidb_ibs",
+        "my_cidb_orange"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "MY-IBS",
+      "official_agency": "CIDB",
+      "page_title": "Industrialised Building System",
+      "url": "https://www.cidb.gov.my/eng/ibs/",
+      "access_date": "2026-11-20",
+      "supports": "IBS行业项目和供应商目录；预制组件可在工厂或现场生产，不证明逐企业厂址或真实产能。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "my_cidb_ibs"
+      ],
+      "source_id": "my_cidb_ibs"
+    },
+    {
+      "evidence_id": "MY-ORANGE",
+      "official_agency": "CIDB",
+      "page_title": "Orange e-Book",
+      "url": "https://smart.cidb.gov.my/orange-e-book",
+      "access_date": "2026-11-20",
+      "supports": "数字 IBS 目录区分承包商和供应/制造商；只阅目录介绍，不打开企业名单。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "my_cidb_orange"
+      ],
+      "source_id": "my_cidb_orange"
+    },
+    {
+      "evidence_id": "MY-TERMS",
+      "official_agency": "CIDB",
+      "page_title": "SMART CIDB Terms",
+      "url": "https://smart.cidb.gov.my/terms",
+      "access_date": "2026-11-20",
+      "supports": "一般信息用途、准确性/可用性免责；未授批量、CRM、长期保存或导出。",
+      "category": "official_terms",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "my_cidb_ibs",
+        "my_cidb_orange"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PH-MARKET",
+      "official_agency": "SEC Philippines",
+      "page_title": "SEC API Marketplace",
+      "url": "https://portal.sec.gov.ph/home/",
+      "access_date": "2026-11-20",
+      "supports": "免费编号10/日；Company Information Lookup 9项，PHP10000/100与PHP50000/1000每年；订阅到限需续约。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "ph_sec_number",
+        "ph_sec_company_lookup"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PH-SUB",
+      "official_agency": "SEC Philippines",
+      "page_title": "API Marketplace Subscription User Guide",
+      "url": "https://portal.sec.gov.ph/home/guides/API%20Marketplace%20Subscription%20User%20Guide.pdf",
+      "access_date": "2026-11-20",
+      "supports": "申请后另发订阅协议；文档显示订阅与令牌；注册人隐私政策不是企业响应再利用许可。",
+      "category": "official_subscription_guide",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "ph_sec_number",
+        "ph_sec_company_lookup"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PH-DOC",
+      "official_agency": "SEC Philippines",
+      "page_title": "CompanyInformationLookup and SECNumber API documentation",
+      "url": "https://portal.sec.gov.ph/home/guides/API_DOCUMENTATION.pdf",
+      "access_date": "2026-11-20",
+      "supports": "官方索引可见Corporation Type与按sec_no参数，免费返回编号、名称、批准日期、执照与注册状态。直接读取403，仅保留先前官方索引证据。",
+      "category": "official_api_document_index",
+      "access": "blocked_direct_403",
+      "sha256": null,
+      "source_ids": [
+        "ph_sec_number",
+        "ph_sec_company_lookup"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PH-NAME",
+      "official_agency": "SEC Philippines",
+      "page_title": "Company Name API document extract",
+      "url": "https://portal.sec.gov.ph/home/guides/APISampleResponse.pdf",
+      "access_date": "2026-11-20",
+      "supports": "官方索引片段说明company_name包含查询与page number；直接阅读403，页长、全库穷举、完整字段及本公司权益均未核实。",
+      "category": "official_api_document_index",
+      "access": "blocked_direct_403",
+      "sha256": null,
+      "source_ids": [
+        "ph_sec_company_lookup"
+      ],
+      "source_id": "ph_sec_company_lookup"
+    },
+    {
+      "evidence_id": "PH-LIST",
+      "official_agency": "SEC Philippines",
+      "page_title": "Request for Company Listing/Registration",
+      "url": "https://www.sec.gov.ph/other-services/request-for-company-listing-registration/",
+      "access_date": "2026-11-20",
+      "supports": "官方索引识别申请入口，直接访问403；未确认交付格式/价格/许可证。",
+      "category": "official_service_index",
+      "access": "blocked_direct_403",
+      "sha256": null,
+      "source_ids": [
+        "ph_sec_listing"
+      ],
+      "source_id": "ph_sec_listing"
+    },
+    {
+      "evidence_id": "TH-OPEN",
+      "official_agency": "DBD Thailand",
+      "page_title": "Open-DBD ข้อมูลทะเบียนนิติบุคคล",
+      "url": "https://opendata.dbd.go.th/sv/dataset/dataset_11_03",
+      "access_date": "2026-11-20",
+      "supports": "发布者端登记资料题名，8项摘要；目录进一步指向BDEX，未请求数据。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "th_dbd_open",
+        "th_dbd_dga"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "TH-DGA",
+      "official_agency": "DBD / DGA Thailand",
+      "page_title": "ข้อมูลทะเบียนนิติบุคคล dataset_11_0313",
+      "url": "https://data.go.th/en/dataset/dataset_11_0313",
+      "access_date": "2026-11-20",
+      "supports": "Data Key 3960314e-eef5-4be6-b63e-8f3e982460e4，8项登记摘要，JSON、实时更新声明、Open Data Common标签及BDEX链接。资源预览不能显示，不证明数据为零或无分页。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "th_dbd_open",
+        "th_dbd_dga"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "TH-OLD",
+      "official_agency": "DBD / DGA Thailand",
+      "page_title": "ข้อมูลนิติบุคคล juristic",
+      "url": "https://data.go.th/th/dataset/juristic",
+      "access_date": "2026-11-20",
+      "supports": "独立目录ID 401baf4b-20eb-4381-9af9-86258747050a，标签Creative Commons Attributions，未标具体版本；旧元数据2021、日更声明；活资源和协议未验。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "th_dbd_juristic_legacy"
+      ],
+      "source_id": "th_dbd_juristic_legacy"
+    },
+    {
+      "evidence_id": "TH-TERMS",
+      "official_agency": "DGA Thailand",
+      "page_title": "Terms and Conditions for DGA Open Government License",
+      "url": "https://data.go.th/en/pages/dga-open-government-license",
+      "access_date": "2026-11-20",
+      "supports": "一般门户许可页存在；不能以其取代某一资源准确的授权版本。",
+      "category": "official_terms_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "TH-DW",
+      "official_agency": "DBD Thailand",
+      "page_title": "DBD DataWarehouse+",
+      "url": "https://datawarehouse2.dbd.go.th/",
+      "access_date": "2026-11-20",
+      "supports": "门户说明与登记/财务查询界面；只读说明，未执行查询，未证实公开批量API。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "th_dbd_warehouse"
+      ],
+      "source_id": "th_dbd_warehouse"
+    },
+    {
+      "evidence_id": "US-EDGAR",
+      "official_agency": "US SEC",
+      "page_title": "EDGAR Application Programming Interfaces",
+      "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "access_date": "2026-11-20",
+      "supports": "REST JSON无需Key，CIK十位含前导零；Submissions额外历史分文件；XBRL年度季/点帧；近实时Typical和每夜ZIP，未取实际响应。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "US-REUSE",
+      "official_agency": "US SEC",
+      "page_title": "Webmaster Frequently Asked Questions",
+      "url": "https://www.sec.gov/about/webmaster-frequently-asked-questions",
+      "access_date": "2026-11-20",
+      "supports": "官方说明政府创建内容与EDGAR公开申报内容可访问和复用；独立字段、个人、第三方材料和具体用途仍按风险和权利复核。",
+      "category": "official_reuse_statement",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "US-FAIR",
+      "official_agency": "US SEC",
+      "page_title": "Developer Resources and Fair Access",
+      "url": "https://www.sec.gov/about/developer-resources",
+      "access_date": "2026-11-20",
+      "supports": "聚合访问不超10请求/秒，声明 User-Agent 与联络，禁止用分布式机器规避。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "US-PRIV",
+      "official_agency": "US SEC",
+      "page_title": "SEC Web Site Privacy and Security Policy",
+      "url": "https://www.sec.gov/about/privacy-information",
+      "access_date": "2026-11-20",
+      "supports": "自动访问安全限制与网站使用条件，标志及商标权不随数据复用。",
+      "category": "official_terms",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "US-SCOPE",
+      "official_agency": "US SEC",
+      "page_title": "About EDGAR",
+      "url": "https://www.sec.gov/edgar/searchedgar/aboutedgar.htm",
+      "access_date": "2026-11-20",
+      "supports": "披露系统覆盖需向SEC提交或自愿申报的主体，不是各州法人总登记。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "SG-SHARD-Q",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities Q metadata",
+      "url": "https://data.gov.sg/datasets/d_4130f1d9d365d9f1633536e959f62bb7/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：Q，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-R",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities R metadata",
+      "url": "https://data.gov.sg/datasets/d_2b8c54b2a490d2fa36b925289e5d9572/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：R，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-H",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities H metadata",
+      "url": "https://data.gov.sg/datasets/d_fa2ed456cf2b8597bb7e064b08fc3c7c/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：H，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-I",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities I metadata",
+      "url": "https://data.gov.sg/datasets/d_85518d970b8178975850457f60f1e738/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：I，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-K",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities K metadata",
+      "url": "https://data.gov.sg/datasets/d_5573b0db0575db32190a2ad27919a7aa/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：K，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-J",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities J metadata",
+      "url": "https://data.gov.sg/datasets/d_478f45a9c541cbe679ca55d1cd2b970b/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：J，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-T",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities T metadata",
+      "url": "https://data.gov.sg/datasets/d_72f37e5c5d192951ddc5513c2b134482/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：T，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-X",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities X metadata",
+      "url": "https://data.gov.sg/datasets/d_1cd970d8351b42be4a308d628a6dd9d3/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：X，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-E",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities E metadata",
+      "url": "https://data.gov.sg/datasets/d_124a9bd407c7a25f8335b93b86e50fdd/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：E，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-F",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities F metadata",
+      "url": "https://data.gov.sg/datasets/d_4526d47d6714d3b052eed4a30b8b1ed6/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：F，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-Y",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities Y metadata",
+      "url": "https://data.gov.sg/datasets/d_31af23fdb79119ed185c256f03cb5773/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：Y，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-Z",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities Z metadata",
+      "url": "https://data.gov.sg/datasets/d_4e3db8955fdcda6f9944097bef3d2724/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：Z，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-N",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities N metadata",
+      "url": "https://data.gov.sg/datasets/d_67e99e6eabc4aad9b5d48663b579746a/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：N，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-M",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities M metadata",
+      "url": "https://data.gov.sg/datasets/d_9af9317c646a1c881bb5591c91817cc6/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：M，同历史清单交叉比对。目录显示 38.8 MB，约125.1K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-B",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities B metadata",
+      "url": "https://data.gov.sg/datasets/d_3a3807c023c61ddfba947dc069eb53f2/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：B，同历史清单交叉比对。目录显示 29.6 MB，约95.4K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-S",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities S metadata",
+      "url": "https://data.gov.sg/datasets/d_df7d2d661c0c11a7c367c9ee4bf896c1/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：S，同历史清单交叉比对。目录显示 73.2 MB，约235.5K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-Others",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities Others metadata",
+      "url": "https://data.gov.sg/datasets/d_300ddc8da4e8f7bdc1bfc62d0d99e2e7/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：Others，同历史清单交叉比对。目录显示 6.9 MB，约22.4K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-W",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities W metadata",
+      "url": "https://data.gov.sg/datasets/d_af2042c77ffaf0db5d75561ce9ef5688/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：W，同历史清单交叉比对。目录显示 18 MB，约58.2K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-G",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities G metadata",
+      "url": "https://data.gov.sg/datasets/d_b58303c68e9cf0d2ae93b73ffdbfbfa1/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：G，同历史清单交叉比对。目录显示 26.7 MB，约85.6K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-L",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities L metadata",
+      "url": "https://data.gov.sg/datasets/d_a2141adf93ec2a3c2ec2837b78d6d46e/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：L，同历史清单交叉比对。目录显示 28.7 MB，约93.7K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-O",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities O metadata",
+      "url": "https://data.gov.sg/datasets/d_5c4ef48b025fdfbc80056401f06e3df9/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：O，同历史清单交叉比对。目录显示 13.1 MB，约41.8K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-P",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities P metadata",
+      "url": "https://data.gov.sg/datasets/d_181005ca270b45408b4cdfc954980ca2/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：P，同历史清单交叉比对。目录显示 31.3 MB，约100.4K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-U",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities U metadata",
+      "url": "https://data.gov.sg/datasets/d_0cc5f52a1f298b916f317800251057f3/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：U，同历史清单交叉比对。目录显示 7.7 MB，约24.6K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-V",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities V metadata",
+      "url": "https://data.gov.sg/datasets/d_e97e8e7fc55b85a38babf66b0fa46b73/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：V，同历史清单交叉比对。目录显示 12.1 MB，约38.8K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-D",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities D metadata",
+      "url": "https://data.gov.sg/datasets/d_acbc938ec77af18f94cecc4a7c9ec720/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：D，同历史清单交叉比对。目录显示 22.8 MB，约73.8K行，更新2026-11-16。",
+      "category": "official_public_document",
+      "access": "verified_document",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-SHARD-A",
+      "official_agency": "ACRA / GovTech",
+      "page_title": "Corporate Entities A metadata",
+      "url": "https://data.gov.sg/datasets/d_8575e84912df3c28995b8e6e0e05205a/view",
+      "access_date": "2026-11-20",
+      "supports": "目录标题与 dataset ID 对应：A，同历史清单交叉比对。本轮只确认标题和ID，大小及文件版本未核实。",
+      "category": "official_catalog_index",
+      "access": "official_indexed_excerpt_only",
+      "sha256": null,
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-REPO-27",
+      "official_agency": "VerdantRock repository",
+      "page_title": "task5_2_8_baseline.json",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Historical dataset_ids metadata; not an enterprise data source.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "data/diagnostics/task5_2_8_baseline.json",
+      "sha256": "499d661b18600ab85115e833f19d12b16dbb4de49590facb514fdecb3d8aa66d",
+      "sha256_basis": "read-only digest of existing ignored historical evidence; recheck against the same path after audit",
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "SG-HIST-FILTERED",
+      "official_agency": "VerdantRock repository",
+      "page_title": "TASK5_2_4_ACCEPTANCE_REPORT.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Historical bounded C trial used six HTTP requests (initial metadata, initiate, three polls and file GET); distinct from the proposed LRI-02 six-receipt sequence. Not rerun.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/acceptance/lead-collection/TASK5_2_4_ACCEPTANCE_REPORT.md",
+      "sha256": "979cde63669dbf78a327f287285bd72243c913bd31bec17105413a01d2bf68e5",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "PROJECT-LRI02",
+      "official_agency": "VerdantRock repository",
+      "page_title": "LRI-02_ACCEPTANCE_REPORT.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "LRI-02 BLOCKED; same gates apply.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/acceptance/lead-collection/LRI-02_ACCEPTANCE_REPORT.md",
+      "sha256": "13ae418f26fd179815e1b22ca7aef60329230fae30dd9e12cb119f4d02ede6f3",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "PROJECT-LRI02-AUTH",
+      "official_agency": "VerdantRock repository",
+      "page_title": "LRI-02_OWNER_AUTHORIZATION_REPORT.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Historical preparation scope; no broader approval.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/acceptance/lead-collection/LRI-02_OWNER_AUTHORIZATION_REPORT.md",
+      "sha256": "d620026de57a2e591cd6d189688fb90916909d6e57121929e9d0b2014104dad3",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "PROJECT-CONTRACT",
+      "official_agency": "VerdantRock repository",
+      "page_title": "CONTRACTS.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Provider contract and authority.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/architecture/CONTRACTS.md",
+      "sha256": "e2c94b0f6072e816504c40fe5745674f514c98692a3fb7920d0b86fc0a4a60de",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PROJECT-ADR4",
+      "official_agency": "VerdantRock repository",
+      "page_title": "0004-country-router-and-provider-contract.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Country router and provider planning.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/architecture/adr/0004-country-router-and-provider-contract.md",
+      "sha256": "dc80455eb4ca5c2989727ab557d7d1639487949c46aef431a43681332a2d3b28",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PROJECT-ADR5",
+      "official_agency": "VerdantRock repository",
+      "page_title": "0005-enterprise-master-and-rights.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Master, evidence, rights.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/architecture/adr/0005-enterprise-master-and-rights.md",
+      "sha256": "58e92b83cea30a5d4b9b6595c8a3737b531163cb9500fef663a5b13f8f08d667",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PROJECT-DTO",
+      "official_agency": "VerdantRock repository",
+      "page_title": "models.py",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Field allowlist, identity enum and rights model.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "src/verdantrock_leads/b2b_sources/models.py",
+      "sha256": "3d9e2a2fc9b524438b6eeaf75de1f09f1fc718f398c99f39c6fe9eac6f0526e0",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PROJECT-SG-CONFIG",
+      "official_agency": "VerdantRock repository",
+      "page_title": "acra.yaml",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Product, local dataset scope and company_name field grant, no new approval.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "config/acra.yaml",
+      "sha256": "acd7b93266b4b547680859a6192f48fd738e00dd26c21e080afc5fb0cb7ad927",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "PROJECT-ACRA-BATCH",
+      "official_agency": "VerdantRock repository",
+      "page_title": "acra_batch_catalog.yaml",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "A/C planning config, no new approval.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "config/acra_batch_catalog.yaml",
+      "sha256": "743e9ee36f702003065df1f6ba108ea06841ffd72604cd2c4a8cbf7ac4173085",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities"
+      ],
+      "source_id": "sg_acra_corporate_entities"
+    },
+    {
+      "evidence_id": "PROJECT-OSS-01.1",
+      "official_agency": "VerdantRock repository",
+      "page_title": "OSS-01.1_ACCEPTANCE_REPORT.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Original country priorities.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/acceptance/oss/OSS-01.1_ACCEPTANCE_REPORT.md",
+      "sha256": "77259584bb865fb3fcc6da9478292666fa26bdeb1c548c46ba14c62787fc5b3b",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PROJECT-TASK5.1-COMPARE",
+      "official_agency": "VerdantRock repository",
+      "page_title": "TASK5_1_PROVIDER_COMPARISON.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Historical sources comparison.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/acceptance/lead-collection/TASK5_1_PROVIDER_COMPARISON.md",
+      "sha256": "7bdaa4bff5b21674c9231ba1b9aa63e4ae3391c617922db75c9533a72e6d994e",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    },
+    {
+      "evidence_id": "PROJECT-TASK5.1-QUALITY",
+      "official_agency": "VerdantRock repository",
+      "page_title": "TASK5_1_DATA_QUALITY_REPORT.md",
+      "url": null,
+      "access_date": "2026-11-20",
+      "supports": "Historical quality, no current dataset sample.",
+      "category": "repository_local_evidence",
+      "access": "read_only_local",
+      "file": "docs/acceptance/lead-collection/TASK5_1_DATA_QUALITY_REPORT.md",
+      "sha256": "300d6dd3d87e8daa8e7538dbbdd370c7b9f23c7c0387cff179e48860c6875ba4",
+      "sha256_basis": "recorded baseline/exact file bytes",
+      "source_ids": [
+        "sg_acra_corporate_entities",
+        "sg_acra_uen",
+        "my_ssm_company_profile",
+        "my_ssm_listing_a",
+        "my_ssm_listing_b",
+        "my_ssm_listing_c",
+        "my_ssm_listing_d",
+        "my_ssm_cbid",
+        "my_channel_e_info",
+        "my_channel_mydata",
+        "my_channel_safedata",
+        "my_channel_search",
+        "my_cidb_ibs",
+        "my_cidb_orange",
+        "ph_sec_number",
+        "ph_sec_company_lookup",
+        "ph_sec_listing",
+        "th_dbd_open",
+        "th_dbd_dga",
+        "th_dbd_juristic_legacy",
+        "th_dbd_warehouse",
+        "us_sec_edgar_submissions",
+        "us_sec_edgar_xbrl"
+      ],
+      "source_id": null
+    }
+  ]
+}

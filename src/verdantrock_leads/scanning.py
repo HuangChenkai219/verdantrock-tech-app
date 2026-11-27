@@ -93,6 +93,11 @@ def scan_region(config: Config, country_code: str, region_name: str, *, grid_siz
                 max_read_mb: int | None = None, resume: bool = False,
                 provider: ProviderAdapter | None = None,
                 resume_job_id: str | None = None) -> dict:
+    from .multi_source.types import ProviderError
+    if provider is None or isinstance(provider,OvertureAdapter):
+        raise ProviderError('worker_execution_required')
+    from .multi_source.service import database_path,require_offline_database
+    require_offline_database(database_path(config))
     requested_grid_size = grid_size
     grid_size = grid_size or config.search_rules.grid_size
     max_read_mb = max_read_mb or config.search_rules.max_download_mb

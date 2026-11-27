@@ -1,0 +1,137 @@
+{
+  "task": "OSS-01.2-R3-03",
+  "gate_commands": [
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--inventory"
+      ],
+      "exit_code": 0,
+      "seconds": 9.197,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\coverage-inventory.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/archive.py",
+        "check-location",
+        "--summary"
+      ],
+      "exit_code": 0,
+      "seconds": 6.825,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\report-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "tools/doc_archive/task_documents.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.487,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\task-location.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py",
+        "--render"
+      ],
+      "exit_code": 0,
+      "seconds": 10.081,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\coverage-render.log"
+    },
+    {
+      "command": [
+        "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/feature_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 9.866,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\coverage-check.log"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.266,
+      "log": "docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\whitespace.log"
+    }
+  ],
+  "coverage_test_command": {
+    "command": [
+      "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_feature_coverage.py",
+      "-q",
+      "--basetemp=C:\\Users\\Thoma\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7b75e38c-5497-45cd-afc2-daa17a7711f0}\\Temp\\verdant-r303-fdf57adaaf8c4b86ad589d27bc700fb0",
+      "--junitxml=docs\\oss\\evidence\\oss_01_2_r3\\r3_03\\coverage-tests.xml"
+    ],
+    "exit_code": 0,
+    "seconds": 10.749
+  },
+  "analysis_invocations_observed": [
+    {
+      "script": "baseline.py",
+      "exit_code": 0,
+      "evidence": "baseline.json"
+    },
+    {
+      "script": "scan_assets.py initial",
+      "exit_code": 1,
+      "evidence": "scan-assets-first-failure.json"
+    },
+    {
+      "script": "scan_assets.py retest",
+      "exit_code": 0,
+      "log": "scan-assets-retest.log"
+    },
+    {
+      "script": "query_licenses.py",
+      "exit_code": 0,
+      "note": "individual HTTP403/404 retained; process exit0 is not all queries successful"
+    },
+    {
+      "script": "build_audit.py",
+      "exit_code": 0,
+      "log": "build-audit-first.log"
+    },
+    {
+      "script": "finalize_review.py",
+      "exit_code": 0,
+      "log": "review-final.log"
+    },
+    {
+      "script": "validate_results.py",
+      "exit_code": 0,
+      "log": "validation-first.log"
+    }
+  ],
+  "analysis_command_pattern": "./.venv/Scripts/python.exe -X utf8 -B prototypes/oss_01_2_r3_03/<script>; all use existing interpreter, not candidate code",
+  "public_connector_queries": "source-verification-final.json and candidate-source-lookups.json; GET metadata/licence calls, no invented shell commands",
+  "no_auto_remediation": true,
+  "closing_command": {
+    "command": [
+      "./.venv/Scripts/python.exe",
+      "-X",
+      "utf8",
+      "-B",
+      "prototypes/oss_01_2_r3_03/close_audit.py"
+    ],
+    "exit_code": 0,
+    "evidence": "final-integrity.json"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "production_lines_removed": 0,
+  "proven_removable_production_lines": 0,
+  "source_functions_adapted": 4,
+  "exact_B_units": 8,
+  "copied_reference_bytes": 35693,
+  "adapted_module_physical_lines": 89,
+  "adapted_function_code_lines": 56,
+  "functions": [
+    {
+      "function": "PyArrow Dataset scanning",
+      "decision": "建议直接复用",
+      "scope": "Already used by current implementation; keep official API, do not create a format decoder",
+      "status": "PASS"
+    },
+    {
+      "function": "Overture public Reader as replacement of current local admission",
+      "decision": "建议保留原实现",
+      "scope": "Strict bbox, full projection, no project caps and different NULL/atomic semantics; drop-in criterion not satisfied",
+      "status": "FAIL for direct replacement"
+    },
+    {
+      "function": "Adapted local_reader",
+      "decision": "暂时不建议采用",
+      "scope": "No measured speed advantage or proven maintenance decrease; post-decode budget is not original preflight protection",
+      "status": "CONDITIONAL prototype only"
+    },
+    {
+      "function": "GeoParquet output metadata branch",
+      "decision": "建议复制后修改",
+      "scope": "Useful only if an approved export/roundtrip requirement exists; stale extents/covering/CRS handling reusable, not current production code removal",
+      "status": "CONDITIONAL"
+    },
+    {
+      "function": "GeoArrow schema adapter",
+      "decision": "建议复制后修改",
+      "scope": "Preserve field metadata and validate WKB identity; only needed for an approved Arrow/GeoArrow interop use case",
+      "status": "CONDITIONAL"
+    },
+    {
+      "function": "Network STAC/HTTP retries and CLI/fonts",
+      "decision": "暂时不建议采用",
+      "scope": "Outside this task, unnecessary dependency/control plane; not executed or copied as a runnable module",
+      "status": "NOT RUN"
+    }
+  ],
+  "must_retain": [
+    "VerifiedRegionalParquet admission and integrity",
+    "regional/byte/scan bounds",
+    "pre-decode expansion bound",
+    "atomic locator error policy",
+    "RangeFile whitelist/rights/budget",
+    "adapt_overture identity/source/DTO mapping",
+    "Worker, UsageLedger, Single Owner, UNKNOWN, BusinessIngress and execution fence"
+  ],
+  "next_phase": "No wholesale Reader takeover justified. Only a narrowly approved schema/export helper merits further consideration if product need is confirmed; keep existing read path otherwise."
+}

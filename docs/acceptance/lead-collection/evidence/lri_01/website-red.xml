@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.300" timestamp="2026-11-17T23:49:03.837981+08:00" hostname="HUANG219"><testcase classname="tests.test_lri_01" name="test_legacy_website_default_wire_cannot_bypass_worker" time="0.002"><failure message="Failed: legacy side effect reached before Worker admission">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021AD82AD6E0&gt;
+
+    def test_legacy_website_default_wire_cannot_bypass_worker(monkeypatch):
+     from verdantrock_leads.enrichment import http
+     monkeypatch.setattr(http,'public_addresses',trap)
+     with pytest.raises(http.WebError,match='worker_execution_required'):
+&gt;     http.SafeWebsiteClient._wire(None,'https://example.org/')
+
+tests\test_lri_01.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\verdantrock_leads\enrichment\http.py:71: in _wire
+    p=urlsplit(validate_url(url));host=p.hostname;address=public_addresses(host)[0]
+                                                          ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = ('example.org',), k = {}
+
+&gt;   def trap(*a,**k):pytest.fail('legacy side effect reached before Worker admission')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: legacy side effect reached before Worker admission
+
+tests\test_lri_01.py:24: Failed</failure></testcase></testsuite></testsuites>

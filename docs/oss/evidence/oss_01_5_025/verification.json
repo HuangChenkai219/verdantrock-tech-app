@@ -1,0 +1,107 @@
+{
+  "task": "OSS-01.5.2.5",
+  "status": "BLOCKED",
+  "run_status": "blocked",
+  "owner_audit_id": 48,
+  "calls": {
+    "initiate_download": 1,
+    "poll_download": 1,
+    "metadata": 1,
+    "download_file": 1
+  },
+  "csv_sha256": null,
+  "parsed_rows": null,
+  "candidate_and_review_counts": {
+    "acra_candidates": 0,
+    "acra_observations": 0,
+    "review_queue": 0,
+    "companies": 0
+  },
+  "protected_files": 29,
+  "unexpected_changes": 0,
+  "legacy_history_unchanged": true,
+  "tests": {
+    "focus": {
+      "tests": 15,
+      "failures": 14,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1,
+      "artifact": "focus.xml"
+    },
+    "final": {
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 50,
+      "artifact": "final.xml"
+    },
+    "worker-verified": {
+      "tests": 54,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 54,
+      "artifact": "worker-verified.xml"
+    },
+    "diagnostics-final": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 7,
+      "artifact": "diagnostics-final.xml"
+    }
+  },
+  "version_binding": "b565702dce38d367dad4135d58f6a268eda66cfe330f5017e5345b995c3dd193",
+  "scheduler_started": false,
+  "global_recover": false,
+  "environments": [
+    "DEV_LOCAL"
+  ],
+  "country": "SG",
+  "dataset_id": "d_c0650f23e94c42e7a20921f4c5b75c24",
+  "measured_protocol_reservation_intervals_seconds": [
+    14.032524,
+    13.941147,
+    14.103814
+  ],
+  "documentation": {
+    "gates": {
+      "render": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 735,
+        "requirement_documents": 406,
+        "errors": [],
+        "tests_passed": 19
+      },
+      "final": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 735,
+        "requirement_documents": 406,
+        "errors": [],
+        "tests_passed": 19
+      }
+    },
+    "report_sha256": "23687e0c3c59ad87716e09af58f873a9745743c89dc35a70fef1af7310f45056",
+    "local_links": 12,
+    "catalog_index_match": true
+  },
+  "diagnosis": {
+    "live_failure": "invalid_csv",
+    "original_full_csv_bytes_not_persisted": true,
+    "actual_csv_sha256": null,
+    "actual_rows": null,
+    "code_fix": "preserve exact error and checkpoint file SHA before candidate parsing",
+    "live_retest": false
+  }
+}

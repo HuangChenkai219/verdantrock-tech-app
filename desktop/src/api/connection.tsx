@@ -34,10 +34,10 @@ export function ConnectionProvider({children}:{children:ReactNode}) {
 }
 export const useConnection=()=>useContext(Context);
 
-export function useRead<T>(request:ReadRequest|null) {
+export function useRead<T>(request:ReadRequest|null, revalidateMs?:number) {
   const connection=useConnection();
   const key=JSON.stringify(request);
-  const [state,setState]=useState<{data:T|null;error:ApiFault|null;loading:boolean;requestId:string}>({data:null,error:null,loading:!!request,requestId:""});
+  const [state,setState]=useState<{data:T|null;error:ApiFault|null;loading:boolean;requestId:string;validatedAt?:number}>({data:null,error:null,loading:!!request,requestId:""});
   const [revision,setRevision]=useState(0);
   useEffect(()=>{
     let cancelled=false;
@@ -45,18 +45,28 @@ export function useRead<T>(request:ReadRequest|null) {
     if(!request)return;
     if(connection.error){setState({data:null,error:connection.error,loading:false,requestId:connection.error.request_id});return;}
     if(!connection.session)return;
-    api.read<T>(request).then(result=>{if(!cancelled)setState({data:result.data,error:null,loading:false,requestId:result.request_id});})
-      .catch(e=>{if(!cancelled)setState({data:null,error:normalizeFault(e),loading:false,requestId:""});});
-    return()=>{cancelled=true;};
+    let busy=false;
+    const refresh=async()=>{
+      if(busy)return;
+      busy=true;
+      try{
+        const result=await api.read<T>(request);
+        if(!cancelled)setState({data:result.data,error:null,loading:false,requestId:result.request_id,validatedAt:Date.now()});
+      }catch(e){if(!cancelled)setState({data:null,error:normalizeFault(e),loading:false,requestId:""});}
+      finally{busy=false;}
+    };
+    void refresh();
+    const timer=revalidateMs===undefined?undefined:window.setInterval(refresh,revalidateMs);
+    return()=>{cancelled=true;clearInterval(timer);};
     // Request identity, connection identity and explicit refresh control lifecycle; stale responses never restore old data.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[key,connection.generation,connection.session?.employee_id,connection.session?.role,JSON.stringify(connection.session?.countries),connection.error?.code,revision]);
+  },[key,connection.generation,connection.session?.employee_id,connection.session?.role,JSON.stringify(connection.session?.countries),connection.error?.code,revision,revalidateMs]);
   return {...state,refresh:()=>setRevision(v=>v+1)};
 }
 
 export function ErrorNotice({error}:{error:ApiFault|null}) {
   if(!error)return null;
-  const localLabels:Record<string,string>={workspace_busy:'工作区管理器正在处理另一操作，请稍后刷新；本次请求未执行',workspace_shared_running_requires_stop:'该目录由其他后台占用，无法接管；请从原启动器核实并停止其所属进程',workspace_database_invalid:'工作区数据库完整性检查失败，恢复已阻断',workspace_unsupported_schema:'工作区数据库版本尚不兼容，未自动迁移',workspace_database_identity_mismatch:'数据库绑定位置或所属工作区不一致，恢复已阻断',workspace_managed_identity_required:'历史目录缺少合法开发身份管理库，不能自动恢复或补建身份',workspace_fixture_identity_unavailable:'原开发员工已停用或身份/角色范围不一致，不能续用',workspace_result_query_required:'工作区操作结果待确认，只能查询原回执；不要重复启动',workspace_path_invalid:'工作区宿主路径或文件安全校验失败',workspace_start_failed:'隔离后台启动失败，请检查工作区状态和本机诊断',workspace_owned_shutdown_incomplete:'所属进程尚未确认完整退出，工作区状态待核实',system_storage_unavailable:'无法可靠保存操作标记，系统设置写入已关闭',system_writes_disabled:'当前宿主尚未开放隔离系统设置写入',system_result_query_required:'该系统操作已投递，只能查询原回执'};
+  const localLabels:Record<string,string>={safe_start_route_unavailable:"SAFE_START 未装配此业务接口",acra_rights_result_check_required:"权利操作未确认，请先刷新状态核对原结果",workspace_busy:'工作区管理器正在处理另一操作，请稍后刷新；本次请求未执行',workspace_shared_running_requires_stop:'该目录由其他后台占用，无法接管；请从原启动器核实并停止其所属进程',workspace_database_invalid:'工作区数据库完整性检查失败，恢复已阻断',workspace_unsupported_schema:'工作区数据库版本尚不兼容，未自动迁移',workspace_database_identity_mismatch:'数据库绑定位置或所属工作区不一致，恢复已阻断',workspace_managed_identity_required:'历史目录缺少合法开发身份管理库，不能自动恢复或补建身份',workspace_fixture_identity_unavailable:'原开发员工已停用或身份/角色范围不一致，不能续用',workspace_result_query_required:'工作区操作结果待确认，只能查询原回执；不要重复启动',workspace_path_invalid:'工作区宿主路径或文件安全校验失败',workspace_start_failed:'隔离后台启动失败，请检查工作区状态和本机诊断',workspace_owned_shutdown_incomplete:'所属进程尚未确认完整退出，工作区状态待核实',system_storage_unavailable:'无法可靠保存操作标记，系统设置写入已关闭',system_writes_disabled:'当前宿主尚未开放隔离系统设置写入',system_result_query_required:'该系统操作已投递，只能查询原回执'};
   if(localLabels[error.code])return <div className="notice notice--warning" role="alert" data-api-error={error.code}>{localLabels[error.code]} · {error.code}</div>;
   const configurationLabels:Record<string,string>={control_result_unknown:"任务或审批写入结果未确认，全部控制写入锁定，请查询原回执",control_storage_unavailable:"无法可靠保存待确认操作，控制写入已关闭",control_writes_disabled:"当前宿主未启用隔离任务与审批写入",configuration_result_unknown:'配置保存结果未确认，请只查询原回执，禁止重发',configuration_directory_incomplete:'配置引用目录超过当前有界读取范围，保持写入关闭',configuration_storage_unavailable:'无法可靠保存待确认操作标记，配置写入已关闭',configuration_form_invalid:'配置字段格式无效，请检查边界JSON等输入',configuration_writes_disabled:'当前宿主未启用隔离配置草稿写入'};
   if(configurationLabels[error.code])return <div className="notice notice--warning" role="alert" data-api-error={error.code}>{configurationLabels[error.code]} · {error.status||'本机'} / {error.code}。未回退演示数据。</div>;

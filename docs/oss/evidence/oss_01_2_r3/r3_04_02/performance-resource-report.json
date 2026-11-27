@@ -1,0 +1,354 @@
+{
+  "task": "OSS-01.2-R3-04-02",
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "logical_cpus": 8,
+    "physical_memory_bytes": 17007267840,
+    "python_candidate": "D:\\Thoma\\Codex files\\verdantrock-tech-app\\.pytest-tmp\\oss-01-2-r2\\env-fixed\\Scripts\\python.exe",
+    "memory_cap_bytes": 536870912,
+    "timeout_seconds": 60
+  },
+  "valid_run": "runs/resources-04/run-summary.json",
+  "measurements": [
+    {
+      "label": "benchmark-A",
+      "runs": 5,
+      "scan_seconds": [
+        0.15522289997898042,
+        0.1262490000226535,
+        0.13063790003070608,
+        0.13908739999169484,
+        0.13129200000548735
+      ],
+      "median_scan_seconds": 0.13129200000548735,
+      "observed_peak_rss_bytes": [
+        117067776,
+        116973568,
+        117116928,
+        116584448,
+        117657600
+      ],
+      "reader_peak_working_set_bytes": [
+        112189440,
+        112103424,
+        112242688,
+        111702016,
+        112771072
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "benchmark-B",
+      "runs": 5,
+      "scan_seconds": [
+        0.04502280004089698,
+        0.04087099997559562,
+        0.04538140003569424,
+        0.04734799999278039,
+        0.038476599962450564
+      ],
+      "median_scan_seconds": 0.04502280004089698,
+      "observed_peak_rss_bytes": [
+        121073664,
+        121323520,
+        121311232,
+        121057280,
+        121085952
+      ],
+      "reader_peak_working_set_bytes": [
+        116178944,
+        116375552,
+        116428800,
+        116101120,
+        116174848
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "benchmark-C",
+      "runs": 5,
+      "scan_seconds": [
+        0.14223579998360947,
+        0.13942050002515316,
+        0.14390540000749752,
+        0.158936400024686,
+        0.1629508000332862
+      ],
+      "median_scan_seconds": 0.14390540000749752,
+      "observed_peak_rss_bytes": [
+        117161984,
+        117698560,
+        117956608,
+        117547008,
+        117514240
+      ],
+      "reader_peak_working_set_bytes": [
+        112205824,
+        112807936,
+        113090560,
+        112590848,
+        112644096
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "benchmark-A-locator",
+      "runs": 5,
+      "scan_seconds": [
+        0.1294748000218533,
+        0.1652114000171423,
+        0.12994200002867728,
+        0.11881439998978749,
+        0.138553700002376
+      ],
+      "median_scan_seconds": 0.12994200002867728,
+      "observed_peak_rss_bytes": [
+        115662848,
+        115441664,
+        115875840,
+        115585024,
+        115556352
+      ],
+      "reader_peak_working_set_bytes": [
+        110804992,
+        110579712,
+        110919680,
+        110714880,
+        110686208
+      ],
+      "rows": [
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "digests": [
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552",
+        "e64e364b1d343c28458e0f69959344f692308e49ee0e1c03bb19b6aa20470552"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 1,
+        "predecode_guard": true
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "stress-A",
+      "runs": 3,
+      "scan_seconds": [
+        1.2627526000142097,
+        1.22407050000038,
+        1.20024450001074
+      ],
+      "median_scan_seconds": 1.22407050000038,
+      "observed_peak_rss_bytes": [
+        327221248,
+        327143424,
+        320778240
+      ],
+      "reader_peak_working_set_bytes": [
+        329736192,
+        328613888,
+        328863744
+      ],
+      "rows": [
+        100000,
+        100000,
+        100000
+      ],
+      "digests": [
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "stress-B",
+      "runs": 3,
+      "scan_seconds": [
+        1.370679999992717,
+        1.1864862999645993,
+        1.1941494999919087
+      ],
+      "median_scan_seconds": 1.1941494999919087,
+      "observed_peak_rss_bytes": [
+        343773184,
+        327299072,
+        335736832
+      ],
+      "reader_peak_working_set_bytes": [
+        344190976,
+        343855104,
+        344674304
+      ],
+      "rows": [
+        100000,
+        100000,
+        100000
+      ],
+      "digests": [
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60"
+      ],
+      "effective_parameters": {
+        "columns": "ALL then result projection",
+        "batch_size": "upstream default",
+        "use_threads": true,
+        "batch_readahead": 16,
+        "fragment_readahead": 4,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    },
+    {
+      "label": "stress-C",
+      "runs": 3,
+      "scan_seconds": [
+        1.2363728999625891,
+        1.1916221000137739,
+        1.2628742000088096
+      ],
+      "median_scan_seconds": 1.2363728999625891,
+      "observed_peak_rss_bytes": [
+        317898752,
+        318599168,
+        323723264
+      ],
+      "reader_peak_working_set_bytes": [
+        329719808,
+        329822208,
+        328949760
+      ],
+      "rows": [
+        100000,
+        100000,
+        100000
+      ],
+      "digests": [
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60",
+        "46af199981696fa1ecfae1d4beda70e58c0b67944b34825f9369d91b90963c60"
+      ],
+      "effective_parameters": {
+        "columns": [
+          "id",
+          "bbox",
+          "names"
+        ],
+        "batch_size": 512,
+        "use_threads": false,
+        "batch_readahead": 1,
+        "fragment_readahead": 1,
+        "predecode_guard": false
+      },
+      "warning": "B upstream defaults differ; A-locator has stronger admission/pre-decode guards. Do not infer drop-in speedup."
+    }
+  ],
+  "superseded_measurement": {
+    "run": "runs/retest-03/run-summary.json",
+    "state": "INVALID_MEASUREMENT for reported parent RSS only",
+    "reason": "Windows venv launcher PID (~4.8MiB) was sampled, not the real Python reader; values are preserved, not accepted as worker memory."
+  },
+  "methodology": "Fresh child per measurement; rotated engine order; 5 small runs / 3 stress runs; scan_seconds includes materialisation and digest, excludes Dataset construction. No forced OS cache flush.",
+  "reliable_memory": "Actual reader GetProcessMemoryInfo PeakWorkingSet; includes imports/materialisation. Parent watches sum of own descendant RSS at 5ms; sampled watchdog, not a hard OS memory bound.",
+  "comparability": "A Dataset / C same projection and requested batch/readahead. B fixed defaults/all columns; A-locator extra admission and pre-decode/atomic semantics. Do not infer replacement speedup from B.",
+  "conclusions": "No measured speed advantage for C over A; official B has batching/projection differences. No broad benchmark or production memory-cap proof."
+}

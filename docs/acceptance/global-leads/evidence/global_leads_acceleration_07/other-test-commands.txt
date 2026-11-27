@@ -1,0 +1,5 @@
+./.venv/Scripts/python.exe -B docs/acceptance/lead-collection/evidence/lri_02/offline_tests.py -q -p no:cacheprovider tests/test_owner_dev_bootstrap.py tests/test_gla07_retirement.py --basetemp=data/test_tmp/gla07-owner-loopback --junitxml=data/test_tmp/gla07-audit/owner-confirmed.xml
+./.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider tests/test_gla07_retirement.py --junitxml=data/test_tmp/gla07-audit/red.xml
+./.venv/Scripts/python.exe -I -X utf8 scripts/d22_windows.py --prepare-only
+./.venv/Scripts/python.exe -B scripts/d4_workspaces.py status --id d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1
+./.venv/Scripts/python.exe -B docs/acceptance/lead-collection/evidence/lri_02/offline_tests.py -q -p no:cacheprovider tests/test_m2_worker.py --basetemp=data/test_tmp/gla07-worker-confirmed --junitxml=data/test_tmp/gla07-audit/worker-confirmed.xml

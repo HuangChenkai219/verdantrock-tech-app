@@ -1,0 +1,362 @@
+{
+  "task_id": "GLOBAL-LEADS-ACCELERATION-02",
+  "result": "CONDITIONAL",
+  "verified_at": "2026-11-20T18:31:54.898709+08:00",
+  "checks": {
+    "authorized_html_in_existing_enrichment_service": "PASS (synthetic)",
+    "retained_review_boundary_and_dedupe": "PASS (synthetic)",
+    "legacy_charset_fallback": "PASS (synthetic)",
+    "matching_and_ingress_regression": "CONDITIONAL (one baseline-reproducible D7 assertion mismatch)",
+    "live_website_transport": "BLOCKED",
+    "live_page_accuracy": "NOT EVALUATED",
+    "production_ingress_and_global_provider_availability": "NOT EVALUATED",
+    "coverage_gate": "PASS",
+    "linked_documents": "PASS",
+    "git_and_protected_files": "PASS"
+  },
+  "tests": {
+    "red_integration": {
+      "exit_code": 1,
+      "failed": 2,
+      "reason": "Missing html_parsing on existing entry point"
+    },
+    "first_enrichment_suite": {
+      "exit_code": 0,
+      "passed": 59,
+      "scope": [
+        "test_enrichment_service.py",
+        "test_enrichment_storage.py",
+        "test_enrichment_web.py"
+      ]
+    },
+    "extended_regression": {
+      "exit_code": 1,
+      "tests": 79,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 78,
+      "failure_cases": [
+        "tests.test_d7_ingress::test_expired_missing_field_and_cross_source_refused"
+      ],
+      "deselected": 3,
+      "evidence": "regression.xml"
+    },
+    "pre_task_case_reproduction": {
+      "exit_code": 1,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0,
+      "failure_cases": [
+        "tests.test_d7_ingress::test_expired_missing_field_and_cross_source_refused"
+      ],
+      "evidence": "preexisting-ingress.xml",
+      "method": "Loaded pre-task HTTP and enrichment source in memory. Both SHA256 values matched the starting snapshot. DTO validation rejects altered source before the expected IngressError."
+    }
+  },
+  "command_records": [
+    "python -B scripts/m3_offline_tests.py tests/test_enrichment_service.py -k \"authorized_nested_name or structured_enrichment_respects\"",
+    "python -B scripts/m3_offline_tests.py tests/test_enrichment_service.py tests/test_enrichment_storage.py tests/test_enrichment_web.py",
+    "python -B scripts/m3_offline_tests.py tests/test_enrichment_service.py tests/test_enrichment_storage.py tests/test_enrichment_web.py tests/test_d9_cross_source.py tests/test_d7_ingress.py tests/test_d7_worker.py -k \"not http_query and not approved_worker_commits_and_existing_api\"",
+    "python -B with verified pre-task enrichment modules in memory: pytest tests/test_d7_ingress.py::test_expired_missing_field_and_cross_source_refused",
+    "python -B evidence/benchmark.py performance-and-quality.json via runpy with project m3_offline_tests outbound guards",
+    "python -B tools/doc_archive/archive.py path GLOBAL-LEADS-ACCELERATION-02 --module leads",
+    "python -B tools/doc_archive/archive.py index",
+    "python -B scripts/feature_coverage.py --inventory",
+    "scripts/check-feature-coverage.ps1 -Render",
+    "scripts/check-feature-coverage.ps1",
+    "git --no-optional-locks -c core.whitespace=cr-at-eol diff --check (changed source and governance paths)"
+  ],
+  "performance": {
+    "evidence": "performance-and-quality.json",
+    "fixture_only": true,
+    "measured_rounds": 5,
+    "first_fixture_attempt": "IntegrityError: synthetic source record required location_id; fixed in the benchmark fixture.",
+    "large_visible_text_attempt": "Stopped after diagnostic trace showed repeated existing normalize_match_text in industry assessment. Final 64 KB sample is markup-dominant.",
+    "before_median_ms": 1333.561,
+    "after_median_ms": 1545.726,
+    "before_python_peak": 427471,
+    "after_python_peak": 439843
+  },
+  "execution": {
+    "external_http_requests": 0,
+    "provider_runs": 0,
+    "production_db_writes": 0,
+    "schema_changes": [],
+    "fixture_storage": "Isolated test SQLite or in-memory savepoints",
+    "fixture_enrichment_writes": [
+      "enrichment_runs",
+      "field_evidence",
+      "review_items"
+    ],
+    "owner_auth_changed": false,
+    "desktop_launched": false,
+    "production_enabled": false,
+    "dependencies_changed": false
+  },
+  "archive": {
+    "unique_catalog_row": true,
+    "historical_catalog_reversible": true,
+    "historical_index_reversible": true,
+    "generator_default_category": "lead-collection",
+    "requested_category": "global-leads",
+    "local_links": {
+      "docs/acceptance/INDEX.md": {
+        "count": 329,
+        "missing": []
+      },
+      "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-02_ACCEPTANCE_REPORT.md": {
+        "count": 31,
+        "missing": []
+      }
+    }
+  },
+  "coverage": {
+    "feature_id": "ENRICH-EXTRACT",
+    "feature_states": {
+      "backend_status": "implemented",
+      "ui_status": "blocked",
+      "wiring": "not_wired",
+      "production": "not_authorized",
+      "e2e": "not_verified"
+    },
+    "render": {
+      "result": "PASS",
+      "pytest_passed": 19,
+      "report_location": {
+        "markdown_scanned": 1155,
+        "acceptance_reports_found": 126,
+        "outside_acceptance": [],
+        "unreadable_report_candidates": [],
+        "passed": true
+      },
+      "task_documents": {
+        "task_related_md_outside_acceptance": [],
+        "current_project_documents": {
+          "VERDANTROCK_PROJECT_MASTER_PLAN.md": "active project governance baseline"
+        },
+        "missing_current_project_documents": [],
+        "passed": true
+      },
+      "coverage": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 721,
+        "requirement_documents": 393,
+        "errors": []
+      }
+    },
+    "read_only": {
+      "result": "PASS",
+      "pytest_passed": 19,
+      "report_location": {
+        "markdown_scanned": 1155,
+        "acceptance_reports_found": 126,
+        "outside_acceptance": [],
+        "unreadable_report_candidates": [],
+        "passed": true
+      },
+      "task_documents": {
+        "task_related_md_outside_acceptance": [],
+        "current_project_documents": {
+          "VERDANTROCK_PROJECT_MASTER_PLAN.md": "active project governance baseline"
+        },
+        "missing_current_project_documents": [],
+        "passed": true
+      },
+      "coverage": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 159,
+        "controls": 1858,
+        "api_operations": 215,
+        "source_files": 721,
+        "requirement_documents": 393,
+        "errors": []
+      }
+    }
+  },
+  "git": {
+    "before": {
+      "captured_at": "2026-11-20T18:14:06.532130+08:00",
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+      "staged": [],
+      "tracked_count": 3041,
+      "tracked_list_sha256": "108611d9e96a33e6a908d135f62b22e59c18f67a34eeb0d4f3892e54d5644653",
+      "modified_count": 72,
+      "untracked_count": 1547,
+      "status_counts": {
+        " M": 72,
+        "??": 1547
+      }
+    },
+    "after": {
+      "captured_at": "2026-11-20T18:31:52.216747+08:00",
+      "branch": "main",
+      "head": "da99f8f4b417526aad25c5ca9f50497db986fe94",
+      "index_sha256": "c36e12c34c4ee071851202b15110e2db04204c5b21599c8f26ccf89be81fe84c",
+      "staged": [],
+      "tracked_count": 3041,
+      "tracked_list_sha256": "108611d9e96a33e6a908d135f62b22e59c18f67a34eeb0d4f3892e54d5644653",
+      "modified_count": 74,
+      "untracked_count": 1553,
+      "status_counts": {
+        " M": 74,
+        "??": 1553
+      }
+    },
+    "previous_dirty_files_count": 1619,
+    "changed_from_preexisting_dirty": [
+      "docs/acceptance/INDEX.md",
+      "docs/acceptance/catalog.json",
+      "docs/acceptance/platform/generated/BACKEND_UI_GAPS.md",
+      "docs/acceptance/platform/generated/FEATURE_MATRIX.md",
+      "docs/acceptance/platform/generated/PRIORITIES.md",
+      "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md",
+      "docs/acceptance/platform/generated/UI_UNWIRED.md",
+      "docs/coverage/CONTROL_MATRIX.csv",
+      "docs/coverage/FEATURE_MATRIX.csv",
+      "docs/coverage/SOURCE_MAP.json",
+      "docs/coverage/check-result.json",
+      "docs/coverage/features.json",
+      "docs/coverage/inventory.json",
+      "src/verdantrock_leads/enrichment/http.py"
+    ],
+    "newly_changed_or_untracked": [
+      "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-02_ACCEPTANCE_REPORT.md",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_02/benchmark.py",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_02/performance-and-quality.json",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_02/preexisting-ingress.xml",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_02/regression.xml",
+      "docs/acceptance/global-leads/evidence/global_leads_acceleration_02/verification.json",
+      "src/verdantrock_leads/enrichment/service.py",
+      "tests/test_enrichment_service.py"
+    ],
+    "missing_previous_dirty_files": [],
+    "out_of_scope_drift": [],
+    "commit": false,
+    "push": false
+  },
+  "protection": {
+    "before_sha256": {
+      "config/b2b_providers.yaml": "93be36c228c53baddb9b24d0edc7885fadbd08fd6631c2625e06b2b73df29cc3",
+      "config/providers.yaml": "a45aebfdcc03ea956d1e4e945ba6890ab2bdaf4a1755c21d822649e3908fa2ed",
+      "config/source_admission.disabled.json": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
+      "config/windows_dev.json": "0bb225d4c025be55a207ba0a3a77a36793e63bab67bbdf1fb75d9973ba5984ce",
+      "data/acra_tasks.sqlite3": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "data/leads.sqlite3": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "data/osm_leads.sqlite3": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/crm.sqlite3": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/management.sqlite3": "633fd2865f5e0c4e6a2179c211f43122b10881ac714db09c399340a49109ae22",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/material.sqlite3": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/owner-host.json": null,
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/worker.sqlite3": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/crm.sqlite3": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/management.sqlite3": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/material.sqlite3": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/owner-host.json": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/protocol.sqlite3": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/worker.sqlite3": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b",
+      "desktop/artifacts/windows/verdantrock-desktop-d22.exe": "5691f50cf06f739504bc728193c8708a1af95be1545ee6ef5cb91f1d92e1e11d",
+      "desktop/src-tauri/target/debug/verdantrock-desktop.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "docs/acceptance/catalog.json": "af29eb5ce5ca13c21a29ef8b58d8d45b79a50be8e3f1c78b8869bff98a22c1fd",
+      "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md": "fab697662cff9ea8584c4af356d34cfbfcae9d1d72c17d903dd0f1135a486149",
+      "docs/acceptance/oss/OSS-01.4-HTML-PARSER-ACCEPTANCE_REPORT.md": "0ece23bb990d76fa818c9a9196234ca5b646370e5f454d563f042009e6edd96e",
+      "docs/coverage/features.json": "420573683f8f96e670795e7172ffaa80f84866ef1be6bb53e4670cdd09ca0514",
+      "src/verdantrock_leads/enrichment/extractor.py": "bdea429e1e25cc86428231f5e528211984a170100382a8b6543f577bfa218399",
+      "src/verdantrock_leads/enrichment/http.py": "f5e180c700feaf0aa17efe45fc32c9ad55c0579c13f7731e62483e5172b53792",
+      "src/verdantrock_leads/enrichment/offline_html.py": "dc7c16ade9c691b8226c3b26304fdd0bf60303f36b60e510ba939aef5e0b101c",
+      "src/verdantrock_leads/enrichment/service.py": "39474920af3df3d23eb6bfe3e1e344e38c850b0bc7374f458da6f0920c81e7f3",
+      "src/verdantrock_leads/lead_collection/business_ingress.py": "05755ef0c44b692b3d5252e4b7aa5cf6824a52a61d2f395483cb4fa871b24d25",
+      "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
+      "src/verdantrock_leads/worker/runtime.py": "7514d725219b189074d77acf393f3000891fd378448e7bbf4ee9042323567a5c",
+      "tests/test_enrichment_service.py": "f0436b7df3a55ca048d2d8958bdbd654c449949888be615d3b2aba37ad66f6c4"
+    },
+    "after_sha256": {
+      "config/b2b_providers.yaml": "93be36c228c53baddb9b24d0edc7885fadbd08fd6631c2625e06b2b73df29cc3",
+      "config/providers.yaml": "a45aebfdcc03ea956d1e4e945ba6890ab2bdaf4a1755c21d822649e3908fa2ed",
+      "config/source_admission.disabled.json": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
+      "config/windows_dev.json": "0bb225d4c025be55a207ba0a3a77a36793e63bab67bbdf1fb75d9973ba5984ce",
+      "data/acra_tasks.sqlite3": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "data/leads.sqlite3": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "data/osm_leads.sqlite3": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/crm.sqlite3": "7b30a197597f75f889e55060af15444681c35dfcfba159b70083020c749d2f9a",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/management.sqlite3": "633fd2865f5e0c4e6a2179c211f43122b10881ac714db09c399340a49109ae22",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/material.sqlite3": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/owner-host.json": null,
+      "data/test_tmp/d1_3_66709c82-9db4-4896-903c-546aa261a430/worker.sqlite3": "1577c8b5566984a164d909d264ccec9cae4133ace5aa9df50a587bfb0e5c5925",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/crm.sqlite3": "732fe7edb987c49667c29ea88f704542c904cefead815c27fdd2dd19d3e5fdb5",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/leads.sqlite3": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/management.sqlite3": "4bb48b609ba714e88cf0f5be22eff00051b51f783ef6dbb0bc2f1b5c97b59b5e",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/material.sqlite3": "06109f4e73cd4477265954741bdd4ebc6d69246d0a4307d4b71812b0872ddf84",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/osm_leads.sqlite3": "b3ac5c73b9317667864e9c3f18b646778074e85fe3dcc844e9e89209ce2e7f81",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/owner-host.json": "41d7cfe73b229bf4a9bcd82821f73e5656d503907dcf39d26ab2df51ded0ee8d",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/protocol.sqlite3": "40391490d4749454fb56dd8456cfc2b16698bf59434438f656bbb9020bbe9b5f",
+      "data/test_tmp/d1_3_d5cf0d0c-4bb4-455c-86b0-9f0fb1542bc1/worker.sqlite3": "4039e108b464a7589780ca8340bf6b9c1d431ce33a16cabf49c203f023cf918b",
+      "desktop/artifacts/windows/verdantrock-desktop-d22.exe": "5691f50cf06f739504bc728193c8708a1af95be1545ee6ef5cb91f1d92e1e11d",
+      "desktop/src-tauri/target/debug/verdantrock-desktop.exe": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+      "docs/acceptance/catalog.json": "9c1fe0a5a2e93b7e79e75abce3f2c5decca78567793365e80a73b2833472e58e",
+      "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md": "fab697662cff9ea8584c4af356d34cfbfcae9d1d72c17d903dd0f1135a486149",
+      "docs/acceptance/oss/OSS-01.4-HTML-PARSER-ACCEPTANCE_REPORT.md": "0ece23bb990d76fa818c9a9196234ca5b646370e5f454d563f042009e6edd96e",
+      "docs/coverage/features.json": "4a385e9edba3a796dc5de9d20d1a38b81102432c68601939a6bc18eca8bfc84e",
+      "src/verdantrock_leads/enrichment/extractor.py": "bdea429e1e25cc86428231f5e528211984a170100382a8b6543f577bfa218399",
+      "src/verdantrock_leads/enrichment/http.py": "07d993060225fb3fee01a47d5f274f3ba60eb07ae35075288cbfa7b902003a24",
+      "src/verdantrock_leads/enrichment/offline_html.py": "dc7c16ade9c691b8226c3b26304fdd0bf60303f36b60e510ba939aef5e0b101c",
+      "src/verdantrock_leads/enrichment/service.py": "727dab3253a2a75efc02f9ec842d792a27a742d59ef1214d1b4bd02d3d832dc3",
+      "src/verdantrock_leads/lead_collection/business_ingress.py": "05755ef0c44b692b3d5252e4b7aa5cf6824a52a61d2f395483cb4fa871b24d25",
+      "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
+      "src/verdantrock_leads/worker/runtime.py": "7514d725219b189074d77acf393f3000891fd378448e7bbf4ee9042323567a5c",
+      "tests/test_enrichment_service.py": "a6819b159ae0200f798d828ffbf8a4fa71ac2f8a8438227d1642576965330bd0"
+    },
+    "known_changed_paths": [
+      "docs/acceptance/catalog.json",
+      "docs/coverage/features.json",
+      "src/verdantrock_leads/enrichment/http.py",
+      "src/verdantrock_leads/enrichment/service.py",
+      "tests/test_enrichment_service.py"
+    ],
+    "native_deliverables_vs_prior_acceptance": {
+      "data/test_tmp/onp/candidate/verdantrock-desktop.exe": {
+        "historical_sha256": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b",
+        "actual_sha256": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b"
+      },
+      "desktop/artifacts/windows/dev-local/verdantrock-desktop.exe": {
+        "historical_sha256": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b",
+        "actual_sha256": "26f41c1744ae75e01a7bac0d78922b316734e4136696962fb1f696a52cb57c0b"
+      },
+      "desktop/src-tauri/target/debug/verdantrock-desktop.exe": {
+        "historical_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+        "actual_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061"
+      },
+      "desktop/artifacts/windows/dev-local/backup/verdantrock-desktop-893de9c32844.exe": {
+        "historical_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061",
+        "actual_sha256": "893de9c328446f46d51b0b4e1b45d6b8475e35c895182eb7d883f55e2e25f061"
+      },
+      "desktop/artifacts/windows/dev-local/backup/windows_dev.previous.json": {
+        "historical_sha256": "d22ce18ac3b001ed402fb540bae7cf8e5fe7518e2d25d43da1b416adeb077555",
+        "actual_sha256": "d22ce18ac3b001ed402fb540bae7cf8e5fe7518e2d25d43da1b416adeb077555"
+      }
+    }
+  },
+  "remaining": [
+    "Worker-approved website transport absent in inspected code path",
+    "No authorized real offline page sample verified",
+    "OSS-01.3 advisory cost and real-data accuracy outstanding",
+    "LRI-02 still independently BLOCKED",
+    "The D7 rejection assertion differs from the DTO error type on the pre-task baseline",
+    "Current field review API does not expose extraction notes"
+  ]
+}

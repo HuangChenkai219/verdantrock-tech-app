@@ -1,0 +1,13 @@
+{
+  "scope": "D22-02 audit helpers only; no production fix",
+  "first_process_exit_codes": {"filesystem-01": 0, "archives-01": 0},
+  "first_semantic_result": "FAIL - physical identity, deduplication and stability conclusions invalid",
+  "cause": "Windows DirEntry.stat returned st_dev=0 and st_ino=0; Path.stat returned real identifiers",
+  "direct_diagnosis": "stat-diagnosis.json",
+  "not_evidence_of_actual_asset_drift": true,
+  "correction": "Fresh Path.stat for candidates before and after reading, nonzero physical IDs, complete rehash of original candidate list, retry denied directories; archives re-enumerated with corrected IDs",
+  "independent_rechecks": ["filesystem-recheck-02.txt", "archives-recheck-02.txt", "archives-supplement-03.txt", "archives-merge-04.txt"],
+  "first_results_preserved": ["filesystem-search.json", "filesystem-candidates.jsonl", "archive-search.json", "search_files-first-attempt.py", "search_archives-first-attempt.py"],
+  "presentation_note": "archive-effective-results.json is intermediate. archive-effective-results-03.json preserves original TAR member/link limitations when merging separate single-gzip evidence.",
+  "final_recovery_conclusion": "BLOCKED - no exact matching original binary"
+}

@@ -127,6 +127,8 @@ def prepare(**permission):
 
 
 def execute(**permission):
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if runner.GUARD.exists() or runner.RESULT.exists():
         raise ValueError('trial_already_claimed')
     require_permission(**permission)

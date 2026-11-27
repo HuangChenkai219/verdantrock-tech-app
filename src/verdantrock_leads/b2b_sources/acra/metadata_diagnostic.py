@@ -111,6 +111,8 @@ def execute_metadata_diagnostic(authorization, directory: str | Path, *, session
         synthetic: bool = False, explicitly_authorized_environment: bool = False,
         environ=None) -> dict:
     """Network policy gate, exclusive claim, durable reservation, exactly one attempt."""
+    from ...multi_source.types import ProviderError,legacy_network_client
+    if legacy_network_client(session):raise ProviderError('worker_execution_required')
     auth = validate_authorization(authorization)
     if (session is not None or environ is not None) and not synthetic:
         raise ValueError('injected_transport_requires_test_mode')

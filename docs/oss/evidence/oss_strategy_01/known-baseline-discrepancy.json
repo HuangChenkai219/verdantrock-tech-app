@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "task": "OSS-STRATEGY-01",
+  "check": "DOC-04",
+  "command": "./.venv/Scripts/python.exe -B tools/doc_archive/relocate.py verify",
+  "actual_result": "FAIL",
+  "exit_code": 1,
+  "reported_file": ".gitattributes",
+  "old_archive_baseline_sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+  "current_sha256": "afa732f828b482c014dab47f45b61f4f96e96139141ee03808f90e8c910b3f9d",
+  "current_task_baseline_sha256": "afa732f828b482c014dab47f45b61f4f96e96139141ee03808f90e8c910b3f9d",
+  "r3_04_planning_baseline_sha256": "afa732f828b482c014dab47f45b61f4f96e96139141ee03808f90e8c910b3f9d",
+  "r3_04_01_baseline_sha256": "afa732f828b482c014dab47f45b61f4f96e96139141ee03808f90e8c910b3f9d",
+  "current_HEAD_blob_sha256": "afa732f828b482c014dab47f45b61f4f96e96139141ee03808f90e8c910b3f9d",
+  "inference": "Pre-existing discrepancy relative to the older DOC-ARCHIVE-01 broad file snapshot. Not a new task drift and not a protected499/database mismatch. No assumption about why the historical change was made.",
+  "protected_group_historical_bytes_mismatch": [],
+  "old_checker_or_baseline_changed": false,
+  "gitattributes_changed_by_task": false,
+  "historical_evidence_side_effect": {
+    "description": "The legacy verifier writes relocation-integrity.json. This side effect was identified after execution.",
+    "new_observation_preserved_at": "docs/oss/evidence/oss_strategy_01/legacy-relocation-verification-observation.json",
+    "original_file": "docs/acceptance/platform/evidence/doc_archive_01/relocation-integrity.json",
+    "original_restored_sha256": "30eec310bac249c7c5f828c861f8c90eacd0531174c1c93d8d19564e481a93e6",
+    "restoration_method": "Verified the HEAD blob against the pre-task SHA before writing exactly those original bytes. No Git checkout/reset/clean or index mutation.",
+    "future_action": "Do not rerun this writing legacy entry for a read-only task. Keep the failing observation and independent current-baseline integrity results separately. A future authorised reconciliation may explain the old broad snapshot without modifying it here."
+  },
+  "first_index_signature_failures": {
+    "checks": ["DOC-06", "DOC-07"],
+    "cause": "Generated acceptance INDEX changed but its active requirements signature had not yet been refreshed.",
+    "remediation": "Review the generated index additions, update only its authoritative feature requirement signature, then use the original renderer/checker. Keep first failure logs.",
+    "checker_standard_lowered": false
+  }
+}

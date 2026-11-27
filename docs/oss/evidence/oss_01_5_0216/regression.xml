@@ -1,0 +1,236 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites tests="227" errors="0" failures="0" skipped="0">
+  <testsuite name="final" errors="0" failures="0" skipped="0" tests="191" time="477.304" timestamp="2026-11-27T20:06:16.454422+08:00" hostname="HUANG219">
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_revision_requires_approval_audits_and_cannot_be_overwritten" time="0.331" />
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_review_revisions_are_independent_of_session_and_revoke_closes_access" time="0.334" />
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_reviewer_must_still_be_verified_and_rights_expire" time="0.292" />
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_retention_deadlines_are_per_artifact_and_bound_to_rights" time="0.297" />
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_live_candidate_content_reads_require_its_own_current_revision" time="6.584" />
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_worker_layered_retention_outlasts_raw_evidence" time="7.069" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_lawful_company_names_are_not_flagged_for_founder_names_or_brands[SYNTHETIC READY-MIX CONCRETE PTE LTD]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_lawful_company_names_are_not_flagged_for_founder_names_or_brands[Tan &amp; O\u2019Connor \xae Concrete (Singapore) Pte. Ltd.]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_lawful_company_names_are_not_flagged_for_founder_names_or_brands[MR TAN GROUP PRIVATE LIMITED]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_lawful_company_names_are_not_flagged_for_founder_names_or_brands[8 Marina Boulevard Holdings Pte Ltd]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-Director: Example Ann-out_of_scope-individual_detail]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-TEST ENTITY NRIC: S0000000A-out_of_scope-identity_document]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-S0000000A TEST PTE LTD-review_required-possible_identity_document]" time="0.003" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-Example Ann &lt;unit.test@example.invalid&gt;-out_of_scope-contact_detail]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-TEST GROUP PTE LTD +65 8123-0000-out_of_scope-contact_detail]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-HOME ADDRESS: 8 EXAMPLE ROAD-out_of_scope-address_detail]" time="0.003" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-MR EXAMPLE ANN-review_required-ambiguous_registrant]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[entity_name-Example Pte Ltd\u200b-review_required-obscured_value]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[primary_ssic_description-CONCRETE SUPPLY \xa9 Example Publisher-review_required-third_party_notice]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[primary_ssic_description-Photographic services-review_required-activity_description_conflict]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[primary_ssic_description-Manufacture of ready-mixed concrete-pass-None]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[secondary_ssic_description-Manufacture of cement and lime-pass-None]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[secondary_ssic_description-Private mobile 8123 0000-out_of_scope-contact_detail]" time="0.001" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[home_address-example-out_of_scope-unapproved_field]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_field_outcomes_are_specific_without_containing_values[primary_ssic_code-23959-out_of_scope-outside_scope]" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_unverified_value_blocks_entire_batch_and_exposes_only_fixed_diagnostics" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_extra_raw_value_cannot_hide_in_a_mapping" time="0.002" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_secondary_keeps_independent_activity_without_overriding_primary_scope" time="0.022" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_observed_worker_rejects_the_whole_batch_before_dpapi_or_candidate_write[TEST LTD unit.test@example.invalid-content_out_of_scope]" time="5.718" />
+    <testcase classname="tests.test_acra_c_content_screening" name="test_observed_worker_rejects_the_whole_batch_before_dpapi_or_candidate_write[DR EXAMPLE NAME-content_review_required]" time="5.185" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_six_attempts_independent_file_and_api_budgets" time="0.136" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_operation_caps_are_fail_closed[initiate_download-used0]" time="0.033" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_operation_caps_are_fail_closed[poll_download-used1]" time="0.042" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_operation_caps_are_fail_closed[download_file-used2]" time="0.037" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_operation_caps_are_fail_closed[metadata-used3]" time="0.043" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_stopped_run_never_reserves_again[network_error-None-unsafe_resume]" time="0.034" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_stopped_run_never_reserves_again[reserved-None-unsafe_resume]" time="0.033" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_stopped_run_never_reserves_again[http_error-429-api_http_error]" time="0.035" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_stopped_run_never_reserves_again[http_error-403-api_http_error]" time="0.033" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_shared_windows_count_known_legacy_and_file_attempts" time="0.072" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_legacy_prior_attempt_cannot_be_inherited_as_new_budget" time="0.031" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_day_boundary_requires_fresh_utc_reservation" time="0.047" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_concurrent_transactions_do_not_double_allocate_last_slot" time="0.079" />
+    <testcase classname="tests.test_acra_c_shared_quota" name="test_real_start_revalidates_other_queued_slots" time="0.041" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_exact_metadata_observations" time="0.025" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_worker_observed_snapshot" time="6.138" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[before_checkpoint-6]" time="8.478" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[usage_settlement-6]" time="7.102" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[checkpoint_committed-6]" time="6.505" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[after_reserved-5]" time="6.451" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[after_sent-6]" time="6.769" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[after_returned-6]" time="6.768" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_directed_cold_start_preserves_original_calls[snapshot_committed-6]" time="6.772" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[time-release_time_changed]" time="0.019" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[manager-dataset_manager_changed]" time="0.014" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[coverageEnd-release_properties_changed]" time="0.015" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[unknown-release_properties_changed]" time="0.015" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[full-full_schema_changed]" time="0.016" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[type-projection_changed]" time="0.015" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[id-metadata_dataset_identity]" time="0.008" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[order-metadata_field_mapping]" time="0.010" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[count-metadata_full_schema_structure]" time="0.009" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_observed_metadata_drift_aborts[zone-metadata_update_time]" time="0.013" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_metadata_duplicate_and_invalid_encoding" time="0.001" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_legacy_migration_preserves_existing_tables_and_rows" time="0.258" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_end_to_end_admission_boundary[drift-release_time_changed-6]" time="6.066" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_end_to_end_admission_boundary[invalid_after-metadata_update_time-6]" time="6.198" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_end_to_end_admission_boundary[limited-api_http_error-6]" time="6.001" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_end_to_end_admission_boundary[denied_projection-filter_unverified-5]" time="5.296" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_end_to_end_admission_boundary[zero-completed-6]" time="6.106" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_end_to_end_admission_boundary[invalid_file-invalid_encoding-5]" time="5.179" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_file_expiry_and_failed_dpapi_readback_do_not_release_usage" time="5.076" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_preflight_controls_and_canonical_reservation_failure" time="1.775" />
+    <testcase classname="tests.test_acra_c_observed_binding" name="test_persisted_mode_does_not_fall_back_to_legacy_on_cold_start" time="1.311" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_worker_commits_candidate_receipt[normal-1]" time="6.813" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_worker_commits_candidate_receipt[multi-2]" time="6.378" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_worker_commits_candidate_receipt[zero-0]" time="6.594" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[empty]" time="5.229" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[utf8]" time="5.355" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[projection]" time="5.120" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[filters]" time="5.116" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[duplicate]" time="5.873" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[too_many]" time="5.496" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[wide]" time="5.419" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_invalid_csv_never_reaches_candidate_transaction[oversize]" time="1.156" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_candidate_crash_uses_original_receipt[before]" time="7.724" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_candidate_crash_uses_original_receipt[after]" time="6.937" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_candidate_crash_uses_original_receipt[zero_after]" time="8.112" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_candidate_crash_uses_original_receipt[receipt_unreadable]" time="7.005" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_review_replay_conflict_reverse_and_no_promotion" time="6.417" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_retention_is_separate_expiry_denial_and_cleanup" time="6.815" />
+    <testcase classname="tests.test_acra_c_candidate_receipts" name="test_safe_start_owner_api_and_expired_data" time="6.749" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_review_deployment_leaves_prior_stores_and_binds_reopened_pair" time="1.825" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_deployment_refuses_nonempty_prior_candidate" time="1.284" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_real_deployment_denies_candidate_content_without_current_rights" time="1.933" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_native_fixture_keeps_synthetic_observation_separate" time="6.417" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_other_review_decisions_are_filterable_without_promotion[rejected]" time="6.406" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_other_review_decisions_are_filterable_without_promotion[needs_supplement]" time="6.473" />
+    <testcase classname="tests.test_acra_c_review_deployment" name="test_versioned_profile_rollback_keeps_the_old_exe_and_pin" time="0.102" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_recovery_appends_session_without_touching_history" time="0.728" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_recovery_rejects_ineligible_state[sid-dev_local_owner_windows_user_mismatch]" time="0.423" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_recovery_rejects_ineligible_state[backend-safe_start_backend_already_running]" time="0.376" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_recovery_rejects_ineligible_state[revoked-dev_local_expired_session_required]" time="0.435" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_recovery_rejects_ineligible_state[unknown-dev_local_expired_session_required]" time="0.393" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_recovery_does_not_enroll_a_workspace" time="0.361" />
+    <testcase classname="tests.test_acra_c_owner_environment" name="test_cloud_root_ancestry_is_exact" time="0.007" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[ready-4-completed]" time="5.273" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[second_ready-5-completed]" time="6.479" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[waiting-3-waiting]" time="4.256" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[version-3-blocked]" time="5.206" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[schema-3-blocked]" time="4.516" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[identity-3-blocked]" time="4.331" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[header-4-blocked]" time="5.246" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[filters-4-blocked]" time="5.064" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[rows-4-blocked]" time="5.153" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[bytes-4-blocked]" time="5.294" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[duplicate-4-blocked]" time="5.305" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[file_failure-4-needs_reconciliation]" time="4.887" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[rollback-4-needs_reconciliation]" time="5.453" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[empty-4-completed]" time="5.029" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[capture_failure-4-blocked]" time="5.072" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[evidence_mismatch-4-blocked]" time="10.391" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[non_csv-4-blocked]" time="6.101" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[invalid_encoding-4-blocked]" time="5.470" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[zero_bytes-4-blocked]" time="6.291" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[exact_bytes-4-blocked]" time="6.977" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_worker_run[stream_oversize-4-blocked]" time="5.364" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_accepts_valid_shapes[utf8]" time="0.002" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_accepts_valid_shapes[bom]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_accepts_valid_shapes[lf]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_accepts_valid_shapes[crlf_quotes]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_accepts_valid_shapes[twenty]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_accepts_valid_shapes[header_only]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_safe_row_diagnostics[202612345A,SYNTHETIC\n-invalid_row_shape-None-2]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_safe_row_diagnostics[&quot;unclosed-invalid_csv_syntax-None-None]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_safe_row_diagnostics[202612345A,SYNTHETIC,Partnership,Live Company,,23951,,,\n-filter_unverified-entity_type_description-9]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_safe_row_diagnostics[202612345A,SYNTHETIC,Local Company,Ceased,,23951,,,\n-filter_unverified-entity_status_description-9]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_safe_row_diagnostics[202612345A,SYNTHETIC,Local Company,Live Company,,23952,,,\n-filter_unverified-primary_ssic_code-9]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_safe_row_diagnostics[202612345A,SYNTHETIC,Local Company,Live Company,2026-02-30,23951,,,\n-invalid_registry_date-registration_incorporation_date-9]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_rejects_non_csv_and_missing_header[202612345A,SYNTHETIC,Local Company,Live Company,,23951,,,\n-None--invalid_header]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_rejects_non_csv_and_missing_header[&lt;html&gt;synthetic error&lt;/html&gt;-None--non_csv_response]" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_pinned_csv_rejects_non_csv_and_missing_header[csv-application/octet-stream-gzip-unsupported_encoding]" time="0.002" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_csv_capsule_access_and_cleanup_stop_at_rights_expiry" time="1.706" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_expired_grant_cannot_stage" time="1.725" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_unexpected_prior_budget_cannot_stage" time="1.762" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_successor_preview_stages_only_new_disabled_plan_in_isolation" time="2.030" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_successor_uses_new_discovery_and_job_with_same_official_release[ready]" time="9.448" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_successor_uses_new_discovery_and_job_with_same_official_release[header]" time="9.815" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_successor_quota_does_not_open_ledger_before_utc_rollover" time="0.001" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_failed_cleanup_stops_directed_worker_before_protocol_reservation" time="1.993" />
+    <testcase classname="tests.test_acra_c_pinned_download" name="test_cleanup_rejects_modified_expiry_and_reports_partial_count" time="1.784" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_first_metadata_refreshes_versions_once_and_old_jobs_are_immutable" time="2.414" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_discovery_counts_toward_exact_eighteen_request_ceiling" time="2.513" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_locked_version_drift_stops_before_csv_and_never_rebinds" time="1.495" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_c_pilot_strict_projection_reaches_candidate_through_version_gate" time="1.326" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_total_budget_includes_three_discovery_metadata_calls" time="1.226" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_fixed_authorization_cannot_be_changed_after_persistence" time="1.179" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_structure_failure_consumes_one_call_without_enabling_b" time="0.999" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_same_version_new_authorization_cannot_download_completed_jobs_again" time="2.544" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_waiting_retains_initiation_and_continues_other_authorized_tasks" time="2.620" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_missing_metadata_types_remain_unknown_and_csv_still_validates_uen" time="2.425" />
+    <testcase classname="tests.test_task5_2_9_versions" name="test_unbound_fixed_authorization_cannot_be_used_as_old_execution_protocol" time="0.838" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_safe_start_uses_existing_owner_and_only_exposes_read_only_api" time="0.367" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_safe_start_refuses_missing_or_expired_owner_without_provision" time="0.381" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_safe_launcher_serves_session_without_spawning_worker" time="1.194" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_safe_desktop_uses_existing_connection_and_waits_for_exit" time="0.145" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_pilot_confirmation_records_three_decisions_atomically" time="0.632" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_pilot_rejects_scope_drift_and_rolls_back_partial_bundle" time="0.705" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_readiness_stages_only_a_disabled_plan_and_audits_owner_scope" time="1.716" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_readiness_refuses_existing_unowned_database" time="0.584" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_acra_readiness_busy_lock_requires_same_safe_start_listener" time="0.173" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_consumes_owner_decisions_and_stages_candidate" time="6.054" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_enforces_two_polls[True]" time="6.668" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_enforces_two_polls[False]" time="5.171" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[no_approval-authorization_missing]" time="1.756" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[missing_decision-authorization_missing]" time="1.556" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[revoked_session-authorization_expired]" time="1.705" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[expired-authorization_expired]" time="1.562" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[rights-source_rights]" time="1.715" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[scope-authorization_scope]" time="1.903" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[dataset-authorization_scope]" time="1.642" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[budget-request_budget]" time="1.595" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_scoped_acra_pilot_rejects_before_claim_or_send[live_disabled-real_network_disabled]" time="2.081" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_bootstrap_reuses_admin_history_and_reopen_reuses_sid_session" time="0.396" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_another_windows_user_cannot_take_over_or_change_session" time="0.353" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_owner_host_workspace_rejected_before_identity_write" time="0.228" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_expired_bearer_rotates_without_new_owner_or_challenge" time="0.431" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_standard_workspace_manager_cannot_issue_fixture_admin_for_enrolled_dev_local" time="0.310" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_launcher_supplies_sid_session_only_to_the_selected_workspace" time="0.304" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_owner_api_to_original_synthetic_worker_without_per_task_approval" time="3.257" />
+    <testcase classname="tests.test_owner_dev_bootstrap" name="test_daily_grant_renews_expiry_but_respects_manual_revocation" time="1.059" />
+  </testsuite>
+  <testsuite name="native-test" errors="0" failures="0" skipped="0" tests="1" time="4.226" timestamp="2026-11-27T20:09:43.142031+08:00" hostname="HUANG219">
+    <testcase classname="tests.test_acra_c_rights_revisions" name="test_native_confirmation_default_and_sync_overlap_gate" time="0.415" />
+  </testsuite>
+  <testsuite name="compat" errors="0" failures="0" skipped="0" tests="35" time="96.716" timestamp="2026-11-27T20:13:04.427680+08:00" hostname="HUANG219">
+    <testcase classname="tests.test_m2_1_provider" name="test_due_provider_uses_real_pipeline_and_one_spend_authority" time="5.287" />
+    <testcase classname="tests.test_m2_1_provider" name="test_locked_version_drift_stops_before_download" time="4.281" />
+    <testcase classname="tests.test_m2_1_provider" name="test_budget_does_not_reset_between_child_grants" time="4.680" />
+    <testcase classname="tests.test_m2_1_provider" name="test_unknown_request_crash_recovers_to_reconciliation_without_resend" time="3.179" />
+    <testcase classname="tests.test_m2_1_provider" name="test_complete_checkpoint_recovers_without_second_download" time="5.328" />
+    <testcase classname="tests.test_m2_1_provider" name="test_waiting_does_not_reinitiate_or_replenish_poll_cap" time="4.563" />
+    <testcase classname="tests.test_m2_1_provider" name="test_unbound_worker_and_real_transport_remain_blocked" time="1.127" />
+    <testcase classname="tests.test_m2_1_provider" name="test_second_observation_unchanged_reuses_uen_and_old_job" time="5.868" />
+    <testcase classname="tests.test_m2_1_provider" name="test_partial_file_is_not_reported_as_complete" time="7.322" />
+    <testcase classname="tests.test_m2_1_provider" name="test_revocation_between_requests_stops_and_keeps_evidence" time="1.971" />
+    <testcase classname="tests.test_m2_1_provider" name="test_provider_errors_and_budget_are_readable_through_existing_m3" time="6.919" />
+    <testcase classname="tests.test_m2_1_provider" name="test_pinned_version_is_checked_before_initiate" time="2.718" />
+    <testcase classname="tests.test_m2_1_provider" name="test_delegated_acra_grant_cannot_spend_standalone" time="5.190" />
+    <testcase classname="tests.test_m2_1_provider" name="test_same_csv_local_reimport_does_not_duplicate_enterprise" time="5.573" />
+    <testcase classname="tests.test_m2_1_provider" name="test_failed_processing_does_not_mark_zero_enterprises_as_success" time="4.944" />
+    <testcase classname="tests.test_m2_1_provider" name="test_expired_grant_blocks_before_any_provider_request" time="1.282" />
+    <testcase classname="tests.test_m2_1_provider" name="test_scope_cannot_select_another_shard_or_industry_without_binding" time="1.013" />
+    <testcase classname="tests.test_m2_1_provider" name="test_formal_authorization_proposal_is_validated_but_never_executable" time="1.075" />
+    <testcase classname="tests.test_m2_1_provider" name="test_total_budget_spans_multiple_daily_delegations" time="6.466" />
+    <testcase classname="tests.test_m2_1_provider" name="test_cross_database_reservation_gap_never_sends_or_refunds" time="2.921" />
+    <testcase classname="tests.test_m2_1_provider" name="test_permission_change_blocks_before_new_calls" time="1.777" />
+    <testcase classname="tests.test_m2_1_provider" name="test_unknown_initiation_ack_is_not_settled_as_a_known_failure" time="2.754" />
+    <testcase classname="tests.test_m2_1_provider" name="test_uncertain_business_ingest_requires_reconciliation" time="4.804" />
+    <testcase classname="tests.test_acra_c_metadata" name="test_schema_hashes_keep_unknown_structure_and_exclude_data_timestamps" time="0.018" />
+    <testcase classname="tests.test_acra_c_metadata" name="test_worker_metadata_get_is_reserved_once_and_never_creates_run[None-False-CONDITIONAL]" time="0.511" />
+    <testcase classname="tests.test_acra_c_metadata" name="test_worker_metadata_get_is_reserved_once_and_never_creates_run[error1-False-BLOCKED]" time="0.486" />
+    <testcase classname="tests.test_acra_c_metadata" name="test_worker_metadata_get_is_reserved_once_and_never_creates_run[None-True-BLOCKED]" time="0.561" />
+    <testcase classname="tests.test_acra_c_metadata" name="test_metadata_cleanup_failure_spends_no_quota" time="0.388" />
+    <testcase classname="tests.test_gla07_retirement" name="test_old_launcher_exits_before_accessing_host" time="0.008" />
+    <testcase classname="tests.test_gla07_retirement" name="test_workspace_start_denied_before_operation_journal" time="0.006" />
+    <testcase classname="tests.test_gla07_retirement" name="test_legacy_children_cannot_start_directly[api]" time="0.020" />
+    <testcase classname="tests.test_gla07_retirement" name="test_legacy_children_cannot_start_directly[worker]" time="0.005" />
+    <testcase classname="tests.test_gla07_retirement" name="test_legacy_children_cannot_start_directly[supervisor]" time="0.005" />
+    <testcase classname="tests.test_gla07_retirement" name="test_archive_database_services_and_host_refuse_access" time="0.013" />
+    <testcase classname="tests.test_gla07_retirement" name="test_signed_historical_control_stops_before_session_or_challenge" time="0.014" />
+  </testsuite>
+</testsuites>

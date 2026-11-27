@@ -35,6 +35,8 @@ def prepare() -> dict:
 
 
 def execute(*, environment_authorized=False) -> dict:
+    from verdantrock_leads.multi_source.types import ProviderError
+    raise ProviderError('worker_execution_required')
     if (ROOT / 'claimed.json').exists():
         raise ValueError('metadata_trial_already_claimed')
     value = json.loads((ROOT / 'authorization_plan.json').read_text(encoding='utf-8'))

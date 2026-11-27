@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "synthetic",
+  "expiries": [
+    "metadata",
+    "csv",
+    "candidate",
+    "review",
+    "candidate_receipt",
+    "source_snapshot",
+    "audit"
+  ],
+  "boundary": "earliest of source, Owner, field and envelope expiry; no new duration",
+  "expired_read_denied_before_cleanup": true,
+  "cleans_candidate_and_review_payload": true,
+  "metadata_raw_cleared": true,
+  "dpapi_prune_separate": true,
+  "partial_failure_reported": true,
+  "idempotent_cleanup_receipt": true,
+  "durable_audit_minimum_remains": true,
+  "offline_backups": "NOT EVALUATED",
+  "tests": [
+    "test_retention_is_separate_expiry_denial_and_cleanup"
+  ]
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\Thoma\Codex files\verdantrock-tech-app\docs\acceptance\d-series\evidence\d22_01\checks.py", line 59, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "D:\Thoma\Codex files\verdantrock-tech-app\docs\acceptance\d-series\evidence\d22_01\checks.py", line 49, in main
+    row['object_types']={r[0]:r[1] for r in con.execute('SELECT type,COUNT(*) FROM objects GROUP BY type')}
+                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: type

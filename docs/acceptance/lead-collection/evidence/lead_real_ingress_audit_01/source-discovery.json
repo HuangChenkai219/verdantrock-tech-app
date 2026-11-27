@@ -1,0 +1,540 @@
+{
+  "task": "LEAD-REAL-INGRESS-AUDIT-01",
+  "configs": {
+    "providers.yaml": {
+      "path": "config/providers.yaml",
+      "sha256": "a45aebfdcc03ea956d1e4e945ba6890ab2bdaf4a1755c21d822649e3908fa2ed",
+      "root_type": "dict",
+      "root_keys": [
+        "overture",
+        "google_places",
+        "osm"
+      ]
+    },
+    "b2b_providers.yaml": {
+      "path": "config/b2b_providers.yaml",
+      "sha256": "93be36c228c53baddb9b24d0edc7885fadbd08fd6631c2625e06b2b73df29cc3",
+      "root_type": "dict",
+      "root_keys": [
+        "weights",
+        "providers"
+      ]
+    },
+    "source_admission.disabled.json": {
+      "path": "config/source_admission.disabled.json",
+      "sha256": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
+      "root_type": "dict",
+      "root_keys": [
+        "schema",
+        "runtime_enabled",
+        "candidates"
+      ],
+      "runtime_enabled": false,
+      "all_candidates_disabled": true,
+      "candidate_count": 23
+    },
+    "global_catalog.yaml": {
+      "path": "config/global_catalog.yaml",
+      "sha256": "54e7155ffc2156afeaa8d3a851c040bb7213fe5e9915afab684a260c9dff4aed",
+      "root_type": "dict",
+      "root_keys": [
+        "version",
+        "countries",
+        "areas",
+        "industries",
+        "keywords",
+        "settings"
+      ],
+      "country_ids": [
+        "SG",
+        "MY",
+        "ID",
+        "VN",
+        "TH",
+        "PH",
+        "CN",
+        "AU",
+        "AE",
+        "US",
+        "CA",
+        "DE",
+        "FR",
+        "IT"
+      ]
+    },
+    "lead_collection.yaml": {
+      "path": "config/lead_collection.yaml",
+      "sha256": "4067965275c457ac8cf4bd0d4bfb4b32dc4de2a1d77f1211ddd8c690d115049c",
+      "root_type": "dict",
+      "root_keys": [
+        "schema_version",
+        "regions",
+        "providers"
+      ]
+    },
+    "acra.yaml": {
+      "path": "config/acra.yaml",
+      "sha256": "acd7b93266b4b547680859a6192f48fd738e00dd26c21e080afc5fb0cb7ad927",
+      "root_type": "dict",
+      "root_keys": [
+        "schema_version",
+        "provider_id",
+        "product_id",
+        "collection_id",
+        "credential_env",
+        "documentation_checked_at",
+        "documentation_url",
+        "license_url",
+        "license_name",
+        "ssic_version",
+        "ssic_version_basis_url",
+        "datasets",
+        "limits",
+        "pilot",
+        "corporate_entity_types",
+        "active_statuses",
+        "rights"
+      ]
+    },
+    "acra_batch_catalog.yaml": {
+      "path": "config/acra_batch_catalog.yaml",
+      "sha256": "743e9ee36f702003065df1f6ba108ea06841ffd72604cd2c4a8cbf7ac4173085",
+      "root_type": "dict",
+      "root_keys": [
+        "schema_version",
+        "source_url",
+        "observed_at",
+        "datasets"
+      ]
+    },
+    "acra_batch.yaml": {
+      "path": "config/acra_batch.yaml",
+      "sha256": "5d79cc7e310bbcbd469f2f3423f8976ff43166a933a85ee1592e7a850edcd0de",
+      "root_type": "dict",
+      "root_keys": [
+        "schema_version",
+        "country_code",
+        "collection_id",
+        "database",
+        "rule_version",
+        "ssic_version",
+        "max_tasks",
+        "max_requests",
+        "max_polls_per_task",
+        "max_download_bytes",
+        "max_records_per_task",
+        "min_interval_seconds",
+        "entity_type",
+        "active_only",
+        "definition_source",
+        "code_confidence_primary",
+        "code_confidence_secondary",
+        "additional_codes"
+      ]
+    },
+    "enrichment.yaml": {
+      "path": "config/enrichment.yaml",
+      "sha256": "834f88b0ef53d9cc52943787a0a36eac6c1c51e154c34a092d209d7cb18f292b",
+      "root_type": "dict",
+      "root_keys": [
+        "max_pages",
+        "max_response_bytes",
+        "max_requests",
+        "timeout_seconds",
+        "min_interval_seconds",
+        "max_pilot_companies",
+        "user_agent",
+        "auto_apply",
+        "auto_confidence_threshold"
+      ]
+    },
+    "windows_dev.json": {
+      "path": "config/windows_dev.json",
+      "sha256": "d22ce18ac3b001ed402fb540bae7cf8e5fe7518e2d25d43da1b416adeb077555",
+      "root_type": "dict",
+      "root_keys": [
+        "profile",
+        "desktop_sha256",
+        "api_version",
+        "lead_contract",
+        "worker_contract"
+      ]
+    }
+  },
+  "source_entries": [
+    {
+      "id": "overture",
+      "config": "providers.yaml",
+      "location": "/overture",
+      "name": "Overture Maps Places v2",
+      "enabled": true,
+      "countries": [
+        "MY"
+      ],
+      "regions": [
+        "Kuala Lumpur"
+      ],
+      "persistence": "central_per_record_license",
+      "adapter": "verdantrock_leads.multi_source.overture.OvertureSource"
+    },
+    {
+      "id": "google_places",
+      "config": "providers.yaml",
+      "location": "/google_places",
+      "name": "Google Places API New",
+      "enabled": false,
+      "countries": [
+        "MY"
+      ],
+      "regions": [
+        "Kuala Lumpur"
+      ],
+      "capabilities": [
+        "search",
+        "details",
+        "connection_test"
+      ],
+      "persistence": "place_ids_only_no_crm_content",
+      "adapter": "verdantrock_leads.multi_source.google_places.GooglePlaces"
+    },
+    {
+      "id": "osm",
+      "config": "providers.yaml",
+      "location": "/osm",
+      "name": "OpenStreetMap small-area Overpass",
+      "enabled": true,
+      "countries": [
+        "MY"
+      ],
+      "regions": [
+        "Kuala Lumpur"
+      ],
+      "persistence": "isolated_odbl_database",
+      "adapter": "verdantrock_leads.multi_source.osm.OSMSource"
+    },
+    {
+      "id": "sg_acra",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/0",
+      "name": "ACRA corporate entities / data.gov.sg",
+      "enabled": false,
+      "countries": "SG only",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "kompass",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/1",
+      "name": "Kompass EasyBusiness / contracted data API",
+      "enabled": false,
+      "countries": "Global product; exact MY/SG subscribed coverage unknown",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "opencorporates",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/2",
+      "name": "OpenCorporates paid corporate API",
+      "enabled": false,
+      "countries": "Many jurisdictions; MY/SG current fields and freshness must be checked",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "foursquare_api",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/3",
+      "name": "Foursquare ordinary Places API PAYG",
+      "enabled": false,
+      "countries": "Global POI; target manufacturing coverage unverified",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "foursquare_enterprise",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/4",
+      "name": "Foursquare enterprise Places data authorization",
+      "enabled": false,
+      "countries": "Contract dependent",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "dnb",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/5",
+      "name": "D&B Hoovers / Direct+ (separate product contracts)",
+      "enabled": false,
+      "countries": "Global product advertised; MY/SG coverage and entitlements unknown",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "uk_companies_house",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/6",
+      "name": "UK Companies House company data / API",
+      "enabled": false,
+      "countries": "UK only; not current MY/SG pilot",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "my_cidb",
+      "config": "b2b_providers.yaml",
+      "location": "/providers/7",
+      "name": "Malaysia CIDB IBS / Orange e-Book official industrial directory",
+      "enabled": false,
+      "countries": "MY only",
+      "license_status": "research_only_disabled"
+    },
+    {
+      "id": "sg_acra_csv",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/0",
+      "enabled": false,
+      "country": "SG",
+      "product": "acra_c_csv",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "sg_acra_datastore",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/1",
+      "enabled": false,
+      "country": "SG",
+      "product": "acra_c_datastore_search",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "sg_acra_filtered",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/2",
+      "enabled": false,
+      "country": "SG",
+      "product": "acra_c_filtered_download",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "sg_osm",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/3",
+      "enabled": false,
+      "country": "SG",
+      "product": "regional_extract",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "sg_overture",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/4",
+      "enabled": false,
+      "country": "SG",
+      "product": "places",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "sg_google",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/5",
+      "enabled": false,
+      "country": "SG",
+      "product": "places_api_new",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "my_osm",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/6",
+      "enabled": false,
+      "country": "MY",
+      "product": "regional_extract",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "my_overture",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/7",
+      "enabled": false,
+      "country": "MY",
+      "product": "places",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "my_cidb",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/8",
+      "enabled": false,
+      "country": "MY",
+      "product": "cims_contractor_directory",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "my_google",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/9",
+      "enabled": false,
+      "country": "MY",
+      "product": "places_api_new",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "id_osm",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/10",
+      "enabled": false,
+      "country": "ID",
+      "product": "regional_extract",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "id_ahu",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/11",
+      "enabled": false,
+      "country": "ID",
+      "product": "perseroan_profile",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "id_google",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/12",
+      "enabled": false,
+      "country": "ID",
+      "product": "places_api_new",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "vn_osm",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/13",
+      "enabled": false,
+      "country": "VN",
+      "product": "regional_extract",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "vn_registry",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/14",
+      "enabled": false,
+      "country": "VN",
+      "product": "enterprise_portal",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "vn_google",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/15",
+      "enabled": false,
+      "country": "VN",
+      "product": "places_api_new",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "th_osm",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/16",
+      "enabled": false,
+      "country": "TH",
+      "product": "regional_extract",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "th_dbd",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/17",
+      "enabled": false,
+      "country": "TH",
+      "product": "datawarehouse",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "th_google",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/18",
+      "enabled": false,
+      "country": "TH",
+      "product": "places_api_new",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "cn_amap",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/19",
+      "enabled": false,
+      "country": "CN",
+      "product": "webservice_poi_v5",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "cn_baidu",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/20",
+      "enabled": false,
+      "country": "CN",
+      "product": "place_search_v3",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "cn_registry",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/21",
+      "enabled": false,
+      "country": "CN",
+      "product": "enterprise_publicity_system",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "cn_google",
+      "config": "source_admission.disabled.json",
+      "location": "/candidates/22",
+      "enabled": false,
+      "country": "CN",
+      "product": "places_api_new",
+      "max_requests": 0,
+      "max_cost_microusd": 0
+    },
+    {
+      "id": "sg_acra",
+      "config": "lead_collection.yaml",
+      "location": "/providers/sg_acra",
+      "enabled": true,
+      "capabilities": [
+        "registry_identity"
+      ],
+      "mode": "existing_records"
+    },
+    {
+      "id": "osm",
+      "config": "lead_collection.yaml",
+      "location": "/providers/osm",
+      "enabled": true,
+      "capabilities": [
+        "place_discovery",
+        "facility_discovery"
+      ],
+      "mode": "offline_preparation"
+    }
+  ],
+  "note": "Config entries are discovery records, not unique operational Providers; datasets, aliases and sources must be reconciled manually. No credentials checked."
+}

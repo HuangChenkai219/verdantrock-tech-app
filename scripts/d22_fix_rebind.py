@@ -47,7 +47,10 @@ def _no_owner_or_live_challenge(workspace: Path) -> None:
 
 
 def rebind() -> dict[str, str]:
+    from verdantrock_leads.legacy_archive import RETIRED, is_d22_archive
     workspace = validate_workspace(WORKSPACE)
+    if is_d22_archive(workspace):
+        raise RuntimeError(RETIRED)
     if workspace != WORKSPACE.resolve(strict=True):
         raise RuntimeError("unexpected_workspace")
     old_exe = OLD_EXE.resolve(strict=True)

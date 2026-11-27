@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "fixture_worker_restart": true,
+  "boundary": "explicit execution ID, no global recovery",
+  "scenarios": {
+    "before_file_checkpoint": "read existing authenticated response; settle original File Usage; continue unsent after-stage",
+    "file_usage_settlement_interrupted": "reuse file checkpoint and original File Usage",
+    "checkpoint_committed": "continue the unreserved after-stage under the original execution",
+    "after_reserved": "UNKNOWN, no retry",
+    "after_sent": "UNKNOWN, no retry",
+    "after_returned_no_metadata_record": "UNKNOWN, no retry",
+    "snapshot_committed_worker_receipt_missing": "reuse existing SourceReceipt and settle the original Worker result"
+  },
+  "stale_lease_denied": true,
+  "already_held_lease_prevents_concurrent_reclaim": true,
+  "tested_original_file_usage_id_in_fixture": 5,
+  "new_initiate_or_download_on_recovery": 0,
+  "test_cases": [
+    "test_directed_cold_start_preserves_original_calls[before_checkpoint-6]",
+    "test_directed_cold_start_preserves_original_calls[usage_settlement-6]",
+    "test_directed_cold_start_preserves_original_calls[checkpoint_committed-6]",
+    "test_directed_cold_start_preserves_original_calls[after_reserved-5]",
+    "test_directed_cold_start_preserves_original_calls[after_sent-6]",
+    "test_directed_cold_start_preserves_original_calls[after_returned-6]",
+    "test_directed_cold_start_preserves_original_calls[snapshot_committed-6]",
+    "test_file_expiry_and_failed_dpapi_readback_do_not_release_usage",
+    "test_preflight_controls_and_canonical_reservation_failure",
+    "test_persisted_mode_does_not_fall_back_to_legacy_on_cold_start"
+  ]
+}

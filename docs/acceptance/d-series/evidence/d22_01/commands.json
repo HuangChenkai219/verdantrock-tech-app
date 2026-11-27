@@ -1,0 +1,105 @@
+[
+  {
+    "id": "windows-inventory-01",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/inspect_windows.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/windows-inventory-01.txt",
+    "sha256": "58f6f754e871d0e260029551a285837635f034de826ad512a24072f699792368",
+    "utc": "2026-11-18T11:16:47.847460+00:00"
+  },
+  {
+    "id": "readonly-checks-01",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/checks.py"
+    ],
+    "exit_code": 1,
+    "log": "docs/acceptance/d-series/evidence/d22_01/readonly-checks-01.txt",
+    "sha256": "02121a410f04188304c32c6a6459a80e4bd28fac4562c73eb2cf8c7f3b7c28f7",
+    "utc": "2026-11-18T11:21:52.673479+00:00"
+  },
+  {
+    "id": "readonly-checks-02",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/checks.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/readonly-checks-02.txt",
+    "sha256": "566aa8fd61f161319e1c97f076b7d835877b404625487bc64d54c4de6f5a455a",
+    "utc": "2026-11-18T11:22:46.092098+00:00"
+  },
+  {
+    "id": "record-findings-01",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/record_findings.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/record-findings-01.txt",
+    "sha256": "bb6ae4430581f9da28e21c2041d8e50a3d524f969ba58e6161438fa2e90315e0",
+    "utc": "2026-11-18T11:24:24.768075+00:00"
+  },
+  {
+    "id": "register-01",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/register.py"
+    ],
+    "exit_code": 1,
+    "log": "docs/acceptance/d-series/evidence/d22_01/register-01.txt",
+    "sha256": "978cf6889de737cac57a5e94e11e6c8781c170393be9af8a5f6d1fe00f587e4c",
+    "utc": "2026-11-18T11:27:20.820381+00:00"
+  },
+  {
+    "id": "register-02",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/finish_registration.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/register-02.txt",
+    "sha256": "bf73b11f0300ebbc3d7f26b577ca65f83d4a6ef8541d1b42542bc795218c090e",
+    "utc": "2026-11-18T11:28:19.275604+00:00"
+  },
+  {
+    "id": "inventory-01",
+    "arguments": [
+      "scripts/feature_coverage.py",
+      "--inventory"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/inventory-01.txt",
+    "sha256": "30ad55d4069f578cac3da0888ec53032aa3a2bf92ec023d689c734a33379b613",
+    "utc": "2026-11-18T11:28:57.588094+00:00"
+  },
+  {
+    "id": "coverage-render-01",
+    "arguments": [
+      "-c",
+      "import subprocess,sys;sys.exit(subprocess.call(['powershell.exe','-NoLogo','-NoProfile','-File','scripts/check-feature-coverage.ps1','-Render']))"
+    ],
+    "exit_code": 1,
+    "log": "docs/acceptance/d-series/evidence/d22_01/coverage-render-01.txt",
+    "sha256": "1966e8d39fb48a8ea430134d143e2ab8e9c88fa1a2ad5e2df2d2a5b93735c32a",
+    "utc": "2026-11-18T11:29:15.863994+00:00"
+  },
+  {
+    "id": "coverage-render-02",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/coverage_fallback.py",
+      "--render"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/coverage-render-02.txt",
+    "sha256": "147de8352d27092652aa6e5c42aee583105c32cab9c8f5b8cf6cc7e28f491b69",
+    "utc": "2026-11-18T11:30:08.897637+00:00"
+  },
+  {
+    "id": "coverage-check-01",
+    "arguments": [
+      "docs/acceptance/d-series/evidence/d22_01/coverage_fallback.py"
+    ],
+    "exit_code": 0,
+    "log": "docs/acceptance/d-series/evidence/d22_01/coverage-check-01.txt",
+    "sha256": "03ab2f1eb08a5e88b0d8525aa08e026fafdd53a63b7c61986e75520f7f2269a3",
+    "utc": "2026-11-18T11:31:37.390868+00:00"
+  }
+]

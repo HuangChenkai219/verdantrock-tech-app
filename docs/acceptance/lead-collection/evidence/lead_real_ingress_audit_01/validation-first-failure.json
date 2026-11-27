@@ -1,0 +1,11 @@
+{
+  "task": "LEAD-REAL-INGRESS-AUDIT-01",
+  "attempt": "validation-first",
+  "status": "FAIL",
+  "exception": "KeyError: 'id'",
+  "location": "verify.py validate DOC-02",
+  "cause": "The chain matrix uses source, while the audit validator incorrectly expected id.",
+  "fix": "Compare the chain source set to the capability id set; retain all 16-source equality assertions.",
+  "business_code_changed": false,
+  "note": "Captured from the actual first validation traceback; not a business test failure. A later shell one-liner to serialize this record failed quoting before writing; this JSON preserves the observed failure."
+}

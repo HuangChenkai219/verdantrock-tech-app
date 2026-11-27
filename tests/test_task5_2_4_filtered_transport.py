@@ -63,6 +63,26 @@ def test_documented_get_body_and_independent_call_ledger():
     assert ledger[0]['status'] == 'ok' and ledger[0]['http_status'] == 201
 
 
+def test_live_company_pilot_uses_explicit_server_filter_without_changing_legacy_body():
+    original = download_body()
+    value = FilteredDownloadClient(reserve=lambda *_: 1, finish=lambda *args, **kwargs: None,
+                                   session=Transport(), live_company_only=True, min_interval=13, maximum_requests=7)
+    assert len(original['filters']) == 2
+    assert value.body['filters'] == original['filters'] + [
+        {'columnName': 'entity_status_description', 'type': 'EQ', 'value': 'Live Company'}]
+
+
+@pytest.mark.parametrize(('status','count','error'), [('Struck Off',1,'status_filter_unverified'),
+                                                       ('Live Company',21,'row_limit')])
+def test_live_company_pilot_rejects_status_mismatch_or_too_many_rows(status, count, error):
+    header = ','.join(CANDIDATE_COLUMNS.values())
+    row = f'000012345A,Example Pte Ltd,Local Company,{status},2020-01-01,23951,Concrete,01111,Other'
+    content = ('\n'.join([header] + [row]*count) + '\n').encode()
+    with pytest.raises(FilteredDownloadError, match=error):
+        parse_projected_csv(content, load_acra('config'), observed_at=datetime.now(timezone.utc),
+                            synthetic=True, max_records=20, live_company_only=True)
+
+
 def test_metadata_request_is_same_c_dataset_and_contains_no_download_body():
     transport = Transport(Response(200, b'{"code":0,"data":{"datasetId":"d_c0650f23e94c42e7a20921f4c5b75c24"}}'))
     value, ledger = client(transport)
