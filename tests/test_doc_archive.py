@@ -173,6 +173,27 @@ def test_external_protected_template_uses_physical_bytes_only(tmp_path):
  source=template/'view.tsx';source.write_bytes(b'protected external template')
  assert _relocator().protected_bytes(source,root,{'originals':[],'edited_documents':[]})==source.read_bytes()
 
+
+def test_verify_relocation_checks_journal_only_and_preserves_evidence(tmp_path,monkeypatch,capsys):
+ row,old,canonical=_pair(tmp_path)
+ module=_relocator();module.retire_single(row,tmp_path,approved=True)
+ journal={'state':'COMMITTED','originals':[row],'retired_done':[row['path']],'edited_documents':[]}
+ evidence=tmp_path/'relocation-integrity.json';evidence.write_bytes(b'original audit result')
+ def load(name):
+  assert name=='relocation-ledger.json'
+  return journal
+ monkeypatch.setattr(module,'ROOT',tmp_path)
+ monkeypatch.setattr(module,'OUT',tmp_path)
+ monkeypatch.setattr(module.run,'load',load)
+ module.verify()
+ result=json.loads(capsys.readouterr().out)
+ assert result['approved_single_canonical'] and result['historical_reports_restorable']==1
+ assert result['current_database_protection']=='NOT_EVALUATED'
+ canonical.write_bytes(b'changed canonical')
+ with pytest.raises(SystemExit):module.verify()
+ assert json.loads(capsys.readouterr().out)['historical_reports_restorable']==0
+ assert evidence.read_bytes()==b'original audit result'
+
 def test_location_guard_rejects_misplaced_report_and_allows_plan(tmp_path):
  report=tmp_path/'BAD_ACCEPTANCE_REPORT.md';report.write_text('# T 正式验收报告\n\n日期：2026。最终结论：通过。',encoding='utf-8')
  (tmp_path/'PLAN.md').write_text('# 项目验收计划\n\n尚未验收。',encoding='utf-8')

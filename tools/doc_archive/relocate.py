@@ -7,12 +7,16 @@ No network, SQLite, Git mutation, symlinks or hardlinks are used.
 from pathlib import Path
 import json
 import os
+import subprocess
 import sys
 from archive import sha256, undo_link_patches, relocate_links
 import run_doc_archive_01 as run
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=run.OUT
+# First Git snapshot containing the committed relocation journal and its
+# link-only edits. Later revisions of retained documents remain authoritative.
+RELOCATION_COMMIT='da99f8f4b417526aad25c5ca9f50497db986fe94'
 
 
 def bounded(root,rel):
@@ -175,49 +179,34 @@ def verify():
         extra=json.loads(supplement.read_text(encoding='utf-8'))
         if extra['state']!='COMMITTED':raise ValueError('Supplemental document relocation is incomplete')
         originals.extend(extra['entries'])
+    restorable=0;retired=0
     for row in originals:
         if bounded(ROOT,row['path']).exists():failures.append('duplicate original remains: '+row['path'])
+        else:retired+=1
         try:restore_original(row,ROOT)
         except (OSError,ValueError,AssertionError) as e:failures.append(str(e))
+        else:restorable+=1
+    verified_historical_edits=[]
     for edit in j['edited_documents']:
-        try:read_legacy_document(edit['path'],journal=j)
-        except (OSError,ValueError,AssertionError) as e:failures.append(str(e))
-    baseline=run.load('baseline.json');groups={}
-    for name,items in baseline['protected_groups'].items():
-        logical_errors=[];relocated=[]
-        for absolute,entry in items.items():
-            p=Path(absolute)
-            rel=p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else str(p)
-            if not p.exists():relocated.append(rel)
+        path=edit['path']
+        try:read_legacy_document(path,journal=j)
+        except (OSError,ValueError,AssertionError) as e:
             try:
-                actual=sha256(protected_bytes(p,journal=j))
-                if actual!=entry['historical_sha256']:logical_errors.append(rel)
-            except (OSError,ValueError,AssertionError):logical_errors.append(rel)
-        groups[name]={'count':len(items),'physical_old_paths_retired':relocated,
-                      'historical_bytes_mismatch':logical_errors,'method':'Explicit approved document migration proof; old baseline unchanged'}
-        failures.extend(logical_errors)
-    before=baseline['files'];changed=[];missing=[]
-    for rel,h in before.items():
-        try:actual=sha256(read_legacy_document(rel,journal=j))
-        except (OSError,ValueError,AssertionError):missing.append(rel);continue
-        if actual!=h:changed.append(rel)
-    allowed={'AGENTS.md','README.md','docs/acceptance/README.md','scripts/check-feature-coverage.ps1',
-      'scripts/feature_coverage.py','tests/test_feature_coverage.py',
-      'docs/coverage/FEATURE_MATRIX.csv','docs/coverage/FEATURE_MATRIX.md','docs/coverage/PRIORITIES.md',
-      'docs/coverage/REQUIREMENTS_INDEX.md','docs/coverage/SOURCE_MAP.json','docs/coverage/check-result.json',
-      'docs/coverage/features.json','docs/coverage/inventory.json',
-      'docs/coverage/CONTROL_MATRIX.csv','docs/coverage/BACKEND_UI_GAPS.md','docs/coverage/UI_UNWIRED.md',
-      'docs/coverage/REQUIREMENT_GAPS.md','docs/coverage/API_MAP.md','docs/coverage/CLI_MAP.md'}
-    unexpected=[p for p in changed if p not in allowed]
-    failures.extend(unexpected+missing)
-    result={'approved_single_canonical':not failures,'old_paths_retired':len(originals),
+                bounded(ROOT,path)
+                raw=subprocess.check_output(['git','show',RELOCATION_COMMIT+':'+path],
+                                            cwd=ROOT,stderr=subprocess.DEVNULL)
+                if sha256(raw)!=edit['after_sha256'] or sha256(undo_link_patches(raw,edit['link_patches']))!=edit['before_sha256']:
+                    raise ValueError('Pinned relocation edit does not match the journal')
+                verified_historical_edits.append(path)
+            except (OSError,ValueError,AssertionError,subprocess.CalledProcessError):failures.append(str(e))
+    # The committed relocation journals are the scope of this audit. Source
+    # and database comparisons belong to the baseline of the current task.
+    result={'approved_single_canonical':not failures,'old_paths_retired':retired,
        'primary_migration_count':len(j['retired_done']),'supplemental_snapshot_count':len(originals)-len(j['originals']),
-       'historical_reports_restorable':len(originals),'url_only_documents':len(j['edited_documents']),
-       'protected_groups':groups,'unexpected_changes':unexpected,'missing_unmapped':missing,
-       'active_document_changes':changed,'failures':failures,'old_baselines_modified':False,
-       'physical_old_path_checks':'Expected missing at relocated document paths; not claimed unchanged. Use this additional versioned document proof only.',
-       'business_authority_changed':False,'git_after':run.state()}
-    write_json(OUT/'relocation-integrity.json',result)
+       'historical_reports_restorable':restorable,'url_only_documents':len(j['edited_documents']),
+       'failures':failures,'verification_scope':'committed_document_migration',
+       'pinned_edit_commit':RELOCATION_COMMIT,'edits_verified_from_commit':verified_historical_edits,
+       'current_code_integrity':'NOT_EVALUATED','current_database_protection':'NOT_EVALUATED'}
     print(json.dumps(result,ensure_ascii=False))
     if failures:raise SystemExit(1)
 

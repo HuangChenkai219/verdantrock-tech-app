@@ -124,7 +124,7 @@ def verify():
     policy=next(r for r in j['retained_non_reports'] if r['path']=='docs/d22/GOVERNANCE_POLICY.md')
     if sha256((ROOT/policy['path']).read_bytes())!=policy['sha256_before']:errors.append('Runtime Owner policy bytes changed')
     result={'passed':not errors,'task_support_documents_moved':len(j['moves']),'retained_non_report_files':len(retained),'url_only_updated_documents':len(j['edits']),'errors':errors,'business_files_moved':0}
-    relocate.write_json(OUT/'task-documents-integrity.json',result);print(json.dumps(result,ensure_ascii=False,indent=2))
+    print(json.dumps(result,ensure_ascii=False,indent=2))
     if errors:raise SystemExit(1)
 
 
