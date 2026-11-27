@@ -14,7 +14,7 @@ SAFE_START 的缺失接口返回带原 API 版本的 `safe_start_route_unavailab
 
 既有归档已覆盖 312 个历史位置。本轮复用归档映射，新增正式条目及覆盖登记。未再迁移或删除历史报告。工具复验可恢复 138 份历史正文，并核对了 174 份任务辅助资料。历史全量 `relocate verify` 同时将后续变更的 Worker 源码、Management 和 Worker 库作为早期保护项，因此整体对照仍报不一致；迁移历史与当前项目保护按各自基线解释。[文档核验](evidence/project_consolidation_01/document-relocation-manifest.json)
 
-Git 整理包括已完成的单 Owner、安全启动、ACRA 观测、候选事务、权利及留存、关联测试、开源评估和治理成果。按路径审查拟提交内容和待推送历史，未核准的原始响应、签名 URL、运行日志、主机记录及不透明附件留在本机。GitHub 分支核验以同步证据为准。旧文档指向本机受限附件的引用作为历史记录保留。[Git 前后核验](evidence/project_consolidation_01/git-before-after.json) · [GitHub 同步](evidence/project_consolidation_01/git-sync-result.json) · [文件清单](evidence/project_consolidation_01/file-changes.json)
+Git 整理包括已完成的单 Owner、安全启动、ACRA 观测、候选事务、权利及留存、关联测试、开源评估和治理成果。按路径审查拟提交内容和待推送历史，未核准的原始响应、签名 URL、运行日志、主机记录及不透明附件留在本机。本地整理已提交为 `4fe08f7`。两次 HTTPS 推送分别遇到传输超时和 443 连接失败。GitHub 连接器复核远端 `main` 仍为 `936696d`，远端根目录仍待同步。旧文档指向本机受限附件的引用作为历史记录保留。[Git 前后核验](evidence/project_consolidation_01/git-before-after.json) · [GitHub 同步](evidence/project_consolidation_01/git-sync-result.json) · [文件清单](evidence/project_consolidation_01/file-changes.json)
 
 ## 验证与边界
 
