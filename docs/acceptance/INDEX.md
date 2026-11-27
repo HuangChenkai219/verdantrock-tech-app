@@ -152,7 +152,7 @@
 | OSS-01.5.2.15 | oss | RESEARCH_PARTIAL - official shared/account quota and live rights unresolved | [OSS-01.5.2.15_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.2.15_ACCEPTANCE_REPORT.md>) | 官方许可、九字段权利、留存提案、源端额度和英文咨询草稿 |
 | OSS-01.5.2.16 | oss | CONDITIONAL - local Owner verified; grant pending; live pilot blocked | [OSS-01.5.2.16_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.2.16_ACCEPTANCE_REPORT.md>) | ACRA C 权利修订、逐值筛查、分层留存与实际预检 |
 | PROJECT-CONSOLIDATION-01 | platform | CONDITIONAL | [PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md](<platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md>) | 统一 Windows 主窗、文档和版本管理 |
-| PROJECT-CONSOLIDATION-01-FINAL | platform | CONDITIONAL | [PROJECT-CONSOLIDATION-01-FINAL_ACCEPTANCE_REPORT.md](<platform/PROJECT-CONSOLIDATION-01-FINAL_ACCEPTANCE_REPORT.md>) | 已验证的历史清理与远端同步补验 |
+| PROJECT-CONSOLIDATION-01-FINAL | platform | PASS | [PROJECT-CONSOLIDATION-01-FINAL_ACCEPTANCE_REPORT.md](<platform/PROJECT-CONSOLIDATION-01-FINAL_ACCEPTANCE_REPORT.md>) | 已验证的历史清理与远端同步补验 |
 
 ## 任务报告与配套资料
 

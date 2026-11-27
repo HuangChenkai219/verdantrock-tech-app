@@ -1,6 +1,6 @@
 # PROJECT-CONSOLIDATION-01-FINAL｜清理与同步补充验收
 
-2026-11-27（北京时间）。**CONDITIONAL。可重建产物已清理，历史归档复验通过。收尾提交的 GitHub 同步以远端实测为准。**
+2026-11-27（北京时间）。**PASS。可重建产物已清理，历史归档复验通过，GitHub 已完成快进同步。**
 
 ## 实际清理与保留
 
@@ -14,4 +14,4 @@
 
 ## GitHub
 
-开始时已通过 Fetch 证实本地和远端 `main` 均为 `8f630dfbf46694bd06e07e70bc551963e8f1db91`。上一轮整合已经同步，已核对远端对应 Git 树的根目录与 `docs/acceptance`。本轮修复提交为 `7bdd59e48edc2bf924fd19297b99684785bcc81f`。首次快进推送被 HTTPS 连接重置中断，随后通过 GitHub 读接口复核远端仍在原基线。终端未检测到适用的 Git 代理配置、可用的默认 SSH 身份文件或已信任的 GitHub SSH 主机记录。历史收尾提交的推送核验见[同步记录](evidence/project_consolidation_01_final/git-sync-result.json)。
+开始时已通过 Fetch 证实本地和远端 `main` 均为 `8f630dfbf46694bd06e07e70bc551963e8f1db91`。上一轮整合已经同步，已核对远端对应 Git 树的根目录与 `docs/acceptance`。本轮修复提交为 `7bdd59e48edc2bf924fd19297b99684785bcc81f`。首次快进推送被 HTTPS 连接重置中断，随后通过 GitHub 读接口复核远端仍在原基线。终端未检测到适用的 Git 代理配置、可用的默认 SSH 身份文件或已信任的 GitHub SSH 主机记录。使用单次 HTTP/1.1 重试成功。独立读回确认本地和远端收尾检查点均为 `2f28600d220f87877a6203c5ba5066824a0949aa`。同步回执随本报告补记，报告所在提交以 GitHub main 的提交记录为准。见[同步记录](evidence/project_consolidation_01_final/git-sync-result.json)。
