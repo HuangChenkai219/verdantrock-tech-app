@@ -62,11 +62,12 @@ def _activity_compatible(description, code, ssic_rules):
     return bool(INDUSTRY_TEXT.search(description))
 
 
-def screen_value(field, value, *, ssic_code=None, ssic_rules=None):
+def screen_value(field, value, *, ssic_code=None, ssic_rules=None, fixed_values=None):
     """Return a disposition and fixed diagnostic code for a validated value."""
     if field not in COLUMNS:
         return OUT_OF_SCOPE, 'unapproved_field'
-    if not isinstance(value, str) or (field in FIXED_VALUES and value != FIXED_VALUES[field]):
+    scope = FIXED_VALUES if fixed_values is None else fixed_values
+    if not isinstance(value, str) or (field in scope and value != scope[field]):
         return OUT_OF_SCOPE, 'outside_scope'
     if field not in TEXT_FIELDS:
         return PASS, None  # Structural and lexical types have already been validated.
@@ -98,7 +99,7 @@ def screen_value(field, value, *, ssic_code=None, ssic_rules=None):
     return PASS, None
 
 
-def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None):
+def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None, fixed_values=None):
     """Reject the whole projection if a value is unapproved or unresolved."""
     def reject(outcome, reason, field=None):
         code = 'content_out_of_scope' if outcome == OUT_OF_SCOPE else 'content_review_required'
@@ -115,6 +116,7 @@ def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None):
             reject(OUT_OF_SCOPE, 'unapproved_projection')
         for field in COLUMNS:
             code = row['primary_ssic_code'] if field.startswith('primary_') else row['secondary_ssic_code']
-            outcome, reason = screen_value(field, row[field], ssic_code=code, ssic_rules=ssic_rules)
+            outcome, reason = screen_value(field, row[field], ssic_code=code, ssic_rules=ssic_rules,
+                                           fixed_values=fixed_values)
             if outcome != PASS:
                 reject(outcome, reason, field)

@@ -154,6 +154,7 @@
 | PROJECT-CONSOLIDATION-01 | platform | CONDITIONAL | [PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md](<platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md>) | 统一 Windows 主窗、文档和版本管理 |
 | PROJECT-CONSOLIDATION-01-FINAL | platform | PASS | [PROJECT-CONSOLIDATION-01-FINAL_ACCEPTANCE_REPORT.md](<platform/PROJECT-CONSOLIDATION-01-FINAL_ACCEPTANCE_REPORT.md>) | 已验证的历史清理与远端同步补验 |
 | OSS-01.5.2.17 | oss | BLOCKED - real CSV rejected at secondary SSIC<br>PASS - real ACRA C collection, candidate commit and Owner review persisted | [OSS-01.5.2.17_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.2.17_ACCEPTANCE_REPORT.md>)<br>[OSS-01.5.2.17-RETEST_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.2.17-RETEST_ACCEPTANCE_REPORT.md>) | 真实权利与执行授权、原账本、CSV 停止证据及隔离回归 |
+| OSS-01.5.3 | oss | CONDITIONAL - 27 synthetic shards and native desktop passed; expanded live scope blocked | [OSS-01.5.3_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.3_ACCEPTANCE_REPORT.md>) | 分片目录、合成 Worker、跨分片候选、原生构建及保护核验 |
 
 ## 任务报告与配套资料
 

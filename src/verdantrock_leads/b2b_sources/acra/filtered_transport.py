@@ -42,7 +42,8 @@ class FilteredDownloadError(ValueError):
         return safe_diagnostics(self._diagnostic) if self._diagnostic is not None else None
 
 
-def download_body(*,side: str='primary',code: str='23951',columns=None,live_company_only=False) -> dict:
+def download_body(*,side: str='primary',code: str='23951',columns=None,live_company_only=False,
+                  fixture_collection=False) -> dict:
     """Nine Column legend names, exact SSIC and corporate entity conditions."""
     columns=columns or CANDIDATE_COLUMNS
     if side not in {'primary','secondary'} or not re.fullmatch(r'\d{5}',code) or set(columns)!=set(CANDIDATE_COLUMNS):
@@ -52,9 +53,8 @@ def download_body(*,side: str='primary',code: str='23951',columns=None,live_comp
         {'columnName': columns['entity_type'], 'type': 'EQ', 'value': 'Local Company'},
     ]
     if live_company_only:
-        if side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS:
+        if not fixture_collection and (side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS):
             raise FilteredDownloadError('request_scope')
-        columns = CANDIDATE_COLUMNS
         filters.append({'columnName': columns['registration_status'], 'type': 'EQ', 'value': 'Live Company'})
     return {'columnNames': list(columns.values()), 'filters': filters}
 
@@ -201,7 +201,7 @@ class FilteredDownloadClient:
                  min_interval: float = 12.1,dataset_id: str=DATASET_ID,
                  side: str='primary',code: str='23951',columns=None,
                  maximum_requests: int=8,maximum_polls: int=3,maximum_bytes: int=MAX_BYTES,
-                 live_company_only=False):
+                 live_company_only=False, fixture_collection=False):
         from ...multi_source.types import legacy_network_client
         if legacy_network_client(session):
             raise FilteredDownloadError('worker_execution_required')
@@ -211,10 +211,17 @@ class FilteredDownloadClient:
         if (not re.fullmatch(r'd_[a-f0-9]{32}',dataset_id) or not 1<=maximum_requests<=600
                 or not 1<=maximum_polls<=3 or not 1024<=maximum_bytes<=MAX_BYTES):
             raise FilteredDownloadError('resource_scope')
-        if live_company_only and (dataset_id!=DATASET_ID or min_interval<13 or maximum_requests>7):
+        if fixture_collection:
+            from ...worker.acra_provider import OfflineAcraTransport
+
+            if type(session) is not OfflineAcraTransport or not live_company_only:
+                raise FilteredDownloadError('resource_scope')
+        if live_company_only and ((dataset_id!=DATASET_ID and not fixture_collection)
+                                  or min_interval<13 or maximum_requests>7):
             raise FilteredDownloadError('resource_scope')
         self.dataset_id=dataset_id;self.base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset_id}'
-        self.body=download_body(side=side,code=code,columns=columns,live_company_only=live_company_only)
+        self.body=download_body(side=side,code=code,columns=columns,live_company_only=live_company_only,
+                                fixture_collection=fixture_collection)
         self.maximum_requests=maximum_requests;self.maximum_polls=maximum_polls;self.maximum_bytes=maximum_bytes
         self.finish = finish
         self.session = session

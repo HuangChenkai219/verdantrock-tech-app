@@ -16,7 +16,9 @@ export interface PlanDto { plan_id: string; revision: string; enabled: boolean; 
 export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
 export type BudgetDimension = 'company'|'provider'|'account'|'dataset'|'country'|'region'|'employee'|'grant'|'grant_revision'|'task'|'run'|'plan'|'usage'|'operation';
 export type ReadRequest =
-  | {operation:"acra_candidates";status?:string;since?:string;shard?:"C";offset?:number}
+  | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string}
+  | {operation:"acra_batch_catalog"}
+  | {operation:"acra_batch_preview";shards:string[];codes:string[];selection:"primary"|"secondary"|"either";records:number}
   | {operation:"acra_candidate";id:string}
   | {operation:"acra_candidate_review_receipt";id:string;operation_id:string}
   | {operation:'owner_desktop_status'} | {operation:'run_execution_evidence';id:string}

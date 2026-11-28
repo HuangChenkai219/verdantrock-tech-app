@@ -21,8 +21,10 @@ pub(crate) fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Res
 #[derive(Debug, Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ReadRequest {
-    AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>},
+    AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
+        batch_id:Option<String>,code:Option<String>,uen:Option<String>},
     AcraCandidate{id:String}, AcraCandidateReviewReceipt{id:String,operation_id:String},
+    AcraBatchCatalog {}, AcraBatchPreview {shards:Vec<AcraShard>,codes:Vec<String>,selection:AcraIndustrySide,records:u8},
     Health {}, Session {}, Leads {provider:Option<LeadProvider>,country_code:Option<String>,text:Option<String>,offset:Option<u32>,region:Option<String>,industry:Option<String>,review_status:Option<String>,sort_by:Option<String>,sort_order:Option<String>},
     Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String,offset:Option<u32>}, MapPlaces{provider:MapProvider,country_code:Option<String>,offset:Option<u32>},
     RegistrationHistory{id:String,offset:Option<u32>}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {offset:Option<u32>}, Relationships {offset:Option<u32>}, Plans {offset:Option<u32>}, Plan{id:String},
@@ -54,8 +56,11 @@ pub enum RightsStatus { Permitted, Unknown, Denied, ContractRequired }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
 pub enum AcraReviewStatus { Pending, EvidenceUsable, Rejected, NeedsSupplement }
-#[derive(Debug, Deserialize)]
-pub enum AcraShard { C }
+#[derive(Debug, Deserialize, Serialize)]
+pub enum AcraShard { A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,Others }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum AcraIndustrySide { Primary, Secondary, Either }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
 pub enum AcraDecision { EvidenceUsable, Rejected, NeedsSupplement, Undo }
@@ -92,18 +97,45 @@ pub(crate) fn page_offset(query:&mut Vec<(String,String)>,offset:Option<u32>)->R
     query.push(("offset".into(),offset.to_string()));Ok(())
 }
 
+fn acra_code(code:&str)->Result<&str,Fault> {
+    if code.len()==5 && code.bytes().all(|c|c.is_ascii_digit()) {Ok(code)}
+    else {Err(fault("invalid_input",422))}
+}
+
 pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Fault> {
     let mut query=vec![];
     let path=match request {
-        ReadRequest::AcraCandidates{status,since,shard,offset}=>{
+        ReadRequest::AcraCandidates{status,since,shard,offset,batch_id,code,uen}=>{
             page_offset(&mut query,*offset)?;
             if let Some(status)=status {query.push(("status".into(),serde_json::to_value(status).unwrap().as_str().unwrap().into()));}
             if let Some(since)=since {
                 if chrono::NaiveDate::parse_from_str(since,"%Y-%m-%d").is_err(){return Err(fault("invalid_input",422));}
                 query.push(("since".into(),since.clone()));
             }
-            if shard.is_some(){query.push(("shard".into(),"C".into()));}
+            if let Some(shard)=shard {query.push(("shard".into(),format!("{shard:?}")));}
+            if let Some(batch_id)=batch_id {query.push(("batch_id".into(),identifier(batch_id)?.into()));}
+            if let Some(code)=code {query.push(("code".into(),acra_code(code)?.into()));}
+            if let Some(uen)=uen {
+                if !(9..=10).contains(&uen.len()) || !uen.bytes().all(|c| c.is_ascii_digit() || c.is_ascii_uppercase()){
+                    return Err(fault("invalid_input",422));
+                }
+                query.push(("uen".into(),uen.clone()));
+            }
             "/v1/acra-candidates".into()
+        },
+        ReadRequest::AcraBatchCatalog{}=>"/v1/acra-batches/catalog".into(),
+        ReadRequest::AcraBatchPreview{shards,codes,selection,records}=>{
+            if !(1..=27).contains(&shards.len()) || !(1..=10).contains(&codes.len()) || !(1..=20).contains(records) {
+                return Err(fault("invalid_input",422));
+            }
+            let codes=codes.iter().map(|v|acra_code(v)).collect::<Result<Vec<_>,_>>()?;
+            query.push(("shards".into(),shards.iter().map(|v|format!("{v:?}")).collect::<Vec<_>>().join(",")));
+            query.push(("codes".into(),codes.join(",")));
+            let side=match selection {AcraIndustrySide::Primary=>"primary",AcraIndustrySide::Secondary=>"secondary",
+                AcraIndustrySide::Either=>"either"};
+            query.push(("match".into(),side.into()));
+            query.push(("records".into(),records.to_string()));
+            "/v1/acra-batches/preview".into()
         },
         ReadRequest::AcraCandidate{id}=>format!("/v1/acra-candidates/{}",identifier(id)?),
         ReadRequest::AcraCandidateReviewReceipt{id,operation_id}=>format!("/v1/acra-candidates/{}/review/{}",identifier(id)?,identifier(operation_id)?),
@@ -405,6 +437,22 @@ pub async fn api_review(request:WriteRequest,state:tauri::State<'_,Bridge>)->Res
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn acra_batch_and_candidate_filters_remain_bounded_to_loopback_paths() {
+        let request=serde_json::from_value::<ReadRequest>(json!({
+            "operation":"acra_batch_preview","shards":["A","Others"],"codes":["23951"],
+            "selection":"either","records":20
+        })).unwrap();
+        let (path,query)=endpoint(&request).unwrap();
+        assert_eq!(path,"/v1/acra-batches/preview");
+        assert!(query.contains(&("shards".into(),"A,Others".into())));
+        assert!(query.contains(&("match".into(),"either".into())));
+        assert!(serde_json::from_value::<ReadRequest>(json!({"operation":"acra_candidates","shard":"*"})).is_err());
+        let bad=serde_json::from_value::<ReadRequest>(json!({
+            "operation":"acra_candidates","shard":"B","uen":"abc&offset=1"
+        })).unwrap();
+        assert!(endpoint(&bad).is_err());
+    }
     #[test] fn d5_reads_use_fixed_paths_bounded_pages_and_optional_filters(){
         let id="12345678-1234-4234-8234-123456789abc";
         for (input,expected) in [

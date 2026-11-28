@@ -33,12 +33,15 @@ def _normalized(name):
     return re.sub(r'[^a-z0-9]', '', name.casefold())
 
 
-def fingerprint_metadata(raw, columns, *, payload=None, digest=signature):
+def fingerprint_metadata(raw, columns, *, payload=None, digest=signature, profile=None):
+    dataset_id, name, page_order = (
+        (profile.dataset_id, profile.name, profile.page_order) if profile else (DATASET_ID, NAME, PAGE_ORDER)
+    )
     if payload is None:
         payload = _strict_json(raw)
     data = payload.get('data')
     if (type(payload.get('code')) is not int or payload['code'] != 0 or payload.get('errorMsg')
-            or not isinstance(data, dict) or data.get('datasetId') != DATASET_ID or data.get('name') != NAME
+            or not isinstance(data, dict) or data.get('datasetId') != dataset_id or data.get('name') != name
             or str(data.get('format', '')).casefold() != 'csv'):
         raise ValueError('metadata_dataset_identity')
     if not data.get('managedBy'):
@@ -52,7 +55,7 @@ def fingerprint_metadata(raw, columns, *, payload=None, digest=signature):
     order, labels, mappings = (schema[k] for k in ('order','map','metaMapping'))
     if (not isinstance(order,list) or not all(isinstance(k,str) for k in order)
             or not isinstance(labels,dict) or not isinstance(mappings,dict)
-            or len(order)!=53 or len(set(order))!=53 or set(order)!=set(labels) or set(order)!=set(mappings)):
+            or len(order)!=len(page_order) or len(set(order))!=len(order) or set(order)!=set(labels) or set(order)!=set(mappings)):
         raise ValueError('metadata_full_schema_structure')
     for position,key in enumerate(order):
         field = mappings[key]
@@ -61,10 +64,15 @@ def fingerprint_metadata(raw, columns, *, payload=None, digest=signature):
                 or _normalized(labels[key]) != _normalized(field['columnTitle'])
                 or str(field.get('index')) != str(position)):
             raise ValueError('metadata_field_mapping')
-    if [_normalized(labels[key]) for key in order] != [_normalized(name) for name in PAGE_ORDER]:
+    if [_normalized(labels[key]) for key in order] != [_normalized(label) for label in page_order]:
         raise ValueError('metadata_catalog_order_mismatch')
-    parsed = parse_metadata(payload, DATASET_ID)
-    selected = {mappings[key]['name']: key for key in parsed.columns.values()}
+    if profile:
+        if not profile.matches_mapping(order, labels, mappings):
+            raise ValueError('metadata_field_mapping')
+        selected = {mappings[key]['name']: key for key in profile.metadata_ids}
+    else:
+        parsed = parse_metadata(payload, dataset_id)
+        selected = {mappings[key]['name']: key for key in parsed.columns.values()}
     if set(selected) != set(columns) or [mappings[key]['name'] for key in order if key in selected.values()] != columns:
         raise ValueError('metadata_projection_mismatch')
     fields = [dict(source_field=name, metadata_id=selected[name], title=labels[selected[name]],
@@ -76,7 +84,7 @@ def fingerprint_metadata(raw, columns, *, payload=None, digest=signature):
     version = data.get('datasetVersion', data.get('version'))
     if not isinstance(version, (str, int)) or type(version) is bool or version == '':version = None
     optional = {key: data.get(key) for key in ('createdAt','lastUpdatedAt','coverageStart','coverageEnd')}
-    return dict(dataset_id=DATASET_ID, dataset_name=NAME, format=data['format'], managed_by=data['managedBy'],
+    return dict(dataset_id=dataset_id, dataset_name=name, format=data['format'], managed_by=data['managedBy'],
                 api_endpoint_version='v2', download_api_endpoint_version='v1', openapi=OPENAPI,
                 dataset_version=version, timestamps=optional, fields=fields, source_columns=len(order),
                 raw_metadata_sha256=hashlib.sha256(raw).hexdigest(), full_source_schema_sha256=digest(schema),

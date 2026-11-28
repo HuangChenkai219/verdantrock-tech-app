@@ -17,7 +17,7 @@
 | HOME-SUMMARY 真实跨模块KPI、待办与动态 | 实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 | /workbench；/leads/overview 保留品牌/业务入口/四指标卡/待办/动态；独立并行读取当前授权国家线索/CRM及权限内研发/本人通知 | P3 / D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 |
 | SOURCE-ACRA ACRA目录发现、metadata/schema诊断 | D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 | /leads/sources 真实来源卡→已有诊断；在线metadata/schema发现未开放 | P2 / D5隔离整合；剩余项待后续批准 |
 | ACRA-FILTERED ACRA有界过滤下载与版本校验 | 独立授权、字段投影、大小上限及来源版本必须保留；当前无有效桌面业务接线。 | /leads/tasks 建议任务范围/下载安全预检 | P2 / 采集/规划/补全后续独立子任务 |
-| ACRA-BATCH ACRA分批规划、执行与请求账本 | 批次执行不是任务创建即自动授权；当前无有效桌面业务接线。 | /leads/tasks 建议受控批次计划Drawer | P2 / 采集/规划/补全后续独立子任务 |
+| ACRA-BATCH ACRA分批规划、执行与请求账本 | 27 分片原生规划与预算已验证，合成批次及候选事务通过。正式批量执行待架构、权利和额度审阅。 | /leads/tasks 采集任务 → 采集规划与配置预览 → ACRA 分片范围 | P2 / 采集/规划/补全后续独立子任务 |
 | ACRA-VERSION ACRA固定版本绑定与变更复核 | 版本绑定和执行前recheck没有有效桌面入口；当前无有效桌面业务接线。 | /leads/sources 建议来源版本Tab | P2 / 采集/规划/补全后续独立子任务 |
 | ACRA-PROMOTE ACRA登记晋升、交接与历史复核 | 旧CLI复核/晋升不等于A登记维度API；不能自动改变历史资格；当前无有效桌面业务接线。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 | /leads/database 建议真实准入详情；原有批量确认保持禁用 | P2 / 采集/规划/补全后续独立子任务；本轮ACRA-CSV-REPAIR |
 | SOURCE-OSM OSM在线搜索、端点与ODbL分库 | D5接已存信息；在线搜索/端点测试仍未开放，ODbL不构成全字段HTTP许可。 D9：27条真实MY历史DTO适配，ODbL分区和HTTP/商业派生门禁保持；真实Worker未准入，非SG第二来源。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 2026-10-23首次获准真实尝试：35秒总体超时，发送/数量未知，无可用包及入库；本次授权已消耗，保持原有原生证据范围，不提升真实业务状态。 D11已消耗故障状态由独立TRIAL功能接线，本项采集UI及PBF桥/SG合法包仍未完成。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 | /leads/sources 真实来源卡→已有诊断/账本；连接测试禁用 | P2 / D5隔离整合；剩余项待后续批准 / D9 scoped integration |

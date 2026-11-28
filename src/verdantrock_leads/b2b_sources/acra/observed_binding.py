@@ -67,18 +67,20 @@ def utc_time(value):
         raise ValueError('metadata_update_time') from None
 
 
-def observe(raw):
+def observe(raw, *, profile=None):
     from ...worker.acra_metadata import fingerprint_metadata
 
     payload = _strict_json(raw, parse_float=Decimal)
-    proof = fingerprint_metadata(raw, list(COLUMNS), payload=payload, digest=digest)
+    proof = fingerprint_metadata(raw, list(profile.columns if profile else COLUMNS),
+                                 payload=payload, digest=digest, profile=profile)
     data = payload['data']
     updated = utc_time(data.get('lastUpdatedAt'))
     normalized = {**data, 'lastUpdatedAt': updated}
     # Preserve every unknown property, including the outer envelope. A change
     # in an unclassified attribute cannot be silently discarded.
-    proof.update(last_updated_utc=updated, schema_revision=REVISION,
-                 release_observation_sha256=digest({'revision': REVISION, 'response': {**payload, 'data': normalized}}))
+    revision = 'acra-collection-exact-json-v1' if profile else REVISION
+    proof.update(last_updated_utc=updated, schema_revision=revision,
+                 release_observation_sha256=digest({'revision': revision, 'response': {**payload, 'data': normalized}}))
     return proof
 
 
@@ -125,3 +127,13 @@ class ObservedSnapshot(BaseModel):
     worker_scope_sha256: str
     rights_grant_revision: str
     evidence_expiry_at: str
+
+
+class CollectionObservedSnapshot(ObservedSnapshot):
+    """Isolated collection-mode receipt with explicit scope provenance."""
+    schema_revision: Literal['acra-collection-exact-json-v1'] = 'acra-collection-exact-json-v1'
+    dataset_id: str = Field(pattern=r'^d_[a-f0-9]{32}$')
+    shard: str
+    batch_id: UUID
+    code: str = Field(pattern=r'^[0-9]{5}$')
+    side: Literal['primary', 'secondary']

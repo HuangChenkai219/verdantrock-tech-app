@@ -65,6 +65,13 @@ class CountrySourceRouter:
         except (OSError, ValueError, TypeError, yaml.YAMLError):
             raise LeadError('invalid_input') from None
 
+    @staticmethod
+    def plan_acra_batch(config_dir, selection, limits, batch_id):
+        """ACRA identity planning uses explicit datasets and needs no map geometry."""
+        from ..b2b_sources.acra.collection_plan import preview
+
+        return preview(Path(config_dir), selection, limits, batch_id)
+
     @safe_boundary
     def plan(self, scope: CollectionScope, *, limits: PlanLimits | None = None) -> PlanSnapshot:
         limits = limits or PlanLimits()

@@ -1,7 +1,10 @@
 """Fixed, local candidate review surface, separate from source and CRM commands."""
+from contextlib import closing
 from datetime import date, datetime, timezone
+from pathlib import Path
+import sqlite3
 from typing import Annotated, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import Depends, Header, Query, Request
 from fastapi.security import HTTPAuthorizationCredentials
@@ -12,6 +15,9 @@ from ..b2b_sources.acra.rights_revisions import RightsError
 from ..b2b_sources.models import SafeModel
 from .auth import ApiError, PERMISSIONS
 from ..b2b_sources.acra.batch import BatchStore
+from ..b2b_sources.acra.collection_plan import BatchLimits, BatchSelection, industry_profiles, load_catalog, review_group
+from ..lead_collection.router import CountrySourceRouter
+from ..worker.acra_quota import AcraCQuota
 
 
 class CandidateReview(SafeModel):
@@ -22,10 +28,64 @@ class CandidateReview(SafeModel):
 def install(app, *, require, ok, bearer, verified_owner_session=False, candidate_stores=None):
     read=Depends(require('read'))
 
+    def planning_config(principal):
+        if 'SG' not in principal.countries or principal.role=='sales':
+            raise ApiError('scope_forbidden',403)
+        return Path(getattr(app.state.settings, 'config_dir', Path(__file__).resolve().parents[3]/'config'))
+
+    @app.get('/v1/acra-batches/catalog')
+    def acra_batch_catalog(request:Request, principal=read):
+        directory=planning_config(principal)
+        try:
+            catalog=load_catalog(directory)
+            return ok(request,dict(datasets=[d.public_status() for d in catalog.datasets],
+                industries=industry_profiles(directory),observed_at=catalog.observed_at.isoformat(),
+                source_url=catalog.source_url,can_execute=False))
+        except (OSError,ValueError):
+            raise ApiError('acra_catalog_unavailable',503) from None
+
+    @app.get('/v1/acra-batches/preview')
+    def acra_batch_preview(request:Request, shards:Annotated[str,Query(min_length=1,max_length=80)],
+            codes:Annotated[str,Query(min_length=5,max_length=59)],
+            match:Literal['primary','secondary','either']='primary',
+            records:Annotated[int,Query(ge=1,le=20)]=20, principal=read):
+        directory=planning_config(principal)
+        try:
+            selection=BatchSelection(shards=shards.split(','),codes=codes.split(','),match=match)
+        except ValueError:
+            raise ApiError('invalid_batch_selection',422) from None
+        used=None
+        if verified_owner_session:
+            workspace=app.state.settings.isolated_root.resolve()
+            worker=(workspace/'worker.sqlite3').resolve()
+            if worker.parent==workspace and worker.is_file():
+                try:
+                    with closing(sqlite3.connect(worker.as_uri()+'?mode=ro',uri=True)) as con:
+                        used,_=AcraCQuota().day_usage(con,datetime.now(timezone.utc))
+                except (sqlite3.Error,OSError):
+                    pass
+        try:
+            limits=BatchLimits(records_per_task=records,
+                               requests_already_reserved=min(used,600) if used is not None else 0)
+            result=CountrySourceRouter.plan_acra_batch(directory,selection,limits,uuid4())
+            registry=candidate_stores.get('rights_registry') if verified_owner_session and candidate_stores else None
+            active_c=False
+            if registry:
+                try:
+                    active_c=bool(registry.require().revision_id)
+                except RightsError:
+                    pass
+            review=review_group(directory,result,[],existing_c_scope=active_c)
+        except (ValueError,OSError):
+            raise ApiError('acra_catalog_unavailable',503) from None
+        return ok(request,{**result,'daily_balance_verified':used is not None,
+            'remaining_internal_daily_requests':max(0, limits.requests_per_day-used) if used is not None else None,
+            'rights_review':review})
+
     @app.middleware('http')
     async def acra_no_cache(request, call_next):
         response = await call_next(request)
-        if request.url.path.startswith('/v1/acra-candidates'):
+        if request.url.path.startswith(('/v1/acra-candidates','/v1/acra-batches')):
             response.headers['Cache-Control'] = 'no-store'
         return response
 
@@ -80,12 +140,16 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
     @app.get('/v1/acra-candidates')
     def acra_candidate_list(request:Request, principal=read,
             status:Literal['pending','evidence_usable','rejected','needs_supplement']|None=None,
-            since:date|None=None, shard:Literal['C']='C', offset:Annotated[int,Query(ge=0,le=10000)]=0):
+            since:date|None=None, shard:Annotated[str|None,Query(pattern=r'^(?:[A-Z]|Others)$')]=None,
+            batch_id:UUID|None=None, code:Annotated[str|None,Query(pattern=r'^[0-9]{5}$')]=None,
+            uen:Annotated[str|None,Query(pattern=r'^[0-9A-Z]{9,10}$')]=None,
+            offset:Annotated[int,Query(ge=0,le=10000)]=0):
         since_at=datetime.combine(since,datetime.min.time(),tzinfo=timezone.utc) if since else None
         def list_visible():
             store=store_for(principal,content=False)
             if store is None:return dict(items=[],next_offset=None)
-            return store.list(status=status,since=since_at,shard=shard,offset=offset)
+            return store.list(status=status,since=since_at,shard=shard,offset=offset,
+                              batch_id=str(batch_id) if batch_id else None,code=code,uen=uen)
         return perform(request,list_visible)
 
     @app.get('/v1/acra-candidates/{id}')

@@ -29,7 +29,9 @@ class CsvRejected(FilteredDownloadError):
                               actual_fields=count, expected_fields=len(COLUMNS))
 
 
-def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding='', summary=None):
+def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding='', summary=None,
+                    wire_columns=None):
+    expected = COLUMNS if wire_columns is None else tuple(wire_columns)
     if len(content) > maximum_bytes:
         raise CsvRejected('file_size_limit', 'file_transfer')
     if encoding not in ('', 'identity'):
@@ -51,10 +53,10 @@ def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None
         header = next(reader, [])
         if summary is not None:
             summary.update(header='invalid', header_columns=len(header))
-        if (not header or not set(header).intersection(COLUMNS)
+        if (not header or not set(header).intersection(expected)
                 or any(not name for name in header) or len(set(header)) != len(header)):
             raise CsvRejected('invalid_header', 'header', line=reader.line_num or None, count=len(header))
-        if tuple(header) != COLUMNS or tuple(columns) != COLUMNS:
+        if tuple(header) != expected or tuple(columns) != COLUMNS:
             if summary is not None:
                 summary['header'] = 'projection_mismatch'
             raise CsvRejected('unsafe_projection', 'header', line=reader.line_num, count=len(header))
@@ -111,11 +113,13 @@ def csv_value_shape(field, value):
 
 
 def validate_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding='',
-                  allow_missing_secondary_markers=False, line_numbers=None):
+                  allow_missing_secondary_markers=False, line_numbers=None, filters=None, wire_columns=None):
     rows = []
     seen = set()
-    for line, cells in _projected_rows(content,columns,maximum_bytes,maximum_rows,media=media,encoding=encoding):
-        _validate_cells(cells, line, seen,allow_missing_secondary_markers=allow_missing_secondary_markers)
+    for line, cells in _projected_rows(content,columns,maximum_bytes,maximum_rows,media=media,encoding=encoding,
+                                       wire_columns=wire_columns):
+        _validate_cells(cells, line, seen, allow_missing_secondary_markers=allow_missing_secondary_markers,
+                        filters=filters)
         if allow_missing_secondary_markers and missing_registry_text(cells[7]):
             cells[7]=cells[8]=''
         seen.add(cells[0])
@@ -125,8 +129,8 @@ def validate_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, 
     return rows
 
 
-def _validate_filters(cells, line):
-    for index, expected in FILTERS.items():
+def _validate_filters(cells, line, filters=None):
+    for index, expected in (FILTERS if filters is None else filters).items():
         if cells[index] != expected:
             raise _field_error('filter_unverified', 'filters', cells, line, index)
 
@@ -140,7 +144,7 @@ def _field_error(code, stage, cells, line, index):
     return error
 
 
-def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers):
+def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers, filters=None):
     def reject(code, stage, index):
         raise _field_error(code, stage, cells, line, index)
 
@@ -150,7 +154,9 @@ def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers):
         reject('invalid_registry_row', 'identity', 1)
     if cells[0] in seen:
         reject('duplicate_uen', 'deduplication', 0)
-    _validate_filters(cells, line)
+    _validate_filters(cells, line, filters)
+    if filters is not None and not re.fullmatch(r'[0-9]{5}', cells[5]):
+        reject('invalid_ssic', 'field_type', 5)
     if allow_missing_secondary_markers and missing_registry_text(cells[7]):
         if not missing_registry_text(cells[8]):
             reject('invalid_ssic', 'secondary_pair', 8)

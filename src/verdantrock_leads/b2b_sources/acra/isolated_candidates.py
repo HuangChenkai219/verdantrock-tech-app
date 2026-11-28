@@ -18,7 +18,6 @@ FILENAME = 'acra-c-pilot-candidates.sqlite3'
 DATA_ROOT = Path(__file__).resolve().parents[4] / 'data'
 DECISIONS = {'evidence_usable', 'rejected', 'needs_supplement', 'undo'}
 RETENTION_KINDS = ('metadata', 'csv', 'candidate', 'review', 'candidate_receipt', 'source_snapshot', 'audit')
-SOURCE_URL = 'https://data.gov.sg/datasets/' + DATASET_ID + '/view'
 
 
 class CandidateError(ValueError):
@@ -142,16 +141,20 @@ class CandidateStore:
         trace=flow.mapped()
         canonical_ids=[r['usage_id'] for r in trace]
         snapshot_body={k:v for k,v in snapshot.items() if k!='binding_sha256'}
+        collection = getattr(flow, 'collection', None)
+        dataset_id = collection.schema_profile.dataset_id if collection else DATASET_ID
+        mode = flow.mode if collection else MODE
         if (snapshot['version_confidence']!=VersionConfidence.OBSERVED
                 or result['comparison'] not in {'identical','serialization_only'}
-                or snapshot['dataset_id']!=DATASET_ID or snapshot['execution_id']!=flow.identity
+                or snapshot['dataset_id']!=dataset_id or source['dataset_id']!=dataset_id
+                or snapshot['execution_id']!=flow.identity
                 or snapshot['operation_id']!=flow.pilot.operation_id or snapshot['plan_id']!=flow.pilot.plan_id
                 or snapshot['owner_scope_sha256']!=flow.owner_hash or snapshot['worker_scope_sha256']!=flow.pilot.worker_scope
                 or snapshot['rights_grant_revision']!=flow.scope['rights_revision']
                 or source['receipt_id']!=self._receipt_id(source)
                 or source['snapshot_id']!=snapshot['snapshot_id'] or source['binding_sha256']!=snapshot['binding_sha256']
                 or source['usage_ids']!=canonical_ids or any(not r['acknowledged'] for r in trace)
-                or snapshot['binding_sha256']!=digest(dict(mode=MODE,snapshot=snapshot_body,usage=canonical_ids))
+                or snapshot['binding_sha256']!=digest(dict(mode=mode,snapshot=snapshot_body,usage=canonical_ids))
                 or not flow.file_settled() or proof['usage_id']!=snapshot['usage_id']
                 or proof['file_call_id']!=snapshot['file_call_id'] or proof['csv_sha256']!=snapshot['csv_sha256']
                 or snapshot['csv_size_bytes']!=len(raw)):
@@ -173,8 +176,15 @@ class CandidateStore:
             'file_call_id','usage_id','rights_grant_revision','owner_scope_sha256','worker_scope_sha256',
             'full_schema_sha256','csv_sha256','version_confidence')}
         record.update(source_receipt_id=source['receipt_id'],candidate_count=len(rows),received_at=timestamp(now),
-                      committed=True,retention=retention,source_url=SOURCE_URL,licence_url=flow.rights.grant.license_url)
-        record['receipt_id']=self._receipt_id(record)
+                      committed=True,retention=retention,
+                      source_url=f'https://data.gov.sg/datasets/{dataset_id}/view',
+                      licence_url=flow.rights.grant.license_url)
+        if collection:
+            if (not source['synthetic'] or snapshot['batch_id']!=str(collection.batch_id)
+                    or (snapshot['shard'],snapshot['code'],snapshot['side'])
+                    != (collection.schema_profile.dataset.shard,collection.code,collection.side)):
+                raise CandidateError('candidate_evidence_mismatch')
+            record.update({k:snapshot[k] for k in ('dataset_id','batch_id','shard','code','side')})
         service=flow.context.service
         authority=self.installed()
         if not authority:raise CandidateError('candidate_store_unavailable',503)
@@ -190,9 +200,17 @@ class CandidateStore:
             service._checked(worker,flow.identity,flow.context.token)
             with self.connect(write=True) as target:
                 if self.installed(target)!=authority:raise WorkerError('unsafe_resume')
+                matches={}
+                if collection:
+                    matches = {row['uen']: self._observe_match(target,row,record) for row in rows}
+                    record['quality'] = dict(new=sum(v=='new' for v in matches.values()),
+                                             duplicate=sum(v=='duplicate' for v in matches.values()),
+                                             conflict=sum(v=='conflict' for v in matches.values()),
+                                             updated=sum(v=='new_observation' for v in matches.values()))
+                record['receipt_id']=self._receipt_id(record)
                 target.execute('INSERT INTO acra_c_candidate_receipts VALUES(?,?,?,?)',
                                (flow.identity,record['receipt_id'],record['binding_sha256'],json_text(record)))
-                for row in rows:self._stage(target, record, row)
+                for row in rows:self._stage(target, record, row, matches.get(row['uen']))
                 service._checked(worker,flow.identity,flow.context.token)
                 self._check_revision(snapshot['rights_grant_revision'])
                 if timestamp(flow.clock())>=min(retention.values()):raise CandidateError('candidate_expired',410)
@@ -204,7 +222,24 @@ class CandidateStore:
             if receipt[key]!=snapshot[key]:raise CandidateError('candidate_execution_conflict')
         if receipt['source_receipt_id']!=source['receipt_id']:raise CandidateError('candidate_execution_conflict')
 
-    def _stage(self, con, receipt, fields):
+    @staticmethod
+    def _observe_match(con, fields, receipt):
+        candidate=con.execute('SELECT id FROM acra_candidates WHERE uen=?',(fields['uen'],)).fetchone()
+        if not candidate:
+            return 'new'
+        prior=con.execute("""SELECT o.dto_json FROM acra_c_candidate_cases c
+            JOIN acra_observations o ON o.id=c.observation_id
+            JOIN acra_c_candidate_receipts r ON r.execution_id=c.execution_id
+            WHERE c.candidate_id=? AND c.content_expires_at>?
+            ORDER BY c.received_at DESC,c.id LIMIT 1""",(candidate[0],receipt['received_at'])).fetchone()
+        if not prior:
+            return 'new_observation'
+        previous=json.loads(prior[0])
+        if previous==fields:
+            return 'duplicate'
+        return 'conflict'
+
+    def _stage(self, con, receipt, fields, match=None):
         at=receipt['received_at']; uen=fields['uen']
         current=con.execute('SELECT id FROM acra_candidates WHERE uen=?',(uen,)).fetchone()
         candidate=current[0] if current else str(uuid4())
@@ -216,9 +251,12 @@ class CandidateStore:
                 (candidate,uen,at,at))
         review=stable_id('acra-c-candidate-case',receipt['execution_id'],candidate)
         observation=str(uuid4())
+        evidence=dict(snapshot_id=receipt['snapshot_id'],source_receipt_id=receipt['source_receipt_id'])
+        if match is not None:
+            evidence['registration_match']=match
         con.execute("""INSERT INTO review_queue(id,source_provider,source_record_id,reason,evidence_json,status,created_at)
             VALUES(?, 'sg_acra', ?, 'isolated_registry_observation', ?, 'pending', ?)""",
-            (review,review,json_text(dict(snapshot_id=receipt['snapshot_id'],source_receipt_id=receipt['source_receipt_id'])),at))
+            (review,review,json_text(evidence),at))
         con.execute("""INSERT INTO acra_observations(id,candidate_id,fingerprint,dto_json,rights_json,assessment_json,observed_at)
             VALUES(?,?,?,?,?,'{}',?)""",
             (observation,candidate,digest(dict(review=review,fields=fields)),json_text(fields),
@@ -235,7 +273,7 @@ class CandidateStore:
             VALUES(?,?,?,?,?,?,?,?)""",(identity,candidate,action,actor,reason,json_text(before),json_text(after),at))
         return identity
 
-    def list(self, *, status=None, since=None, shard='C', limit=30, offset=0):
+    def list(self, *, status=None, since=None, shard='C', batch_id=None, code=None, uen=None, limit=30, offset=0):
         where=["c.observation_id IS NOT NULL","c.content_expires_at>?"]
         args=[timestamp(self.clock())]
         rights=self._check_revision()
@@ -244,9 +282,19 @@ class CandidateStore:
             args.append(rights)
         if status:where.append('q.status=?');args.append(status)
         if since:where.append('c.received_at>=?');args.append(timestamp(since))
-        if shard!='C':raise CandidateError('candidate_scope_invalid',422)
+        if shard:
+            if shard!='Others' and not (len(shard)==1 and 'A'<=shard<='Z'):
+                raise CandidateError('candidate_scope_invalid',422)
+            where.append("coalesce(json_extract(r.body,'$.shard'),'C')=?");args.append(shard)
+        if batch_id:where.append("json_extract(r.body,'$.batch_id')=?");args.append(batch_id)
+        if code:
+            where.append("coalesce(json_extract(r.body,'$.code'),'23951')=?");args.append(code)
+        if uen:where.append("json_extract(o.dto_json,'$.uen')=?");args.append(uen)
         with self.connect() as con:
             rows=con.execute("""SELECT c.id,c.received_at,c.content_expires_at,q.status,o.dto_json,
+                       coalesce(json_extract(r.body,'$.shard'),'C') AS shard,
+                       json_extract(r.body,'$.batch_id') AS batch_id,
+                       json_extract(q.evidence_json,'$.registration_match') AS registration_match,
                        json_extract(r.body,'$.version_confidence') AS version_confidence
                      FROM acra_c_candidate_cases c JOIN review_queue q ON q.id=c.id
                      JOIN acra_observations o ON o.id=c.observation_id
@@ -256,8 +304,9 @@ class CandidateStore:
         items=[]
         for row in rows[:limit]:
             f=json.loads(row['dto_json'])
-            items.append({k:row[k] for k in ('id','received_at','content_expires_at','status','version_confidence')}
-                         |dict(shard='C',name=f['entity_name'],uen=f['uen'],ssic=f['primary_ssic_code']))
+            items.append({k:row[k] for k in ('id','received_at','content_expires_at','status','version_confidence',
+                                             'shard','batch_id','registration_match')}
+                         |dict(name=f['entity_name'],uen=f['uen'],ssic=f['primary_ssic_code']))
         self._check_revision(rights)
         return dict(items=items,next_offset=offset+limit if len(rows)>limit else None)
 

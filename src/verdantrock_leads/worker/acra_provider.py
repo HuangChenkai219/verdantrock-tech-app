@@ -75,9 +75,16 @@ class AcraProvider:
     def configure_observed_fixture(self, service, pilot, *, delay=None, rights_registry=None):
         from .observed_acra import ObservedPilot, register_fixture
 
-        if (type(self.transport) is not OfflineAcraTransport or type(pilot) is not ObservedPilot
-                or self.observed_pilot is not None or pilot.live):
+        if type(self.transport) is not OfflineAcraTransport or type(pilot) is not ObservedPilot or pilot.live:
             raise WorkerError('real_network_disabled')
+        previous = self.observed_pilot
+        if previous is not None:
+            status=service.run(previous.execution_id)['status']
+            same_queued=previous==pilot and status=='queued'
+            next_child=(previous.execution_id!=pilot.execution_id
+                        and status in {'completed','failed','blocked','waiting'})
+            if not (pilot.collection and previous.collection and (same_queued or next_child)):
+                raise WorkerError('unsafe_resume')
         register_fixture(self,service,pilot)
         self.observed_pilot = pilot
         self.observed_delay = delay
@@ -107,7 +114,12 @@ class AcraProvider:
             or dataset['status'] in {'retired','not_in_latest_catalog'}):raise WorkerError('authorization_scope')
         from ..b2b_sources.acra.batch import rules
         rule=rules(self.config).get(selection.code)
-        if not rule or spec.scope.industries!=[rule.industry]:raise WorkerError('authorization_scope')
+        expected_industry=rule.industry if rule else None
+        if expected_industry is None and type(self.transport) is OfflineAcraTransport and dataset['synthetic']:
+            from ..b2b_sources.acra.collection_plan import EXTRA_INDUSTRY_IDS
+
+            expected_industry=EXTRA_INDUSTRY_IDS.get(selection.code)
+        if not expected_industry or spec.scope.industries!=[expected_industry]:raise WorkerError('authorization_scope')
         region=self.router.config.regions.get(spec.scope.region)
         route=self.router.config.providers.get('sg_acra')
         if (not region or region.country_code!='SG' or not route or not route.enabled or route.terms_review!='permitted'

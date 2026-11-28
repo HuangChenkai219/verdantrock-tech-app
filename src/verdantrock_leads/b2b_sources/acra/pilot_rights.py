@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import ValidationInfo, model_validator
 
 from ..models import RightsGrant, SafeModel
 from .filtered_download import DATASET_ID, CANDIDATE_COLUMNS
@@ -15,10 +15,11 @@ class CandidateObservationRights(SafeModel):
     third_party_distribution: Literal[False] = False
 
     @model_validator(mode='after')
-    def exact_scope(self):
+    def exact_scope(self, info: ValidationInfo):
         g = self.grant
+        expected_dataset = (info.context or {}).get('fixture_dataset', DATASET_ID)
         if (g.provider_id, g.product_id, g.dataset_id, g.countries, g.identity_kinds, g.fields) != (
-                'sg_acra', 'corporate_entities', DATASET_ID, ['SG'], ['legal_entity'], ['company_name']):
+                'sg_acra', 'corporate_entities', expected_dataset, ['SG'], ['legal_entity'], ['company_name']):
             raise ValueError('acra_candidate_scope')
         if (self.source_fields != list(CANDIDATE_COLUMNS.values())
                 or self.purposes != ['internal_research','lead_discovery','human_review']

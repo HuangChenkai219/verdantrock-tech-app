@@ -5,11 +5,13 @@ import { api, normalizeFault } from "./client";
 import { ErrorNotice, useRead } from "./connection";
 import type { AcraDecision, ApiFault, ReviewReceipt } from "./contracts";
 
-type Row={id:string;name:string;uen:string;ssic:string;shard:string;received_at:string;status:string;content_expires_at:string;version_confidence:string};
+type Row={id:string;name:string;uen:string;ssic:string;shard:string;received_at:string;status:string;content_expires_at:string;
+  version_confidence:string;batch_id:string|null;registration_match:string|null};
 type Detail={id:string;revision:string;status:string;fields:Record<string,string>;evidence:Record<string,string>|null;
   candidate_receipt:Record<string,unknown>|null;can_review:boolean;content_expires_at:string;review_expires_at:string;
   history:{id:string;actor:string;action:string;reason:string;prior_status:string;new_status:string;created_at:string}[]};
 const labels:Record<string,string>={pending:"待复核",evidence_usable:"证据可用",rejected:"拒绝",needs_supplement:"待补充资料",undo:"撤销上一决定"};
+const matches:Record<string,string>={new:"新候选",duplicate:"重复观察",conflict:"登记变更待核对",new_observation:"新增观察"};
 const fields:Record<string,string>={uen:"UEN",entity_name:"登记名称",entity_type_description:"企业类型",entity_status_description:"登记状态",
   registration_incorporation_date:"登记日期",primary_ssic_code:"主要 SSIC",primary_ssic_description:"主要 SSIC 说明",
   secondary_ssic_code:"次要 SSIC",secondary_ssic_description:"次要 SSIC 说明"};
@@ -18,6 +20,7 @@ const evidenceLabels:Record<string,string>={snapshot_id:"Snapshot ID",source_rec
 const columns:Column<Row>[]=[
   {key:"name",title:"登记名称"},{key:"id",title:"候选编号"},{key:"uen",title:"UEN"},{key:"ssic",title:"SSIC"},
   {key:"shard",title:"分片"},{key:"version_confidence",title:"Snapshot"},
+  {key:"registration_match",title:"匹配状态",render:r=>r.registration_match?matches[r.registration_match]??"待核对":"—"},
   {key:"received_at",title:"接收时间",render:r=>new Date(r.received_at).toLocaleString()},
   {key:"status",title:"复核状态",render:r=><Tag tone="neutral">{labels[r.status]??r.status}</Tag>},
   {key:"content_expires_at",title:"候选到期",render:r=>new Date(r.content_expires_at).toLocaleString()},
@@ -28,11 +31,15 @@ export function AcraCandidatePanel(){
   const [status,setStatus]=useState("");
   const [since,setSince]=useState("");
   const [offset,setOffset]=useState(0);
-  const [source,setSource]=useState<""|"C">("");
+  const [source,setSource]=useState("");
+  const [search,setSearch]=useState({batch_id:"",code:"",uen:""});
+  const [filters,setFilters]=useState(search);
   const [selected,setSelected]=useState<string|null>(null);
   const [clock,setClock]=useState(Date.now());
   useEffect(()=>{const t=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(t);},[]);
-  const list=useRead<{items:Row[];next_offset:number|null}>({operation:"acra_candidates",status:status||undefined,since:since||undefined,shard:source||undefined,offset},REVALIDATE_MS);
+  const list=useRead<{items:Row[];next_offset:number|null}>({operation:"acra_candidates",status:status||undefined,
+    since:since||undefined,shard:source||undefined,offset,batch_id:filters.batch_id||undefined,
+    code:filters.code||undefined,uen:filters.uen||undefined},REVALIDATE_MS);
   const detail=useRead<Detail>(selected?{operation:"acra_candidate",id:selected}:null,REVALIDATE_MS);
   const fresh=(validatedAt?:number)=>validatedAt!==undefined&&clock-validatedAt<=REVALIDATE_MS*2;
   const viewed=fresh(detail.validatedAt)&&detail.data?.id===selected?detail.data:null;
@@ -49,11 +56,26 @@ export function AcraCandidatePanel(){
         <option value="">全部状态</option>{Object.keys(labels).filter(x=>x!=="undo").map(x=><option key={x} value={x}>{labels[x]}</option>)}
       </select></label>
       <label>接收日期起（UTC） <input className="input" type="date" value={since} onChange={e=>{setSince(e.target.value);setOffset(0);}}/></label>
-      <label>来源 <select className="select" value={source} onChange={e=>{setSource(e.target.value as ""|"C");setOffset(0);}}>
-        <option value="">全部许可来源</option><option value="C">ACRA C</option>
+      <label>来源 <select className="select" value={source} onChange={e=>{setSource(e.target.value);setOffset(0);}}>
+        <option value="">全部许可分片</option>
+        {[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ","Others"].map(shard=><option key={shard} value={shard}>{shard}</option>)}
       </select></label>
       <button className="btn" onClick={refresh}>刷新</button>
     </div>
+    <form className="toolbar" onSubmit={event=>{
+      event.preventDefault();setFilters(search);setOffset(0);setSelected(null);
+    }}>
+      <label>批次 ID <input className="input" maxLength={36} pattern="[0-9a-f-]{36}" value={search.batch_id}
+        onChange={e=>setSearch({...search,batch_id:e.target.value.trim().toLowerCase()})}/></label>
+      <label>命中 SSIC <input className="input" maxLength={5} inputMode="numeric" pattern="[0-9]{5}" value={search.code}
+        onChange={e=>setSearch({...search,code:e.target.value})}/></label>
+      <label>UEN <input className="input" maxLength={10} pattern="[A-Z0-9]{9,10}" value={search.uen}
+        onChange={e=>setSearch({...search,uen:e.target.value.trim().toUpperCase()})}/></label>
+      <button type="submit" className="btn">筛选候选</button>
+      <button type="button" className="btn" onClick={()=>{
+        const cleared={batch_id:"",code:"",uen:""};setSearch(cleared);setFilters(cleared);setOffset(0);
+      }}>清空筛选</button>
+    </form>
     <ErrorNotice error={list.error}/>
     <Table columns={candidateColumns} data={(fresh(list.validatedAt)?list.data?.items??[]:[]).filter(row=>Date.parse(row.content_expires_at)>clock)}
       rowKey={row=>row.id} onRowClick={row=>setSelected(row.id)} emptyTitle={list.loading?"正在读取":"暂无可见隔离候选"}/>

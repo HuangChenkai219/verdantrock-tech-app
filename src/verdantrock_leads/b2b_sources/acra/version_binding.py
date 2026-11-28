@@ -76,7 +76,15 @@ def authorize_versions(store, config, authorization, *, synthetic=False, pilot_b
     except (ValueError, TypeError):
         raise ValueError('invalid_version_authorization') from None
     choices = [(s.shard, s.dataset_id, s.side, s.code) for s in auth.selections]
-    observed = auth.authorization_id.startswith('acra_batch_worker_observed_') and not synthetic
+    observed_mode = auth.authorization_id.startswith('acra_batch_worker_observed_')
+    observed = observed_mode and not synthetic
+    fixture_collection = None
+    if observed_mode and synthetic:
+        from ...worker.observed_acra import ObservedRequestAuthority
+
+        authority = getattr(store, 'request_authority', None)
+        if type(authority) is ObservedRequestAuthority and authority.child_id == auth.authorization_id:
+            fixture_collection = authority.execution.collection
     if observed:
         from ...worker.observed_acra import ObservedRequestAuthority
 
@@ -92,7 +100,8 @@ def authorize_versions(store, config, authorization, *, synthetic=False, pilot_b
     if pinned and (not pilot_bound or not auth.live_company_only or not auth.authorization_id.startswith('acra_batch_worker_')
                    or auth.maximum_requests!=5 or auth.maximum_requests_per_task!=5):
         raise ValueError('pinned_download_authorization_scope')
-    if auth.live_company_only and (not (synthetic or pilot_bound) or choices != [('C',DATASET_ID,'primary','23951')]
+    expected_choices = [fixture_collection.exact_selection] if fixture_collection else [('C',DATASET_ID,'primary','23951')]
+    if auth.live_company_only and (not (synthetic or pilot_bound) or choices != expected_choices
             or auth.maximum_requests>7 or auth.maximum_records_per_task>20 or config.min_interval_seconds<13):
         raise ValueError('fixed_c_pilot_scope')
     if (auth.issued_at.tzinfo is None or len(set(choices)) != len(choices)
@@ -110,7 +119,9 @@ def authorize_versions(store, config, authorization, *, synthetic=False, pilot_b
         origin = 'official_page' if auth.metadata_only or pinned or observed else 'official_api'
         if (dataset['dataset_id'] != selection.dataset_id or dataset['origin'] != origin
             or dataset['status'] in {'retired', 'not_in_latest_catalog'}
-            or (dataset['synthetic'] and not synthetic) or selection.code not in rules(config, auth.ssic_version)):
+            or (dataset['synthetic'] and not synthetic)
+            or (fixture_collection is None and selection.code not in rules(config, auth.ssic_version))
+            or (fixture_collection is not None and not dataset['synthetic'])):
             raise ValueError('fixed_catalog_scope')
     raw = encoded(auth.model_dump(mode='json',exclude=set() if auth.live_company_only else {'live_company_only'})); business_hash = fixed_hash(auth)
     with store.connect(write=True) as c:

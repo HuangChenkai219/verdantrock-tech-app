@@ -13,6 +13,7 @@
 | [ADR-0005](0005-enterprise-master-and-rights.md) | 统一企业主数据和字段证据治理 | Accepted | 2026-10-14 | 2026-10-14 |
 | [ADR-0006](0006-storage-and-deployment-evolution.md) | 保留SQLite并受控演进共享PostgreSQL | Accepted | 2026-10-14 | 2026-10-14 |
 | [ADR-0007](0007-acra-c-observed-content-binding.md) | ACRA C 分片双阶段观测与内容快照绑定 | Accepted | 2026-11-26 | 2026-11-26 |
+| [ADR-0008](0008-acra-collection-observed-binding.md) | ACRA 集合 2 的分片观测及受限批量执行 | Proposed | 2026-11-28 | 待审阅 |
 
 ADR-0007 是在 Architecture Baseline v1.0 批准记录之后单独接受的 ACRA C 决策。采集执行授权仍独立。
 
