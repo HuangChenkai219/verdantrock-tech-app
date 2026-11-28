@@ -1,6 +1,6 @@
 {
   "task_id": "OSS-01.5.2.17-RETEST",
-  "result": "AWAITING_OWNER_AUTHORIZATION",
+  "result": "PASS",
   "preflight": {
     "checked_at": "2026-11-28T05:39:01.541033+00:00",
     "owner_session_valid": true,
@@ -25,36 +25,114 @@
     "first_fixture_failure": "csv_structure missing from file call diagnostics"
   },
   "execution": {
-    "issued": false,
-    "status": "NOT_RUN",
-    "api_requests": 0,
-    "poll_requests": 0,
-    "file_gets": 0,
-    "cost_microusd": 0,
-    "csv_validation": "NOT_RUN",
-    "matched_company_count": null,
-    "metadata_before": false,
-    "metadata_after": false,
-    "file_checkpoint": false,
-    "snapshot": false,
-    "source_receipt": false,
-    "candidate_receipt_committed": false,
-    "inserted_candidates": 0,
-    "owner_review": "NOT_EVALUATED",
+    "status": "completed",
+    "error": "completed",
+    "external_pending": false,
+    "lease_cleared": true,
+    "issued": true,
+    "terminal_mode": "SAFE_START / WORKER_DISABLED",
+    "scheduler_started": false,
+    "global_recover": false,
     "central_company_writes": 0,
-    "crm_writes": 0,
-    "startup_mode": "SAFE_START",
-    "worker_disabled": true,
-    "scheduler": false,
-    "global_recover": false
+    "crm_writes": 0
   },
   "protection": {
-    "checked_at": "2026-11-28T05:55:45.747850+00:00",
-    "original_run_unchanged": true,
-    "usage_rows_unchanged": true,
-    "candidate_counts_unchanged": true,
-    "formal_database_hashes_unchanged": true,
-    "utc_day_usage": 0,
-    "utc_day_remaining": 6
+    "formal_db_hashes_unchanged": true,
+    "prior_run_and_usage_unchanged": true,
+    "candidate_db_integrity_passed": true,
+    "protocol_db_integrity_passed": true,
+    "protected_crm_database_hashes_unchanged": true
+  },
+  "rights": {
+    "reused": true,
+    "expires_at": "2027-02-25T17:29:31.294979+00:00"
+  },
+  "authorization": {
+    "native_management_audit_verified": true,
+    "new_execution_operation_and_plan": true,
+    "issued_at": "2026-11-28T06:21:26.370288+00:00"
+  },
+  "ledger": {
+    "reservations": 5,
+    "actual_http_responses": 5,
+    "api_attempts": 4,
+    "file_attempts": 1,
+    "polls": 1,
+    "settled": 5,
+    "cost_microusd": 0,
+    "local_utc_day_used": 5,
+    "local_utc_day_remaining": 1,
+    "next_local_utc_reset": "2026-11-29T00:00:00+00:00",
+    "responses": [
+      {
+        "usage_operation": "acra_metadata",
+        "http_status": 200,
+        "response_bytes": 12865,
+        "usage_status": "ok",
+        "acknowledged": 1
+      },
+      {
+        "usage_operation": "acra_initiate_download",
+        "http_status": 201,
+        "response_bytes": 103,
+        "usage_status": "ok",
+        "acknowledged": 1
+      },
+      {
+        "usage_operation": "acra_poll_download",
+        "http_status": 201,
+        "response_bytes": 1847,
+        "usage_status": "ok",
+        "acknowledged": 1
+      },
+      {
+        "usage_operation": "acra_download_file",
+        "http_status": 200,
+        "response_bytes": 588,
+        "usage_status": "ok",
+        "acknowledged": 1
+      },
+      {
+        "usage_operation": "acra_metadata",
+        "http_status": 200,
+        "response_bytes": 12865,
+        "usage_status": "ok",
+        "acknowledged": 1
+      }
+    ]
+  },
+  "metadata": {
+    "before": true,
+    "after": true,
+    "comparison": "identical"
+  },
+  "csv": {
+    "csv_structure": {
+      "actual_rows": 3,
+      "encoding": "utf-8",
+      "header": "matched",
+      "header_columns": 9,
+      "observed_rows": 3
+    },
+    "raw_sha256": "d2155e7d6db57c15d807b8fe9ab65cdcc7c900c12dd15ef72a0ab3681f809626",
+    "file_bytes": 588,
+    "normalized_empty_secondary_pairs": 1,
+    "same_sha256_as_prior_rejected_body": true
+  },
+  "file_checkpoint": true,
+  "snapshot": "observed_metadata_stable",
+  "source_receipt": true,
+  "candidate_receipt_committed": true,
+  "candidate_count": 3,
+  "review_cases": 3,
+  "owner_review_count": 1,
+  "restart": {
+    "native_reopened": true,
+    "safe_start": true,
+    "worker_disabled": true,
+    "scheduler_enabled": false,
+    "post_restart_candidates_visible": 3,
+    "post_restart_owner_review_receipt_readable": true,
+    "review_records": 1
   }
 }
