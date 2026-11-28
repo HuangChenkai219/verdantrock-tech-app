@@ -19,7 +19,13 @@ pub enum WorkspaceRequest {
     AcraRightsApprove { country: String, local_only: bool },
     AcraRightsRevoke { revision_id: String },
     AcraObservedExecute {},
+    AcraCollectionStart { shards: Vec<crate::bridge::AcraShard>, records: u8, daily: u8 },
+    AcraCollectionControl { batch_id: String, operation_id: String, control: CollectionControl },
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CollectionControl { Pause, Resume, Stop }
 
 static COMMAND_LOCK: Mutex<()> = Mutex::new(());
 #[derive(Clone)]
@@ -274,6 +280,29 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
         WorkspaceRequest::AcraRightsRevoke { revision_id } => identifier(revision_id)
             .map(|_| vec!["--revoke".into(),revision_id.clone()]),
         WorkspaceRequest::AcraObservedExecute {} => Ok(vec!["--execute-observed".into()]),
+        WorkspaceRequest::AcraCollectionStart { shards, records, daily } => {
+            use crate::bridge::AcraShard;
+            let mut args = vec!["--collection-batch".into(), "start".into(), "--collection-records".into(),
+                records.to_string(), "--collection-daily".into(), daily.to_string()];
+            let mut seen = std::collections::HashSet::new();
+            if shards.is_empty() || !(1..=20).contains(records) || !(12..=30).contains(daily) {
+                return Some(Err(fault("invalid_batch_selection", 422)));
+            }
+            for shard in shards {
+                let name = match shard {
+                    AcraShard::A => "A", AcraShard::Others => "Others",
+                    _ => return Some(Err(fault("invalid_batch_selection", 422))),
+                };
+                if !seen.insert(name) { return Some(Err(fault("invalid_batch_selection", 422))); }
+                args.extend(["--collection-shard".into(), name.into()]);
+            }
+            Ok(args)
+        }
+        WorkspaceRequest::AcraCollectionControl { batch_id, operation_id, control } => {
+            let name = match control { CollectionControl::Pause=>"pause",CollectionControl::Resume=>"resume",CollectionControl::Stop=>"stop" };
+            identifier(batch_id).and_then(|_|identifier(operation_id)).map(|_|vec!["--collection-batch".into(),name.into(),
+                "--batch-id".into(),batch_id.clone(),"--batch-control-id".into(),operation_id.clone()])
+        }
         _ => return None,
     })
 }
@@ -308,6 +337,9 @@ fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
     }
     if args[0] == "--execute-observed" {
         return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"error":value["error"]}));
+    }
+    if args[0] == "--collection-batch" {
+        return Ok(json!({"state":value["state"],"batch":value["batch"],"error":value["error"]}));
     }
     Ok(json!({"state":value["state"],"revision_id":value["revision_id"]}))
 }

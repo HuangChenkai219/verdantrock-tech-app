@@ -17,7 +17,8 @@ class CandidateObservationRights(SafeModel):
     @model_validator(mode='after')
     def exact_scope(self, info: ValidationInfo):
         g = self.grant
-        expected_dataset = (info.context or {}).get('fixture_dataset', DATASET_ID)
+        context = info.context or {}
+        expected_dataset = context.get('expected_dataset',context.get('fixture_dataset',DATASET_ID))
         if (g.provider_id, g.product_id, g.dataset_id, g.countries, g.identity_kinds, g.fields) != (
                 'sg_acra', 'corporate_entities', expected_dataset, ['SG'], ['legal_entity'], ['company_name']):
             raise ValueError('acra_candidate_scope')

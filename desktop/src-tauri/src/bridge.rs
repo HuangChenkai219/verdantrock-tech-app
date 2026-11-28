@@ -24,7 +24,7 @@ pub enum ReadRequest {
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
         batch_id:Option<String>,code:Option<String>,uen:Option<String>},
     AcraCandidate{id:String}, AcraCandidateReviewReceipt{id:String,operation_id:String},
-    AcraBatchCatalog {}, AcraBatchPreview {shards:Vec<AcraShard>,codes:Vec<String>,selection:AcraIndustrySide,records:u8},
+    AcraBatchCatalog {}, AcraBatchStatus {}, AcraBatchPreview {shards:Vec<AcraShard>,codes:Vec<String>,selection:AcraIndustrySide,records:u8},
     Health {}, Session {}, Leads {provider:Option<LeadProvider>,country_code:Option<String>,text:Option<String>,offset:Option<u32>,region:Option<String>,industry:Option<String>,review_status:Option<String>,sort_by:Option<String>,sort_order:Option<String>},
     Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String,offset:Option<u32>}, MapPlaces{provider:MapProvider,country_code:Option<String>,offset:Option<u32>},
     RegistrationHistory{id:String,offset:Option<u32>}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {offset:Option<u32>}, Relationships {offset:Option<u32>}, Plans {offset:Option<u32>}, Plan{id:String},
@@ -124,6 +124,7 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
             "/v1/acra-candidates".into()
         },
         ReadRequest::AcraBatchCatalog{}=>"/v1/acra-batches/catalog".into(),
+        ReadRequest::AcraBatchStatus{}=>"/v1/acra-batches/status".into(),
         ReadRequest::AcraBatchPreview{shards,codes,selection,records}=>{
             if !(1..=27).contains(&shards.len()) || !(1..=10).contains(&codes.len()) || !(1..=20).contains(records) {
                 return Err(fault("invalid_input",422));

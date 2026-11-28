@@ -12,7 +12,7 @@ OUT=run.OUT
 CURRENT_PROJECT_DOCUMENTS = {
     'VERDANTROCK_PROJECT_MASTER_PLAN.md': 'active project governance baseline',
     'docs/architecture/adr/0007-acra-c-observed-content-binding.md': 'active Accepted ACRA C-only ADR in the architecture register',
-    'docs/architecture/adr/0008-acra-collection-observed-binding.md': 'Proposed ACRA collection ADR in the architecture register',
+    'docs/architecture/adr/0008-acra-collection-observed-binding.md': 'Accepted ACRA collection ADR in the architecture register',
 }
 GENERATED={'API_MAP.md','BACKEND_UI_GAPS.md','CLI_MAP.md','FEATURE_MATRIX.md','PRIORITIES.md','REQUIREMENTS_INDEX.md','REQUIREMENT_GAPS.md','UI_UNWIRED.md'}
 

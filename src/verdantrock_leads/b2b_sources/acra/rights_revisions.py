@@ -81,7 +81,7 @@ class RightsRevision(SafeModel):
 
 
 class RightsRegistry:
-    def __init__(self, management, binding, *, clock=None):
+    def __init__(self, management, binding, *, clock=None, dataset=None):
         if set(binding)!={'workspace_id','candidate','protocol','candidate_authority','worker_authority'}:
             raise RightsError('acra_rights_target_mismatch')
         candidate, protocol = (Path(binding[k]) for k in ('candidate','protocol'))
@@ -90,8 +90,15 @@ class RightsRegistry:
                 or not candidate.is_relative_to(management.path.parent)):
             raise RightsError('acra_rights_target_mismatch')
         self.management, self.binding = management,binding.copy()
-        self.grant_id = stable_id('acra-c-rights',self.binding['workspace_id'],DATASET_ID)
+        self.dataset_id = dataset.dataset_id if dataset else DATASET_ID
+        self.shard = dataset.shard if dataset else 'C'
+        self.evidence = (*EVIDENCE[:-1], f'https://data.gov.sg/datasets/{self.dataset_id}/view')
+        self.grant_id = stable_id('acra-c-rights' if self.shard=='C' else 'acra-collection-rights',
+                                  self.binding['workspace_id'],self.dataset_id)
         self.clock = clock or (lambda:datetime.now(timezone.utc))
+
+    def for_dataset(self, dataset):
+        return RightsRegistry(self.management,self.binding,clock=self.clock,dataset=dataset)
 
     def _latest(self, con):
         return con.execute("SELECT * FROM objects WHERE kind=? AND natural_key LIKE ? ORDER BY rowid DESC LIMIT 1",
@@ -110,40 +117,45 @@ class RightsRegistry:
                 BEGIN SELECT RAISE(ABORT,'acra_rights_immutable'); END''')
 
     def approve(self, actor, operation, terms, *, verify_owner):
-        if not isinstance(terms,ReviewTerms):
+        if not isinstance(terms,ReviewTerms) or self.shard!='C':
             raise ApiError('acra_rights_review_invalid',422)
         with self.management.connect() as con:
             self._verified(con,actor,verify_owner)
         payload=dict(binding=self.binding,terms=terms.model_dump(mode='json'),evidence=EVIDENCE,licence_version='1.0')
 
         def work(con, _):
-            from .content_screening import POLICY_REVISION
-
             self._verified(con,actor,verify_owner)
-            self._ensure_immutable(con)
-            now=self.clock()
-            until=now+timedelta(days=terms.review_days)
-            if ((terms.source_content_until and terms.source_content_until<=now)
-                    or (terms.audit_until and terms.audit_until<=now)):
-                raise ApiError('acra_rights_review_expired',422)
-            project=download_body(live_company_only=True)
-            rights=CandidateObservationRights(grant=RightsGrant(provider_id='sg_acra',product_id='corporate_entities',
-                dataset_id=DATASET_ID,contract_reference='OSS-01.5.2.16 / Singapore Open Data Licence 1.0',
-                license_url=LICENCE_URL,countries=['SG'],identity_kinds=['legal_entity'],fields=['company_name'],
-                commercial_internal='permitted',b2b_prospecting='permitted',crm_storage='denied',csv_export='denied',
-                retention='permitted',reviewer=actor.employee_id,reviewed_at=now,expires_at=until),
-                source_fields=project['columnNames'],purposes=PURPOSES)
-            value=dict(grant_id=self.grant_id, operation=operation, binding=self.binding, licence_version='1.0',
-                       evidence=EVIDENCE, shard='C', filters=project['filters'], terms=payload['terms'],
-                       screening_policy=POLICY_REVISION,rights=rights.model_dump(mode='json'),
-                       effective_at=now.isoformat(),review_expires_at=until.isoformat())
-            value['sha256']=fingerprint(value)
-            latest=self._latest(con)
-            row=self.management._insert(con,REVISION_KIND,actor.employee_id,value,self.grant_id+':'+operation)
-            return dict(id=row['id'],revision_id=row['id'],grant_id=self.grant_id,scope_sha256=value['sha256'],
-                        previous_revision_id=latest['id'] if latest else None,state='approved',execution_authorized=False)
+            return self.write_revision(con,actor,operation,terms)
 
         return self.management._command(actor,operation,None,'acra_rights_approved',None,payload,work,admin=True)
+
+    def write_revision(self, con, actor, operation, terms):
+        from .content_screening import POLICY_REVISION
+
+        self._ensure_immutable(con)
+        now=self.clock()
+        until=now+timedelta(days=terms.review_days)
+        if any(deadline and deadline<=now for deadline in (terms.source_content_until,terms.audit_until)):
+            raise ApiError('acra_rights_review_expired',422)
+        project=download_body(live_company_only=True)
+        grant=RightsGrant(provider_id='sg_acra',product_id='corporate_entities',
+            dataset_id=self.dataset_id,
+            contract_reference=('OSS-01.5.2.16' if self.shard=='C' else 'ADR-0008')+' / Singapore Open Data Licence 1.0',
+            license_url=LICENCE_URL,countries=['SG'],identity_kinds=['legal_entity'],fields=['company_name'],
+            commercial_internal='permitted',b2b_prospecting='permitted',crm_storage='denied',csv_export='denied',
+            retention='permitted',reviewer=actor.employee_id,reviewed_at=now,expires_at=until)
+        rights=CandidateObservationRights.model_validate(
+            dict(grant=grant,source_fields=project['columnNames'],purposes=PURPOSES),
+            context={'expected_dataset':self.dataset_id})
+        value=dict(grant_id=self.grant_id,operation=operation,binding=self.binding,licence_version='1.0',
+                   evidence=self.evidence,shard=self.shard,filters=project['filters'],terms=terms.model_dump(mode='json'),
+                   screening_policy=POLICY_REVISION,rights=rights.model_dump(mode='json'),
+                   effective_at=now.isoformat(),review_expires_at=until.isoformat())
+        value['sha256']=fingerprint(value)
+        latest=self._latest(con)
+        row=self.management._insert(con,REVISION_KIND,actor.employee_id,value,self.grant_id+':'+operation)
+        return dict(id=row['id'],revision_id=row['id'],grant_id=self.grant_id,scope_sha256=value['sha256'],
+                    previous_revision_id=latest['id'] if latest else None,state='approved',execution_authorized=False)
 
     def revoke(self, actor, operation, revision_id, *, verify_owner):
         with self.management.connect() as con:
@@ -176,20 +188,23 @@ class RightsRegistry:
             command=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
                                 (row['owner'],value['operation'])).fetchone()
             if (scope_sha!=fingerprint(value) or value['binding']!=self.binding
-                    or value['screening_policy']!=POLICY_REVISION or not command
-                    or self._receipt_identity(command[0])!=(row['id'],scope_sha)
+                    or value['screening_policy']!=POLICY_REVISION or value['shard']!=self.shard or not command
+                    or self._receipt_identity(command[0],row['id'])!=(row['id'],scope_sha)
                     or not con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action='acra_rights_approved' AND result='success'",
                                        (row['owner'],row['id'])).fetchone()):
                 raise RightsError('acra_candidate_rights_unverified')
-            revision=RightsRevision(revision_id=row['id'],**{key:value[key] for key in
-                ('grant_id','rights','terms','effective_at','review_expires_at')})
+            revision=RightsRevision.model_validate(dict(revision_id=row['id'],**{key:value[key] for key in
+                ('grant_id','rights','terms','effective_at','review_expires_at')}),
+                context={'expected_dataset':self.dataset_id})
         if (not revision.effective_at<=now<revision.review_expires_at
                 or (revision.terms.source_content_until and now>=revision.terms.source_content_until)):
             raise RightsError('acra_candidate_rights_unverified')
         return revision
 
     @staticmethod
-    def _receipt_identity(raw):
+    def _receipt_identity(raw, revision_id):
         import json
         receipt=json.loads(raw)
+        if 'revisions' in receipt:
+            receipt=next((item for item in receipt['revisions'] if item['revision_id']==revision_id),{})
         return receipt.get('revision_id'),receipt.get('scope_sha256')

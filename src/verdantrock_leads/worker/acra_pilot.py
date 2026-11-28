@@ -208,10 +208,11 @@ class FilteredDownloadTransport:
     """Closed per-run wire. The underlying client never sees unapproved inputs."""
     def __init__(self, approval, *, offline=None):
         from .acra_provider import OfflineAcraTransport
+        from .collection_live import CollectionLiveApproval
         from .observed_live import ObservedLiveApproval
-        if (type(approval) not in {PilotAuthority,PinnedPilotAuthority,ObservedLiveApproval}
+        if (type(approval) not in {PilotAuthority,PinnedPilotAuthority,ObservedLiveApproval,CollectionLiveApproval}
                 or offline is not None and (type(offline) is not OfflineAcraTransport
-                                            or type(approval) is ObservedLiveApproval)):
+                                            or type(approval) in {ObservedLiveApproval,CollectionLiveApproval})):
             raise WorkerError('real_network_disabled')
         self.approval,self.offline=approval,offline
         self.context=None
@@ -234,7 +235,12 @@ class FilteredDownloadTransport:
     @property
     def observed(self):
         from .observed_live import ObservedLiveApproval
-        return type(self.approval) is ObservedLiveApproval
+        return type(self.approval) is ObservedLiveApproval or self.collection
+
+    @property
+    def collection(self):
+        from .collection_live import CollectionLiveApproval
+        return type(self.approval) is CollectionLiveApproval
 
     def bind(self, context):
         if self.context is not None:
@@ -326,8 +332,9 @@ class FilteredDownloadTransport:
 
     def _operation(self, url, body):
         parsed=urlsplit(url)
-        base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{DATASET_ID}'
-        if url==f'https://api-production.data.gov.sg/v2/public/api/datasets/{DATASET_ID}/metadata' and body is None:
+        dataset_id=self.scope['dataset_id'] if self.collection else DATASET_ID
+        base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset_id}'
+        if url==f'https://api-production.data.gov.sg/v2/public/api/datasets/{dataset_id}/metadata' and body is None:
             return 'metadata'
         for path,operation in (('initiate-download','initiate_download'),('poll-download','poll_download')):
             if url==base+'/'+path and body==download_body(live_company_only=True):

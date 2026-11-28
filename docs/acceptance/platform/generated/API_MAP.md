@@ -221,6 +221,7 @@
 | POST /v1/owner/control | GOVERNANCE-SINGLE-OWNER, SOURCE-ACRA-CSV |
 | GET /v1/acra-batches/catalog | ACRA-BATCH, SOURCE-ACRA |
 | GET /v1/acra-batches/preview | ACRA-BATCH, WORKER-AUTHORITY |
+| GET /v1/acra-batches/status | ACRA-BATCH, WORKER-AUTHORITY |
 | GET /v1/acra-candidates | ACRA-C-ISOLATED-REVIEW |
 | GET /v1/acra-candidates/{id} | ACRA-C-ISOLATED-REVIEW |
 | POST /v1/acra-candidates/{id}/review | ACRA-C-ISOLATED-REVIEW |

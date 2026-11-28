@@ -383,7 +383,8 @@ class WorkerService:
 
     def _authorization(self,con,row,*,starting=False):
         from .observed_live import PREFIX
-        from .contracts import AcraCObservedAuthorization
+        from .collection_live import PREFIX as COLLECTION_PREFIX
+        from .contracts import AcraCObservedAuthorization, AcraCollectionAuthorization
         if self._governed(con):
             if self.execution_fence is None:raise WorkerError('real_network_disabled')
             return self.execution_fence.authorize_run(con,row)
@@ -417,8 +418,10 @@ class WorkerService:
         g=con.execute('SELECT * FROM worker_authorizations WHERE id=?',(row['authorization_id'],)).fetchone()
         if not g:raise WorkerError('authorization_missing')
         pinned=spec.provider=='sg_acra' and str(row['authorization_id']).startswith('acra_c_download_')
-        observed=spec.provider=='sg_acra' and str(row['authorization_id']).startswith(PREFIX)
-        grant_type = (AcraCObservedAuthorization if observed else AcraCDownloadAuthorization if pinned
+        collection=spec.provider=='sg_acra' and str(row['authorization_id']).startswith(COLLECTION_PREFIX)
+        observed=collection or spec.provider=='sg_acra' and str(row['authorization_id']).startswith(PREFIX)
+        grant_type = (AcraCollectionAuthorization if collection else AcraCObservedAuthorization if observed
+                      else AcraCDownloadAuthorization if pinned
                       else DevWebsiteAuthorization if spec.provider == DEV_WEBSITE_PROVIDER else StandingAuthorization)
         grant=grant_type.model_validate_json(g['grant_json']);now=self.clock()
         if grant_type is DevWebsiteAuthorization:
@@ -707,9 +710,10 @@ class WorkerService:
         count=con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?',(r['id'],)).fetchone()[0]
         transport=self._acra_pilot_transport()
         from .observed_live import PREFIX
+        from .collection_live import PREFIX as COLLECTION_PREFIX
         acra_live=bool(transport and not transport.synthetic and (
             transport.pinned and str(r['authorization_id']).startswith('acra_c_download_')
-            or transport.observed and str(r['authorization_id']).startswith(PREFIX)))
+            or transport.observed and str(r['authorization_id']).startswith((PREFIX,COLLECTION_PREFIX))))
         pinned_detail = None
         if transport and transport.pinned and transport.scope and transport.scope['execution_id']==r['id']:
             from .provider_accounting import pinned_receipt_detail

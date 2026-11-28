@@ -67,18 +67,18 @@ def utc_time(value):
         raise ValueError('metadata_update_time') from None
 
 
-def observe(raw, *, profile=None):
+def observe(raw, *, profile=None, dataset=None):
     from ...worker.acra_metadata import fingerprint_metadata
 
     payload = _strict_json(raw, parse_float=Decimal)
     proof = fingerprint_metadata(raw, list(profile.columns if profile else COLUMNS),
-                                 payload=payload, digest=digest, profile=profile)
+                                 payload=payload, digest=digest, profile=profile, dataset=dataset)
     data = payload['data']
     updated = utc_time(data.get('lastUpdatedAt'))
     normalized = {**data, 'lastUpdatedAt': updated}
     # Preserve every unknown property, including the outer envelope. A change
     # in an unclassified attribute cannot be silently discarded.
-    revision = 'acra-collection-exact-json-v1' if profile else REVISION
+    revision = 'acra-collection-exact-json-v1' if profile or dataset else REVISION
     proof.update(last_updated_utc=updated, schema_revision=revision,
                  release_observation_sha256=digest({'revision': revision, 'response': {**payload, 'data': normalized}}))
     return proof

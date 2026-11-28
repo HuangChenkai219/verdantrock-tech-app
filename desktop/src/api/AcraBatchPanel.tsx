@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { api, normalizeFault } from "./client";
-import { ErrorNotice, useRead } from "./connection";
+import { api, fault, normalizeFault } from "./client";
+import { ErrorNotice, useConnection, useRead } from "./connection";
 import type { ApiFault } from "./contracts";
 
 type Dataset = {shard:string; name:string; schema_status:string; rights_status:string};
@@ -15,6 +15,23 @@ type Batch = {
   remaining_internal_daily_requests:number|null;
 };
 const sides = {primary:"主要行业",secondary:"次要行业",either:"主要或次要行业"};
+type Control = "pause" | "resume" | "stop";
+type LiveBatch = {
+  batch_id:string; state:string; maximum_requests:number; actual_requests:number; actual_cost_microusd:number;
+  completeness:string;
+  candidate_totals:{new:number; duplicate:number; conflict:number; updated:number};
+  children:{execution_id:string;shard:string;status:string;error:string|null;observations:number;requests:number;committed:boolean;completeness:string}[];
+};
+type LiveStatus = { batch:LiveBatch|null; rights:Record<string,string>;
+  internal_daily:{maximum:number;used:number;remaining:number;resets_at:string} };
+type LiveCommand = {operation:"acra_collection_start";shards:string[];records:number;daily:number}
+  | {operation:"acra_collection_control";batch_id:string;operation_id:string;control:Control};
+const states:Record<string,string> = {queued:"待执行",running:"执行中",paused:"已暂停",stopped:"已停止",
+  completed:"已完成",partial:"部分完成",succeeded:"成功",failed:"失败",needs_reconciliation:"待对账",
+  expired:"授权已到期",source_blocked:"来源请求已暂停",cancelled:"已取消",blocked:"执行受阻",
+  UNKNOWN:"完整性未确认",COMPLETE:"完整",PARTIAL:"部分完成",OVER_LIMIT:"超出限制",TRUNCATED:"结果截断"};
+const errors:Record<string,string> = {request_budget:"等待内部额度",source_rights:"数据使用权失效",
+  rate_limit_busy:"来源限流",api_http_error:"来源 HTTP 异常",unsafe_resume:"需要核对原执行记录"};
 
 function toggle(values:string[], id:string) {
   return values.includes(id) ? values.filter(value=>value!==id) : [...values,id];
@@ -22,6 +39,9 @@ function toggle(values:string[], id:string) {
 
 export function AcraBatchPanel() {
   const catalog=useRead<{datasets:Dataset[];industries:Industry[]}>({operation:"acra_batch_catalog"});
+  const {session}=useConnection();
+  const owner=session?.role==="admin"&&session.countries.includes("SG");
+  const status=useRead<LiveStatus>(owner?{operation:"acra_batch_status"}:null,3000);
   const [shards,setShards]=useState<string[]>([]);
   const [codes,setCodes]=useState<string[]>(["23951"]);
   const [side,setSide]=useState<Selection>("primary");
@@ -29,8 +49,36 @@ export function AcraBatchPanel() {
   const [batch,setBatch]=useState<Batch|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState<ApiFault|null>(null);
+  const [daily,setDaily]=useState<number|null>(null);
+  const [operating,setOperating]=useState(false);
+  const [outcome,setOutcome]=useState("");
   const datasets=catalog.data?.datasets??[];
   const industries=catalog.data?.industries??[];
+  const live=status.data?.batch;
+  const quota=status.data?.internal_daily;
+  const proposedDaily=daily??Math.max(12,quota?.maximum===6?30:quota?.maximum??30);
+  const liveSelection=shards.length>0&&shards.every(shard=>shard==="A"||shard==="Others")
+    &&codes.length===1&&codes[0]==="23951"&&side==="primary";
+  const active=live&&["running","paused","source_blocked","needs_reconciliation"].includes(live.state);
+  const run=async(request:LiveCommand)=>{
+    setOutcome("");setError(null);
+    if(request.operation==="acra_collection_start"||request.control==="resume")setOperating(true);
+    try {
+      const bridge=window.__TAURI_INTERNALS__;
+      if(!bridge)throw fault("native_bridge_required");
+      const response=await bridge.invoke("api_workspace",{request}) as {api_version:string;data:{state:string;error?:string}};
+      if(response?.api_version!=="lead-http.v1"||!response.data)throw fault("contract_mismatch");
+      const {state,error:code}=response.data;
+      setOutcome([states[state]??state,code&&(errors[code]??code)].filter(Boolean).join(" · "));
+    }catch(error){setError(normalizeFault(error));}
+    finally{
+      if(request.operation==="acra_collection_start"||request.control==="resume")setOperating(false);
+      status.refresh();
+    }
+  };
+  const control=(action:Control)=>{
+    if(live)void run({operation:"acra_collection_control",batch_id:live.batch_id,operation_id:crypto.randomUUID(),control:action});
+  };
   const generate=async()=>{
     setBusy(true);setBatch(null);setError(null);
     try {
@@ -44,12 +92,13 @@ export function AcraBatchPanel() {
   };
   return <section className="drawer-section" data-acra-batch>
     <p>新加坡 · ACRA 企业登记 · Filtered Download</p>
-    <ErrorNotice error={catalog.error??error}/>
+    <ErrorNotice error={catalog.error??error??status.error}/>
     {catalog.loading&&<p role="status">正在读取分片目录</p>}
     <fieldset disabled={busy||!catalog.data}>
       <legend>分片范围</legend>
       <div className="toolbar">
         <button type="button" className="btn btn--sm" onClick={()=>{setShards(datasets.map(d=>d.shard));setBatch(null);}}>选择全部分片</button>
+        <button type="button" className="btn btn--sm" onClick={()=>{setShards(["A","Others"]);setCodes(["23951"]);setSide("primary");setBatch(null);}}>选择首批 A / Others</button>
         <button type="button" className="btn btn--sm" onClick={()=>{setShards([]);setBatch(null);}}>清空选择</button>
         <span>{shards.length} / {datasets.length} 已选</span>
       </div>
@@ -59,7 +108,8 @@ export function AcraBatchPanel() {
             onChange={()=>{setShards(toggle(shards,dataset.shard));setBatch(null);}}/> {dataset.shard}
         </label>)}
       </div>
-      <p>C 分片有历史真实验收。其他分片待核验 Schema 和数据使用权。</p>
+      <p>C 分片有历史真实验收。多分片真实试点范围为 A 和 Others，其余分片可预览规划。</p>
+      {status.data&&<p>数据使用权 · {Object.entries(status.data.rights).map(([shard,state])=>`${shard} ${state==="active"?"有效":"待审阅"}`).join(" / ")}</p>}
     </fieldset>
     <fieldset disabled={busy||!catalog.data}>
       <legend>目标行业（SSIC 2025）</legend>
@@ -82,7 +132,7 @@ export function AcraBatchPanel() {
       <h3>批次预览</h3>
       <p>最多 {batch.worst_case.api} 次 API 请求、{batch.worst_case.files} 次文件 GET，费用上限为 0。</p>
       <p>{batch.daily_balance_verified?<>当前本机 UTC 日账本剩 {batch.remaining_internal_daily_requests} 次。</>
-        :"本机 UTC 日余额未知，以下按内部日上限 6 次估算。"}
+        :"本机 UTC 日余额未知，预览使用当前可验证的规划上限。"}
         {batch.counts.planned} 项可规划，{batch.counts.waiting_budget} 项等待额度。
         {batch.worst_case.full_plan_fits_batch?"":" 所选任务超过本次批次上限。"}</p>
       <details><summary>查看 {batch.tasks.length} 个子任务</summary>
@@ -90,7 +140,30 @@ export function AcraBatchPanel() {
           {item.shard} · {item.code} · {sides[item.side]} · {item.priority} · {item.status==="planned"?"已规划":"等待额度"}
         </li>)}</ul>
       </details>
-      <button type="button" className="btn" disabled>执行批次 · 待扩展授权</button>
+      {owner&&liveSelection&&<>
+        <label>拟审阅内部 UTC 日预算 <input type="number" className="input" min={12} max={30} value={proposedDaily}
+          onChange={event=>setDaily(Number(event.target.value))}/></label>
+        <p>本批最多 {shards.length*6} 次共享请求。预算变更、权利和执行范围由 Owner 在原生窗口审阅。</p>
+        <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||
+          !Number.isInteger(proposedDaily)||proposedDaily<12||proposedDaily>30||proposedDaily-quota.used<shards.length*6}
+          onClick={()=>void run({operation:"acra_collection_start",shards,records,daily:proposedDaily})}>审阅并开始真实批次</button>
+        {quota&&proposedDaily-quota.used<shards.length*6&&<p>拟审阅预算的可用余额不足。</p>}
+      </>}
+      {!liveSelection&&<p>此选择可用于规划，当前真实入口限 A / Others 的主要行业 23951。</p>}
+    </section>}
+    {quota&&<p>内部 UTC 日预算 {quota.maximum} · 已预留 {quota.used} · 剩余 {quota.remaining} · <time dateTime={quota.resets_at}>{new Date(quota.resets_at).toLocaleString("zh-CN")}</time> 重置。官方日额度未知。</p>}
+    {operating&&<p role="status">正在处理原生审阅或运行批次，请勿重复启动。</p>}
+    {outcome&&<p role="status">{outcome}</p>}
+    {live&&<section className="drawer-section" aria-label="ACRA 实际批次">
+      <h3>最近一次真实批次 · {states[live.state]??live.state}</h3>
+      <p>已提交 {live.children.filter(child=>child.committed).length} / {live.children.length} · 共享请求 {live.actual_requests} / {live.maximum_requests} · 费用 {live.actual_cost_microusd/1000000} 美元 · {states[live.completeness]}</p>
+      <p>新增企业 {live.candidate_totals.new} · 重复观察 {live.candidate_totals.duplicate} · 冲突观察 {live.candidate_totals.conflict}</p>
+      <ul>{live.children.map(child=><li key={child.execution_id}>{child.shard} · {states[child.status]??child.status} · 已提交观察 {child.observations} · 请求 {child.requests} · {states[child.completeness]} {child.error&&`· ${errors[child.error]??child.error}`}</li>)}</ul>
+      <div className="toolbar">
+        <button type="button" className="btn" disabled={live.state!=="running"} onClick={()=>control("pause")}>在子任务结束后暂停</button>
+        <button type="button" className="btn" disabled={operating||live.state!=="paused"} onClick={()=>control("resume")}>恢复未开始任务</button>
+        <button type="button" className="btn" disabled={!active} onClick={()=>control("stop")}>停止后续任务</button>
+      </div>
     </section>}
   </section>;
 }

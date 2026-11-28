@@ -216,7 +216,9 @@ class FilteredDownloadClient:
 
             if type(session) is not OfflineAcraTransport or not live_company_only:
                 raise FilteredDownloadError('resource_scope')
-        if live_company_only and ((dataset_id!=DATASET_ID and not fixture_collection)
+        from ...worker.acra_pilot import FilteredDownloadTransport
+        attended=type(session) is FilteredDownloadTransport and session.collection
+        if live_company_only and ((dataset_id!=DATASET_ID and not (fixture_collection or attended))
                                   or min_interval<13 or maximum_requests>7):
             raise FilteredDownloadError('resource_scope')
         self.dataset_id=dataset_id;self.base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset_id}'

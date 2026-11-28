@@ -105,7 +105,9 @@ class AcraProvider:
         selection=spec.acra_selection;dataset=self.store.dataset(selection.shard)
         if type(self.transport) is FilteredDownloadTransport:
             from .acra_pilot import DATASET_ID
-            if (selection.shard,selection.dataset_id,selection.side,selection.code)!=('C',DATASET_ID,'primary','23951') or spec.limits.max_cost_usd!=0:
+            permitted=(self.transport.approval.selection.exact_selection if self.transport.collection
+                       else ('C',DATASET_ID,'primary','23951'))
+            if (selection.shard,selection.dataset_id,selection.side,selection.code)!=permitted or spec.limits.max_cost_usd!=0:
                 raise WorkerError('authorization_scope')
         observed=type(self.transport) is FilteredDownloadTransport and self.transport.observed
         pinned=type(self.transport) is FilteredDownloadTransport and self.transport.pinned

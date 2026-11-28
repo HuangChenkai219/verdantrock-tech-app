@@ -1791,7 +1791,8 @@
         "user:OSS-01.5.2.8",
         "docs/acceptance/oss/OSS-01.5.2.8_ACCEPTANCE_REPORT.md",
         "user:OSS-01.5.2.9",
-        "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -3591,7 +3592,8 @@
         "docs/acceptance/oss/OSS-01.5.2.8_ACCEPTANCE_REPORT.md",
         "user:OSS-01.5.2.9",
         "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/adapter.py"
@@ -3705,24 +3707,28 @@
         "user:OSS-01.5.2.9",
         "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md",
-        "docs/architecture/adr/0008-acra-collection-observed-binding.md"
+        "docs/architecture/adr/0008-acra-collection-observed-binding.md",
+        "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
         "src/verdantrock_leads/b2b_sources/acra/collection_plan.py",
         "src/verdantrock_leads/worker/acra_collection.py",
-        "src/verdantrock_leads/api/acra_candidates.py"
+        "src/verdantrock_leads/api/acra_candidates.py",
+        "src/verdantrock_leads/worker/collection_live.py",
+        "scripts/dev_acra_collection.py"
       ],
       "apis": [
         "GET /v1/acra-batches/catalog",
-        "GET /v1/acra-batches/preview"
+        "GET /v1/acra-batches/preview",
+        "GET /v1/acra-batches/status"
       ],
       "backend_status": "implemented",
       "page": "/leads/tasks",
       "entry": "采集任务 → 采集规划与配置预览 → ACRA 分片范围",
-      "ui_status": "partial",
-      "wiring": "partial",
-      "permission": "SG 当前会话读取规划。合成执行只接受独立离线 Worker 和隔离数据库。实际批量执行待架构、权利、预算和 Owner 授权。",
+      "ui_status": "wired",
+      "wiring": "wired",
+      "permission": "统一 Windows Owner 原生确认；A/Others 显式数据集权利、一次性定向授权、唯一共享账本。",
       "production": "not_authorized",
       "e2e": "partial_historical_native",
       "evidence": [
@@ -3760,9 +3766,14 @@
           "path": "docs/oss/evidence/oss_01_5_03/verification.json",
           "pointer": "/windows/native",
           "value": "PASS"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_03_live/verification.json",
+          "pointer": "/windows/native_start_approved",
+          "value": true
         }
       ],
-      "issue": "27 分片原生规划与预算已验证，合成批次及候选事务通过。正式批量执行待架构、权利和额度审阅。",
+      "issue": "A/Others 试点采用正式原生入口；其他分片保持可规划，待逐数据集核验及准入。真实运行中暂停、恢复、停止待验收。",
       "priority": "P2",
       "task": "采集/规划/补全后续独立子任务"
     },
@@ -7999,7 +8010,8 @@
         "docs/acceptance/platform/PROJECT-CONSOLIDATION-01_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.2.17_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.2.17-RETEST_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py",
@@ -19423,12 +19435,6 @@
       "status": "local_only",
       "note": "Scoped ACRA planning, fixed IPC read routes, live execution disabled."
     },
-    "desktop:885e08f6ada0fda7722f:1": {
-      "signature": "885e08f6ada0fda7722f51b8940276aa75215490ebe500089e8a4f58a0dc0391",
-      "feature": "ACRA-BATCH",
-      "status": "blocked",
-      "note": "Scoped ACRA planning, fixed IPC read routes, live execution disabled."
-    },
     "desktop:a330d629efa4cfac7e5f:1": {
       "signature": "a330d629efa4cfac7e5fa725146e82cd3f3d260ac727b8f18c4f666630ab07be",
       "feature": "ACRA-BATCH",
@@ -19476,6 +19482,42 @@
       "feature": "ACRA-BATCH",
       "status": "local_only",
       "note": "Scoped ACRA planning, fixed IPC read routes, live execution disabled."
+    },
+    "desktop:2c4ed1971741e0609bff:1": {
+      "feature": "ACRA-BATCH",
+      "signature": "2c4ed1971741e0609bffa8d255f4195970d780f091f9f8f1d4fd0961e403ecab",
+      "status": "wired",
+      "note": "Select the fixed A/Others initial scope."
+    },
+    "desktop:6557961e79f05a86d5b3:1": {
+      "feature": "ACRA-BATCH",
+      "signature": "6557961e79f05a86d5b3c54b9a6da02a43f2aeb2dcbb22746bd2015b53662abd",
+      "status": "wired",
+      "note": "Propose a bounded internal day budget for native Owner decision."
+    },
+    "desktop:98c97c24c111671380f1:1": {
+      "feature": "ACRA-BATCH",
+      "signature": "98c97c24c111671380f15502bc9e0a1a0683fa39300607a08d9675abbee80899",
+      "status": "wired",
+      "note": "Open native Owner decision for the exact attended ACRA batch."
+    },
+    "desktop:e03097ebc3684f048915:1": {
+      "feature": "ACRA-BATCH",
+      "signature": "e03097ebc3684f0489156ff0f8e13a6fb6e1ae484e96769ca34ded7363002b25",
+      "status": "partial",
+      "note": "Append pause at child boundary; live transition not exercised."
+    },
+    "desktop:f0b67bb47f30b83ca9f6:1": {
+      "feature": "ACRA-BATCH",
+      "signature": "f0b67bb47f30b83ca9f6a3f65813a0cd8b61a6a56e819e27e8e112a0db2bc204",
+      "status": "partial",
+      "note": "Resume unstarted children under original valid scope; live transition not exercised."
+    },
+    "desktop:ab5fb14e8fd91e343f5a:1": {
+      "feature": "ACRA-BATCH",
+      "signature": "ab5fb14e8fd91e343f5ac0099d865196bd779d5b7761c101b54ad1b42e60d1c9",
+      "status": "partial",
+      "note": "Stop future children, retaining ledger and receipts; live transition not exercised."
     }
   },
   "apis": {
@@ -21129,6 +21171,14 @@
         "WORKER-AUTHORITY"
       ],
       "note": "Read-only planning, exact per-dataset rights review and local budget observation."
+    },
+    "GET /v1/acra-batches/status": {
+      "signature": "c058dce22bfc32cceb7054fd3c82c6f37598a54336a6b9ff11e3b8be90f2eee0",
+      "features": [
+        "ACRA-BATCH",
+        "WORKER-AUTHORITY"
+      ],
+      "note": "Verified Owner reads durable batch and shared usage status without invoking the provider."
     }
   },
   "sources": {
@@ -21350,7 +21400,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "77d3ddaa246f6ea123d7ecdebb2c0296f01339d0a80b8680c5377b26a7833eff",
+      "signature": "f37d9b646e890a5222ef344a2ff681adc689ca0f8af83288fd882633377b6dad",
       "note": "Complete bounded pinned file capture; legacy early header checks and authorization unchanged."
     },
     "src/verdantrock_leads/b2b_sources/acra/metadata_diagnostic.py": {
@@ -21417,7 +21467,7 @@
         "ACRA-BATCH",
         "SOURCE-ACRA"
       ],
-      "signature": "58e1fe59aca52d75f6d986d47dbe29c9ccd745e5376c15ee8073de42386d4d5e",
+      "signature": "4e325b73d1773fb6d1db7a1b299f9c2b16e99f3aff0dfd1169b2a502ade1c864",
       "note": "Explicit observed phase admission for the scoped ACRA C origin. Strict path unchanged."
     },
     "src/verdantrock_leads/b2b_sources/adapter.py": {
@@ -22245,7 +22295,7 @@
         "ACRA-BATCH",
         "WORKER-AUTHORITY"
       ],
-      "signature": "dbb3c8f3266cad63c6d471898d26728bce96ef98f9440fded377b80e9ccbf968",
+      "signature": "ad631c32aa4e7c34143bb3137efe7d9815eb4966e6d3535242c8347d064055b7",
       "note": "Live observed adapter retains the existing single Worker composition root."
     },
     "src/verdantrock_leads/worker/authorization_bridge.py": {
@@ -22276,7 +22326,7 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET"
       ],
-      "signature": "ebd073b47cdf9084b2c453202437ccd553fd39b352a626070ababbb01383956f",
+      "signature": "0a9fdf2b14e143591ea34941d14f3abbb25da564ab2787ad2eb599db61a2cec5",
       "note": "Fixed one-run grant shape for observed mode."
     },
     "src/verdantrock_leads/worker/management.py": {
@@ -22295,7 +22345,7 @@
         "WORKER-AUTHORITY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "8d6259679c5c563aaf98bbf75ebc0b1254d59dfc96312eadf62502a2d18fe78f",
+      "signature": "ba435640472cfede7cadbf85ef3928679b3220483c95523e2d3d8dc0970008c6",
       "note": "Status identifies attended observed execution without changing canonical spending."
     },
     "src/verdantrock_leads/worker/runtime.py": {
@@ -22339,7 +22389,7 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "791185574694e72626c7f782b6712af350b61fe3b343a3e63bdcd6819943c7e1",
+      "signature": "33027c4c6c2fad324b5091f870e894c38d09e8680514ef1e0b4a5d61febde9d3",
       "note": "Claim and authorize the exact directed execution using the audited one-run grant."
     },
     "src/verdantrock_leads/worker/store.py": {
@@ -22423,7 +22473,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "e77572e5ed19df2738483acd08d5ab2dab3337e39092056e0b785ea7b7a90d6d",
+      "signature": "d13fad328b88a508e0f8a514ef94986494c85e96f50eaef08f334b7fe3bd9660",
       "note": "三个固定只读操作。"
     },
     "desktop/src/api/review-flow.ts": {
@@ -23415,7 +23465,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "09d01046554b920d7fceb7b4648a34aedb4a8b667f67886f2b65f1e972de2908",
+      "signature": "b87c9de0403a91008e29caf479e5e4fe07f3b8d47fe4855bb05a642d6dff682c",
       "note": "固定只读动作和预算维度，无 URL 参数入口。"
     },
     "desktop/src-tauri/src/main.rs": {
@@ -25290,7 +25340,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "0d8b49f2a9822351b91127776c1a89406f958f5ae23e3af7421b3073089d6ca7",
+      "signature": "47c54807df5cb61ba24568fc1b5ebc690a63290cb19567299b80c310bd2e9c82",
       "note": "Explicit native command is limited to the fixed DEV_LOCAL host action."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
@@ -26896,7 +26946,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "a214ec37cd6a86a6c756baa9c405453a2d5f5658febbc235a1fedda5b6818a8f",
+      "signature": "bc0bf5e6c8f0b05255b90b8adc7456b53ebae0430ce017f3d9f70245a54db999",
       "note": "Unflagged startup is SAFE_START; normal development Worker requires explicit opt-in."
     },
     "config/windows_dev.json": {
@@ -26904,7 +26954,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "13bb1cd3e73aa87c21a8085503d36075dda29ee357ac8f6dea1d06ea9506eb14",
+      "signature": "40ec2692829ea0f45618dd39003b56da5b89907e24e8bae88e8f189ba289606e",
       "note": "Tracked relative test artifact location and SHA256 for the unified SAFE_START EXE."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -27398,7 +27448,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "Nine exact ACRA C observation fields, no CRM, export or redistribution, base fact allowlist preserved.",
-      "signature": "53cc0527db58204072f8776dc3badc3fcdf93239c9eacd8a78a55f7bf987f2a8"
+      "signature": "cf69d58656e2ed6125df06c45376b348f7ed0bc51327a2c559ec4d0564c279b1"
     },
     "src/verdantrock_leads/worker/acra_pilot.py": {
       "features": [
@@ -27408,7 +27458,7 @@
         "GOVERNANCE-SINGLE-OWNER"
       ],
       "note": "Attended source transport consumes an exact ledger mapping at handoff.",
-      "signature": "32b53f664afa7ca54d1fb71c054885fb597f8908ce9111f96f0a7ecd76f2dab0"
+      "signature": "fbdeb44f069d1ef2d340087ea43386e1e69101e85d66657347e5498e206f2996"
     },
     "scripts/dev_acra_c_readiness.py": {
       "features": [
@@ -27439,7 +27489,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-BATCH"
       ],
-      "signature": "a5286a4d0ce109616e2dfd9ed0df3b25aeb4709ec8a4aafb92d5ed1e91ec3969",
+      "signature": "4959b7d2d5e7532f250d483da6be091ad77916abc30be3a9034717270cd1f5f2",
       "note": "Retain metadata bytes and stop strict discovery before locking a snapshot when the dataset version is missing or the update timestamp is unverified."
     },
     "scripts/dev_acra_c_download.py": {
@@ -27469,7 +27519,7 @@
         "ACRA-FILTERED",
         "SOURCE-ACRA-RECEPTION"
       ],
-      "signature": "e3ba97a8e99169015f54cf9d40032adac5b74c07020618b4b6dab947d9410b1b",
+      "signature": "86a42645fb709811b5007c307f7289ce7d61a6f9705fbf1996649780f10fa6fc",
       "note": "Authenticate expiry before pruning and journal the bound local maintenance result."
     },
     "src/verdantrock_leads/worker/observed_acra.py": {
@@ -27480,7 +27530,7 @@
         "WORKER-AUTHORITY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "a12124d982477506a6d4477a51f777690816963d7da329a8eea8c5f8d7ea5b55",
+      "signature": "a21fc6d12edb2419cd9cee7f22f8ed9d69688a0f74b85708804786f03f4309f7",
       "note": "ACRA C RETEST preserves checkpoint fencing and non-content CSV diagnostics for the original file call."
     },
     "src/verdantrock_leads/b2b_sources/acra/observed_binding.py": {
@@ -27490,7 +27540,7 @@
         "SOURCE-ACRA",
         "WORKER-AUTHORITY"
       ],
-      "signature": "8b7449b92ea8830c55f8de0f2c1dd9683c4c4eb8322fa478003fbbbfb1d9a283",
+      "signature": "41610228f23c8a7e2a567a3726112e8804525c407797cd0eb2285446ac8d85d4",
       "note": "Explicit synthetic ACRA C observation contract; default Worker and official-mode path unchanged."
     },
     "desktop/src/api/AcraCandidatePanel.tsx": {
@@ -27512,7 +27562,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "0040cd0e6dedc2539c5c74a6bc168309c0632cb2d1ae8e881e247f1a9b7ff60c",
+      "signature": "3227e2f8d90d526aa79650d743becc3a3bc6dcef7d9b285d958dcfed899dc1b3",
       "note": "Owner-only candidate surface resolves the audited sidecar seal."
     },
     "src/verdantrock_leads/b2b_sources/acra/candidate_preflight.py": {
@@ -27534,7 +27584,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "f3265fecced193124871a1c1acbfd71eb02eb5f4b2abc0d0e859ad4f1dc8154f",
+      "signature": "ae48ef24859d6587ff795708e8c0274262a8e942146f37e0bf6a62f769ec5cae",
       "note": "Dedicated writes require a matching signed-off store identity. Owner expiry cleanup remains separate."
     },
     "scripts/dev_acra_c_review.py": {
@@ -27561,7 +27611,7 @@
         "SOURCE-COMMERCIAL"
       ],
       "note": "OSS-01.5.2.16 受限 ACRA C；真实授权与传输仍关闭。",
-      "signature": "25c60bf7d87ba925e1b93d8ca3013cfd7bad2e42c96f3ea9a02196599a0e1f50"
+      "signature": "8aa92f5b11eb27df0d823b06ce83df93574081a13bb6d9189c0c5c8fb56d4b97"
     },
     "src/verdantrock_leads/worker/acra_quota.py": {
       "features": [
@@ -27586,7 +27636,7 @@
         "GOVERNANCE-SINGLE-OWNER"
       ],
       "note": "Native rights and single execution decisions are independent.",
-      "signature": "967b0f25d60f3e1dc20107ad8f14dac5dd1d5953e518851ab461a514f0d38758"
+      "signature": "cb9c1328b3186743ef487bd229444046e13cc174e9c80e0db9180dedd84bfb0d"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -27600,7 +27650,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "WORKER-AUTHORITY"
       ],
-      "signature": "dd373b58b9487157187693d59895c82da51554ca211218c81ef4a74f54e2cb95",
+      "signature": "711b42fe3e1b00fbd5e7fe8b37bf8b717d4c2331873d77ff5e50e593f59e9f59",
       "note": "Stable SQLite authority and schema identity permits only the audited isolated pair."
     },
     "src/verdantrock_leads/worker/observed_live.py": {
@@ -27609,7 +27659,7 @@
         "WORKER-AUTHORITY",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "5dc5c8738cdb77285f86bd8c08d1a51478f4a0e6def93b0c649e7785da9c6a70",
+      "signature": "8c4965758564c5d78afce49e15d639a9b41764436c247bb9e83631365c2931a8",
       "note": "One native decision binds the rights revision, exact execution, absolute local targets and canonical budget."
     },
     "desktop/src/api/AcraBatchPanel.tsx": {
@@ -27617,7 +27667,7 @@
         "ACRA-BATCH"
       ],
       "note": "OSS-01.5.3 audited expansion surface.",
-      "signature": "763fe0081aaf4e76aa55c30ed995d54146bdf96a690cd312e3ab34431321cffc"
+      "signature": "03a67aea81a036a23a68cafcd1b2e21e50bd6bc8e4f2a394ebcbe77b94471759"
     },
     "src/verdantrock_leads/b2b_sources/acra/collection_plan.py": {
       "features": [
@@ -27625,7 +27675,7 @@
         "SOURCE-ACRA"
       ],
       "note": "OSS-01.5.3 audited expansion surface.",
-      "signature": "b8f8e7a5539569bd040a5e0c5ecaecb8e9639c20438333a718b3535ca31a38ec"
+      "signature": "177acdac7ca66322bb7b66c5d092deb24579fb9f15a2cb3da7f40c8107b8ec70"
     },
     "src/verdantrock_leads/worker/acra_collection.py": {
       "features": [
@@ -27634,6 +27684,21 @@
       ],
       "note": "OSS-01.5.3 audited expansion surface.",
       "signature": "4825c0f227ddea278e8029fa524f459d6bba7d2198984521a468dfc3e4273fca"
+    },
+    "scripts/dev_acra_collection.py": {
+      "features": [
+        "ACRA-BATCH"
+      ],
+      "signature": "f49af9bc7bc499df4870fb12f1454cfae9f93b3368fc17d51c841402a3d5671b",
+      "note": "Native Owner-bound A/Others pilot; fixed scope and canonical accounting."
+    },
+    "src/verdantrock_leads/worker/collection_live.py": {
+      "features": [
+        "ACRA-BATCH",
+        "WORKER-AUTHORITY"
+      ],
+      "signature": "fd1c7d085a595c6442b693541a4f998597d0fa43e28c2e90c5993b7dadaa3756",
+      "note": "Native Owner-bound A/Others pilot; fixed scope and canonical accounting."
     }
   },
   "requirements": {
@@ -27694,7 +27759,7 @@
         "WORKER-RUNTIME",
         "ACRA-BATCH"
       ],
-      "signature": "581fdc6baa88f3ea29202edf14aee6965bb3804dde948381bf55347f67fe3a79",
+      "signature": "60a37261a1c51d9175c6ff5bb4e47812d7a8428c56206e0490db881376b8e227",
       "note": "2026-10-24 explicitly reviewed product/architecture/roadmap supplement only; preserve accepted ADR bodies and historical evidence; new daily operation capabilities remain missing and unverified; D16 authorization unchanged."
     },
     "docs/architecture/ARCHITECTURE_BASELINE.md": {
@@ -29375,7 +29440,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "8b5e119f3f3022243108d4f74e92dfbf75eae923c0bc68b059310560cf200e54",
+      "signature": "7efe4ddaca85995bf264beb11db12f08f27d38455a8873308d86be845be87b4e",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -31675,8 +31740,18 @@
         "WORKER-AUTHORITY",
         "SOURCE-ACRA"
       ],
-      "note": "Proposed only. Scope, architecture review, isolation and budget conditions.",
-      "signature": "620087af50ed596424daeda26bb08892dc53dec0fcee852cc4d18e34b11399ce"
+      "note": "Accepted pilot architecture; provider authorization remains separately recorded by Owner.",
+      "signature": "8bc80a387528063d32546d6cf47a12c56ec20dfd465a970f66ba9f793f4062b8"
+    },
+    "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "ACRA-BATCH",
+        "ACRA-C-ISOLATED-REVIEW",
+        "SOURCE-ACRA",
+        "WORKER-AUTHORITY"
+      ],
+      "note": "Attended DEV_LOCAL pilot and per-shard evidence; nationwide completeness remains unverified.",
+      "signature": "82fc6eb89342fafb176b727660f1f0dbee173c2efc2a00335b881eb551c26e0b"
     }
   },
   "cli": {

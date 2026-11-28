@@ -165,6 +165,11 @@ class AcraCObservedAuthorization(AcraCDownloadAuthorization):
     version_policy: Literal['discover_then_lock']
 
 
+class AcraCollectionAuthorization(AcraCObservedAuthorization):
+    authorization_id: str = Field(pattern=r'^acra_collection_once_[a-f0-9-]{36}$')
+    maximum_requests_per_day: int = Field(ge=12,le=30)
+
+
 def task_hash(spec:TaskSpec)->str:
     # Preserve pre-M2.1 scope hashes when no provider selection exists.
     excluded={k for k in ('acra_selection','compiled_query','compile_hash') if getattr(spec,k) is None}

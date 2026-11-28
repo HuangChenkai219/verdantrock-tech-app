@@ -33,9 +33,10 @@ def _normalized(name):
     return re.sub(r'[^a-z0-9]', '', name.casefold())
 
 
-def fingerprint_metadata(raw, columns, *, payload=None, digest=signature, profile=None):
+def fingerprint_metadata(raw, columns, *, payload=None, digest=signature, profile=None, dataset=None):
     dataset_id, name, page_order = (
-        (profile.dataset_id, profile.name, profile.page_order) if profile else (DATASET_ID, NAME, PAGE_ORDER)
+        (profile.dataset_id, profile.name, profile.page_order) if profile else
+        (dataset.dataset_id, dataset.name, PAGE_ORDER) if dataset else (DATASET_ID, NAME, PAGE_ORDER)
     )
     if payload is None:
         payload = _strict_json(raw)
@@ -78,6 +79,13 @@ def fingerprint_metadata(raw, columns, *, payload=None, digest=signature, profil
     fields = [dict(source_field=name, metadata_id=selected[name], title=labels[selected[name]],
                    position=order.index(selected[name]), mapping=mappings[selected[name]]) for name in columns]
     page_types={'uen':'Text (UEN)','registration_incorporation_date':'Date (YYYY-MM-DD)'}
+    if dataset and dataset.dataset_id=='d_300ddc8da4e8f7bdc1bfc62d0d99e2e7':
+        # The official Others column legend declares this field as Text.
+        # The CSV parser still verifies the registration date values.
+        page_types['registration_incorporation_date']='Text'
+    if dataset and any(item['mapping'].get('dataType')!=page_types.get(item['source_field'],'Text')
+                       for item in fields):
+        raise ValueError('metadata_projected_types_missing')
     if any(type(item['mapping'].get('dataType')) is not int
            and item['mapping'].get('dataType')!=page_types.get(item['source_field'],'Text') for item in fields):
         raise ValueError('metadata_projected_types_missing')

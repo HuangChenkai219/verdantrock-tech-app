@@ -20,9 +20,12 @@ PREFIX = 'acra_c_observed_'
 
 
 def unfinished_execution(con):
-    return con.execute("""SELECT id FROM worker_runs WHERE substr(authorization_id,1,?)=?
+    from .collection_live import PREFIX as COLLECTION_PREFIX
+
+    return con.execute("""SELECT id FROM worker_runs
+        WHERE (substr(authorization_id,1,?)=? OR substr(authorization_id,1,?)=?)
         AND (external_pending=1 OR status IN ('queued','running','needs_reconciliation'))
-        ORDER BY created_at DESC LIMIT 1""",(len(PREFIX),PREFIX)).fetchone()
+        ORDER BY created_at DESC LIMIT 1""",(len(PREFIX),PREFIX,len(COLLECTION_PREFIX),COLLECTION_PREFIX)).fetchone()
 
 
 def preview(registry, now):

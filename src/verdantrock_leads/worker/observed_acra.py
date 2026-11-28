@@ -24,6 +24,7 @@ from ..b2b_sources.acra.version_binding import authorize_versions, reserve_versi
 from ..lead_collection.contracts import stable_id
 from .acra_pilot import LIMITS, PILOT_CANDIDATE_DB, PILOT_PROTOCOL_DB
 from .acra_quota import AcraCQuota
+from .collection_live import LiveCollectionScope, MODE as LIVE_COLLECTION_MODE
 from .contracts import TaskSpec, WorkerError
 from .provider_accounting import RequestAuthority
 from .runtime import ResultEnvelope
@@ -77,14 +78,19 @@ class ObservedPilot:
     expires_at: datetime
     rights_revision_id: str | None = None
     approved_owner_scope: str | None = None
-    collection: CollectionExecutionScope | None = None
+    collection: CollectionExecutionScope | LiveCollectionScope | None = None
 
     def __post_init__(self):
-        if self.collection and (self.live or self.rights_revision_id is not None):
+        if isinstance(self.collection, LiveCollectionScope):
+            if not self.live or not self.rights_revision_id:
+                raise WorkerError('authorization_scope')
+        elif self.collection and (self.live or self.rights_revision_id is not None):
             raise WorkerError('real_network_disabled')
 
     @property
     def mode(self):
+        if self.live and self.collection:
+            return LIVE_COLLECTION_MODE
         return COLLECTION_MODE if self.collection else MODE
 
     @property
@@ -125,7 +131,7 @@ class ObservedPilot:
                     filters=['23951','Local Company','Live Company'], limits=LIMITS,
                     candidate_storage='isolated_dev_local' if self.live else 'fixture_only')
         if self.collection:
-            value.update(dataset_id=self.selection[1], columns=list(self.collection.schema_profile.columns),
+            value.update(dataset_id=self.selection[1], columns=list(self.collection.wire_columns),
                          filters={COLUMNS[index]: expected for index,expected in self.collection.row_filters.items()},
                          limits={**LIMITS,'rows':self.maximum_records},
                          collection=self.collection.model_dump(mode='json'))
@@ -204,14 +210,16 @@ class ObservedExecution:
         self.clock = context.service.clock
         self.identity = context.execution_id
         self.rights = CandidateObservationRights.model_validate_json(self.pilot.rights_json,
-            context={'fixture_dataset': self.dataset_id} if self.collection else None)
+            context={'expected_dataset': self.dataset_id} if self.collection else None)
         self.rights_registry = adapter.observed_rights_registry
         self.scope = self.pilot.scope()
         self.owner_hash = self.pilot.seal
         self.store = BatchStore(adapter.store.path)
         self.child = CHILD_PREFIX+stable_id(self.mode,context.service.authority_id,self.identity)
         self.authority = ObservedRequestAuthority(self,self.store,self.child)
-        self.authority.quota = AcraCQuota(self.collection.fixture_daily_budget) if self.collection else AcraCQuota()
+        daily=(self.collection.daily_requests if self.pilot.live else self.collection.fixture_daily_budget
+               ) if self.collection else 6
+        self.authority.quota = AcraCQuota(daily)
         self.store.request_authority = self.authority
         self.config = adapter.config.model_copy(update=dict(max_tasks=1,max_requests=6,max_polls_per_task=2,
             max_download_bytes=LIMITS['bytes'],max_records_per_task=self.pilot.maximum_records,min_interval_seconds=13))
@@ -226,9 +234,9 @@ class ObservedExecution:
             raise WorkerError('real_network_disabled')
         self.client = FilteredDownloadClient(reserve=self.reserve,finish=self.finish,session=adapter.transport,
             dataset_id=self.dataset_id,side=side,code=code,maximum_requests=6,
-            columns=dict(zip(CANDIDATE_COLUMNS, self.collection.schema_profile.columns, strict=True)) if self.collection else None,
+            columns=dict(zip(CANDIDATE_COLUMNS, self.collection.wire_columns, strict=True)) if self.collection else None,
             maximum_polls=2,maximum_bytes=LIMITS['bytes'],min_interval=13,sleeper=self.delay,live_company_only=True,
-            fixture_collection=self.collection is not None)
+            fixture_collection=self.collection is not None and not self.pilot.live)
 
     def delay(self, seconds):
         if self.adapter.observed_delay:
@@ -375,7 +383,10 @@ class ObservedExecution:
         self.check_scope()
         horizons=self.retention_deadlines(self.clock())
         try:
-            proof=observe(raw,profile=self.collection.schema_profile if self.collection else None)
+            if self.collection and self.pilot.live:
+                proof=observe(raw,dataset=self.collection.dataset)
+            else:
+                proof=observe(raw,profile=self.collection.schema_profile if self.collection else None)
         except (ValueError, UnicodeError, RecursionError, TypeError) as error:
             # Bound the diagnostic vocabulary, never put raw provider values in logs.
             reason=getattr(error,'code',str(error))
@@ -458,7 +469,7 @@ class ObservedExecution:
         if not usage:raise WorkerError('unsafe_resume')
         before=self.metadata(BEFORE)['proof']
         structure=inspect_csv_structure(raw,COLUMNS,LIMITS['bytes'],self.pilot.maximum_records,
-            wire_columns=self.collection.schema_profile.columns if self.collection else None,
+            wire_columns=self.collection.wire_columns if self.collection else None,
             media=response['content_type'],encoding=response['content_encoding'])
         sha=sha256(raw).hexdigest()
         diagnostic=dict(csv_structure=structure,raw_sha256=sha,file_bytes=len(raw))
@@ -491,9 +502,11 @@ class ObservedExecution:
         filters=self.collection.row_filters if self.collection else None
         rows=validate_rows(raw,list(COLUMNS),LIMITS['bytes'],self.pilot.maximum_records,
                            media=proof['content_type'],encoding=proof['content_encoding'],
-                           allow_missing_secondary_markers=self.collection.schema_profile.allow_known_secondary_markers
-                           if self.collection else True, line_numbers=line_numbers,filters=filters,
-                           wire_columns=self.collection.schema_profile.columns if self.collection else None)
+                           allow_missing_secondary_markers=(
+                               self.collection.schema_profile.allow_known_secondary_markers
+                               if self.collection and not self.pilot.live else True),
+                           line_numbers=line_numbers,filters=filters,
+                           wire_columns=self.collection.wire_columns if self.collection else None)
         require_screened_rows(rows,ssic_rules=self.adapter.legacy.ssic.versions[self.config.ssic_version],
                               line_numbers=line_numbers,
                               fixed_values={COLUMNS[index]: value for index,value in filters.items()} if filters else None)
@@ -556,9 +569,16 @@ class ObservedExecution:
 
         try:
             registry=self.rights_registry
+            if self.collection and self.pilot.live:
+                from .collection_live import CollectionRightsAccess
+
+                access=CollectionRightsAccess(self.adapter.transport.approval.registry)
+                require=access.require
+            else:
+                require=(lambda revision:registry.require(revision).revision_id) if registry else None
             store=CandidateStore(self.adapter.database,clock=self.clock,
                 observed_seal=self.adapter.observed_store_seal if self.pilot.live else None,
-                require_revision=(lambda revision:registry.require(revision).revision_id) if registry else None)
+                require_revision=require)
             if not store.installed():
                 with self.context.service.store.connect() as con:
                     intended=con.execute("SELECT 1 FROM worker_steps WHERE run_id=? AND step_key LIKE 'candidate-intent:%'",

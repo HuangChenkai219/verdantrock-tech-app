@@ -29,8 +29,11 @@ def describe(candidate, protocol, authority):
     with closing(sqlite3.connect(protocol.as_uri()+'?mode=ro',uri=True)) as db:
         revision=db.execute('SELECT version_num FROM alembic_version').fetchall()
         catalog=db.execute('SELECT dataset_id,shard,enabled,synthetic,origin,name FROM datasets').fetchall()
-        if revision!=[('acra_batch0003',)] or catalog!=[
-                (DATASET_ID,'C',0,0,'official_page',"ACRA Information on Corporate Entities ('C')")]:
+        from ...worker.collection_live import pilot_datasets
+
+        required=(DATASET_ID,'C',0,0,'official_page',"ACRA Information on Corporate Entities ('C')")
+        supported={required,*((d.dataset_id,d.shard,0,0,'official_page',d.name) for d in pilot_datasets())}
+        if revision!=[('acra_batch0003',)] or required not in catalog or set(catalog)-supported:
             raise ValueError('acra_review_binding_mismatch')
         return dict(candidate_schema=candidate_schema,protocol_schema=schema_hash(db),candidate_authority=authority)
 

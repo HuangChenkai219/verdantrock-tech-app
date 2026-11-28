@@ -30,6 +30,7 @@ def pinned_receipt_detail(con, identity, scope):
 
 def status(service,identity):
     from .observed_live import PREFIX
+    from .collection_live import PREFIX as COLLECTION_PREFIX
     with service.store.connect() as con:
         run=con.execute('SELECT status,external_pending,authorization_id FROM worker_runs WHERE id=?',(identity,)).fetchone()
         if not run:raise WorkerError('not_found')
@@ -39,9 +40,11 @@ def status(service,identity):
         rows=con.execute('SELECT * FROM worker_provider_calls WHERE run_id=?',(identity,)).fetchall()
         used=con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(identity,)).fetchone()[0]
         prior=con.execute("SELECT count(*) FROM provider_usage WHERE run_id=? AND operation='acra_c_metadata_discovery'",(identity,)).fetchone()[0]
-    observed=str(run['authorization_id']).startswith(PREFIX)
+    collection=str(run['authorization_id']).startswith(COLLECTION_PREFIX)
+    observed=collection or str(run['authorization_id']).startswith(PREFIX)
     real=observed or str(run['authorization_id']).startswith('acra_c_download_')
-    mode='observed_acra_c_protocol' if observed else 'pinned_acra_c_protocol' if real else 'isolated_acra_protocol'
+    mode=('observed_acra_collection_protocol' if collection else 'observed_acra_c_protocol' if observed
+          else 'pinned_acra_c_protocol' if real else 'isolated_acra_protocol')
     return dict(execution_mode=mode,synthetic=not real,real_network_enabled=False,
         budget_authority='worker_usage_ledger',child_authorization_id=binding['child_authorization_id'],
         canonical_reservations=used,mapped_calls=len(rows),mirrored_calls=sum(r['status']!='reserved' for r in rows),

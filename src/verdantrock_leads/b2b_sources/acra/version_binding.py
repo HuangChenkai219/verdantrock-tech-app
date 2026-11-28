@@ -100,7 +100,8 @@ def authorize_versions(store, config, authorization, *, synthetic=False, pilot_b
     if pinned and (not pilot_bound or not auth.live_company_only or not auth.authorization_id.startswith('acra_batch_worker_')
                    or auth.maximum_requests!=5 or auth.maximum_requests_per_task!=5):
         raise ValueError('pinned_download_authorization_scope')
-    expected_choices = [fixture_collection.exact_selection] if fixture_collection else [('C',DATASET_ID,'primary','23951')]
+    collection = authority.execution.collection if observed else fixture_collection
+    expected_choices = [collection.exact_selection] if collection else [('C',DATASET_ID,'primary','23951')]
     if auth.live_company_only and (not (synthetic or pilot_bound) or choices != expected_choices
             or auth.maximum_requests>7 or auth.maximum_records_per_task>20 or config.min_interval_seconds<13):
         raise ValueError('fixed_c_pilot_scope')

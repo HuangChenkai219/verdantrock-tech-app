@@ -1,0 +1,289 @@
+{
+  "task": "OSS-01.5.3-LIVE",
+  "verdict": "CONDITIONAL",
+  "architecture": {
+    "ADR-0008": "Accepted"
+  },
+  "catalog": {
+    "registered": 27,
+    "historical_live": [
+      "C"
+    ],
+    "pilot_scope": [
+      "A",
+      "Others"
+    ],
+    "nationwide_completeness": "NOT_EVALUATED"
+  },
+  "rights": {
+    "active": {
+      "A": true,
+      "Others": true,
+      "C": true
+    },
+    "region": "CN",
+    "local_only": true,
+    "initial_dialog_persisted": false,
+    "approved_batch_policy": {
+      "daily_before": 6,
+      "daily_after": 30,
+      "initial_batch_maximum": 12,
+      "zero_cost": true
+    }
+  },
+  "live": {
+    "initial_batch": {
+      "state": "partial",
+      "children": [
+        {
+          "shard": "A",
+          "status": "completed",
+          "error": null,
+          "committed": true,
+          "observations": 1,
+          "quality": {
+            "conflict": 0,
+            "duplicate": 0,
+            "new": 1,
+            "updated": 0
+          },
+          "requests": 5,
+          "settled": 5,
+          "completeness": "UNKNOWN",
+          "metadata": {
+            "observe_before": {
+              "check": "validated",
+              "columns": 53
+            },
+            "observe_after": {
+              "check": "validated",
+              "columns": 53
+            }
+          },
+          "http": [
+            {
+              "operation": "acra_metadata",
+              "status": "ok",
+              "http": 200
+            },
+            {
+              "operation": "acra_initiate_download",
+              "status": "ok",
+              "http": 201
+            },
+            {
+              "operation": "acra_poll_download",
+              "status": "ok",
+              "http": 201
+            },
+            {
+              "operation": "acra_download_file",
+              "status": "ok",
+              "http": 200
+            },
+            {
+              "operation": "acra_metadata",
+              "status": "ok",
+              "http": 200
+            }
+          ],
+          "intervals_ok": true,
+          "snapshot": "observed_metadata_stable",
+          "source_receipt": true
+        },
+        {
+          "shard": "Others",
+          "status": "blocked",
+          "error": "metadata_projected_types_missing",
+          "committed": false,
+          "observations": 0,
+          "quality": {},
+          "requests": 1,
+          "settled": 1,
+          "completeness": "UNKNOWN",
+          "metadata": {
+            "observe_before": {
+              "check": "metadata_projected_types_missing",
+              "columns": null
+            }
+          },
+          "http": [
+            {
+              "operation": "acra_metadata",
+              "status": "ok",
+              "http": 200
+            }
+          ],
+          "intervals_ok": true,
+          "snapshot": null,
+          "source_receipt": false
+        }
+      ],
+      "maximum_requests": 12,
+      "actual_requests": 6,
+      "actual_cost_microusd": 0,
+      "candidate_totals": {
+        "new": 1,
+        "duplicate": 0,
+        "conflict": 0,
+        "updated": 0
+      },
+      "completeness": "PARTIAL"
+    },
+    "others_retest": {
+      "state": "needs_reconciliation",
+      "children": [
+        {
+          "shard": "Others",
+          "status": "needs_reconciliation",
+          "error": "unsafe_resume",
+          "committed": false,
+          "observations": 0,
+          "quality": {},
+          "requests": 4,
+          "settled": 3,
+          "completeness": "UNKNOWN",
+          "metadata": {
+            "observe_before": {
+              "check": "validated",
+              "columns": 53
+            }
+          },
+          "http": [
+            {
+              "operation": "acra_metadata",
+              "status": "ok",
+              "http": 200
+            },
+            {
+              "operation": "acra_initiate_download",
+              "status": "ok",
+              "http": 201
+            },
+            {
+              "operation": "acra_poll_download",
+              "status": "ok",
+              "http": 201
+            },
+            {
+              "operation": "acra_download_file",
+              "status": "network_error",
+              "http": null
+            }
+          ],
+          "diagnostics": [
+            {
+              "operation": "download_file",
+              "keys": [
+                "category",
+                "diagnostic_kind",
+                "evidence",
+                "file_fence",
+                "http_response_received",
+                "http_status",
+                "os_error_code",
+                "stage"
+              ],
+              "summary": {
+                "diagnostic_kind": "network_transport",
+                "category": "read_timeout",
+                "stage": "read",
+                "evidence": [
+                  "read_timeout_type"
+                ],
+                "os_error_code": null,
+                "http_status": null,
+                "http_response_received": false
+              }
+            }
+          ],
+          "intervals_ok": true,
+          "snapshot": null,
+          "source_receipt": false
+        }
+      ],
+      "maximum_requests": 6,
+      "actual_requests": 4,
+      "actual_cost_microusd": 0,
+      "candidate_totals": {
+        "new": 0,
+        "duplicate": 0,
+        "conflict": 0,
+        "updated": 0
+      },
+      "completeness": "UNKNOWN"
+    },
+    "current_daily": {
+      "maximum": 30,
+      "used": 15,
+      "remaining": 15,
+      "reset": "2026-11-29T00:00:00+00:00"
+    },
+    "candidate_reviews_added": 1,
+    "formal_or_crm_writes": 0,
+    "scheduler_started": false,
+    "global_recover_executed": false
+  },
+  "windows": {
+    "native_start_approved": true,
+    "native_build": "PASS",
+    "safe_start": "WORKER_DISABLED",
+    "real_lifecycle_pause_resume_stop": "NOT_EVALUATED",
+    "restart": {
+      "reopened_via_safe_start_launcher": true,
+      "owner_session_reused": true,
+      "latest_batch_read_from_native_window": "needs_reconciliation",
+      "others_file_attempt_not_resent_on_restart": true,
+      "a_candidates_visible_after_shard_filter": 1,
+      "a_review_result_visible_after_restart": true
+    }
+  },
+  "history_preserved": {
+    "prior_usage": true,
+    "prior_runs": true,
+    "candidate_receipts": true,
+    "reviews": true,
+    "formal": true,
+    "osm": true,
+    "historical_acra": true,
+    "crm": true
+  },
+  "runtime": {
+    "startup": "SAFE_START",
+    "worker": "WORKER_DISABLED",
+    "scheduler": false,
+    "default_network": false,
+    "stores": {
+      "candidate": {
+        "revision": "acra_candidate0001",
+        "check": "ok"
+      },
+      "protocol": {
+        "revision": "acra_batch0003",
+        "check": "ok"
+      }
+    }
+  },
+  "tests": {
+    "core": {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "others_mapping": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "latest_isolated_lifecycle": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "rust": 53,
+    "node": 14
+  }
+}

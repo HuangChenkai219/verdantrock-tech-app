@@ -208,6 +208,14 @@ class CollectionExecutionScope(SafeModel):
     def row_filters(self):
         return {2: 'Local Company', 3: 'Live Company', 5 if self.side == 'primary' else 7: self.code}
 
+    @property
+    def dataset(self):
+        return self.schema_profile.dataset
+
+    @property
+    def wire_columns(self):
+        return self.schema_profile.columns
+
 
 class DatasetRightsProposal(SafeModel):
     """One explicit dataset review item, with technical and legal evidence separated."""

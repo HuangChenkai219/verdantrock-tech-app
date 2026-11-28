@@ -1,6 +1,6 @@
 """Fixed, local candidate review surface, separate from source and CRM commands."""
 from contextlib import closing
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
 from typing import Annotated, Literal
@@ -18,6 +18,9 @@ from ..b2b_sources.acra.batch import BatchStore
 from ..b2b_sources.acra.collection_plan import BatchLimits, BatchSelection, industry_profiles, load_catalog, review_group
 from ..lead_collection.router import CountrySourceRouter
 from ..worker.acra_quota import AcraCQuota
+from ..worker.collection_live import pilot_datasets, policy, summary
+from ..worker.contracts import WorkerError
+from ..worker.service import WorkerService
 
 
 class CandidateReview(SafeModel):
@@ -55,17 +58,21 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
         except ValueError:
             raise ApiError('invalid_batch_selection',422) from None
         used=None
+        maximum=6
         if verified_owner_session:
             workspace=app.state.settings.isolated_root.resolve()
             worker=(workspace/'worker.sqlite3').resolve()
+            registry=candidate_stores.get('rights_registry') if candidate_stores else None
             if worker.parent==workspace and worker.is_file():
                 try:
+                    if registry:
+                        maximum=policy(registry)
                     with closing(sqlite3.connect(worker.as_uri()+'?mode=ro',uri=True)) as con:
-                        used,_=AcraCQuota().day_usage(con,datetime.now(timezone.utc))
-                except (sqlite3.Error,OSError):
+                        used,_=AcraCQuota(maximum).day_usage(con,datetime.now(timezone.utc))
+                except (WorkerError,sqlite3.Error,OSError):
                     pass
         try:
-            limits=BatchLimits(records_per_task=records,
+            limits=BatchLimits(records_per_task=records,requests_per_day=maximum,
                                requests_already_reserved=min(used,600) if used is not None else 0)
             result=CountrySourceRouter.plan_acra_batch(directory,selection,limits,uuid4())
             registry=candidate_stores.get('rights_registry') if verified_owner_session and candidate_stores else None
@@ -82,6 +89,38 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             'remaining_internal_daily_requests':max(0, limits.requests_per_day-used) if used is not None else None,
             'rights_review':review})
 
+    @app.get('/v1/acra-batches/status')
+    def acra_batch_status(request:Request, principal=read):
+        planning_config(principal)
+        registry=candidate_stores.get('rights_registry') if candidate_stores else None
+        if not verified_owner_session or not registry or principal.role!='admin':
+            raise ApiError('acra_candidate_review_forbidden',403)
+        workspace=app.state.settings.isolated_root.resolve()
+        worker=(workspace/'worker.sqlite3').resolve()
+        if worker.parent!=workspace or not worker.is_file():
+            raise ApiError('candidate_store_unavailable',503)
+        try:
+            maximum=policy(registry)
+            now=datetime.now(timezone.utc)
+            service=WorkerService(worker)
+            if service.authority_id!=registry.binding['worker_authority']:
+                raise WorkerError('authorization_scope')
+            with closing(sqlite3.connect(worker.as_uri()+'?mode=ro',uri=True)) as con:
+                used,_=AcraCQuota(maximum).day_usage(con,now)
+            rights={}
+            for dataset in pilot_datasets():
+                try:
+                    registry.for_dataset(dataset).require()
+                    rights[dataset.shard]='active'
+                except RightsError:
+                    rights[dataset.shard]='review_required'
+            batch=summary(registry,service,CandidateStore(candidate_stores['candidate']))
+        except (WorkerError,RightsError,sqlite3.Error,OSError,ValueError):
+            raise ApiError('candidate_store_unavailable',503) from None
+        return ok(request,dict(batch=batch,rights=rights,internal_daily=dict(maximum=maximum,used=used,
+            remaining=max(0,maximum-used),resets_at=(now.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)).isoformat()),
+            windows=dict(per_10_seconds=2,per_60_seconds=5,minimum_interval_seconds=13),official_daily='unknown'))
+
     @app.middleware('http')
     async def acra_no_cache(request, call_next):
         response = await call_next(request)
@@ -97,15 +136,17 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
         registry=candidate_stores.get('rights_registry') if candidate_stores else None
         options={}
         if registry:
-            def require_revision(revision):
-                return registry.require(revision).revision_id
+            from ..worker.collection_live import CollectionRightsAccess
+
+            access=CollectionRightsAccess(registry)
             if not maintenance:
                 try:
-                    require_revision(None)
+                    access.require()
                 except RightsError:
                     if content:raise ApiError('acra_candidate_rights_unverified',403) from None
                     return None
-            options['require_revision']=require_revision
+            options['require_revision']=access.require
+            options['admitted_revisions']=access.current
         if candidate_stores and registry and candidate_stores.get('provisioned_hashes'):
             from ..worker.observed_live import approved_store_seal
             try:

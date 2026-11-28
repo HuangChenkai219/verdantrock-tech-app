@@ -91,6 +91,9 @@ def prune_expired(protocol_path, *, now=None):
         raise CleanupRejected('unsafe_evidence_directory', count) from None
     if not directory.exists():
         return count
+    from ...worker.collection_live import pilot_datasets
+
+    admitted={DATASET_ID,*(dataset.dataset_id for dataset in pilot_datasets())}
     try:
         for path in sorted(directory.iterdir()):
             if not path.name.endswith(SUFFIX):
@@ -105,7 +108,7 @@ def prune_expired(protocol_path, *, now=None):
                 with checked_path(path).open('rb') as stream:
                     observed = os.fstat(stream.fileno())
                     manifest, header, deadline = _read_header(stream)
-                    if manifest['execution_id'] != identity or manifest['dataset_id'] != DATASET_ID:
+                    if manifest['execution_id'] != identity or manifest['dataset_id'] not in admitted:
                         raise ValueError
                     if deadline > now:
                         continue

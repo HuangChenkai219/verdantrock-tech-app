@@ -18,6 +18,7 @@ export type BudgetDimension = 'company'|'provider'|'account'|'dataset'|'country'
 export type ReadRequest =
   | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string}
   | {operation:"acra_batch_catalog"}
+  | {operation:"acra_batch_status"}
   | {operation:"acra_batch_preview";shards:string[];codes:string[];selection:"primary"|"secondary"|"either";records:number}
   | {operation:"acra_candidate";id:string}
   | {operation:"acra_candidate_review_receipt";id:string;operation_id:string}
