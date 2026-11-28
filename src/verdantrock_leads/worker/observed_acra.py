@@ -13,7 +13,7 @@ from ..b2b_sources.acra.content_screening import require_screened_rows
 from ..b2b_sources.acra.filtered_transport import DATASET_ID, FilteredDownloadClient, FilteredDownloadError
 from ..b2b_sources.acra.observed_binding import COLUMNS, MODE, ObservedSnapshot, compare_observations, digest, observe
 from ..b2b_sources.acra.pilot_rights import CandidateObservationRights
-from ..b2b_sources.acra.pinned_csv import CsvRejected, validate_rows
+from ..b2b_sources.acra.pinned_csv import CsvRejected, inspect_csv_structure, validate_rows
 from ..b2b_sources.acra.pinned_csv_evidence import read_observed_response, retain_response
 from ..b2b_sources.acra.rights_revisions import RightsError
 from ..b2b_sources.acra.version_binding import authorize_versions, reserve_version_call
@@ -312,7 +312,7 @@ class ObservedExecution:
         self.check_scope()
         with self.store.connect(write=True) as con:
             saved=con.execute('SELECT diagnostic_json FROM calls WHERE id=? AND grant_id=?',(self.ticket,self.child)).fetchone()
-            if marker.keys() & {'file_rejected'}:
+            if 'csv_structure' in marker:
                 marker=json.loads(saved[0] or '{}') | marker
             con.execute('UPDATE calls SET diagnostic_json=? WHERE id=? AND grant_id=?',
                         (encoded(marker),self.ticket,self.child))
@@ -413,21 +413,25 @@ class ObservedExecution:
 
     def capture(self, raw, response):
         self.check_scope()
-        sha=sha256(raw).hexdigest()
         with self.context.service.store.connect() as con:
             usage=con.execute('SELECT usage_id FROM worker_provider_calls WHERE acra_call_id=? AND run_id=?',
                               (self.ticket,self.identity)).fetchone()
         if not usage:raise WorkerError('unsafe_resume')
         before=self.metadata(BEFORE)['proof']
+        structure=inspect_csv_structure(raw,COLUMNS,LIMITS['bytes'],LIMITS['rows'],
+            media=response['content_type'],encoding=response['content_encoding'])
+        sha=sha256(raw).hexdigest()
+        diagnostic=dict(csv_structure=structure,raw_sha256=sha,file_bytes=len(raw))
         try:
             self.screen_csv(raw,response)
         except FilteredDownloadError as error:
-            diagnostic=dict(file_rejected=error.code,raw_sha256=sha,file_bytes=len(raw))
+            diagnostic['file_rejected']=error.code
             if isinstance(error,CsvRejected):
-                diagnostic['rejection']={key:error.rejection[key] for key in
-                    ('stage','line','field','actual_fields','expected_fields')}
+                diagnostic['rejection']={key:value for key,value in error.rejection.items() if key in
+                    {'stage','line','field','actual_fields','expected_fields','value_shape','secondary_pair_missing','reason'}}
             self.mark(**diagnostic)
             raise
+        self.mark(**diagnostic)
         # The evidence wrapper binds its manifest to the first observation, not the final snapshot.
         pre_id=stable_id(MODE,'before',self.identity)
         received_at=self.clock()
@@ -443,10 +447,12 @@ class ObservedExecution:
              'fencing_generation':sha256(self.context.token.encode()).hexdigest()},raw,clock=self.clock)
 
     def screen_csv(self, raw, proof):
+        line_numbers=[]
         rows=validate_rows(raw,list(COLUMNS),LIMITS['bytes'],LIMITS['rows'],
                            media=proof['content_type'],encoding=proof['content_encoding'],
-                           allow_missing_secondary_markers=True)
-        require_screened_rows(rows,ssic_rules=self.adapter.legacy.ssic.versions[self.config.ssic_version])
+                           allow_missing_secondary_markers=True,line_numbers=line_numbers)
+        require_screened_rows(rows,ssic_rules=self.adapter.legacy.ssic.versions[self.config.ssic_version],
+                              line_numbers=line_numbers)
         return rows
 
     def checkpoint_file(self):

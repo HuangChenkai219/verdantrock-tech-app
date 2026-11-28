@@ -6,7 +6,7 @@ by name nor establish third-party rights, ownership or current industry activity
 import re
 from unicodedata import category, normalize
 
-from .pinned_csv import COLUMNS, FILTERS, CsvRejected
+from .pinned_csv import COLUMNS, FILTERS, CsvRejected, csv_value_shape
 from .ssic import normalized
 
 
@@ -98,15 +98,19 @@ def screen_value(field, value, *, ssic_code=None, ssic_rules=None):
     return PASS, None
 
 
-def require_screened_rows(rows, *, ssic_rules=None):
+def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None):
     """Reject the whole projection if a value is unapproved or unresolved."""
     def reject(outcome, reason, field=None):
         code = 'content_out_of_scope' if outcome == OUT_OF_SCOPE else 'content_review_required'
-        error = CsvRejected(code, 'content_screening', field=field)
+        error = CsvRejected(code, 'content_screening', field=field,
+                            line=line_numbers[index] if line_numbers is not None else None,
+                            count=len(row))
         error.rejection['reason'] = reason
+        if field is not None and isinstance(row[field], str):
+            error.rejection['value_shape'] = csv_value_shape(field, row[field])
         raise error
 
-    for row in rows:
+    for index, row in enumerate(rows):
         if row.keys() != set(COLUMNS):
             reject(OUT_OF_SCOPE, 'unapproved_projection')
         for field in COLUMNS:

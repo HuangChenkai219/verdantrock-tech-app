@@ -6311,8 +6311,8 @@
         "SOURCE-ACRA-RECEPTION",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "d3c41a39f4e8e0f886671ac9e178830cc28371fcf0474de8fef4dd1ba0ac722b",
-      "note": "The observed mode validates optional secondary SSIC pairs and fixed non-content diagnostics."
+      "signature": "8d1e651e1ad3a8aa5f3de83f2dd86b84fb321c953527473062e4d68d72219359",
+      "note": "ACRA C RETEST bounded CSV structural counts and field shape; approved projection and filters preserved."
     },
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv_evidence.py": {
       "features": [
@@ -6331,8 +6331,8 @@
         "WORKER-AUTHORITY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "3e3cfce4c5b3349054caf73b40cd68022e8ef7a241b0c1c9a54f430199c6ae4e",
-      "note": "Existing two-observation, evidence and receipt flow distinguishes attended and fixture runs."
+      "signature": "6d0f629ac9865a0410b356384d343ee9c943f2088eb2b50cbdf445b688a272b9",
+      "note": "ACRA C RETEST preserves checkpoint fencing and non-content CSV diagnostics for the original file call."
     },
     "src/verdantrock_leads/b2b_sources/acra/observed_binding.py": {
       "features": [
@@ -6399,8 +6399,8 @@
         "ACRA-C-ISOLATED-REVIEW",
         "SOURCE-ACRA"
       ],
-      "note": "OSS-01.5.2.16 受限 ACRA C；真实授权与传输仍关闭。",
-      "signature": "a34a2823abba76cfd00b23474b6f3bcd8d3b70fd3f89103d006a97630458329b"
+      "note": "ACRA C RETEST records only source line, field shape and fixed screening classification.",
+      "signature": "8d59b95e238624a7c9bed2c8b1982301bf96dc339729ae03f5776adf1dd529cf"
     },
     "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py": {
       "features": [
@@ -8199,7 +8199,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "f13227d37e0b9ef8cc5884570e96ca79ab3cda1d9c21d64bac398b97235e9061",
+      "signature": "17598651d3e80ac46bc6053b7782b3a31d0065afb28eaa637893451ce3da7ec5",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -10474,6 +10474,15 @@
         "GOVERNANCE-SINGLE-OWNER"
       ],
       "note": "真实权利、执行、账本和文件拒绝的阶段证据。"
+    },
+    "docs/acceptance/oss/OSS-01.5.2.17-RETEST_ACCEPTANCE_REPORT.md": {
+      "signature": "4a3740360435ec6cd2990cdaf8b2e1b6de462f1d4d519e8ea561d6cb81991ca2",
+      "features": [
+        "ACRA-C-ISOLATED-REVIEW",
+        "SOURCE-ACRA",
+        "WORKER-AUTHORITY"
+      ],
+      "note": "Independent retest; bounded CSV diagnostics and current single-run grant state."
     }
   },
   "symbols": {
@@ -13360,22 +13369,32 @@
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv.py": [
       {
         "name": "CsvRejected",
-        "line": 24,
+        "line": 25,
         "kind": "ClassDef"
       },
       {
         "name": "validate_capture_projection",
-        "line": 68,
+        "line": 83,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "inspect_csv_structure",
+        "line": 89,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "csv_value_shape",
+        "line": 101,
         "kind": "FunctionDef"
       },
       {
         "name": "validate_rows",
-        "line": 74,
+        "line": 113,
         "kind": "FunctionDef"
       },
       {
         "name": "reject",
-        "line": 94,
+        "line": 144,
         "kind": "FunctionDef"
       }
     ],
@@ -19395,37 +19414,37 @@
       },
       {
         "name": "screen_csv",
-        "line": 445,
+        "line": 449,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_file",
-        "line": 452,
+        "line": 458,
         "kind": "FunctionDef"
       },
       {
         "name": "complete",
-        "line": 468,
+        "line": 474,
         "kind": "FunctionDef"
       },
       {
         "name": "receive_candidates",
-        "line": 501,
+        "line": 507,
         "kind": "FunctionDef"
       },
       {
         "name": "persist_receipt",
-        "line": 523,
+        "line": 529,
         "kind": "FunctionDef"
       },
       {
         "name": "result",
-        "line": 541,
+        "line": 547,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 546,
+        "line": 552,
         "kind": "FunctionDef"
       }
     ],

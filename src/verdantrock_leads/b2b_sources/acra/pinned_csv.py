@@ -3,6 +3,7 @@ import csv
 from datetime import date
 import io
 import re
+from unicodedata import category
 
 from .adapter import missing_registry_text, valid_uen
 from .filtered_download import CANDIDATE_COLUMNS
@@ -28,7 +29,7 @@ class CsvRejected(FilteredDownloadError):
                               actual_fields=count, expected_fields=len(COLUMNS))
 
 
-def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding=''):
+def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding='', summary=None):
     if len(content) > maximum_bytes:
         raise CsvRejected('file_size_limit', 'file_transfer')
     if encoding not in ('', 'identity'):
@@ -38,23 +39,37 @@ def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None
     try:
         decoded = content.decode('utf-8-sig', 'strict')
     except UnicodeError:
+        if summary is not None:
+            summary['encoding'] = 'invalid_utf8'
         raise CsvRejected('invalid_encoding', 'decode') from None
+    if summary is not None:
+        summary['encoding'] = 'utf-8-bom' if content.startswith(b'\xef\xbb\xbf') else 'utf-8'
     if decoded.lstrip().startswith(('<', '{', '[')):
         raise CsvRejected('non_csv_response', 'content_type')
     reader = csv.reader(io.StringIO(decoded, newline=''), strict=True)
     try:
         header = next(reader, [])
+        if summary is not None:
+            summary.update(header='invalid', header_columns=len(header))
         if (not header or not set(header).intersection(COLUMNS)
                 or any(not name for name in header) or len(set(header)) != len(header)):
             raise CsvRejected('invalid_header', 'header', line=reader.line_num or None, count=len(header))
         if tuple(header) != COLUMNS or tuple(columns) != COLUMNS:
+            if summary is not None:
+                summary['header'] = 'projection_mismatch'
             raise CsvRejected('unsafe_projection', 'header', line=reader.line_num, count=len(header))
+        if summary is not None:
+            summary['header'] = 'matched'
         count = 0
         while True:
             line = reader.line_num + 1
             cells = next(reader, None)
             if cells is None:
+                if summary is not None:
+                    summary['actual_rows'] = count
                 return
+            if summary is not None:
+                summary['observed_rows'] = count + 1
             if count == maximum_rows:
                 raise CsvRejected('row_limit', 'row', line=line, count=len(cells))
             if len(cells) != len(COLUMNS):
@@ -71,8 +86,32 @@ def validate_capture_projection(content, columns, maximum_bytes, maximum_rows, *
         _validate_filters(cells, line)
 
 
+def inspect_csv_structure(content, columns, maximum_bytes, maximum_rows, **response):
+    """Count only bounded, structurally readable records, without retaining values."""
+    summary = dict(encoding='not_checked', header='not_checked', header_columns=None,
+                   actual_rows=None, observed_rows=0)
+    try:
+        for _ in _projected_rows(content, columns, maximum_bytes, maximum_rows, summary=summary, **response):
+            pass
+    except CsvRejected:
+        pass
+    return summary
+
+
+def csv_value_shape(field, value):
+    blank = not value.strip()
+    marker = not blank and missing_registry_text(value)
+    five_digits = re.fullmatch(r'[0-9]{5}', value) is not None
+    ssic = field in {'primary_ssic_code', 'secondary_ssic_code'}
+    return dict(length=len(value), empty=value=='', blank=blank, known_missing_marker=marker,
+                five_ascii_digits=five_digits,
+                anomalous_whitespace=(value!=value.strip() or any(
+                    category(char)=='Cf' or char.isspace() and (ssic or char!=' ') for char in value)),
+                unknown_format=not (blank or marker or five_digits) if ssic else None)
+
+
 def validate_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, encoding='',
-                  allow_missing_secondary_markers=False):
+                  allow_missing_secondary_markers=False, line_numbers=None):
     rows = []
     seen = set()
     for line, cells in _projected_rows(content,columns,maximum_bytes,maximum_rows,media=media,encoding=encoding):
@@ -81,18 +120,29 @@ def validate_rows(content, columns, maximum_bytes, maximum_rows, *, media=None, 
             cells[7]=cells[8]=''
         seen.add(cells[0])
         rows.append(dict(zip(COLUMNS, cells)))
+        if line_numbers is not None:
+            line_numbers.append(line)
     return rows
 
 
 def _validate_filters(cells, line):
     for index, expected in FILTERS.items():
         if cells[index] != expected:
-            raise CsvRejected('filter_unverified','filters',line=line,field=COLUMNS[index],count=len(cells))
+            raise _field_error('filter_unverified', 'filters', cells, line, index)
+
+
+def _field_error(code, stage, cells, line, index):
+    field = COLUMNS[index]
+    error = CsvRejected(code, stage, line=line, field=field, count=len(cells))
+    error.rejection['value_shape'] = csv_value_shape(field, cells[index])
+    if index in (7, 8):
+        error.rejection['secondary_pair_missing'] = all(missing_registry_text(value) for value in cells[7:9])
+    return error
 
 
 def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers):
     def reject(code, stage, index):
-        raise CsvRejected(code, stage, line=line, field=COLUMNS[index], count=len(cells))
+        raise _field_error(code, stage, cells, line, index)
 
     if not valid_uen(cells[0]):
         reject('invalid_registry_row', 'identity', 0)
@@ -112,8 +162,7 @@ def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers):
                 raise ValueError
             date.fromisoformat(cells[4])
         except ValueError:
-            raise CsvRejected('invalid_registry_date', 'field_type', line=line,
-                              field=COLUMNS[4], count=len(cells)) from None
+            raise _field_error('invalid_registry_date', 'field_type', cells, line, 4) from None
     for index, value in enumerate(cells):
         # The existing registry adapter rejects large values and control characters.
         value = value.strip()

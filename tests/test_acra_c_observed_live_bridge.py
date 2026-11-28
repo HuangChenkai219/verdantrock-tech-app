@@ -109,7 +109,7 @@ def test_attended_run_uses_original_ledger_and_sealed_targets(bridge,monkeypatch
     elif case=='unsafe_fields':
         csv=payload(name='FAKE ORDINARY info@example.invalid PTE LTD')
     elif case=='bad_ssic':
-        csv=payload(secondary='23951.0')
+        csv=payload(secondary=' 23951.0')+payload(uen='202612346A').splitlines(keepends=True)[1]
     responses=[
         (200,meta,'application/json'),(201,b'{"code":0,"data":{"message":"started"}}'),
         (201,b'{"code":0,"data":{"status":"PROCESSING"}}'),
@@ -155,9 +155,21 @@ def test_attended_run_uses_original_ledger_and_sealed_targets(bridge,monkeypatch
         if case=='bad_ssic':
             with store.connect() as con:
                 marker=json.loads(con.execute("SELECT diagnostic_json FROM calls WHERE operation='download_file'").fetchone()[0])
+            assert marker['csv_structure']==dict(encoding='utf-8',header='matched',header_columns=9,
+                                                 actual_rows=2,observed_rows=2)
             assert marker['rejection']==dict(stage='field_type',line=2,field='secondary_ssic_code',
-                                              actual_fields=9,expected_fields=9)
+                actual_fields=9,expected_fields=9,value_shape=dict(length=8,empty=False,blank=False,
+                    known_missing_marker=False,five_ascii_digits=False,anomalous_whitespace=True,
+                    unknown_format=True),secondary_pair_missing=False)
+            assert marker['raw_sha256']==sha256(csv).hexdigest()
             assert '23951.0' not in json.dumps(marker)
+        if case=='unsafe_fields':
+            with store.connect() as con:
+                marker=json.loads(con.execute("SELECT diagnostic_json FROM calls WHERE operation='download_file'").fetchone()[0])
+            assert marker['rejection']['line']==2
+            assert marker['rejection']['field']=='entity_name'
+            assert marker['csv_structure']['actual_rows']==1
+            assert 'example.invalid' not in json.dumps(marker)
     else:
         assert state['status']=='completed',state
         assert calls==['metadata','initiate-download','poll-download','poll-download','test.csv','metadata']
@@ -214,3 +226,20 @@ def test_only_recognized_secondary_absence_is_normalized(code,description,accept
     else:
         with pytest.raises(CsvRejected,match='invalid_ssic'):
             validate_rows(csv,COLUMNS,2*1024*1024,20,allow_missing_secondary_markers=True)
+
+
+def test_csv_diagnostic_counts_only_complete_bounded_records():
+    from verdantrock_leads.b2b_sources.acra.pinned_csv import COLUMNS,inspect_csv_structure
+
+    content=payload()
+    header, row=content.splitlines(keepends=True)
+    def inspect(raw):
+        return inspect_csv_structure(raw,COLUMNS,2*1024*1024,20)
+    assert inspect(b'\xef\xbb\xbf'+header)==dict(encoding='utf-8-bom',header='matched',
+        header_columns=9,actual_rows=0,observed_rows=0)
+    limited=inspect(header+row*21)
+    assert limited['actual_rows'] is None and limited['observed_rows']==21
+    bad_header=inspect(header.replace(b'entity_name',b'unverified_name'))
+    assert bad_header['header']=='projection_mismatch' and bad_header['header_columns']==9
+    assert bad_header['actual_rows'] is None
+    assert inspect(content+b'\xff')['encoding']=='invalid_utf8'
