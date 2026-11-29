@@ -89,7 +89,7 @@ def run_batch(directory, connection, args, *, dialog):
                 raise WorkerError('authorization_scope')
         else:
             prior=summary(registry,worker,candidates)
-            if prior and prior['state'] in {'running','paused','source_blocked','needs_reconciliation'}:
+            if prior and prior['state'] in {'running','waiting_budget','paused','source_blocked','needs_reconciliation'}:
                 raise WorkerError('unsafe_resume')
             if (not args.collection_shard or len(set(args.collection_shard))!=len(args.collection_shard)
                     or not 1<=args.collection_records<=20):
@@ -164,6 +164,8 @@ def _dispatch(worker, registry, stores, draft, employee, verify_session, candida
                 Worker(worker,lease_seconds=90).run_once(execution_id=execution)
             except (WorkerError,RightsError) as error:
                 progress=summary(registry,worker,candidates)
+                if progress['state']=='waiting_budget':
+                    return progress
                 return progress | dict(state='blocked',error=getattr(error,'code',str(error)))
     finally:
         engine.dispose()

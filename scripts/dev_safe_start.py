@@ -26,6 +26,7 @@ from verdantrock_leads.lead_collection.service import LeadCollectionService
 import d4_workspaces as workspaces
 from dev_local_owner import DevLocalOwner
 from dev_formal_lead_rights import destination_catalog
+from dev_windows_login_startup import login_startup_status
 
 
 def create_safe_api(directory, connection, *, candidate_stores=None, operational=False):
@@ -41,6 +42,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = SimpleNamespace(isolated_root=directory,config_dir=config_dir)
     app.state.owner_runtime = None
+    app.state.windows_login_startup=login_startup_status
 
     def response(data, error=None, status=200):
         payload = {'api_version': 'lead-http.v1', 'request_id': str(uuid4())}
@@ -65,8 +67,10 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                                                or request.url.path=='/v1/acra-candidates/retention/cleanup')
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
-                    re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/admit',request.url.path))
-            if not allowed:return response(None, 'dev_local_safe_start_read_only', 403)
+                    re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/admit|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}',
+                                 request.url.path))
+            if not allowed:
+                return response(None,'dev_local_route_write_unavailable' if operational else 'dev_local_safe_start_read_only',403)
             if existing_owner(request) is None:return response(None, 'owner_session_required',401)
             if request.headers.get('content-type','').split(';')[0]!='application/json':
                 return response(None,'json_required',400)
@@ -85,8 +89,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
     @app.exception_handler(StarletteHTTPException)
     async def unavailable_route(request, error):
         if error.status_code == 404:
-            return response(None,'safe_start_route_unavailable',404)
-        return response(None,'safe_start_http_error',error.status_code)
+            return response(None,'dev_local_route_unavailable' if operational else 'safe_start_route_unavailable',404)
+        return response(None,'dev_local_http_error' if operational else 'safe_start_http_error',error.status_code)
 
     def require_owner(_permission):
         def require(request:Request):
@@ -103,11 +107,12 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         current=owner._current(con)
         return current if owner._reusable(con,current,connection,datetime.now(timezone.utc)) else None
 
-    leads = LeadCollectionService(directory/'leads.sqlite3',directory/'osm_leads.sqlite3',config_dir=config_dir)
+    leads = LeadCollectionService(directory/'leads.sqlite3',directory/'osm_leads.sqlite3',
+                                  config_dir=config_dir,allow_writes=operational)
     scoring = ScoringSettings(owner.service,lambda:load_rules(config_dir),verify_owner)
     fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
-        scoring=scoring,allow_scoring_save=operational)
+        scoring=scoring,allow_scoring_save=operational,allow_relationship_write=operational)
     trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
     formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner)
     install_formal_leads(app,require=require_owner,ok=ok,service=formal,allow_admission=operational,
@@ -124,10 +129,13 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
 
     @app.get('/v1/health')
     def health():
+        scheduler=getattr(app.state,'acra_scheduler_ready',None)
         return response(dict(status='ok', api_version='lead-http.v1', lead_contract='lead-collection.v1',
                              worker_contract='lead-worker.v1', mode='development',
                              production_auth_configured=False, real_network_enabled=False,
                              startup_profile=profile_name, worker_state='WORKER_DISABLED', scheduler_enabled=False,
+                             acra_scheduler_host=scheduler is not None and scheduler.is_set(),
+                             acra_worker_mode='scoped_on_demand',
                              local_business_writes=operational))
 
     @app.get('/v1/session')
@@ -158,7 +166,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
     return app
 
 
-def serve_safe_start(directory, connection, launch_window=None, *, candidate_stores=None, acra_scheduler_host=False,
+def serve_safe_start(directory, connection, launch_window=None, *, candidate_stores=None, acra_scheduler_ready=None,
                      operational=False):
     """Keep the local API alive for the GUI, or until interrupted in API-only mode."""
     import uvicorn
@@ -169,7 +177,7 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
         if (run and workspaces.process_owned(run, directory)) or workspaces.foreign_running(directory):
             raise workspaces.WorkspaceError('safe_start_backend_already_running')
         app = create_safe_api(directory, connection, candidate_stores=candidate_stores,operational=operational)
-        app.state.acra_scheduler_host=acra_scheduler_host
+        app.state.acra_scheduler_ready=acra_scheduler_ready
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -187,7 +195,7 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                 if not server.started:
                     raise workspaces.WorkspaceError('safe_start_api_not_ready')
                 mode = 'DEV_LOCAL_NORMAL' if operational else 'SAFE_START'
-                print(f'{mode} / WORKER_DISABLED | Loopback API ready.', flush=True)
+                print(f'{mode} | Loopback API ready. Global Worker disabled; scoped ACRA Worker is on demand.', flush=True)
                 if launch_window is not None:
                     launch_window()
                 else:

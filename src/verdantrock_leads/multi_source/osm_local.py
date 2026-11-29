@@ -67,6 +67,20 @@ class LocalLimits(BaseModel):
     max_result_mb: int=Field(default=8,ge=1,le=8)
 
 
+class SingaporePbfLimits(LocalLimits):
+    """Resource profile for a verified BBBike Singapore extract only."""
+    max_file_mb: float=Field(default=64,gt=0,le=64)
+    max_scan_elements: int=Field(default=8000000,ge=1,le=8000000)
+    max_seconds: float=Field(default=120,gt=0,le=120)
+
+
+def require_singapore_extract(manifest):
+    source = urlsplit(manifest.source_url)
+    if (manifest.country_codes != ['SG'] or source.hostname not in {'download.bbbike.org','download2.bbbike.org'}
+            or source.path != '/osm/bbbike/Singapore/Singapore.osm.pbf' or source.port not in {None,443}):
+        raise LocalError('pbf_sg_provenance_required')
+
+
 def _hash(path: Path) -> str:
     h=hashlib.sha256()
     with path.open('rb') as stream:
@@ -94,11 +108,21 @@ def preflight(path: Path,manifest: ExtractManifest | dict,limits: LocalLimits | 
         'wall_clock_limit_seconds':limits.max_seconds,'network_requests':0,'estimated_api_usd':0}
 
 
-def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag_path: str | None, boundary_wkt: str | None=None) -> tuple[dict,dict]:
+def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag_path: str | None,
+           boundary_wkt: str | None=None, singapore=False, company_names=(),target_industries=False) -> tuple[dict,dict]:
     """Consume ephemeral pyosmium views immediately; never retain native objects."""
     import osmium
     manifest=ExtractManifest.model_validate(manifest_data);req=SearchRequest.model_validate(request_data)
-    limits=LocalLimits.model_validate(limit_data);mappings=load_tags(Path(tag_path) if tag_path else None)
+    limits=(SingaporePbfLimits if singapore else LocalLimits).model_validate(limit_data)
+    if singapore:require_singapore_extract(manifest)
+    if company_names and not singapore:raise ValueError('sg_review_scope_required')
+    from ..lead_collection.cross_source import _name_parts
+    names={_name_parts(name,'SG')[1] for name in company_names}
+    mappings=load_tags(Path(tag_path) if tag_path else None)
+    if target_industries:
+        if not singapore:raise ValueError('sg_review_scope_required')
+        mappings=[m for m in mappings if m['category'] in {'concrete_manufacturer','concrete_products_manufacturer',
+            'cement_manufacturer','building_materials_supplier'}]
     selected=box(*req.bbox)
     if boundary_wkt: selected=selected.intersection(wkt.loads(boundary_wkt))
     if selected.is_empty or not selected.is_valid:raise ValueError('Invalid local geographic scope')
@@ -111,13 +135,22 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
     # Area assembly resolves multipolygon relations; pyosmium performs a relation
     # pre-pass. Worker RSS/deadline cover it even though primitive counts do not.
     processor=osmium.FileProcessor(path).with_locations().with_areas()
+    if names or target_industries:
+        processor=processor.with_filter(osmium.filter.KeyFilter('name','name:en','operator'))
+        metrics['primitive_count_excludes_native_name_filter']=True
     for obj in processor:
         if not obj.is_area():
             if metrics['primitive_elements_scanned']>=limits.max_scan_elements:truncated=True;break
             metrics['primitive_elements_scanned']+=1
         else:metrics['derived_areas_seen']+=1
-        tags={str(t.k):str(t.v) for t in obj.tags}
-        if not any(all(v in tags.get(k,'').split(';') for k,v in m['selector'].items()) for m in mappings):continue
+        native_tags=obj.tags
+        if names and not any(_name_parts(name,'SG')[1] in names for key in ('name','name:en','operator')
+            if (name:=native_tags.get(key))):continue
+        if not any(all(v in native_tags.get(k,'').split(';') for k,v in m['selector'].items()) for m in mappings):continue
+        tags={str(t.k):str(t.v) for t in native_tags}
+        if target_industries:
+            identities=[tags[key] for key in ('name','name:en','operator') if tags.get(key)]
+            if not identities or any('@' in label or '://' in label for label in identities):continue
         if len(tags)>100 or any(len(k)>200 or len(v)>2000 for k,v in tags.items()):
             metrics['invalid_records']+=1;continue
         kind=('way' if obj.from_way() else 'relation') if obj.is_area() else obj.type_str()
@@ -128,7 +161,6 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
         if obj.is_relation():
             pending[key]=raw
             continue
-        if key not in by_id and len(by_id)>=req.max_records:truncated=True;break
         metrics['tag_candidates_seen']+=1
         try:
             if obj.is_node():geometry=wkt.loads(factory.create_point(obj.location))
@@ -143,6 +175,10 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
             if geometry.is_empty or not geometry.is_valid:raise ValueError('invalid geometry')
             if key in pending:raw=pending.pop(key)
             if not geometry.intersects(selected):metrics['outside_bbox']+=1;continue
+            if key not in by_id and len(by_id)>=req.max_records:
+                metrics['max_records_reached']=True
+                truncated=True
+                break
             # Use a point on the observed in-scope geometry, never guessed coordinates.
             point=geometry.intersection(selected).representative_point()
             if kind=='node':raw.update(lon=point.x,lat=point.y)
@@ -169,8 +205,9 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
     return batch.model_dump(mode='json'),metrics
 
 
-def _worker(connection,path: str,manifest: dict,request: dict,limits: dict,tag_path: str | None,boundary_wkt: str | None):
-    try:connection.send({'result':_parse(path,manifest,request,limits,tag_path,boundary_wkt)})
+def _worker(connection,path: str,manifest: dict,request: dict,limits: dict,tag_path: str | None,boundary_wkt: str | None,
+            singapore=False,company_names=(),target_industries=False):
+    try:connection.send({'result':_parse(path,manifest,request,limits,tag_path,boundary_wkt,singapore,company_names,target_industries)})
     except Exception:connection.send({'error':'local_pbf_parse_failed'})
     finally:connection.close()
 
@@ -178,42 +215,64 @@ def _worker(connection,path: str,manifest: dict,request: dict,limits: dict,tag_p
 class LocalOSMSource:
     """SourceAdapter-compatible local mode; transport is intentionally unused."""
     mode='local'
-    def __init__(self,transport=None,options: dict | None=None):
+    def __init__(self,transport=None,options: dict | None=None,*,singapore_limits: SingaporePbfLimits|None=None,
+                 company_names=(),target_industries=False):
         options=options or {};self.path=Path(options.get('path',''))
         self.manifest=checked_manifest(options.get('manifest',{}))
-        self.limits=LocalLimits(**{k:v for k,v in options.items() if k in LocalLimits.model_fields})
+        if singapore_limits is not None:require_singapore_extract(self.manifest)
+        self.singapore=singapore_limits is not None
+        if company_names and (not self.singapore or not 1<=len(company_names)<=20 or any(not isinstance(name,str) or not 5<=len(name)<=250 for name in company_names)):
+            raise ValueError('sg_review_company_scope')
+        self.company_names=tuple(company_names)
+        if target_industries and (not self.singapore or self.company_names):raise ValueError('sg_review_scope_required')
+        self.target_industries=target_industries
+        self.limits=singapore_limits or LocalLimits(**{k:v for k,v in options.items() if k in LocalLimits.model_fields})
         self.tag_path=options.get('tag_config');self.boundary_wkt=options.get('boundary_wkt');self.statistics={}
 
     def search(self,request: SearchRequest) -> SearchBatch:
         self.statistics=preflight(self.path,self.manifest,self.limits)
         if not self.statistics['parser_available']:raise LocalError('local_dependency_missing')
         if request.country_code not in self.manifest.country_codes:raise LocalError('local_country_mismatch')
-        import psutil
-        context=multiprocessing.get_context('spawn');receiver,sender=context.Pipe(duplex=False)
-        worker=context.Process(target=_worker,args=(sender,str(self.path),self.manifest.model_dump(mode='json'),
-            request.model_dump(mode='json'),self.limits.model_dump(),self.tag_path,self.boundary_wkt),daemon=True)
-        start=time.monotonic();worker.start();sender.close();peak=0;result=None
-        try:
-            while True:
-                try:peak=max(peak,psutil.Process(worker.pid).memory_info().rss)
-                except psutil.NoSuchProcess:pass
-                if peak>self.limits.max_rss_mb*1024*1024:raise LocalError('local_memory_limit')
-                if time.monotonic()-start>self.limits.max_seconds:raise LocalError('local_time_limit')
-                if receiver.poll(.02):
-                    try:result=receiver.recv()
-                    except EOFError:raise LocalError('local_pbf_parse_failed') from None
-                    break
-                if not worker.is_alive():raise LocalError('local_pbf_parse_failed')
-            if 'error' in result:raise LocalError('local_pbf_parse_failed')
-            batch,metrics=result['result'];self.statistics.update(metrics)
-            if _hash(self.path)!=self.manifest.sha256:raise LocalError('local_hash_mismatch')
-            self.statistics['native_structure_checked']=True
-            return SearchBatch.model_validate(batch)
-        finally:
+        batch,metrics=supervised_pbf(_worker,(str(self.path),self.manifest.model_dump(mode='json'),
+            request.model_dump(mode='json'),self.limits.model_dump(),self.tag_path,self.boundary_wkt,self.singapore,self.company_names,
+            self.target_industries),
+            self.limits,self.statistics)
+        self.statistics.update(metrics)
+        if _hash(self.path)!=self.manifest.sha256:raise LocalError('local_hash_mismatch')
+        self.statistics['native_structure_checked']=True
+        return SearchBatch.model_validate(batch)
+
+
+def supervised_pbf(target,args,limits,statistics):
+    """Run a native PBF parse behind the same deadline and memory guard."""
+    import psutil
+    context=multiprocessing.get_context('spawn')
+    receiver,sender=context.Pipe(duplex=False)
+    worker=context.Process(target=target,args=(sender,*args),daemon=True)
+    start=time.monotonic();peak=0
+    try:
+        worker.start()
+        sender.close()
+        while True:
+            try:peak=max(peak,psutil.Process(worker.pid).memory_info().rss)
+            except psutil.NoSuchProcess:pass
+            if peak>limits.max_rss_mb*1024*1024:raise LocalError('local_memory_limit')
+            if time.monotonic()-start>limits.max_seconds:raise LocalError('local_time_limit')
+            if receiver.poll(.02):
+                try:result=receiver.recv()
+                except EOFError:raise LocalError('local_pbf_parse_failed') from None
+                break
+            if not worker.is_alive():raise LocalError('local_pbf_parse_failed')
+        if 'error' in result:raise LocalError(result['error'])
+        return result['result']
+    finally:
+        if worker.pid is not None:
             if worker.is_alive():worker.terminate()
-            worker.join(timeout=2);receiver.close()
-            self.statistics.update(duration_seconds=round(time.monotonic()-start,3),peak_rss_bytes=peak,
-                memory_measurement='sampled worker RSS, includes native parser; not machine-wide peak')
+            worker.join(timeout=2)
+        sender.close()
+        receiver.close()
+        statistics.update(duration_seconds=round(time.monotonic()-start,3),peak_rss_bytes=peak,
+            memory_measurement='sampled worker RSS, includes native parser; not machine-wide peak')
 
 
 def backup_local_database(path: Path) -> str | None:

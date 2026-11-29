@@ -13,13 +13,17 @@ def test_data_registry_and_explicit_automation_admission_are_independent(tmp_pat
     catalog=load_catalog(config)
     assert len(catalog.datasets)==27
     admitted=profiles(config)
-    assert {dataset.shard for dataset,_ in admitted.values()}=={'A','C','Others'}
-    with pytest.raises(ValueError,match='authorization_scope'):
-        StandingScope(shards=['B'])
+    assert [dataset for dataset,_ in admitted.values()]==list(catalog.datasets)
+    assert {dataset.shard for dataset,profile in admitted.values()
+            if profile.registration_date_type!='discover_documented'}=={'A','C','Others'}
+    assert StandingScope(shards=['B']).shards==['B']
     shard=next(row for row in catalog.datasets if row.shard=='B')
     shutil.copyfile(config/'acra_batch_catalog.yaml',tmp_path/'acra_batch_catalog.yaml')
-    text=(config/'acra_automation_admission.yaml').read_text(encoding='utf-8')
+    first=next(row for row in catalog.datasets if row.shard=='A')
+    text=f'schema_version: 1\ndatasets:\n  {first.dataset_id}:\n    registration_date_type: Date (YYYY-MM-DD)\n'
     target=tmp_path/'acra_automation_admission.yaml'
+    target.write_text(text,encoding='utf-8')
+    assert shard.dataset_id not in profiles(tmp_path)
     target.write_text(text+f'  {shard.dataset_id}:\n    registration_date_type: Text\n',encoding='utf-8')
     assert profiles(tmp_path)[shard.dataset_id][0]==shard
     target.write_text(text+'  d_00000000000000000000000000000000:\n    registration_date_type: Text\n',encoding='utf-8')

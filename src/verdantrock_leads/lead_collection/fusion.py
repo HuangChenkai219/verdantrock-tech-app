@@ -54,6 +54,7 @@ class RegistryObservation:
     dataset_id: str | None = None
     legacy_lead_id: str | None = None
     rights_revision: str | None = None
+    review_revision: str | None = None
     synthetic: bool = False
 
     @property
@@ -112,6 +113,12 @@ def _relationship_support(record, reg, place, now):
     if (record['status']!='confirmed' or 'map_api:association' not in place.permitted_destinations
         or reg.synthetic != place.synthetic or record['source_versions'] != [reg.revision,place.source_version]):
         return False
+    if 'registry_rights' in record and (
+            not reg.rights_revision or record['registry_rights']!=reg.rights_revision
+            or record.get('registry_review')!=reg.review_revision
+            or reg.status!='evidence_usable' or not record.get('map_policy')
+            or record['map_policy']!=(place.persistence or {}).get('policy_hash')):
+        return False
     try:
         authorization = RelationshipPermission.model_validate(record['permission'])
     except (KeyError,ValueError):
@@ -130,7 +137,7 @@ def _visible_match(registration, place):
     corroborated = (item['registration_comparison']=='same_scoped_identifier'
         or (item['scores']['name'] or 0) >= 92 and (item['scores']['address'] or 0) >= 90)
     return {k:item[k] for k in ('place_id','place_provider','source_version','scores','score_kind',
-            'match_fields','conflict_fields','evidence','reasons','ruleset')} | dict(
+            'match_fields','conflict_fields','evidence','reasons','ruleset')} | dict(place_name=place.fields['company_name'],
         level='conflict' if conflict else 'high_confidence_candidate' if corroborated else 'needs_review')
 
 
@@ -163,10 +170,13 @@ class FusionService:
         for reg in regs.values():
             by_enterprise[reg.enterprise_id].append(reg)
         supporting_places = defaultdict(set)
+        modern_relations = defaultdict(list)
         for record in links:
             reg, place = regs.get(record['candidate_id']), maps.get(record['place_id'])
             if reg and place and _relationship_support(record,reg,place,now):
                 supporting_places[place.id].add(reg.enterprise_id)
+                if record.get('map_policy'):
+                    modern_relations[place.id].append(record.get('revision',''))
         rows, trusted, claimed = [], {}, set()
         for identity, observations in by_enterprise.items():
             observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
@@ -189,13 +199,16 @@ class FusionService:
                       else 'pending_match' if has_suggestion else 'single_source')
             row = self._registry_row(reg,observations,own_places,suggestions[:20],status,now)
             rows.append(row)
+            business_places = [place.id for place in own_places if place.provider=='overture' or (
+                modern_relations[place.id] and 'map_api:business_evidence' in place.permitted_destinations)]
             trusted[identity] = dict(enterprise_id=identity,country_code='SG',uen=reg.uen,name=reg.name,
                 dataset_ids=sorted({x.dataset_id for x in observations if x.dataset_id}),
-                source_revision=fingerprint(dict(registry=[(x.case_id,x.revision,x.rights_revision,x.status,x.expires_at.isoformat())
-                    for x in observations], locations=[(p.id,p.source_version) for p in own_places],rules=row['value']['ruleset'])),
+                source_revision=fingerprint(dict(registry=[(x.case_id,x.revision,x.rights_revision,x.review_revision,x.status,x.expires_at.isoformat())
+                    for x in observations], locations=sorted((p.id,p.source_version,(p.persistence or {}).get('policy_hash'),
+                        sorted(modern_relations[p.id])) for p in own_places),commercial=sorted(business_places),
+                    rules=row['value']['ruleset'])),
                 identity_confirmed=reg.status=='evidence_usable',identity_conflict=status=='conflict',
-                commercial_relevance=bool(any(p.provider=='overture' for p in own_places)
-                    and any(code in INDUSTRIES for code in reg.industries)),
+                commercial_relevance=bool(business_places and any(code in INDUSTRIES for code in reg.industries)),
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
         rows.extend(self._map_row(place,now) for place in maps.values() if place.id not in claimed)
         partial = registry_partial or map_partial or max(len(registrations),len(locations)) > OBSERVATION_CAP
@@ -225,7 +238,8 @@ class FusionService:
             conflict=status=='conflict',website=bool(website),products=any(item.field_name=='products' and
                 any(term.casefold() in item.field_value.casefold() for term in self.rules.application_terms) for item in web),
             operations=any(item.field_name=='factory_evidence' for item in web),
-            commercial_location=not places or all(p.provider=='overture' for p in places))
+            commercial_location=not places or all(p.provider=='overture' or 'map_api:business_evidence' in p.permitted_destinations
+                for p in places))
         return dict(id=reg.enterprise_id,enterprise_id=reg.enterprise_id,candidate_id=reg.case_id,lead_id=reg.legacy_lead_id,
             name=reg.name,country_code='SG',region=next((p['region'] for p in sites if p['region']),None),
             industries=industries,products=products,status=status,review_status=reg.status,locations=sites,value=value,

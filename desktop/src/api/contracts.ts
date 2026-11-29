@@ -10,7 +10,8 @@ export interface LeadDto {
   storage_scope?: 'business'|'synthetic_test'|'isolated_business'; persistence?: Record<string,unknown>;
 }
 export interface EvidenceDto { id: string; fields: Record<string,string>; field_evidence: Record<string,unknown>; source_version: string | null; source_url: string | null; source_license: string | null; attribution: string; confirmations: Record<string,string>; allowed_fields: string[]; blocked_fields: string[] }
-export interface HealthDto { status: string; api_version: string; lead_contract: string; worker_contract: string; mode: string; real_network_enabled: boolean }
+export interface HealthDto { status: string; api_version: string; lead_contract: string; worker_contract: string; mode: string; real_network_enabled: boolean;
+  startup_profile?:"SAFE_START"|"DEV_LOCAL_NORMAL"; acra_scheduler_host?:boolean; local_business_writes?:boolean }
 export interface SessionDto { employee_id: string; role: string; countries: string[] }
 export interface PlanDto { plan_id: string; revision: string; enabled: boolean; spec: {provider:string;handler:string;scope:{country_code:string;region:string;industries:string[]};schedule:{timezone:string;local_time:string}}; next_run_at:string;last_attempt_at:string|null;last_success_at:string|null;authorization_id:string|null;execution_mode:string }
 export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
@@ -54,6 +55,7 @@ export interface FusionRow {
   value: FusionScore;
   confidence: FusionScore;
   source_observations: {provider:string; id:string; version:string|null; attribution:string}[];
+  matches?: {place_id:string;place_provider:string;place_name?:string;level:string}[];
   website: string|null;
   can_admit: boolean;
 }
@@ -86,6 +88,8 @@ export type ReadRequest =
   | {operation:'fusion_scoring_operation';id:string}
   | ({operation:'lead_fusion'} & FusionFilters)
   | {operation:'lead_fusion_detail';id:string}
+  | {operation:'fusion_relationship';candidate_id:string;place_id:string}
+  | {operation:'fusion_relationship_operation';candidate_id:string;place_id:string;id:string}
   | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string}
   | {operation:'formal_lead'|'formal_lead_admission'|'formal_lead_operation';id:string}
   | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string}

@@ -8,6 +8,7 @@ import {singaporeBounds, type MapBounds} from '../../api/place-map';
 import {Drawer} from '../../components/ui/Drawer';
 import {Tag} from '../../components/ui/Tag';
 import {FormalAdmissionPanel} from '../../api/FormalLeadPanel';
+import {FusionRelationshipPanel} from '../../api/FusionRelationshipPanel';
 import './fusion-map.css';
 
 type FilterForm = {mode:FusionFilters['mode']; text:string; region:string; industry:string;
@@ -44,9 +45,10 @@ function ScoreCard({label, value}: {label:string; value:FusionScore}) {
   </section>;
 }
 
-function FusionDetail({id, onClose}: {id: string; onClose: () => void}) {
+function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;onChanged:()=>void}) {
   const detail = useRead<FusionRow>({operation:'lead_fusion_detail', id}, 10000);
   const row = detail.data;
+  const [commit,setCommit]=useState(0);
   return <Drawer open title={row?.name || '企业详情'} onClose={onClose} width={620}>
     <ErrorNotice error={detail.error}/>
     {detail.loading && <p role="status">正在读取企业证据…</p>}
@@ -80,7 +82,12 @@ function FusionDetail({id, onClose}: {id: string; onClose: () => void}) {
           {observation.version && <p>观察版本 {observation.version}</p>}
         </li>)}</ul> : <p>未返回可显示来源观察。</p>}
       </section>
-      {row.enterprise_id && <FormalAdmissionPanel key={row.enterprise_id} enterpriseId={row.enterprise_id}/>}
+      {row.candidate_id && !row.synthetic && <FusionRelationshipPanel key={row.candidate_id} candidateId={row.candidate_id}
+        choices={[...(row.matches||[]).filter(place=>place.place_provider==='osm').map(place=>({
+          id:place.place_id,label:place.place_name||'经营场所建议',
+        })),...row.locations.filter(place=>place.provider==='osm').map(place=>({id:place.id,label:place.name}))]}
+        onChanged={()=>{detail.refresh();onChanged();setCommit(value=>value+1);}}/>}
+      {row.enterprise_id && <FormalAdmissionPanel key={row.enterprise_id+':'+commit} enterpriseId={row.enterprise_id}/>}
       {row.lead_id && <Link className="btn" to={`/leads/database?lead=${encodeURIComponent(row.lead_id)}`}>查看线索及复核</Link>}
     </div>}
   </Drawer>;
@@ -164,7 +171,7 @@ function MapSession() {
         </dl></details>}
       </section>
     </div>
-    {allowed && selected && <FusionDetail key={selected} id={selected} onClose={() => setSelected(null)}/>}
+    {allowed && selected && <FusionDetail key={selected} id={selected} onClose={() => setSelected(null)} onChanged={page.refresh}/>}
   </div>;
 }
 

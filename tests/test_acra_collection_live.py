@@ -29,6 +29,18 @@ def test_collection_rights_approval_is_atomic_and_revocation_is_per_dataset(regi
     assert legacy.require().revision_id==c['revision_id']
 
 
+def test_discovery_profile_does_not_issue_a_standing_grant(registry):
+    from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsError
+    from verdantrock_leads.worker.acra_standing import StandingScope, review
+    from verdantrock_leads.worker.collection_live import append_policy
+
+    legacy,_,owner,_,actor,_=registry
+    verify=lambda con:owner._current(con)
+    append_policy(legacy,actor,str(uuid4()),verify_owner=verify)
+    with pytest.raises(RightsError,match='acra_candidate_rights_unverified'):
+        review(legacy,actor,str(uuid4()),StandingScope(shards=['B']),verify_owner=verify)
+
+
 def test_expanded_rights_keep_previous_content_visible_until_original_expiry(registry):
     from datetime import timedelta
 
@@ -78,10 +90,30 @@ def test_result_completeness_is_independent_of_transaction(status,receipt,expect
     assert completeness(status,error,committed=receipt)==expected
 
 
+def test_daily_wait_uses_canonical_reservations_including_unknown():
+    from datetime import datetime, timedelta, timezone
+    import sqlite3
+
+    from verdantrock_leads.worker.acra_quota import AcraCQuota
+    from verdantrock_leads.worker.collection_live import standing_budget_wait
+
+    now=datetime(2026,11,29,12,tzinfo=timezone.utc)
+    with sqlite3.connect(':memory:') as con:
+        con.execute('CREATE TABLE provider_usage(provider,created_at,scheduled_at,status)')
+        con.executemany('INSERT INTO provider_usage VALUES(?,?,?,?)',
+                        [('sg_acra',now.isoformat(),0,'UNKNOWN')]*25)
+        quota=AcraCQuota(30)
+        reset=standing_budget_wait(con,quota,now,timeout_seconds=240)
+        assert reset==now.replace(hour=0)+timedelta(days=1)
+        assert standing_budget_wait(con,quota,reset,timeout_seconds=240) is None
+        assert con.execute('SELECT count(*) FROM provider_usage').fetchone()==(25,)
+
+
 @pytest.mark.parametrize('limited,mode,retry',[(False,'attended',False),(True,'attended',False),
     (False,'schedule',False),(False,'manual',False),(False,'manual',True),(False,'disable_schedule',False),
-    (False,'industry',False)])
+    (False,'industry',False),(False,'cross_day',False)])
 def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monkeypatch,limited,mode,retry):
+    from datetime import datetime, timedelta, timezone
     import json
     import requests
 
@@ -99,9 +131,20 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
         draft_batch, pilot_datasets, summary,
     )
     from verdantrock_leads.worker.contracts import WorkerError
-    from verdantrock_leads.worker.runtime import Worker
+    from verdantrock_leads.worker.runtime import ExecutionContext, Worker
+    from verdantrock_leads.worker.service import WorkerService
 
     service,protocol,candidates,rights,_,existing,_,_,_=bridge
+    if mode=='cross_day':
+        clock=[service.clock().replace(hour=12,minute=0,second=0,microsecond=0)]
+        monkeypatch.setattr(service,'clock',lambda:clock[0])
+        monkeypatch.setattr(rights,'clock',service.clock)
+
+        def advance(context,seconds):
+            clock[0]+=timedelta(seconds=seconds+(.005 if seconds else 0))
+            context.check()
+
+        monkeypatch.setattr(ExecutionContext,'delay',advance)
     actor=Principal(employee_id=existing.employee,role='admin',countries=['SG'])
     verify=lambda con:rights.management.get(actor.employee_id,con=con)
     profiles=pilot_datasets()
@@ -124,14 +167,14 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
         scope_queries={profile.shard:[query] for profile in profiles} if query else {}
         review(rights,actor,str(uuid4()),StandingScope(shards=['A','Others'],queries=scope_queries),verify_owner=verify)
         schedule=str(uuid4())
-        trigger='schedule' if mode=='disable_schedule' else 'manual' if query else mode
+        trigger='schedule' if mode=='disable_schedule' else 'manual' if query or mode=='cross_day' else mode
         configure(rights,actor,schedule,AcraAutomationSchedule(enabled=trigger=='schedule',shards=['A','Others']),verify_owner=verify)
         key=uuid4()
         if query:
             assert derive_batch(rights,seal,key,['A'],records=20,used=0,mode='manual',
                                 query=IndustryQuery(code=query.code,side='primary'))==(None,{'A':'authorization_scope'})
             assert derive_batch(rights,seal,key,['A'],records=20,used=0,mode='manual')==(None,{'A':'authorization_scope'})
-        draft,_=derive_batch(rights,seal,key,['A','Others','B'],records=20,used=0,mode=trigger,
+        draft,_=derive_batch(rights,seal,key,['A','Others','B'],records=20,used=30 if mode=='cross_day' else 0,mode=trigger,
                              schedule_revision=schedule,query=query)
         assert draft['excluded']=={'B':'authorization_scope'}
         assert derive_batch(rights,seal,key,['A','Others'],records=20,used=0,mode=trigger,
@@ -184,6 +227,19 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
         service.provider_registry=ProviderRegistry.for_acra_c_pilot(protocol,original.engine,original.legacy,
             load_batch_config('config'),approval)
         service.provider_registry.adapter.observed_store_seal=seal
+        if mode=='cross_day' and index==1:
+            before=service.budget()['requests']
+            clock[0]=clock[0].replace(hour=23,minute=58)
+            parked=summary(rights,service,candidates)
+            assert parked['state']=='waiting_budget' and parked['batch_id']==draft['batch_id']
+            assert parked['children'][0]['committed'] and parked['children'][1]['execution_id']==child['execution']
+            with pytest.raises(WorkerError,match='request_budget'):
+                approval.stage(service,draft,child)
+            assert service.budget()['requests']==before
+            clock[0]=datetime.fromisoformat(parked['resume_not_before'])+timedelta(minutes=1)
+            assert clock[0].utcoffset()==timezone.utc.utcoffset(clock[0])
+            service=WorkerService(service.path,clock=service.clock,provider_registry=service.provider_registry)
+            assert summary(rights,service,candidates)['state']=='running'
         if index==0:
             operation=str(uuid4())
             paused=change_batch_state(rights,actor,operation,draft['batch_id'],'paused',verify_owner=verify)

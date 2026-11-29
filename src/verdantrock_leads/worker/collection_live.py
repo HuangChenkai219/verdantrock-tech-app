@@ -32,6 +32,8 @@ QUOTA_COMMAND = 'acra_collection_quota_approved'
 CONTROL_KIND = 'acra_collection_control'
 CONTROL_COMMAND = 'acra_collection_batch_control'
 SOURCE_STOPS = {'api_http_error', 'rate_limit_busy', 'network_error', 'unsafe_resume'}
+REQUESTS_PER_CHILD = 6
+STANDING_QUEUE = 'standing_utc_queue_v1'
 
 
 class LiveCollectionScope(IndustryQuery):
@@ -190,7 +192,8 @@ def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, request
             raise WorkerError('authorization_scope')
         datasets=tuple(dataset for dataset in datasets if dataset.dataset_id in dataset_ids)
     batch_id=standing_batch_id or uuid4()
-    limits=BatchLimits(requests_per_day=maximum,requests_per_batch=len(datasets)*6,requests_per_shard=6,
+    limits=BatchLimits(requests_per_day=maximum,requests_per_batch=len(datasets)*REQUESTS_PER_CHILD,
+                       requests_per_shard=REQUESTS_PER_CHILD,
                        records_per_task=maximum_records,requests_already_reserved=requests_already_reserved)
     query = IndustryQuery.model_validate(query) if query is not None else IndustryQuery()
     if standing_batch_id is None and query.key != IndustryQuery().key:
@@ -200,7 +203,7 @@ def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, request
     profiles={dataset.dataset_id:dataset for dataset in datasets}
     children=[]
     for task in routed['tasks']:
-        if task['status']!='planned':
+        if task['status']!='planned' and not standing_batch_id:
             raise WorkerError('request_budget')
         dataset=profiles[task['dataset_id']]
         revision=registry.for_dataset(dataset).require()
@@ -302,6 +305,14 @@ def recent_batches(registry,service,candidates):
     return [summary(registry,service,candidates,latest=row) for row in batches]
 
 
+def standing_budget_wait(con, quota, now, *, timeout_seconds):
+    """A fresh child needs a full request allowance inside one UTC day."""
+    used, reset_at=quota.day_usage(con,now)
+    if used+REQUESTS_PER_CHILD>quota.daily_attempts or now+timedelta(seconds=timeout_seconds)>=reset_at:
+        return reset_at
+    return None
+
+
 def summary(registry, service, candidates, *, latest=None):
     latest=latest or last_batch(registry)
     if not latest:
@@ -330,6 +341,7 @@ def summary(registry, service, candidates, *, latest=None):
                          quality=receipt.get('quality',{}) if receipt else {},
                          requests=accounting.get('canonical_reservations',0),settled=accounting.get('settled_calls',0),
                          completeness=completeness(status,error,committed=bool(receipt))))
+    parked_until=None
     with registry.management.connect() as con:
         state=control_state(con,registry.management,batch['batch_id'])
         delegation=batch.get('delegation') or {}
@@ -359,12 +371,41 @@ def summary(registry, service, candidates, *, latest=None):
                    if all(row['status']=='closed_unresolved' for row in rows) else 'partial')
         elif registry.clock()>=datetime.fromisoformat(batch['valid_until']):
             state='expired'
-    return dict(batch_id=batch['batch_id'],state=state,children=rows,maximum_requests=batch['maximum_requests'],
+    if (state=='running' and delegation.get('queue')==STANDING_QUEUE
+            and not any(row['status']=='running' for row in rows)):
+        from .acra_quota import AcraCQuota
+        from .acra_standing import verify_delegation
+
+        try:
+            with registry.management.connect() as con:
+                verify_delegation(registry,con,batch)
+                if policy(registry,con=con)!=batch['maximum_daily_requests']:
+                    raise WorkerError('authorization_scope')
+            now=registry.clock()
+            next_child=next(child for child,row in zip(batch['children'],rows,strict=True) if row['status']=='queued')
+            selection=LiveCollectionScope.model_validate(next_child['selection'])
+            issued=datetime.fromisoformat(batch['issued_at']).astimezone(timezone.utc)
+            deadline=_spec(selection,issued.date()).timeout_seconds
+            valid_until=datetime.fromisoformat(batch['valid_until'])
+            with service.store.connect() as con:
+                parked_until=standing_budget_wait(con,AcraCQuota(batch['maximum_daily_requests']),now,timeout_seconds=deadline)
+            earliest=parked_until or now
+            if earliest+timedelta(seconds=deadline)>=valid_until:
+                state='expired'
+            elif parked_until:
+                state='waiting_budget'
+        except WorkerError:
+            state='authorization_blocked'
+    result=dict(batch_id=batch['batch_id'],state=state,children=rows,maximum_requests=batch['maximum_requests'],
                 trigger=batch.get('delegation',{}).get('trigger','manual'),started_at=batch['issued_at'],
                 excluded=batch.get('excluded',{}),
                 actual_requests=sum(row['requests'] for row in rows),actual_cost_microusd=0,
                 candidate_totals={k:sum(row['quality'].get(k,0) for row in rows) for k in ('new','duplicate','conflict','updated')},
-                completeness='PARTIAL' if state=='partial' else 'UNKNOWN')
+                completeness='PARTIAL' if state=='partial' or (state=='waiting_budget' and any(row['committed'] for row in rows))
+                else 'UNKNOWN')
+    if state=='waiting_budget':
+        result['resume_not_before']=parked_until.isoformat()
+    return result
 
 
 class CollectionLiveApproval:
@@ -422,7 +463,7 @@ class CollectionLiveApproval:
             valid_until=draft['valid_until'],rights_revision=rights.revision_id,state=state),rights.rights
 
     def stage(self, service, draft, child):
-        from .acra_quota import AcraCQuota
+        from .acra_quota import AcraCQuota, require_source_available
         from .observed_acra import CHILD_PREFIX, ObservedPilot
         from .observed_live import unfinished_execution
         from .service import stamp
@@ -455,7 +496,16 @@ class CollectionLiveApproval:
                     or prior and tuple(prior)!=('queued',None,0,self.grant_id,grant.scope_hash,plan)):
                 raise WorkerError('unsafe_resume')
             service._emergency_gate(con,'sg_acra')
-            if AcraCQuota(self.selection.daily_requests).day_usage(con,service.clock())[0]+6>self.selection.daily_requests:
+            quota=AcraCQuota(self.selection.daily_requests)
+            now=service.clock()
+            require_source_available(con,now)
+            if draft.get('delegation',{}).get('queue')==STANDING_QUEUE:
+                if now+timedelta(seconds=spec.timeout_seconds)>=grant.valid_until:
+                    raise WorkerError('authorization_expired')
+                insufficient=standing_budget_wait(con,quota,now,timeout_seconds=spec.timeout_seconds)
+            else:
+                insufficient=quota.day_usage(con,now)[0]+REQUESTS_PER_CHILD>quota.daily_attempts
+            if insufficient:
                 raise WorkerError('request_budget')
             if not prior:
                 service._insert_plan(con,spec,False,identity=plan)

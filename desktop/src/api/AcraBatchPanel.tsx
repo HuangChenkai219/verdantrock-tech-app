@@ -20,6 +20,7 @@ type Control = "pause" | "resume" | "stop";
 type LiveBatch = {
   batch_id:string; state:string; maximum_requests:number; actual_requests:number; actual_cost_microusd:number;
   completeness:string; trigger?:string; started_at?:string; excluded?:Record<string,string>;
+  resume_not_before?:string;
   candidate_totals:{new:number; duplicate:number; conflict:number; updated:number};
   children:{execution_id:string;shard:string;status:string;error:string|null;observations:number;requests:number;committed:boolean;completeness:string}[];
 };
@@ -31,7 +32,8 @@ const states:Record<string,string> = {queued:"待执行",running:"执行中",pau
   completed:"已完成",partial:"部分完成",succeeded:"成功",failed:"失败",needs_reconciliation:"待对账",
   expired:"授权已到期",source_blocked:"来源请求已暂停",cancelled:"已取消",blocked:"执行受阻",
   pausing:"正在暂停",stopping:"正在停止",closed_unresolved:"已终结 · 结果未知",excluded:"暂无可执行分片",
-  UNKNOWN:"完整性未确认",COMPLETE:"完整",PARTIAL:"部分完成",OVER_LIMIT:"超出限制",TRUNCATED:"结果截断"};
+  waiting_budget:"等待 UTC 日额度",authorization_blocked:"授权失效",UNKNOWN:"完整性未确认",
+  COMPLETE:"完整",PARTIAL:"部分完成",OVER_LIMIT:"超出限制",TRUNCATED:"结果截断"};
 const errors:Record<string,string> = {request_budget:"等待内部额度",source_rights:"数据使用权失效",
   rate_limit_busy:"来源限流",api_http_error:"来源 HTTP 异常",unsafe_resume:"需要核对原执行记录"};
 
@@ -64,7 +66,7 @@ export function AcraBatchPanel() {
   const proposedDaily=daily??Math.max(12,quota?.maximum===6?30:quota?.maximum??30);
   const liveSelection=shards.length>0&&shards.every(shard=>shard==="A"||shard==="Others")
     &&codes.length===1&&codes[0]==="23951"&&side==="primary";
-  const active=live&&(["running","paused","pausing","stopping","needs_reconciliation"].includes(live.state)
+  const active=live&&(["running","waiting_budget","paused","pausing","stopping","needs_reconciliation"].includes(live.state)
     || live.state==="source_blocked"&&(!cooldown||waiting));
   const allowed=status.data?.standing?.manual?status.data.standing.shards:[];
   const query:IndustryQuery|null=codes.length===1&&side!=="either"?{code:codes[0],side}:null;
@@ -171,7 +173,7 @@ export function AcraBatchPanel() {
         <p>常设授权可执行分片 {manualShards.join("、")||"无"}。
           {shards.some(shard=>!manualShards.includes(shard))&&` 尚未准入 ${shards.filter(shard=>!manualShards.includes(shard)).join("、")}。`}</p>
         {!query&&<p>当前真实入口每批执行一个行业代码和一个匹配字段。组合范围可以预览规划。</p>}
-        <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||quota.remaining<6||!manualShards.length}
+        <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||!manualShards.length}
           onClick={()=>void startManual()}>开始采集</button>
       </>}
       {owner&&!allowed.length&&liveSelection&&<>
@@ -191,12 +193,13 @@ export function AcraBatchPanel() {
     {outcome&&<p role="status">{outcome}</p>}
     {live&&<section className="drawer-section" aria-label="ACRA 实际批次">
       <h3>最近一次真实批次 · {states[live.state]??live.state}</h3>
+      {live.state==="waiting_budget"&&live.resume_not_before&&<p role="status">未开始的分片已保存。最早在 <time dateTime={live.resume_not_before}>{new Date(live.resume_not_before).toLocaleString("zh-CN")}</time> 恢复。</p>}
       <p>{live.trigger==="schedule"?"自动计划":"手动采集"}{live.started_at&&` · ${new Date(live.started_at).toLocaleString("zh-CN")}`}</p>
       <p>已提交 {live.children.filter(child=>child.committed).length} / {live.children.length} · 共享请求 {live.actual_requests} / {live.maximum_requests} · 费用 {live.actual_cost_microusd/1000000} 美元 · {states[live.completeness]}</p>
       <p>新增企业 {live.candidate_totals.new} · 重复观察 {live.candidate_totals.duplicate} · 冲突观察 {live.candidate_totals.conflict}</p>
       <ul>{live.children.map(child=><li key={child.execution_id}>{child.shard} · {states[child.status]??child.status} · 已提交观察 {child.observations} · 请求 {child.requests} · {states[child.completeness]} {child.error&&`· ${errors[child.error]??child.error}`}</li>)}</ul>
       <div className="toolbar">
-        <button type="button" className="btn" disabled={live.state!=="running"} onClick={()=>control("pause")}>在子任务结束后暂停</button>
+        <button type="button" className="btn" disabled={live.state!=="running"&&live.state!=="waiting_budget"} onClick={()=>control("pause")}>在子任务结束后暂停</button>
         <button type="button" className="btn" disabled={operating||live.state!=="paused"} onClick={()=>control("resume")}>恢复未开始任务</button>
         <button type="button" className="btn" disabled={!active} onClick={()=>control("stop")}>停止后续任务</button>
         {live.children.filter(child=>child.status==="needs_reconciliation").map(child=><button key={child.execution_id}

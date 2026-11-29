@@ -1,0 +1,110 @@
+{
+  "task": "OSS-01.5.5-LIVE",
+  "scope": "SG",
+  "result": "BLOCKED",
+  "receipt": {
+    "source": "https://download.bbbike.org/osm/bbbike/Singapore/Singapore.osm.pbf",
+    "checksum_source": "https://download.bbbike.org/osm/bbbike/Singapore/CHECKSUM.txt",
+    "checksum": "source MD5 checked; internal SHA-256 fixed",
+    "first_asset_attempt": "checksum_mismatch_discarded",
+    "downloaded_bytes": 39083260,
+    "sha256": "fce64d87b1c51254c538b4eb649db6ef2fe6c98116b695c55d8faed448021ed2",
+    "last_modified": "Sat, 28 Nov 2026 16:18:30 GMT",
+    "successful_http_status": 200,
+    "new_pbf_attempts": 2,
+    "new_bbbike_checksum_requests": 2,
+    "max_mib": 64,
+    "other_source_default_mib": 32
+  },
+  "roads": {
+    "count": 6500,
+    "vertices": 14782,
+    "primitive_elements": 3418774,
+    "available_main_road_lines": 31403,
+    "display_subset": true,
+    "elapsed_seconds": 41.734,
+    "peak_rss_bytes": 179187712,
+    "projected_bytes": 305668,
+    "projected_sha256": "908b176a4fe22677f0d69f4576cdd38a78a11c065bf2ffccc833bdd8f0926352",
+    "windows_native_display": true,
+    "attribution_native": true,
+    "external_tiles": false
+  },
+  "acra": {
+    "registered_datasets": 27,
+    "previous_real_shards": [
+      "A",
+      "C",
+      "Others"
+    ],
+    "new_real_shards": 0,
+    "awaiting_live_schema": 24,
+    "new_live_requests": 0,
+    "daily_budget": 30,
+    "durability": "isolated_cross_utc_day_reopen"
+  },
+  "actual": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "scheduler_host": true,
+    "scheduler_state": "off",
+    "scoped_worker": "idle",
+    "auto": false,
+    "background": false,
+    "windows_login": "off",
+    "rights": {
+      "A": "active",
+      "C": "active",
+      "Others": "active"
+    },
+    "daily_budget": 30,
+    "registry_count": 4,
+    "visible_osm_places": 1,
+    "confirmed_matches": 0,
+    "site_count": 0,
+    "osm": {
+      "rows": 1,
+      "receipts": 1,
+      "rights_approved": true
+    },
+    "formal_total": 0,
+    "crm_total": 0
+  },
+  "protected_store_hash_matches": {
+    "business": true,
+    "osm": false,
+    "crm": true,
+    "material": true,
+    "worker": true,
+    "management": true,
+    "project_leads": true,
+    "project_osm": true,
+    "project_acra": true,
+    "candidate": true,
+    "protocol": true
+  },
+  "real_target_places_staged": 1,
+  "existing_acra_seed_count": 4,
+  "exact_map_tag_matches_to_existing_registry": 0,
+  "rights_dialog_observed": true,
+  "windows_native_normal": true,
+  "windows_restart_verified": true,
+  "windows_native_place_markers": 1,
+  "windows_native_source_detail": true,
+  "temporary_full_pbf_deleted": true,
+  "artifact_sha256": "ee64708a06aaba0db769d73393c565b46c9ba263353e46afc3a1426d286a5cd4",
+  "new_outbound_website_requests": 0,
+  "real_crm_writes": 0,
+  "windows_sign_in_execution": "NOT_RUN",
+  "tests": {
+    "osm_python": 20,
+    "fusion_python": 15,
+    "acra_main": 53,
+    "acra_close_and_schedule": 37,
+    "acra_catalog_and_schedule": 36,
+    "windows_runtime_python": 11,
+    "rust": 54,
+    "node_maps": 4,
+    "note": "Some ACRA suites overlap. Native and live map evidence is recorded separately."
+  },
+  "phase_start_commit": "e23777bbd9f715d586df60f5783fe719a42deb91"
+}

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import test from 'node:test';
-import {decodeSgBasemap, readSgBasemap, sgBasemapAsset, sgBasemapSha256} from '../local-sg-basemap.mjs';
-import {basemapPath, locationClusters, moveBounds, singaporeBounds} from '../src/api/place-map.ts';
+import {decodeSgBasemap, readSgBasemap, readSgRoads, sgBasemapAsset, sgBasemapSha256, sgRoadAsset} from '../local-sg-basemap.mjs';
+import {basemapPath, locationClusters, moveBounds, roadPath, singaporeBounds} from '../src/api/place-map.ts';
 
 test('offline Singapore layer matches the approved geography catalogue', {skip: !existsSync(sgBasemapAsset)}, () => {
   const catalogue = readFileSync(new URL('../../config/global_catalog.yaml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -15,6 +15,20 @@ test('offline Singapore layer matches the approved geography catalogue', {skip: 
   bytes[0] ^= 1;
   assert.equal(decodeSgBasemap(bytes), null);
   assert.equal(readSgBasemap(new URL('./missing-basemap.json', import.meta.url)), null);
+});
+
+test('road paths preserve open lines and exclude geometry outside the viewport', () => {
+  const area = [103.8, 1.2, 103.9, 1.4];
+  const lines = [[[103.85, 1.3], [103.88, 1.33]], [[103.60, 1.2], [103.65, 1.25]]];
+  const path = roadPath(lines, area, {width: 100, height: 100});
+  assert.equal(path, 'M50.0 50.0L80.0 35.0');
+  assert.equal(readSgRoads(new URL('./missing-roads.json', import.meta.url)), null);
+});
+
+test('the received local road asset passes the build reader', {skip: !existsSync(sgRoadAsset)}, () => {
+  const data=readSgRoads();
+  assert.ok(data.length>0 && data.length<=6500);
+  assert.ok(data.every(line=>line.length>=2));
 });
 
 test('boundary and pins use the same projection when the viewport changes', () => {

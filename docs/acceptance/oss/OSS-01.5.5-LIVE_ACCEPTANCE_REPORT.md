@@ -31,3 +31,23 @@
 官方 Filtered Download 指南公布逐字段筛选及下载步骤。保持现有保守共享窗口。任意组合查询、官方日上限及 COMPLETE 所需覆盖证据仍未确认。完整 CSV 及 Datastore Search 保留待比较，既有九字段权利不包含接收 53 列原文。本轮未增加真实请求或费用。Google Places 保持关闭，Overture 保留补充来源用途。[Filtered Download 指南](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [官方 API 限流](https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits) · [新加坡开放数据许可](https://developers.data.gov.sg/open-data-licence)
 
 11 份已知本机业务、来源、管理和历史数据库的内容摘要在只读核验前后相同。真实候选保留原权利和到期约束。覆盖状态和本地测试见 [机器核验](../../oss/evidence/oss_01_5_05_live/verification.json)。ACRA、来源、地图、评分、CRM 和运行权限均保留独立结论。此结项仍处于新加坡工作范围。
+
+## 续作记录 · 2026-11-29
+
+**结项仍为 BLOCKED。** 上述首次验收内容和结论保留。此次完成了真实开源地图文件接收、道路提取及 Windows 原生地图显示，并在同一数据文件中取得一条真实目标场所样本。
+
+| 事项 | 续作结果 | 仍需真实验证 |
+| --- | --- | --- |
+| OSM 文件接收 | 实际收到 39,083,260 字节。首次清单与资产校验和不一致，丢弃临时文件。第二次匹配来源公布的校验值，另固定 SHA-256。专用上限为 64 MiB，其他本地来源继续适用既有上限。批准后的投影和回执读回后，临时完整 PBF 已删除。 | 现有原生接收是首次受权接收。来源周期更新和旧版本留存还需验证。 |
+| 新加坡实际道路 | 从同一份 PBF 截取新加坡官方边界内的主要道路。处理 3,418,774 个节点或路径原语，显示精选 6,500 条道路线段、14,782 个顶点。真实原生窗口显示道路和 ODbL 署名。 | 本地图层是主要道路展示子集，完整街道及导航范围未验收。 |
+| 经营地点及融合 | 4 个现有 ACRA 登记主体未得到精确同名的已标记目标地点。原 Owner 在主窗口批准独立 ODbL 权利，1 个真实建材供应场所及 1 条接收回执已提交。关闭并重新打开主窗口后，仍可查看真实地图标记及来源详情。新增确认、拒绝、解除及冲突复核运行于原 Owner 和既有关系日志，记录引用及证据版本。 | 场所与登记企业的关联需要独立证据。当前新增真实关联和官网补全为 0。 |
+| 正式准入与 CRM | 正式准入可读取明确获准且已复核的 OSM 商业相关性依据，原 ODbL 字段不写入正式表或 CRM。 | 目前本轮真实正式线索、CRM 转换为 0。后续仍需真实匹配样本、相应去向权利及负责人主动转换。 |
+| ACRA 全分片和额度 | 27 个登记数据集均可进入同一个审阅流程。新增配置保持权限检查。合成验证原批次跨 UTC 日等待并续接，额度恢复后只领取未开始分片，保留原任务 ID、账本和 UNKNOWN。 | A、C、Others 保留历史真实证据。其余 24 个尚无真实采集事务。本轮没有批准新行业、提高日预算或请求 ACRA。真实多行业、增量和跨日运行仍未验收。 |
+| 规模路线 | 当前可用的保守路线仍是 Filtered Download 加跨日队列。完整 53 列资料需要独立许可及临时处理核验。另一候选路线为扩大行筛选范围、保持九列的单分片投影，再顺序本机筛选；请求优势需实际验证。Datastore Search 的分页接口仍缺当前项目采用所需的跨页一致性证据。 | 无新的国家、供应商或完整 CSV 接收获准。官方每日上限仍不明确。 |
+| 真实正常模式及后台 | 修复正常模式的可信监听校验。原生窗口显示调度宿主运行、现有自动计划关闭、定向 Worker 空闲。启用 Windows 登录启动可通过原 Owner 审阅，当前未登记。关窗未获准继续运行时停止领取新分片。 | 联合自动任务、关窗持续及 Windows 注销重登尚未实机验证。 |
+
+逐企业历史评分快照、产品专用规则、自动准入和完整跟进及字段导出仍留在重大遗留清单内。新样本可以在地图定位，其名称是地点标签，尚无可核实的法人 UEN 或官网关系。当前仍不能验证销售线索进入 CRM 的真实业务闭环。
+
+首次验收记录的 11 份数据库再次核对。独立本机 ODbL 库发生了有回执的实际写入，其余 10 份数据库摘要一致，包含正式企业库、CRM、Worker、管理、既有候选库和协议库。
+
+[BBBike 新加坡目录](https://download.bbbike.org/osm/bbbike/Singapore/) · [源资产校验清单](https://download.bbbike.org/osm/bbbike/Singapore/CHECKSUM.txt) · [OpenStreetMap 许可及署名](https://www.openstreetmap.org/copyright) · [Filtered Download](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [Datastore Search](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [续作机器证据](../../oss/evidence/oss_01_5_05_live/continuation.json)

@@ -123,5 +123,6 @@ class OsmIngress:
             with self.connect() as con:link=con.execute('SELECT content_hash,policy_hash,execution_id FROM osm_ingress_links WHERE source_record_id=?',(candidate.source_record_id,)).fetchone()
             if not link or link[0]!=fingerprint(candidate.model_dump(mode='json')) or link[1]!=self.package.policy_hash or self.package.policy.api_review!='permitted':return None
             return dict(fields=list(self.package.policy.grant.fields),geometry=self.package.policy.geometry=='permitted',
-                association=self.package.policy.association=='permitted',execution_id=link[2],policy_hash=link[1])
+                association=self.package.policy.association=='permitted',business_evidence=self.package.policy.business_evidence=='permitted',
+                execution_id=link[2],policy_hash=link[1])
         except (ValueError,sqlite3.Error,OSError):return None

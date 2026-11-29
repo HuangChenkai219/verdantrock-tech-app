@@ -137,9 +137,37 @@ function DestinationEditor() {
   </section>;
 }
 
+function OsmReview() {
+  const [proof,setProof]=useState<{state:string;records?:number}|null>(null);
+  const [error,setError]=useState<ApiFault|null>(null);
+  const [busy,setBusy]=useState(false);
+  async function run(approve=false) {
+    if(!window.__TAURI_INTERNALS__||busy)return;
+    setBusy(true);setError(null);
+    try {
+      const response=await window.__TAURI_INTERNALS__.invoke('api_workspace',{request:approve?
+        {operation:'sg_osm_import',operation_id:crypto.randomUUID()}:{operation:'sg_osm_status'}}) as Envelope<{state:string;records?:number;error?:string}>;
+      if(response?.api_version!=='lead-http.v1'||!response.data?.state)throw fault('sg_osm_review_unavailable',503);
+      if(response.data.state==='blocked')throw fault(response.data.error||'sg_osm_review_unavailable',409);
+      setProof(response.data);
+    } catch(problem) {setError(normalizeFault(problem));}
+    finally {setBusy(false);}
+  }
+  return <section className="setting-group" aria-label="新加坡地图来源">
+    <h2 className="setting-group__title">新加坡地图来源</h2>
+    <ErrorNotice error={error}/>
+    {proof&&<p role="status">{proof.state==='ready'?`${proof.records} 个本地场所待审阅`:proof.state==='committed'?
+      `已入库 ${proof.records} 个场所`:proof.state==='already_installed'?'本机已有来源包':proof.state==='cancelled'?'已取消':'当前无待审阅来源包'}</p>}
+    <div className="toolbar">
+      <button className="btn" disabled={busy} onClick={()=>void run()}>检查本地地图来源包</button>
+      <button className="btn" disabled={busy||proof?.state!=='ready'} onClick={()=>void run(true)}>审阅并接收 OSM 场所</button>
+    </div>
+  </section>;
+}
+
 export function FusionSettings() {
   const {session,generation}=useConnection();
   return session?.role==='admin'&&session.countries.includes('SG')?<div key={`${session.employee_id}:${generation}`}>
-    <ScoreEditor employee={session.employee_id}/><DestinationEditor/>
+    <OsmReview/><ScoreEditor employee={session.employee_id}/><DestinationEditor/>
   </div>:null;
 }

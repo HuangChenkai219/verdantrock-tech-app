@@ -227,6 +227,9 @@
 | POST /v1/acra-candidates/{id}/review | ACRA-C-ISOLATED-REVIEW |
 | GET /v1/acra-candidates/{id}/review/{operation} | ACRA-C-ISOLATED-REVIEW |
 | POST /v1/acra-candidates/retention/cleanup | ACRA-C-ISOLATED-REVIEW |
+| GET /v1/lead-fusion/relationships/{candidate_id}/{place_id} | LEAD-FUSION, LEAD-RELATION-READ |
+| POST /v1/lead-fusion/relationships/{candidate_id}/{place_id} | LEAD-FUSION, LEAD-RELATION-READ |
+| GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}/operations/{id} | LEAD-FUSION, LEAD-RELATION-READ |
 | GET /v1/lead-fusion | LEAD-FUSION |
 | GET /v1/lead-fusion/scoring | LEAD-FUSION |
 | POST /v1/lead-fusion/scoring | LEAD-FUSION |

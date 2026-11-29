@@ -133,6 +133,7 @@ def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeyp
         assert path == directory and safe_start is True
         health = windows_dev.get_local_api(port, '/v1/health')['data']
         assert health['worker_state'] == 'WORKER_DISABLED' and health['scheduler_enabled'] is False
+        assert health['acra_scheduler_host'] is False and health['acra_worker_mode']=='scoped_on_demand'
         session = windows_dev.get_local_api(port, '/v1/session', token=config['token'])['data']
         assert session['employee_id'] == employees['admin']
         with pytest.raises(ws.WorkspaceError, match='workspace_busy'):
@@ -150,6 +151,100 @@ def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeyp
     assert launched == [True]
     assert ws.port_available(port)
     assert {p.name: p.read_bytes() for p in directory.glob('*.sqlite3')} == before
+
+
+@pytest.mark.parametrize('args,profile',[
+    ([], 'SAFE_START'), (['--safe-start'],'SAFE_START'), (['--normal'],'DEV_LOCAL_NORMAL'),
+    (['--worker-enabled'],None), (['--normal','--prepare-only'],None),
+])
+def test_acra_listener_accepts_only_exact_scoped_launcher_arguments(monkeypatch,args,profile):
+    import psutil
+    from types import SimpleNamespace
+    import dev_acra_c_readiness as readiness
+
+    listener=SimpleNamespace(status=psutil.CONN_LISTEN,laddr=('127.0.0.1',51000),pid=147)
+    process=SimpleNamespace(pid=147,create_time=lambda:120.0,cmdline=lambda:[
+        'python.exe',str(readiness.ROOT/'scripts'/'windows_dev.py'),*args])
+    monkeypatch.setattr(psutil,'net_connections',lambda *,kind:[listener])
+    monkeypatch.setattr(psutil,'Process',lambda pid:process)
+    if profile:
+        assert readiness.safe_listener(51000)==(147,120.0,profile)
+    else:
+        with pytest.raises(ValueError,match='acra_readiness_listener_unverified'):
+            readiness.safe_listener(51000)
+
+
+def test_owner_login_startup_registry_writes_exact_value_and_protects_conflict():
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from dev_windows_login_startup import _VALUE, _write
+
+    values={}
+    def query(key,name):
+        if name not in key:
+            raise FileNotFoundError
+        return key[name]
+
+    api=SimpleNamespace(REG_SZ=1,HKEY_CURRENT_USER=2,KEY_QUERY_VALUE=4,KEY_SET_VALUE=8,
+        CreateKeyEx=lambda *_:nullcontext(values),QueryValueEx=query,
+        SetValueEx=lambda key,name,_reserved,kind,value:key.update({name:(value,kind)}),
+        DeleteValue=lambda key,name:key.pop(name))
+    command=r'"C:\Project path\pythonw.exe" -I -X utf8 "C:\Project path\windows_dev.py" --normal'
+    _write(True,'off',api,command)
+    assert values=={_VALUE:(command,api.REG_SZ)}
+    with pytest.raises(ValueError,match='windows_login_startup_changed'):
+        _write(False,'off',api,command)
+    _write(False,'on',api,command)
+    assert not values
+    values[_VALUE]=('preexisting command',api.REG_SZ)
+    with pytest.raises(ValueError,match='windows_login_startup_changed'):
+        _write(True,'off',api,command)
+    assert values[_VALUE][0]=='preexisting command'
+
+
+def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspace,monkeypatch):
+    import socket
+    import dev_acra_automation as automation
+    import dev_acra_c_review as review_module
+    from verdantrock_crm.repository import CrmRepository
+
+    directory,_,_,_=workspace
+    owner=dev_owner(monkeypatch)(directory)
+    CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0))
+        port=sock.getsockname()[1]
+    for name in ('settings.json','desktop-connection.json'):
+        data=ws.read_json(directory/name)
+        ws.atomic_json(directory/name,data|{'port':port})
+    configuration=ws.read_json(directory/'desktop-connection.json')
+    configuration.update(owner.session(configuration))
+    ws.atomic_json(directory/'desktop-connection.json',configuration)
+    observed=[]
+
+    def desktop(*args,**kwargs):
+        result=windows_dev.get_local_api(port,'/v1/health')['data']
+        observed.append(result)
+
+    def no_dispatch(*args,**kwargs):
+        pytest.fail('the idle host accessed the scheduler dispatch path')
+
+    monkeypatch.setattr(sys,'argv',['windows_dev.py','--normal'])
+    monkeypatch.setattr(windows_dev,'check_artifact',lambda:{})
+    monkeypatch.setattr(automation,'check_artifact',lambda:{})
+    monkeypatch.setattr(windows_dev,'existing_dev_window',lambda *args:None)
+    monkeypatch.setattr(automation,'existing_dev_window',lambda *args:None)
+    monkeypatch.setattr(automation,'background_enabled',lambda *args:False)
+    monkeypatch.setattr(automation,'scheduled_tick',no_dispatch)
+    monkeypatch.setattr(windows_dev,'show_window',desktop)
+    monkeypatch.setattr(review_module,'actual_stores',lambda *args:{'rights_registry':object()})
+
+    assert windows_dev.main()==0
+    assert len(observed)==1 and observed[0]['startup_profile']=='DEV_LOCAL_NORMAL'
+    assert observed[0]['acra_scheduler_host'] is True
+    assert observed[0]['worker_state']=='WORKER_DISABLED' and observed[0]['acra_worker_mode']=='scoped_on_demand'
+    assert observed[0]['real_network_enabled'] is False
+    assert ws.port_available(port)
 
 
 def test_safe_desktop_uses_existing_connection_and_waits_for_exit(workspace, monkeypatch):
@@ -293,7 +388,7 @@ def test_acra_readiness_busy_lock_requires_same_safe_start_listener(workspace, m
                   scheduler_enabled=False,real_network_enabled=False)
     monkeypatch.setattr(readiness,'get_local_api',lambda _port,path,**_kw:{'data':health if path.endswith('/health')
                         else {'employee_id':employees['admin']}})
-    monkeypatch.setattr(readiness,'safe_listener',lambda _: (231,10.0))
+    monkeypatch.setattr(readiness,'safe_listener',lambda _: (231,10.0,'SAFE_START'))
     with ws.file_lock(directory/'d4-run.lock'):
         with readiness.idle_or_safe_start(directory,connection):
             pass
@@ -302,7 +397,12 @@ def test_acra_readiness_busy_lock_requires_same_safe_start_listener(workspace, m
             with readiness.idle_or_safe_start(directory,connection):
                 pytest.fail('scheduler-enabled supervisor allowed readiness write')
         health['scheduler_enabled']=False
-        listeners=iter(((231,10.0),(232,11.0)))
+        health['startup_profile']='DEV_LOCAL_NORMAL'
+        with pytest.raises(ValueError,match='acra_readiness_safe_start_required'):
+            with readiness.idle_or_safe_start(directory,connection):
+                pytest.fail('listener mode mismatch accepted')
+        health['startup_profile']='SAFE_START'
+        listeners=iter(((231,10.0,'SAFE_START'),(232,11.0,'SAFE_START')))
         monkeypatch.setattr(readiness,'safe_listener',lambda _:next(listeners))
         with pytest.raises(ValueError,match='acra_readiness_safe_start_required'):
             with readiness.idle_or_safe_start(directory,connection):

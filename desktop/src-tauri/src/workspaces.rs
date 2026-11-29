@@ -26,7 +26,10 @@ pub enum WorkspaceRequest {
     AcraStandingApproveSources { operation_id: String, shards: Vec<crate::bridge::AcraShard>,
         code: Option<String>, side: Option<IndustrySide> },
     AcraStandingRevoke { operation_id: String },
+    WindowsLoginStartup {operation_id:String, enabled:bool},
     FormalDestinationReview {operation_id:String,shards:Vec<crate::bridge::AcraShard>,scope:DestinationScope},
+    SgOsmStatus {},
+    SgOsmImport {operation_id:String},
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
         code: Option<String>, side: Option<IndustrySide> },
     AcraStandingSchedule { operation_id: String, shards: Vec<crate::bridge::AcraShard>, enabled: bool,
@@ -344,6 +347,11 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 Ok(args)
             }),
         WorkspaceRequest::AcraStandingRevoke { operation_id } => automation_args("revoke",operation_id,&[]),
+        WorkspaceRequest::WindowsLoginStartup {operation_id,enabled} => identifier(operation_id).map(|_| vec![
+            "--windows-login-startup".into(),if *enabled {"enable"} else {"disable"}.into()]),
+        WorkspaceRequest::SgOsmStatus {}=>Ok(vec!["--sg-osm-review".into(),"status".into()]),
+        WorkspaceRequest::SgOsmImport {operation_id}=>identifier(operation_id).map(|_|vec![
+            "--sg-osm-review".into(),"import".into(),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::FormalDestinationReview{operation_id,shards,scope}=>{
             if shards.is_empty(){return Some(Err(fault("destination_dataset_scope",422)));}
             automation_args("approve",operation_id,shards).map(|mut args| {
@@ -457,6 +465,9 @@ fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
     }
     if args[0] == "--collection-batch" {
         return Ok(json!({"state":value["state"],"batch":value["batch"],"error":value["error"]}));
+    }
+    if args[0] == "--sg-osm-review" {
+        return Ok(json!({"state":value["state"],"records":value["records"],"error":value["error"]}));
     }
     if matches!(args[0].as_str(),"--acra-automation"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));

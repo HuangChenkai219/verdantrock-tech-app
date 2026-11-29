@@ -7,7 +7,7 @@ import type {ApiFault} from "../../api/contracts";
 type Command=Parameters<typeof automationCommand>[0];
 
 export function AcraAutomationSettings() {
-  const {session}=useConnection();
+  const {session,health}=useConnection();
   const owner=session?.role==="admin"&&session.countries.includes("SG");
   const status=useRead<AcraStandingStatus>(owner?{operation:"acra_batch_status"}:null,5000);
   const catalog=useRead<{industries:{code:string;category:string}[]}>(owner?{operation:"acra_batch_catalog"}:null);
@@ -23,6 +23,8 @@ export function AcraAutomationSettings() {
   if(!owner)return null;
   const current=status.data;
   const settings=draft??current?.scheduler.settings;
+  const schedulerState=current?.scheduler.state;
+  const login=current?.scheduler.windows_login;
   const times=settings?.local_times??(settings?[settings.local_time]:[]);
   const scheduleQuery=settings?.query??standardAcraQuery;
   const maxSlots=current?.standing?.max_daily_slots??1;
@@ -40,7 +42,7 @@ export function AcraAutomationSettings() {
     setError(null);setResult("");setBusy(true);
     try {
       const receipt=await automationCommand(command);
-      const labels:Record<string,string>={approved:"常设授权已生效",revoked:"常设授权已撤销",configured:"调度设置已保存",cancelled:"已取消",blocked:"操作受阻"};
+      const labels:Record<string,string>={approved:"常设授权已生效",revoked:"常设授权已撤销",configured:"调度设置已保存",startup_configured:"Windows 登录启动设置已保存",cancelled:"已取消",blocked:"操作受阻"};
       setResult(`${labels[receipt.state]??receipt.state}${receipt.error?` · ${receipt.error}`:""}`);
       if(receipt.state==="configured")setDraft(null);
       if(receipt.state==="approved"&&command.operation==="acra_standing_approve_sources")setNewSources([]);
@@ -80,7 +82,9 @@ export function AcraAutomationSettings() {
       </fieldset>
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
-        <p>{current.scheduler.settings.enabled?"自动采集已配置启用":"自动采集关闭"} · {current.scheduler.host?"窗口调度宿主可用":"当前模式关闭自动调度"}</p>
+        <p>{current.scheduler.settings.enabled?"自动采集已配置启用":"自动采集关闭"} · {current.scheduler.host?"调度宿主运行中":"调度宿主未启动"}</p>
+        {schedulerState==="authorization_required"&&<p role="status">当前计划的常设授权已变更或失效。</p>}
+        {current.scoped_worker&&<p>ACRA 定向 Worker · {current.scoped_worker==="running"?"任务执行中":current.scoped_worker==="idle"?"空闲，按需启动":"任务租约已过期，等待检查点核验"}</p>}
         {current.scheduler.next_run_at&&current.scheduler.host&&<p>下一次计划 {new Date(current.scheduler.next_run_at).toLocaleString("zh-CN")}</p>}
         <p>当前授权每日最多 {maxSlots} 次。关闭计划后仍可手动采集，已启动的子任务按安全检查点收尾。关机期间无法采集，休眠不保证执行。</p>
         {industryFields(scheduleQuery,value=>setDraft({...settings,query:value}))}
@@ -103,7 +107,7 @@ export function AcraAutomationSettings() {
           <input type="checkbox" checked={settings.shards.includes(shard)} onChange={()=>setDraft({...settings,
             shards:settings.shards.includes(shard)?settings.shards.filter(value=>value!==shard):[...settings.shards,shard]})}/>{shard}
         </label>)}</div>
-        <button className="btn btn--primary" disabled={!current.standing?.automatic||!settings.shards.length||!settings.timezone
+        <button className="btn btn--primary" disabled={!current.scheduler.host||!current.standing?.automatic||!settings.shards.length||!settings.timezone
           ||times.length>maxSlots||times.some(value=>!value)||new Set(times).size!==times.length
           ||settings.shards.some(shard=>!standingAllows(current.standing,shard,scheduleQuery))}
           onClick={()=>void run({operation:"acra_standing_schedule",enabled:true,shards:settings.shards,times,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background,...scheduleQuery})}>保存并启用自动采集</button>
@@ -111,6 +115,13 @@ export function AcraAutomationSettings() {
           onClick={()=>void run({operation:"acra_standing_schedule",enabled:false,shards:current.scheduler.settings.shards,
             times:current.scheduler.settings.local_times??[current.scheduler.settings.local_time],timezone:current.scheduler.settings.timezone,
             missed:current.scheduler.settings.missed_policy,...(current.scheduler.settings.query??standardAcraQuery)})}>关闭自动采集</button>
+      </fieldset>}
+      {login&&<fieldset disabled={busy}>
+        <legend>Windows 登录启动</legend>
+        <p>{login==="on"?"已登记":login==="off"?"未登记":login==="conflict"?"检测到现有值与当前安装不一致":"当前安装无法管理此设置"}。Windows 允许登录启动时，用有效的本机 Owner 会话打开同一主窗口。自动采集仍由上方计划和授权控制。</p>
+        <button type="button" className="btn" disabled={(login!=="on"&&login!=="off")||
+          (login==="off"&&health?.startup_profile!=="DEV_LOCAL_NORMAL")}
+          onClick={()=>void run({operation:"windows_login_startup",enabled:login==="off"})}>{login==="on"?"关闭登录启动":"启用登录启动"}</button>
       </fieldset>}
     </>}
   </section>;

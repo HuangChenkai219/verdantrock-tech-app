@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timedelta, timezone
 import json
 import os
+import sqlite3
 from pathlib import Path
 from string import ascii_uppercase
 from uuid import UUID, uuid4
@@ -198,6 +199,8 @@ def main():
     action.add_argument('--collection-batch',choices=('start','pause','resume','stop'))
     action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
+    action.add_argument('--sg-osm-review',choices=('status','import'))
+    action.add_argument('--windows-login-startup',choices=('enable','disable'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
     parser.add_argument('--collection-shard',choices=(*ascii_uppercase,'Others'),action='append')
     parser.add_argument('--collection-records',type=int,choices=range(1,21),default=20)
@@ -239,7 +242,8 @@ def main():
         if args.preflight:
             print(json.dumps(pilot_preflight(directory,stores),ensure_ascii=False,indent=2))
             return 0
-        if not (args.approve or args.revoke or args.execute_observed or args.collection_batch or args.acra_automation or args.formal_destination):
+        if not (args.approve or args.revoke or args.execute_observed or args.collection_batch or args.acra_automation
+                or args.formal_destination or args.windows_login_startup or args.sg_osm_review):
             print(json.dumps(preview,ensure_ascii=False,indent=2))
             return 0
         from ctypes import c_void_p, windll
@@ -247,9 +251,28 @@ def main():
         def dialog(_window,message,title,flags):
             return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
 
-        if args.execute_observed or args.collection_batch or args.acra_automation or args.formal_destination:
+        if (args.execute_observed or args.collection_batch or args.acra_automation or args.formal_destination
+                or args.windows_login_startup or args.sg_osm_review):
             if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
                 raise RightsError('acra_rights_desktop_workspace_mismatch')
+        if args.sg_osm_review:
+            from dev_sg_osm_review import native_review
+
+            try:
+                result=native_review(directory,connection,args.sg_osm_review,args.automation_operation,dialog)
+            except (ValueError,OSError,sqlite3.Error):
+                result=dict(state='blocked',error='sg_osm_review_unavailable')
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
+        if args.windows_login_startup:
+            from dev_windows_login_startup import review_login_startup
+
+            try:
+                result=review_login_startup(directory,connection,args.windows_login_startup=='enable',dialog)
+            except (OSError, ValueError) as error:
+                result=dict(state='blocked',error=str(error) if isinstance(error,ValueError) else 'windows_login_startup_unavailable')
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
         if args.formal_destination:
             from dev_formal_lead_rights import native_destination
 

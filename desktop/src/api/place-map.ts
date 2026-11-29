@@ -60,6 +60,15 @@ export function basemapPath(polygons: MapPolygons, bounds: MapBounds, size: MapV
   }).join('') + 'Z')).join('');
 }
 
+export function roadPath(lines: readonly (readonly Coordinates[])[], bounds: MapBounds, size: MapViewport): string {
+  const [west,south,east,north] = bounds;
+  return lines.filter(line => ![line.every(p=>p[0]<west),line.every(p=>p[0]>east),
+    line.every(p=>p[1]<south),line.every(p=>p[1]>north)].some(Boolean)).map(line => line.map((position,index) => {
+      const [x,y] = viewportPoint(position,bounds,size);
+      return `${index===0?'M':'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }).join('')).join('');
+}
+
 export function locationClusters<T extends MapPoint>(points: readonly T[], bounds: MapBounds, size: MapViewport) {
   const [west, south, east, north] = bounds;
   const clusters = new Map<string, {key: string; x: number; y: number; items: T[]}>();

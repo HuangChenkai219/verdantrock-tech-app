@@ -47,6 +47,20 @@ def test_pbf_provenance_rejects_bad_inputs(tmp_path,case):
     with pytest.raises(ValueError):project_pbf(path,manifest)
 
 
+def test_larger_evidence_is_specific_to_published_singapore_asset(tmp_path):
+    from verdantrock_leads.lead_collection.osm_pbf import project_pbf,validate_pbf_evidence
+    from verdantrock_leads.multi_source.osm_local import LocalLimits
+    path,manifest=pbf(tmp_path)
+    content=json.loads(project_pbf(path,manifest))
+    capture=content['capture']|{'file_bytes':40*1024*1024}
+    base=datetime.fromisoformat(content['osm3s']['timestamp_osm_base'])
+    validate_pbf_evidence(capture,base)
+    with pytest.raises(ValueError,match='pbf_file_limit'):
+        validate_pbf_evidence(capture|{'source_url':'https://extract.bbbike.org/example.osm.pbf'},base)
+    with pytest.raises(ValueError):
+        LocalLimits(max_file_mb=64)
+
+
 def test_second_pbf_observation_is_duplicate_but_same_version_tag_conflict_is_denied(tmp_path):
     from verdantrock_leads.lead_collection.osm_pbf import project_pbf
     path,manifest=pbf(tmp_path);raw=json.loads(project_pbf(path,manifest))

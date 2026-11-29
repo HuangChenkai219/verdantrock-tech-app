@@ -8,7 +8,9 @@ export type AcraStandingStatus = {
   rights:Record<string,string>;
   standing:{shards:string[]; manual:boolean; automatic:boolean; valid_until:string;
     max_daily_slots?:number; queries?:Record<string,IndustryQuery[]>}|null;
-  scheduler:{settings:AcraSchedule; host:boolean; next_run_at:string|null};
+  scheduler:{settings:AcraSchedule; host:boolean; state?:"off"|"host_unavailable"|"authorization_required"|"ready"; next_run_at:string|null;
+    windows_login?:"off"|"on"|"conflict"|"unavailable"};
+  scoped_worker?:"idle"|"running"|"recovery_required";
 };
 type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:number;validity_days?:number}&Partial<IndustryQuery>)
   | ({operation:"acra_standing_approve_sources"; shards:string[]}&Partial<IndustryQuery>)
@@ -16,6 +18,7 @@ type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:numb
   | ({operation:"acra_standing_manual"; shards:string[]; records:number}&Partial<IndustryQuery>)
   | ({operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; times:string[]; timezone:string;
       missed:"skip"|"coalesce"; background?:boolean}&Partial<IndustryQuery>)
+  | {operation:"windows_login_startup"; enabled:boolean}
   | {operation:"acra_close_unresolved"; batch_id:string; execution_id:string};
 
 export function standingAllows(standing:AcraStandingStatus["standing"]|undefined,shard:string,query:IndustryQuery) {

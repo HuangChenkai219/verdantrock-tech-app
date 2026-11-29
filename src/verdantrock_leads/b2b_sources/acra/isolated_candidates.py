@@ -331,7 +331,7 @@ class CandidateStore:
             raise CandidateError('candidate_expired',410)
         return row
 
-    def detail(self, identity, *, can_review=False):
+    def detail(self, identity, *, can_review=False, include_rights_revision=False):
         with self.connect() as con:
             row=self._case(con,identity)
             f=con.execute('SELECT dto_json FROM acra_observations WHERE id=?',(row['observation_id'],)).fetchone()
@@ -347,10 +347,13 @@ class CandidateStore:
             receipt_view['retention']={'csv':r['retention']['csv']}
             receipt_view['raw_file_status']='expired' if r['retention']['csv']<=now else 'within_retention_window'
             self._check_revision(row['rights_revision'])
-            return dict(id=identity,status=row['status'],revision=row['revision'],fields=json.loads(f[0]),evidence=evidence,
+            result = dict(id=identity,status=row['status'],revision=row['revision'],fields=json.loads(f[0]),evidence=evidence,
                         candidate_receipt=receipt_view if r['retention']['candidate_receipt']>now else None,
                         review_expires_at=row['review_expires_at'],content_expires_at=row['content_expires_at'],
                         can_review=bool(can_review and review_current and evidence),history=[dict(i) for i in history])
+            if include_rights_revision:
+                result['rights_revision']=row['rights_revision']
+            return result
 
     def review(self, identity, actor, operation, revision, decision, reason, *, authorized):
         if not authorized:raise CandidateError('acra_review_forbidden',403)

@@ -12,7 +12,8 @@ from ..b2b_sources.acra.rights_revisions import RightsError
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import fingerprint
 from .collection_live import (
-    PLAN_KIND, _protect_decisions, _verified_decision, collection_terms, draft_batch, policy, standing_datasets,
+    PLAN_KIND, REQUESTS_PER_CHILD, STANDING_QUEUE, _protect_decisions, _verified_decision, collection_terms, draft_batch, policy,
+    standing_datasets,
 )
 from .contracts import WorkerError
 
@@ -21,6 +22,7 @@ GRANT_ACTION = 'acra_standing_execution_review'
 CONFIG_KIND = 'acra_standing_schedule_revision'
 CONFIG_ACTION = 'acra_standing_schedule_configuration'
 DERIVE_ACTION = 'acra_standing_worker_dispatch'
+QUEUE_MARGIN_DAYS = 2
 
 
 class StandingScope(SafeModel):
@@ -173,17 +175,18 @@ def derive_batch(registry,seal,batch_id:UUID,shards,*,records,used,mode:Literal[
         except RightsError:
             excluded[shard]='source_rights'
             continue
-        if used+(len(admitted)+1)*6>grant['scope']['daily_requests']:
-            excluded[shard]='request_budget'
-            continue
         admitted.append(row.dataset_id)
     if not admitted:
         return None,excluded
     draft=draft_batch(registry,seal,maximum_records=records,dataset_ids=admitted,
                       requests_already_reserved=used,standing_batch_id=batch_id,trigger=mode,query=query)
-    draft['valid_until']=min(datetime.fromisoformat(draft['valid_until']),
+    children_per_day=scope.daily_requests//REQUESTS_PER_CHILD
+    minimum_days=(len(admitted)+children_per_day-1)//children_per_day
+    budget_window=timedelta(days=minimum_days+QUEUE_MARGIN_DAYS)
+    draft['valid_until']=min(datetime.fromisoformat(draft['issued_at'])+budget_window,
                              datetime.fromisoformat(grant['valid_until'])).isoformat()
-    draft['delegation']=dict(revision=grant['revision'],trigger=mode,schedule_revision=schedule_revision)
+    draft['delegation']=dict(revision=grant['revision'],trigger=mode,schedule_revision=schedule_revision,
+                             queue=STANDING_QUEUE)
     draft['excluded']=excluded
     identity=str(batch_id)
     authority=registry.binding['worker_authority']

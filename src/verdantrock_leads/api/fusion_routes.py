@@ -6,9 +6,11 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import Depends, Query, Request
+from pydantic import Field, model_validator
 
 from ..b2b_sources.acra.collection_plan import load_catalog
 from ..b2b_sources.acra.isolated_candidates import CandidateError
+from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import LeadQuery
 from ..lead_collection.errors import LeadError, safe_boundary
 from ..lead_collection.fusion import FusionQuery, FusionService, LocationPrecision, MatchStatus, Mode, RegistryObservation
@@ -17,6 +19,22 @@ from .auth import ApiError
 from .contracts import Envelope
 from .preconditions import operation_preconditions
 from ..lead_collection.fusion_scoring import ScoringRules
+from ..lead_collection.relationships import RelationshipService
+
+
+class FusionRelationshipCommand(SafeModel):
+    action: Literal['confirm','reject','revoke']
+    evidence_url: str | None = Field(default=None,min_length=1,max_length=1000)
+    attested: Literal[True] | None = None
+
+    @model_validator(mode='after')
+    def reviewed_reference(self):
+        if self.action=='confirm':
+            if not self.evidence_url or not self.attested:
+                raise ValueError('independent_evidence_required')
+        elif self.evidence_url or self.attested:
+            raise ValueError('independent_evidence_not_applicable')
+        return self
 
 
 def candidate_observations(store, config_dir):
@@ -29,7 +47,7 @@ def candidate_observations(store, config_dir):
         page = store.list(shard=None,offset=offset,limit=100)
         for item in page['items']:
             try:
-                detail = store.detail(item['id'])
+                detail = store.detail(item['id'],include_rights_revision=True)
             except CandidateError as error:
                 if error.code in {'candidate_expired','candidate_not_found','acra_candidate_rights_unverified'}:
                     continue
@@ -44,7 +62,7 @@ def candidate_observations(store, config_dir):
                 industries=tuple(code for code in (fields['primary_ssic_code'],fields['secondary_ssic_code']) if code),
                 observed_at=datetime.fromisoformat(item['received_at']),expires_at=datetime.fromisoformat(detail['content_expires_at']),
                 revision=evidence['snapshot_id'],status=detail['status'],dataset_id=dataset,
-                rights_revision=detail['revision']))
+                rights_revision=detail['rights_revision'],review_revision=detail['revision']))
         offset = page['next_offset']
         if offset is None:
             break
@@ -72,7 +90,7 @@ def map_observations(leads):
 
 
 def install(app, *, require, ok, candidate_store, leads, formal=None, website_evidence=lambda _:(),
-            scoring=None, allow_scoring_save=False):
+            scoring=None, allow_scoring_save=False, allow_relationship_write=False):
     read = Depends(require('read'))
     config_dir = Path(getattr(app.state.settings,'config_dir',Path(__file__).resolve().parents[3]/'config'))
 
@@ -95,6 +113,51 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
                            404 if error.code=='not_found' else 503) from None
         except (OSError,sqlite3.DatabaseError):
             raise ApiError('fusion_source_unavailable',503) from None
+
+    def relationship_service(principal):
+        if principal.role!='admin' or 'SG' not in principal.countries:
+            raise ApiError('scope_forbidden',403)
+        if not leads:
+            raise ApiError('fusion_source_unavailable',503)
+        return RelationshipService(leads)
+
+    def relationship_sources(principal,candidate_id,place_id):
+        registrations,_=candidate_observations(candidate_store(principal),config_dir)
+        observation=next((row for row in registrations if row.case_id==candidate_id),None)
+        if observation is None:
+            raise LeadError('not_found')
+        return observation,leads.detail(place_id)
+
+    def relationship_result(request, action):
+        try:
+            return ok(request,action())
+        except CandidateError as error:
+            raise ApiError(error.code,error.status) from None
+        except LeadError as error:
+            status=dict(not_found=404,rights_denied=403,read_only=403,
+                revision_conflict=409,operation_conflict=409,invalid_input=422,independent_evidence_required=422)
+            raise ApiError(error.code,status.get(error.code,503)) from None
+
+    @app.get('/v1/lead-fusion/relationships/{candidate_id}/{place_id}',response_model=Envelope[dict])
+    def relationship_preview(candidate_id:UUID,place_id:UUID,request:Request,principal=read):
+        relations=relationship_service(principal)
+        return relationship_result(request,lambda:relations.fusion_preview(
+            *relationship_sources(principal,str(candidate_id),str(place_id)),writable=allow_relationship_write))
+
+    @app.post('/v1/lead-fusion/relationships/{candidate_id}/{place_id}',response_model=Envelope[dict])
+    def relationship_review(candidate_id:UUID,place_id:UUID,body:FusionRelationshipCommand,request:Request,principal=read):
+        if not allow_relationship_write:
+            raise ApiError('dev_local_safe_start_read_only',403)
+        relations=relationship_service(principal)
+        key,revision=operation_preconditions(request,revision_pattern=r'[a-f0-9]{64}')
+        return relationship_result(request,lambda:relations.fusion_apply(str(candidate_id),str(place_id),body.action,key,
+            revision,principal.employee_id,lambda c,p:relationship_sources(principal,c,p),evidence_url=body.evidence_url))
+
+    @app.get('/v1/lead-fusion/relationships/{candidate_id}/{place_id}/operations/{id}',response_model=Envelope[dict])
+    def relationship_operation(candidate_id:UUID,place_id:UUID,id:UUID,request:Request,principal=read):
+        relations=relationship_service(principal)
+        return relationship_result(request,lambda:relations.fusion_operation(
+            str(candidate_id),str(place_id),str(id),principal.employee_id))
 
     @app.get('/v1/lead-fusion', response_model=Envelope[dict])
     def fusion_list(request:Request, principal=read, country_code:Literal['SG']='SG',mode:Mode='registry_first',

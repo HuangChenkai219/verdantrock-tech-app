@@ -121,6 +121,7 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             batches=recent_batches(registry,service,CandidateStore(candidate_stores['candidate']))
             batch=batches[0] if batches else None
             authorization=None
+            grant=None
             try:
                 grant,_=standing(registry)
                 authorization=dict(shards=grant['scope']['shards'],manual=grant['scope']['manual'],
@@ -130,12 +131,28 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
                 pass
             config=configuration(registry)
             schedule=AcraAutomationSchedule.model_validate(config['settings']) if config else AcraAutomationSchedule()
-            next_run=evaluate_schedule(schedule,now=now,next_run_at=None).next_run_at
-            scheduler=dict(settings=schedule.model_dump(mode='json'),host=bool(getattr(app.state,'acra_scheduler_host',False)),
-                next_run_at=next_run.isoformat() if next_run and authorization else None)
+            host_signal=getattr(app.state,'acra_scheduler_ready',None)
+            host=host_signal is not None and host_signal.is_set()
+            authorized=bool(grant and config and config['grant_revision']==grant['revision'] and grant['scope']['automatic'])
+            scheduler_state=('off' if not schedule.enabled else 'host_unavailable' if not host else
+                             'authorization_required' if not authorized else 'ready')
+            next_run=(evaluate_schedule(schedule,now=now,next_run_at=None).next_run_at
+                      if scheduler_state=='ready' else None)
+            scheduler=dict(settings=schedule.model_dump(mode='json'),host=host,state=scheduler_state,
+                next_run_at=next_run.isoformat() if next_run else None,
+                windows_login=getattr(app.state,'windows_login_startup',lambda:'unavailable')())
+            running_ids=[row['execution_id'] for item in batches for row in item['children'] if row['status']=='running']
+            scoped_worker='idle'
+            if running_ids:
+                placeholders=','.join('?' for _ in running_ids)
+                with closing(sqlite3.connect(worker.as_uri()+'?mode=ro',uri=True)) as con:
+                    active=con.execute(f"SELECT 1 FROM worker_runs WHERE id IN ({placeholders}) AND status='running' "
+                                       'AND lease_until>? LIMIT 1',(*running_ids,now.timestamp())).fetchone()
+                scoped_worker='running' if active else 'recovery_required'
         except (WorkerError,RightsError,sqlite3.Error,OSError,ValueError):
             raise ApiError('candidate_store_unavailable',503) from None
         return ok(request,dict(batch=batch,history=batches[1:],rights=rights,standing=authorization,scheduler=scheduler,cooldown=cooldown,
+            scoped_worker=scoped_worker,
             internal_daily=dict(maximum=maximum,used=used,
             remaining=max(0,maximum-used),resets_at=(now.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)).isoformat()),
             windows=dict(per_10_seconds=2,per_60_seconds=5,minimum_interval_seconds=13),official_daily='unknown'))

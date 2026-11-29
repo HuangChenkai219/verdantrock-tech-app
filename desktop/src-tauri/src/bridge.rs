@@ -24,7 +24,10 @@ pub enum ReadRequest {
     LeadFusion {country_code:String, mode:String, text:Option<String>, region:Option<String>, industry:Option<String>,
         status:Option<String>, min_value:Option<u8>, location_precision:Option<String>, bbox:Option<String>,
         limit:Option<u8>, offset:Option<u32>},
-    LeadFusionDetail{id:String}, FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>},
+    LeadFusionDetail{id:String},
+    FusionRelationship{candidate_id:String,place_id:String},
+    FusionRelationshipOperation{candidate_id:String,place_id:String,id:String},
+    FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>},
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
     FusionScoring{}, FusionScoringOperation{id:String}, FormalDestinations{},
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
@@ -55,6 +58,9 @@ pub enum LeadProvider { SgAcra, Osm, Overture, All }
 pub enum ReviewAction { Confirm, Reject, Defer, Undo }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
+pub enum FusionRelationshipAction { Confirm, Reject, Revoke }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
 pub enum ReviewDimension { Industry, Production, Factory }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
@@ -76,10 +82,26 @@ pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:S
     action:ReviewAction, dimension:ReviewDimension, reason:String, evidence_url:Option<String>,
     rights_status:RightsStatus, rights_basis:String },
     FormalLeadAdmit {id:String,operation_id:String,expected_revision:String,confirmed:bool},
+    FusionRelationshipReview {candidate_id:String,place_id:String,operation_id:String,expected_revision:String,
+        action:FusionRelationshipAction,evidence_url:Option<String>,attested:Option<bool>},
     FusionScoringSave {operation_id:String,expected_revision:String,rules:Value},
     AcraCandidateReview { candidate_id:String,operation_id:String,expected_revision:String,decision:AcraDecision,reason:String } }
 
 fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fault> {
+    if let WriteRequest::FusionRelationshipReview{candidate_id,place_id,operation_id,expected_revision,action,evidence_url,attested}=request {
+        identifier(operation_id)?;
+        let path=fusion_relationship_path(candidate_id,place_id)?;
+        let confirm=matches!(action,FusionRelationshipAction::Confirm);
+        let evidence_ok=if confirm { *attested==Some(true) && evidence_url.as_ref().is_some_and(|url|
+            url.starts_with("https://")&&url.chars().count()<=1000&&!url.chars().any(char::is_whitespace))
+        }else{attested.is_none()&&evidence_url.is_none()};
+        if !evidence_ok || expected_revision.len()!=64 || !expected_revision.bytes().all(|c|c.is_ascii_digit()||(b'a'..=b'f').contains(&c)) {
+            return Err(fault("invalid_input",422));
+        }
+        return Ok((path,operation_id.clone(),expected_revision.clone(),serde_json::json!({
+            "action":action,"evidence_url":evidence_url,"attested":attested
+        })));
+    }
     if let WriteRequest::FusionScoringSave{operation_id,expected_revision,rules}=request {
         identifier(operation_id)?;
         let revision_ok=expected_revision.split_once('+').is_some_and(|(name,hash)|
@@ -152,6 +174,9 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
             "/v1/lead-fusion".into()
         },
         ReadRequest::LeadFusionDetail{id}=>format!("/v1/lead-fusion/{}",identifier(id)?),
+        ReadRequest::FusionRelationship{candidate_id,place_id}=>fusion_relationship_path(candidate_id,place_id)?,
+        ReadRequest::FusionRelationshipOperation{candidate_id,place_id,id}=>
+            format!("{}/operations/{}",fusion_relationship_path(candidate_id,place_id)?,identifier(id)?),
         ReadRequest::FormalLeads{country_code,text,offset,limit}=>{
             if country_code!="SG" {return Err(fault("invalid_country",422));}
             page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
@@ -324,7 +349,9 @@ impl Bridge {
                 let mut request=if update{self.client.put(url)}else{self.client.post(url)};
                 if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
                 request.header("Idempotency-Key",key).json(&body)
-            }else if path.strip_prefix("/v1/acra-candidates/").and_then(|value|value.strip_suffix("/review"))
+            }else if path.strip_prefix("/v1/lead-fusion/relationships/").and_then(|p|p.split_once('/'))
+                .is_some_and(|(candidate,place)|identifier(candidate).is_ok()&&identifier(place).is_ok())
+                || path.strip_prefix("/v1/acra-candidates/").and_then(|value|value.strip_suffix("/review"))
                 .is_some_and(|id|identifier(id).is_ok()) {
                 // Dedicated server-side Owner review permission, independent of legacy review/CRM flags.
                 self.client.post(url).header("Idempotency-Key",key).header("If-Match",format!("{revision:?}")).json(&body)
@@ -491,6 +518,10 @@ impl Bridge {
     }
 }
 
+fn fusion_relationship_path(candidate_id:&str,place_id:&str)->Result<String,Fault>{
+    Ok(format!("/v1/lead-fusion/relationships/{}/{}",identifier(candidate_id)?,identifier(place_id)?))
+}
+
 #[tauri::command]
 pub async fn api_read(request:ReadRequest,state:tauri::State<'_,Bridge>)->Result<Value,Fault>{state.read(request).await}
 #[tauri::command]
@@ -603,6 +634,20 @@ mod tests {
         assert_eq!(key,id);assert_eq!(revision,"0");assert_eq!(payload["decision"],"evidence_usable");
         body["actor"]=json!("worker");
         assert!(serde_json::from_value::<WriteRequest>(body).is_err());
+    }
+    #[test] fn fusion_relationship_keeps_ids_and_owner_evidence_scope(){
+        let id="11111111-1111-4111-8111-111111111111";
+        let place="22222222-2222-4222-8222-222222222222";
+        let mut payload=json!({"operation":"fusion_relationship_review","candidate_id":id,
+            "place_id":place,"operation_id":id,"expected_revision":"b".repeat(64),"action":"confirm",
+            "evidence_url":"https://example.test/site","attested":true});
+        let command:WriteRequest=serde_json::from_value(payload.clone()).unwrap();
+        assert_eq!(write_payload(&command).unwrap().0,format!("/v1/lead-fusion/relationships/{id}/{place}"));
+        payload["actor"]=json!("forged");
+        assert!(serde_json::from_value::<WriteRequest>(payload).is_err());
+        let route:ReadRequest=serde_json::from_value(json!({"operation":"fusion_relationship_operation",
+            "candidate_id":id,"place_id":place,"id":id})).unwrap();
+        assert_eq!(endpoint(&route).unwrap().0,format!("/v1/lead-fusion/relationships/{id}/{place}/operations/{id}"));
     }
     #[test] fn ipc_fallback_cannot_dispatch_the_same_write_twice(){
         let keys=Mutex::new(HashSet::new());assert!(reserve_delivery(&keys,"operation").is_ok());

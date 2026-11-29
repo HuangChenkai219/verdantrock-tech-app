@@ -1,6 +1,6 @@
 import {useMemo, useRef, useState} from 'react';
 import type {LeadDto} from './contracts';
-import {basemapPath, fitBounds, locationClusters, moveBounds, point, type MapBounds, type MapPoint, type MapPolygons} from './place-map';
+import {basemapPath, fitBounds, locationClusters, moveBounds, point, roadPath, type Coordinates, type MapBounds, type MapPoint, type MapPolygons} from './place-map';
 import './place-map.css';
 
 export interface DisplayPlace extends MapPoint {
@@ -22,6 +22,7 @@ interface Props {
 
 const size = {width: 660, height: 345};
 declare const __SG_BASEMAP_POLYGONS__: MapPolygons | null;
+declare const __SG_OSM_ROADS__: readonly (readonly Coordinates[])[] | null;
 
 export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSearchArea}: Props) {
   const points = useMemo<readonly DisplayPlace[]>(() => locations ?? (rows ?? []).flatMap(row => {
@@ -37,6 +38,8 @@ export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSea
   const clusters = useMemo(() => locationClusters(points, bounds, size), [points, bounds]);
   const boundary = useMemo(() => basemap === 'SG' && __SG_BASEMAP_POLYGONS__
     ? basemapPath(__SG_BASEMAP_POLYGONS__, bounds, size) : '', [basemap, bounds]);
+  const roadsAvailable = basemap === 'SG' && __SG_OSM_ROADS__ !== null;
+  const roads = useMemo(() => roadsAvailable && __SG_OSM_ROADS__ ? roadPath(__SG_OSM_ROADS__,bounds,size) : '', [roadsAvailable,bounds]);
   const selectedItems = points.filter(item => selected?.includes(item.id));
   const attributions = [...new Set(clusters.flatMap(cluster => cluster.items.map(item => item.attribution)).filter(Boolean))];
   const move = (x: number, y: number, zoom?: number) => setViewport(current => moveBounds(current ?? fittedBounds, x, y, zoom));
@@ -44,7 +47,7 @@ export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSea
 
   return <section className="card place-map" data-place-map>
     <div className="place-map__top">
-      <div><h3>经营场所位置</h3><p>{boundary ? '新加坡离线轮廓 · 道路图层未配置'
+      <div><h3>经营场所位置</h3><p>{roadsAvailable ? '新加坡离线地图 · 主要道路' : boundary ? '新加坡离线轮廓 · 道路图层未配置'
         : basemap ? '离线轮廓未装配 · 经纬度网格' : '经纬度网格 · 仅展示获准坐标'}</p></div>
       <div className="place-map__controls">
         <button className="btn btn--sm" type="button" aria-label="放大地图" onClick={() => move(0, 0, 0.7)}>＋</button>
@@ -78,6 +81,7 @@ export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSea
       }}
       onLostPointerCapture={() => {drag.current = null;}}>
       {boundary && <path className="place-map__basemap" data-basemap="sg-boundary" d={boundary} fillRule="evenodd" pointerEvents="none"/>}
+      {roads && <path className="place-map__roads" data-basemap="sg-osm-roads" d={roads} pointerEvents="none"/>}
       {[1, 2, 3, 4].map(index => <g key={index} className="place-map__grid" pointerEvents="none">
         <path d={`M${size.width * index / 5} 0V${size.height} M0 ${size.height * index / 5}H${size.width}`}/>
         <text x={size.width * index / 5 + 3} y={size.height - 5}>{(west + (east - west) * index / 5).toFixed(4)}°</text>
@@ -109,6 +113,7 @@ export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSea
       </li>)}
     </ul>}
     {attributions.length > 0 && <p className="place-map__attribution">{attributions.join(' · ')}</p>}
+    {roadsAvailable && <p className="place-map__attribution">道路数据 © OpenStreetMap contributors · BBBike · ODbL 1.0 · openstreetmap.org/copyright</p>}
     {boundary && <p className="place-map__attribution">轮廓数据 geoBoundaries · Urban Redevelopment Authority · ODbL 1.0 · 2016 年边界</p>}
   </section>;
 }

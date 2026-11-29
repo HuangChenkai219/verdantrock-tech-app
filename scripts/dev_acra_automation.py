@@ -21,8 +21,8 @@ from verdantrock_leads.worker.acra_standing import (
     CONFIG_ACTION, CONFIG_KIND, StandingScope, configuration, configure, derive_batch, review, standing,
 )
 from verdantrock_leads.worker.collection_live import (
-    PLAN_KIND, _batch, _verified_decision, approve_collection_rights, collection_terms, last_batch, policy, standing_datasets,
-    summary,
+    PLAN_KIND, STANDING_QUEUE, _batch, _verified_decision, approve_collection_rights, collection_terms, last_batch,
+    policy, standing_datasets, summary,
 )
 from verdantrock_leads.worker.contracts import WorkerError
 from verdantrock_leads.worker.observed_live import unfinished_execution
@@ -42,8 +42,10 @@ def _targets(directory, connection, *, background=False, check_region=True):
     return owner,stores,registry,worker
 
 
-def _dispatch_batch(worker,registry,stores,draft,employee):
+def _dispatch_batch(worker,registry,stores,draft,employee,*,allow_dispatch=None):
     def next_child():
+        if allow_dispatch is not None and not allow_dispatch():
+            return False
         delegation=draft['delegation']
         if delegation['trigger']=='manual':
             return True
@@ -53,18 +55,26 @@ def _dispatch_batch(worker,registry,stores,draft,employee):
     return _dispatch(worker,registry,stores,draft,employee,None,CandidateStore(stores['candidate']),allow_next=next_child)
 
 
-def _start(directory,connection,operation,shards,records,*,mode,settings_revision=None,query=None):
-    background=mode=='schedule'
+def _start(directory,connection,operation,shards,records,*,mode,settings_revision=None,query=None,
+           resume_manual=False,allow_dispatch=None):
+    background=mode=='schedule' or resume_manual
     with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'),idle_or_safe_start(directory,connection,background=background):
         _,stores,registry,worker=_targets(directory,connection,background=background)
         prior=last_batch(registry)
         progress=summary(registry,worker,CandidateStore(stores['candidate']))
-        if prior and prior[0]['batch_id']==str(operation):
-            if (mode=='schedule' and progress['state']=='running' and
-                    all(row['status']!='running' for row in progress['children'])):
-                return _dispatch_batch(worker,registry,stores,*prior)
+        if allow_dispatch is not None and not allow_dispatch():
             return progress
-        if progress and progress['state'] in {'running','paused','pausing','stopping','needs_reconciliation'}:
+        if prior and prior[0]['batch_id']==str(operation):
+            if ((mode=='schedule' or (resume_manual and prior[0]['delegation'].get('queue')==STANDING_QUEUE))
+                    and progress['state']=='running' and
+                    all(row['status']!='running' for row in progress['children'])):
+                with read_db(worker.path) as con:
+                    require_source_available(con,registry.clock())
+                return _dispatch_batch(worker,registry,stores,*prior,allow_dispatch=allow_dispatch)
+            return progress
+        if resume_manual:
+            raise WorkerError('unsafe_resume')
+        if progress and progress['state'] in {'running','waiting_budget','paused','pausing','stopping','needs_reconciliation'}:
             raise WorkerError('unsafe_resume')
         with read_db(worker.path) as con:
             require_source_available(con,registry.clock())
@@ -83,7 +93,7 @@ def _start(directory,connection,operation,shards,records,*,mode,settings_revisio
                                    schedule_revision=settings_revision,query=query)
         if draft is None:
             return dict(state='excluded',excluded=excluded)
-        return _dispatch_batch(worker,registry,stores,draft,employee)
+        return _dispatch_batch(worker,registry,stores,draft,employee,allow_dispatch=allow_dispatch)
 
 
 def native_action(directory,connection,args,dialog):
@@ -207,8 +217,21 @@ def _schedule_operation(registry, settings, due_at):
     return UUID(stable_id('acra-standing-daily',workspace,'utc:' + utc_slot))
 
 
-def scheduled_tick(directory,connection):
+def scheduled_tick(directory,connection,*,resume_manual=False,allow_dispatch=None):
+    if allow_dispatch is not None and not allow_dispatch():
+        return
     _,stores,registry,worker=_targets(directory,connection,background=True,check_region=False)
+    prior=last_batch(registry)
+    if resume_manual and prior:
+        draft=prior[0]
+        delegation=draft.get('delegation') or {}
+        if delegation.get('queue')==STANDING_QUEUE and delegation.get('trigger')=='manual':
+            progress=summary(registry,worker,CandidateStore(stores['candidate']),latest=prior)
+            if progress['state']=='running' and all(row['status']!='running' for row in progress['children']):
+                return _start(directory,connection,UUID(draft['batch_id']),(),0,mode='manual',
+                              resume_manual=True,allow_dispatch=allow_dispatch)
+            if progress['state'] in {'waiting_budget','paused','pausing','stopping','needs_reconciliation'}:
+                return
     config=configuration(registry)
     if not config or not config['settings']['enabled']:
         return
@@ -221,7 +244,6 @@ def scheduled_tick(directory,connection):
     if (config['grant_revision']!=grant['revision'] or
             len(settings.schedule_times)>grant['scope']['max_daily_slots']):
         raise WorkerError('authorization_scope')
-    prior=last_batch(registry)
     operation=None
     if prior:
         draft=prior[0]
@@ -231,11 +253,13 @@ def scheduled_tick(directory,connection):
             progress=summary(registry,worker,CandidateStore(stores['candidate']),latest=prior)
             if progress['state']=='running' and all(row['status']!='running' for row in progress['children']):
                 operation=UUID(draft['batch_id'])
+            elif progress['state'] in {'waiting_budget','paused','pausing','stopping','needs_reconciliation'}:
+                return
     if operation is None and due.due_at:
         operation=_schedule_operation(registry,settings,due.due_at)
     if operation is not None:
         _start(directory,connection,operation,settings.shards,grant['scope']['max_records'],mode='schedule',
-               settings_revision=config['revision'],query=settings.query)
+               settings_revision=config['revision'],query=settings.query,allow_dispatch=allow_dispatch)
 
 
 def background_enabled(directory, connection):
@@ -247,17 +271,24 @@ def background_enabled(directory, connection):
     return grant['revision']==config['grant_revision'] and grant['scope']['automatic']
 
 
-def window_scheduler(directory, connection, launch_window):
+def window_scheduler(directory, connection, launch_window, *, ready=None):
     """Use the existing launcher lifetime and exact-ID Worker, leaving SAFE_START opt-out intact."""
     stop=Event()
 
     def run():
-        while not stop.wait(5):
-            try:
-                scheduled_tick(directory,validate_local(directory))
-            except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError):
-                # Durable execution and access status are displayed by the existing API.
-                continue
+        if ready is not None:
+            ready.set()
+        try:
+            while not stop.wait(5):
+                try:
+                    scheduled_tick(directory,validate_local(directory),resume_manual=True,
+                                   allow_dispatch=lambda:not stop.is_set())
+                except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError):
+                    # Durable execution and access status are displayed by the existing API.
+                    continue
+        finally:
+            if ready is not None:
+                ready.clear()
 
     scheduler=Thread(target=run,name='acra-standing-scheduler')
     scheduler.start()

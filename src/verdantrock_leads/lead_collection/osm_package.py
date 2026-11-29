@@ -17,6 +17,7 @@ from .provider_protocol import ProviderRecord,ProviderBatch,SourceRights
 TAGS={'name','name:en','operator','industrial','man_made','product','shop','addr:housenumber','addr:street','addr:postcode','addr:city','addr:country'}
 FIELDS={'company_name','address','industry_category'}
 ROOT=Path(__file__).resolve().parents[3]
+SG_PBF_REVIEW='sg_osm_pbf_review'
 
 
 def trial_scope(config_dir='config'):
@@ -33,6 +34,13 @@ def trial_scope(config_dir='config'):
         boundary_sha256=area.boundary.geometry_sha256,boundary_version=area.boundary.version,
         boundary_source=area.boundary.source_url,boundary_license=area.boundary.license,
         limitation='Cached administrative snapshot, not proof of industry, current facility or customer status')
+
+
+def singapore_pbf_review_scope(config_dir='config'):
+    area=load_catalog(config_dir).area('5fc98424-0388-5a16-bba1-2b5dc04e5fb5')
+    geometry=load_boundary(area).geometry
+    return dict(country_code='SG',region=SG_PBF_REVIEW,bbox=geometry.bounds,
+        boundary_sha256=area.boundary.geometry_sha256)
 
 
 def trial_proposal(config_dir='config'):
@@ -58,7 +66,7 @@ class OsmPackagePolicy(SafeModel):
     package_sha256:str=Field(pattern='^[a-f0-9]{64}$')
     source_kind:Literal['real_provider','synthetic_test']
     country_code:Literal['SG']
-    region:Literal['sg_west_tile8']
+    region:Literal['sg_west_tile8','sg_osm_pbf_review']
     bbox:tuple[float,float,float,float]
     boundary_sha256:str=Field(pattern='^[a-f0-9]{64}$')
     review_reference:str=Field(min_length=20,max_length=1000)
@@ -68,9 +76,14 @@ class OsmPackagePolicy(SafeModel):
     api_review:Right='unknown'
     geometry:Right='unknown'
     association:Right='denied'
+    business_evidence:Right=Field(default='denied',exclude_if=lambda value:value=='denied')
 
     @model_validator(mode='after')
     def bounded(self):
+        business=(self.business_evidence=='permitted' and self.region==SG_PBF_REVIEW
+            and self.source_kind=='real_provider' and self.association=='permitted' and self.api_review=='permitted')
+        if self.business_evidence not in {'denied','permitted'} or (self.business_evidence=='permitted' and not business):
+            raise ValueError('osm_business_evidence_scope_denied')
         if any(v.tzinfo is None for v in (self.valid_from,self.valid_until,self.grant.reviewed_at,self.grant.expires_at) if v is not None):
             raise ValueError('osm_timezone_required')
         if (self.valid_until<=self.valid_from or (self.valid_until-self.valid_from).total_seconds()>3600
@@ -78,7 +91,8 @@ class OsmPackagePolicy(SafeModel):
             or self.grant.product_id!=('osm_objects' if self.source_kind=='real_provider' else 'osm_test_protocol')
             or self.grant.license_url!='https://www.openstreetmap.org/copyright' or self.grant.countries!=['SG']
             or self.grant.identity_kinds!=['place'] or not set(self.grant.fields)<=FIELDS
-            or self.grant.crm_storage!='denied' or self.grant.csv_export!='denied' or self.grant.b2b_prospecting!='denied'
+            or self.grant.crm_storage!='denied' or self.grant.csv_export!='denied'
+            or self.grant.b2b_prospecting!=('permitted' if business else 'denied')
             or self.grant.commercial_internal!='permitted' or self.grant.retention!='permitted'
             or self.grant.expires_at is None or (self.grant.expires_at-self.grant.reviewed_at).total_seconds()>31*86400):
             raise ValueError('osm_rights_or_scope_denied')
@@ -125,12 +139,14 @@ class OsmPackage:
     def __init__(self,root,*,config_dir='config'):
         self.root=Path(root).resolve();self.config_dir=Path(config_dir)
         self.policy=OsmPackagePolicy.model_validate_json(checked_file(self.root,'osm-policy.json',65536))
-        scope=trial_scope(config_dir)
+        scope=(singapore_pbf_review_scope if self.policy.region==SG_PBF_REVIEW else trial_scope)(config_dir)
         if tuple(scope['bbox'])!=self.policy.bbox or scope['boundary_sha256']!=self.policy.boundary_sha256:raise ValueError('osm_country_scope_changed')
         self.policy_hash=fingerprint(self.policy.model_dump(mode='json'))
         area=load_catalog(self.config_dir).area('5fc98424-0388-5a16-bba1-2b5dc04e5fb5')
         self.boundary=load_boundary(area).geometry
         self.dependencies=[self.config_dir/name for name in ('global_catalog.yaml','lead_collection.yaml','providers.yaml','osm_tags.yaml')]+[Path(area.boundary.geometry_path)]
+        pbf_policy=self.config_dir/'osm_singapore_pbf.yaml'
+        if pbf_policy.is_file():self.dependencies.append(pbf_policy)
         self.dependency_hash=sha256(b''.join(path.read_bytes() for path in self.dependencies)).hexdigest()
         self.mappings=load_tags(self.config_dir/'osm_tags.yaml')
 
@@ -152,9 +168,14 @@ class OsmPackage:
         base=date(data.get('osm3s',{}).get('timestamp_osm_base'))
         if base>datetime.now(timezone.utc):raise ValueError('osm_future_version')
         pbf=data.get('capture',{}).get('projection')=='d13.pbf.v1'
+        if p.region==SG_PBF_REVIEW:
+            from .osm_pbf import published_singapore_pbf
+            if (not pbf or not published_singapore_pbf(data['capture'].get('source_url',''))
+                    or 'selection' not in data['capture']):
+                raise ValueError('sg_pbf_review_provenance_required')
         if pbf:
             from .osm_pbf import validate_pbf_evidence
-            validate_pbf_evidence(data['capture'],base)
+            validate_pbf_evidence(data['capture'],base,config_dir=self.config_dir)
         elif not synthetic and (data.get('capture',{}).get('projection')!='d10.osm.v1' or not re.fullmatch('[a-f0-9]{64}',data.get('capture',{}).get('wire_sha256',''))):raise ValueError('osm_capture_evidence_required')
         boundary=self.boundary
         w,s,e,n=p.bbox;records=[];seen={};duplicates=0

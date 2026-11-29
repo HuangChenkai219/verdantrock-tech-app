@@ -216,6 +216,7 @@ class MapBridge:
                     if 'industry_category' in permission['fields']:destinations.append('map_api:industry')
                     if permission['geometry']:destinations+=['map_api:geometry','map_display']
                     if permission['association']:destinations.append('map_api:association')
+                    if permission['business_evidence']:destinations.append('map_api:business_evidence')
                     view=view.model_copy(update=dict(fields=fields,permitted_destinations=destinations,storage_scope='isolated_business',
                         persistence=dict(committed=True,partition='odbl',execution_id=permission['execution_id'],execution_ids=[permission['execution_id']],policy_hash=permission['policy_hash'],
                             input_origin='approved_real_osm_package',production_authorized=False)))

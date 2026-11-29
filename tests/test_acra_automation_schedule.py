@@ -200,7 +200,7 @@ def test_host_resumes_only_bound_unexpired_batch_after_dispatch_grace(monkeypatc
     host.scheduled_tick('directory','connection')
     assert len(dispatches)==1
     assert dispatches[0][0]==('directory','connection',previous,['Others'],10)
-    assert dispatches[0][1]==dict(mode='schedule',settings_revision='config',query=None)
+    assert dispatches[0][1]==dict(mode='schedule',settings_revision='config',query=None,allow_dispatch=None)
     progress['children'][0]['status']='running'
     host.scheduled_tick('directory','connection')
     assert len(dispatches)==1
@@ -208,3 +208,58 @@ def test_host_resumes_only_bound_unexpired_batch_after_dispatch_grace(monkeypatc
     draft['valid_until']=at(29,0,1).isoformat()
     host.scheduled_tick('directory','connection')
     assert len(dispatches)==1
+
+
+def test_normal_host_only_resumes_existing_manual_queue_once_budget_opens(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from verdantrock_leads.worker.collection_live import STANDING_QUEUE
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    identity=uuid4()
+    registry=SimpleNamespace(clock=lambda:at(29))
+    draft={'batch_id':str(identity),'delegation':{'trigger':'manual','queue':STANDING_QUEUE}}
+    progress={'state':'waiting_budget','children':[{'status':'queued'}]}
+    dispatches=[]
+    monkeypatch.setattr(host,'_targets',lambda *_,**__: (None,{'candidate':'stub'},registry,None))
+    monkeypatch.setattr(host,'configuration',lambda _:None)
+    monkeypatch.setattr(host,'last_batch',lambda _:(draft,'owner'))
+    monkeypatch.setattr(host,'CandidateStore',lambda _:None)
+    monkeypatch.setattr(host,'summary',lambda *_,**__:progress)
+    monkeypatch.setattr(host,'_start',lambda *args,**kwargs: dispatches.append((args,kwargs)))
+
+    host.scheduled_tick('directory','connection',resume_manual=True)
+    assert not dispatches
+    progress['state']='running'
+    host.scheduled_tick('directory','connection')
+    assert not dispatches
+    host.scheduled_tick('directory','connection',resume_manual=True)
+    assert dispatches==[(('directory','connection',identity,(),0),
+                         {'mode':'manual','resume_manual':True,'allow_dispatch':None})]
+    host.scheduled_tick('directory','connection',resume_manual=True,allow_dispatch=lambda:False)
+    assert len(dispatches)==1
+
+
+def test_host_shutdown_blocks_next_child_without_changing_batch(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    open_window=[True]
+    decisions=[]
+
+    def dispatch(*_,allow_next):
+        decisions.append(allow_next())
+        open_window[0]=False
+        decisions.append(allow_next())
+
+    monkeypatch.setattr(host,'CandidateStore',lambda _:None)
+    monkeypatch.setattr(host,'_dispatch',dispatch)
+    host._dispatch_batch(None,None,{'candidate':'stub'}, {'delegation':{'trigger':'manual'}},'owner',
+                         allow_dispatch=lambda:open_window[0])
+    assert decisions==[True,False]

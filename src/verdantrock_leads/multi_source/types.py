@@ -45,6 +45,8 @@ class ProviderError(Exception):
                  "local_manifest_invalid", "local_file_limit", "local_hash_mismatch", "local_pbf_invalid", "local_country_mismatch",
                  "local_dependency_missing", "local_pbf_parse_failed", "local_time_limit", "local_memory_limit", "synthetic_import_denied",
                  "local_boundary_required",
+                 "sg_roads_scan_limit", "sg_roads_render_limit", "sg_roads_no_geometry", "sg_roads_parse_failed",
+                 "pbf_sg_provenance_required", "pbf_file_denied", "sg_pbf_config_missing",
                  "usage_governance_unconfigured","usage_governed_writer_required","invalid_budget_input","budget_scope_denied",
                  "budget_policy_missing","request_budget","cost_budget","concurrency_budget",
                  "price_unapproved","budget_definition_conflict","operation_conflict",
