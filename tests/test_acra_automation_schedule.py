@@ -200,7 +200,8 @@ def test_host_resumes_only_bound_unexpired_batch_after_dispatch_grace(monkeypatc
     host.scheduled_tick('directory','connection')
     assert len(dispatches)==1
     assert dispatches[0][0]==('directory','connection',previous,['Others'],10)
-    assert dispatches[0][1]==dict(mode='schedule',settings_revision='config',query=None,allow_dispatch=None)
+    assert dispatches[0][1]==dict(mode='schedule',settings_revision='config',
+                                queries=AcraAutomationSchedule().industry_queries,allow_dispatch=None)
     progress['children'][0]['status']='running'
     host.scheduled_tick('directory','connection')
     assert len(dispatches)==1

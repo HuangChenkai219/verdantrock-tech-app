@@ -22,20 +22,27 @@ pub enum WorkspaceRequest {
     AcraCollectionStart { shards: Vec<crate::bridge::AcraShard>, records: u8, daily: u8 },
     AcraCollectionControl { batch_id: String, operation_id: String, control: CollectionControl },
     AcraStandingApprove { operation_id: String, shards: Vec<crate::bridge::AcraShard>,
-        code: Option<String>, side: Option<IndustrySide>, slots: Option<u8>, validity_days: Option<u8> },
+        code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, slots: Option<u8>, validity_days: Option<u8> },
     AcraStandingApproveSources { operation_id: String, shards: Vec<crate::bridge::AcraShard>,
-        code: Option<String>, side: Option<IndustrySide> },
+        code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
     AcraStandingRevoke { operation_id: String },
     WindowsLoginStartup {operation_id:String, enabled:bool},
     FormalDestinationReview {operation_id:String,shards:Vec<crate::bridge::AcraShard>,scope:DestinationScope},
     SgOsmStatus {},
     SgOsmImport {operation_id:String},
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
-        code: Option<String>, side: Option<IndustrySide> },
+        code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
     AcraStandingSchedule { operation_id: String, shards: Vec<crate::bridge::AcraShard>, enabled: bool,
         time: Option<String>, times: Option<Vec<String>>, timezone: String, missed: MissedSchedule,
-        code: Option<String>, side: Option<IndustrySide>, #[serde(default)] background:bool },
+        code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, #[serde(default)] background:bool },
     AcraCloseUnresolved { operation_id: String, batch_id: String, execution_id: String },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IndustryChoice {
+    code: String,
+    side: IndustrySide,
 }
 
 #[derive(Debug, Deserialize)]
@@ -330,20 +337,20 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
             identifier(batch_id).and_then(|_|identifier(operation_id)).map(|_|vec!["--collection-batch".into(),name.into(),
                 "--batch-id".into(),batch_id.clone(),"--batch-control-id".into(),operation_id.clone()])
         }
-        WorkspaceRequest::AcraStandingApprove { operation_id, shards, code, side, slots, validity_days } => {
+        WorkspaceRequest::AcraStandingApprove { operation_id, shards, code, side, queries, slots, validity_days } => {
             if slots.is_some_and(|value| !(1..=4).contains(&value)) || validity_days.is_some_and(|value| !(1..=90).contains(&value)) {
                 return Some(Err(fault("invalid_batch_selection",422)));
             }
             automation_args("approve",operation_id,shards).and_then(|mut args| {
-                industry_args(&mut args,code,side)?;
+                industry_selection_args(&mut args,code,side,queries)?;
                 if let Some(value)=slots { args.extend(["--auto-slots".into(),value.to_string()]); }
                 if let Some(value)=validity_days { args.extend(["--auto-valid-days".into(),value.to_string()]); }
                 Ok(args)
             })
         },
-        WorkspaceRequest::AcraStandingApproveSources { operation_id, shards, code, side } =>
+        WorkspaceRequest::AcraStandingApproveSources { operation_id, shards, code, side, queries } =>
             automation_args("approve-sources",operation_id,shards).and_then(|mut args| {
-                industry_args(&mut args,code,side)?;
+                industry_selection_args(&mut args,code,side,queries)?;
                 Ok(args)
             }),
         WorkspaceRequest::AcraStandingRevoke { operation_id } => automation_args("revoke",operation_id,&[]),
@@ -360,15 +367,15 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 args
             })
         },
-        WorkspaceRequest::AcraStandingManual { operation_id, shards, records, code, side } => {
+        WorkspaceRequest::AcraStandingManual { operation_id, shards, records, code, side, queries } => {
             if !(1..=20).contains(records) { return Some(Err(fault("invalid_batch_selection",422))); }
             automation_args("manual",operation_id,shards).and_then(|mut args| {
-                industry_args(&mut args,code,side)?;
+                industry_selection_args(&mut args,code,side,queries)?;
                 args.extend(["--collection-records".into(),records.to_string()]);
                 Ok(args)
             })
         }
-        WorkspaceRequest::AcraStandingSchedule { operation_id, shards, enabled, time, times, timezone, missed, background, code, side } => {
+        WorkspaceRequest::AcraStandingSchedule { operation_id, shards, enabled, time, times, timezone, missed, background, code, side, queries } => {
             let schedule = match (time,times) {
                 (Some(value),None)=>std::slice::from_ref(value),
                 (None,Some(values))=>values.as_slice(),
@@ -380,7 +387,7 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 return Some(Err(fault("invalid_batch_selection",422)));
             }
             automation_args("configure",operation_id,shards).and_then(|mut args| {
-                industry_args(&mut args,code,side)?;
+                industry_selection_args(&mut args,code,side,queries)?;
                 let missed=match missed { MissedSchedule::Skip=>"skip",MissedSchedule::Coalesce=>"coalesce" };
                 if *enabled { args.push("--auto-enabled".into()); }
                 if *background { args.push("--auto-background".into()); }
@@ -415,6 +422,27 @@ fn industry_args(args:&mut Vec<String>,code:&Option<String>,side:&Option<Industr
         }
         _=>Err(fault("invalid_batch_selection",422)),
     }
+}
+
+fn industry_selection_args(args: &mut Vec<String>, code: &Option<String>, side: &Option<IndustrySide>,
+                           queries: &Option<Vec<IndustryChoice>>) -> Result<(), Fault> {
+    let Some(queries) = queries else { return industry_args(args, code, side); };
+    if code.is_some() || side.is_some() || !(1..=20).contains(&queries.len()) {
+        return Err(fault("invalid_batch_selection", 422));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for item in queries {
+        if item.code.len() != 5 || !item.code.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(fault("invalid_batch_selection", 422));
+        }
+        let side = match item.side { IndustrySide::Primary => "primary", IndustrySide::Secondary => "secondary" };
+        let argument = format!("{}:{side}", item.code);
+        if !seen.insert(argument.clone()) {
+            return Err(fault("invalid_batch_selection", 422));
+        }
+        args.extend(["--collection-query".into(), argument]);
+    }
+    Ok(())
 }
 
 fn automation_args(action:&str,operation:&str,shards:&[crate::bridge::AcraShard]) -> Result<Vec<String>,Fault> {
@@ -511,6 +539,26 @@ mod tests {
         let execute = parse(json!({"operation":"acra_observed_execute"}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--execute-observed"]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_observed_execute","approved":true})).is_err());
+    }
+    #[test]
+    fn acra_exact_query_list_is_bounded_and_serialized_without_widening() {
+        let parse = |value: Value| serde_json::from_value::<WorkspaceRequest>(value).unwrap();
+        let queries = json!([{"code":"23951","side":"primary"},{"code":"23951","side":"secondary"}]);
+        let request = parse(json!({"operation":"acra_standing_manual","operation_id":ID,
+            "shards":["A","B"],"records":20,"queries":queries}));
+        assert_eq!(rights_arguments(&request).unwrap().unwrap(), vec!["--acra-automation","manual",
+            "--automation-operation",ID,"--collection-shard","A","--collection-shard","B",
+            "--collection-query","23951:primary","--collection-query","23951:secondary",
+            "--collection-records","20"]);
+        for entries in [json!([]), json!([{"code":"--all","side":"primary"}]),
+            json!([{"code":"23951","side":"primary"},{"code":"23951","side":"primary"}])] {
+            let request = parse(json!({"operation":"acra_standing_approve_sources","operation_id":ID,
+                "shards":["A"],"queries":entries}));
+            assert!(rights_arguments(&request).unwrap().is_err());
+        }
+        let request = parse(json!({"operation":"acra_standing_approve","operation_id":ID,
+            "shards":["A"],"code":"23951","side":"primary","queries":queries}));
+        assert!(rights_arguments(&request).unwrap().is_err());
     }
     #[test]
     fn closed_workspace_commands_reject_paths_roles_programs_and_shell() {

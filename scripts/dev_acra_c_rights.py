@@ -206,6 +206,7 @@ def main():
     parser.add_argument('--collection-records',type=int,choices=range(1,21),default=20)
     parser.add_argument('--collection-code')
     parser.add_argument('--collection-side',choices=('primary','secondary'),default='primary')
+    parser.add_argument('--collection-query',action='append')
     parser.add_argument('--collection-daily',type=int,choices=range(12,31),default=30)
     parser.add_argument('--batch-id',type=UUID)
     parser.add_argument('--batch-control-id',type=UUID)

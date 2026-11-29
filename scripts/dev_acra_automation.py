@@ -10,7 +10,7 @@ from dev_acra_collection import _dispatch
 from dev_local_owner import DevLocalOwner
 from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.b2b_sources.acra.batch import BatchStore
-from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery
+from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery, exact_queries
 from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateStore
 from verdantrock_leads.b2b_sources.acra.observed_stores import ObservedStoreSeal, describe
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry, RightsError
@@ -55,7 +55,7 @@ def _dispatch_batch(worker,registry,stores,draft,employee,*,allow_dispatch=None)
     return _dispatch(worker,registry,stores,draft,employee,None,CandidateStore(stores['candidate']),allow_next=next_child)
 
 
-def _start(directory,connection,operation,shards,records,*,mode,settings_revision=None,query=None,
+def _start(directory,connection,operation,shards,records,*,mode,settings_revision=None,query=None,queries=None,
            resume_manual=False,allow_dispatch=None):
     background=mode=='schedule' or resume_manual
     with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'),idle_or_safe_start(directory,connection,background=background):
@@ -90,7 +90,7 @@ def _start(directory,connection,operation,shards,records,*,mode,settings_revisio
         _,employee=standing(registry)
         seal=ObservedStoreSeal(registry.binding,describe(stores['candidate'],stores['protocol'],registry.binding['candidate_authority']))
         draft,excluded=derive_batch(registry,seal,operation,shards,records=records,used=used,mode=mode,
-                                   schedule_revision=settings_revision,query=query)
+                                   schedule_revision=settings_revision,query=query,queries=queries)
         if draft is None:
             return dict(state='excluded',excluded=excluded)
         return _dispatch_batch(worker,registry,stores,draft,employee,allow_dispatch=allow_dispatch)
@@ -108,11 +108,24 @@ def native_action(directory,connection,args,dialog):
     action=args.acra_automation
     operation=str(args.automation_operation)
     shards=args.collection_shard or []
-    query=IndustryQuery(code=getattr(args,'collection_code',None) or '23951',
-                        side=getattr(args,'collection_side','primary'))
-    filter_label=f'{"主" if query.side=="primary" else "次"}行业 SSIC {query.code}'
+    raw_queries=getattr(args,'collection_query',None)
+    code=getattr(args,'collection_code',None)
+    try:
+        if raw_queries is not None:
+            if code is not None or action not in {'manual','approve','approve-sources','configure'}:
+                raise ValueError('invalid_batch_selection')
+            queries=exact_queries(queries=[{'code':code,'side':side}
+                                           for code,side in (value.split(':') for value in raw_queries)])
+        else:
+            queries=exact_queries(IndustryQuery(code=code or '23951',side=getattr(args,'collection_side','primary')))
+    except ValueError:
+        raise WorkerError('authorization_scope') from None
+    query=queries[0]
+    filter_label='、'.join(f'{"主" if item.side=="primary" else "次"}行业 SSIC {item.code}' for item in queries)
     if action=='manual':
-        return _start(directory,connection,args.automation_operation,shards,args.collection_records,mode='manual',query=query)
+        result=_start(directory,connection,args.automation_operation,shards,args.collection_records,mode='manual',queries=queries)
+        # The batch status API owns the child list. Keep the native receipt bounded.
+        return {key:result[key] for key in ('state','batch_id','error') if key in result} if len(queries)>1 else result
     if action=='approve-sources':
         datasets=tuple(row for row in standing_datasets() if row.shard in shards)
         if not datasets or len(datasets)!=len(shards):
@@ -132,12 +145,13 @@ def native_action(directory,connection,args,dialog):
                     previous=registry.for_dataset(row).require()
                 except RightsError:
                     previous=None
-                if previous and previous.permits(query):
+                missing_queries=[item for item in queries if not previous or not previous.permits(item)]
+                if not missing_queries:
                     continue
                 if previous and previous.terms!=collection_terms():
                     raise WorkerError('source_rights')
                 pending.append(row)
-                queries_by_dataset[row.dataset_id]=[*previous.approved_queries,query] if previous else [query]
+                queries_by_dataset[row.dataset_id]=[*previous.approved_queries,*missing_queries] if previous else missing_queries
             if pending:
                 approve_collection_rights(registry,actor,operation,collection_terms(),pending,
                                           verify_owner=verify,standing_scope=True,queries_by_dataset=queries_by_dataset)
@@ -154,7 +168,8 @@ def native_action(directory,connection,args,dialog):
         settings=AcraAutomationSchedule(enabled=args.auto_enabled,local_time=times[0],
                                        local_times=times if len(times)>1 else None,timezone=args.auto_timezone,
                                        missed_policy=args.auto_missed,shards=shards,background=getattr(args,'auto_background',False),
-                                       query=query if query!=IndustryQuery() else None)
+                                       query=query if raw_queries is None and query!=IndustryQuery() else None,
+                                       queries=queries if raw_queries is not None else None)
         if settings.enabled and dialog(None,
             f'允许在{"关闭窗口后继续后台运行" if settings.background else "主窗口运行期间"}，于 '
             f'{settings.timezone} 每日 {"、".join(settings.schedule_times)} 自动采集 {"、".join(shards)}，{filter_label}？'
@@ -176,7 +191,7 @@ def native_action(directory,connection,args,dialog):
             return close_unresolved(registry,worker,actor,operation,batch,execution,proof['revision'],verify_owner=verify)
     scope=StandingScope(shards=shards,max_daily_slots=getattr(args,'auto_slots',1),
                         validity_days=getattr(args,'auto_valid_days',30),daily_requests=policy(registry),
-                        queries={shard:[query] for shard in shards} if query!=IndustryQuery() else {}) if action=='approve' else None
+                        queries={shard:queries for shard in shards} if queries!=[IndustryQuery()] else {}) if action=='approve' else None
     if action=='approve':
         for shard in shards:
             if shard=='Others':
@@ -259,7 +274,7 @@ def scheduled_tick(directory,connection,*,resume_manual=False,allow_dispatch=Non
         operation=_schedule_operation(registry,settings,due.due_at)
     if operation is not None:
         _start(directory,connection,operation,settings.shards,grant['scope']['max_records'],mode='schedule',
-               settings_revision=config['revision'],query=settings.query,allow_dispatch=allow_dispatch)
+               settings_revision=config['revision'],queries=settings.industry_queries,allow_dispatch=allow_dispatch)
 
 
 def background_enabled(directory, connection):

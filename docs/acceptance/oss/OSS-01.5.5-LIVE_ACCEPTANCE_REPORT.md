@@ -68,3 +68,18 @@
 当前 23 个分片仍缺真实事务证据。P 是下一项可定向验证的分片，精确查询及行业适用范围仍须取得有效权利与执行准入。公开资料核实仅建立候选线索，仍需可复用的软件证据及真实审批。Overture 现有配置仅覆盖原获准范围，新加坡 Places 资产及适用权利未启用。大规模九字段投影和完整文件路径仍待实际准入及容量验证。
 
 [交接记录](../../HANDOVER.md) · [OSM 来源和署名](https://www.openstreetmap.org/copyright) · [ACRA B 目录](https://data.gov.sg/datasets/d_3a3807c023c61ddfba947dc069eb53f2/view) · [ACRA P 目录](https://data.gov.sg/collections/2/datasets/d_181005ca270b45408b4cdfc954980ca2/view) · [BCA 预制建材公开目录](https://www1.bca.gov.sg/docs/default-source/docs-corp-news-and-publications/publications/for-industry/buildability-series/standard_prefabricated_building_components_lowres.pdf) · [官方搜索契约](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [Overture 署名要求](https://docs.overturemaps.org/attribution/)
+
+## 续作记录 · 多行业执行与补充来源
+
+**结项保持 BLOCKED。** 日常统一启动器默认进入 `DEV_LOCAL_NORMAL`。显式 `safe-start` 仍可用于诊断，`worker-enabled` 用于隔离合成测试。R4 由原 Owner 工作区启动，通过主窗口及本机接口读回四个登记主体、三个真实 OSM 场所和两份原接收回执。自动计划关闭，调度宿主运行，定向 Worker 空闲，后台和登录启动关闭。生产部署和发行沿用独立授权。
+
+| 工作线 | 实施与验收 |
+| --- | --- |
+| P 分片精确身份 | 沿用原真实场所及公开交叉线索，从官方目录核对 P 数据集。新增九字段投影、元数据内外列映射、单一名称或 UEN、单侧行业范围及歧义检查。返回额外列、行业不一致、身份无法验证或内容不适用均拒绝。本轮仅验证受控夹具。现有部署尚无 Datastore 专用的原生签发、计量发送和候选入库链，P 实际请求 0。 |
+| Overture 新加坡 | 真实读取 `2026-11-18.0` 官方 STAC 资产索引。16 个 Places 分片中只找到一个相交分片，原片覆盖跨境范围，有 732,082,173 字节及 5,677,840 行。新增受控新加坡 GeoParquet 导入，可按授权版本、区域、数量和字段进行本地批式读取，精确行政边界裁剪，保留逐条数据来源和适用许可，排除联系方式。仍需获准的区域与列投影、当前权利回执和实机接收。真实 Places 内容请求 0，新增真实场所 0，直接 OSM–Overture 配对待接线。 |
+| ACRA 批量规模化 | 在统一主窗口集中选择多个行业和主次字段，支持手动与计划的组合授权和执行。现行 Filtered Download 使用多个独立 `EQ` 子任务，核验分片、代码及匹配侧。每个子任务有独立执行键，共享原账本和跨 UTC 日批次。计划设置沿用原 Owner 启停、时间和状态校验。真实宽行九字段投影仍需要扩大行范围的处理权、正式发送路径、运行大小和截断证据。本轮未发起新的行业数据采集，实际事务仍为 A、B、C 和 Others 四个分片。 |
+| 官网与销售闭环 | 增加获准 HTTPS 页面和商业字段范围校验，融合投影接入稳定 Enterprise ID。实际官网来源执行权和留存依据仍待核实。已确认关联、应用官网补全、正式销售线索和 SG CRM 客户均为 0。 |
+
+定向回归见机器证据。另有一个 D6 旧 ACRA 夹具仍传入现行 `sg_acra` 模型拒绝的关键词。两项正式线索 HTTP 路由用例在本轮组合测试中停滞，未计为通过。历史数据、运行配置和真实请求的证据分别保留。
+
+[本轮机器证据](../../oss/evidence/oss_01_5_05_live/identity-and-scale.json) · [官方 Datastore 参数](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [官方下载参数](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [Overture 资产索引](https://stac.overturemaps.org/2026-11-18.0/collections.parquet) · [Overture 署名](https://docs.overturemaps.org/attribution/)

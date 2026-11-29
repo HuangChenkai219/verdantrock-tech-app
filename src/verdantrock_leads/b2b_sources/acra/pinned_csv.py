@@ -135,6 +135,17 @@ def _validate_filters(cells, line, filters=None):
             raise _field_error('filter_unverified', 'filters', cells, line, index)
 
 
+def validate_registry_projection(row, *, line, filters):
+    """Validate a single nine-field observation from a non-CSV source."""
+    if set(row) != set(COLUMNS) or any(not isinstance(value, str) for value in row.values()):
+        raise CsvRejected('unsafe_projection', 'fields', line=line, count=len(row))
+    cells = [row[field] for field in COLUMNS]
+    _validate_cells(cells, line, set(), allow_missing_secondary_markers=True, filters=filters)
+    if missing_registry_text(cells[7]):
+        cells[7] = cells[8] = ''
+    return dict(zip(COLUMNS, cells))
+
+
 def _field_error(code, stage, cells, line, index):
     field = COLUMNS[index]
     error = CsvRejected(code, stage, line=line, field=field, count=len(cells))

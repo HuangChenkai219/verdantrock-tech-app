@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from verdantrock_leads.b2b_sources.models import RightsGrant
 from verdantrock_leads.enrichment.evidence import EvidenceManager
-from verdantrock_leads.enrichment.fusion import WebsiteProjectionPermission, project_website_evidence
-from verdantrock_leads.enrichment.models import Proposal, WebsitePermission
+from verdantrock_leads.enrichment.fusion import WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
+from verdantrock_leads.enrichment.models import CompanyFact, FieldEvidence, Proposal, WebsitePermission
 from verdantrock_leads.models import Base, Company
 
 
@@ -87,3 +88,57 @@ def test_reviewed_website_projection_excludes_mobile_and_offdomain_addresses(rev
     propose('email', 'sales@unrelated.test')
     permission = WebsiteProjectionPermission(grant=grant, retention_days=30)
     assert not project_website_evidence(session, company.internal_id, {site.id: permission}, now=now)
+
+
+def test_scoped_worker_only_visits_exact_pages_and_keeps_permitted_fields_pending(reviewed_site):
+    from verdantrock_leads.enrichment.config import EnrichmentConfig
+    from verdantrock_leads.enrichment.service import EnrichmentService
+
+    session, company, site, grant, _, _ = reviewed_site
+    permission = WebsiteProjectionPermission(grant=grant.model_copy(update={'fields': ['website']}), retention_days=15)
+    scope = WebsiteCollectionScope(enterprise_id=company.internal_id, permission=permission,
+        pages=(site.website_url, 'https://synthetic.test/about'))
+    service = EnrichmentService(session, EnrichmentConfig(min_interval_seconds=0, auto_apply=True),
+        owner_website_source=site.rights_basis)
+    calls = []
+
+    def wire(url):
+        calls.append(url)
+        if url.endswith('robots.txt'):
+            return 200, 'text/plain', b'User-agent: *\nAllow: /'
+        return 200, 'text/html', b'''<title>Synthetic Company Pte Ltd</title>
+            <meta name="description" content="Unlicensed company description">
+            <a href="/contact">Contact</a><a href="mailto:sales@synthetic.test">Sales</a>
+            <p>We manufacture ready mix concrete. See our factory.</p>'''
+
+    report = service.run(company.internal_id, website_id=site.id, execution_id=str(uuid4()),
+        wire=wire, collection_scope=scope)
+    assert calls == list(scope.request_urls)
+    assert report['status'] == 'extracted_pending_review' and report['email_count'] == 0
+    assert 'Unlicensed company description' not in str(report) and 'business' not in report
+    [evidence] = session.scalars(select(FieldEvidence)).all()
+    assert evidence.field_name == 'website' and evidence.verification_status != 'approved'
+    assert not session.scalars(select(CompanyFact)).all()
+
+    site.storage_status = 'denied'
+    calls.clear()
+    with pytest.raises(ValueError, match='website_collection_scope_denied'):
+        service.run(company.internal_id, website_id=site.id, execution_id=str(uuid4()),
+            wire=wire, collection_scope=scope)
+    assert not calls
+
+    site.storage_status = 'permitted'
+    scope.permission.grant.fields.append('email')
+    with pytest.raises(ValueError, match='website_scope_unsupported_field'):
+        service.run(company.internal_id, website_id=site.id, execution_id=str(uuid4()),
+            wire=wire, collection_scope=scope)
+    assert not calls
+
+
+@pytest.mark.parametrize('page', ['https://other.test/', 'https://synthetic.test/a/../about',
+    'https://synthetic.test/a/%2e%2e/about', 'https://synthetic.test/robots.txt', 'https://synthetic.test/'])
+def test_scoped_review_rejects_noncanonical_or_unauthorized_page_paths(reviewed_site, page):
+    _, company, site, grant, _, _ = reviewed_site
+    permission = WebsiteProjectionPermission(grant=grant.model_copy(update={'fields': ['website']}), retention_days=15)
+    with pytest.raises(ValueError, match='website_scope_'):
+        WebsiteCollectionScope(enterprise_id=company.internal_id, permission=permission, pages=(site.website_url, page))

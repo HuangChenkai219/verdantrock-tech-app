@@ -8,7 +8,9 @@ from uuid import UUID, uuid4
 
 from pydantic import Field
 from ..api.auth import ApiError
-from ..b2b_sources.acra.collection_plan import BatchLimits, BatchSelection, COLUMNS, DatasetProfile, IndustryQuery, load_catalog
+from ..b2b_sources.acra.collection_plan import (
+    BatchLimits, BatchSelection, COLUMNS, DatasetProfile, IndustryQuery, load_catalog,
+)
 from ..b2b_sources.acra.rights_revisions import ReviewTerms
 from ..b2b_sources.acra.rights_revisions import RetentionTerms, RightsError
 from ..b2b_sources.models import SafeModel
@@ -182,7 +184,7 @@ def _spec(selection, date):
 
 
 def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, requests_already_reserved=0,
-                standing_batch_id=None, trigger='manual', query=None):
+                standing_batch_id=None, trigger='manual', query=None, query_groups=None):
     now=registry.clock()
     maximum=policy(registry)
     datasets=standing_datasets() if standing_batch_id else pilot_datasets()
@@ -191,34 +193,45 @@ def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, request
         if not dataset_ids or len(set(dataset_ids))!=len(dataset_ids) or set(dataset_ids)-known:
             raise WorkerError('authorization_scope')
         datasets=tuple(dataset for dataset in datasets if dataset.dataset_id in dataset_ids)
-    batch_id=standing_batch_id or uuid4()
-    limits=BatchLimits(requests_per_day=maximum,requests_per_batch=len(datasets)*REQUESTS_PER_CHILD,
-                       requests_per_shard=REQUESTS_PER_CHILD,
-                       records_per_task=maximum_records,requests_already_reserved=requests_already_reserved)
     query = IndustryQuery.model_validate(query) if query is not None else IndustryQuery()
-    if standing_batch_id is None and query.key != IndustryQuery().key:
+    if standing_batch_id is None and (query.key != IndustryQuery().key or query_groups is not None):
         raise WorkerError('authorization_scope')
-    selection=BatchSelection(shards=[dataset.shard for dataset in datasets],codes=[query.code],match=query.side)
-    routed=CountrySourceRouter.plan_acra_batch(ROOT/'config',selection,limits,batch_id)
+    batch_id=standing_batch_id or uuid4()
     profiles={dataset.dataset_id:dataset for dataset in datasets}
+    groups=query_groups if query_groups is not None else [(query, datasets)]
+    if not groups or len({item.key for item,_ in groups}) != len(groups):
+        raise WorkerError('authorization_scope')
     children=[]
-    for task in routed['tasks']:
-        if task['status']!='planned' and not standing_batch_id:
-            raise WorkerError('request_budget')
-        dataset=profiles[task['dataset_id']]
-        revision=registry.for_dataset(dataset).require()
-        if revision.terms!=collection_terms() or not revision.permits(query):
-            raise RightsError('acra_review_local_storage_unverified')
-        selection=LiveCollectionScope(batch_id=batch_id,dataset=dataset,maximum_records=maximum_records,
-                                      daily_requests=maximum,code=task['code'],side=task['side'])
-        operation=stable_id(MODE,str(batch_id),dataset.dataset_id)
-        plan=stable_id(MODE,registry.binding['worker_authority'],operation)
-        occurrence=('daily:' if trigger=='schedule' else 'manual:')+operation
-        execution=stable_id('worker_execution',registry.binding['worker_authority'],plan,occurrence)
-        children.append(dict(selection=selection.model_dump(mode='json'),operation=operation,plan=plan,
-                             execution=execution,rights_revision=revision.revision_id))
+    scopes=[]
+    for exact, group in groups:
+        if (not group or len({item.dataset_id for item in group})!=len(group)
+                or any(profiles.get(item.dataset_id)!=item for item in group)):
+            raise WorkerError('authorization_scope')
+        limits=BatchLimits(requests_per_day=maximum,requests_per_batch=len(group)*REQUESTS_PER_CHILD,
+                           requests_per_shard=REQUESTS_PER_CHILD,records_per_task=maximum_records,
+                           requests_already_reserved=requests_already_reserved)
+        selection=BatchSelection(shards=[item.shard for item in group],codes=[exact.code],match=exact.side)
+        routed=CountrySourceRouter.plan_acra_batch(ROOT/'config',selection,limits,batch_id)
+        scopes.append(routed['scope_sha256'])
+        for task in routed['tasks']:
+            if task['status']!='planned' and not standing_batch_id:
+                raise WorkerError('request_budget')
+            dataset=profiles[task['dataset_id']]
+            revision=registry.for_dataset(dataset).require()
+            if revision.terms!=collection_terms() or not revision.permits(exact):
+                raise RightsError('acra_review_local_storage_unverified')
+            selection=LiveCollectionScope(batch_id=batch_id,dataset=dataset,maximum_records=maximum_records,
+                                          daily_requests=maximum,code=task['code'],side=task['side'])
+            key=(dataset.dataset_id,) if len(groups)==1 else (dataset.dataset_id,*exact.key)
+            operation=stable_id(MODE,str(batch_id),*key)
+            plan=stable_id(MODE,registry.binding['worker_authority'],operation)
+            occurrence=('daily:' if trigger=='schedule' else 'manual:')+operation
+            execution=stable_id('worker_execution',registry.binding['worker_authority'],plan,occurrence)
+            children.append(dict(selection=selection.model_dump(mode='json'),operation=operation,plan=plan,
+                                 execution=execution,rights_revision=revision.revision_id))
+    router_scope=scopes[0] if len(scopes)==1 else fingerprint(scopes)
     return dict(batch_id=str(batch_id),binding=registry.binding,seal=seal.value,children=children,
-                router_scope_sha256=routed['scope_sha256'],maximum_requests=limits.requests_per_batch,maximum_daily_requests=maximum,
+                router_scope_sha256=router_scope,maximum_requests=len(children)*REQUESTS_PER_CHILD,maximum_daily_requests=maximum,
                 issued_at=now.isoformat(),valid_until=(now+timedelta(minutes=15)).isoformat())
 
 
@@ -336,6 +349,7 @@ def summary(registry, service, candidates, *, latest=None):
         if unknown:
             status='needs_reconciliation'
         rows.append(dict(shard=child['selection']['dataset']['shard'],execution_id=execution,
+                         code=child['selection']['code'],side=child['selection']['side'],
                          status=status,error=error,committed=bool(receipt and receipt['committed']),
                          observations=receipt['candidate_count'] if receipt else 0,
                          quality=receipt.get('quality',{}) if receipt else {},

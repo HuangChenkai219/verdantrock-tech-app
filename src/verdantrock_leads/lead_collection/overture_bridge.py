@@ -17,6 +17,7 @@ from sqlalchemy import select, func
 from ..b2b_sources.models import SafeModel, RightsGrant, Right, EnterpriseDTO, FieldFact
 from ..b2b_sources.adapter import field_allowed
 from ..models import SourceRecord, Company, BusinessLocation
+from ..multi_source.overture_controlled.local_locator import AWS_PLACES_HOSTS
 from ..multi_source.policy import allowed
 from .bridges import READ_CAP
 from .contracts import LeadView, stable_id
@@ -160,7 +161,7 @@ class OvertureMapBridge:
                 if isinstance(item,dict) and item.get('provenance')=='operator_declared_asset_not_independently_verified':
                     # Evidence strings from legacy stores are untrusted input too.
                     asset=urlsplit(str(item.get('asset_url','')))
-                    if (asset.scheme=='https' and asset.hostname=='overturemaps-us-west-2.s3.amazonaws.com'
+                    if (asset.scheme=='https' and asset.hostname in AWS_PLACES_HOSTS
                         and asset.port in {None,443} and not asset.username and not asset.password
                         and not asset.query and not asset.fragment and '..' not in asset.path and '%' not in asset.path
                         and asset.path.startswith(f'/release/{source.source_version}/theme=places/type=place/')
@@ -170,6 +171,8 @@ class OvertureMapBridge:
             if receipt:
                 field.update(sample_sha256=receipt.get('sample_sha256'),asset_url=receipt.get('asset_url'),
                     provenance='operator_declared_asset_not_independently_verified')
+                if re.fullmatch('[a-f0-9]{64}',str(receipt.get('regional_artifact_sha256',''))):
+                    field['regional_artifact_sha256'] = receipt['regional_artifact_sha256']
         return LeadView(id=stable_id('map_place','overture',source.source_record_id),kind='map_place',
             provider='overture',source_record_id=source.source_record_id,source_version=source.source_version,
             country_code=company.country_code,region=location.region,fields=values,industries=industries,

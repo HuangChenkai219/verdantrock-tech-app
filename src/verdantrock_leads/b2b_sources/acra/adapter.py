@@ -16,7 +16,7 @@ LABELS={'uen':'Uen','company_name':'Entity Name','entity_type':'Entity Type Desc
 REQUIRED={'uen','company_name','entity_type','registration_status','primary_ssic_code','secondary_ssic_code'}
 ERRORS={'worker_execution_required','authorization_required','request_limit','time_limit','response_limit','network_error','api_quota',
     'api_access_denied','api_http_error','response_format','schema_changed','filter_unverified','dataset_scope','record_limit',
-    'identity_ambiguous'}
+    'identity_ambiguous','identity_unverified'}
 
 
 class ACRAError(Exception):
@@ -148,23 +148,27 @@ class ACRAAdapter:
         return self._parse_datastore_page(payload,schema,{side+'_ssic_code':code},limit=limit,offset=offset,
                                           observed_at=observed_at)
 
-    def identity_parameters(self,schema: DatasetSchema,*,uen: str|None=None,legal_name: str|None=None) -> dict:
+    def identity_parameters(self,schema: DatasetSchema,*,uen: str|None=None,legal_name: str|None=None,
+                            industry=None) -> dict:
         """Compile one exact identity lookup. The caller must independently authorize the send."""
-        conditions=self._identity_filters(schema,uen=uen,legal_name=legal_name)
+        conditions=self._identity_filters(schema,uen=uen,legal_name=legal_name,industry=industry)
         return dict(resource_id=schema.dataset_id,limit=2,offset=0,fields=','.join(schema.columns.values()),
                     filters=json.dumps({schema.columns[key]:value for key,value in conditions.items()},
                                         ensure_ascii=False,separators=(',',':')))
 
     def parse_identity_page(self,payload: dict,schema: DatasetSchema,*,observed_at: datetime,
-                            uen: str|None=None,legal_name: str|None=None) -> tuple[list[ACRAEnterprise],dict]:
-        conditions=self._identity_filters(schema,uen=uen,legal_name=legal_name)
+                            uen: str|None=None,legal_name: str|None=None,industry=None) -> tuple[list[ACRAEnterprise],dict]:
+        conditions=self._identity_filters(schema,uen=uen,legal_name=legal_name,industry=industry)
         records,stats=self._parse_datastore_page(payload,schema,conditions,limit=2,offset=0,
                                                  observed_at=observed_at,exact_projection=True)
         if stats['returned']>1 or stats['has_more']:
             raise ACRAError('identity_ambiguous')
+        if len(records)!=stats['returned'] or (legal_name is not None and stats['server_total'] is None):
+            raise ACRAError('identity_unverified')
         return records,stats
 
-    def _identity_filters(self,schema: DatasetSchema,*,uen: str|None,legal_name: str|None) -> dict[str,str]:
+    def _identity_filters(self,schema: DatasetSchema,*,uen: str|None,legal_name: str|None,
+                          industry=None) -> dict[str,str]:
         if schema.dataset_id not in {item.dataset_id for item in self.config.datasets}:
             raise ACRAError('dataset_scope')
         if set(schema.columns)!=set(LABELS) or len(set(schema.columns.values()))!=len(LABELS):
@@ -179,7 +183,14 @@ class ACRAAdapter:
             if (not _text(legal_name,500) or legal_name!=legal_name.strip() or not legal_name.isprintable()):
                 raise ValueError('Invalid exact legal name')
             identity={'company_name':legal_name}
-        return {**identity,'entity_type':'Local Company','registration_status':'Live Company'}
+        filters={**identity,'entity_type':'Local Company','registration_status':'Live Company'}
+        if industry is not None:
+            from .collection_plan import IndustryQuery
+
+            if not isinstance(industry,IndustryQuery) or industry.code not in self.config.ssic.versions.get(self.config.ssic_version,{}):
+                raise ValueError('One verified SSIC code required')
+            filters[industry.side+'_ssic_code']=industry.code
+        return filters
 
     def _parse_datastore_page(self,payload,schema,conditions,*,limit,offset,observed_at,exact_projection=False):
         try:

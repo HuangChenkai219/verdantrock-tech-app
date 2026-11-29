@@ -239,7 +239,12 @@ class FusionService:
         obs = [dict(provider='sg_acra',id=r.case_id,version=r.revision,attribution=REGISTRY_ATTRIBUTION,
                     dataset_id=r.dataset_id,observed_at=r.observed_at.isoformat(),expires_at=r.expires_at.isoformat(),status=r.status)
                for r in observations]
-        web = tuple(item for item in self.website(reg.legacy_lead_id) if item.expires_at > now) if reg.legacy_lead_id else ()
+        web = ()
+        if reg.status == 'evidence_usable' and not reg.synthetic:
+            # An isolated registry case has a stable enterprise ID before legacy lead admission.
+            web = tuple(item for item in self.website(reg.enterprise_id) if item.expires_at > now)
+            if not web and reg.legacy_lead_id and reg.legacy_lead_id != reg.enterprise_id:
+                web = tuple(item for item in self.website(reg.legacy_lead_id) if item.expires_at > now)
         website = next((item.field_value for item in web if item.field_name=='website'),None)
         for item in web:
             obs.append(dict(provider='official_website',id=item.evidence_id,version=None,attribution='企业官方网站',

@@ -65,6 +65,30 @@ def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
     assert not discovery['can_admit'] and not registry['can_admit']
 
 
+def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_evidence():
+    from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation
+
+    reg = registration(synthetic=False)
+    expired = WebsiteFieldObservation(evidence_id='old', field_name='products', field_value='Old claim',
+        source_url='https://example.test/', observed_at=NOW-timedelta(days=2), expires_at=NOW,
+        business_location_id=None, permission_id='permission')
+    current = expired.model_copy(update=dict(evidence_id='approval', field_name='website',
+        field_value='https://example.test/', expires_at=NOW+timedelta(days=1)))
+    app = application([reg,registration('synthetic', UBL)], [])
+    requested = []
+
+    def website(identity):
+        requested.append(identity)
+        return [expired, current] if identity == reg.enterprise_id else []
+
+    app.website = website
+    row = app.detail(reg.enterprise_id)
+    assert requested == [reg.enterprise_id]
+    assert row['website'] == 'https://example.test/'
+    assert [record['id'] for record in row['source_observations']] == [reg.case_id, 'approval']
+    assert not app.source(reg.enterprise_id)['commercial_relevance']
+
+
 def test_place_detail_surfaces_authorized_registry_suggestions_without_confirming_them():
     regs = [registration(synthetic=False, rights_revision='active-rights'),
             registration('test-r', UBL), registration('expired-r', UBL, expires_at=NOW)]

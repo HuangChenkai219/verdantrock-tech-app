@@ -14,7 +14,7 @@ export function AcraAutomationSettings() {
   const [selection,setSelection]=useState(["Others"]);
   const [newSources,setNewSources]=useState<string[]>([]);
   const [draft,setDraft]=useState<AcraSchedule|null>(null);
-  const [query,setQuery]=useState(standardAcraQuery);
+  const [queries,setQueries]=useState([standardAcraQuery]);
   const [slots,setSlots]=useState(1);
   const [validity,setValidity]=useState(30);
   const [busy,setBusy]=useState(false);
@@ -26,17 +26,21 @@ export function AcraAutomationSettings() {
   const schedulerState=current?.scheduler.state;
   const login=current?.scheduler.windows_login;
   const times=settings?.local_times??(settings?[settings.local_time]:[]);
-  const scheduleQuery=settings?.query??standardAcraQuery;
+  const scheduleQueries=settings?.queries??[settings?.query??standardAcraQuery];
   const maxSlots=current?.standing?.max_daily_slots??1;
   const industries=catalog.data?.industries??[{code:"23951",category:"预拌混凝土"}];
-  const industryFields=(value:IndustryQuery,onChange:(value:IndustryQuery)=>void)=><div className="toolbar">
-    <label>行业 <select className="select" value={value.code} onChange={event=>onChange({...value,code:event.target.value})}>
-      {industries.map(row=><option key={row.code} value={row.code}>{row.code} · {row.category}</option>)}
-    </select></label>
-    <label>登记字段 <select className="select" value={value.side} onChange={event=>onChange({...value,side:event.target.value as IndustryQuery["side"]})}>
-      <option value="primary">主要行业</option><option value="secondary">次要行业</option>
-    </select></label>
-  </div>;
+  const industryFields=(values:IndustryQuery[],onChange:(values:IndustryQuery[])=>void)=><details>
+    <summary>行业与登记字段 · 已选 {values.length} 项</summary>
+    {industries.map(({code,category})=><fieldset key={code}>
+      <legend>{code} · {category}</legend>
+      {(["primary","secondary"] as const).map(side=>{
+        const matches=(query:IndustryQuery)=>query.code===code&&query.side===side;
+        return <label key={side}><input type="checkbox" checked={values.some(matches)}
+          onChange={event=>onChange(event.target.checked?[...values,{code,side}]:values.filter(item=>!matches(item)))}/>
+          {side==="primary"?"主要行业":"次要行业"}</label>;
+      })}
+    </fieldset>)}
+  </details>;
   const chips=(shards:string[])=>shards.join("、");
   const run=async(command:Command)=>{
     setError(null);setResult("");setBusy(true);
@@ -57,7 +61,7 @@ export function AcraAutomationSettings() {
       <p>{current.standing?`已授权 ${chips(current.standing.shards)} · 有效至 ${new Date(current.standing.valid_until).toLocaleString("zh-CN")}`:"当前无有效常设执行授权"}</p>
       <fieldset disabled={busy}>
         <legend>授权分片</legend>
-        {industryFields(query,setQuery)}
+        {industryFields(queries,setQueries)}
         <div className="toolbar">{Object.entries(current.rights).map(([shard,right])=><label key={shard}>
           <input type="checkbox" disabled={right!=="active"} checked={selection.includes(shard)}
             onChange={()=>setSelection(values=>values.includes(shard)?values.filter(value=>value!==shard):[...values,shard])}/>
@@ -67,8 +71,8 @@ export function AcraAutomationSettings() {
           {[1,2,3,4].map(value=><option key={value}>{value}</option>)}
         </select></label>
         <label>授权有效天数 <input type="number" className="input" min={1} max={90} value={validity} onChange={event=>setValidity(Number(event.target.value))}/></label>
-        <button className="btn" disabled={!selection.length||selection.some(shard=>current.rights[shard]!=="active")}
-          onClick={()=>void run({operation:"acra_standing_approve",shards:selection,slots,validity_days:validity,...query})}>审阅手动与自动采集授权</button>
+        <button className="btn" disabled={!queries.length||!selection.length||selection.some(shard=>current.rights[shard]!=="active")}
+          onClick={()=>void run({operation:"acra_standing_approve",shards:selection,slots,validity_days:validity,queries})}>审阅手动与自动采集授权</button>
         {current.standing&&<button className="btn btn--danger" onClick={()=>void run({operation:"acra_standing_revoke"})}>撤销常设授权</button>}
       </fieldset>
       <fieldset disabled={busy}>
@@ -78,7 +82,7 @@ export function AcraAutomationSettings() {
           <input type="checkbox" checked={newSources.includes(shard)} onChange={()=>setNewSources(values=>
             values.includes(shard)?values.filter(value=>value!==shard):[...values,shard])}/>{shard}
         </label>)}</div>
-        <button className="btn" disabled={!newSources.length} onClick={()=>void run({operation:"acra_standing_approve_sources",shards:newSources,...query})}>集中审阅数据权利</button>
+        <button className="btn" disabled={!queries.length||!newSources.length} onClick={()=>void run({operation:"acra_standing_approve_sources",shards:newSources,queries})}>集中审阅数据权利</button>
       </fieldset>
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
@@ -87,7 +91,7 @@ export function AcraAutomationSettings() {
         {current.scoped_worker&&<p>ACRA 定向 Worker · {current.scoped_worker==="running"?"任务执行中":current.scoped_worker==="idle"?"空闲，按需启动":"任务租约已过期，等待检查点核验"}</p>}
         {current.scheduler.next_run_at&&current.scheduler.host&&<p>下一次计划 {new Date(current.scheduler.next_run_at).toLocaleString("zh-CN")}</p>}
         <p>当前授权每日最多 {maxSlots} 次。关闭计划后仍可手动采集，已启动的子任务按安全检查点收尾。关机期间无法采集，休眠不保证执行。</p>
-        {industryFields(scheduleQuery,value=>setDraft({...settings,query:value}))}
+        {industryFields(scheduleQueries,values=>setDraft({...settings,query:null,queries:values}))}
         <div className="toolbar">
           {times.map((time,index)=><label key={index}>时段 {index+1} <input className="input" type="time" value={time}
             onChange={event=>{const updated=times.map((value,i)=>i===index?event.target.value:value);setDraft({...settings,local_time:updated[0],local_times:updated});}}/></label>)}
@@ -109,12 +113,12 @@ export function AcraAutomationSettings() {
         </label>)}</div>
         <button className="btn btn--primary" disabled={!current.scheduler.host||!current.standing?.automatic||!settings.shards.length||!settings.timezone
           ||times.length>maxSlots||times.some(value=>!value)||new Set(times).size!==times.length
-          ||settings.shards.some(shard=>!standingAllows(current.standing,shard,scheduleQuery))}
-          onClick={()=>void run({operation:"acra_standing_schedule",enabled:true,shards:settings.shards,times,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background,...scheduleQuery})}>保存并启用自动采集</button>
+          ||!scheduleQueries.length||settings.shards.some(shard=>scheduleQueries.some(query=>!standingAllows(current.standing,shard,query)))}
+          onClick={()=>void run({operation:"acra_standing_schedule",enabled:true,shards:settings.shards,times,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background,queries:scheduleQueries})}>保存并启用自动采集</button>
         <button className="btn" disabled={!current.scheduler.settings.enabled}
           onClick={()=>void run({operation:"acra_standing_schedule",enabled:false,shards:current.scheduler.settings.shards,
             times:current.scheduler.settings.local_times??[current.scheduler.settings.local_time],timezone:current.scheduler.settings.timezone,
-            missed:current.scheduler.settings.missed_policy,...(current.scheduler.settings.query??standardAcraQuery)})}>关闭自动采集</button>
+            missed:current.scheduler.settings.missed_policy,queries:current.scheduler.settings.queries??[current.scheduler.settings.query??standardAcraQuery]})}>关闭自动采集</button>
       </fieldset>}
       {login&&<fieldset disabled={busy}>
         <legend>Windows 登录启动</legend>

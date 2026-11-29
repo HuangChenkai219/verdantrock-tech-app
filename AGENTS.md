@@ -17,9 +17,9 @@
 
 # 功能覆盖与持续同步约定
 
-所有正式任务结束前，遵循 [统一验收报告规范](docs/acceptance/README.md)，自动按任务系列优先、业务模块其次选择已有分类，在 `docs/acceptance/<分类>/{TASK_ID}_ACCEPTANCE_REPORT.md` 保存唯一正式正文，并更新 [统一索引](docs/acceptance/INDEX.md)。用 `./.venv/Scripts/python.exe -B tools/doc_archive/archive.py path TASK_ID --module MODULE` 确认路径，维护catalog.json后运行同一工具的index命令。聊天不能替代报告；PASS、FAIL、BLOCKED、NOT RUN如实记录，保留首次失败及独立复测，不自动提交Git。DOC-ARCHIVE-01负责人已精确批准136份历史报告单份迁移，旧路径／SHA通过 `docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json` 与 `tools/doc_archive/relocate.py verify` 只读核验；旧保护基线不改，不把文档迁移证明用于业务、数据库或身份授权。负责人追加要求所有项目MD验收报告（含完整历史MD快照）只能在docs/acceptance内，当前总迁移138份；覆盖检查已加check-location硬门禁，目录外正式报告即失败。负责人进一步要求任务报告及配套MD（TASK/M/D实施、测试、审计、计划等）也集中，已追加迁移174份，总计312份旧文件位置；49份README/指令/许可证/现用契约规范不是任务报告，原位保留，见归档计划。feature_coverage只把动态MD输出到acceptance/platform/generated，CSV/JSON源位置不变；共同门禁同时执行task_documents.py check。以后不创建永久重复正文；未获准迁移的受保护报告暂由索引指原件，不强行移动。
+所有正式任务结束前，遵循 [统一验收报告规范](docs/acceptance/README.md)，自动按任务系列优先、业务模块其次选择已有分类，在 `docs/acceptance/<分类>/{TASK_ID}_ACCEPTANCE_REPORT.md` 保存唯一正式正文，并更新 [统一索引](docs/acceptance/INDEX.md)。用 `./.venv/Scripts/python.exe -B tools/doc_archive/archive.py path TASK_ID --module MODULE` 确认路径，维护catalog.json后运行同一工具的index命令。聊天不能替代报告；PASS、FAIL、BLOCKED、NOT RUN如实记录，保留首次失败及独立复测。Git 检查点按本文件的阶段版本管理规则执行。DOC-ARCHIVE-01负责人已精确批准136份历史报告单份迁移，旧路径／SHA通过 `docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json` 与 `tools/doc_archive/relocate.py verify` 只读核验；旧保护基线不改，不把文档迁移证明用于业务、数据库或身份授权。负责人追加要求所有项目MD验收报告（含完整历史MD快照）只能在docs/acceptance内，当前总迁移138份；覆盖检查已加check-location硬门禁，目录外正式报告即失败。负责人进一步要求任务报告及配套MD（TASK/M/D实施、测试、审计、计划等）也集中，已追加迁移174份，总计312份旧文件位置；49份README/指令/许可证/现用契约规范不是任务报告，原位保留，见归档计划。feature_coverage只把动态MD输出到acceptance/platform/generated，CSV/JSON源位置不变；共同门禁同时执行task_documents.py check。以后不创建永久重复正文；未获准迁移的受保护报告暂由索引指原件，不强行移动。
 
-默认遵循 [单人开发与 Windows 运行政策](docs/development/WINDOWS_DEVELOPMENT_POLICY.md)。日常启动使用 `desktop/scripts/launch-windows-dev.cmd`，默认 `DEV_LOCAL`。真实来源验证和业务动作分别使用原受控入口，开发或 Mock 身份不得跨模式使用。
+遵循 [单人开发与 Windows 运行政策](docs/development/WINDOWS_DEVELOPMENT_POLICY.md)。双击统一启动器进入 `DEV_LOCAL_NORMAL`，`safe-start` 用于安全诊断，`worker-enabled` 用于隔离合成测试。使用同一个受绑定的本机 Owner，Mock 身份限合成环境。
 
 保持本项目既有数据、身份、来源许可、RBAC及正式发行审批边界。Workbuddy 原目录只读，保留五主导航与22页面；未接线模块不能删除或伪装真实成功。
 
@@ -27,9 +27,9 @@
 
 新增业务功能进入现有 Tauri/React 主窗口。先复用导航、标签页、面板、抽屉、现有 API 和权限。Windows 身份确认、文件选择等系统交互可由主窗口调用。独立诊断 UI 和临时构建只用于隔离验证。替代功能通过验证后，再撤掉旧日常入口并清理无独立价值的实现。历史证据、D22 档案、可验证回退包继续保留。
 
-日常 Windows 入口统一为 `desktop/scripts/launch-windows-dev.cmd`，默认 SAFE_START。构建先放在独立目录，使用现有指纹绑定装配一个活动 EXE，并保留可核验的上一版。真实来源请求、任务执行与正式发行继续独立审批。
+统一启动器使用现有指纹绑定装配一个活动 EXE，并保留可核验的上一版。有效 RightsGrant、常设授权、预算及执行范围内的 DEV_LOCAL_NORMAL 手动采集和已由 Owner 启用的计划执行可重复运行。新增范围须经既有权威核准。正式线索及由负责人主动发起的 CRM 转换继续检查相应去向权利、角色和业务事实。正式生产部署和发行独立批准。
 
-中型任务完成相关测试后建立范围明确的本地 Commit。阶段成果经负责人批准后及时推送。提交和推送前须核查具体路径与全部待推送 Commit，隔离凭据、签名 URL、实际数据库、受限企业原文及本机产物。远程分叉时先保护本地并审查差异。默认使用快进推送，历史重写另行授权。已验收状态沿用原有证据。
+中型任务完成相关测试后建立范围明确的本地 Commit。按负责人对当前阶段的批准及时安全推送，无需为同一已批准范围重复确认。提交和推送前须核查具体路径与全部待推送 Commit，隔离凭据、签名 URL、实际数据库、受限企业原文及本机产物。远程分叉时先保护本地并审查差异。默认使用快进推送，历史重写另行授权。已验收状态沿用原有证据。
 
 官方咨询为可选证据补充，已明确的公开许可可直接作为审批参考。影响合法使用、额度准入或业务安全的未知项维持适用限制。咨询发送由负责人独立决定。
 
@@ -49,7 +49,7 @@
 4. 运行 `./.venv/Scripts/python.exe scripts/feature_coverage.py --inventory` 查看变化。**不得批量自动接受签名或把Mock按名字改为已接线**。逐项核对变化后更新目录映射及签名。
 5. 执行受影响的业务/权限/异常回归；写操作含幂等、If-Match、不确定回执查询和审计；原生桌面闭环必须取得原生证据。HTTP 200、编译成功、路由存在和Toast不能代替业务验收。
 6. 执行 `./scripts/check-feature-coverage.ps1 -Render`，再执行不带参数的同一命令，检查派生文档无漂移。若PowerShell脚本策略阻止，直接运行对应Python/pytest命令，不能降低系统策略。
-7. 验收报告列出受影响功能ID、实际证据、仍未覆盖/Mock/因权限关闭/延期项。记录正式库和原模板前后完整性，禁止生产写入和自动开启真实采集。
+7. 验收报告列出受影响功能ID、实际证据、仍未覆盖/Mock/因权限关闭/延期项。记录受影响的库和模板完整性。DEV_LOCAL 正常业务写入按目的权利和业务事务执行。自动计划由 Owner 明确启用。生产数据库写入按单独的生产授权执行。
 
 详见 `docs/coverage/SYNC_PROCESS.md`。自动检查通过仅表示目录和变化审查完整，不授予生产权限，也不表示缺口已补齐。不得把历史验收当本次重测。Release 仍 Deferred / Pending Owner Approval。
 

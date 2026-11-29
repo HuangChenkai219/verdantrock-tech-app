@@ -15,6 +15,7 @@ from sqlalchemy import select
 
 from ..b2b_sources.models import SafeModel
 from ..models import SourceRecord, Company, BusinessLocation, MatchResult
+from ..multi_source.overture_controlled.local_locator import AWS_PLACES_HOSTS
 from ..providers import adapt_overture
 from ..storage import persist
 from .bridges import session_at
@@ -29,11 +30,12 @@ FIELDS = {'id','version','names','basic_category','taxonomy','sources','bbox','a
 class MapSampleManifest(SafeModel):
     provider: Literal['overture'] = 'overture'
     country_code: Literal['SG'] = 'SG'
-    region: Literal['sg_west_tile8'] = 'sg_west_tile8'
+    region: Literal['sg_west_tile8', 'Singapore'] = 'sg_west_tile8'
     source_version: str = Field(min_length=1,max_length=80,pattern=r'^[a-zA-Z0-9_.-]+$')
     source_url: str
     sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
     source_authorization_reference: str = Field(min_length=10,max_length=200,pattern=r'^[A-Za-z0-9:_ -]+$')
+    regional_artifact_sha256: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
     received_at: datetime
     synthetic: bool
 
@@ -41,7 +43,7 @@ class MapSampleManifest(SafeModel):
     @classmethod
     def official_asset(cls,value):
         parts=urlsplit(value)
-        if (parts.scheme!='https' or parts.hostname!='overturemaps-us-west-2.s3.amazonaws.com'
+        if (parts.scheme!='https' or parts.hostname not in AWS_PLACES_HOSTS
             or parts.port not in {None,443} or parts.username or parts.password or parts.query or parts.fragment
             or '..' in parts.path or '%' in parts.path or not parts.path.endswith('.parquet')):
             raise ValueError('official_places_asset_required')
@@ -51,6 +53,23 @@ class MapSampleManifest(SafeModel):
 def import_sample(app, file: Path, manifest: MapSampleManifest):
     """Validate the entire <=1 MiB sample before one isolated transaction."""
     app.require_write()
+    manifest = verified_manifest(app, manifest)
+    if manifest.region != 'sg_west_tile8' or manifest.regional_artifact_sha256 is not None:
+        raise LeadError('rights_denied')
+    with Path(file).open('rb') as stream:
+        raw=stream.read(MAX_BYTES+1)
+    return import_projection(app, raw, manifest)
+
+
+def singapore_boundary(config_dir):
+    from ..search_planning.catalog import load_catalog
+    from ..search_planning.geography import load_boundary
+
+    area = load_catalog(config_dir).area('5fc98424-0388-5a16-bba1-2b5dc04e5fb5')
+    return load_boundary(area).geometry
+
+
+def verified_manifest(app, manifest: MapSampleManifest):
     manifest=MapSampleManifest.model_validate(manifest.model_dump())
     permission=app.overture.permission
     prefix=f'/release/{manifest.source_version}/theme=places/type=place/'
@@ -59,8 +78,13 @@ def import_sample(app, file: Path, manifest: MapSampleManifest):
         or permission is None or permission.source_version!=manifest.source_version
         or permission.synthetic != manifest.synthetic):
         raise LeadError('rights_denied')
-    with Path(file).open('rb') as stream:
-        raw=stream.read(MAX_BYTES+1)
+    return manifest
+
+
+def import_projection(app, raw: bytes, manifest: MapSampleManifest):
+    """Validate the bounded place projection and reuse the isolated import transaction."""
+    app.require_write()
+    manifest = verified_manifest(app, manifest)
     if len(raw)>MAX_BYTES:
         raise LeadError('resource_limit')
     if sha256(raw).hexdigest()!=manifest.sha256:
@@ -68,7 +92,12 @@ def import_sample(app, file: Path, manifest: MapSampleManifest):
     data=json.loads(raw)
     if not isinstance(data,list) or len(data)>MAX_RECORDS:
         raise LeadError('resource_limit')
+    if (manifest.region == 'Singapore') != (manifest.regional_artifact_sha256 is not None):
+        raise LeadError('invalid_input')
     records=[];seen=set()
+    boundary = singapore_boundary(app.config_dir) if manifest.region == 'Singapore' else None
+    if boundary is not None:
+        from shapely.geometry import Point
     with session_at(app.database,write=True) as session:
         for item in data:
             if not isinstance(item,dict) or set(item)-FIELDS:
@@ -77,9 +106,10 @@ def import_sample(app, file: Path, manifest: MapSampleManifest):
             if bbox.get('xmin')!=bbox.get('xmax') or bbox.get('ymin')!=bbox.get('ymax'):
                 raise LeadError('invalid_input')
             record=adapt_overture(item,manifest.source_version,'SG',manifest.region)
-            w,s,e,n=BBOX
+            w,s,e,n=boundary.bounds if boundary is not None else BBOX
             addresses=item.get('addresses') or []
             if (record is None or not w<=record.longitude<=e or not s<=record.latitude<=n
+                or boundary is not None and not boundary.covers(Point(record.longitude, record.latitude))
                 or not addresses or addresses[0].get('country')!='SG'
                 or record.source_record_id in seen or len(record.source_record_id)>200
                 or len(record.company_name)>500 or len(record.address or '')>1000):
@@ -118,12 +148,15 @@ def import_sample(app, file: Path, manifest: MapSampleManifest):
                     raise LeadError('source_version_changed')
                 outcomes['duplicate']+=1
             else:
-                receipt=json.dumps(dict(sample_sha256=manifest.sha256,asset_url=manifest.source_url,
+                receipt=dict(sample_sha256=manifest.sha256,asset_url=manifest.source_url,
                     source_authorization_reference=manifest.source_authorization_reference,
                     received_at=manifest.received_at.isoformat(),synthetic=manifest.synthetic,
-                    provenance='operator_declared_asset_not_independently_verified'),sort_keys=True)
-                outcomes[persist(session,record,MatchResult(match_score=0,status='review',evidence=[receipt]),
-                    field_policies=app.overture.policies)]+=1
+                    provenance='operator_declared_asset_not_independently_verified')
+                if manifest.regional_artifact_sha256 is not None:
+                    receipt['regional_artifact_sha256'] = manifest.regional_artifact_sha256
+                outcomes[persist(session,record,MatchResult(match_score=0,status='review',
+                    evidence=[json.dumps(receipt,sort_keys=True)]),field_policies=app.overture.policies,
+                    allow_merge=boundary is None)]+=1
                 session.flush()
     return dict(schema_version='lead-collection.v1',network_requests=0,synthetic=manifest.synthetic,
         received_bytes=len(raw),processed_records=len(records),outcomes=outcomes,partial=False,

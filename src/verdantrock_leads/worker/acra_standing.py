@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import Field, model_validator
 
 from ..api.auth import ApiError
-from ..b2b_sources.acra.collection_plan import IndustryQuery
+from ..b2b_sources.acra.collection_plan import IndustryQuery, exact_queries
 from ..b2b_sources.acra.rights_revisions import RightsError
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import fingerprint
@@ -117,9 +117,8 @@ def configure(registry,actor,operation,settings,*,verify_owner):
     grant,_=standing(registry,active=settings.enabled)
     if settings.enabled:
         scope=StandingScope.model_validate(grant['scope'])
-        query=getattr(settings,'query',None) or IndustryQuery()
         if (not scope.automatic or len(getattr(settings,'schedule_times',(settings.local_time,)))>scope.max_daily_slots
-                or any(not scope.allows(shard,query) for shard in settings.shards)):
+                or any(not scope.allows(shard,item) for shard in settings.shards for item in settings.industry_queries)):
             raise WorkerError('authorization_scope')
     payload=dict(settings=settings.model_dump(mode='json'),revision=operation,
                  activated_at=registry.clock().isoformat(),grant_revision=grant['revision'] if grant else None)
@@ -152,36 +151,43 @@ def verify_delegation(registry,con,draft,child=None):
 
 
 def derive_batch(registry,seal,batch_id:UUID,shards,*,records,used,mode:Literal['manual','schedule'],
-                 schedule_revision=None,query=None):
+                 schedule_revision=None,query=None,queries=None):
     grant,owner=standing(registry)
     scope=StandingScope.model_validate(grant['scope'])
-    query=IndustryQuery.model_validate(query) if query is not None else IndustryQuery()
+    selection=exact_queries(query,queries)
     if (not grant['scope']['manual' if mode=='manual' else 'automatic']
             or not 1<=records<=grant['scope']['max_records']):
         raise WorkerError('authorization_scope')
     selected={row.shard:row for row in standing_datasets()}
-    admitted=[]
+    admitted={item.key:[] for item in selection}
     excluded={}
     for shard in dict.fromkeys(shards):
         row=selected.get(shard)
         revision=grant['rights'].get(row.dataset_id) if row else None
-        if not revision or not scope.allows(shard,query):
+        authorized=[item for item in selection if scope.allows(shard,item)]
+        if not revision or not authorized:
             excluded[shard]='authorization_scope'
             continue
         try:
             rights=registry.for_dataset(row).require(revision)
-            if not rights.permits(query):
-                raise RightsError('source_rights')
         except RightsError:
             excluded[shard]='source_rights'
             continue
-        admitted.append(row.dataset_id)
-    if not admitted:
+        for item in selection:
+            entry=shard if len(selection)==1 else '/'.join((shard,*item.key))
+            if item not in authorized:
+                excluded[entry]='authorization_scope'
+            elif not rights.permits(item):
+                excluded[entry]='source_rights'
+            else:
+                admitted[item.key].append(row)
+    groups=[(item,admitted[item.key]) for item in selection if admitted[item.key]]
+    if not groups:
         return None,excluded
-    draft=draft_batch(registry,seal,maximum_records=records,dataset_ids=admitted,
-                      requests_already_reserved=used,standing_batch_id=batch_id,trigger=mode,query=query)
+    draft=draft_batch(registry,seal,maximum_records=records,
+                      requests_already_reserved=used,standing_batch_id=batch_id,trigger=mode,query_groups=groups)
     children_per_day=scope.daily_requests//REQUESTS_PER_CHILD
-    minimum_days=(len(admitted)+children_per_day-1)//children_per_day
+    minimum_days=(len(draft['children'])+children_per_day-1)//children_per_day
     budget_window=timedelta(days=minimum_days+QUEUE_MARGIN_DAYS)
     draft['valid_until']=min(datetime.fromisoformat(draft['issued_at'])+budget_window,
                              datetime.fromisoformat(grant['valid_until'])).isoformat()
@@ -199,12 +205,14 @@ def derive_batch(registry,seal,batch_id:UUID,shards,*,records,used,mode:Literal[
         for child in draft['children']:
             verify_delegation(registry,con,draft,child)
         if mode=='schedule':
+            from .acra_automation_schedule import AcraAutomationSchedule
+
             config=configuration(registry,con=con)
-            if (not config or config['revision']!=schedule_revision or config['grant_revision']!=grant['revision']
-                    or not config['settings']['enabled']
-                    or any(child['selection']['dataset']['shard'] not in config['settings']['shards']
-                           for child in draft['children'])
-                    or query.key!=IndustryQuery.model_validate(config['settings'].get('query') or {}).key):
+            if not config or config['revision']!=schedule_revision or config['grant_revision']!=grant['revision']:
+                raise WorkerError('plan_paused')
+            settings=AcraAutomationSchedule.model_validate(config['settings'])
+            if (not settings.enabled or selection!=settings.industry_queries
+                    or any(child['selection']['dataset']['shard'] not in settings.shards for child in draft['children'])):
                 raise WorkerError('plan_paused')
         _protect_decisions(con)
         row=registry.management._insert(con,PLAN_KIND,authority,draft,identity)

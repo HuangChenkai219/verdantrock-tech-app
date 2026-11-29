@@ -23,7 +23,7 @@ if "%~1"=="normal" (
 ) else if "%~1"=="d2651-evidence" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --acceptance evidence
 ) else if "%~1"=="" (
-    "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py"
+    "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --normal
 ) else (
     echo Unknown development launch mode.
     exit /b 2

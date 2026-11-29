@@ -6,7 +6,7 @@ import re
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field
+from pydantic import ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,41 @@ class WebsiteProjectionPermission(SafeModel):
 
     grant: RightsGrant
     retention_days: int = Field(ge=1, le=365)
+
+
+class WebsiteCollectionScope(SafeModel):
+    """Immutable input for an already authorized SG Worker website operation."""
+
+    model_config = ConfigDict(frozen=True)
+
+    enterprise_id: str
+    permission: WebsiteProjectionPermission
+    pages: tuple[str, ...] = Field(min_length=1, max_length=6)
+
+    @model_validator(mode='after')
+    def _bounded(self):
+        if len(set(self.pages)) != len(self.pages):
+            raise ValueError('website_scope_duplicate_page')
+        host = urlsplit(validate_url(self.pages[0])).hostname
+        for page in self.pages:
+            url = urlsplit(validate_url(page))
+            if (url.geturl() != page or url.hostname != host or url.path == '/robots.txt'
+                    or '%' in url.path or '//' in url.path or any(part in {'.', '..'} for part in url.path.split('/'))):
+                raise ValueError('website_scope_unsafe_page')
+        fields = {'website', 'company_name', 'industry_category', 'products', 'business_role', 'factory_evidence'}
+        if set(self.permission.grant.fields) - fields:
+            raise ValueError('website_scope_unsupported_field')
+        return self
+
+    @property
+    def request_urls(self):
+        return (f'https://{urlsplit(self.pages[0]).hostname}/robots.txt', *self.pages)
+
+    def check(self, company, site, now):
+        grant = self.permission.grant
+        if (company.internal_id != self.enterprise_id or company.country_code != 'SG'
+                or not site or site.website_url != self.pages[0] or not _current_permission(grant, company, site, now)):
+            raise ValueError('website_collection_scope_denied')
 
 
 class WebsiteFieldObservation(SafeModel):
@@ -42,16 +77,22 @@ def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
+def _current_permission(grant, company, site, now):
+    return (grant.provider_id == 'official_website' and grant.product_id == 'company_public_profile'
+            and grant.dataset_id == site.id and site.company_id == company.internal_id
+            and grant.contract_reference == site.rights_basis and grant.license_url == site.terms_url
+            and company.country_code in grant.countries and 'legal_entity' in grant.identity_kinds
+            and not grant.restricted_for_marketing and grant.expires_at is not None
+            and grant.reviewed_at <= now < grant.expires_at
+            and grant.commercial_internal == grant.b2b_prospecting == grant.retention == 'permitted'
+            and site.identity_status == 'human_confirmed' and site.actor
+            and site.access_status == site.storage_status == 'permitted')
+
+
 def _current_expiry(permission, company, site, evidence, now):
     grant = permission.grant
-    if (grant.provider_id != 'official_website' or grant.product_id != 'company_public_profile'
-            or grant.dataset_id != site.id or site.company_id != company.internal_id
-            or grant.contract_reference != site.rights_basis or grant.license_url != site.terms_url
-            or company.country_code not in grant.countries or 'legal_entity' not in grant.identity_kinds
-            or evidence.field_name not in grant.fields or grant.restricted_for_marketing
-            or grant.reviewed_at > now or grant.expires_at is None
-            or any(value != 'permitted' for value in (grant.commercial_internal, grant.b2b_prospecting, grant.retention))
-            or site.identity_status != 'human_confirmed' or evidence.rights_basis != site.rights_basis
+    if (not _current_permission(grant, company, site, now) or evidence.field_name not in grant.fields
+            or evidence.rights_basis != site.rights_basis
             or evidence.verified_at is None or not evidence.reviewer):
         return None
     observed = _utc(evidence.observed_at)

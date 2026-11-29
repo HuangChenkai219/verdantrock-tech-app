@@ -41,6 +41,59 @@ def test_discovery_profile_does_not_issue_a_standing_grant(registry):
         review(legacy,actor,str(uuid4()),StandingScope(shards=['B']),verify_owner=verify)
 
 
+def test_multi_query_batch_keeps_exact_scopes_distinct_and_uses_original_authority(registry):
+    from types import SimpleNamespace
+
+    from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery
+    from verdantrock_leads.worker.acra_automation_schedule import AcraAutomationSchedule
+    from verdantrock_leads.worker.acra_standing import StandingScope, configure, derive_batch, review, verify_delegation
+    from verdantrock_leads.worker.collection_live import append_policy, approve_collection_rights, collection_terms, pilot_datasets
+    from verdantrock_leads.worker.contracts import WorkerError
+
+    rights, _, owner, _, actor, _ = registry
+    verify = lambda con: owner._current(con)
+    a, others = pilot_datasets()
+    first = IndustryQuery()
+    second = IndustryQuery(code='23940', side='secondary')
+    missing = IndustryQuery(code='23940', side='primary')
+    approve_collection_rights(rights, actor, str(uuid4()), collection_terms(), [a, others],
+        verify_owner=verify, standing_scope=True,
+        queries_by_dataset={a.dataset_id: [first, second], others.dataset_id: [first]})
+    append_policy(rights, actor, str(uuid4()), verify_owner=verify)
+    review(rights, actor, str(uuid4()), StandingScope(shards=['A','Others'], queries={'A':[first,second]}), verify_owner=verify)
+    key = uuid4()
+    seal = SimpleNamespace(value={})
+    requested = [missing, second, first]
+    batch, exclusions = derive_batch(rights, seal, key, ['Others', 'A'], records=20, used=30,
+        mode='manual', queries=requested)
+    assert exclusions == {'A/23940/primary':'authorization_scope', 'Others/23940/primary':'authorization_scope',
+                          'Others/23940/secondary':'authorization_scope'}
+    assert batch['maximum_requests'] == 18
+    assert {(row['selection']['dataset']['shard'], row['selection']['code'], row['selection']['side'])
+        for row in batch['children']} == {('A', '23951', 'primary'), ('A', '23940', 'secondary'), ('Others', '23951', 'primary')}
+    assert len({row['execution'] for row in batch['children']}) == 3
+    with rights.management.connect() as con:
+        for child in batch['children']:
+            assert verify_delegation(rights, con, batch, child) == actor.employee_id
+    assert derive_batch(rights, seal, key, ['A', 'Others'], records=20, used=0,
+        mode='manual', queries=list(reversed(requested))) == (None, {'batch':'duplicate_occurrence'})
+    with pytest.raises(ValueError, match='invalid_batch_selection'):
+        derive_batch(rights, seal, uuid4(), ['A'], records=20, used=0, mode='manual', queries=[first,first])
+    with pytest.raises(WorkerError, match='authorization_scope'):
+        configure(rights, actor, str(uuid4()), AcraAutomationSchedule(enabled=True, shards=['A', 'Others'],
+                  queries=[first,second]), verify_owner=verify)
+    revision = str(uuid4())
+    configure(rights, actor, revision, AcraAutomationSchedule(enabled=True, shards=['A'], queries=[first,second]),
+              verify_owner=verify)
+    with pytest.raises(WorkerError, match='plan_paused'):
+        derive_batch(rights, seal, uuid4(), ['A'], records=20, used=0, mode='schedule',
+            queries=[first], schedule_revision=revision)
+    scheduled, exclusions = derive_batch(rights, seal, uuid4(), ['A'], records=20, used=0, mode='schedule',
+        queries=[second,first], schedule_revision=revision)
+    assert not exclusions and scheduled['maximum_requests'] == 12
+    assert scheduled['delegation']['schedule_revision'] == revision
+
+
 def test_expanded_rights_keep_previous_content_visible_until_original_expiry(registry):
     from datetime import timedelta
 

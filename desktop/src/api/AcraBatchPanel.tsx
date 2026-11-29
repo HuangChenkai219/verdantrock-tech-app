@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, fault, normalizeFault } from "./client";
 import { ErrorNotice, useConnection, useRead } from "./connection";
 import type { ApiFault } from "./contracts";
-import { automationCommand, standingAllows, type AcraStandingStatus, type IndustryQuery } from "./acraAutomation";
+import { automationCommand, expandAcraQueries, standingAllows, type AcraStandingStatus } from "./acraAutomation";
 
 type Dataset = {shard:string; name:string; schema_status:string; rights_status:string};
 type Industry = {code:string; category:string; priority:string; title:string; mismatch_risk:string};
@@ -22,7 +22,7 @@ type LiveBatch = {
   completeness:string; trigger?:string; started_at?:string; excluded?:Record<string,string>;
   resume_not_before?:string;
   candidate_totals:{new:number; duplicate:number; conflict:number; updated:number};
-  children:{execution_id:string;shard:string;status:string;error:string|null;observations:number;requests:number;committed:boolean;completeness:string}[];
+  children:{execution_id:string;shard:string;code?:string;side?:Exclude<Selection,"either">;status:string;error:string|null;observations:number;requests:number;committed:boolean;completeness:string}[];
 };
 type LiveStatus = AcraStandingStatus & { batch:LiveBatch|null; history?:LiveBatch[]; cooldown?:{not_before:string|null}|null;
   internal_daily:{maximum:number;used:number;remaining:number;resets_at:string} };
@@ -69,14 +69,15 @@ export function AcraBatchPanel() {
   const active=live&&(["running","waiting_budget","paused","pausing","stopping","needs_reconciliation"].includes(live.state)
     || live.state==="source_blocked"&&(!cooldown||waiting));
   const allowed=status.data?.standing?.manual?status.data.standing.shards:[];
-  const query:IndustryQuery|null=codes.length===1&&side!=="either"?{code:codes[0],side}:null;
-  const manualShards=query?shards.filter(shard=>allowed.includes(shard)&&status.data?.rights[shard]==="active"
-    &&standingAllows(status.data?.standing,shard,query)):[];
+  const queries=expandAcraQueries(codes,side);
+  const manualScopes=shards.flatMap(shard=>allowed.includes(shard)&&status.data?.rights[shard]==="active"
+    ?queries.filter(query=>standingAllows(status.data?.standing,shard,query)).map(query=>({shard,...query})):[]);
+  const manualShards=[...new Set(manualScopes.map(scope=>scope.shard))];
   const startManual=async()=>{
-    if(!query)return;
+    if(!manualScopes.length)return;
     setOperating(true);setError(null);setOutcome("");
     try {
-      const result=await automationCommand({operation:"acra_standing_manual",shards:manualShards,records,...query});
+      const result=await automationCommand({operation:"acra_standing_manual",shards:manualShards,records,queries});
       setOutcome([states[result.state]??result.state,result.error&&(errors[result.error]??result.error)].filter(Boolean).join(" · "));
     }catch(error){setError(normalizeFault(error));}
     finally{setOperating(false);status.refresh();}
@@ -172,7 +173,7 @@ export function AcraBatchPanel() {
       {owner&&allowed.length>0&&<>
         <p>常设授权可执行分片 {manualShards.join("、")||"无"}。
           {shards.some(shard=>!manualShards.includes(shard))&&` 尚未准入 ${shards.filter(shard=>!manualShards.includes(shard)).join("、")}。`}</p>
-        {!query&&<p>当前真实入口每批执行一个行业代码和一个匹配字段。组合范围可以预览规划。</p>}
+        <p>{manualScopes.length} 个授权子任务 · 最多预留 {manualScopes.length*6} 次共享请求。其余组合将跳过。额度耗尽时保留同一批次，等待下一 UTC 日。</p>
         <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||!manualShards.length}
           onClick={()=>void startManual()}>开始采集</button>
       </>}
@@ -197,7 +198,7 @@ export function AcraBatchPanel() {
       <p>{live.trigger==="schedule"?"自动计划":"手动采集"}{live.started_at&&` · ${new Date(live.started_at).toLocaleString("zh-CN")}`}</p>
       <p>已提交 {live.children.filter(child=>child.committed).length} / {live.children.length} · 共享请求 {live.actual_requests} / {live.maximum_requests} · 费用 {live.actual_cost_microusd/1000000} 美元 · {states[live.completeness]}</p>
       <p>新增企业 {live.candidate_totals.new} · 重复观察 {live.candidate_totals.duplicate} · 冲突观察 {live.candidate_totals.conflict}</p>
-      <ul>{live.children.map(child=><li key={child.execution_id}>{child.shard} · {states[child.status]??child.status} · 已提交观察 {child.observations} · 请求 {child.requests} · {states[child.completeness]} {child.error&&`· ${errors[child.error]??child.error}`}</li>)}</ul>
+      <ul>{live.children.map(child=><li key={child.execution_id}>{child.shard}{child.code&&child.side&&` · ${child.code} ${sides[child.side]}`} · {states[child.status]??child.status} · 已提交观察 {child.observations} · 请求 {child.requests} · {states[child.completeness]} {child.error&&`· ${errors[child.error]??child.error}`}</li>)}</ul>
       <div className="toolbar">
         <button type="button" className="btn" disabled={live.state!=="running"&&live.state!=="waiting_budget"} onClick={()=>control("pause")}>在子任务结束后暂停</button>
         <button type="button" className="btn" disabled={operating||live.state!=="paused"} onClick={()=>control("resume")}>恢复未开始任务</button>

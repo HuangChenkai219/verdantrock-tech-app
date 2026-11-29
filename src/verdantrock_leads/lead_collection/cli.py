@@ -48,6 +48,7 @@ def add_commands(sub):
     p = commands.add_parser('review-registration'); p.add_argument('--command-json', required=True)
     p = commands.add_parser('import-map-sample',help='Offline projected Overture sample into an isolated store only')
     p.add_argument('--input',required=True);p.add_argument('--manifest-json',required=True)
+    p.add_argument('--regional-parquet',action='store_true', help='Use an approved local Singapore Places GeoParquet projection')
 
 
 def _document(path):
@@ -86,8 +87,13 @@ def handle(args, config):
             elif args.leads_command == 'review-registration':
                 result = app.review_registration(RegistrationReviewCommand.model_validate(_document(args.command_json)))
             elif args.leads_command == 'import-map-sample':
-                from .map_sample import MapSampleManifest
-                result = app.import_map_sample(Path(args.input),MapSampleManifest.model_validate(_document(args.manifest_json)))
+                manifest = _document(args.manifest_json)
+                if args.regional_parquet:
+                    from .sg_overture import RegionalPlacesAsset, import_sg_parquet
+                    result = import_sg_parquet(app, Path(args.input), RegionalPlacesAsset.model_validate(manifest))
+                else:
+                    from .map_sample import MapSampleManifest
+                    result = app.import_map_sample(Path(args.input), MapSampleManifest.model_validate(manifest))
             else:
                 result = app.review_relationship(RelationshipCommand.model_validate(_document(args.command_json)))
         print(json.dumps(result, ensure_ascii=False, indent=2))

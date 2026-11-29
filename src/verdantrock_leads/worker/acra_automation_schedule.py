@@ -4,9 +4,9 @@ from datetime import datetime
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
-from ..b2b_sources.acra.collection_plan import SHARDS, IndustryQuery
+from ..b2b_sources.acra.collection_plan import SHARDS, IndustryQuery, exact_queries
 from ..b2b_sources.models import SafeModel
 from .contracts import DailySchedule
 from .schedule import DEV_LOCAL_CATCH_UP_SECONDS, UTC, dispatch_due, latest_due, next_occurrence
@@ -26,6 +26,17 @@ class AcraAutomationSchedule(SafeModel):
     shards: list[str] = Field(default_factory=lambda: ['Others'], min_length=1, max_length=27)
     background: bool = Field(default=False, strict=True)
     query: IndustryQuery | None = Field(default=None, exclude_if=lambda value: value is None)
+    queries: list[IndustryQuery] | None = Field(default=None, min_length=1, max_length=20,
+                                                exclude_if=lambda value: value is None)
+
+    @model_validator(mode='after')
+    def validate_queries(self):
+        exact_queries(self.query, self.queries)
+        return self
+
+    @property
+    def industry_queries(self):
+        return exact_queries(self.query, self.queries)
 
     @field_validator('timezone')
     @classmethod

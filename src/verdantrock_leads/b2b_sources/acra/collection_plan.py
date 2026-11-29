@@ -198,6 +198,18 @@ class IndustryQuery(SafeModel):
         return self.code, self.side
 
 
+def exact_queries(query=None, queries=None):
+    """Normalize an explicit request without broadening legacy single-query calls."""
+    if queries is None:
+        return [IndustryQuery.model_validate(query) if query is not None else IndustryQuery()]
+    if query is not None or not 1 <= len(queries) <= 2 * len(INDUSTRIES):
+        raise ValueError('invalid_batch_selection')
+    selected = [IndustryQuery.model_validate(item) for item in queries]
+    if len({item.key for item in selected}) != len(selected):
+        raise ValueError('invalid_batch_selection')
+    return sorted(selected, key=lambda item: (INDUSTRIES[item.code][1], item.code, item.side))
+
+
 class CollectionExecutionScope(SafeModel):
     """Exact synthetic child scope. Current live transport rejects this mode."""
     batch_id: UUID

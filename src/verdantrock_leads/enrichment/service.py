@@ -19,6 +19,7 @@ from .contacts import extract_contacts
 from .resolver import assess_identity
 from .industry import assess_business
 from .http import validate_url,SafeWebsiteClient,WebError
+from .fusion import WebsiteCollectionScope
 
 
 def _corroborated_names(parsed: OfflineResult, company: Company) -> list[Observation]:
@@ -195,10 +196,29 @@ class EnrichmentService:
         return apply_action(self.session,item.id,'verify',actor,reason,dimension=dimension,value=value,evidence_url=evidence_url)
 
     def run(self,company_id: str,*,wire=None,probe_only: bool=False,website_id: str | None=None,
-            execution_id: str | None=None, approved_pages: tuple[str, ...] | None=None) -> dict:
+            execution_id: str | None=None, approved_pages: tuple[str, ...] | None=None,
+            collection_scope: WebsiteCollectionScope | None=None) -> dict:
         c=self.company(company_id)
         if approved_pages is not None and not (self.owner_website_source and execution_id and website_id):
             raise ValueError('worker_website_scope_required')
+        if collection_scope is not None:
+            if (not execution_id or not website_id or wire is None or probe_only or approved_pages is not None
+                    or len(collection_scope.pages) > self.config.max_pages
+                    or len(collection_scope.request_urls) > self.config.max_requests):
+                raise ValueError('worker_website_scope_required')
+            collection_scope = WebsiteCollectionScope.model_validate_json(collection_scope.model_dump_json())
+            scoped_site = self.session.get(WebsitePermission, website_id)
+            collection_scope.check(c, scoped_site, utcnow())
+            dispatch = wire
+
+            def scoped_wire(url):
+                if url not in collection_scope.request_urls:
+                    raise WebError('website_collection_scope_denied')
+                collection_scope.check(c, scoped_site, utcnow())
+                return dispatch(url)
+
+            approved_pages = collection_scope.pages[1:]
+            wire = scoped_wire
         if execution_id is None:
             self.discover(company_id)
         elif website_id is None or probe_only:
@@ -249,20 +269,25 @@ class EnrichmentService:
                     if identity['status']=='country_conflict':metrics['status']='identity_country_conflict'
                     elif w.identity_status not in {'human_confirmed','machine_supported'}:metrics['status']='website_identity_needs_review'
                     else:
+                        if collection_scope is not None:
+                            collection_scope.check(c, w, utcnow())
                         metrics['status']='extracted_pending_review';metrics['profile_extracted']=True
-                        self._extract(c,w,pages,content,metrics)
+                        field_scope = (frozenset(collection_scope.permission.grant.fields)
+                                       if collection_scope is not None else None)
+                        self._extract(c,w,pages,content,metrics,fields=field_scope)
                 except WebError as e:metrics['status']=str(e)
                 except KeyboardInterrupt:metrics['status']='cancelled'
         metrics.update(requests=client.requests,pages=client.pages,decoded_bytes=client.bytes,duration_seconds=round(monotonic()-began,3))
         run.status=metrics['status'];run.ended_at=utcnow();run.metrics_json=json.dumps(metrics)
         self.session.flush();return metrics
 
-    def _extract(self,c,w,pages,content,metrics):
-        business=assess_business(' '.join(p.text for p in pages),self.industry_config);metrics['business']=business
+    def _extract(self,c,w,pages,content,metrics,*,fields=None):
+        if fields is None:
+            metrics['business']=assess_business(' '.join(p.text for p in pages),self.industry_config)
         contacts={field:{} for field in ('phone','email')}
         proposals=[]
         def add(field,value,url,confidence=0.85,*,observation=None):
-            if not isinstance(value,str) or not value.strip():return
+            if (fields is not None and field not in fields) or not isinstance(value,str) or not value.strip():return
             p=Proposal(company_id=c.internal_id,field_name=field,field_value=value[:1000],source_provider='official_website',
                 source_url=url,license_status='permitted',rights_basis=w.rights_basis,permission_id=w.id,
                 confidence=confidence,notes=observation.proposal_notes() if observation else
@@ -271,7 +296,7 @@ class EnrichmentService:
             except ValueError:
                 # One malformed structured field cannot discard the other page evidence.
                 metrics.setdefault('invalid_fields',[]).append(field)
-        if not self.owner_website_source:
+        if not self.owner_website_source or fields is not None:
             add('website',w.website_url,w.website_url,0.95 if w.identity_status=='human_confirmed' else 0.9)
         for index, (page, (body, encoding)) in enumerate(zip(pages, content, strict=True), 1):
             page_id = f'page-{index}'
@@ -282,7 +307,7 @@ class EnrichmentService:
                 'content_sha256': (parsed.observations[0].content_sha256 if parsed.observations else sha256(body).hexdigest()),
             }
             metrics['html_parsing'].append(page_summary)
-            if self.owner_website_source:
+            if self.owner_website_source and fields is None:
                 page_summary['url'] = page.url
                 page_summary['observed_methods'] = sorted({item.method for item in parsed.observations})
                 page_summary['public_descriptions'] = [dict(value=item.value, evidence=json.loads(item.proposal_notes()))
@@ -306,10 +331,11 @@ class EnrichmentService:
                     add('industry_category',page_business['industry_candidates'][0],page.url)
             if page_business['factory_status']=='published_claim':
                 add('factory_evidence','Published first-party facility operation claim; precise facility identity/location unknown',page.url)
-            for field,values in extract_contacts(page,website_domain(w.website_url),c.country_code).items():
-                if field not in contacts:continue
-                for value in values:
-                    if value not in contacts[field]:contacts[field][value]=page.url;add(field,value,page.url,0.9)
+            if fields is None:
+                for field,values in extract_contacts(page,website_domain(w.website_url),c.country_code).items():
+                    if field not in contacts:continue
+                    for value in values:
+                        if value not in contacts[field]:contacts[field][value]=page.url;add(field,value,page.url,0.9)
             for org in page.organizations:
                 name = org.get('legalName') or org.get('name')
                 if isinstance(name, str):
@@ -323,11 +349,12 @@ class EnrichmentService:
                         observation = structured.get((field, value)) if isinstance(value, str) else None
                         add(field,value,page.url,observation=observation)
                     # Address belongs to a website organization/HQ, not automatically to a candidate plant.
-                    if isinstance(address.get('streetAddress'),str):metrics['unassigned_address_requires_review']=True
+                    if fields is None and isinstance(address.get('streetAddress'),str):
+                        metrics['unassigned_address_requires_review']=True
         metrics['phone_count']=len(contacts['phone']);metrics['email_count']=len(contacts['email'])
         unique={p.evidence_id:p for p in proposals};metrics['field_count']=len(unique)
         metrics['conflicts']=sum(p.verification_status=='conflict' for p in unique.values())
-        if self.config.auto_apply and w.identity_status=='human_confirmed':
+        if fields is None and self.config.auto_apply and w.identity_status=='human_confirmed':
             for e in unique.values():
                 if e.field_name in {'website','phone','email'} and e.confidence>=self.config.auto_confidence_threshold and e.verification_status=='pending':
                     self.evidence.decide(e.evidence_id,'accept','system','Permitted high-confidence non-conflicting public field',automatic=True)

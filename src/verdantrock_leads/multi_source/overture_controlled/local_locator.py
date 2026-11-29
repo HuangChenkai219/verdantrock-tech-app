@@ -22,6 +22,21 @@ class LocatorError(ValueError):
     pass
 
 
+AWS_PLACES_HOSTS = frozenset({
+    'overturemaps-us-west-2.s3.amazonaws.com',
+    'overturemaps-us-west-2.s3.us-west-2.amazonaws.com',
+})
+
+
+def official_places_url(value, release):
+    parts = urlsplit(value)
+    prefix = f'/release/{release}/theme=places/type=place/'
+    return (parts.scheme == 'https' and parts.hostname in AWS_PLACES_HOSTS and parts.port in {None, 443}
+            and not (parts.username or parts.password or parts.query or parts.fragment)
+            and parts.path.startswith(prefix)
+            and bool(re.fullmatch(r'part-[a-zA-Z0-9_-]+(?:\.(?:zstd|snappy))?\.parquet', parts.path[len(prefix):])))
+
+
 def _bbox(value):
     w, s, e, n = value
     if not all(math.isfinite(v) for v in value) or not (-180 <= w <= e <= 180 and -90 <= s <= n <= 90):
@@ -41,11 +56,7 @@ class VerifiedRegionalParquet(SafeModel):
 
     @model_validator(mode='after')
     def scope(self):
-        value = urlsplit(self.official_url)
-        prefix = f'/release/{self.release}/theme=places/type=place/'
-        if (value.scheme != 'https' or value.netloc != 'overturemaps-us-west-2.s3.amazonaws.com'
-                or value.query or value.fragment or not value.path.startswith(prefix)
-                or not re.fullmatch(r'part-[a-zA-Z0-9_-]+(?:\.(?:zstd|snappy))?\.parquet', value.path[len(prefix):])):
+        if not official_places_url(self.official_url, self.release):
             raise ValueError('asset_url_not_allowed')
         _bbox(self.region_bbox)
         return self

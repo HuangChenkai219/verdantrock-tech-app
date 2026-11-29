@@ -2,8 +2,15 @@ import {fault} from "./client";
 
 export type IndustryQuery = {code:string;side:"primary"|"secondary"};
 export const standardAcraQuery:IndustryQuery = {code:"23951",side:"primary"};
+
+export function expandAcraQueries(codes:string[], side:IndustryQuery["side"]|"either"):IndustryQuery[] {
+  const sides:IndustryQuery["side"][]=side==="either"?["primary","secondary"]:[side];
+  return codes.flatMap(code=>sides.map(match=>({code,side:match})));
+}
+
+type QuerySelection = Partial<IndustryQuery> | {queries:IndustryQuery[]};
 export type AcraSchedule = {enabled:boolean; shards:string[]; local_time:string;local_times?:string[]|null;
-  query?:IndustryQuery|null;timezone:string; missed_policy:"skip"|"coalesce"; background:boolean};
+  query?:IndustryQuery|null;queries?:IndustryQuery[]|null;timezone:string; missed_policy:"skip"|"coalesce"; background:boolean};
 export type AcraStandingStatus = {
   rights:Record<string,string>;
   standing:{shards:string[]; manual:boolean; automatic:boolean; valid_until:string;
@@ -12,12 +19,12 @@ export type AcraStandingStatus = {
     windows_login?:"off"|"on"|"conflict"|"unavailable"};
   scoped_worker?:"idle"|"running"|"recovery_required";
 };
-type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:number;validity_days?:number}&Partial<IndustryQuery>)
-  | ({operation:"acra_standing_approve_sources"; shards:string[]}&Partial<IndustryQuery>)
+type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:number;validity_days?:number}&QuerySelection)
+  | ({operation:"acra_standing_approve_sources"; shards:string[]}&QuerySelection)
   | {operation:"acra_standing_revoke"}
-  | ({operation:"acra_standing_manual"; shards:string[]; records:number}&Partial<IndustryQuery>)
+  | ({operation:"acra_standing_manual"; shards:string[]; records:number}&QuerySelection)
   | ({operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; times:string[]; timezone:string;
-      missed:"skip"|"coalesce"; background?:boolean}&Partial<IndustryQuery>)
+      missed:"skip"|"coalesce"; background?:boolean}&QuerySelection)
   | {operation:"windows_login_startup"; enabled:boolean}
   | {operation:"acra_close_unresolved"; batch_id:string; execution_id:string};
 

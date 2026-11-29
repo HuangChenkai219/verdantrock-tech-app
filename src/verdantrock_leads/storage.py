@@ -66,11 +66,15 @@ def record_assessment(session: Session, record: PlaceRecord, match: MatchResult,
                                                              "reason": match.decision_reason}, ensure_ascii=False)))
 
 
-def persist(session: Session, record: PlaceRecord, match: MatchResult, *, field_policies: dict | None = None) -> str:
+def persist(session: Session, record: PlaceRecord, match: MatchResult, *,
+            field_policies: dict | None = None, allow_merge=True) -> str:
     require_central(record.source_provider)
     if field_policies is not None:
         require_fields(record.source_provider,set(record.model_dump()) | set(match.model_dump()),"central",field_policies)
     decision, company, reason = decide(session, record)
+    if decision == 'merge' and not allow_merge:
+        decision = 'review'
+        reason = 'location_match_requires_review'
     if decision == "review":
         add_review(session, record, reason, match.evidence, company, field_policies=field_policies)
         return "review"
