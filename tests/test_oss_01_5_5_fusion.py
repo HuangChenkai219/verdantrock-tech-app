@@ -1,0 +1,120 @@
+from datetime import datetime, timedelta, timezone
+
+from verdantrock_leads.lead_collection.contracts import LeadView, stable_id
+from verdantrock_leads.lead_collection.errors import LeadError
+from verdantrock_leads.lead_collection.fusion import FusionQuery, FusionService, RegistryObservation
+from verdantrock_leads.lead_collection.fusion_scoring import ScoringRules
+
+
+NOW = datetime(2026, 11, 29, tzinfo=timezone.utc)
+UAL = '202612345A'
+UBL = '202612346B'
+
+
+def registration(case='r1', uen=UAL, name='Synthetic Concrete Pte Ltd', **updates):
+    return RegistryObservation(**(dict(case_id=case, uen=uen, name=name, industries=('23951',),
+        observed_at=NOW-timedelta(days=2), expires_at=NOW+timedelta(days=1),
+        revision='snapshot-v1', status='evidence_usable', synthetic=True) | updates))
+
+
+def place(identifier='p1', **updates):
+    return LeadView(**(dict(id=identifier, kind='map_place', provider='overture', country_code='SG',
+        source_record_id=identifier, source_version='map-v1', fields={'company_name':'Synthetic Concrete Pte Ltd'},
+        geometry={'type':'Point','coordinates':[103.85,1.28]}, review_status='pending', confirmations={},
+        attribution='Synthetic map attribution', synthetic=True,
+        permitted_destinations=['map_api:provenance','map_api:company_name','map_api:geometry',
+                                'map_api:association','map_display']) | updates))
+
+
+def application(registrations, places, relationships=(), config=None):
+    return FusionService(registry=lambda:(tuple(registrations),False), maps=lambda:(tuple(places),False),
+        relationships=lambda:tuple(relationships), clock=lambda:NOW, rules=config or ScoringRules())
+
+
+def reviewed(case, place_id, **updates):
+    return dict(candidate_id=case,place_id=place_id,relationship_id=f'{case}/{place_id}',
+        status='confirmed',source_versions=['snapshot-v1','map-v1'],
+        permission=dict(place_provider='overture',persistence='permitted',review='permitted',
+                        basis_url='https://example.test/rules',basis_reference='synthetic approved scope',
+                        reviewer='fixture',reviewed_at=NOW-timedelta(days=1),expires_at=NOW+timedelta(days=1))) | updates
+
+
+def test_dual_modes_reuse_enterprise_namespace_and_preserve_many_places():
+    regs = [registration(), registration('r2'), registration('r3', UBL)]
+    maps = [place(), place('p2')]
+    links = [reviewed('r1','p1'), reviewed('r2','p2')]
+    app = application(regs,maps,links)
+    for mode in ('registry_first','map_first'):
+        result = app.query(FusionQuery(mode=mode))
+        assert result['total'] == 2
+        first = next(x for x in result['items'] if x['status']=='consistent')
+        assert first['enterprise_id'] == stable_id('registered_entity','SG-ACRA',UAL)
+        assert {p['id'] for p in first['locations']} == {'p1','p2'}
+        assert {r['id'] for r in first['source_observations']} == {'r1','r2','p1','p2'}
+        assert all(p['precision']=='source_coordinates' for p in first['locations'])
+        assert app.detail(first['id'])['enterprise_id']==first['enterprise_id']
+
+
+def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
+    rows = application([registration()],[place()]).query(FusionQuery())['items']
+    registry = next(row for row in rows if row['enterprise_id'])
+    discovery = next(row for row in rows if row['enterprise_id'] is None)
+    assert registry['status']=='pending_match' and registry['locations']==[]
+    assert registry['matches'][0]['score_kind']=='ranking_not_probability'
+    assert discovery['locations'][0]['longitude']==103.85
+    assert not discovery['can_admit'] and not registry['can_admit']
+
+
+def test_redaction_precedes_match_filter_and_score_and_links_expire():
+    regs = [registration(),registration('retired',UBL, expires_at=NOW)]
+    maps = [place(),place('blocked',fields={'company_name':'Hidden unique secret'},
+                       permitted_destinations=['odbl_review_only'])]
+    links = [reviewed('r1','p1',source_versions=['obsolete','map-v1'])]
+    app = application(regs,maps,links)
+    payload = app.query(FusionQuery())
+    reg = next(row for row in payload['items'] if row['enterprise_id'])
+    assert reg['status']=='pending_match' and reg['locations']==[]
+    assert 'Hidden unique secret' not in str(payload)
+    assert 'retired' not in str(payload)
+    assert app.query(FusionQuery(text='Hidden unique secret'))['total']==0
+    assert app.query(FusionQuery(bbox=(103,1,104,2)))['total']==1
+
+
+def test_conflicting_registered_identity_never_merges_and_keeps_source_observations():
+    other = place(registration={'uen':UBL},permitted_destinations=place().permitted_destinations+['map_api:registration'])
+    reg = application([registration()],[other],[reviewed('r1','p1')]).query(FusionQuery())['items'][0]
+    assert reg['status']=='conflict' and reg['locations']==[]
+    assert reg['matches'][0]['conflict_fields']==['registration_identifier']
+
+
+def test_independent_scores_recalculate_and_keep_missing_distinct_from_no_fit():
+    reg = registration()
+    app = application([reg],[])
+    row = app.query(FusionQuery())['items'][0]
+    value = {d['key']:d for d in row['value']['dimensions']}
+    assert value['industry']['points']==30
+    assert value['products']['points'] is None and value['products']['state']=='unknown'
+    weakened = application([registration(industries=())],[]).query(FusionQuery())['items'][0]
+    assert weakened['confidence']['score'] < row['confidence']['score']
+    assert weakened['value']['score'] < row['value']['score']
+    expired = application([registration(expires_at=NOW)],[])
+    assert expired.query(FusionQuery())['items']==[]
+    assert row['confidence']['score'] != row['value']['score']
+    assert row['confidence']['ruleset']==row['value']['ruleset']
+
+
+def test_map_only_rights_block_commercial_location_points_and_failures_keep_registry():
+    limited = place(provider='osm')
+    row = application([], [limited]).query(FusionQuery())['items'][0]
+    assert row['locations'][0]['longitude'] == 103.85
+    points = next(x for x in row['value']['dimensions'] if x['key']=='location')
+    assert points['state']=='restricted' and points['points'] is None
+
+    def unavailable():
+        raise LeadError('database_unavailable')
+
+    app = application([registration()], [])
+    app.maps = unavailable
+    result = app.query(FusionQuery())
+    assert result['providers']['map']=='unavailable' and result['partial']
+    assert result['items'][0]['status']=='single_source'

@@ -1,0 +1,76 @@
+import type {FormalLeadAdmission, FormalLeadDto, FusionPage, FusionRow, FusionScore} from './contracts.ts';
+import {point, type Coordinates} from './place-map.ts';
+
+export const fusionStatusLabels = {
+  single_source: '单来源候选',
+  pending_match: '待匹配',
+  consistent: '多来源一致',
+  conflict: '存在冲突',
+  unconfirmed: '无法确认',
+} as const;
+
+export const precisionLabels: Record<string, string> = {
+  verified_location: '已核实经营场所',
+  source_coordinates: '来源地图坐标',
+  estimated: '地址估计坐标',
+  registered_address: '登记地址',
+  unknown: '尚未定位',
+};
+
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+const string = (value: unknown): value is string => typeof value === 'string';
+const nullableString = (value: unknown): value is string|null => value === null || string(value);
+const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(string);
+const boundedNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
+const offset = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const pagination = (value: Record<string, unknown>) => (value.next_offset === null || offset(value.next_offset))
+  && (value.total === null || offset(value.total)) && typeof value.partial === 'boolean';
+
+export function locationCoordinates(location: {longitude: number|null; latitude: number|null}): Coordinates|null {
+  return point({geometry: {type: 'Point', coordinates: [location.longitude, location.latitude]}});
+}
+
+function validScore(value: unknown): value is FusionScore {
+  return record(value) && boundedNumber(value.score) && boundedNumber(value.maximum) && value.score <= value.maximum
+    && string(value.ruleset) && Array.isArray(value.dimensions)
+    && value.dimensions.every(dim => record(dim) && string(dim.key) && string(dim.state) && boundedNumber(dim.maximum)
+      && (dim.points === null || boundedNumber(dim.points) && dim.points <= dim.maximum));
+}
+
+export function isFusionRow(value: unknown): value is FusionRow {
+  return record(value) && string(value.id) && string(value.name) && string(value.country_code)
+    && nullableString(value.region) && nullableString(value.enterprise_id) && nullableString(value.candidate_id)
+    && strings(value.industries) && strings(value.products) && string(value.status)
+    && Object.hasOwnProperty.call(fusionStatusLabels, value.status)
+    && string(value.review_status) && typeof value.can_admit === 'boolean' && nullableString(value.website)
+    && validScore(value.value) && validScore(value.confidence)
+    && Array.isArray(value.locations) && value.locations.every(location =>
+      record(location) && string(location.id) && string(location.name) && nullableString(location.region)
+      && string(location.precision) && string(location.provider) && string(location.attribution) && nullableString(location.source_url)
+      && (location.latitude === null && location.longitude === null ||
+        typeof location.latitude === 'number' && typeof location.longitude === 'number'
+        && locationCoordinates({latitude: location.latitude, longitude: location.longitude}) !== null))
+    && Array.isArray(value.source_observations) && value.source_observations.every(row =>
+      record(row) && string(row.provider) && string(row.id) && nullableString(row.version) && string(row.attribution));
+}
+
+export function isFusionPage(value: unknown): value is FusionPage {
+  return record(value) && pagination(value) && Array.isArray(value.items) && value.items.every(isFusionRow)
+    && record(value.providers) && string(value.providers.registry) && string(value.providers.map)
+    && string(value.providers.website) && string(value.ruleset);
+}
+
+export function isFormalLead(value: unknown): value is FormalLeadDto {
+  return record(value) && string(value.id) && string(value.enterprise_id) && string(value.country_code)
+    && nullableString(value.name) && string(value.state) && typeof value.crm_eligible === 'boolean'
+    && (string(value.revision) || offset(value.revision)) && string(value.admitted_at);
+}
+
+export function isFormalLeadPage(value: unknown) {
+  return record(value) && pagination(value) && Array.isArray(value.items) && value.items.every(isFormalLead);
+}
+
+export function isFormalAdmission(value: unknown): value is FormalLeadAdmission {
+  return record(value) && typeof value.eligible === 'boolean' && nullableString(value.lead_id)
+    && nullableString(value.blocked_reason) && (string(value.revision) || offset(value.revision));
+}

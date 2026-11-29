@@ -1,0 +1,31 @@
+.place-map { min-width: 0; }
+.place-map__top, .place-map__controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.place-map__top { justify-content: space-between; }
+.place-map__top h3 { margin-bottom: 4px; }
+.place-map__top p, .place-map__hint, .place-map__attribution, .place-map__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 6px 0;
+}
+.place-map__surface {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-page);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  touch-action: none;
+  cursor: grab;
+}
+.place-map__surface:active { cursor: grabbing; }
+.place-map__surface:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.place-map__grid path { stroke: currentColor; opacity: .22; stroke-dasharray: 3 4; fill: none; }
+.place-map__grid text { fill: currentColor; font-size: 9px; }
+.place-map__marker { cursor: pointer; }
+.place-map__marker circle { fill: var(--color-primary); stroke: var(--color-bg-white); stroke-width: 2; }
+.place-map__marker:hover circle, .place-map__marker:focus-visible circle { stroke: var(--color-text-primary); stroke-width: 3; }
+.place-map__marker text { fill: white; font-size: 11px; font-weight: 650; pointer-events: none; }
+.place-map__selection { margin: 8px 0; padding-left: 20px; max-height: 160px; overflow: auto; }
+.place-map__selection li { margin-bottom: 4px; }
+.place-map__selection li span { margin-left: 8px; color: var(--color-text-secondary); font-size: var(--font-size-sm); }

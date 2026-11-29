@@ -4,6 +4,7 @@ import re
 import socket
 import threading
 import time
+from pathlib import Path
 from uuid import uuid4
 from types import SimpleNamespace
 
@@ -13,6 +14,10 @@ from fastapi.security import HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from verdantrock_leads.api.acra_candidates import install as install_acra_candidates
 from verdantrock_leads.api.auth import ApiError, Principal
+from verdantrock_leads.api.fusion_routes import install as install_fusion
+from verdantrock_leads.api.formal_lead_routes import install as install_formal_leads
+from verdantrock_leads.lead_collection.formal_leads import FormalLeadService
+from verdantrock_leads.lead_collection.service import LeadCollectionService
 
 import d4_workspaces as workspaces
 from dev_local_owner import DevLocalOwner
@@ -21,7 +26,8 @@ from dev_local_owner import DevLocalOwner
 def create_safe_api(directory, connection, *, candidate_stores=None):
     owner = DevLocalOwner(directory, read_only=True)
     expected = workspaces.read_json(directory / 'd14b-employees.json')['admin']
-    if owner.require_existing(connection)['id'] != expected:
+    employee = owner.require_existing(connection)
+    if employee['id'] != expected:
         raise workspaces.WorkspaceError('dev_local_owner_workspace_mismatch')
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = SimpleNamespace(isolated_root=directory)
@@ -77,9 +83,16 @@ def create_safe_api(directory, connection, *, candidate_stores=None):
             return Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
         return require
 
-    install_acra_candidates(app,require=require_owner,ok=lambda request,data:response(data),
+    ok = lambda request,data:response(data)
+    candidates = install_acra_candidates(app,require=require_owner,ok=ok,
                             bearer=HTTPBearer(auto_error=False),verified_owner_session=True,
                             candidate_stores=candidate_stores)
+    leads = LeadCollectionService(directory/'leads.sqlite3',directory/'osm_leads.sqlite3',config_dir=Path(__file__).resolve().parents[1]/'config')
+    fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
+        candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None)
+    trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
+    formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=lambda _:None)
+    install_formal_leads(app,require=require_owner,ok=ok,service=formal,allow_admission=False)
 
     @app.get('/v1/health')
     def health():

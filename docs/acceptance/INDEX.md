@@ -157,6 +157,7 @@
 | OSS-01.5.3 | oss | CONDITIONAL - 27 synthetic shards and native desktop passed; expanded live scope blocked | [OSS-01.5.3_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.3_ACCEPTANCE_REPORT.md>) | 分片目录、合成 Worker、跨分片候选、原生构建及保护核验 |
 | OSS-01.5.3-LIVE | oss | CONDITIONAL - attended ACRA collection verified within the pilot scope | [OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md>) | Owner 集中审阅、真实源账本、逐分片 Schema、候选回执及原生验证 |
 | OSS-01.5.4 | oss | CONDITIONAL - standing execution, bounded scheduling and source recovery | [OSS-01.5.4_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>) | Owner 授权、定向对账、唯一账本、自动调度和 Windows 原生核验 |
+| OSS-01.5.5 | oss | CONDITIONAL - SG business discovery and rights-gated admission | [OSS-01.5.5_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.5_ACCEPTANCE_REPORT.md>) | 企业地图、来源融合、双评分及正式准入的隔离验证与原生读回 |
 
 ## 任务报告与配套资料
 

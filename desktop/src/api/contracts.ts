@@ -15,7 +15,77 @@ export interface SessionDto { employee_id: string; role: string; countries: stri
 export interface PlanDto { plan_id: string; revision: string; enabled: boolean; spec: {provider:string;handler:string;scope:{country_code:string;region:string;industries:string[]};schedule:{timezone:string;local_time:string}}; next_run_at:string;last_attempt_at:string|null;last_success_at:string|null;authorization_id:string|null;execution_mode:string }
 export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
 export type BudgetDimension = 'company'|'provider'|'account'|'dataset'|'country'|'region'|'employee'|'grant'|'grant_revision'|'task'|'run'|'plan'|'usage'|'operation';
+export type FusionMode = 'registry_first'|'map_first';
+export type FusionStatus = 'single_source'|'pending_match'|'consistent'|'conflict'|'unconfirmed';
+export interface FusionFilters {
+  country_code: string;
+  mode: FusionMode;
+  text?: string;
+  region?: string;
+  industry?: string;
+  status?: FusionStatus;
+  min_value?: number;
+  location_precision?: string;
+  bbox?: string;
+  limit?: number;
+  offset?: number;
+}
+export interface FusionScore {
+  score: number;
+  maximum: number;
+  ruleset: string;
+  dimensions: {key:string; points:number|null; maximum:number; state:string}[];
+}
+export interface FusionRow {
+  id: string;
+  enterprise_id: string|null;
+  candidate_id: string|null;
+  lead_id?: string|null;
+  synthetic?: boolean;
+  name: string;
+  country_code: string;
+  region: string|null;
+  industries: string[];
+  products: string[];
+  status: FusionStatus;
+  review_status: string;
+  locations: {id:string; name:string; region:string|null; latitude:number|null; longitude:number|null;
+    precision:string; provider:string; attribution:string; source_url:string|null}[];
+  value: FusionScore;
+  confidence: FusionScore;
+  source_observations: {provider:string; id:string; version:string|null; attribution:string}[];
+  website: string|null;
+  can_admit: boolean;
+}
+export interface FusionPage {
+  items: FusionRow[];
+  total: number|null;
+  next_offset: number|null;
+  partial: boolean;
+  providers: {registry:string; map:string; website:string};
+  ruleset: string;
+}
+export interface FormalLeadDto {
+  id: string;
+  enterprise_id: string;
+  country_code: string;
+  name: string|null;
+  state: string;
+  crm_eligible: boolean;
+  revision: string|number;
+  admitted_at: string;
+}
+export interface FormalLeadAdmission {
+  eligible: boolean;
+  blocked_reason: string|null;
+  revision: string|number;
+  lead_id: string|null;
+}
 export type ReadRequest =
+  | ({operation:'lead_fusion'} & FusionFilters)
+  | {operation:'lead_fusion_detail';id:string}
+  | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string}
+  | {operation:'formal_lead'|'formal_lead_admission'|'formal_lead_operation';id:string}
   | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string}
   | {operation:"acra_batch_catalog"}
   | {operation:"acra_batch_status"}

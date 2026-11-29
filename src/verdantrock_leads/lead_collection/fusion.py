@@ -1,0 +1,288 @@
+"""Current, destination-scoped SG discovery views. Collection stays in Worker."""
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import math
+from typing import Literal
+
+from pydantic import Field, field_validator
+
+from ..b2b_sources.acra.adapter import valid_uen
+from ..b2b_sources.acra.collection_plan import INDUSTRIES
+from ..b2b_sources.models import SafeModel
+from .contracts import LeadQuery, LeadView, RelationshipPermission, fingerprint, stable_id
+from .cross_source import _name_parts, pair
+from .errors import LeadError
+from .fusion_scoring import assess
+
+Mode = Literal['map_first','registry_first']
+MatchStatus = Literal['single_source','pending_match','consistent','conflict','unconfirmed']
+LocationPrecision = Literal['verified_location','source_coordinates','estimated','registered_address','unknown']
+OBSERVATION_CAP = 200
+REGISTRY_ATTRIBUTION = 'Accounting and Corporate Regulatory Authority (ACRA) via data.gov.sg'
+
+
+class FusionQuery(SafeModel):
+    country_code: Literal['SG'] = 'SG'
+    mode: Mode = 'registry_first'
+    text: str | None = Field(default=None, max_length=200)
+    region: str | None = Field(default=None, max_length=100)
+    industry: str | None = Field(default=None, max_length=100)
+    status: MatchStatus | None = None
+    min_value: int | None = Field(default=None, ge=0, le=100)
+    location_precision: LocationPrecision | None = None
+    bbox: tuple[float,float,float,float] | None = None
+    offset: int = Field(default=0, ge=0, le=10000)
+    limit: int = Field(default=50, ge=1, le=100)
+
+    @field_validator('bbox')
+    @classmethod
+    def validate_bounds(cls, value):
+        return LeadQuery.bounds(value)
+
+
+@dataclass(frozen=True)
+class RegistryObservation:
+    case_id: str
+    uen: str
+    name: str
+    industries: tuple[str, ...]
+    observed_at: datetime
+    expires_at: datetime
+    revision: str
+    status: str
+    dataset_id: str | None = None
+    legacy_lead_id: str | None = None
+    rights_revision: str | None = None
+    synthetic: bool = False
+
+    @property
+    def enterprise_id(self):
+        return stable_id('registered_entity','SG-ACRA',self.uen)
+
+    def view(self):
+        return LeadView(id=self.case_id, kind='registry_candidate', provider='sg_acra',
+            source_record_id=self.case_id, source_version=self.revision, country_code='SG',
+            fields={'company_name':self.name}, registration={'uen':self.uen}, review_status=self.status,
+            confirmations={}, attribution=REGISTRY_ATTRIBUTION, permitted_destinations=[], synthetic=self.synthetic)
+
+
+def permitted_place(row):
+    """Redact before matching, filters, aggregation and scores."""
+    permissions = set(row.permitted_destinations)
+    if (row.provider not in {'osm','overture'} or row.country_code != 'SG'
+        or not {'map_api:provenance','map_api:company_name'} <= permissions
+        or not row.fields.get('company_name') or not row.attribution):
+        return None
+    return row.model_copy(update=dict(
+        fields={k:v for k,v in row.fields.items() if f'map_api:{k}' in permissions},
+        region=row.region if 'map_api:region' in permissions else None,
+        industries=row.industries if 'map_api:industry' in permissions else [],
+        geometry=row.geometry if {'map_api:geometry','map_display'} <= permissions else None,
+        registration=row.registration if 'map_api:registration' in permissions else None))
+
+
+def _coordinates(place):
+    geometry = place.geometry or {}
+    values = geometry.get('coordinates')
+    if (geometry.get('type')=='Point' and isinstance(values,(list,tuple)) and len(values)==2
+        and all(type(value) in (int,float) and math.isfinite(value) for value in values)
+        and -180 <= values[0] <= 180 and -90 <= values[1] <= 90):
+        return values[0], values[1]
+    return None, None
+
+
+def _location(place, reviewed=False):
+    longitude, latitude = _coordinates(place)
+    if longitude is None:
+        precision = 'unknown'
+    elif place.coordinate_kind in {'bbox_center','approximate','geocoded','centroid'}:
+        precision = 'estimated'
+    elif place.coordinate_kind == 'registered_address':
+        precision = 'registered_address'
+    else:
+        # A review verifies the entity/place link, not its coordinate accuracy.
+        precision = 'source_coordinates'
+    return dict(id=place.id,name=place.fields['company_name'],region=place.region,latitude=latitude,
+        longitude=longitude,precision=precision,provider=place.provider,attribution=place.attribution,
+        source_url=place.source_url,address=place.fields.get('address'),relationship_reviewed=reviewed)
+
+
+def _relationship_support(record, reg, place, now):
+    if (record['status']!='confirmed' or 'map_api:association' not in place.permitted_destinations
+        or reg.synthetic != place.synthetic or record['source_versions'] != [reg.revision,place.source_version]):
+        return False
+    try:
+        authorization = RelationshipPermission.model_validate(record['permission'])
+    except (KeyError,ValueError):
+        return False
+    return (authorization.place_provider==place.provider
+        and authorization.persistence==authorization.review=='permitted'
+        and authorization.reviewed_at <= now
+        and (authorization.expires_at is None or now < authorization.expires_at))
+
+
+def _visible_match(registration, place):
+    item = pair(registration.view(),place)
+    if item is None:
+        return None
+    conflict = bool(item['conflict_fields'])
+    corroborated = (item['registration_comparison']=='same_scoped_identifier'
+        or (item['scores']['name'] or 0) >= 92 and (item['scores']['address'] or 0) >= 90)
+    return {k:item[k] for k in ('place_id','place_provider','source_version','scores','score_kind',
+            'match_fields','conflict_fields','evidence','reasons','ruleset')} | dict(
+        level='conflict' if conflict else 'high_confidence_candidate' if corroborated else 'needs_review')
+
+
+def _place_ref(place):
+    return dict(provider=place.provider,id=place.id,version=place.source_version,attribution=place.attribution)
+
+
+class FusionService:
+    def __init__(self, *, registry, maps, rules, relationships=lambda:(), website=lambda _:(),
+                 admission_available=lambda _:False, clock=lambda:datetime.now(timezone.utc)):
+        self.registry, self.maps, self.relationships = registry, maps, relationships
+        self.rules, self.website, self.clock = rules, website, clock
+        self.admission_available = admission_available
+
+    def _read(self):
+        now = self.clock()
+        registrations, registry_partial = self.registry()
+        map_unavailable = False
+        try:
+            locations, map_partial = self.maps()
+            links = tuple(self.relationships())
+        except LeadError:
+            locations, map_partial, links, map_unavailable = (), True, (), True
+        registrations = tuple(registrations)
+        locations = tuple(locations)
+        regs = {r.case_id:r for r in registrations[:OBSERVATION_CAP]
+                if valid_uen(r.uen) and r.uen == r.uen.upper() and r.observed_at <= now < r.expires_at}
+        maps = {p.id:p for raw in locations[:OBSERVATION_CAP] if (p:=permitted_place(raw)) is not None}
+        by_enterprise = defaultdict(list)
+        for reg in regs.values():
+            by_enterprise[reg.enterprise_id].append(reg)
+        supporting_places = defaultdict(set)
+        for record in links:
+            reg, place = regs.get(record['candidate_id']), maps.get(record['place_id'])
+            if reg and place and _relationship_support(record,reg,place,now):
+                supporting_places[place.id].add(reg.enterprise_id)
+        rows, trusted, claimed = [], {}, set()
+        for identity, observations in by_enterprise.items():
+            observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
+            reg = observations[0]
+            suggestions = [x for place in maps.values() if (x:=_visible_match(reg,place)) is not None]
+            suggestions.sort(key=lambda x:(x['level']=='conflict',-x['scores']['candidate'],x['place_id']))
+            if len(suggestions) > 20:
+                map_partial = True
+            incompatible = {x['place_id'] for x in suggestions if x['level']=='conflict'}
+            conflicting_links = any(identity in owners and (len(owners)!=1 or place_id in incompatible)
+                                     for place_id,owners in supporting_places.items())
+            conflict = conflicting_links or len({_name_parts(x.name,'SG')[0] for x in observations}) > 1
+            own_places = [maps[p] for p, owners in supporting_places.items()
+                          if owners=={identity} and p not in incompatible]
+            if conflict:
+                own_places = []
+            claimed.update(p.id for p in own_places)
+            has_suggestion = any(x['level']!='conflict' for x in suggestions)
+            status = ('conflict' if conflict or (suggestions and not has_suggestion) else 'consistent' if own_places
+                      else 'pending_match' if has_suggestion else 'single_source')
+            row = self._registry_row(reg,observations,own_places,suggestions[:20],status,now)
+            rows.append(row)
+            trusted[identity] = dict(enterprise_id=identity,country_code='SG',uen=reg.uen,name=reg.name,
+                dataset_ids=sorted({x.dataset_id for x in observations if x.dataset_id}),
+                source_revision=fingerprint(dict(registry=[(x.case_id,x.revision,x.rights_revision,x.status,x.expires_at.isoformat())
+                    for x in observations], locations=[(p.id,p.source_version) for p in own_places],rules=row['value']['ruleset'])),
+                identity_confirmed=reg.status=='evidence_usable',identity_conflict=status=='conflict',
+                commercial_relevance=bool(any(p.provider=='overture' for p in own_places)
+                    and any(code in INDUSTRIES for code in reg.industries)),
+                synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
+        rows.extend(self._map_row(place,now) for place in maps.values() if place.id not in claimed)
+        partial = registry_partial or map_partial or max(len(registrations),len(locations)) > OBSERVATION_CAP
+        providers = dict(registry='available' if regs else 'no_current_observations',
+                         map='unavailable' if map_unavailable else 'available' if maps else 'no_current_authorized_places',
+                         website='available' if any(row['website'] for row in rows) else 'no_current_verified_site')
+        return rows,trusted,partial,providers
+
+    def _registry_row(self, reg, observations, places, suggestions, status, now):
+        sites = [_location(p,reviewed=True) for p in places]
+        obs = [dict(provider='sg_acra',id=r.case_id,version=r.revision,attribution=REGISTRY_ATTRIBUTION,
+                    dataset_id=r.dataset_id,observed_at=r.observed_at.isoformat(),expires_at=r.expires_at.isoformat(),status=r.status)
+               for r in observations]
+        web = tuple(item for item in self.website(reg.legacy_lead_id) if item.expires_at > now) if reg.legacy_lead_id else ()
+        website = next((item.field_value for item in web if item.field_name=='website'),None)
+        for item in web:
+            obs.append(dict(provider='official_website',id=item.evidence_id,version=None,attribution='企业官方网站',
+                            observed_at=item.observed_at.isoformat(),expires_at=item.expires_at.isoformat(),source_url=item.source_url,
+                            field=item.field_name,value=item.field_value))
+        industries = list(dict.fromkeys(reg.industries))
+        profiles = [INDUSTRIES[code] for code in industries if code in INDUSTRIES]
+        priorities = [self.rules.industry_priority.get(code, INDUSTRIES[code][1]) for code in industries if code in INDUSTRIES]
+        products = list(dict.fromkeys(product for profile in profiles for product in profile[2]))
+        value, confidence = assess(self.rules,priority=min(priorities,default=None),official=True,
+            industry_observed=bool(industries),observed_at=reg.observed_at,now=now,
+            location=next((p['precision'] for p in sites if p['longitude'] is not None),None),consistent=status=='consistent',
+            conflict=status=='conflict',website=bool(website),products=any(item.field_name=='products' and
+                any(term.casefold() in item.field_value.casefold() for term in self.rules.application_terms) for item in web),
+            operations=any(item.field_name=='factory_evidence' for item in web),
+            commercial_location=not places or all(p.provider=='overture' for p in places))
+        return dict(id=reg.enterprise_id,enterprise_id=reg.enterprise_id,candidate_id=reg.case_id,lead_id=reg.legacy_lead_id,
+            name=reg.name,country_code='SG',region=next((p['region'] for p in sites if p['region']),None),
+            industries=industries,products=products,status=status,review_status=reg.status,locations=sites,value=value,
+            confidence=confidence,source_observations=obs+[_place_ref(p) for p in places],matches=suggestions,
+            website=website,needs_review=status!='consistent' or confidence['score']<self.rules.review_threshold,
+            synthetic=reg.synthetic,can_admit=self.admission_available(reg.enterprise_id))
+
+    def _map_row(self, place, now):
+        site = _location(place)
+        priority = min((self.rules.map_category_priority[x] for x in place.industries
+                        if x in self.rules.map_category_priority),default=None)
+        value, confidence = assess(self.rules,priority=priority if place.provider=='overture' else None,
+            official=False,industry_observed=bool(place.industries),
+            observed_at=None,now=now,location=site['precision'] if site['longitude'] is not None else None,
+            consistent=False,conflict=False,commercial_location=place.provider=='overture')
+        return dict(id=place.id,enterprise_id=None,candidate_id=None,lead_id=None,name=site['name'],country_code='SG',
+            region=site['region'],industries=place.industries,products=[],status='unconfirmed',review_status=place.review_status,
+            locations=[site],value=value,confidence=confidence,source_observations=[_place_ref(place)],matches=[],
+            website=None,needs_review=True,synthetic=place.synthetic,can_admit=False)
+
+    @staticmethod
+    def _matches(row, query):
+        if query.text and query.text.casefold() not in row['name'].casefold():
+            return False
+        if query.status and row['status']!=query.status or query.industry and query.industry not in row['industries']:
+            return False
+        if query.min_value is not None and row['value']['score'] < query.min_value:
+            return False
+        if query.region is None and query.location_precision is None and query.bbox is None:
+            return True
+        def accepts(place):
+            if query.region and place['region']!=query.region or query.location_precision and place['precision']!=query.location_precision:
+                return False
+            if query.bbox is None:
+                return True
+            west,south,east,north=query.bbox
+            lon,lat=place['longitude'],place['latitude']
+            return lon is not None and west<=lon<=east and south<=lat<=north
+        return any(accepts(place) for place in row['locations']) or (
+            not row['locations'] and query.location_precision=='unknown' and not query.region and not query.bbox)
+
+    def query(self, query: FusionQuery):
+        rows,_,partial,providers=self._read()
+        rows = sorted((row for row in rows if self._matches(row,query)),
+            key=lambda row:(bool(row['enterprise_id'])==(query.mode=='map_first'),-row['value']['score'],row['name'].casefold(),row['id']))
+        end=query.offset+query.limit
+        return dict(items=rows[query.offset:end],total=None if partial else len(rows),partial=partial,
+            next_offset=end if end<len(rows) else None,providers=providers,ruleset=self.rules.revision)
+
+    def detail(self, identity):
+        rows,_,_,_=self._read()
+        result=next((row for row in rows if row['id']==identity),None)
+        if result is None:
+            raise LeadError('not_found')
+        return result
+
+    def source(self, enterprise_id):
+        """Trusted server projection for formal admission; never a public query."""
+        _,trusted,_,_=self._read()
+        return trusted.get(enterprise_id)

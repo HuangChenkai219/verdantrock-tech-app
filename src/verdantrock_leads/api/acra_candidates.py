@@ -239,3 +239,5 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             BatchStore(candidate_stores['protocol'] if candidate_stores else
                        app.state.settings.isolated_root.resolve()/'acra-c-pilot-protocol.sqlite3'),
             operation_id=str(operation)))
+
+    return store_for

@@ -16,6 +16,7 @@ from .errors import LeadError, safe_boundary
 
 CAPABILITIES = {'sg_acra': {'registry_identity'}, 'osm': {'place_discovery', 'facility_discovery'},
                 'overture': {'place_discovery'}, 'google_places': set(), 'amap': set(), 'baidu': set()}
+FusionMode = Literal['registry_first', 'map_first']
 
 
 class RegionScope(SafeModel):
@@ -72,8 +73,21 @@ class CountrySourceRouter:
 
         return preview(Path(config_dir), selection, limits, batch_id)
 
+    def plan_fusion(self, scope: CollectionScope, mode: FusionMode, *, limits: PlanLimits | None = None) -> PlanSnapshot:
+        """Order the same bounded source tasks by the selected discovery starting point."""
+        if (mode not in {'registry_first', 'map_first'} or scope.country_code != 'SG'
+                or not {'registry_identity', 'place_discovery'} <= set(scope.purposes)):
+            raise LeadError('invalid_input')
+        if scope.providers is not None:
+            supported = {'sg_acra', 'osm', 'overture'}
+            if (not set(scope.providers) <= supported or 'sg_acra' not in scope.providers
+                    or not set(scope.providers) & {'osm', 'overture'}):
+                raise LeadError('invalid_input')
+        return self.plan(scope, limits=limits, fusion_mode=mode)
+
     @safe_boundary
-    def plan(self, scope: CollectionScope, *, limits: PlanLimits | None = None) -> PlanSnapshot:
+    def plan(self, scope: CollectionScope, *, limits: PlanLimits | None = None,
+             fusion_mode: FusionMode | None = None) -> PlanSnapshot:
         limits = limits or PlanLimits()
         region = self.config.regions.get(scope.region)
         if not region or region.country_code != scope.country_code or not set(scope.industries) <= set(region.industries):
@@ -90,7 +104,10 @@ class CountrySourceRouter:
         names = scope.providers or list(self.config.providers)
         config_hash = fingerprint(dict(routing=self.config.model_dump(mode='json'),
             source=self.providers.model_dump(mode='json'), boundary=area.boundary.model_dump(mode='json')))
-        scope_hash = fingerprint(dict(scope=scope.model_dump(mode='json'), limits=limits.model_dump(mode='json'), config_hash=config_hash))
+        binding = dict(scope=scope.model_dump(mode='json'), limits=limits.model_dump(mode='json'), config_hash=config_hash)
+        if fusion_mode is not None:
+            binding['fusion_mode'] = fusion_mode
+        scope_hash = fingerprint(binding)
         tasks = []
         for name in names:
             route = self.config.providers.get(name)
@@ -146,7 +163,11 @@ class CountrySourceRouter:
                 maximum_requests=request_count, maximum_records=limits.max_records, maximum_bytes=limits.max_bytes,
                 estimated_cost_usd=Decimal('0'), blocked_reasons=list(dict.fromkeys(blocked)),
                 source_snapshot_versions=versions, local_read_ready=mode == 'existing_records' and not blocked))
-        tasks.sort(key=lambda t: (t.priority, t.provider))
+        if fusion_mode is None:
+            tasks.sort(key=lambda task: (task.priority, task.provider))
+        else:
+            first = 'registry_identity' if fusion_mode == 'registry_first' else 'place_discovery'
+            tasks.sort(key=lambda task: (first not in task.purposes, task.priority, task.provider))
         requests_left = limits.max_requests
         for task in tasks:
             if task.maximum_requests > requests_left:

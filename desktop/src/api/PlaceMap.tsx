@@ -1,9 +1,107 @@
-import {useState} from 'react';
+import {useMemo, useRef, useState} from 'react';
 import type {LeadDto} from './contracts';
-import {point} from './place-map';
-export function PlaceMap({rows}:{rows:LeadDto[]}){
- const [selected,setSelected]=useState<string|null>(null);const points=rows.flatMap(row=>{const xy=point(row);return xy?[{row,xy}]:[];});
- const chosen=points.find(p=>p.row.id===selected);const xs=points.map(p=>p.xy[0]),ys=points.map(p=>p.xy[1]);
- const west=Math.min(...xs),east=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys);
- return <section className="card" data-place-map><h3>许可坐标示意图</h3><p>仅显示本批后端允许的坐标，无外部底图或网络请求；地点不等于工厂、法人或销售资格。</p>{points.length?<><svg viewBox="0 0 600 270" role="img" aria-label="本批许可地点坐标图" style={{width:'100%',background:'var(--color-bg-page)',border:'1px solid var(--color-border)',borderRadius:8}}><path d="M25 15V245H580" fill="none" stroke="currentColor" opacity=".3"/>{points.map(({row,xy})=><g key={row.id} role="button" tabIndex={0} aria-label={'选择地点 '+(row.fields.company_name||row.id)} onClick={()=>setSelected(row.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(row.id);}}}><title>{row.fields.company_name||row.id} · {row.provider} · {xy.join(', ')}</title><circle cx={40+(xy[0]-west)/(east-west||1)*520} cy={230-(xy[1]-south)/(north-south||1)*200} r={selected===row.id?8:6} fill="var(--color-primary)" stroke="currentColor"/></g>)}</svg><p>{chosen?`${chosen.row.fields.company_name||chosen.row.id} · ${chosen.xy.join(', ')} · ${chosen.row.synthetic?'合成隔离数据':'来源记录'} · 坐标精度及地址类型未知`:'选择圆点查看来源位置。相同坐标不会自动合并企业。'}</p><p>{[...new Set(points.map(p=>p.row.attribution))].join('；')}</p></>:<p>本批没有合法可显示坐标，保持空状态，不地理编码推测位置。</p>}</section>;
+import {fitBounds, locationClusters, moveBounds, point, type MapBounds, type MapPoint} from './place-map';
+import './place-map.css';
+
+export interface DisplayPlace extends MapPoint {
+  name: string;
+  precision: string;
+  attribution: string;
+  ownerId?: string;
+  ownerName?: string;
+}
+
+interface Props {
+  rows?: readonly LeadDto[];
+  locations?: readonly DisplayPlace[];
+  initialBounds?: MapBounds;
+  onOpen?: (id: string) => void;
+  onSearchArea?: (bounds: MapBounds) => void;
+}
+
+const size = {width: 660, height: 345};
+
+export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}: Props) {
+  const points = useMemo<readonly DisplayPlace[]>(() => locations ?? (rows ?? []).flatMap(row => {
+    const coordinates = point(row);
+    return coordinates ? [{id: row.id, coordinates, name: row.fields.company_name || row.id,
+      attribution: row.attribution, precision: row.synthetic ? '隔离合成坐标 · 精度未知' : '来源坐标 · 精度未知'}] : [];
+  }), [locations, rows]);
+  const fittedBounds = useMemo(() => initialBounds ?? fitBounds(points), [initialBounds, points]);
+  const [viewport, setViewport] = useState<MapBounds | null>(null);
+  const [selected, setSelected] = useState<string[] | null>(null);
+  const drag = useRef<{x: number; y: number; bounds: MapBounds} | null>(null);
+  const bounds = viewport ?? fittedBounds;
+  const clusters = useMemo(() => locationClusters(points, bounds, size), [points, bounds]);
+  const selectedItems = points.filter(item => selected?.includes(item.id));
+  const attributions = [...new Set(clusters.flatMap(cluster => cluster.items.map(item => item.attribution)).filter(Boolean))];
+  const move = (x: number, y: number, zoom?: number) => setViewport(current => moveBounds(current ?? fittedBounds, x, y, zoom));
+  const [west, south, east, north] = bounds;
+
+  return <section className="card place-map" data-place-map>
+    <div className="place-map__top">
+      <div><h3>经营场所位置</h3><p>经纬度网格 · 仅展示获准坐标</p></div>
+      <div className="place-map__controls">
+        <button className="btn btn--sm" type="button" aria-label="放大地图" onClick={() => move(0, 0, 0.7)}>＋</button>
+        <button className="btn btn--sm" type="button" aria-label="缩小地图" onClick={() => move(0, 0, 1.4)}>－</button>
+        <button className="btn btn--sm" type="button" onClick={() => {setViewport(null); setSelected(null);}}>重置视野</button>
+        {onSearchArea && <button className="btn btn--sm" type="button" onClick={() => onSearchArea(bounds)}>查询当前视野</button>}
+      </div>
+    </div>
+    <p className="place-map__hint">拖动网格或使用方向键平移。聚合按显示密度分组，每个地点保留独立记录。</p>
+    <svg viewBox={`0 0 ${size.width} ${size.height}`} className="place-map__surface"
+      role="group" aria-label="已授权经营场所坐标图" tabIndex={0}
+      onKeyDown={event => {
+        const directions: Record<string, [number, number]> = {ArrowLeft: [-.15, 0], ArrowRight: [.15, 0],
+          ArrowUp: [0, .15], ArrowDown: [0, -.15]};
+        const direction = directions[event.key];
+        if (!direction || event.target !== event.currentTarget) return;
+        event.preventDefault();
+        move(...direction);
+      }}
+      onPointerDown={event => {
+        if (event.target !== event.currentTarget || event.button !== 0) return;
+        drag.current = {x: event.clientX, y: event.clientY, bounds};
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        if (!drag.current) return;
+        const rectangle = event.currentTarget.getBoundingClientRect();
+        if (!rectangle.width || !rectangle.height) return;
+        setViewport(moveBounds(drag.current.bounds, (drag.current.x - event.clientX) / rectangle.width,
+          (event.clientY - drag.current.y) / rectangle.height));
+      }}
+      onLostPointerCapture={() => {drag.current = null;}}>
+      {[1, 2, 3, 4].map(index => <g key={index} className="place-map__grid" pointerEvents="none">
+        <path d={`M${size.width * index / 5} 0V${size.height} M0 ${size.height * index / 5}H${size.width}`}/>
+        <text x={size.width * index / 5 + 3} y={size.height - 5}>{(west + (east - west) * index / 5).toFixed(4)}°</text>
+        <text x={4} y={size.height * index / 5 - 4}>{(north - (north - south) * index / 5).toFixed(4)}°</text>
+      </g>)}
+      {clusters.map(({key, x, y, items}) => {
+        const label = items.length === 1 ? items[0].name : `${items.length} 个相邻地点`;
+        const activate = () => {
+          setSelected(items.map(item => item.id));
+          if (items.length === 1 && items[0].ownerId) onOpen?.(items[0].ownerId);
+        };
+        return <g className="place-map__marker" key={key} transform={`translate(${x},${y})`} role="button"
+          aria-label={`查看 ${label}`} tabIndex={0} onClick={activate}
+          onKeyDown={event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            activate();
+          }}>
+          <title>{label}</title><circle r={items.length > 1 ? 15 : 7}/>
+          {items.length > 1 && <text textAnchor="middle" dominantBaseline="central">{items.length}</text>}
+        </g>;
+      })}
+    </svg>
+    {clusters.length === 0 && <p className="place-map__empty">当前视野暂无可显示坐标。仍可在列表查看未定位企业。</p>}
+    {selectedItems.length > 0 && <ul className="place-map__selection" aria-label="已选地点">
+      {selectedItems.map(item => <li key={item.id}>
+        {item.ownerId && onOpen ? <button className="btn btn--text" type="button" onClick={() => onOpen(item.ownerId!)}>{item.name}</button> : <strong>{item.name}</strong>}
+        <span>{item.precision} · {item.coordinates.map(value => value.toFixed(5)).join('，')}</span>
+      </li>)}
+    </ul>}
+    {attributions.length > 0 && <p className="place-map__attribution">{attributions.join(' · ')}</p>}
+  </section>;
 }

@@ -1,0 +1,30 @@
+version: sg-lead-score.v1
+value_weights:
+  industry: 30
+  products: 25
+  operations: 15
+  information: 15
+  location: 10
+  recency: 5
+confidence_weights:
+  registration: 25
+  industry: 15
+  location: 15
+  consistency: 20
+  website: 10
+  provenance: 10
+  current: 5
+grade_thresholds: [45, 70]
+review_threshold: 75
+freshness_days: 30
+industry_priority: {}
+map_category_priority:
+  ready_mix_concrete: P1
+  ready_mix_concrete_supplier: P1
+  precast_concrete: P1
+  concrete_manufacturer: P1
+  concrete_products_manufacturer: P1
+  cement_manufacturer: P2
+  slag_and_admixtures: P2
+  building_materials_supplier: P2
+  construction_materials_supplier: P2

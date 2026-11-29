@@ -1,0 +1,82 @@
+{
+  "task": "OSS-01.5.5",
+  "status": "CONDITIONAL",
+  "market": "SG",
+  "actual": {
+    "runtime": {
+      "profile": "SAFE_START",
+      "worker": "WORKER_DISABLED",
+      "scheduler": false,
+      "auto_enabled": false
+    },
+    "fusion": {
+      "http": 200,
+      "map_first_http": 200,
+      "detail_http": 200,
+      "providers": {
+        "registry": "available",
+        "map": "no_current_authorized_places",
+        "website": "no_current_verified_site"
+      },
+      "total": 4,
+      "registry": 4,
+      "places": 0,
+      "matched": 0,
+      "websites": 0
+    },
+    "formal": {
+      "http": 200,
+      "total": 0
+    },
+    "protected": {
+      "business": true,
+      "osm": true,
+      "crm": true,
+      "material": true,
+      "worker": true,
+      "management": true,
+      "project_leads": true,
+      "project_osm": true,
+      "project_acra": true,
+      "candidate": true,
+      "protocol": true
+    }
+  },
+  "windows": {
+    "build": "PASS",
+    "owner_reused": true,
+    "workbench": true,
+    "fusion_navigation": true,
+    "actual_registry_list": true,
+    "dual_score_detail": true,
+    "unknown_location_status": true,
+    "admission_gate": true,
+    "formal_lead_list": true,
+    "actual_map_pin": "NOT_EVALUATED",
+    "exe_sha256": "3b4d39f098cbf464dcba02298cf91fd2c884e7016d636740ea4392e2340c41d5"
+  },
+  "approvals": {
+    "map": "PENDING_SCOPED_ASSET_AND_RIGHTS",
+    "website": "PENDING_LINKED_SITE_AND_RIGHTS",
+    "formal_lead": "PENDING_DESTINATION_RIGHTS",
+    "crm": "PENDING_DESTINATION_RIGHTS_AND_OWNER_ACTION"
+  },
+  "separation": {
+    "external_provider_requests": 0,
+    "new_formal_leads": 0,
+    "new_crm_customers": 0,
+    "fusion_scheduled_live": "NOT_RUN",
+    "live_source_fault_recovery": "NOT_RUN"
+  },
+  "tests": {
+    "python": {
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "node": 16,
+    "rust": 53,
+    "coverage_governance": 19
+  }
+}

@@ -5,7 +5,8 @@ import {FieldReviewPanel} from './FieldReviewPanel';
 import {planningContextKey} from './d5-planning';
 import {QualityPanel,type QualityResult} from './QualityPanel';
 import {LeadCustomerPanel} from './LeadCustomerPanel';
-import {useSearchParams} from 'react-router-dom';
+import {Link,useSearchParams} from 'react-router-dom';
+import {FormalLeadPanel} from './FormalLeadPanel';
 import {ReviewQueue,RelationshipPanel} from './ExperiencePanels';
 import {useControlRead} from './control-client';
 import { useEffect, useState } from "react";
@@ -24,7 +25,13 @@ import { AcraCandidatePanel } from "./AcraCandidatePanel";
 type Row=ReturnType<typeof leadView>;
 const labels:Record<string,string>={name:"企业名称",country:"国家",region:"省份/城市",category:"企业类别",address:"企业地址",phone:"联系电话",website:"企业网站",source:"数据来源",production:"验证状态",review:"复核状态",sync:"E-teams 同步"};
 const widths=[240,90,100,110,240,140,180,160,96,96,106];
-export default function ConnectedDatabasePage(){const c=useConnection();return <DatabaseSession key={planningContextKey(c.session,c.generation)+String(c.error?.code)}/>;}
+export default function ConnectedDatabasePage(){
+  const c=useConnection();const [params]=useSearchParams();
+  const key=planningContextKey(c.session,c.generation)+String(c.error?.code);
+  return params.get('scope')==='formal'?<div className="page" data-live-page="formal-leads">
+    <div className="toolbar"><Link className="btn" to="/leads/database">来源候选</Link><Link className="btn" to="/leads/map">企业地图</Link></div>
+    <ConnectionBar/><FormalLeadPanel key={key}/></div>:<DatabaseSession key={key}/>;
+}
 function DatabaseSession(){
   const [keyword,setKeyword]=useState("");const [search,setSearch]=useState("");const [offset,setOffset]=useState(0);
   const [selected,setSelected]=useState<string[]>([]);const [current,setCurrent]=useState<LeadDto|null>(null);
@@ -51,7 +58,7 @@ function DatabaseSession(){
   const d=detail.data?leadView(detail.data):null;
   return <div className="page" data-live-page="leads">
     <header className="page__header"><div><h1 className="page__title">线索数据库</h1><div className="page__subtitle">{list.data?pageSummary(list.data):list.loading?"正在读取隔离后台…":"未取得后台数据"} · 数据库候选与测试存储分别标识，不代表销售资格</div></div>
-      <ExportPanel search={search}/></header>
+      <div className="toolbar"><Link className="btn" to="/leads/database?scope=formal">正式线索</Link><ExportPanel search={search}/></div></header>
     <ConnectionBar review/><ErrorNotice error={list.error}/>
     <div className="toolbar" style={{flexWrap:"wrap"}}><div style={{position:"relative"}}><input className="input input--search" style={{paddingLeft:30}} placeholder="搜索企业名称" value={keyword} onChange={e=>setKeyword(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){setSearch(keyword);setApplied(filter);setOffset(0);}}}/><span style={{position:"absolute",left:9,top:7}}><SearchIcon size={14}/></span></div>
       <button className="btn" onClick={()=>{setSearch(keyword);setApplied(filter);setOffset(0);list.refresh();}}>查询</button>

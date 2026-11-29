@@ -177,7 +177,12 @@ def validate(catalog,live,exists=None,read_json=None):
                 if item['status'] not in {'wired','local_only','mock','blocked','legacy','template_reference','partial'}:errors.append(f'control: invalid status {key}')
                 if item['status']=='wired' and features.get(item['feature'],{}).get('wiring')!='wired':errors.append(f'control: wired claim contradicts feature {key}')
     if 'routes' in live:
-        if live['routes']['desktop']!=live['routes']['template']:errors.append('routes: desktop/template parity changed; explicit approved baseline review required')
+        extensions=catalog.get('approved_desktop_route_extensions',{})
+        desktop=set(live['routes']['desktop']);template=set(live['routes']['template'])
+        if (desktop != template | set(extensions) or template & set(extensions)
+            or any(requirement not in catalog['requirements'] or not exists(requirement)
+                   for requirement in extensions.values())):
+            errors.append('routes: desktop/template parity changed; explicit approved baseline review required')
         if live['navigation']['desktop']!=live['navigation']['template']:errors.append('navigation: approved five main entries changed')
     return errors
 

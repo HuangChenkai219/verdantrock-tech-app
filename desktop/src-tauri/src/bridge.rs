@@ -21,6 +21,11 @@ pub(crate) fn reserve_delivery(dispatched:&Mutex<HashSet<String>>,key:&str)->Res
 #[derive(Debug, Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ReadRequest {
+    LeadFusion {country_code:String, mode:String, text:Option<String>, region:Option<String>, industry:Option<String>,
+        status:Option<String>, min_value:Option<u8>, location_precision:Option<String>, bbox:Option<String>,
+        limit:Option<u8>, offset:Option<u32>},
+    LeadFusionDetail{id:String}, FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>},
+    FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
         batch_id:Option<String>,code:Option<String>,uen:Option<String>},
     AcraCandidate{id:String}, AcraCandidateReviewReceipt{id:String,operation_id:String},
@@ -69,9 +74,18 @@ pub enum AcraDecision { EvidenceUsable, Rejected, NeedsSupplement, Undo }
 pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:String, expected_revision:String,
     action:ReviewAction, dimension:ReviewDimension, reason:String, evidence_url:Option<String>,
     rights_status:RightsStatus, rights_basis:String },
+    FormalLeadAdmit {id:String,operation_id:String,expected_revision:String,confirmed:bool},
     AcraCandidateReview { candidate_id:String,operation_id:String,expected_revision:String,decision:AcraDecision,reason:String } }
 
 fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fault> {
+    if let WriteRequest::FormalLeadAdmit{id,operation_id,expected_revision,confirmed}=request {
+        identifier(id)?;identifier(operation_id)?;
+        if !confirmed || expected_revision.len()!=64 || !expected_revision.bytes().all(|c|c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) {
+            return Err(fault("invalid_input",422));
+        }
+        return Ok((format!("/v1/formal-leads/{id}/admit"),operation_id.clone(),expected_revision.clone(),
+            serde_json::json!({"confirmed":true})));
+    }
     let WriteRequest::RegistrationReview{candidate_id,operation_id,expected_revision,action,dimension,reason,evidence_url,rights_status,rights_basis}=request else {
         let WriteRequest::AcraCandidateReview{candidate_id,operation_id,expected_revision,decision,reason}=request else { unreachable!() };
         identifier(candidate_id)?;identifier(operation_id)?;
@@ -102,9 +116,44 @@ fn acra_code(code:&str)->Result<&str,Fault> {
     else {Err(fault("invalid_input",422))}
 }
 
+fn fusion_limit(query:&mut Vec<(String,String)>,limit:Option<u8>)->Result<(),Fault>{
+    let limit=limit.unwrap_or(30);
+    if !(1..=100).contains(&limit) {return Err(fault("invalid_input",422));}
+    query.push(("limit".into(),limit.to_string()));Ok(())
+}
+
 pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Fault> {
     let mut query=vec![];
     let path=match request {
+        ReadRequest::LeadFusion{country_code,mode,text,region,industry,status,min_value,location_precision,bbox,limit,offset}=>{
+            if country_code!="SG" || !matches!(mode.as_str(),"map_first"|"registry_first")
+                || min_value.is_some_and(|n|n>100) {return Err(fault("invalid_input",422));}
+            page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
+            query.push(("country_code".into(),country_code.clone()));
+            query.push(("mode".into(),mode.clone()));
+            for (name,value,max) in [("text",text,200),("region",region,100),("industry",industry,100),
+                    ("status",status,40),("location_precision",location_precision,40),("bbox",bbox,120)] {
+                if let Some(value)=value {
+                    if value.chars().count()>max {return Err(fault("invalid_input",422));}
+                    query.push((name.into(),value.clone()));
+                }
+            }
+            if let Some(n)=min_value {query.push(("min_value".into(),n.to_string()));}
+            "/v1/lead-fusion".into()
+        },
+        ReadRequest::LeadFusionDetail{id}=>format!("/v1/lead-fusion/{}",identifier(id)?),
+        ReadRequest::FormalLeads{country_code,text,offset,limit}=>{
+            if country_code!="SG" {return Err(fault("invalid_country",422));}
+            page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
+            if let Some(text)=text {
+                if text.chars().count()>300 {return Err(fault("invalid_input",422));}
+                query.push(("text".into(),text.clone()));
+            }
+            "/v1/formal-leads".into()
+        },
+        ReadRequest::FormalLead{id}=>format!("/v1/formal-leads/{}",identifier(id)?),
+        ReadRequest::FormalLeadAdmission{id}=>format!("/v1/formal-leads/{}/admission",identifier(id)?),
+        ReadRequest::FormalLeadOperation{id}=>format!("/v1/formal-leads/operations/{}",identifier(id)?),
         ReadRequest::AcraCandidates{status,since,shard,offset,batch_id,code,uen}=>{
             page_offset(&mut query,*offset)?;
             if let Some(status)=status {query.push(("status".into(),serde_json::to_value(status).unwrap().as_str().unwrap().into()));}

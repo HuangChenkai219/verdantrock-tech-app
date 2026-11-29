@@ -1,0 +1,257 @@
+"""Formal lead admission references in the existing audited command store.
+
+Source fields stay in their owning stores. Admission, public reads, and CRM
+receive separately checked projections of current evidence.
+"""
+import json
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import AwareDatetime, Field
+
+from ..api.auth import ApiError
+from ..b2b_sources.acra.adapter import valid_uen
+from ..b2b_sources.models import SafeModel
+from .contracts import fingerprint, stable_id
+from .errors import LeadError
+
+GRANT = 'formal_lead_destination_review'
+LEAD = 'formal_lead_admission'
+ADMIT = 'formal_lead_admitted'
+POLICY = 'formal_lead_destination_reviewed'
+PUBLIC_FIELDS = frozenset({'name', 'registration_id'})
+
+
+class DestinationReview(SafeModel):
+    """Minimum SG registry fields admitted under an independent Owner decision."""
+
+    dataset_id: str = Field(pattern=r'^d_[a-f0-9]{32}$')
+    review_reference: str = Field(min_length=1, max_length=200)
+    expires_at: AwareDatetime
+    lead_fields: list[Literal['name', 'registration_id']]
+    crm_fields: list[Literal['name', 'registration_id']] = Field(default_factory=list)
+
+
+class AdmissionEvidence(SafeModel):
+    enterprise_id: str
+    country_code: Literal['SG']
+    uen: str
+    name: str = Field(min_length=1, max_length=300)
+    dataset_ids: list[str] = Field(min_length=1, max_length=27)
+    source_revision: str = Field(min_length=1, max_length=100)
+    identity_confirmed: bool
+    commercial_relevance: bool
+    identity_conflict: bool
+    synthetic: bool = False
+
+
+class FormalLeadService:
+    def __init__(self, management, source, *, verify_owner, clock=None, synthetic=False):
+        self.management = management
+        self.source = source
+        self.verify_owner = verify_owner
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.synthetic = synthetic
+        self.crm_status = None
+
+    def _owner(self, con, principal):
+        self.management._actor(con, principal, admin=True)
+        owner = self.verify_owner(con)
+        if not owner or owner['id'] != principal.employee_id or 'SG' not in principal.countries:
+            raise ApiError('owner_session_required', 401)
+
+    @staticmethod
+    def _protect(con):
+        for event in ('UPDATE', 'DELETE'):
+            con.execute(f'''CREATE TRIGGER IF NOT EXISTS formal_lead_no_{event.lower()}
+                BEFORE {event} ON objects WHEN OLD.kind IN ('{GRANT}','{LEAD}')
+                BEGIN SELECT RAISE(ABORT,'formal lead record is immutable'); END''')
+
+    def review_destination(self, principal, key, review: DestinationReview, *, revoke=False):
+        """Trusted native host command. The HTTP installer never exposes issuance."""
+        if (set(review.lead_fields) != PUBLIC_FIELDS or
+                review.crm_fields and set(review.crm_fields) != PUBLIC_FIELDS):
+            raise ApiError('destination_field_scope', 422)
+        payload = dict(review=review.model_dump(mode='json'), revoked=revoke,
+                       scope='singapore_registry', synthetic=self.synthetic)
+        with self.management.connect() as con:
+            self._owner(con, principal)
+
+        def work(con, _):
+            self._owner(con, principal)
+            if not revoke and review.expires_at <= self.clock():
+                raise ApiError('destination_review_expired', 409)
+            self._protect(con)
+            row = self.management._insert(con, GRANT, principal.employee_id, payload, key)
+            return dict(id=row['id'], **payload)
+
+        return self.management._command(principal, key, None, POLICY, None, payload, work, admin=True)
+
+    def _grants(self, con, dataset_ids, purpose):
+        ids = []
+        for dataset_id in sorted(set(dataset_ids)):
+            row = con.execute('''SELECT * FROM objects WHERE kind=?
+                AND json_extract(value,'$.review.dataset_id')=?
+                ORDER BY rowid DESC LIMIT 1''', (GRANT, dataset_id)).fetchone()
+            if not row or row['revision'] != 0:
+                return []
+            value = json.loads(row['value'])
+            command = con.execute('SELECT digest,result FROM commands WHERE actor=? AND operation_id=?',
+                                  (row['owner'], row['natural_key'])).fetchone()
+            audited = con.execute("SELECT 1 FROM audit WHERE target=? AND actor=? AND action=? AND result='success'",
+                                  (row['id'], row['owner'], POLICY)).fetchone()
+            if (not command or not audited or json.loads(command['result']) != dict(id=row['id'], **value) or
+                    command['digest'] != fingerprint(dict(action=POLICY,target=None,revision=None,payload=value)) or
+                    value['revoked'] or value['synthetic'] != self.synthetic):
+                return []
+            review = DestinationReview.model_validate(value['review'])
+            if review.expires_at <= self.clock() or set(getattr(review, purpose + '_fields')) != PUBLIC_FIELDS:
+                return []
+            ids.append(row['id'])
+        return ids
+
+    def _evidence(self, enterprise_id):
+        try:
+            value = self.source(enterprise_id)
+        except (ApiError, LeadError) as error:
+            if error.code not in {'not_found', 'rights_denied', 'acra_candidate_unavailable'} and getattr(error, 'status', None) not in {403, 404}:
+                raise
+            return None
+        if not value:
+            return None
+        evidence = AdmissionEvidence.model_validate(value)
+        if (evidence.enterprise_id != enterprise_id or not valid_uen(evidence.uen) or
+                enterprise_id != stable_id('registered_entity', 'SG-ACRA', evidence.uen) or
+                evidence.synthetic != self.synthetic):
+            return None
+        return evidence
+
+    @staticmethod
+    def _lead_id(enterprise_id):
+        return stable_id('formal_sales_lead', enterprise_id)
+
+    @staticmethod
+    def _scope(principal):
+        if 'SG' not in principal.countries:
+            raise ApiError('scope_forbidden',403)
+
+    def _decision(self, con, enterprise_id, evidence):
+        selected = self._grants(con, evidence.dataset_ids, 'lead') if evidence else []
+        reason = ('source_not_available' if not evidence else
+                  'identity_conflict' if evidence.identity_conflict else
+                  'identity_unconfirmed' if not evidence.identity_confirmed else
+                  'commercial_evidence_missing' if not evidence.commercial_relevance else
+                  'lead_destination_rights_required' if not selected else None)
+        return dict(eligible=reason is None, blocked_reason=reason,
+                    lead_id=self._lead_id(enterprise_id),
+                    revision=fingerprint(dict(enterprise_id=enterprise_id,evidence=evidence.source_revision if evidence else None,
+                                              grant_ids=selected,reason=reason)))
+
+    def preview(self, principal, enterprise_id):
+        self._scope(principal)
+        evidence = self._evidence(enterprise_id)
+        with self.management.connect() as con:
+            return self._decision(con, enterprise_id, evidence)
+
+    def admit(self, principal, enterprise_id, key, revision, *, confirmed):
+        self._scope(principal)
+        if not confirmed:
+            raise ApiError('confirmation_required', 422)
+        with self.management.connect() as con:
+            self._owner(con, principal)
+        lead_id = self._lead_id(enterprise_id)
+        payload = dict(enterprise_id=enterprise_id, confirmed=True)
+
+        def work(con, _):
+            self._owner(con, principal)
+            evidence = self._evidence(enterprise_id)
+            decision = self._decision(con, enterprise_id, evidence)
+            if revision != decision['revision']:
+                raise ApiError('revision_conflict', 409)
+            if not decision['eligible']:
+                raise ApiError(decision['blocked_reason'], 403)
+            row = self._find(con, lead_id)
+            if row is None:
+                row = self.management._insert(con, LEAD, principal.employee_id, dict(
+                    lead_id=lead_id, enterprise_id=enterprise_id, country_code='SG',
+                    source_revision=evidence.source_revision, synthetic=self.synthetic), lead_id)
+            return self._receipt(key, row)
+
+        return self.management._command(principal,key,revision,ADMIT,None,payload,work,admin=True)
+
+    def _find(self, con, lead_id):
+        row = con.execute('SELECT * FROM objects WHERE kind=? AND natural_key=?', (LEAD,lead_id)).fetchone()
+        if row is None:
+            return None
+        row = self.management._row(row)
+        return row if row['value']['synthetic'] == self.synthetic else None
+
+    @staticmethod
+    def _receipt(key, row):
+        return dict(id=row['value']['lead_id'], enterprise_id=row['value']['enterprise_id'],
+                    operation_id=key, status='committed', revision=row['value']['source_revision'],
+                    admitted_at=row['created_at'])
+
+    def operation(self, principal, key):
+        self._scope(principal)
+        with self.management.connect() as con:
+            self._owner(con, principal)
+            row = con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
+                              (principal.employee_id,key)).fetchone()
+            receipt = json.loads(row[0]) if row else {}
+            lead = self._find(con, receipt.get('id'))
+            if not lead or receipt != self._receipt(key,lead):
+                raise ApiError('not_found',404)
+            return receipt
+
+    def projection(self, lead_id, principal, *, require_crm=True, purpose='crm'):
+        """Source port consumed by CRM. None means the ID belongs to a legacy lead."""
+        self._scope(principal)
+        with self.management.connect() as con:
+            row = self._find(con, lead_id)
+            if row is None:
+                return None
+            enterprise_id = row['value']['enterprise_id']
+            evidence = self._evidence(enterprise_id)
+            decision = self._decision(con, enterprise_id, evidence)
+            selected = self._grants(con, evidence.dataset_ids, 'crm') if evidence else []
+            reason = decision['blocked_reason'] or ('crm_destination_rights_required' if not selected else None)
+            if purpose != 'crm':
+                reason = 'export_denied'
+            if reason:
+                return dict(eligible=False,country_code='SG',prefills={},blocked_reason=reason)
+            return dict(eligible=True,country_code='SG',enterprise_id=enterprise_id,
+                        prefills=dict(name=evidence.name,registration_id=evidence.uen),
+                        provenance=dict(lead_id=lead_id,enterprise_id=enterprise_id,destination_reviews=selected))
+
+    def _view(self, con, principal, row):
+        lead_id = row['value']['lead_id']
+        enterprise_id = row['value']['enterprise_id']
+        evidence = self._evidence(enterprise_id)
+        decision = self._decision(con, enterprise_id, evidence)
+        eligible = decision['eligible']
+        crm = eligible and bool(self._grants(con,evidence.dataset_ids,'crm'))
+        linked = self.crm_status(principal, lead_id) if self.crm_status and crm else None
+        return dict(id=lead_id, enterprise_id=enterprise_id, country_code='SG',
+                    admitted_at=row['created_at'], revision=decision['revision'],
+                    name=evidence.name if eligible else None,
+                    state='converted' if linked else 'prospect' if eligible else 'needs_recheck',
+                    blocked_reason=decision['blocked_reason'], crm_eligible=crm, customer_id=linked)
+
+    def get(self, principal, lead_id):
+        self._scope(principal)
+        with self.management.connect() as con:
+            row = self._find(con,lead_id)
+            if not row:
+                raise ApiError('not_found',404)
+            return self._view(con,principal,row)
+
+    def list(self, principal, *, text='', offset=0, limit=50):
+        self._scope(principal)
+        with self.management.connect() as con:
+            rows = con.execute('SELECT * FROM objects WHERE kind=? ORDER BY rowid DESC LIMIT 1001',(LEAD,)).fetchall()
+            items = [self._view(con,principal,self.management._row(row)) for row in rows[:1000]
+                     if json.loads(row['value'])['synthetic'] == self.synthetic]
+        items = [row for row in items if not text or text.casefold() in (row['name'] or '').casefold()]
+        return dict(items=items[offset:offset+limit], total=len(items) if len(rows)<=1000 else None,
+                    next_offset=offset+limit if offset+limit<len(items) else None,partial=len(rows)>1000)

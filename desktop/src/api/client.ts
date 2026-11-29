@@ -1,4 +1,5 @@
 import type { AcraReviewWrite, ApiFault, Envelope, ReadRequest, ReviewWrite, ReviewReceipt } from "./contracts.ts";
+import {isFormalAdmission, isFormalLead, isFormalLeadPage, isFusionPage, isFusionRow} from './fusion-view.ts';
 export const fault = (code: string, status = 0): ApiFault => ({status,code,request_id:"",fields:[]});
 export function normalizeFault(error: unknown): ApiFault {
   if (error && typeof error === "object" && "code" in error) {
@@ -22,6 +23,11 @@ export function createClient(transport: (request: ReadRequest) => Promise<unknow
       const strings=(v:unknown)=>Array.isArray(v)&&v.every(x=>typeof x==="string");
       const lead=(v:unknown)=>object(v)&&typeof v.id==="string"&&object(v.fields)&&strings(v.allowed_fields)&&strings(v.blocked_fields)&&strings(v.industries)&&object(v.confirmations)&&typeof v.review_status==="string";
       if(request.operation==="lead"&&!lead(data))throw fault("invalid_api_response");
+      if (request.operation === 'lead_fusion' && !isFusionPage(data)
+          || request.operation === 'lead_fusion_detail' && !isFusionRow(data)
+          || request.operation === 'formal_leads' && !isFormalLeadPage(data)
+          || request.operation === 'formal_lead' && !isFormalLead(data)
+          || request.operation === 'formal_lead_admission' && !isFormalAdmission(data)) throw fault('invalid_api_response');
       if(["leads","plans","history","reviews","relationships","registration_history","places","map_places","suggestions","logs"].includes(request.operation)){
         if(!object(data)||!Array.isArray(data.items)||(data.total!==null&&typeof data.total!=="number")||typeof data.partial!=="boolean"||(data.next_offset!==null&&typeof data.next_offset!=="number"))throw fault("invalid_api_response");
         if(["leads","places"].includes(request.operation)&&!data.items.every(lead))throw fault("invalid_api_response");

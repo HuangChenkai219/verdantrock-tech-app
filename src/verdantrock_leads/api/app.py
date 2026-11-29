@@ -136,7 +136,7 @@ def _run(row) -> RunResource:
 
 def create_app(settings: ApiSettings | None = None, *, identities: list[DevelopmentIdentity] | None = None,
         management=None, identity_adapter=None, publication=None, identity_flow=None, wecom_flow=None, crm=None, material=None,
-        owner_runtime=None) -> FastAPI:
+        owner_runtime=None, formal_leads=None) -> FastAPI:
     """Default production mode starts locked. Dev identities require isolated stores."""
     settings = settings or ApiSettings()
     _check_settings(settings)
@@ -709,6 +709,24 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     install_owner(app,ok=ok)
     from .acra_candidates import install as install_acra_candidates
     install_acra_candidates(app,require=require,ok=ok,bearer=BEARER)
+    from .fusion_routes import install as install_fusion
+    from .formal_lead_routes import install as install_formal_leads
+    from ..lead_collection.formal_leads import FormalLeadService
+
+    if formal_leads is not None:
+        if settings.mode!='development' or type(formal_leads) is not FormalLeadService or formal_leads.management is not management:
+            raise ValueError('isolated_formal_lead_authority_required')
+        if app.state.crm is not None:
+            legacy_projection = crm.lead_projection
+
+            def lead_projection(identity, actor, *, require_crm, purpose):
+                result = formal_leads.projection(identity,actor,require_crm=require_crm,purpose=purpose)
+                return legacy_projection(identity,actor,require_crm=require_crm,purpose=purpose) if result is None and legacy_projection else result
+
+            crm.lead_projection = lead_projection
+            formal_leads.crm_status = crm.active_lead_customer
+    install_fusion(app,require=require,ok=ok,candidate_store=lambda _:None,leads=app.state.leads,formal=formal_leads)
+    install_formal_leads(app,require=require,ok=ok,service=formal_leads,allow_admission=bool(formal_leads and settings.review_writes))
     original_openapi=app.openapi
 
     def documented_openapi():

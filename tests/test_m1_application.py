@@ -276,6 +276,28 @@ def test_router_never_enables_forbidden_provider_or_expands_country(stores):
     assert all('provider_disabled' in x.blocked_reasons for x in result.tasks)
 
 
+def test_fusion_router_keeps_one_scope_and_distinct_starting_points(stores):
+    from verdantrock_leads.lead_collection.contracts import CollectionScope, PlanLimits
+    from verdantrock_leads.lead_collection.errors import LeadError
+    from verdantrock_leads.lead_collection.router import CountrySourceRouter
+
+    router = CountrySourceRouter('config', stores['database'])
+    scope = CollectionScope(country_code='SG', region='sg_west_tile8', industries=['ready_mix_concrete_manufacturer'])
+    limits = PlanLimits(max_requests=0)
+    registry = router.plan_fusion(scope, 'registry_first', limits=limits)
+    maps = router.plan_fusion(scope, 'map_first', limits=limits)
+    assert registry.plan_id != maps.plan_id
+    assert [task.provider for task in registry.tasks] == ['sg_acra', 'osm']
+    assert [task.provider for task in maps.tasks] == ['osm', 'sg_acra']
+    assert router.plan_fusion(scope, 'map_first', limits=limits) == maps
+    assert not maps.authorization_created and not maps.automatic_fallback and maps.actual_requests == 0
+    assert 'batch_request_limit' in maps.tasks[0].blocked_reasons
+    assert 'derivative_rights_review_required' in maps.tasks[0].blocked_reasons
+    assert not maps.tasks[0].execution_ready
+    with pytest.raises(LeadError, match='invalid_input'):
+        router.plan_fusion(scope.model_copy(update={'providers':['sg_acra', 'google_places']}), 'map_first')
+
+
 def test_router_enforces_total_budget_and_limit_validation(stores):
     from verdantrock_leads.lead_collection.router import CountrySourceRouter
     from verdantrock_leads.lead_collection.contracts import CollectionScope, PlanLimits

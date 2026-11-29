@@ -1,0 +1,196 @@
+from datetime import datetime, timedelta, timezone
+import sqlite3
+from uuid import uuid4
+
+import pytest
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+from verdantrock_crm.models import CustomerWrite, LeadLinkWrite
+from verdantrock_crm.repository import CrmRepository
+from verdantrock_crm.service import CrmService
+from verdantrock_leads.api.auth import ApiError, Principal
+from verdantrock_leads.api.formal_lead_routes import install
+from verdantrock_leads.lead_collection.contracts import stable_id
+from verdantrock_leads.lead_collection.formal_leads import DestinationReview, FormalLeadService
+from verdantrock_leads.management.contracts import EmployeeWrite
+from verdantrock_leads.management.service import ManagementService
+
+
+def key():
+    return str(uuid4())
+
+
+@pytest.fixture
+def workflow(tmp_path):
+    management = ManagementService.create(tmp_path / 'management.sqlite3', isolated_root=tmp_path)
+    owner = management.bootstrap_employee(EmployeeWrite(issuer='https://formal.fixture.invalid', subject='test-owner',
+        display_name='Isolated fixture owner', role='admin', countries=['SG']))
+    employee = Principal(employee_id=owner['id'],role='admin',countries=['SG'])
+    entity = stable_id('registered_entity','SG-ACRA','202600001A')
+    now = [datetime(2026,11,29,tzinfo=timezone.utc)]
+    datasets = ['d_c0650f23e94c42e7a20921f4c5b75c24']
+    observations = dict(enterprise_id=entity,country_code='SG',uen='202600001A',name='Fixture Concrete Pte Ltd',
+                        dataset_ids=datasets,source_revision='fixture-1',identity_confirmed=True,
+                        commercial_relevance=True,identity_conflict=False,synthetic=True)
+    def create_formal(management):
+        return FormalLeadService(management, lambda id: observations if id==entity else None,
+                                  verify_owner=lambda _: owner,clock=lambda: now[0],synthetic=True)
+    formal = create_formal(management)
+    def create_crm(formal, repository):
+        crm = CrmService(repository,employee_directory=lambda _: [owner],lead_projection=formal.projection)
+        formal.crm_status = crm.active_lead_customer
+        return crm
+    repository = CrmRepository.create(tmp_path / 'crm.sqlite3',isolated_root=tmp_path)
+    crm = create_crm(formal,repository)
+    review = DestinationReview(dataset_id=datasets[0],review_reference='test:fixture-external-rights',
+        expires_at=now[0]+timedelta(days=7),lead_fields=['name','registration_id'])
+    return employee,entity,now,observations,formal,review,crm,create_formal,create_crm
+
+
+def admit(formal, employee, entity, operation=None):
+    return formal.admit(employee,entity,operation or key(),formal.preview(employee,entity)['revision'],confirmed=True)
+
+
+def test_formal_conversion_and_restart_have_one_enterprise_and_one_customer(workflow,tmp_path):
+    employee,entity,_,_,formal,review,crm,create_formal,create_crm=workflow
+    assert formal.preview(employee,entity)['blocked_reason']=='lead_destination_rights_required'
+    formal.review_destination(employee,key(),review)
+    operation=key()
+    receipt=admit(formal,employee,entity,operation)
+    assert admit(formal,employee,entity,operation)==receipt
+    lead=receipt['id']
+    assert formal.list(employee)['items'][0]['id']==lead
+    assert not formal.get(employee,lead)['crm_eligible']
+    command=LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated conversion')
+    with pytest.raises(ValueError,match='source_ineligible'):
+        crm.link(employee,key(),command)
+    formal.review_destination(employee,key(),review.model_copy(update={'crm_fields':['name','registration_id']}))
+    transfer=key()
+    link=crm.link(employee,transfer,command)
+    assert crm.link(employee,transfer,command)==link
+    assert link['value']['enterprise_id']==entity
+    customer=link['value']['customer_id']
+    assert formal.get(employee,lead)['customer_id']==customer
+    assert formal.get(employee,lead)['state']=='converted'
+    with pytest.raises(ValueError,match='lead_already_linked'):
+        crm.link(employee,key(),command)
+
+    reopened=create_formal(ManagementService(formal.management.path,isolated_root=tmp_path))
+    reopened_crm=create_crm(reopened,CrmRepository(crm.repository.path,isolated_root=tmp_path))
+    assert reopened.operation(employee,operation)==receipt
+    assert reopened_crm.operation(employee,transfer)['result']==link
+    assert reopened_crm.customers(employee,country_code='SG')['total']==1
+    assert reopened_crm.get_customer(employee,customer)['value']['provenance']['enterprise_id']==entity
+    with formal.management.connect() as con:
+        data=con.execute("SELECT value FROM objects WHERE kind='formal_lead_admission'").fetchone()[0]
+    assert 'Fixture Concrete' not in data and '202600001A' not in data
+
+
+def test_revocation_expiry_and_material_change_remove_destination_access(workflow):
+    employee,entity,now,observations,formal,review,crm,*_=workflow
+    review=review.model_copy(update={'crm_fields':['name','registration_id']})
+    formal.review_destination(employee,key(),review)
+    lead=admit(formal,employee,entity)['id']
+    link=crm.link(employee,key(),LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated conversion'))
+    customer=link['value']['customer_id']
+    observations['name']='Fixture New Name Pte Ltd'
+    observations['source_revision']='fixture-2'
+    with pytest.raises(ValueError,match='source_fields_denied'):
+        crm.get_customer(employee,customer)
+    assert formal.get(employee,lead)['name']=='Fixture New Name Pte Ltd'
+    now[0]=review.expires_at
+    assert formal.get(employee,lead)['state']=='needs_recheck'
+    assert formal.get(employee,lead)['name'] is None
+    assert formal.list(employee,text='Fixture')['total']==0
+    renewed=review.model_copy(update={'expires_at':now[0]+timedelta(days=1)})
+    formal.review_destination(employee,key(),renewed)
+    formal.review_destination(employee,key(),renewed,revoke=True)
+    assert formal.projection(lead,employee)['prefills']=={}
+    assert crm.customers(employee,country_code='SG')['total']==0
+
+
+def test_admission_and_conversion_rollback_before_commit(workflow):
+    employee,entity,_,_,formal,review,crm,*_=workflow
+    formal.review_destination(employee,key(),review.model_copy(update={'crm_fields':['name','registration_id']}))
+    operation=key()
+    with formal.management.connect(True) as con:
+        con.execute("CREATE TRIGGER fail_admission BEFORE INSERT ON commands BEGIN SELECT RAISE(ABORT,'fixture'); END")
+    with pytest.raises(sqlite3.IntegrityError):admit(formal,employee,entity,operation)
+    assert formal.list(employee)['total']==0
+    with pytest.raises(ApiError,match='not_found'):formal.operation(employee,operation)
+    with formal.management.connect(True) as con:con.execute('DROP TRIGGER fail_admission')
+    lead=admit(formal,employee,entity,operation)['id']
+    command=LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated conversion')
+    transfer=key()
+    with crm.repository.connect(True) as con:
+        con.execute("CREATE TRIGGER fail_transfer BEFORE INSERT ON crm_receipts BEGIN SELECT RAISE(ABORT,'fixture'); END")
+    with pytest.raises(sqlite3.IntegrityError):crm.link(employee,transfer,command)
+    assert crm.customers(employee,country_code='SG')['total']==0
+    assert crm.operation(employee,transfer) is None
+    assert formal.get(employee,lead)['state']=='prospect'
+    with crm.repository.connect(True) as con:con.execute('DROP TRIGGER fail_transfer')
+    crm.link(employee,transfer,command)
+    assert formal.get(employee,lead)['state']=='converted'
+
+
+def test_link_existing_only_when_its_reliable_identifier_matches(workflow):
+    employee,entity,_,_,formal,review,crm,*_=workflow
+    formal.review_destination(employee,key(),review.model_copy(update={'crm_fields':['name','registration_id']}))
+    lead=admit(formal,employee,entity)['id']
+    plain=CustomerWrite(name='Fixture Concrete Pte Ltd',country_code='SG',owner_id=employee.employee_id)
+    same_name=crm.write_customer(employee,key(),plain)
+    with pytest.raises(ValueError,match='identity_conflict'):
+        crm.link(employee,key(),LeadLinkWrite(lead_id=lead,customer_id=same_name['id'],confirmed=True,reason='Isolated'))
+    verified=crm.write_customer(employee,key(),plain.model_copy(update={'registration_id':'202600001A'}))
+    with pytest.raises(ValueError,match='duplicate_customer'):
+        crm.link(employee,key(),LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated'))
+    row=crm.link(employee,key(),LeadLinkWrite(lead_id=lead,customer_id=verified['id'],confirmed=True,reason='Isolated'))
+    assert row['value']['customer_id']==verified['id'] and row['value']['enterprise_id']==entity
+    assert crm.customers(employee,country_code='SG')['total']==2
+
+
+def test_conflicting_identity_unapproved_dataset_and_owner_mismatch_are_rejected(workflow):
+    employee,entity,_,observations,formal,review,*_=workflow
+    formal.review_destination(employee,key(),review)
+    before=formal.preview(employee,entity)['revision']
+    observations['identity_conflict']=True
+    with pytest.raises(ApiError,match='revision_conflict'):
+        formal.admit(employee,entity,key(),before,confirmed=True)
+    assert formal.preview(employee,entity)['blocked_reason']=='identity_conflict'
+    observations['identity_conflict']=False
+    observations['dataset_ids'].append('d_'+'a'*32)
+    assert formal.preview(employee,entity)['blocked_reason']=='lead_destination_rights_required'
+    observations['dataset_ids'].pop()
+    formal.verify_owner=lambda _:None
+    with pytest.raises(ApiError,match='owner_session_required'):admit(formal,employee,entity)
+
+
+@pytest.mark.parametrize('allow_admission',[True,False])
+def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,allow_admission):
+    employee,entity,_,_,formal,review,*_=workflow
+    formal.review_destination(employee,key(),review)
+    app=FastAPI()
+    @app.exception_handler(ApiError)
+    async def handled(_,error):return JSONResponse({'error':error.code},status_code=error.status)
+    def require(permission):
+        def principal(request:Request):
+            if permission=='sales_review' and request.headers.get('x-test-actor')!='fixture-owner':
+                raise ApiError('forbidden',403)
+            return employee
+        return principal
+    install(app,require=require,ok=lambda _,data:dict(api_version='lead-http.v1',request_id=key(),data=data),
+            service=formal,allow_admission=allow_admission)
+    client=TestClient(app)
+    path=f'/v1/formal-leads/{entity}'
+    preview=client.get(path+'/admission')
+    operation=key()
+    headers={'If-Match':preview.headers['ETag'],'Idempotency-Key':operation}
+    assert client.post(path+'/admit',headers=headers,json={'confirmed':True}).status_code==403
+    headers['x-test-actor']='fixture-owner'
+    assert client.post(path+'/admit',headers=headers,json={'confirmed':True,'name':'injected'}).status_code==422
+    response=client.post(path+'/admit',headers=headers,json={'confirmed':True})
+    assert response.status_code==(201 if allow_admission else 403)
+    if allow_admission:
+        assert client.get('/v1/formal-leads/operations/'+operation,headers=headers).json()['data']==response.json()['data']

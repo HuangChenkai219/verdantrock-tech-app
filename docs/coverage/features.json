@@ -254,7 +254,8 @@
         "user:D10",
         "docs/acceptance/d-series/D10_ACCEPTANCE.md",
         "user:GLOBAL-LEADS-ACCELERATION-01",
-        "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.3-ENTITY-MATCHING-ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -503,7 +504,8 @@
       "requirements": [
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "user:D6",
-        "docs/acceptance/d-series/D6_ACCEPTANCE.md"
+        "docs/acceptance/d-series/D6_ACCEPTANCE.md",
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/app.py",
@@ -3611,7 +3613,8 @@
         "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
-        "docs/architecture/adr/0009-acra-standing-execution.md"
+        "docs/architecture/adr/0009-acra-standing-execution.md",
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/adapter.py",
@@ -4734,7 +4737,8 @@
         "user:D7",
         "docs/acceptance/d-series/D7_ACCEPTANCE.md",
         "user:GLOBAL-LEADS-ACCELERATION-04",
-        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/review_api.py",
@@ -6404,7 +6408,8 @@
         "user:D2",
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "docs/acceptance/d-series/D2_ACCEPTANCE.md",
-        "docs/acceptance/d-series/D2_OPEN_ISSUES.md"
+        "docs/acceptance/d-series/D2_OPEN_ISSUES.md",
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -8145,6 +8150,81 @@
       "issue": "OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。",
       "priority": "P1",
       "task": "PROJECT-CONSOLIDATION-01"
+    },
+    {
+      "id": "LEAD-FUSION",
+      "module": "lead-collection",
+      "name": "地图、登记及官网融合",
+      "description": "当前许可范围内复用稳定企业身份、经营场所、证据及双评分。",
+      "requirements": [
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
+      ],
+      "backend": [
+        "src/verdantrock_leads/api/fusion_routes.py",
+        "src/verdantrock_leads/enrichment/fusion.py",
+        "src/verdantrock_leads/lead_collection/fusion.py",
+        "src/verdantrock_leads/lead_collection/fusion_scoring.py"
+      ],
+      "apis": [
+        "GET /v1/lead-fusion",
+        "GET /v1/lead-fusion/{id}"
+      ],
+      "backend_status": "partial",
+      "page": "/leads/map",
+      "entry": "/leads/map",
+      "ui_status": "partial",
+      "wiring": "partial",
+      "permission": "原 Owner 及适用字段、来源、目的和存储边界；业务写入另行核验。",
+      "production": "not_authorized",
+      "e2e": "partial_historical_native",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05/verification.json",
+          "pointer": "/windows/actual_registry_list",
+          "value": true
+        }
+      ],
+      "issue": "已取得登记读取及原生评分证据。真实地图与官网输入及多来源执行待实际授权和来源接线。",
+      "priority": "P1",
+      "task": "OSS-01.5.5"
+    },
+    {
+      "id": "LEAD-FORMAL-ADMISSION",
+      "module": "lead-collection",
+      "name": "正式销售线索准入",
+      "description": "分别检查正式线索和客户库去向，采用同企业身份及可重查的准入回执。",
+      "requirements": [
+        "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
+      ],
+      "backend": [
+        "src/verdantrock_leads/api/formal_lead_routes.py",
+        "src/verdantrock_leads/lead_collection/formal_leads.py"
+      ],
+      "apis": [
+        "GET /v1/formal-leads",
+        "GET /v1/formal-leads/{id}",
+        "GET /v1/formal-leads/{enterprise_id}/admission",
+        "GET /v1/formal-leads/operations/{operation_id}",
+        "POST /v1/formal-leads/{enterprise_id}/admit"
+      ],
+      "backend_status": "partial",
+      "page": "/leads/database?scope=formal",
+      "entry": "/leads/database?scope=formal",
+      "ui_status": "partial",
+      "wiring": "partial",
+      "permission": "原 Owner 及适用字段、来源、目的和存储边界；业务写入另行核验。",
+      "production": "not_authorized",
+      "e2e": "partial_historical_native",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05/verification.json",
+          "pointer": "/windows/formal_lead_list",
+          "value": true
+        }
+      ],
+      "issue": "原生读取已验证，真实准入和 CRM 转换仍需独立的实际权利及负责人操作。",
+      "priority": "P1",
+      "task": "OSS-01.5.5"
     }
   ],
   "controls": {
@@ -18564,12 +18644,6 @@
       "signature": "4a758aa9b6ea2175e8fbde9f0298fe0b2b1a60c430c6f985d081a928885ff9ca",
       "note": "D6逐控件：提议/接纳/拒绝/撤销按钮先打开原风格Modal；输入只编辑草稿，最终form/submit才调用固定API。所属地点仅后端ID，审计由当前许可read结果派生，未知原键查询禁止重发。"
     },
-    "desktop:48ccb8b8cf8b6e192c9a:1": {
-      "feature": "MAP-DISPLAY",
-      "status": "local_only",
-      "signature": "48ccb8b8cf8b6e192c9a2de1f0bf679c8df9b1e935f93d67f2f0f624bf391e6f",
-      "note": "D6逐控件：点选/键盘仅显示当前HTTP许可投影，不查外网、不推测或合并。"
-    },
     "desktop:08265b39e54badd11709:1": {
       "feature": "SOURCE-DIAGNOSTICS",
       "status": "local_only",
@@ -19637,6 +19711,252 @@
       "status": "partial",
       "note": "Disabled automatic scheduling after actual trial; standing scope preserved.",
       "signature": "5872983af34c4d5a1df581df45f1902ea4b997e2518d5c1d23dbe4f2fecce64a"
+    },
+    "desktop:7fe9f8773a98726e701e:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Refresh current source rights",
+      "signature": "7fe9f8773a98726e701e689d7f6f71d9f334d80380247a7e7b991baeecc17316"
+    },
+    "desktop:e09309418e705dfef0a0:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Filter minimum value score",
+      "signature": "e09309418e705dfef0a02ab43c1fe3aac588d22f4511501558fcf645a1b2e679"
+    },
+    "desktop:0b099fe01a7c09138143:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Switch discovery order",
+      "signature": "0b099fe01a7c09138143eb016d1a936bcd9f2ccacc5d5c684009a66b54b274ff"
+    },
+    "desktop:c6c7ed71f769621843e6:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Previous formal page",
+      "signature": "c6c7ed71f769621843e6e3283fe0875cf9028e03c773fce0b9485e45fc009230"
+    },
+    "desktop:fe0f8311ed3c1ddbb712:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Open formal lead view",
+      "signature": "fe0f8311ed3c1ddbb712f5bcfb95e1f9bcdbd7b4c73c221a30d5eb140e9158fd"
+    },
+    "desktop:2ce03a78a140297dd036:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Permission and revision gated submit; isolated proof",
+      "signature": "2ce03a78a140297dd0368f300dbe65964fe26289eee06ff2d7e674ed3bcedf48"
+    },
+    "desktop:500c8333db74813aa91f:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Navigate from confirmed admission receipt",
+      "signature": "500c8333db74813aa91fad4b6e455583ced59ad35baa68cf7790e310910c5025"
+    },
+    "desktop:f64374aa4e7e96e2f2e1:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Previous result page",
+      "signature": "f64374aa4e7e96e2f2e1e714765636465c1ebce9f661288d03389b74cb9dddca"
+    },
+    "desktop:0401d91ca4c0fb35843a:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Formal record search form",
+      "signature": "0401d91ca4c0fb35843a920798bdf9f81e9a5c2372963b5e224ef851c0f96a66"
+    },
+    "desktop:215fd03d11e3ef6bd537:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Next formal page",
+      "signature": "215fd03d11e3ef6bd5379706d837edcae3690f2c6c9076de850ba7ba704288ea"
+    },
+    "desktop:37ed6265f6ca36dae9b2:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Search or reload formal records",
+      "signature": "37ed6265f6ca36dae9b2cdbc4015d393d92630c08e2f9a4142cc5c15866aa71b"
+    },
+    "desktop:1c3ae0843e50335296fe:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "note": "Authorized coordinate plot and pan",
+      "signature": "1c3ae0843e50335296fe8fb06eac525b4c1100f39c0b2b12043233c0addcb126"
+    },
+    "desktop:3d3f4baf8e312fbd72f2:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Search permitted formal name",
+      "signature": "3d3f4baf8e312fbd72f2dd67fbbc9d8be809b6b38909bafed6e3987789ad059d"
+    },
+    "desktop:3c7126c71086b019f585:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Navigate between formal, discovery and original lead pages",
+      "signature": "3c7126c71086b019f5858bc8a67227e412ce5b3b5a62658b0cf1f9320a176735"
+    },
+    "desktop:13e4765bab99df780e13:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "partial",
+      "note": "Open a permitted place from cluster",
+      "signature": "13e4765bab99df780e131d55ae37cb3473b8129f8636fc98ddb135d754ebaafc"
+    },
+    "desktop:6e8f41ac55d802943423:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Return to all visible locations",
+      "signature": "6e8f41ac55d802943423d7b04810ae5596320816c38d6d7a70a8aadad26fa782"
+    },
+    "desktop:88f915e2d960c7ece573:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Search permitted entity name",
+      "signature": "88f915e2d960c7ece573f51bedf7f46eb81e88c3536881427f7d9d8af174c56a"
+    },
+    "desktop:cd368bc4db9c9a0c5364:1": {
+      "feature": "LEAD-FUSION",
+      "status": "local_only",
+      "note": "Fixed SG pilot country",
+      "signature": "cd368bc4db9c9a0c5364fd1d91513214e9b2c003f9ca4d42dd5ed5266447587c"
+    },
+    "desktop:a4d9636db795ef74ab01:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Filter permitted location region",
+      "signature": "a4d9636db795ef74ab017f2524285ac9786211d1a3479bd4071889be01cc62b1"
+    },
+    "desktop:748d732692c6f0e2bf18:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Dispatch read filter",
+      "signature": "748d732692c6f0e2bf186753d061039a37c5cfdccaca3718e77e882a7b409a52"
+    },
+    "desktop:a20b823120fc46d95b14:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "note": "Zoom coordinate viewport",
+      "signature": "a20b823120fc46d95b142af2ac480768ce003c4e5957b376da52ad336006daf4"
+    },
+    "desktop:9ca6f579f50efb273f60:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "note": "Zoom out within bounds",
+      "signature": "9ca6f579f50efb273f6084090c31d8bb09918a03c25745a5867c68625a600af0"
+    },
+    "desktop:be08d8d7ea2c5a5e29e1:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "note": "Reset local viewport",
+      "signature": "be08d8d7ea2c5a5e29e13cd3fec88bcf407f846d2a1f8bfe867d267f5f15be08"
+    },
+    "desktop:dd5431b3428b8af79ac9:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Open current result evidence",
+      "signature": "dd5431b3428b8af79ac9422d41464c02f921d3f7c8b3364927f3d1ca6ff8e7df"
+    },
+    "desktop:7dd9a23c8dce1dd63024:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "partial",
+      "note": "Submit bounded viewport filter",
+      "signature": "7dd9a23c8dce1dd6302456d6d29ed61061f99a060840522bc47225cfe682e752"
+    },
+    "desktop:b8bdfb8f5e0f15093d58:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Filter by projected precision",
+      "signature": "b8bdfb8f5e0f15093d58f220e2d2ccb47041f9b69d7913c8e359192c5f4b3f8c"
+    },
+    "desktop:0ea32ff331114aca91bd:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Open formal lead list",
+      "signature": "0ea32ff331114aca91bdc6be560ca02065a696aa14d286b9e21493abdff60422"
+    },
+    "desktop:163255988aa58ed86de0:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Explicit admission intention",
+      "signature": "163255988aa58ed86de01a077b2da20d445c9508d3f3501ce34d6315bf404656"
+    },
+    "desktop:b4be89c5725c8baee879:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Navigate between formal, discovery and original lead pages",
+      "signature": "b4be89c5725c8baee87964f35e6b35d873ce8c075049e04f24b0faad8f7b2c86"
+    },
+    "desktop:bbd171b625c50ad01834:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Current result detail entry",
+      "signature": "bbd171b625c50ad018343a3d8436617647bfa669578661640d8d06387088a15c"
+    },
+    "desktop:82b7ac084501062fef65:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Filter permitted industry",
+      "signature": "82b7ac084501062fef65477462ed4f597705cb5b09ed38af6685ddfa27c1e057"
+    },
+    "desktop:b9a2563814fce3e86116:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Apply server-side fusion criteria",
+      "signature": "b9a2563814fce3e86116887bd70b69d79f6eae6b63706dcc57c9ecc6c9b86df7"
+    },
+    "desktop:8e84a2820f72d8bc31d2:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Filter fusion state",
+      "signature": "8e84a2820f72d8bc31d208edb01688d097adbf4594d065cf772a58db38602f1e"
+    },
+    "desktop:733fb413dd28435b4dbd:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Open existing lead/review only with an existing ID",
+      "signature": "733fb413dd28435b4dbda647969f83254a91fc43d459cff158fea66c0de95090"
+    },
+    "desktop:99d2e13abf3789b15ce2:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Next server result page",
+      "signature": "99d2e13abf3789b15ce24a11aeb107999fe4ea6b4a6ef099b56c028bbc70e879"
+    },
+    "desktop:b633afd419dce95dfee4:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Query original operation, never repeat request",
+      "signature": "b633afd419dce95dfee4fb0e159f2a52ab97706313caf2842a44b9941277be5b"
+    },
+    "desktop:10f78886940ce407b92a:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Fusion detail drawer",
+      "signature": "10f78886940ce407b92a59d86a52daef3a642e29156e49abc6c03906ca37c33b"
+    },
+    "desktop:32fe362b76d893882712:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "partial",
+      "note": "Select a visible point or cluster",
+      "signature": "32fe362b76d893882712bfcc03eac15c045c1f67896feea124b09a9ec46b2438"
+    },
+    "desktop:8c947a1f78acac7828e3:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Approved intra-module entry to enterprise map",
+      "signature": "8c947a1f78acac7828e3661af3dcf8ab42a41aa5cecd040184e747298a217e8e"
+    },
+    "desktop:b98fdf53813804bcad52:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "note": "Search or reload formal records",
+      "signature": "b98fdf53813804bcad52a25fccad691ec99c82dbbf9af87b1d016b09edbfc554"
+    },
+    "desktop:75d3c252f8b3047bd18e:1": {
+      "feature": "LEAD-FUSION",
+      "status": "partial",
+      "note": "Bounded geographic query",
+      "signature": "75d3c252f8b3047bd18e16247caf22a7910faf1c2bdd2bd968086c3c46b75232"
     }
   },
   "apis": {
@@ -19644,7 +19964,7 @@
       "features": [
         "SHELL-CONNECTION"
       ],
-      "signature": "825a33d8b3dc883f78242d0b83764b9f1ed29ef5263683336119cf185ca436b9",
+      "signature": "93f07467bc67b2c716b29f8481716f4efdaea1d7b2c4b2a4e75b3ce19ac2909b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/session": {
@@ -19652,7 +19972,7 @@
         "IDENTITY-DEVELOPMENT",
         "SHELL-CONNECTION"
       ],
-      "signature": "d11182863880b3f3316456642b0ae7f69cc6833d33a29c052b03f86f3863bfb0",
+      "signature": "6c8f25ca3a10923544b438796dd484d83961c7359910f67ec0de19f703255191",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/leads": {
@@ -19661,7 +19981,7 @@
         "LEAD-ADVANCED-FILTER",
         "WORKER-TEST-INGRESS"
       ],
-      "signature": "915cfb6de99746bd703fcbda6da95571029c75bf004899c94b2e420a1ad2de29",
+      "signature": "ab8b6112e1bbd6034d63bb069fb30772017de2deb436815d968987a10d9152ce",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/leads/{id}": {
@@ -19669,70 +19989,70 @@
         "LEAD-DETAIL",
         "WORKER-TEST-INGRESS"
       ],
-      "signature": "a6f588622879268e52694c68573753a6b183eab6cada040879839a070c562729",
+      "signature": "e2e7154d634259ebe3705285f5f9440060d902ebbfcc226d9d41e58e61a215dc",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/leads/{id}/evidence": {
       "features": [
         "LEAD-EVIDENCE"
       ],
-      "signature": "7e25558c35a98a54d14199272aa631281d476edc824f1f57a44de781ccf40e92",
+      "signature": "7dd296bd988865913c1af93729db8a068d8a76cc554fb5852571333f96f8e44f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/map/places": {
       "features": [
         "MAP-QUERY"
       ],
-      "signature": "f729809e6d547da95719b34a2f328b1f6028918cf9adc19c2756c44cf02afe6c",
+      "signature": "8db3afe7f4aa1e144ab39dc26adff3036955efd1d4167d8204be1ed0bf65f948",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/leads/{id}/places": {
       "features": [
         "LEAD-PLACE-READ"
       ],
-      "signature": "f2128ef0dbbb97027ae4eb3a99a0b146c2464f3175d2f82b5071ff437dcaffa7",
+      "signature": "0056739cb072ceace2a70a226cff188246dc5524613f1e1c41920dddac0ff229",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/reviews": {
       "features": [
         "LEAD-GLOBAL-REVIEWS"
       ],
-      "signature": "0c88c764041c8683bc3a96d9a654b7b0ac931dfd25f5834c232f2a37553764b4",
+      "signature": "2ab9b92e6a5567034a2c97c1fa74892a6f5cf542fd0f9b27826472d977b5cf8b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/reviews/registrations/{id}/history": {
       "features": [
         "LEAD-REVIEW-READ"
       ],
-      "signature": "75911cff65687f7d05af754c69a3264b791071ebc7bd2789577f0bf04ae65b2e",
+      "signature": "1a8792c0af1682a942b298a590a6f50b3ae5ebd2dc488d76e6a89fe45d138e00",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/relationships": {
       "features": [
         "LEAD-RELATION-READ"
       ],
-      "signature": "94199587aa3260700aeb91f69f37c46d23e86b8fe65796445a49ce3583436a7a",
+      "signature": "023a5e89867983bbcab0af6f76865b5833ac5c168582cb4becc450e28561bd91",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/relationships/{id}": {
       "features": [
         "RELATION-DETAIL"
       ],
-      "signature": "858719d82ee1d861da29c6c2a7c3f047b57f9c708634a6dc9a5a2d4a0869f5ea",
+      "signature": "550bc4fb31c818ef25a45b57b84d96f0c5d698b02318800db5a69a83c772aa11",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/relationships/{id}/history": {
       "features": [
         "RELATION-DETAIL"
       ],
-      "signature": "658f294b32967ef8e52f0766fe60333affd3234e9249d669ae3c3e31448ed6fe",
+      "signature": "5ad8ffaf6c43cd2d4e45109bb33b3c4a9d45646e9b523f0899ec901be8ef5dbd",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/leads/{id}/suggestions": {
       "features": [
         "LEAD-RELATION-READ"
       ],
-      "signature": "acb96fd31964b5b0bf2b032a39d4a5c0f796455505780d2ce2685884d4722d3c",
+      "signature": "5e3eb0e24b2a91d97cd6b7cb1f75988e621723c8196aa52679d22345b11578c2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/reviews/registrations/{id}/capabilities": {
@@ -19742,14 +20062,14 @@
         "REVIEW-DEFER",
         "REVIEW-UNDO"
       ],
-      "signature": "dda53d53c52108398a2cb3feaa846aa070a5dc77a913bed79d0d97d4dde34c4d",
+      "signature": "d6c134a0174fb0797a98f7696aee6db897fef6d497d12908837c5cf6d57855d9",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/reviews/registrations/{id}/operations/{operation_id}": {
       "features": [
         "REVIEW-RECEIPT"
       ],
-      "signature": "e38b90b011363cedf3eb7a0dafeff21d4740942bff647351db3dd7a044579171",
+      "signature": "e9119d5b4d53697b14659b6d4701b9373e387f4e9b979ebe2479def2eefd79d9",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/reviews/registrations/{id}": {
@@ -19760,14 +20080,14 @@
         "REVIEW-UNDO",
         "REVIEW-RECEIPT"
       ],
-      "signature": "3daed6131b52bcc5fc3592447a0de3ace289d3db2d324d9f4867eca8388b8331",
+      "signature": "8aa6ea4b841ead39438e5b9ac694cb3aebdcaec019f2a5b575ab8934cb10749f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/reviews/relationships/{id}": {
       "features": [
         "RELATION-REVIEW"
       ],
-      "signature": "9f2fb0d7f76078f01c412e27e7583739400492b2885a74a827b2edaa2e880eb3",
+      "signature": "c5516a80562f01be8fab31aebf5e6d1e929f25744abe59e4f5b24edf5045b613",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/plans": {
@@ -19775,49 +20095,49 @@
         "WORKER-PLANS",
         "SETTINGS-GLOBAL"
       ],
-      "signature": "11d393a64ff2a1ecba40be06c1bcfaf2ce6c965302121f78e8e628393f8b280e",
+      "signature": "817b6af17c7e163a537fd0a61c0a5a03c476f945843eaccf0af2c1600678a016",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/worker/plans": {
       "features": [
         "WORKER-CREATE"
       ],
-      "signature": "3024f5c7bbc3087f1e7bb53cbfe071a75def08f103eff955e87d83211379b714",
+      "signature": "81dcf089841381502c97b7d0cfd5553a05a58ec33bde31807ec4b2e6a6bcd30d",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/plans/{id}": {
       "features": [
         "WORKER-PLANS"
       ],
-      "signature": "456afc5d5840b3d58f75a347eb231d7a9c9a35d65b43cef358e1017855ef47aa",
+      "signature": "56a23f11dd75a6974d49f32398680c028fa1257d9288d695a2f36d022bf685ad",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/worker/plans/{id}": {
       "features": [
         "WORKER-UPDATE"
       ],
-      "signature": "5fd2568e8bd050e8bfb20ce3c048db05061f1db07ee31a5d015fd20ebe0460ed",
+      "signature": "b5a8a389d8637a7bb0191c6bc82d202d2a33db08b6027de40de06917c2e42631",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/worker/plans/{id}/enable": {
       "features": [
         "WORKER-ENABLE"
       ],
-      "signature": "ae6f91d7eaaf2b545d5f8a649f5ca26309809bb0a8b7a9d284c165f6026e493a",
+      "signature": "7f4557b329b6ec181616f97de5e6f6e6366ec3a3d561ad72755439e349ce566c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/worker/plans/{id}/pause": {
       "features": [
         "WORKER-PAUSE"
       ],
-      "signature": "eadab61cfd72f1094139bfd2f3e1a61e7958d5a90a7f647a8dbc2d1277594bec",
+      "signature": "16e6d722befd4e1d4889538aa5b751c70e0f3413ba07fbc73536ab06c2ab9394",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/worker/plans/{id}/trigger": {
       "features": [
         "WORKER-TRIGGER"
       ],
-      "signature": "d6d585973a8408318f78138143141009a385e1a6d21e7f2d9a3fac62edd6be79",
+      "signature": "44489736a956f1ec6a897f6cda4299e542922bd1fd5e44f3f6510c2ca4986a8c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/runs/{id}": {
@@ -19825,140 +20145,140 @@
         "WORKER-HISTORY",
         "WORKER-CHECKPOINT"
       ],
-      "signature": "176b2feb62c0a82e09c4c9f2bb226ca7b5e89692865f5a1359844d08907ba136",
+      "signature": "aaa93de397c7ee49b3b852ac02f4f313c66ef9fa1a4005e60d4603bf3d0e6679",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/worker/runs/{id}/cancel": {
       "features": [
         "WORKER-CANCEL"
       ],
-      "signature": "26d4bb686fe65c6501ae83c717677bdea46fad81eedb3610b2779a779cb9fdaa",
+      "signature": "cc2eea8bf85f6c9bd89623fd850c1b56f8d3dd72f23fbbd17026962dd44b1263",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/worker/runs/{id}/resume": {
       "features": [
         "WORKER-RESUME"
       ],
-      "signature": "7c344f64f8c54cbcf735993903973627b21716057130d1bc6510b9080011d02f",
+      "signature": "37bba44406e54df71262a5090ec513e3a3c72bfd4b58ed12effc87ba6b1a6659",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/history": {
       "features": [
         "WORKER-HISTORY"
       ],
-      "signature": "9194061bcf118353eff617fd2ca134e45353a8c311b89d25ffe05d966e42c831",
+      "signature": "fb40d6f30f94d3958450344f64b8615974223297851cfac7edf186b0fe0d10b3",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/logs": {
       "features": [
         "WORKER-LOGS"
       ],
-      "signature": "604a75f1ef33f386a590cfa5683305b2ecb139a61b78520fa15b171a40479425",
+      "signature": "d7c5eabbe4d0291199be68dd0270476a2564a638571aca5726fc70c4135a54a7",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/budget": {
       "features": [
         "WORKER-BUDGET"
       ],
-      "signature": "d75aae0e35b491083fce0b7386f1f965c5c29dae6616f55ca83a7594d24a306a",
+      "signature": "cd6cd3c0d07e308afd822b75e6e7684a293d32627edf9d63e571ad1fdd159e96",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.3 新增可选 dimension/key 的原接口读投影，保留原预算 RBAC/无参结果；新维度未接桌面。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/authorizations/{id}": {
       "features": [
         "WORKER-AUTHORITY"
       ],
-      "signature": "e27effb2cab52fea4a05a5b62013052e790443ea7ae8607bc6be318fa1b57e8a",
+      "signature": "24ecc59f935f49d1f67c279f1fd8ddcccb5df9f79f5443e1c7d3e204dce11649",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/login": {
       "features": [
         "IDENTITY-LOGIN"
       ],
-      "signature": "b7d87c61333e181f7aa9c82b54ac33909cf5ea1c245792e3e188c5fb65d2d6b6",
+      "signature": "e33f144aaf1a17cfde9709af71a94572e7c2676b268b4bc292a4fd8df1dadd79",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/callback": {
       "features": [
         "IDENTITY-LOGIN"
       ],
-      "signature": "663d7304c7801282f3174e6d7d64689ef25f120a5ead646495288c54fbf7c71e",
+      "signature": "edb5b0b112482ae7b620689100e70d1855d4d03b188cea44f80c9e41eb7cb02d",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/logout": {
       "features": [
         "IDENTITY-SESSIONS"
       ],
-      "signature": "f26759ef61c936cad17a25ea07f85e78e68e6557a7235cc5700df591d18da4c2",
+      "signature": "2d15dddcd57a280d889f51bc9edd1e952b4aff79756432053e6490ac89306c2c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/me/sessions/revoke": {
       "features": [
         "IDENTITY-SESSIONS"
       ],
-      "signature": "e718c8ed94d560df9f612297e675f1a866c45421e6c404fd0631b6c73be8762b",
+      "signature": "9df4a3683e98464ce780c0126348d72c49d09cbd91027593db315b0e3fc75250",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/me": {
       "features": [
         "IDENTITY-PROFILE"
       ],
-      "signature": "209f98d3fc25e481c847da86bdf226bd2d05dbd4fdfea4f12fa34b19e4bce919",
+      "signature": "6dbbf27fd6bea8336de97a0a570b0eb51e02da376ea988669e06ee1c299aadee",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/me/profile": {
       "features": [
         "IDENTITY-PROFILE"
       ],
-      "signature": "114455898db8be8f2df19c8de2e9ca0cde7e947ec40317c25e5fb82d9e04a573",
+      "signature": "6ac96afa3781d28cbf01715e04ae0bc4dcfb662c6da0ee8d3f08a45c546d7b47",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/employees": {
       "features": [
         "IDENTITY-EMPLOYEES"
       ],
-      "signature": "8918bdccd3286e01af5fff053c3e0b3fe4a5bdc23af52dc0de07fa449ec84604",
+      "signature": "dfc573362b70d103ba8bd3ec696904a5f33f8e0efc9d4dab6d8a5a3a65b97401",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/employees": {
       "features": [
         "IDENTITY-EMPLOYEES"
       ],
-      "signature": "30b7738d79e4b3b8a269b70742b5e066a1d8940be439b141ead0a6c385db0a1c",
+      "signature": "3ca4a726602743c98f665c53cba9b63eac7761eea3088fe5a3abef818e28af4f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/employees/{id}": {
       "features": [
         "IDENTITY-EMPLOYEES"
       ],
-      "signature": "1709b8486e8f82bf81a2c5e9f3651dafd46c16e48bcac0cbb631d1c8ff7d98c8",
+      "signature": "e8695b6597634302d2c69581209638cff7461e0e99728239ee31e9286b8f3aa7",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/employees/{id}": {
       "features": [
         "IDENTITY-EMPLOYEES"
       ],
-      "signature": "d12fae1164792e061bc7f933106a3b8700d82cbabe87a1f361fb184ededa8687",
+      "signature": "5a7817c6ef0d93ba3b8d2bfbf229832683631150aaaaaf462e34481e4ffc6a24",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/roles": {
       "features": [
         "IDENTITY-EMPLOYEES"
       ],
-      "signature": "9d1cb466caafbe04c4eb54cdc6368c28d73ead3eb0bf8952b688ce35e3909815",
+      "signature": "44cf52a8e2a2c7a84405174175eebd4f47088d58d84542ef92ac6870ed0a49f7",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/employees/{id}/sessions/revoke": {
       "features": [
         "IDENTITY-SESSIONS"
       ],
-      "signature": "a28815824eb7f98eb301a780182569d41a25efc9db1491a8733079197788cd5d",
+      "signature": "f676b8933b7f2be4141d7ed3caa1dd1b4b8fa7c0df73c8393710462dfecb9f0d",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/employees/{id}/history": {
       "features": [
         "IDENTITY-AUDIT"
       ],
-      "signature": "a1912d4233102153bb3d1670f2d2aa7e7e39de814d4fb3c7a226780bfd099325",
+      "signature": "80dc8100c3bf45769a69e36f9fb52be7575e98eeb23997c87f75d143a9d3e85f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/configuration-schema": {
@@ -19971,7 +20291,7 @@
         "CONFIG-PROVIDER",
         "CONFIG-EXECUTION_POLICY"
       ],
-      "signature": "11de7be5cddacf6a8a05f540688fe870ca3f92e0ada3ccc503e3063fca4a10d7",
+      "signature": "90428a6c1846f9d89b9c4bf60e3c43ea6d59e9df7bb60d1ade70524eb958e309",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/configurations": {
@@ -19984,7 +20304,7 @@
         "CONFIG-PROVIDER",
         "CONFIG-EXECUTION_POLICY"
       ],
-      "signature": "07840f384b7b2a591876647e1e74161e7fb28963e71003253d91c8df913cef89",
+      "signature": "a7aab01e8e48a7133304bbe7ed57887fecc9864d0ecb8e69c4caf4d3dbcb09a2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/configurations": {
@@ -19998,14 +20318,14 @@
         "CONFIG-EXECUTION_POLICY",
         "SETTINGS-GLOBAL"
       ],
-      "signature": "075e6818ed9205ae96b53e191ae1ffd67b07886e2e8a437c982a0486affdc920",
+      "signature": "139fb10640b37be07dc47d487b4c30fd0ac9ac29426b5da47b410c5479025ecf",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/configurations/batch": {
       "features": [
         "CONFIG-BATCH"
       ],
-      "signature": "ceb7a5d3ae2d4a039d9b37a47848524515311642a041c4df9e97c75867ed19d4",
+      "signature": "8dd9cc3dddffd840c6e097cdab79cf8bcc21d5b33561e16bbf9decd8447aa522",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/configurations/{id}": {
@@ -20018,7 +20338,7 @@
         "CONFIG-PROVIDER",
         "CONFIG-EXECUTION_POLICY"
       ],
-      "signature": "c06b112fdbc860dcdf5106e00a381c7e1242ea6cb5c681e6ee3f396c4acb4d4d",
+      "signature": "96596f305f55dfe1ee56e58c755503887faa8ee4bd01e60e4f0f8d9be3831e11",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/configurations/{id}": {
@@ -20031,63 +20351,63 @@
         "CONFIG-PROVIDER",
         "CONFIG-EXECUTION_POLICY"
       ],
-      "signature": "0fd5aaabf4923db416c99757dd8fd2e1d0c5df9598ced6ea4a96245b000fe478",
+      "signature": "4402f262fad38f71f8d1ff527705a47ec13ccb190080f19831ed8776644f1190",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/configurations/{id}/history": {
       "features": [
         "CONFIG-REVISION"
       ],
-      "signature": "3266a88e2fd59785129e3f006882eec0282f65c030fa27a576613f339eb4579d",
+      "signature": "86851ab397e3976cce0d2ab5bac83cc0539f9d8a894a30ae0eef190e5691931e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/configurations/{id}/activation": {
       "features": [
         "CONFIG-REVISION"
       ],
-      "signature": "24b9af0da409ee5e7c9fcb920f450dddffdac6cd703014f52e5a29f3cfddbfeb",
+      "signature": "20575139807ee353299c9f8dba0ff20a649a6b28b4ffb0982c7a831ca30a6324",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/authorization-requests": {
       "features": [
         "AUTH-REQUEST"
       ],
-      "signature": "257348aa531fc3b3fd9f9a9a957760dff144b9d6deb3227f612b0f5e2556da1f",
+      "signature": "de97bc082f49c7260a2ff42541e702d9510ac611ca076eb2acdddb42fa02a71b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/authorization-requests": {
       "features": [
         "AUTH-REQUEST"
       ],
-      "signature": "8bd68b57d606d9d296beca3dcbd95306633744b3cc4228912e7cc73ca6319fe3",
+      "signature": "3e8b952196fa38a245360cfd8254417372c23a1a9680fd5933881d24e9fbd01a",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/authorization-requests/{id}": {
       "features": [
         "AUTH-REQUEST"
       ],
-      "signature": "dfbbcf39dd981227b6b06dd8f3ac811306ef4a58a96b50ad6c8632574ca32ea6",
+      "signature": "49612c2850b71a879b7acf95e7f4589b11820f4286bb2bf945fb9dd685abb938",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/authorization-requests/{id}/decision": {
       "features": [
         "AUTH-DECIDE"
       ],
-      "signature": "89432318cedd4bff03da83a5542439ce383e166bdc52464dc8c4df2f53394239",
+      "signature": "0e0a545a91bcdc049b87d79927e218e1bd9f0ed4af65cd3a444054821332bed7",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/authorization-requests/{id}/history": {
       "features": [
         "AUTH-DECIDE"
       ],
-      "signature": "f91e2a68eca3b2b2377bea76e2653a5429928d591cf28f5e6e21fa127ef4e8b2",
+      "signature": "a0405ea7bed7c22d73823e7e64b80de78e7482fb7d7bd38d58877b5b9a569b6a",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/authorizations": {
       "features": [
         "WORKER-AUTHORITY"
       ],
-      "signature": "223417abdb602ccfe188e8f1def713d45ad17ae635de22b555336642606af468",
+      "signature": "0fb233e30bcde052179eeb4d77defa4e80c636c96cb796a84bb965a67cc98320",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/exports": {
@@ -20096,56 +20416,56 @@
         "EXPORT-SALES",
         "EXPORT-FILTERS"
       ],
-      "signature": "a28b343f400836887447cd616d9af9d488290117218fea8a88e6e221c99dc51d",
+      "signature": "f6e439084d89d3e9035815cbdbcbf3661bdcea4d3a331000e8c4e2c642c54ede",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports": {
       "features": [
         "EXPORT-HISTORY"
       ],
-      "signature": "c28210cf47969e6e9fa551fade852c423afb91b8ca93325454b73d330bff0bfd",
+      "signature": "860f41ae295dc8f70562424f6b233fe237d6f93cd9081d6e67a319a7cf789d98",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports/capabilities": {
       "features": [
         "EXPORT-REVIEW"
       ],
-      "signature": "d5db0ac8291f0b07fb1b761d0006306b7978bd5015ed4615fc9cf1702a834172",
+      "signature": "ceffaf4f8d2de71123bd3d21c3734900a04e84e2309b583ec667fd4f4257964d",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports/history": {
       "features": [
         "EXPORT-HISTORY"
       ],
-      "signature": "0a53d1e6baeda0090552cd8a4722cb430cf9c920a37f786977d50f43403194fe",
+      "signature": "837abcb52e181c284deeb9dd53d264e430b5947740112177746135bf6ada933b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports/operations/{operation_id}": {
       "features": [
         "EXPORT-RECEIPT"
       ],
-      "signature": "64b619524fc6c0993200224bfeb5451b132024f7490b4758ec73993af819ffb9",
+      "signature": "a917d39bda9a93c1e5cb214bc01f5e8756ac562ef2c354c56d9b771d3a107d66",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports/{id}": {
       "features": [
         "EXPORT-HISTORY"
       ],
-      "signature": "b854c6efe5b3106cb2bbe9c03fedca945e3a48a9cc9f6f768f0158598b5b855f",
+      "signature": "33d73992dc203be327b0a7c29c54533057538a1efcd711aef429ce17a6e49c7e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports/{id}/history": {
       "features": [
         "EXPORT-HISTORY"
       ],
-      "signature": "e98115ecdc0219ed75c23a40ca09f53147668ddb549828e5418d8b343228cf9e",
+      "signature": "4c67e8cd2bd06a4e391d04a4235c7d8a3fd8837adf9f619650c013a9fc79ffe2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/exports/{id}/download": {
       "features": [
         "EXPORT-DOWNLOAD"
       ],
-      "signature": "992a0aa9344b03cf33236414524c1a03945ad40c52d2f9554dc1d1f3ba4d7cbb",
+      "signature": "937d4a2f639f95d69b6ddfb46fd49855e5cf0db5b727394445ba9cfd47bb4f09",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/notifications": {
@@ -20153,161 +20473,161 @@
         "NOTIFY-INBOX",
         "HOME-SUMMARY"
       ],
-      "signature": "dd9800f72cdb39a1af1158c7296f6fce45eb49781954050b3655cf8484d88298",
+      "signature": "8df4314832d93d112fb6caa0f5d097e67020e1a3016e118bbaa622574643f961",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/notifications/{id}/read": {
       "features": [
         "NOTIFY-INBOX"
       ],
-      "signature": "db04c4140269c301f65a62cc8425f46394e12d0a0a1d8ea87a252610911225c5",
+      "signature": "905d5074f09537d1d24f917bf93bb69c180de598f8e37107eecac5dee1df2f2e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/audit": {
       "features": [
         "AUDIT-GLOBAL"
       ],
-      "signature": "78f423e3ac5e3152d91b0d35fdd97ac265ad8d6aa2872d8402ccdf34bceeb3a1",
+      "signature": "e7c7dcd9be9f806e0e8d2ff888bb4e4984ee730158a7210fb30670161dffad58",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/publications": {
       "features": [
         "AUTH-DRAFT"
       ],
-      "signature": "a4e3494d3e2a427a397ad57f8180c4202f334afa00ba180dd2fe5500a0602c5c",
+      "signature": "b0a8d8050074b354285c18b47bac9b33a22ff8a6a8ded0e9d7666f0eea862d1b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/publications/{id}": {
       "features": [
         "AUTH-DRAFT"
       ],
-      "signature": "1d9b2b075da8003082d7457be2cfa5104590d9e52c5a0ed7eb42d2de963fb596",
+      "signature": "16ffa2a2cdcb71765f495452ea083e3726ca3570a3facf36f45d025345d9fcf2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/publications/{id}/diff": {
       "features": [
         "AUTH-DRAFT"
       ],
-      "signature": "a4ab540f7569106d0180d70d735db1e9d563c851ee6a9ee8ca6cb6799ae8bf1c",
+      "signature": "715f4db23078e3b3b2c7e85e51e77c4ec7bd59ecd4f924c8cc43000997eb3dc6",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/publications/{id}/history": {
       "features": [
         "AUTH-DRAFT"
       ],
-      "signature": "0548ccc74df708b044b06075b77e94e5d57a7c41d3fc5eebe8c7c822181dd6ef",
+      "signature": "ef5ec7a58b3dd46d226d990272d34de723a2ab44b3f91889bc83f169f3724bd1",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/publications/{id}/validate": {
       "features": [
         "AUTH-VALIDATE"
       ],
-      "signature": "fa4797c02e6c684b17a19a5469db2761b4b6eb995327350ac0273a0a4ac91e74",
+      "signature": "bd964b3cc710fc85d3a9ffbb357f6bc324386cdb00e5c1526c70ebb62518748b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/publications/{id}/decision": {
       "features": [
         "AUTH-DECISION"
       ],
-      "signature": "bfb09690b6de2170ae050127b160e3ff04c4a33755377cb107938076e1b074f0",
+      "signature": "cf96fdce2f6cd1a2e23f81a6f2e4a9ba290f2030ff5b224de8565c98610b291e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/publications/{id}/publish": {
       "features": [
         "AUTH-PUBLISH"
       ],
-      "signature": "76717fc7512e517c07d31fbcbcfb1c37861e17f75eadbc1b6d245621a8732666",
+      "signature": "e1b05bb2cef9352292512916fe743b85b2616fc1fe1d711c76f179cb1bee3ced",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/publications/{id}/reconcile": {
       "features": [
         "AUTH-PUBLISH"
       ],
-      "signature": "eaae57697a9ee44939f9bf4208381e28d05af72a5884e5e67006c977fe680578",
+      "signature": "f459efb616e6e135b42aff452b355db96d69f8164b2f24b05d90f2983bdc37d0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/publications/{id}/handoff": {
       "features": [
         "AUTH-PUBLISH"
       ],
-      "signature": "d457cdb2bc88c5fe37561a26529c2840775495f163c5ca4ebefa4d2de6670eed",
+      "signature": "19c0d56001bbc324fbe089ae9e7ee3b596402053915cbc5851482ca18f67280c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/oidc/start": {
       "features": [
         "IDENTITY-OIDC"
       ],
-      "signature": "1dac89cbbc59c0934870dfe51ba73ff4dbd39a8deece06f347f0f771da6263c8",
+      "signature": "de4818604334ee07fffbe2b22ab498a73d2302889a21bc3bfb6c5756a0156077",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/oidc/callback": {
       "features": [
         "IDENTITY-OIDC"
       ],
-      "signature": "922b28c646d5431ebd7db98459833f4be3661ea929bf69fcebef61c3f435c4fc",
+      "signature": "91615cae787953637f3f0370dd72850bb1c3a0bb19de6e0c1b7f5fa1e2721b5b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/wecom/start": {
       "features": [
         "IDENTITY-WECOM"
       ],
-      "signature": "68b74c639d6e6a34ad7f50df2e06801a9f10bef7549fefb7a4ee1c96f416f73b",
+      "signature": "7c0e0c7b2a63eb7fcd631f96da6fc7d4a24d64769fa6c27f0222e908a5a8053a",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/auth/wecom/callback": {
       "features": [
         "IDENTITY-WECOM"
       ],
-      "signature": "07d43e678a85971696d82e2bcc48f208285e6ecf104b95a4c8843ac856576ad7",
+      "signature": "7dcf23279955a157dfe5705e8bfcf9f6f34befae34789be6952150b1c82b92d0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/auth/wecom/callback": {
       "features": [
         "IDENTITY-WECOM"
       ],
-      "signature": "2afc725968a342519d826f1f019bc26977a85248453585af7e71d60305d313f0",
+      "signature": "8c9875406025fe352aa92da49e6735ac7e52653efea9c49397b693bc955b45fd",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/configurations/operations/{operation_id}": {
       "features": [
         "CONFIG-RECEIPT"
       ],
-      "signature": "dba9e8ab0c5c186954168dc6420cf356b85c2f6c47f1c819a6c6c307d58799be",
+      "signature": "a6e557033922d90fbfd10aed7373ff77c6719ffd6a7d35de6bed6e0e4d3fe1aa",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/publications": {
       "features": [
         "AUTH-DRAFT"
       ],
-      "signature": "049fae4ffee4a222a4b14176e1dc7436528d58a3d51a22febfa5d7044cf37fc8",
+      "signature": "c9eb9472698b013c421ec79622871e62dc8209fac102495d24b931194d6bf3f8",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/control-schema": {
       "features": [
         "CONTROL-RECEIPT"
       ],
-      "signature": "2167739c3c8a3c36a1eb246f553d797ca54c337e138e0b627e22eee47ca674e6",
+      "signature": "35f4dcb6ee05232b6e208e76b82923c24fd32f7accddbceb859d88584a17d65c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/operations/{operation_id}": {
       "features": [
         "CONTROL-RECEIPT"
       ],
-      "signature": "e0d1ef8ea79f79f37042c9586508c5c03c3e1076d59fd832778ede57548c1253",
+      "signature": "7de7277f49cd4ccbef3fb1e57b496f8933beed77cb8a41548ec544dc11a1a91c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/control-operations/{operation_id}": {
       "features": [
         "CONTROL-RECEIPT"
       ],
-      "signature": "c9f754f48a6fc2ce49652f16531ad101273ba81a4ae9739ed5502bba3e6c10a4",
+      "signature": "f73357ee272f9cf9d328a950dbce5cde4f6956c7da6b009692e587f15123dbfd",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/summary": {
       "features": [
         "HOME-SUMMARY"
       ],
-      "signature": "9336cdfbcf899cc47a028e8b970d6bf1a0c4b46dd3cd6eca7ab76a53286dd047",
+      "signature": "3e33b65f89523a9d2a4522cc2c2ac925a8b3b3d6c44ff273af066cd81e8a4791",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/providers": {
@@ -20316,21 +20636,21 @@
         "ROUTER-PLAN",
         "SETTINGS-GLOBAL"
       ],
-      "signature": "d318d04121ef1341198d15f5af0dfef3c2a1c4d0bc9d0cfc9c14003ffd9fc6d9",
+      "signature": "41078dcd1ed885717832cf390589a64cef1e3869189ae69dc2aaef42c302a360",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/preview": {
       "features": [
         "ROUTER-PLAN"
       ],
-      "signature": "9b54d4720ff0cab4ace0877fa8f442211119159483475ee6a73b446c9f44c099",
+      "signature": "2220eee1f877415acfee385a53ee120f5aea02fdc04df712c537781bc3507444",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/quality/{id}": {
       "features": [
         "QUALITY-READ"
       ],
-      "signature": "96ca148cc23007892d4cd6fde5ed680e5adcb4031d767b99732087af1c2da37c",
+      "signature": "35f63f03cbadb868c1e2b4da748f770546ac82aa67ca8afcbb154a86226304d0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/relationship-operations/{operation_id}": {
@@ -20338,21 +20658,21 @@
         "RELATION-PROPOSE",
         "CONTROL-RECEIPT"
       ],
-      "signature": "a039fdbcf7d12065e1119ac2f06c33eb357b6f1632053db9856b28c2186acb49",
+      "signature": "f9d64910c1cda151bf751505593f8192054b0080fdbb583e7c69e08087d7ae70",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/relationship-proposals": {
       "features": [
         "RELATION-PROPOSE"
       ],
-      "signature": "8ad0de53933c4e83da0741acce7c13f985eefb5f15238232f751f633b1962c2d",
+      "signature": "b13a2f5d7a5e03c6fe73af5f567c105306d1f36b36970939270f36e0dd584979",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/schema": {
       "features": [
         "CRM-CUSTOMER"
       ],
-      "signature": "15ac1d27d5ab96e04f086e7f73082e67f08eb72c89d8c73ba3538c8511fda711",
+      "signature": "06bb0e70dc1c1e28141801ae82f9400bbb5701e266e8a233f4afc2724b64787b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/employees": {
@@ -20361,42 +20681,42 @@
         "CRM-FOLLOW",
         "CRM-OPPS"
       ],
-      "signature": "506664f7e64f37a1ff163eb0d95343d4e9b239cc582ff6b6c59b8c61168cc065",
+      "signature": "0ed5e1c80d3d94eae2e9cb71db009a01200284d4e163ef24beafd5e7c74ee496",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/customers": {
       "features": [
         "CRM-CUSTOMER"
       ],
-      "signature": "cc1a0ab67ac62a923a66ea5d7c0526df5b4fef5a3716f832e8c4cbb23938fa9b",
+      "signature": "6c75bee49338ed6c80de247b67270b3d90cc84a341e5a3e8e95a42324371b791",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/customers": {
       "features": [
         "CRM-CUSTOMER"
       ],
-      "signature": "128a3755203fb505378ac02231c3d3db41c5676c19d87ff1861e2bbbe46f6a26",
+      "signature": "c8b183964987f2c101f0866784f8bc0bf131494fc456e10a2f2af507bc202b76",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/customers/{id}": {
       "features": [
         "CRM-CUSTOMER"
       ],
-      "signature": "880b09804d339ed74990dd2bc57f107f02d2aefb098bfb58842728c4d2886ddc",
+      "signature": "1c2707a681ca7e2cb1520811ccd590a281cf00451dcc3964b4690bb3898a59d0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/crm/customers/{id}": {
       "features": [
         "CRM-CUSTOMER"
       ],
-      "signature": "0f68c4c53a26ff5427aaecf63e193cc339289aace5a844c3118ba77368888163",
+      "signature": "c13c12091bbdbe585445f7ec601813dc07b73be352fae3604ac15926da8e6358",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/customers/{id}/history": {
       "features": [
         "CRM-HISTORY"
       ],
-      "signature": "120276948d1cece0c9bfea1a1b740a5d6aed0a087053122474e52a7d72eda5c6",
+      "signature": "038d411812c9715c173ab481686a31bf4a2abe741d57645acc8537a23e9d402e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/followups": {
@@ -20404,14 +20724,14 @@
         "CRM-FOLLOW",
         "HOME-SUMMARY"
       ],
-      "signature": "c7fc555325fbfaac010aad503c45aed41e3fc496559fad80f5337a5d24e5efac",
+      "signature": "0d929fac7b65e3b1e02c28ad4e5a2ac905d3245f1050e4db9c1f1fa4ccb5f88c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/followups": {
       "features": [
         "CRM-FOLLOW"
       ],
-      "signature": "d44b03a8a58c75c83876839932e50c0027fe5c2ec1a4ffd334fb8cfb949954e2",
+      "signature": "2dde48e77432d3024153dee1c4e564b835fb903cd63eab543a6d51621b7ef2b0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/opportunities": {
@@ -20419,35 +20739,35 @@
         "CRM-OPPS",
         "HOME-SUMMARY"
       ],
-      "signature": "a70e3eb31831849bfb7ff6ca89eba6463d861bdacd7f836678c1ee7c240fb8dd",
+      "signature": "846ea1344f0944f5c5d92df8b7cdd64b157f3e42c093c4d4bb48acde41a44ca2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/opportunities": {
       "features": [
         "CRM-OPPS"
       ],
-      "signature": "69a8007f2380ac08dd903b904927b0312c8cfd8560b4c54b2a01bdea8a9240b2",
+      "signature": "948aa94688a0d694458f81a258c572b6cb69fabf0cfd3cb170c42e12b3299174",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/opportunities/{id}": {
       "features": [
         "CRM-OPPS"
       ],
-      "signature": "d353a3c631753a4eef3dcec4307a48cde618015bc666f0fdbf2651779ffa1de8",
+      "signature": "b9b1277a5f62e56a4a4029532dc86439d32981c4534a10522d8a82a04ba89998",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/crm/opportunities/{id}": {
       "features": [
         "CRM-OPPS"
       ],
-      "signature": "dac3f737a2274d0649fa734fda64545922ef9703b82977b1eaffdc9885e8f81b",
+      "signature": "1d0ac57e0c891637ecb00d881b7febd62a8b251946d2120f4cef64ebc3697eec",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/opportunities/{id}/history": {
       "features": [
         "CRM-HISTORY"
       ],
-      "signature": "04a477a26e79533cc16a1f98fe890300da8cf39aa75b1a3e002f18b6698e70da",
+      "signature": "22ba3353a5791bac4f80b44a0920d44398ecf268160b7931177a8de47b6b512b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/stats": {
@@ -20455,28 +20775,28 @@
         "CRM-ANALYSIS",
         "HOME-SUMMARY"
       ],
-      "signature": "25fdba3a4854da874864b20d338d917199ca2cc2090a1e260992e20cff50665d",
+      "signature": "9fbf0d65079fecee87e028d5af67d0f9739be81e4797f7918c7304ec13ae4fa2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/exports": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "c55176110393da607843afabb164afff5a050136fb2884f5c06719cbec2bfaa7",
+      "signature": "a192b1a28a66b5f734bf91c9c70441508a672bc518432fef5d8a6214cf8e82aa",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/exports": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "d8b14cb5f57327f66c31d66bfef0241072748fe2a17639df3079b9775790350c",
+      "signature": "bddba62136a8000dd6962eaa3ed921a968899082caffa4ef85f2c1450d7dd2d3",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/exports/{id}": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "3349af51a13a2e9f78fe92c5649d648ff93c682675ebdf418eba4c42c704b714",
+      "signature": "857c992404ba1ac01326d0930ddfe2a0d39a9ebb768f18acc59e95df09b8b355",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/exports/{id}/history": {
@@ -20484,49 +20804,49 @@
         "CRM-EXPORT",
         "CRM-HISTORY"
       ],
-      "signature": "d853efce5a1369b191efe9b96df5fef1001517e1a1d54b4414a5afd90d68d336",
+      "signature": "34db3d145264675b4f364990457187db28c2be4ebf9c6cc23b76e347e1ad0529",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/exports/{id}/download": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "0aad25c6fb4072851809a664e0023f6e7c9c6c5710353f71e4004a5c1cc95973",
+      "signature": "df2810d83df1b6e37221ffbaf71e2334d2bfc60d3da4d168f5873931f77b13de",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/operations/{operation_id}": {
       "features": [
         "CRM-RECEIPT"
       ],
-      "signature": "f9f0757184cd936a38fff996d7ebd9e462c3cf611fa8d683c7998fd3dafa5a19",
+      "signature": "2b49e5c8b07c10c40b7ca08edd8bbfc5787660479a1333460f91d3dfc9c2aabd",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/crm/lead-links": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "35f5bafa521612ba822b80c9f5b1fa12436ce531a70f621b0fb41b37e53561f3",
+      "signature": "a1635793122b4651c62664e5dbeeb66dd92c9b66742398fec5a8e0db424f89c8",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/lead-links/preview": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "1724a207ac4900bd799ebfd03b99805b75cf703449a7383554720c741f5bd84f",
+      "signature": "53ad15effad434a033d5929da1a22b67dc9ba60a1a661dfc8a9a6f37d3b17612",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/lead-links": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "082f1c568f7d28ec755d4e4adba255eda0430417d8ed792340716a73f9781bac",
+      "signature": "03f6fb4e97f12a03166b6ba38dfbab2aaa2ba34dbfba38c7b1863a0db14af433",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/crm/lead-links/{id}/unlink": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "d8ae1b6f204d07a9ea5256799be54f26f1dabf4020f5afdbd6852934e4787742",
+      "signature": "6c153255c6ae1a91ff6e03cfe4c2d9671117c3b048b1ca89242330893ba11b0a",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/schema": {
@@ -20540,14 +20860,14 @@
         "MATERIAL-RESULTS",
         "MATERIAL-SUMMARY"
       ],
-      "signature": "8989c0c0f35d3bf14db7135d9c69f97c7cbe99b4dd3b6f4960c31abe5e036947",
+      "signature": "6194d3a0c75adc69ca8b401b12d947b406693381009ceef38ad0d317977f2b2b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/employees": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "00ecceef53b9aa2fe8028468d706587c135ff93c436f3e83d2b7503bc0be01e5",
+      "signature": "4d6c068bfa0502ce8487f18bad75badf5fa174cb4742dfabfc257c255d0eba92",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/stats": {
@@ -20555,56 +20875,56 @@
         "MATERIAL-SUMMARY",
         "HOME-SUMMARY"
       ],
-      "signature": "94ba83698bc26044ff4ac768b59eeeebaf1d3e2c3abab819a5d2028df1cab9b1",
+      "signature": "4ccca0846f85a16c3f68176591aa6237f859343166c39911a9f98fe5299d66f6",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/operations/{operation_id}": {
       "features": [
         "MATERIAL-RECEIPT"
       ],
-      "signature": "5ba2fadb9caf5eaf474a3bbe51965e33117a0d59f8f3d36769ad9e59fd4967f2",
+      "signature": "85030f00a6edc66cde8385872c91aa3cda00147ff4e7c60df6817f31408793f4",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/products": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "6e1d0be9632382d624836fde7cff5c879b3850e995c0f52853602e8d04905358",
+      "signature": "677ae11247200e5516a97f7f10125fd24c25056aff3b61c5b30caab273692338",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/products": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "52a52867d868c2eefa9c7abfd33f7e621df75bbcbf58f44058ddf17c9eac7dc0",
+      "signature": "d3c074210c001311f3c754ec4dd6df93cb24bdf7742d4fcb856b1c5b4ed45dae",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/products/{id}": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "dbb0827d983d62c6e5076611448942efb4b27b803a054598c4dde8fc56f307df",
+      "signature": "3238db5d5e4c746a3a3aa458a70b8129936663693835830a35001606562eba38",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/products/{id}": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "cdbf9888630a53738c914701f46428a63783917c7cf176b119b1a05173ea515f",
+      "signature": "bf5e193e3a6d19b65a08217f35c3caaa13bbc5ffc441427c4886b5b8cb013a4b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/products/{id}": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "66e17390c2553f8dfe778fe6d0257af89e3c15ad3201be483138ea12f506f223",
+      "signature": "a299d545c13feaf2437276de4a94b8b9c951538f4fd99a0545e2c658843f6d79",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/products/{id}/history": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "c53f147e5eed15c12a0747e50df0ca9583ba3a4c49a49595048ea8ee771d35c7",
+      "signature": "8e4a47437d2942c49a132bba1a2ed31a71873e81901c37487b4b9aa40aabc7de",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/projects": {
@@ -20612,210 +20932,210 @@
         "MATERIAL-PRODUCT",
         "HOME-SUMMARY"
       ],
-      "signature": "a65e548e7377d4e8a0728fde91f46fa749f41abf4314c2275767cc8aca46e47c",
+      "signature": "df7576f7fd131a382f58f0b467eabf50c4d4003604320de979475c7b9511c076",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/projects": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "afb730f90b4ec4bc18c0cb8720a93a343aa9351e5e03bed5888e86415ee67b96",
+      "signature": "dac655f7b858199cfa9eed38ea93fa83f3dae8792c6a1b23e7fe9a61b212d337",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/projects/{id}": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "488bce67fd9bbb05ac42cd545949bf1e042c8b7f1cf66d2059984c7e7e39ea0e",
+      "signature": "3029f258d42c6b6675fc8b5b27ff3e15ec8d6f04904b0ca059253a11b21422f0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/projects/{id}": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "128b12eb5056ae96b76ff00cdfe48c67dc5cc754449543c8e12a098bcbb14c6e",
+      "signature": "35f0313f193adb4d592870f9b33145bcc5d6d9221a3b1e9009873be20e86a7dc",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/projects/{id}": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "9128ceb2b44fe67c9be9659dfe714f3264bbf14fa8aa860cbe6573cd264e0579",
+      "signature": "c9c5b902c1d076081e16ae9a8e7db6ea379ed7023d68ac45bb682a33cee2a7ee",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/projects/{id}/history": {
       "features": [
         "MATERIAL-PRODUCT"
       ],
-      "signature": "0f41aec89f7523378fe46dcc5e7654dfef4c5b81e6d8d20f868e3122e760402a",
+      "signature": "cc673ada14f4abb9a969a0e3ca258f8fa2a370112bf191fd84f59ecfec9d3840",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/templates": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "8f40dc876f0230d3c779e6e0cab2692aea32bbb1e368c5af9821e45a2c107930",
+      "signature": "0edd0d7f6048bfbf6051f961e32a5b6f05025f2920b136116d18da7e357998b3",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/templates": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "18c52843e21727cde323ef19630eef642f438183c480558c518536552c3980d5",
+      "signature": "6a5cea20e613a0d3d46dbed141ca96633bd4ecb6f47812224a5264f3209ca82d",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/templates/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "0046f16266f1c59f91a459e3e8d8a006ef78568d2887f12d0cd4985944edc4a9",
+      "signature": "de732725a417d6ece49d56fb4a65264e5abb42a0ed5d57eb9c2f14859943bcff",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/templates/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "74f71075a93dfe7dec3c58204bd66c0dee2bd62b2b7eac16e257869c11a282ba",
+      "signature": "17ebd8b62436e9a5be70be8843063f1778da369714cf41ccc5ce5b6083c2e804",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/templates/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "370e0da8f828c8fef4e42b12933450dae2f396b99c4c07466da0d25f3a7311d1",
+      "signature": "4f73586763ebfe2a4868554cfb04b80f027cd18c479e6731307ae5c244158395",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/templates/{id}/history": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "da7c91f3de170517ae1185061e3bb9eb70fb6aa91a22f26ea2ff6836d212ff77",
+      "signature": "0b38de3f5e6f6d1a476d2aac992fa0cef8f4564b199678a3174c4d1119848fef",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/formulas": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "ec4c1481c661cd2dff3c0ed3489a392f0aaef8f11e888ee55b698b05d247df13",
+      "signature": "c404515b85ee468076506bffed2ad04d7947ce2f71a07a1b1fe9d28eb6509f9f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/formulas": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "cd1e28b30f0cb541457e0e16fece04eceb4e1b03298bc78b4da32d0fdf6d297e",
+      "signature": "2fe9ce9471cf2fd9e265e773d11b7f8bd5a3b6f1e7ba25a626b31f320e9fd300",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/formulas/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "c0b4ef8bcfa941d73a5299e3d78f87c774e3d1405f97fb6e61b24e35c03a7952",
+      "signature": "31b865f6d3bb933581eec4af9bf9ceb4c0c43e12cab9715bc33aa981858a117b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/formulas/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "0802a9f9991a8cc339edca6964f15b314cdab609e2aaacf8382c55a04aeec4ea",
+      "signature": "d1c2c3515a1c2a9a46f9c250aca4464d65f2be6a6924493ab7f2f9ef3bc374bc",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/formulas/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "a26c7f2a26a04269108a8903ad91aeb25e7b81774ac887ba54e7e8717bc91f6d",
+      "signature": "271d69a8524e19ac16f7a4138774f4be9a5680ccde6f37fe81060b7579513189",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/formulas/{id}/history": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "0796ebe5706de70ccc1f696d928d8c12429bc686a2e0a3b0c02d48fb7ef1bee3",
+      "signature": "37d45960b0a12aab062f1e03f86b19d88fec0e5e17a7b73a5f6b1f0a62358446",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/trials": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "b24a5c0555bce4438e9bc3555f23fa9791fb4a1b0e47250f2f94d200fca28833",
+      "signature": "a6e20d321b77df5fa9d0cad9b63d3200dab86cb92b7ad595abaf21b2a66c9b08",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/trials": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "7dd995a74b64c4f3e47f9f4d09b727943da98896f1e9f23b4cd5547f421ae3ef",
+      "signature": "f041d7d913a803d2520ab799c77869428e4df205d7506a13cc51db66386ffee0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/trials/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "00860d1ac9878474961a68aeef73a6fac104b951761b1bbb4acc264d8de5fb3f",
+      "signature": "34799c7c8aa109bd28687185bc1bfa1d8a3f5ae2b8fb67723ebd61f19164bd2b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/trials/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "52e85cce17f18cff61239f1e2008d21badf5a1ff5a96ba32db92d538752269fa",
+      "signature": "c9825778284fd10b12f9e92203d4385b03bef5e82a97903820fc7af07fdaedc3",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/trials/{id}": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "11b29ba3f89ed192dbda5f5b0a4b750529e3c53c4ed864858425709d27c55fcc",
+      "signature": "9479ad0e45047df2bab6e815c3fd6aa4baf092b9ac1376c23b9aff2f3bcf1501",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/trials/{id}/history": {
       "features": [
         "MATERIAL-EXPERIMENT"
       ],
-      "signature": "c80afc99ec467b9283c4444c8969643481c429a66598708135b5ce8bd7da5bbc",
+      "signature": "5bc6b527045063b71604c2c4f4544f08d715e0297f7e284cfbb3643935a1f178",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/folders": {
       "features": [
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "06f6dfd63338936e5fa6368b72a5e2a22c59b15722300afdd51e2300607cb6ad",
+      "signature": "b050faa8cf6f972303efbfa85bbbbbbabb1c4c101bad7536546650ec7997c8a9",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/folders": {
       "features": [
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "aff37a335a72ff60d4ed7a750db721f58f9a18f0d1fd18c348133944927aad90",
+      "signature": "e6e2fdbb7a3230302842520c4ae99d74c29ceb21ea6181801b80ba4c53bebd20",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/folders/{id}": {
       "features": [
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "0e26171d743d38ce10fc75cf0fb016300928b0768d7bc02966fdfa61b2943ee6",
+      "signature": "f1054baa90adedebf4bad5cd51d7f37bac403adebb2c943f76331f39af9ee5dc",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/folders/{id}": {
       "features": [
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "6ed08a4bf68cb20303f1f2e18e3a772b81e409c1cf95c99b6da205c82d8af206",
+      "signature": "33041e759b36ca0bcc4cddcf985c5a3a1c8423dbc13259954150d931ce09c06c",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/folders/{id}": {
       "features": [
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "5b734df8dd9e0594bfd666d8f848edc192b849c1cfded41b736e5e9508222a33",
+      "signature": "a4c81f731cf722d9ad54370831b13778ba486fa167172e692ef9b83b01360822",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/folders/{id}/history": {
       "features": [
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "a8895d026ad9ee93f5e613340c445b3c986348ff1a4cb21b79614342fab000a3",
+      "signature": "555f9b6730103b2cfce4ea498d1f1495b85f40abb7a858934b4fdd84ff6f04a9",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/plans": {
@@ -20823,84 +21143,84 @@
         "MATERIAL-PLAN",
         "HOME-SUMMARY"
       ],
-      "signature": "6b08432153f397b0a0c62d50b9667cb8bfefa368225bcf13b2e4578c71d188a9",
+      "signature": "2698476a909188c928c74dea0cfa2fd69e96e7c944353595af0c041192930437",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/plans": {
       "features": [
         "MATERIAL-PLAN"
       ],
-      "signature": "0d29a3d8489b65430b6ea4fa382e5dd5214b116c15af4c551e53156a1003273e",
+      "signature": "2a66e09d81fe6dddec87d6040df049b9eda87766f5e265b9bb2654ea41f18ecd",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/plans/{id}": {
       "features": [
         "MATERIAL-PLAN"
       ],
-      "signature": "41c8b24ae6bcb11dc80ad9bf2320416f17cf59f9993671b27a59d41e56850f10",
+      "signature": "72f1e9979d2c6f372a391bb6130b0b3abbef1cbeca03888640160e7edde96a75",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/plans/{id}": {
       "features": [
         "MATERIAL-PLAN"
       ],
-      "signature": "37f8a835b878837318bcc84c118aba503f4a234fcaf042a4ed73126d4cb385d5",
+      "signature": "e1dfe5ab281559f2236b35c4455467332409ecada101491f83927dbde3408d5e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/plans/{id}": {
       "features": [
         "MATERIAL-PLAN"
       ],
-      "signature": "e696449c716f975944a8a303921582eb141e126553f8693b3720b4432d72ba9a",
+      "signature": "4749365d2458bf2c306e867d77e60c564c35f03607c448924885b913e50c30a6",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/plans/{id}/history": {
       "features": [
         "MATERIAL-PLAN"
       ],
-      "signature": "b4de3728bab043b0b76a1d137fb864a801a757b6c5da4e55b4c2515cd0337331",
+      "signature": "858ce702117b08a12938fe5c05ab36a5ccdae41dc5e5a8c96e26df4ece9a29e6",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/results": {
       "features": [
         "MATERIAL-RESULTS"
       ],
-      "signature": "8422dc83145e1f2b3ef99844bdc4b6ba0d1f8889acb9e59ff91e3acc81813650",
+      "signature": "ac7291dff721d7422f96e4215c54bdaf8d23d2fbcbae380d00d380b785ce9f9f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/results": {
       "features": [
         "MATERIAL-RESULTS"
       ],
-      "signature": "677b03a401db5a0ad454be385b46f433665163cb2156c9307c817a16348741eb",
+      "signature": "d2c405b78ab14a9ae530dffbf5ce5f08f9dace3b1a96e15441e105f7f43fb5e1",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/results/{id}": {
       "features": [
         "MATERIAL-RESULTS"
       ],
-      "signature": "38b7e50be7ec58422f36e401a69ad52a05f1f0f2d96c952c7820bfd3c0598b49",
+      "signature": "0a8bbe7f9e8d4553e710c6c46e7fed9ab00d39504767336a3bcc403054680976",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/results/{id}": {
       "features": [
         "MATERIAL-RESULTS"
       ],
-      "signature": "4def3733838d8a67559e5af7393eb3cf4218939d7d969464fa703a679aab09f0",
+      "signature": "6d65f94633690b61c24fed885daf4fbba77f29a2dd5ab7b76e89f0e5128ec70b",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/results/{id}": {
       "features": [
         "MATERIAL-RESULTS"
       ],
-      "signature": "93ab9530666c3b743f8aacdf5758cf92ee43969cfc54b5e3bb12fb7c8e90e9f9",
+      "signature": "74773820524fe9efc6340226b9ec0a44aac7364146e4185695852e7ea4ca16cd",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/results/{id}/history": {
       "features": [
         "MATERIAL-RESULTS"
       ],
-      "signature": "ce538e703b802998f7b90885bf34921ffb599da2020ba55ed0b1091a788113fd",
+      "signature": "60638e633088e0a69d9554d4ce5752afeafb05cf5bab9aea98374ba9bf7d0bf0",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/files": {
@@ -20908,7 +21228,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "492173855c09b9af2abc7a53de9b45a07d452f008e4f12ef722163579005e388",
+      "signature": "319829a003e782f53ef0be13249c26b379c746f55ef3f1e6645524f504e8fb4e",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/files": {
@@ -20916,7 +21236,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "8e74dc331c50653b822d08ad639b4667c07e13fedda4a5522442bdbd9e6355b4",
+      "signature": "ccc051be035461178850ef70014fd7e50b15cc6139446ffc692924dc2410cc7d",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/files/{id}": {
@@ -20924,7 +21244,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "735c99ded238673dbd5d8583256783abc2538f460ca1cee1325e58b5c9893fa2",
+      "signature": "2e239936c48253c8ef60acda6daf69b8b8e5536705ee0e8110d91837915e1889",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "PUT /v1/material/files/{id}": {
@@ -20932,7 +21252,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "29f6dd951631324852f606a789c6fc89cbc971c827846a0d143e126037faf1c6",
+      "signature": "6a056e73bf48697ffe6c043084830e0fc232e7e825f078bb59ac0f03b24296c5",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "DELETE /v1/material/files/{id}": {
@@ -20940,7 +21260,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "a8e78ce6755e121d32aa3b438d6f58a45bb91d284ba0349d16dbb567f8fa458b",
+      "signature": "9921546af504041134edebf2b7462061eaaa657bd5a425d317f250d8725318be",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/files/{id}/history": {
@@ -20948,7 +21268,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "373e773f6d443d6d79d458f2903f4e1c200b447da2d7ac2b3330a112c6236e6f",
+      "signature": "2966ac31108b3da510524bda73272c11cd138aa28a0e96bc19c5bf3a76634079",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/material/files/{id}/versions": {
@@ -20956,7 +21276,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "91eb31899456ecff2e02aeb50c907b6a5c46d293c3a97328d85f93b616ba5344",
+      "signature": "954355f8270fcc8da9c1816b493cf44d0e1e4735f726968b13dd92a623f4ce6f",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/material/files/{id}/download": {
@@ -20964,7 +21284,7 @@
         "MATERIAL-FILES",
         "MATERIAL-FILE-MANAGE"
       ],
-      "signature": "f966fc207fa2d675d3d706b6de2cf5f9ae714accfae6e8a8e31900c3535aabe1",
+      "signature": "82614f1643b0d458c434eda40fa201158ad1f2e340eaf8fe5a2e33ed6201f5c2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/me/operations/{operation_id}": {
@@ -20973,56 +21293,56 @@
         "IDENTITY-SESSIONS",
         "NOTIFY-INBOX"
       ],
-      "signature": "bd8536f64d81f9a08fd4d942eb7444fefad7b045b1b85bf93e43be9a6817ea87",
+      "signature": "6d7c88af49a83de800cf2f82e3d6ab7c434b8012be5e47bb72d3ca8fba789701",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/source-runs": {
       "features": [
         "SOURCE-DIAGNOSTICS"
       ],
-      "signature": "49cb9d4ec1e2161e0d3993f8e3c30211b74280c8b0b921f502568a0b0300afdc",
+      "signature": "e22baf1b10d70692106b76fc2d409f9ffcd3daafd1ead12f87f1032553661c74",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/source-usage": {
       "features": [
         "SOURCE-USAGE"
       ],
-      "signature": "d91ead4a029017bf5951c395a535da6afe8e89a8d3affb94d411116dc17f402b",
+      "signature": "c19bc7e4491fbdd748212d3c932fcfc4828ad720220942384e9b2394f9752d21",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/fields/{id}": {
       "features": [
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "9895cfcc8885d7ccff1d7ddd0ec515f3409cdb5340e9a3f7599270171349b49b",
+      "signature": "fbabc649855241dcd900c02b316f8ed283571ae3075bce3102407da4f9f8fd53",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/fields/{id}/operations/{operation_id}": {
       "features": [
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "3198b2130d4348d042ae895025b1cc2c8caa0fcbff3c986c9aef1e419c85f1eb",
+      "signature": "392ace46a49048811d3ed2a2fd2fca1831c23ca3f310eff8d912d4e2018f5fc1",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/fields/{id}/proposals": {
       "features": [
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "9a4555dd6f5073823605110a0eae66400f2d32b8860440ba10eb8e1fb0f7c87b",
+      "signature": "1e6b4e78574645121c19dbd013c14b30b3decc2eeeef66fe79e57bc100b2bb2a",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/fields/{id}/{evidence_id}/decisions": {
       "features": [
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "e82705ba1a21865d52ae4e57e29b8758b8e3b415fd6f2b816553d2fb1905cef5",
+      "signature": "08a738bce18db9fd438c4fe4ee41089ae99ee23d5d24a7029176661cd2d15443",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/fields/{id}/actions/{action_id}/undo": {
       "features": [
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "013212802d2bcf07ea91ec8ba321f29206704513a3dcdb184dd3aea9cd2b445b",
+      "signature": "4f7fbb5f08dbb439484fc087fa944e203b0ce920c71e663aee8a8b3a1fe021a4",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/compile": {
@@ -21030,7 +21350,7 @@
         "ROUTER-PLAN",
         "PLAN-EXECUTE"
       ],
-      "signature": "ee8eaa937dbd14ca9563114f34616e82f7f0cc4bf88b17939de166927313c4b9",
+      "signature": "c248e851af139ea332b74bf1835f713b0af73d75a6dccf2a42708148ac6f0ea8",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/compile-runs/{identity}": {
@@ -21039,56 +21359,56 @@
         "PLAN-EXECUTE",
         "WORKER-TEST-INGRESS"
       ],
-      "signature": "445d84273045337cc39b94eeb3e1a423dee43061d8f36ae1ce6135f7907645d4",
+      "signature": "ff42f0e7a2355d15b484decd9bb8c8e7f10effc23485b8594912b72322ab47fb",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/quality-profiles": {
       "features": [
         "QUALITY-PROFILE"
       ],
-      "signature": "d3fb4450bfa3b3388e4317c0c6124c163d64128325108a35d506a04f74b1091d",
+      "signature": "f606d3851aa3bcf9176fa1ed0db6ea715a627a2cf3b7ad2f7eadbff6cf8a2ad2",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/eteams-preview": {
       "features": [
         "ETEAMS-SYNC"
       ],
-      "signature": "fddd8d6a68a87195b94bc78b29376c06fbc6e6eff2da3d7c92c02bcb29b40d14",
+      "signature": "3946b4095a67fccb0955cd20c60ab761c7022b6b09941362e60f7755afbcb184",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/process-status": {
       "features": [
         "WORKER-HEALTH"
       ],
-      "signature": "eceb63e05d46ea05a9b3cddd44a3a08a5d44836cc8c2bcfd9bf3932b6ed861d6",
+      "signature": "7502d921e6dd7d56f8377238d91460e7eaa93c3cda42353a45e229fababf7dce",
       "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/retained-source": {
       "features": [
         "WORKER-RETAINED-INGRESS"
       ],
-      "signature": "1d9e6312c01ccf13ffa537e31cd75336eddfd68db109b7c7d8abbda29f04eb64",
+      "signature": "0f31361a8403368152e11b218e16c6cd11ec71e611a45b27054efc5b798216c2",
       "note": "Fixed metadata-only tasks_read/SG read; no source data or grant mutation. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/retained-sources": {
       "features": [
         "SOURCE-DIAGNOSTICS"
       ],
-      "signature": "f4675c50c9d73276e2c4fad07bd79ec687949eed7a7d66d6d7944a6faa2d13b4",
+      "signature": "46d0acb88f0c7ecbd78acb2452af8992b5175537d989fc098d608bdd074496b7",
       "note": "D9 fixed read, existing RBAC/country/rights; no raw source content/ingress/write/authority API. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/cross-source/{id}": {
       "features": [
         "LEAD-RELATION-READ"
       ],
-      "signature": "59ac87b5bacb16bb1df873ebc0c6c6a0e4e9b30823fe94bfe7ac33c77e4e163a",
+      "signature": "0700666cfefc6fe25c7da995ed0343c96918d10ff967c9682beffce27dcd82c7",
       "note": "D9 fixed read, existing RBAC/country/rights; no raw source content/ingress/write/authority API. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/osm-trial": {
       "features": [
         "SOURCE-SG-OSM-TRIAL"
       ],
-      "signature": "a57b2b01ef265da4c25fac7e783b186ab1f7cd05756f4dcda06aaa46f594a52b",
+      "signature": "84171b25903488ed2d58fb70572b6e270ec3a3025cedccdbd24f98f7450dba46",
       "note": "固定SG读取、tasks_read/401/403；不执行采集、不签发权限。旧195操作无契约变化。 D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/acra-reception": {
@@ -21096,7 +21416,7 @@
         "SOURCE-ACRA-RECEPTION",
         "SOURCE-ACRA-DATASTORE-CAPTURE"
       ],
-      "signature": "53c3cfd6de8e1d26e89bd2bec034433902ce28813aa0194787ddbf5a4d1afd13",
+      "signature": "d5aeb7446f37a94cbca1cfb7ec03480dfe45fecf68c53ff8c3d7b81ca26bab6c",
       "note": "SG/tasks_read/401/403/503; fixed read only, excludes path/capture upload or external execution. D14 adds fixed host diagnostics only; no new operation or executable endpoint. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/collection-control/catalog": {
@@ -21105,14 +21425,14 @@
         "COLLECT-STANDING-DELEGATION",
         "WORKER-EMERGENCY-STOP"
       ],
-      "signature": "69bfea46b4d04d037fec9ca4f4350ce7a7750a2030a97d526df5887cd5dbbe5a",
+      "signature": "c35774a674b1f582b1c5b4551f5a64247fa7fe71a40a383a1682c9b20853d837",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/collection-control/tasks": {
       "features": [
         "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "d305f06091f3019b8e415c5e6d3c0e50cb688f7ffb49adff928ceba18a0bde1d",
+      "signature": "3e21d490d14ee6c944aa3bd170daac28609d8548ebdddf2d16c93596417c518f",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/collection-control/tasks/{id}": {
@@ -21120,14 +21440,14 @@
         "COLLECT-MANUAL-TARGET",
         "WORKER-RUN-PAUSE"
       ],
-      "signature": "d3dbb0daee52711ff0a2a083fcf1836b42706189364f4ac77a6df039cdacf5a9",
+      "signature": "451ccd6f5ffd63642fac245a60c7c5dfb80ecfb7ae62b4cf25ea499f5c2b9c10",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/collection-control/tasks": {
       "features": [
         "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "e005c30310500590c6d627727840247cb792ad7ce9dd2488f2c44b3114f7a3de",
+      "signature": "32d8fe78629109a479692d3f699c65d1055c1023a6c518afbb9f6f7ffc01c994",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/collection-control/tasks/{id}/actions/{action}": {
@@ -21138,7 +21458,7 @@
         "WORKER-ENABLE",
         "WORKER-PAUSE"
       ],
-      "signature": "a55b79fe798c29a5f202376a0fc0fb9309a878090f1b58d66c620d1e62b46dee",
+      "signature": "50791a73f93505ef48d36ff93b87c60e64a9c4a914fbedfaf9895b443e4ce2c2",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/collection-control/operations/{key}": {
@@ -21148,63 +21468,63 @@
         "COLLECT-STANDING-DELEGATION",
         "WORKER-EMERGENCY-STOP"
       ],
-      "signature": "f3969a0ceaebec11598ce600657cf619e4a54781a6a7b4fd6feaa4e986cd3b17",
+      "signature": "390096c5211d3acb437ab7a8c89b683cb42cbf32d33a1d41d98222a4ad23d3c9",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/collection-control/grants": {
       "features": [
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "0f917eed6f439c9a73367761f4a216333d9ab409533e51373eeddace24ddc13f",
+      "signature": "824a3fbb62d3b8af9642539afda862f74d001b8a9a1ac4455b5975adbe873f6c",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/collection-control/grants/{id}/revoke": {
       "features": [
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "85af05498bc00afb7566caffa85bcc51e9cc281d7735dacfb42b9c5830d66304",
+      "signature": "7c2f50e5dec4c23598d07e4241d0c6e1cf5b84a57f218ebcd1da6debb75eb889",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/collection-control/emergency": {
       "features": [
         "WORKER-EMERGENCY-STOP"
       ],
-      "signature": "3ab6c92b72afb3df64be467ab72e5b04af9148b09e77428667c4071c1d6270ff",
+      "signature": "c69d26fba1b2c20432673c9562f2209e8fe3536d9deea8d4a80ce4e71088c507",
       "note": "D18 closed fixed operation; typed bodies/current employee scope, Idempotency/If-Match and durable original receipt; synthetic offline only; real Provider blocked. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/acra-csv/operations/{key}": {
       "features": [
         "SOURCE-ACRA-CSV"
       ],
-      "signature": "601060c324a08b671f975bcf172a8950dda824979ed2ffec15b8243f0f511f4b",
+      "signature": "bdcf7543a5f8549b3769ec3f4871c68a67caddf88da5d1e2898e932d12f3f54a",
       "note": "固定CSV操作；receive为有界text/csv及严格metadata头，current admin/SG先于body；GET无文件路径/执行。没有真实GET/封存/Worker自动授权。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/experience/acra-csv/receive": {
       "features": [
         "SOURCE-ACRA-CSV"
       ],
-      "signature": "c70fc1d7c537dd793485e0d7bd45dfd037fd9c849b1bfeb19234ed90d0b36f47",
+      "signature": "2eacd87f79b4d9ca882ac167c5b46025c3b85d9ddb2536eb95ebb27376fb779b",
       "note": "固定CSV操作；receive为有界text/csv及严格metadata头，current admin/SG先于body；GET无文件路径/执行。没有真实GET/封存/Worker自动授权。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/acra-csv/catalog": {
       "features": [
         "SOURCE-ACRA-CSV"
       ],
-      "signature": "0b6723c6c918ff3f3931f43f401d1d57260aecf358caed1c8e66a2a709229773",
+      "signature": "22d227aac87f8162885951e0ceaf0d877d69111dafa19d11ea3d367292a3c082",
       "note": "固定CSV操作；receive为有界text/csv及严格metadata头，current admin/SG先于body；GET无文件路径/执行。没有真实GET/封存/Worker自动授权。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/acra-csv/imports": {
       "features": [
         "SOURCE-ACRA-CSV"
       ],
-      "signature": "e68700f53dabceb29ccbb5a4c1ff9a5260ed31c9dc9c735fb8fb9feef38c3c9a",
+      "signature": "11bb8aa451aa546abfa1da942b98b4029c5d85b225301f50b67c9e3d75e5eb1b",
       "note": "固定CSV操作；receive为有界text/csv及严格metadata头，current admin/SG先于body；GET无文件路径/执行。没有真实GET/封存/Worker自动授权。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/experience/acra-csv/imports/{id}": {
       "features": [
         "SOURCE-ACRA-CSV"
       ],
-      "signature": "38f41e6e59020a4bdb5f93ea919443e1eb9ce75ccc1f786ab2b7c05d0ffec6d8",
+      "signature": "7351852a13976f2a969d2b5c02132590ffdc578e42ece046ef60c40d97216b56",
       "note": "固定CSV操作；receive为有界text/csv及严格metadata头，current admin/SG先于body；GET无文件路径/执行。没有真实GET/封存/Worker自动授权。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "POST /v1/owner/control": {
@@ -21212,14 +21532,14 @@
         "GOVERNANCE-SINGLE-OWNER",
         "SOURCE-ACRA-CSV"
       ],
-      "signature": "55495f829d5e7072a5046beded951a2a4e37fc5f6fd0c366e0a2edf4a3d3a9bf",
+      "signature": "21e1eae261a5130cf91c2b5c5a0fdf57e9407aeb0ed00890bc3c728d1a34aea7",
       "note": "固定原生HMAC通道；body内一次性挑战/操作ID/revision，真实证明不由Renderer提供；旧211API签名不变。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/owner/desktop-status": {
       "features": [
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "454c082323fb8a587702262d7f928e7ed2cec3b764919ad5e6ee312298732858",
+      "signature": "2dcd6281127b07aed18bbf777b2daab5bea2c22bd2deea53aaedd688b96a2c3e",
       "note": "D26.5 已核对当前接线及隔离验收边界。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/desktop-budget": {
@@ -21227,7 +21547,7 @@
         "WORKER-BUDGET",
         "SOURCE-USAGE"
       ],
-      "signature": "746ccbd39dac7d2e6956ed110f1896d3c48767d3c01b1b31e058f02d4e69a6d0",
+      "signature": "d656480e0a44177b03378701e471d23b8fad9a9708fe8408683d1226e0c238c1",
       "note": "D26.5 已核对当前接线及隔离验收边界。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/worker/runs/{id}/execution-evidence": {
@@ -21237,11 +21557,11 @@
         "WORKER-LOGS",
         "WORKER-AUTHORITY"
       ],
-      "signature": "e23354b025065eb322785fd4d2bab12d34b615f50c15f891dc867844cffdce28",
+      "signature": "7538c699eea8566bad05496cf3ced4dfadc9f4ffa1cb6a5b86537a47d5df2b6b",
       "note": "D26.5 已核对当前接线及隔离验收边界。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/acra-candidates": {
-      "signature": "da70259e8ced226053b0d787b83ddd5d304d44d3a4c6cb38220c2751547f847d",
+      "signature": "d82814a8ff843a869892af13d0f0feac19c9e41528cf59572bdcdf64af4bcfe2",
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
@@ -21251,32 +21571,32 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "555398d88e1ce4c7dad1c8c1ca8c30590e732eb2e935030c7b9914c0040835c9",
+      "signature": "c43fe2a320667da36d9a053adafd5e474749748dce20eeae6a66f70edcd67d11",
       "note": "Fixed isolated ACRA C route; Owner session required for writes, no collection or promotion."
     },
     "GET /v1/acra-candidates/{id}/review/{operation}": {
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "13eebfb29e4615dcd9b684bd49ab70f5b7a3b34044389ae57ac9b04932c3c8c3",
+      "signature": "d846c47e422949acbe78ba88e8a006282ded8c49045ad5f9c95aa45c93878612",
       "note": "Fixed isolated ACRA C route; Owner session required for writes, no collection or promotion."
     },
     "POST /v1/acra-candidates/retention/cleanup": {
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "59e11441997928e4f657d1f108ea85371ce5a65475d2683b9e175200087e78a8",
+      "signature": "e2dbc659c69715958b7a0945a0b4299819617727c8650ff76105cbf9d3cbe6c6",
       "note": "Fixed isolated ACRA C route; Owner session required for writes, no collection or promotion."
     },
     "POST /v1/acra-candidates/{id}/review": {
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "f70454706f6cf90d664a585eb468ee49596af299a5c9bbb0bc09aaded6f08e15",
+      "signature": "0787bd886d9f47d409a566f255866c814a54d27ac99fd51461eed160e6766b5b",
       "note": "Fixed isolated ACRA C route; Owner session required for writes, no collection or promotion."
     },
     "GET /v1/acra-batches/catalog": {
-      "signature": "2d4b5c38552595a15d2a1719a7d8fb32543c6f69adf17c0a0a76af46329519ad",
+      "signature": "f4b537649764f1a6f7b2f00fd28ed441f4f4d1c68ca16a3fd268e830caa34a4c",
       "features": [
         "ACRA-BATCH",
         "SOURCE-ACRA"
@@ -21284,7 +21604,7 @@
       "note": "Only public collection profiles and verified SSIC classification mappings."
     },
     "GET /v1/acra-batches/preview": {
-      "signature": "84e72b67e0fca884cc21001e286040cc51dbe1eb060ddde868de8b98e72ec610",
+      "signature": "d488ad9b41e38bbdd6d24aaba948adc670b430e5d4552a2c7af266343d00314f",
       "features": [
         "ACRA-BATCH",
         "WORKER-AUTHORITY"
@@ -21292,12 +21612,61 @@
       "note": "Read-only planning, exact per-dataset rights review and local budget observation."
     },
     "GET /v1/acra-batches/status": {
-      "signature": "9dbdf23abc66c29886a3609331dd5ddc808397e857e91dcdbbab515ca35f05c4",
+      "signature": "87fb9aba865e7edc06150cd2bf8fbedc6c0cc1701f47f3e67ce87e9a12f20b2b",
       "features": [
         "ACRA-BATCH",
         "WORKER-AUTHORITY"
       ],
       "note": "Verified Owner reads durable batch and shared usage status without invoking the provider."
+    },
+    "GET /v1/lead-fusion": {
+      "features": [
+        "LEAD-FUSION"
+      ],
+      "signature": "a14689a65c5a45a10613560d727e30fa34346fdbc51ec471fb50017ada722194",
+      "note": "Scoped local API; no ambient authority."
+    },
+    "GET /v1/lead-fusion/{id}": {
+      "features": [
+        "LEAD-FUSION"
+      ],
+      "signature": "0990ba7ede211e5c476a0499e7cc4e426cb3419b728f6152381b2b60882dda83",
+      "note": "Scoped local API; no ambient authority."
+    },
+    "GET /v1/formal-leads": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "9eee0f49fc9d81114bfd94d316069135d8ef280e052bfe553d49b3bb0b9c3e23",
+      "note": "Scoped local API; no ambient authority."
+    },
+    "GET /v1/formal-leads/operations/{operation_id}": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "c60c7cf0e48926485e45aaec5f36c12654afb51c80d733ee455a1f404866f379",
+      "note": "Scoped local API; no ambient authority."
+    },
+    "GET /v1/formal-leads/{enterprise_id}/admission": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "cdb494163ccc1b10e8e832a773cb28075d55c40c8a4bbcf20090be3b0e1fe359",
+      "note": "Scoped local API; no ambient authority."
+    },
+    "GET /v1/formal-leads/{id}": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "a59dda66365135294a4a1efbe317c7a37885eb054dc8c2cad7ed64524bdc44be",
+      "note": "Scoped local API; no ambient authority."
+    },
+    "POST /v1/formal-leads/{enterprise_id}/admit": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "0f16efe627d4a0135fe7c19234d6311c9411ab2c4fe5089b78611e29a8a8121d",
+      "note": "Scoped local API; no ambient authority."
     }
   },
   "sources": {
@@ -21339,7 +21708,7 @@
         "WORKER-CHECKPOINT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "87809b0f31fdc17bff179dec220ff4b6153e79fab957817100d1d2a5e8c11fa0",
+      "signature": "dc4d167d9966fb53665cb7420d1cad472ef6b170c362f34344c7dc0a49c34590",
       "note": "安装三个只读投影，旧端点签名不变。"
     },
     "src/verdantrock_leads/api/auth.py": {
@@ -21888,7 +22257,7 @@
         "ACRA-BATCH",
         "SOURCE-ACRA"
       ],
-      "signature": "9a74e6a4955625b32a066f9b4d0835dce49405f842840926bf889dc67d1388b6",
+      "signature": "5e58793c8d177b9bdbf67a7b2374439dc229d276e982e22d296a924d0f2a68e8",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/lead_collection/service.py": {
@@ -22538,7 +22907,7 @@
         "LEAD-LIST",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "2bd6fbea8c6fa6cc0f9654fe08672ab1afb124270b8ea51ffb61a8b42f577215",
+      "signature": "6c43de198e05e127ad6f58976629e80502ad8538a39b892e14a1243130c0b0ee",
       "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: Original table/detail layout; labels distinguish new received origin from retained replay; synthetic branch remains test-only."
     },
     "desktop/src/api/ConnectedWorkerPage.tsx": {
@@ -22570,7 +22939,7 @@
         "MAP-QUERY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "9674e37ac3a83d1d26ee49228d71cddb1de4c4e4a7ee2080d3e8bc1f0191c16d",
+      "signature": "4e1087d69ea11bcb78200a1a3113ae5fc4f4c13b433ad8500e396dabb155223c",
       "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
     },
     "desktop/src/api/connection.tsx": {
@@ -22592,7 +22961,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "d13fad328b88a508e0f8a514ef94986494c85e96f50eaef08f334b7fe3bd9660",
+      "signature": "44e69b649a5b5c961442b73d1c1e086ad3281a4a7cd4fc881888f3ee5771f817",
       "note": "三个固定只读操作。"
     },
     "desktop/src/api/review-flow.ts": {
@@ -22904,7 +23273,7 @@
       "features": [
         "SHELL-NAV"
       ],
-      "signature": "903e6a03c15b3d93b510dc2428909e5d56b1166520e97f1fb30519e3d5da08f3",
+      "signature": "4def8143a12530575171b660e9a0ad41502fcd707a7a38acb5ad5236586a6116",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "desktop/src/pages/leads/LogsPage.tsx": {
@@ -23584,7 +23953,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "b87c9de0403a91008e29caf479e5e4fe07f3b8d47fe4855bb05a642d6dff682c",
+      "signature": "989f0168c6a92127c54817b0cc1089d6d54b7ed184779bb774e90a6dcfb48034",
       "note": "固定只读动作和预算维度，无 URL 参数入口。"
     },
     "desktop/src-tauri/src/main.rs": {
@@ -23677,7 +24046,7 @@
         "COVERAGE-GOVERNANCE",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "327cffeab518069711585cec553d11bd1a67516b0ad69f9df842564c05fd3ca4",
+      "signature": "a96ee0c00084c3615bc474438a8b2dab76cbe73d4aa37f344b4c7c83fda0460d",
       "note": "DOC-ARCHIVE-01：任务资料归档与原MD生成位置、只读文档门禁；无业务权限或数据结构变化。"
     },
     "scripts/m1_1_trial.py": {
@@ -24929,7 +25298,7 @@
         "CRM-HISTORY",
         "CRM-RECEIPT"
       ],
-      "signature": "8954deca2041145bf9cdc67f65428cfee57eba684dd90601ecc7d0fbaef32909",
+      "signature": "c6b674fbaf8799e55d35a21ddc06ded93ac4590039e71afb2368a4b62ec5915c",
       "note": " D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 D2最终可靠主体冲突补强逐项复核：source/target注册标识trim/casefold冲突及绕过另一可靠匹配选择空ID客户均拒绝identity_conflict；HTTP409，事务不留下关联/回执；正确匹配仍可显式关联。新增2后端测试，最终联合57通过；本轮原生16checks不涵盖此正向准入分支且未扩证。"
     },
     "src/verdantrock_leads/api/crm_routes.py": {
@@ -25789,7 +26158,7 @@
         "MAP-QUERY",
         "MAP-DISPLAY"
       ],
-      "signature": "b209ae2b9326dc63b94f85646537f0db7f4594240f2d0c13f5029a29c18869aa",
+      "signature": "d85eb7a3c692bf17b9a8b7e35d119e39f35e8b355ffa4133215af3956a028206",
       "note": "D6逐文件复核组 map：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
     },
     "desktop/src/api/field-flow.ts": {
@@ -25804,7 +26173,7 @@
         "MAP-QUERY",
         "MAP-DISPLAY"
       ],
-      "signature": "1a68e41a0d531e160e511b210cb4ee641b0b653169c8c40752e41c105bc46866",
+      "signature": "0c668c88a75784bd44d2a559ef7971f21ff94d97c6b8588258afe27b06beb5ee",
       "note": "D6逐文件复核组 map：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
     },
     "scripts/d6_environment.py": {
@@ -27065,7 +27434,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "945f44086091e879a3c1623610d966fca1eea82abf649e7967519a44ef2f991d",
+      "signature": "f60e1ffe6f3c3781061937b5faee4306d33f8ab084f5ac9b165d866d126ba667",
       "note": "Unflagged startup is SAFE_START; normal development Worker requires explicit opt-in."
     },
     "config/windows_dev.json": {
@@ -27073,7 +27442,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "242153bc3f9f9570ea40aa4ad34e536a7ae9f48713e5cb4e532ffcd4fd567778",
+      "signature": "d2ffd2c814f44cbbc6b1c3e5ab0d0ec0e80099eebf191b1028440026d2bfa1e3",
       "note": "Tracked relative test artifact location and SHA256 for the unified SAFE_START EXE."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -27547,7 +27916,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "4b3e114b3f93f049d38154dcd815fca88aa088986a64e6c2cc538900e857d19e"
+      "signature": "2bd12e591db0971d2f56089fe1e4d62ee4f166f7a7cc8a3e4863af27167ff04d"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -27681,7 +28050,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "143db9d1a1ee3afd487703740822e827939fcbbb0d32e97f633694ef78bed387",
+      "signature": "8724587d22c8eaf8c5220131d885a1a71354f88ed0d5426a87d51477e3bd4694",
       "note": "Owner-only candidate surface resolves the audited sidecar seal."
     },
     "src/verdantrock_leads/b2b_sources/acra/candidate_preflight.py": {
@@ -27890,6 +28259,96 @@
       ],
       "signature": "b2d6996d9fe6eaabfcce366023c5dafe48e137443e3abe1d92f818226b155c71",
       "note": "Reviewed OSS-01.5.4 DEV_LOCAL automation surface."
+    },
+    "config/lead_fusion_scoring.yaml": {
+      "features": [
+        "LEAD-FUSION"
+      ],
+      "signature": "21f1cee98b832be81bc87ad29853b093c97384a74a099d0f5c56f9b5364cdde4",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "desktop/src/api/FormalLeadPanel.tsx": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION",
+        "CRM-LEAD-LINK"
+      ],
+      "signature": "564f6cd320f244a9a3a8a52d52102bf76f8d2eb915d910de586d23298f4bc2e5",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "desktop/src/api/fusion-view.ts": {
+      "features": [
+        "LEAD-FUSION",
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "337e126169d1361c89b8988a154430bf68bc11b8c21de8ccc19b8c581c350531",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "desktop/src/api/place-map.css": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "52f79aefbb358425000da0577d76f8d43b8eeb3606a833dbfdd2ce49831f7e17",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "desktop/src/pages/leads/FusionMapPage.tsx": {
+      "features": [
+        "LEAD-FUSION",
+        "MAP-DISPLAY"
+      ],
+      "signature": "53ef6638a03ac15f10fc6ca5257f5581ffeecef6dfb7534ff9a7e8704f248d4e",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "desktop/src/pages/leads/fusion-map.css": {
+      "features": [
+        "LEAD-FUSION",
+        "MAP-DISPLAY"
+      ],
+      "signature": "a00e87393b287a438ec6428c8a230150b3d249b15cac59ed66761c4b6d2b6b71",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "src/verdantrock_leads/api/formal_lead_routes.py": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "71f6bce171f9d66bab8c801b9c94f1cfb6db32b7436686b66c93d9278f2261d0",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "src/verdantrock_leads/api/fusion_routes.py": {
+      "features": [
+        "LEAD-FUSION"
+      ],
+      "signature": "c428ac94fba03184590999b21ba403bbabb1418e53486453c95aa2f99965bf2e",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "src/verdantrock_leads/enrichment/fusion.py": {
+      "features": [
+        "LEAD-FUSION",
+        "ENRICH-FIELD-REVIEW"
+      ],
+      "signature": "70903dbd78b72370284ccfd10d35261f6cabf0db539c885e203d8834e015a00e",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "src/verdantrock_leads/lead_collection/formal_leads.py": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION",
+        "CRM-LEAD-LINK"
+      ],
+      "signature": "bc8221e609ab2b1a395f857aa86cdfefa082a1485bb275cb5738349148a885c6",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "src/verdantrock_leads/lead_collection/fusion.py": {
+      "features": [
+        "LEAD-FUSION"
+      ],
+      "signature": "d1630fcac536fbe304f04597b933922c6aca60896d57c8abdaf0a69c006b17e6",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+    },
+    "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
+      "features": [
+        "LEAD-FUSION"
+      ],
+      "signature": "6a54f2907c3cfea9139d3a3005dfd61355977c830a6fde86dd3ec8a6b474f39c",
+      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     }
   },
   "requirements": {
@@ -29631,7 +30090,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "f9a86c085a30eec2c6c22ca3e828d66b7c9a5c968e372b08f8bb0e994878ff8c",
+      "signature": "00618a072cc5c8019540a9fcbd218f09a1cdf82663b83ef77cb75e3dc3f82696",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -31967,6 +32426,19 @@
       ],
       "signature": "9913773669730b83114c615c8242ec807e6dbad3cde78fe426d4ace535727c94",
       "note": "Precise DEV_LOCAL authority, scheduling and targeted unresolved recovery. Production remains outside pilot."
+    },
+    "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "LEAD-FUSION",
+        "LEAD-FORMAL-ADMISSION",
+        "MAP-DISPLAY",
+        "LEAD-RELATION-READ",
+        "ENRICH-FIELD-REVIEW",
+        "CRM-LEAD-LINK",
+        "SOURCE-ACRA"
+      ],
+      "signature": "adf5bb8e8644002288b80f88dae4f13f520d4eea2dd260c5b0600f3522b8c163",
+      "note": "Owner-approved feature scope, isolated QA and actual DEV_LOCAL read-only checks."
     }
   },
   "cli": {
@@ -42557,5 +43029,8 @@
     "synthetic_targeted_tests": 18,
     "external_dual_requirement_preserved": true,
     "gate_relaxed": false
+  },
+  "approved_desktop_route_extensions": {
+    "/leads/map": "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
   }
 }

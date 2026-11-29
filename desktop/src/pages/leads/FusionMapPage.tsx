@@ -1,0 +1,174 @@
+import {useState, useMemo} from 'react';
+import {Link} from 'react-router-dom';
+import {ConnectionBar, ErrorNotice, useConnection, useRead} from '../../api/connection';
+import type {FusionFilters, FusionPage, FusionRow, FusionScore, FusionStatus} from '../../api/contracts';
+import {fusionStatusLabels, locationCoordinates, precisionLabels} from '../../api/fusion-view';
+import {PlaceMap, type DisplayPlace} from '../../api/PlaceMap';
+import {singaporeBounds, type MapBounds} from '../../api/place-map';
+import {Drawer} from '../../components/ui/Drawer';
+import {Tag} from '../../components/ui/Tag';
+import {FormalAdmissionPanel} from '../../api/FormalLeadPanel';
+import './fusion-map.css';
+
+type FilterForm = {mode:FusionFilters['mode']; text:string; region:string; industry:string;
+  status:FusionStatus|''; minValue:string; precision:string};
+
+const defaults: FilterForm = {mode:'registry_first', text:'', region:'', industry:'', status:'', minValue:'', precision:''};
+const pageSize = 30;
+const scoreLabels: Record<string, string> = {
+  industry: '行业相关性', industry_relevance: '行业相关性', product: '产品匹配度', product_fit: '产品匹配度',
+  products: '产品匹配度', information: '可用商业信息', recency: '信息时效',
+  registration: '官方登记身份', consistency: '多来源一致性', current: '证据时效',
+  operations: '经营活动', operation_evidence: '经营活动', commercial_fields: '商业信息',
+  completeness: '资料完整度', location: '经营场所', freshness: '信息时效',
+  official_identity: '官方身份', multi_source: '多来源一致性', website: '官网核实', provenance: '字段证据',
+};
+const scoreStateLabels: Record<string, string> = {
+  verified: '已核实', source_claim: '来源声明', unknown: '尚无信息', restricted: '受许可限制',
+  conflict: '资料冲突', not_relevant: '不符合',
+};
+const providerLabels: Record<string,string> = {
+  available:'有当前可用证据', no_current_observations:'当前无可用登记观察',
+  no_current_authorized_places:'当前无获准显示的地点', no_current_verified_site:'当前无可核验的获准官网',
+  unavailable:'来源存储暂不可读取',
+};
+
+function ScoreCard({label, value}: {label:string; value:FusionScore}) {
+  return <section className="card fusion-score">
+    <h3>{label}</h3><p><strong>{value.score}</strong> / {value.maximum}</p>
+    <ul>{value.dimensions.map(dimension => <li key={dimension.key}>
+      <span>{scoreLabels[dimension.key] || dimension.key}</span>
+      <span>{dimension.points === null ? '—' : `${dimension.points}/${dimension.maximum}`} · {scoreStateLabels[dimension.state] || dimension.state}</span>
+    </li>)}</ul>
+    <small>规则版本 {value.ruleset}</small>
+  </section>;
+}
+
+function FusionDetail({id, onClose}: {id: string; onClose: () => void}) {
+  const detail = useRead<FusionRow>({operation:'lead_fusion_detail', id}, 10000);
+  const row = detail.data;
+  return <Drawer open title={row?.name || '企业详情'} onClose={onClose} width={620}>
+    <ErrorNotice error={detail.error}/>
+    {detail.loading && <p role="status">正在读取企业证据…</p>}
+    {row && <div className="fusion-detail">
+      <div className="toolbar">
+        <Tag tone={row.status === 'conflict' ? 'danger' : 'neutral'}>{fusionStatusLabels[row.status]}</Tag>
+        {row.synthetic && <Tag tone="warning">隔离测试记录</Tag>}
+        <button className="btn btn--sm" onClick={detail.refresh}>刷新权限与证据</button>
+      </div>
+      <dl className="kv">
+        <dt>国家和地区</dt><dd>{row.country_code} · {row.region || '地区未知'}</dd>
+        <dt>登记或已核实行业</dt><dd>{row.industries.join('、') || '待补充'}</dd>
+        <dt>潜在适用产品</dt><dd>{row.products.join('、') || '待评估'}</dd>
+        <dt>企业官网</dt><dd>{row.website || '未取得获准官网'}</dd>
+      </dl>
+      <div className="fusion-detail__scores">
+        <ScoreCard label="商业价值" value={row.value}/>
+        <ScoreCard label="数据可信度" value={row.confidence}/>
+      </div>
+      <section><h3>经营场所</h3>
+        {row.locations.length ? <ul className="fusion-detail__locations">{row.locations.map(location => <li key={location.id}>
+          <strong>{location.name}</strong>
+          <p>{precisionLabels[location.precision] || location.precision}{location.region && ` · ${location.region}`}</p>
+          {locationCoordinates(location) && <p>经度 {location.longitude} · 纬度 {location.latitude}</p>}
+          <p>{location.attribution || location.provider}</p>
+        </li>)}</ul> : <p>尚未取得获准经营场所。</p>}
+      </section>
+      <section><h3>来源观察</h3>
+        {row.source_observations.length ? <ul className="fusion-detail__locations">{row.source_observations.map(observation => <li key={observation.provider + ':' + observation.id}>
+          <strong>{observation.attribution || observation.provider}</strong>
+          {observation.version && <p>观察版本 {observation.version}</p>}
+        </li>)}</ul> : <p>未返回可显示来源观察。</p>}
+      </section>
+      {row.enterprise_id && <FormalAdmissionPanel key={row.enterprise_id} enterpriseId={row.enterprise_id}/>}
+      {row.lead_id && <Link className="btn" to={`/leads/database?lead=${encodeURIComponent(row.lead_id)}`}>查看线索及复核</Link>}
+    </div>}
+  </Drawer>;
+}
+
+function MapSession() {
+  const connection = useConnection();
+  const [filters, setFilters] = useState(defaults);
+  const [applied, setApplied] = useState(defaults);
+  const [bounds, setBounds] = useState<MapBounds | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState<string|null>(null);
+  const allowed = !!connection.session?.countries.includes('SG') && !connection.error;
+  const request: FusionFilters = {
+    country_code:'SG', mode:applied.mode, text:applied.text.trim() || undefined,
+    region:applied.region.trim() || undefined, industry:applied.industry.trim() || undefined,
+    status:applied.status || undefined, min_value:applied.minValue === '' ? undefined : Number(applied.minValue),
+    location_precision:applied.precision || undefined, bbox:bounds?.map(value => value.toFixed(6)).join(','),
+    limit:pageSize, offset,
+  };
+  const page = useRead<FusionPage>(allowed ? {operation:'lead_fusion', ...request} : null, 15000);
+  const locations = useMemo(() => (page.data?.items || []).flatMap(row => row.locations.flatMap((location): DisplayPlace[] => {
+    const coordinates = locationCoordinates(location);
+    return coordinates ? [{id:row.id + ':' + location.id, ownerId:row.id, name:location.name,
+      coordinates, attribution:location.attribution || location.provider,
+      precision:precisionLabels[location.precision] || location.precision}] : [];
+  })), [page.data]);
+
+  return <div className="page" data-live-page="lead-fusion">
+    <header className="page__header">
+      <div><h1 className="page__title">企业地图</h1><p className="page__subtitle">对照登记与经营场所，查看来源证据和企业评分</p></div>
+      <Link className="btn" to="/leads/database?scope=formal">正式线索</Link>
+    </header>
+    <ConnectionBar/>
+    <ErrorNotice error={page.error}/>
+    {!connection.checking && !allowed && <p role="status">当前会话不可读取新加坡企业资料。</p>}
+    <form className="fusion-filters" aria-label="企业地图筛选" onSubmit={event => {
+      event.preventDefault();
+      setApplied(filters);
+      setOffset(0);
+      setSelected(null);
+      page.refresh();
+    }}>
+      <label>国家<select className="select" value="SG" onChange={() => undefined}><option value="SG">新加坡</option></select></label>
+      <label>查看顺序<select className="select" value={filters.mode} onChange={event => setFilters({...filters, mode:event.target.value as FilterForm['mode']})}><option value="registry_first">登记优先</option><option value="map_first">地图优先</option></select></label>
+      <label>企业名称<input className="input" maxLength={100} value={filters.text} onChange={event => setFilters({...filters, text:event.target.value})}/></label>
+      <label>地区<input className="input" maxLength={70} value={filters.region} onChange={event => setFilters({...filters, region:event.target.value})}/></label>
+      <label>行业<input className="input" maxLength={80} value={filters.industry} onChange={event => setFilters({...filters, industry:event.target.value})}/></label>
+      <label>匹配状态<select className="select" value={filters.status} onChange={event => setFilters({...filters, status:event.target.value as FilterForm['status']})}><option value="">全部</option>{Object.entries(fusionStatusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+      <label>最低商业价值<input className="input" type="number" min={0} max={100} step={1} value={filters.minValue} onChange={event => setFilters({...filters, minValue:event.target.value})}/></label>
+      <label>位置可信度<select className="select" value={filters.precision} onChange={event => setFilters({...filters, precision:event.target.value})}><option value="">全部</option>{Object.entries(precisionLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+      <button className="btn btn--primary" type="submit" disabled={!allowed}>筛选企业</button>
+    </form>
+    {bounds && <div className="toolbar">
+      <span>已按所选视野筛选，未定位企业保留在全区域列表。</span>
+      <button className="btn btn--sm" onClick={() => {setBounds(null); setOffset(0);}}>查看全区域</button>
+    </div>}
+    <div className="fusion-workspace">
+      <PlaceMap locations={allowed ? locations : []} initialBounds={singaporeBounds} onOpen={setSelected}
+        onSearchArea={allowed ? newBounds => {setBounds(newBounds); setOffset(0); setSelected(null);} : undefined}/>
+      <section className="card fusion-results" aria-label="企业列表">
+        <div className="fusion-results__heading"><h3>企业列表</h3><span>{page.data?.total == null ? '总量未知' : `共 ${page.data.total} 家`}</span></div>
+        {page.data?.partial && <p className="fusion-results__note">结果可能不全，来源状态可在下方查看。</p>}
+        {page.loading && allowed && <p role="status">正在读取企业资料…</p>}
+        {page.data?.items.length === 0 && <p>当前筛选暂无可显示企业。</p>}
+        <ul>{allowed && page.data?.items.map(row => <li key={row.id}>
+          <button className="fusion-result" onClick={() => setSelected(row.id)}>
+            <strong>{row.name}</strong>
+            <span>{fusionStatusLabels[row.status]}{row.synthetic && ' · 隔离测试记录'} · {row.locations.length ? `${row.locations.length} 个场所` : '尚未定位'}</span>
+            <span>商业价值 {row.value.score} · 数据可信度 {row.confidence.score}</span>
+          </button>
+        </li>)}</ul>
+        <div className="toolbar">
+          <button className="btn btn--sm" disabled={!offset || page.loading} onClick={() => setOffset(Math.max(0, offset - pageSize))}>上一页</button>
+          <button className="btn btn--sm" disabled={page.data?.next_offset == null || page.loading} onClick={() => setOffset(page.data!.next_offset!)}>下一页</button>
+        </div>
+        {page.data && <details><summary>查看来源状态</summary><dl className="kv">
+          <dt>企业登记</dt><dd>{providerLabels[page.data.providers.registry]||'待核验'}</dd>
+          <dt>地图</dt><dd>{providerLabels[page.data.providers.map]||'待核验'}</dd>
+          <dt>官网</dt><dd>{providerLabels[page.data.providers.website]||'待核验'}</dd>
+        </dl></details>}
+      </section>
+    </div>
+    {allowed && selected && <FusionDetail key={selected} id={selected} onClose={() => setSelected(null)}/>}
+  </div>;
+}
+
+export default function FusionMapPage() {
+  const {session, generation, error} = useConnection();
+  return <MapSession key={JSON.stringify([session?.employee_id, session?.countries, generation, error?.code])}/>;
+}
