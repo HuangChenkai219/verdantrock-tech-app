@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, fault, normalizeFault } from "./client";
 import { ErrorNotice, useConnection, useRead } from "./connection";
 import type { ApiFault } from "./contracts";
+import { automationCommand, type AcraStandingStatus } from "./acraAutomation";
 
 type Dataset = {shard:string; name:string; schema_status:string; rights_status:string};
 type Industry = {code:string; category:string; priority:string; title:string; mismatch_risk:string};
@@ -18,17 +19,18 @@ const sides = {primary:"主要行业",secondary:"次要行业",either:"主要或
 type Control = "pause" | "resume" | "stop";
 type LiveBatch = {
   batch_id:string; state:string; maximum_requests:number; actual_requests:number; actual_cost_microusd:number;
-  completeness:string;
+  completeness:string; trigger?:string; started_at?:string; excluded?:Record<string,string>;
   candidate_totals:{new:number; duplicate:number; conflict:number; updated:number};
   children:{execution_id:string;shard:string;status:string;error:string|null;observations:number;requests:number;committed:boolean;completeness:string}[];
 };
-type LiveStatus = { batch:LiveBatch|null; rights:Record<string,string>;
+type LiveStatus = AcraStandingStatus & { batch:LiveBatch|null; history?:LiveBatch[]; cooldown?:{not_before:string|null}|null;
   internal_daily:{maximum:number;used:number;remaining:number;resets_at:string} };
 type LiveCommand = {operation:"acra_collection_start";shards:string[];records:number;daily:number}
   | {operation:"acra_collection_control";batch_id:string;operation_id:string;control:Control};
 const states:Record<string,string> = {queued:"待执行",running:"执行中",paused:"已暂停",stopped:"已停止",
   completed:"已完成",partial:"部分完成",succeeded:"成功",failed:"失败",needs_reconciliation:"待对账",
   expired:"授权已到期",source_blocked:"来源请求已暂停",cancelled:"已取消",blocked:"执行受阻",
+  pausing:"正在暂停",stopping:"正在停止",closed_unresolved:"已终结 · 结果未知",excluded:"暂无可执行分片",
   UNKNOWN:"完整性未确认",COMPLETE:"完整",PARTIAL:"部分完成",OVER_LIMIT:"超出限制",TRUNCATED:"结果截断"};
 const errors:Record<string,string> = {request_budget:"等待内部额度",source_rights:"数据使用权失效",
   rate_limit_busy:"来源限流",api_http_error:"来源 HTTP 异常",unsafe_resume:"需要核对原执行记录"};
@@ -55,11 +57,33 @@ export function AcraBatchPanel() {
   const datasets=catalog.data?.datasets??[];
   const industries=catalog.data?.industries??[];
   const live=status.data?.batch;
+  const history=status.data?.history??[];
+  const cooldown=status.data?.cooldown;
+  const waiting=!!cooldown&&(!cooldown.not_before||Date.parse(cooldown.not_before)>Date.now());
   const quota=status.data?.internal_daily;
   const proposedDaily=daily??Math.max(12,quota?.maximum===6?30:quota?.maximum??30);
   const liveSelection=shards.length>0&&shards.every(shard=>shard==="A"||shard==="Others")
     &&codes.length===1&&codes[0]==="23951"&&side==="primary";
-  const active=live&&["running","paused","source_blocked","needs_reconciliation"].includes(live.state);
+  const active=live&&(["running","paused","pausing","stopping","needs_reconciliation"].includes(live.state)
+    || live.state==="source_blocked"&&(!cooldown||waiting));
+  const allowed=status.data?.standing?.manual?status.data.standing.shards:[];
+  const manualShards=shards.filter(shard=>allowed.includes(shard)&&status.data?.rights[shard]==="active");
+  const startManual=async()=>{
+    setOperating(true);setError(null);setOutcome("");
+    try {
+      const result=await automationCommand({operation:"acra_standing_manual",shards:manualShards,records});
+      setOutcome([states[result.state]??result.state,result.error&&(errors[result.error]??result.error)].filter(Boolean).join(" · "));
+    }catch(error){setError(normalizeFault(error));}
+    finally{setOperating(false);status.refresh();}
+  };
+  const reconcile=async(batch_id:string,execution_id:string)=>{
+    setOperating(true);setError(null);
+    try{
+      const result=await automationCommand({operation:"acra_close_unresolved",batch_id,execution_id});
+      setOutcome([states[result.state]??result.state,result.error&&(errors[result.error]??result.error)].filter(Boolean).join(" · "));
+    }catch(error){setError(normalizeFault(error));}
+    finally{setOperating(false);status.refresh();}
+  };
   const run=async(request:LiveCommand)=>{
     setOutcome("");setError(null);
     if(request.operation==="acra_collection_start"||request.control==="resume")setOperating(true);
@@ -140,7 +164,14 @@ export function AcraBatchPanel() {
           {item.shard} · {item.code} · {sides[item.side]} · {item.priority} · {item.status==="planned"?"已规划":"等待额度"}
         </li>)}</ul>
       </details>
-      {owner&&liveSelection&&<>
+      {owner&&allowed.length>0&&<>
+        <p>常设授权可执行分片 {manualShards.join("、")||"无"}。
+          {shards.some(shard=>!manualShards.includes(shard))&&` 尚未准入 ${shards.filter(shard=>!manualShards.includes(shard)).join("、")}。`}</p>
+        <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||quota.remaining<6||
+          !manualShards.length||codes.length!==1||codes[0]!=="23951"||side!=="primary"}
+          onClick={()=>void startManual()}>开始采集</button>
+      </>}
+      {owner&&!allowed.length&&liveSelection&&<>
         <label>拟审阅内部 UTC 日预算 <input type="number" className="input" min={12} max={30} value={proposedDaily}
           onChange={event=>setDaily(Number(event.target.value))}/></label>
         <p>本批最多 {shards.length*6} 次共享请求。预算变更、权利和执行范围由 Owner 在原生窗口审阅。</p>
@@ -149,13 +180,15 @@ export function AcraBatchPanel() {
           onClick={()=>void run({operation:"acra_collection_start",shards,records,daily:proposedDaily})}>审阅并开始真实批次</button>
         {quota&&proposedDaily-quota.used<shards.length*6&&<p>拟审阅预算的可用余额不足。</p>}
       </>}
-      {!liveSelection&&<p>此选择可用于规划，当前真实入口限 A / Others 的主要行业 23951。</p>}
+      {!liveSelection&&!allowed.length&&<p>此选择可用于规划，试点入口限 A / Others 的主要行业 23951。</p>}
     </section>}
     {quota&&<p>内部 UTC 日预算 {quota.maximum} · 已预留 {quota.used} · 剩余 {quota.remaining} · <time dateTime={quota.resets_at}>{new Date(quota.resets_at).toLocaleString("zh-CN")}</time> 重置。官方日额度未知。</p>}
+    {waiting&&<p role="status">来源请求正在退避。{cooldown?.not_before?`最早 ${new Date(cooldown.not_before).toLocaleString("zh-CN")} 恢复准入。`:"恢复时间待核验。"}</p>}
     {operating&&<p role="status">正在处理原生审阅或运行批次，请勿重复启动。</p>}
     {outcome&&<p role="status">{outcome}</p>}
     {live&&<section className="drawer-section" aria-label="ACRA 实际批次">
       <h3>最近一次真实批次 · {states[live.state]??live.state}</h3>
+      <p>{live.trigger==="schedule"?"自动计划":"手动采集"}{live.started_at&&` · ${new Date(live.started_at).toLocaleString("zh-CN")}`}</p>
       <p>已提交 {live.children.filter(child=>child.committed).length} / {live.children.length} · 共享请求 {live.actual_requests} / {live.maximum_requests} · 费用 {live.actual_cost_microusd/1000000} 美元 · {states[live.completeness]}</p>
       <p>新增企业 {live.candidate_totals.new} · 重复观察 {live.candidate_totals.duplicate} · 冲突观察 {live.candidate_totals.conflict}</p>
       <ul>{live.children.map(child=><li key={child.execution_id}>{child.shard} · {states[child.status]??child.status} · 已提交观察 {child.observations} · 请求 {child.requests} · {states[child.completeness]} {child.error&&`· ${errors[child.error]??child.error}`}</li>)}</ul>
@@ -163,7 +196,13 @@ export function AcraBatchPanel() {
         <button type="button" className="btn" disabled={live.state!=="running"} onClick={()=>control("pause")}>在子任务结束后暂停</button>
         <button type="button" className="btn" disabled={operating||live.state!=="paused"} onClick={()=>control("resume")}>恢复未开始任务</button>
         <button type="button" className="btn" disabled={!active} onClick={()=>control("stop")}>停止后续任务</button>
+        {live.children.filter(child=>child.shard==="Others"&&child.status==="needs_reconciliation").map(child=><button key={child.execution_id}
+          type="button" className="btn" disabled={operating} onClick={()=>void reconcile(live.batch_id,child.execution_id)}>审阅 Others 待对账请求</button>)}
       </div>
     </section>}
+    {history.length>0&&<details><summary>最近历史批次</summary><ul>{history.map(batch=><li key={batch.batch_id}>
+      {batch.trigger==="schedule"?"自动计划":"手动采集"} · {batch.started_at&&new Date(batch.started_at).toLocaleString("zh-CN")} ·
+      {batch.children.map(child=>child.shard).join("、")} · {states[batch.state]??batch.state} · 请求 {batch.actual_requests} · 新增 {batch.candidate_totals.new}
+    </li>)}</ul></details>}
   </section>;
 }

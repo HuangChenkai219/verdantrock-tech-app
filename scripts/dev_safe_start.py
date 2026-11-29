@@ -116,7 +116,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None):
     return app
 
 
-def serve_safe_start(directory, connection, launch_window=None, *, candidate_stores=None):
+def serve_safe_start(directory, connection, launch_window=None, *, candidate_stores=None, acra_scheduler_host=False):
     """Keep the local API alive for the GUI, or until interrupted in API-only mode."""
     import uvicorn
 
@@ -126,6 +126,7 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
         if (run and workspaces.process_owned(run, directory)) or workspaces.foreign_running(directory):
             raise workspaces.WorkspaceError('safe_start_backend_already_running')
         app = create_safe_api(directory, connection, candidate_stores=candidate_stores)
+        app.state.acra_scheduler_host=acra_scheduler_host
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)

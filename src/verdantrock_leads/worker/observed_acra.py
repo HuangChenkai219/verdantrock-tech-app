@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import sqlite3
 from pathlib import Path
+from random import uniform
 from uuid import UUID
 
 from ..b2b_sources.acra.adapter import rights_for
@@ -24,6 +25,7 @@ from ..b2b_sources.acra.version_binding import authorize_versions, reserve_versi
 from ..lead_collection.contracts import stable_id
 from .acra_pilot import LIMITS, PILOT_CANDIDATE_DB, PILOT_PROTOCOL_DB
 from .acra_quota import AcraCQuota
+from .acra_retry import RETRYABLE_HTTP_STATUSES, RetryAfter, decide_retry
 from .collection_live import LiveCollectionScope, MODE as LIVE_COLLECTION_MODE
 from .contracts import TaskSpec, WorkerError
 from .provider_accounting import RequestAuthority
@@ -79,8 +81,14 @@ class ObservedPilot:
     rights_revision_id: str | None = None
     approved_owner_scope: str | None = None
     collection: CollectionExecutionScope | LiveCollectionScope | None = None
+    trigger: str = 'manual'
+    metadata_retry: bool = False
 
     def __post_init__(self):
+        if self.metadata_retry and not isinstance(self.collection,LiveCollectionScope):
+            raise WorkerError('authorization_scope')
+        if self.trigger!='manual' and (self.trigger!='schedule' or not isinstance(self.collection,LiveCollectionScope)):
+            raise WorkerError('authorization_scope')
         if isinstance(self.collection, LiveCollectionScope):
             if not self.live or not self.rights_revision_id:
                 raise WorkerError('authorization_scope')
@@ -145,14 +153,15 @@ class ObservedRequestAuthority(RequestAuthority):
 
     def check_phase(self, con, phase, operation):
         self.execution.check_scope()
-        rows = con.execute('''SELECT c.operation, v.phase,c.diagnostic_json FROM calls c JOIN version_calls v
+        rows = con.execute('''SELECT c.operation, v.phase,c.diagnostic_json,c.status,c.http_status FROM calls c JOIN version_calls v
             ON c.id=v.call_id WHERE c.grant_id=? ORDER BY c.rowid''',(self.child_id,)).fetchall()
-        steps = [(r['phase'],r['operation']) for r in rows]
+        retry=self.retryable_before(rows[0]) if rows else False
+        steps = [(r['phase'],r['operation']) for r in rows[int(retry):]]
         initial = [(BEFORE,'metadata'),(DOWNLOAD,'initiate_download')]
         polls = [(DOWNLOAD,'poll_download')]
         ready = bool(rows and rows[-1]['diagnostic_json']=='{"poll":"ready"}')
         if phase == BEFORE:
-            allowed = operation == 'metadata' and not steps
+            allowed = operation == 'metadata' and not steps and (not rows or self.execution.retrying_metadata)
         elif phase == DOWNLOAD:
             allowed = (operation == 'initiate_download' and steps==initial[:1]
                 or operation == 'poll_download' and (steps==initial or steps==initial+polls and not ready)
@@ -165,6 +174,10 @@ class ObservedRequestAuthority(RequestAuthority):
         if not allowed:
             raise FilteredDownloadError('version_phase_scope')
 
+    def retryable_before(self, call):
+        return (self.execution.pilot.metadata_retry and call['operation']=='metadata' and call['phase']==BEFORE
+                and call['status']=='api_http_error' and call['http_status'] in RETRYABLE_HTTP_STATUSES)
+
     def _durable(self, row, terminal=False):
         self.execution.check_scope()
         with self.store.connect() as con:
@@ -174,6 +187,8 @@ class ObservedRequestAuthority(RequestAuthority):
                 or row['http_status']!=call['http_status'] or row['response_bytes']!=call['response_bytes']):
             return False
         if call['status']!='ok':
+            if self.retryable_before(call):
+                return row['status']=='http_error' and bool(call['ended_at'])
             return terminal and (call['http_status'] in (401,403,429)
                 or call['operation']=='download_file' and call['status'] in {'file_size_limit','invalid_content_length'})
         marker = json.loads(call['diagnostic_json'] or '{}')
@@ -219,12 +234,14 @@ class ObservedExecution:
         self.authority = ObservedRequestAuthority(self,self.store,self.child)
         daily=(self.collection.daily_requests if self.pilot.live else self.collection.fixture_daily_budget
                ) if self.collection else 6
-        self.authority.quota = AcraCQuota(daily)
+        self.authority.quota = AcraCQuota(daily,metadata_retry=self.pilot.metadata_retry)
         self.store.request_authority = self.authority
         self.config = adapter.config.model_copy(update=dict(max_tasks=1,max_requests=6,max_polls_per_task=2,
             max_download_bytes=LIMITS['bytes'],max_records_per_task=self.pilot.maximum_records,min_interval_seconds=13))
         self.phase = BEFORE
         self.ticket = None
+        self.retrying_metadata = False
+        self.metadata_retried = False
         if self.pilot.live:
             if type(adapter.transport) is not FilteredDownloadTransport or not adapter.transport.observed:
                 raise WorkerError('real_network_disabled')
@@ -264,8 +281,9 @@ class ObservedExecution:
         if (self.identity!=self.pilot.execution_id or run['plan_id']!=self.pilot.plan_id
                 or run['authorization_id']!=self.pilot.authorization_id or run['scope_hash']!=self.pilot.worker_scope
                 or not target_valid
-                or self.pilot.worker_authority!=service.authority_id or run['occurrence_key']!='manual:'+self.pilot.operation_id
-                or run['trigger_kind']!='manual' or spec.scope.providers!=['sg_acra']
+                or self.pilot.worker_authority!=service.authority_id
+                or run['occurrence_key']!=('daily:' if self.pilot.trigger=='schedule' else 'manual:')+self.pilot.operation_id
+                or run['trigger_kind']!=self.pilot.trigger or spec.scope.providers!=['sg_acra']
                 or not select or (select.shard,select.dataset_id,select.side,select.code)!=self.pilot.selection
                 or spec.limits.max_cost_usd!=0 or spec.limits.max_bytes!=LIMITS['bytes']
                 or spec.limits.max_records!=self.pilot.maximum_records or spec.limits.max_requests!=LIMITS['total_requests']
@@ -379,7 +397,33 @@ class ObservedExecution:
 
     def observe(self, phase):
         self.phase=phase
-        raw=self.client.metadata_bytes(require_json=True)
+        try:
+            raw=self.client.metadata_bytes(require_json=True)
+        except FilteredDownloadError:
+            if phase!=BEFORE or not self.pilot.metadata_retry or not self.ticket:
+                raise
+            with self.store.connect() as con:
+                call=con.execute('''SELECT c.*,v.phase FROM calls c JOIN version_calls v ON v.call_id=c.id
+                    WHERE c.id=? AND c.grant_id=?''',(self.ticket,self.child)).fetchone()
+            if not call or not self.authority.retryable_before(call):
+                raise
+            diagnostic=json.loads(call['diagnostic_json'] or '{}')
+            delay=decide_retry('metadata',outcome='confirmed_http',attempts=self.client.requests,
+                remaining_attempts=1,remaining_seconds=(self.pilot.expires_at-self.clock()).total_seconds()-65,
+                http_status=call['http_status'],retry_after=RetryAfter(diagnostic.get('retry_after_status','missing'),
+                    diagnostic.get('retry_after_seconds'))).delay_seconds
+            if delay is None:
+                raise
+            self.authority.settle()
+            self.delay(delay+uniform(0,min(1,60-delay)))
+            self.check_scope()
+            self.client.stopped=False
+            self.retrying_metadata=True
+            try:
+                raw=self.client.metadata_bytes(require_json=True)
+                self.metadata_retried=True
+            finally:
+                self.retrying_metadata=False
         self.check_scope()
         horizons=self.retention_deadlines(self.clock())
         try:
@@ -640,7 +684,7 @@ class ObservedExecution:
             self.client.initiate()
             self.mark(initiate='confirmed')
             url=None
-            for _ in range(LIMITS['polls']):
+            for _ in range(LIMITS['polls']-int(self.metadata_retried)):
                 url=self.client.poll()
                 self.mark(poll='ready' if url else 'waiting')
                 if url:break

@@ -17,8 +17,8 @@ from .auth import ApiError, PERMISSIONS
 from ..b2b_sources.acra.batch import BatchStore
 from ..b2b_sources.acra.collection_plan import BatchLimits, BatchSelection, industry_profiles, load_catalog, review_group
 from ..lead_collection.router import CountrySourceRouter
-from ..worker.acra_quota import AcraCQuota
-from ..worker.collection_live import pilot_datasets, policy, summary
+from ..worker.acra_quota import AcraCQuota, source_cooldown
+from ..worker.collection_live import standing_datasets, policy, recent_batches
 from ..worker.contracts import WorkerError
 from ..worker.service import WorkerService
 
@@ -91,6 +91,9 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
 
     @app.get('/v1/acra-batches/status')
     def acra_batch_status(request:Request, principal=read):
+        from ..worker.acra_automation_schedule import AcraAutomationSchedule, evaluate_schedule
+        from ..worker.acra_standing import configuration, standing
+
         planning_config(principal)
         registry=candidate_stores.get('rights_registry') if candidate_stores else None
         if not verified_owner_session or not registry or principal.role!='admin':
@@ -107,17 +110,32 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
                 raise WorkerError('authorization_scope')
             with closing(sqlite3.connect(worker.as_uri()+'?mode=ro',uri=True)) as con:
                 used,_=AcraCQuota(maximum).day_usage(con,now)
+                cooldown=source_cooldown(con)
             rights={}
-            for dataset in pilot_datasets():
+            for dataset in standing_datasets():
                 try:
                     registry.for_dataset(dataset).require()
                     rights[dataset.shard]='active'
                 except RightsError:
                     rights[dataset.shard]='review_required'
-            batch=summary(registry,service,CandidateStore(candidate_stores['candidate']))
+            batches=recent_batches(registry,service,CandidateStore(candidate_stores['candidate']))
+            batch=batches[0] if batches else None
+            authorization=None
+            try:
+                grant,_=standing(registry)
+                authorization=dict(shards=grant['scope']['shards'],manual=grant['scope']['manual'],
+                    automatic=grant['scope']['automatic'],valid_until=grant['valid_until'])
+            except WorkerError:
+                pass
+            config=configuration(registry)
+            schedule=AcraAutomationSchedule.model_validate(config['settings']) if config else AcraAutomationSchedule()
+            next_run=evaluate_schedule(schedule,now=now,next_run_at=None).next_run_at
+            scheduler=dict(settings=schedule.model_dump(mode='json'),host=bool(getattr(app.state,'acra_scheduler_host',False)),
+                next_run_at=next_run.isoformat() if next_run and authorization else None)
         except (WorkerError,RightsError,sqlite3.Error,OSError,ValueError):
             raise ApiError('candidate_store_unavailable',503) from None
-        return ok(request,dict(batch=batch,rights=rights,internal_daily=dict(maximum=maximum,used=used,
+        return ok(request,dict(batch=batch,history=batches[1:],rights=rights,standing=authorization,scheduler=scheduler,cooldown=cooldown,
+            internal_daily=dict(maximum=maximum,used=used,
             remaining=max(0,maximum-used),resets_at=(now.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)).isoformat()),
             windows=dict(per_10_seconds=2,per_60_seconds=5,minimum_interval_seconds=13),official_daily='unknown'))
 

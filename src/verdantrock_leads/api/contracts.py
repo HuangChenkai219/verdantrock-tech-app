@@ -149,7 +149,7 @@ class RunResource(SafeModel):
     scope_hash: str
     authorization_id: str | None = None
     status: Literal['queued','running','completed','partial','blocked','waiting','needs_reconciliation',
-        'failed','cancelled','skip_unchanged','paused']
+        'closed_unresolved','failed','cancelled','skip_unchanged','paused']
     created_at: str
     started_at: str | None = None
     ended_at: str | None = None

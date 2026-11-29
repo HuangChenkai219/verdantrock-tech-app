@@ -40,8 +40,9 @@ def test_result_completeness_is_independent_of_transaction(status,receipt,expect
     assert completeness(status,error,committed=receipt)==expected
 
 
-@pytest.mark.parametrize('limited',[False,True])
-def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monkeypatch,limited):
+@pytest.mark.parametrize('limited,mode,retry',[(False,'attended',False),(True,'attended',False),
+    (False,'schedule',False),(False,'manual',False),(False,'manual',True),(False,'disable_schedule',False)])
+def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monkeypatch,limited,mode,retry):
     import json
     import requests
 
@@ -51,6 +52,8 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
     from verdantrock_leads.b2b_sources.acra.batch import load_batch_config
     from verdantrock_leads.b2b_sources.acra.observed_stores import ObservedStoreSeal, describe
     from verdantrock_leads.worker.acra_provider import OfflineAcraTransport, ProviderRegistry
+    from verdantrock_leads.worker.acra_automation_schedule import AcraAutomationSchedule
+    from verdantrock_leads.worker.acra_standing import StandingScope, configure, derive_batch, review
     from verdantrock_leads.worker.collection_live import (
         CollectionLiveApproval, append_policy, approve_batch, approve_collection_rights, change_batch_state, collection_terms,
         draft_batch, pilot_datasets, summary,
@@ -66,8 +69,31 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
     append_policy(rights,actor,str(uuid4()),verify_owner=verify)
     seal=ObservedStoreSeal(rights.binding,describe(candidates.path,protocol.path,candidates.installed()))
     protocol.import_catalog([profile.model_dump() for profile in profiles],source='official_page')
-    draft=draft_batch(rights,seal)
-    approve_batch(rights,actor,draft,verify_owner=verify)
+    if mode=='attended':
+        draft=draft_batch(rights,seal)
+        approve_batch(rights,actor,draft,verify_owner=verify)
+    else:
+        review(rights,actor,str(uuid4()),StandingScope(shards=['A','Others']),verify_owner=verify)
+        schedule=str(uuid4())
+        trigger='schedule' if mode=='disable_schedule' else mode
+        configure(rights,actor,schedule,AcraAutomationSchedule(enabled=trigger=='schedule',shards=['A','Others']),verify_owner=verify)
+        key=uuid4()
+        draft,_=derive_batch(rights,seal,key,['A','Others','B'],records=20,used=0,mode=trigger,schedule_revision=schedule)
+        assert draft['excluded']=={'B':'authorization_scope'}
+        assert derive_batch(rights,seal,key,['A','Others'],records=20,used=0,mode=trigger,
+                            schedule_revision=schedule)==(None,{'batch':'duplicate_occurrence'})
+        if mode=='disable_schedule':
+            configure(rights,actor,str(uuid4()),AcraAutomationSchedule(enabled=False,shards=['A','Others']),verify_owner=verify)
+            stopped=summary(rights,service,candidates)
+            assert stopped['state']=='stopped' and stopped['actual_requests']==0
+            manual,_=derive_batch(rights,seal,uuid4(),['Others'],records=20,used=0,mode='manual')
+            assert manual['delegation']['trigger']=='manual'
+            change_batch_state(rights,actor,str(uuid4()),manual['batch_id'],'stopped',verify_owner=verify)
+            assert summary(rights,service,candidates)['state']=='stopped' and service.budget()['requests']==0
+            review(rights,actor,str(uuid4()),None,verify_owner=verify,revoked=True)
+            with pytest.raises(WorkerError,match='authorization_revoked'):
+                derive_batch(rights,seal,uuid4(),['Others'],records=20,used=0,mode='manual')
+            return
     original=service.provider_registry.adapter
     calls=[]
 
@@ -85,6 +111,8 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
             (201,b'{"code":0,"data":{"message":"started"}}'),
             (201,b'{"code":0,"data":{"status":"SUCCESS","url":"https://data.gov.sg/test.csv"}}'),
             (200,csv,'text/csv'),(200,raw,'application/json')]
+        if retry:
+            replies.insert(0,(503,b'{"code":503}'))
         offline=OfflineAcraTransport([(429,b'{"code":429}')] if limited else replies)
 
         def fake_http(session,method,url,**options):
@@ -95,7 +123,7 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
             return offline.request(method,url,**options)
 
         monkeypatch.setattr(requests.Session,'request',fake_http)
-        approval=CollectionLiveApproval(rights,actor.employee_id,draft,child,lambda con,at:True)
+        approval=CollectionLiveApproval(rights,actor.employee_id,draft,child,lambda con,at:mode=='attended')
         service.provider_registry=ProviderRegistry.for_acra_c_pilot(protocol,original.engine,original.legacy,
             load_batch_config('config'),approval)
         service.provider_registry.adapter.observed_store_seal=seal
@@ -113,6 +141,7 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
             assert not candidates.receipt(identity)
             break
         assert service.run(identity)['status']=='completed', service.run(identity)['error_code']
+        assert service.run(identity)['trigger_kind']==('schedule' if mode=='schedule' else 'manual')
         assert candidates.receipt(identity)['candidate_count']==1
     result=summary(rights,service,candidates)
     if limited:
@@ -122,6 +151,6 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
         assert result['children'][0]['settled']==1
         return
     assert result['state']=='completed'
-    assert result['actual_requests']==len(calls)==10
+    assert result['actual_requests']==len(calls)==(12 if retry else 10)
     assert result['candidate_totals']['new']==result['candidate_totals']['duplicate']==1
-    assert all(row['completeness']=='UNKNOWN' and row['settled']==5 for row in result['children'])
+    assert all(row['completeness']=='UNKNOWN' and row['settled']==(6 if retry else 5) for row in result['children'])

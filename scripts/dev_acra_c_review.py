@@ -146,11 +146,17 @@ def provision_stores(target, original_candidate, binding):
     return manifest
 
 
-def workspace_binding(directory, connection):
+def workspace_binding(directory, connection, *, background=False):
     if LIVE_ACRA_C_ENABLED or directory != local_workspace(create=False):
         raise ValueError('acra_review_workspace_mismatch')
     owner = DevLocalOwner(directory, read_only=True)
-    employee = owner.require_existing(connection)
+    if background:
+        with owner.service.connect() as con:
+            employee=owner._current(con)
+        if not employee:
+            raise ValueError('acra_review_owner_scope')
+    else:
+        employee=owner.require_existing(connection)
     if 'SG' not in employee['value']['countries']:
         raise ValueError('acra_review_owner_scope')
     authority, _, _ = _authority(owner, None)
@@ -158,11 +164,11 @@ def workspace_binding(directory, connection):
                 management_path=str(owner.service.path), worker_path=str(directory / 'worker.sqlite3'))
 
 
-def actual_stores(directory, connection):
+def actual_stores(directory, connection, *, background=False):
     target = workspaces.safe_path(directory / DEPLOYMENT)
     if not target.exists():
         return None
-    binding=workspace_binding(directory, connection)
+    binding=workspace_binding(directory, connection,background=background)
     owner=DevLocalOwner(directory,read_only=True)
     stores=reopen_stores(target,binding,owner.service)
     stores['rights_registry']=RightsRegistry(owner.service,review_binding(binding,stores))

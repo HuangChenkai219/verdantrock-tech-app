@@ -144,3 +144,23 @@ def test_real_start_revalidates_other_queued_slots(ledger):
         db.execute("BEGIN IMMEDIATE")
         with pytest.raises(WorkerError, match="rate_limit_busy"):
             AcraCQuota().start(db, a, now[0] + timedelta(seconds=7))
+def test_shared_rate_hold_persists_without_releasing_usage(tmp_path):
+    import sqlite3
+    from datetime import datetime, timedelta, timezone
+
+    from verdantrock_leads.worker.acra_quota import note_source_cooldown, require_source_available, source_cooldown
+    from verdantrock_leads.worker.contracts import WorkerError
+
+    path=tmp_path/'cooldown.sqlite3'
+    now=datetime(2026,11,29,0,0,tzinfo=timezone.utc)
+    with sqlite3.connect(path) as con:
+        con.execute('CREATE TABLE worker_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
+        note_source_cooldown(con,now,{'retry_after_status':'valid','retry_after_seconds':120})
+    with sqlite3.connect(path) as con:
+        assert source_cooldown(con)['not_before']==(now+timedelta(seconds=120)).isoformat()
+        with pytest.raises(WorkerError,match='rate_limit_busy'):
+            require_source_available(con,now+timedelta(seconds=119))
+        require_source_available(con,now+timedelta(seconds=120))
+        note_source_cooldown(con,now,{'retry_after_status':'too_long','retry_after_seconds':None})
+        with pytest.raises(WorkerError,match='rate_limit_busy'):
+            require_source_available(con,now+timedelta(days=1))

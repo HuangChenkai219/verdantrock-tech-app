@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+from string import ascii_uppercase
 from uuid import UUID, uuid4
 
 import d4_workspaces as workspaces
@@ -195,12 +196,20 @@ def main():
     action.add_argument('--approve',action='store_true')
     action.add_argument('--execute-observed',action='store_true')
     action.add_argument('--collection-batch',choices=('start','pause','resume','stop'))
+    action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
-    parser.add_argument('--collection-shard',choices=('A','Others'),action='append')
+    parser.add_argument('--collection-shard',choices=(*ascii_uppercase,'Others'),action='append')
     parser.add_argument('--collection-records',type=int,choices=range(1,21),default=20)
     parser.add_argument('--collection-daily',type=int,choices=range(12,31),default=30)
     parser.add_argument('--batch-id',type=UUID)
     parser.add_argument('--batch-control-id',type=UUID)
+    parser.add_argument('--automation-operation',type=UUID)
+    parser.add_argument('--automation-execution',type=UUID)
+    parser.add_argument('--auto-enabled',action='store_true')
+    parser.add_argument('--auto-background',action='store_true')
+    parser.add_argument('--auto-time',default='08:00')
+    parser.add_argument('--auto-timezone',default='Asia/Shanghai')
+    parser.add_argument('--auto-missed',choices=('skip','coalesce'),default='skip')
     parser.add_argument('--country',help='Actual physical processing and local storage country (ISO alpha-2)')
     parser.add_argument('--attest-local-only',action='store_true',help='No cloud sync, content backups or external processing')
     parser.add_argument('--desktop-parent',type=int,help=argparse.SUPPRESS)
@@ -224,7 +233,7 @@ def main():
         if args.preflight:
             print(json.dumps(pilot_preflight(directory,stores),ensure_ascii=False,indent=2))
             return 0
-        if not (args.approve or args.revoke or args.execute_observed or args.collection_batch):
+        if not (args.approve or args.revoke or args.execute_observed or args.collection_batch or args.acra_automation):
             print(json.dumps(preview,ensure_ascii=False,indent=2))
             return 0
         from ctypes import c_void_p, windll
@@ -232,9 +241,22 @@ def main():
         def dialog(_window,message,title,flags):
             return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
 
-        if args.execute_observed or args.collection_batch:
+        if args.execute_observed or args.collection_batch or args.acra_automation:
             if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
                 raise RightsError('acra_rights_desktop_workspace_mismatch')
+        if args.acra_automation:
+            from dev_acra_automation import native_action
+            from verdantrock_leads.worker.contracts import WorkerError
+
+            if not args.automation_operation or (args.acra_automation=='close-unresolved' and
+                                                  not (args.batch_id and args.automation_execution)):
+                parser.error('automation operation or reconciliation identity required')
+            try:
+                result=native_action(directory,connection,args,dialog)
+            except (WorkerError,ApiError) as error:
+                result=dict(state='blocked',error=error.code)
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
         if args.collection_batch:
             from dev_acra_collection import run_batch
             from verdantrock_leads.worker.contracts import WorkerError

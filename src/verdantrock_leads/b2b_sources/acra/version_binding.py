@@ -194,7 +194,8 @@ def reserve_version_call(store, identity, index, operation, *, phase, config, jo
         if operation == 'poll_download' and (len(same)>=auth.maximum_polls_per_task
                 or sum(r['operation']=='poll_download' for r in rows)>=len(auth.selections)*auth.maximum_polls_per_task):
             raise FilteredDownloadError('grant_poll_limit')
-        if operation == 'metadata' and any(r['phase']==phase for r in same):
+        if operation == 'metadata' and any(r['phase']==phase for r in same) and not (
+                phase=='observe_before' and len(rows)==1 and authority.retryable_before(rows[0])):
             raise FilteredDownloadError('metadata_already_attempted')
         if operation in {'initiate_download','download_file'} and same:
             raise FilteredDownloadError('operation_already_attempted')

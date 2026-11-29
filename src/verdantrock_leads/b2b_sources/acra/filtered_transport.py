@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 import requests
 
+from ...worker.acra_retry import RETRYABLE_HTTP_STATUSES, parse_retry_after
 from .adapter import ACRAAdapter, ACRAError, rights_for, parse_metadata
 from .config import ACRAConfig
 from .errors import diagnose_body, MAX_ERROR_BYTES, safe_diagnostics
@@ -279,9 +280,14 @@ class FilteredDownloadClient:
             response = session.request('GET', url, **kwargs)
             status = int(response.status_code)
             if status != (200 if operation in {'download_file', 'metadata','discovery'} else 201):
+                retry_after = (parse_retry_after(response.headers.get('Retry-After'))
+                               if status == 429 or status in RETRYABLE_HTTP_STATUSES else None)
                 error, size, state = read_error_body(response, byte_limit=MAX_ERROR_BYTES,
                                                       deadline=time.monotonic() + 3)
                 diagnostic = diagnose_body(status, error, body_state=state)
+                if retry_after is not None:
+                    diagnostic.update(retry_after_status=retry_after.status,
+                                      retry_after_seconds=retry_after.delay_seconds)
                 raise FilteredDownloadError('api_http_error', diagnostic)
             if require_json:
                 media = response.headers.get('Content-Type', '').split(';', 1)[0].strip().casefold()

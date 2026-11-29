@@ -91,9 +91,9 @@ def prune_expired(protocol_path, *, now=None):
         raise CleanupRejected('unsafe_evidence_directory', count) from None
     if not directory.exists():
         return count
-    from ...worker.collection_live import pilot_datasets
+    from ...worker.collection_live import standing_datasets
 
-    admitted={DATASET_ID,*(dataset.dataset_id for dataset in pilot_datasets())}
+    admitted={DATASET_ID,*(dataset.dataset_id for dataset in standing_datasets())}
     try:
         for path in sorted(directory.iterdir()):
             if not path.name.endswith(SUFFIX):

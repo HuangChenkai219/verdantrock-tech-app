@@ -154,7 +154,7 @@ def safe_listener(port):
 
 
 @contextmanager
-def idle_or_safe_start(directory, connection):
+def idle_or_safe_start(directory, connection, *, background=False):
     """The running read-only desktop may stay open while an inert plan is written."""
     with ExitStack() as stack:
         try:
@@ -166,7 +166,14 @@ def idle_or_safe_start(directory, connection):
                 raise ValueError('acra_readiness_worker_running') from None
             listener=safe_listener(connection['port'])
             health=get_local_api(connection['port'],'/v1/health')['data']
-            session=get_local_api(connection['port'],'/v1/session',token=connection['token'])['data']
+            if background:
+                from dev_local_owner import DevLocalOwner
+
+                owner=DevLocalOwner(directory,read_only=True)
+                with owner.service.connect() as con:
+                    session={'employee_id':(owner._current(con) or {}).get('id')}
+            else:
+                session=get_local_api(connection['port'],'/v1/session',token=connection['token'])['data']
             if (health.get('startup_profile')!='SAFE_START' or health.get('worker_state')!='WORKER_DISABLED'
                     or health.get('scheduler_enabled') is not False or health.get('real_network_enabled') is not False
                     or session.get('employee_id')!=OWNER_ID or listener!=safe_listener(connection['port'])):

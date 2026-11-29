@@ -36,7 +36,7 @@ def artifact_path(profile):
     if path is None:
         return EXE
     versioned = isinstance(path, str) and re.fullmatch(
-        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|oss-01\.5\.3(?:-live)?|project-consolidation-01)/verdantrock-desktop\.exe', path)
+        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|oss-01\.5\.3(?:-live)?|oss-01\.5\.4|project-consolidation-01)/verdantrock-desktop\.exe', path)
     if path != DEV_LOCAL_PACKAGE and not versioned:
         raise LaunchError('development_exe_path_invalid')
     return ROOT / path
@@ -202,6 +202,22 @@ def start_owner_workspace(directory, owner):
         workspaces.refresh_session = fixture_login
 
 
+def reopen_acra_background(executable):
+    from dev_acra_automation import background_enabled
+    from dev_acra_c_readiness import safe_listener
+
+    directory=local_workspace(create=False)
+    if existing_dev_window(directory,executable):
+        raise LaunchError('dev_local_safe_start_window_already_open')
+    connection=validate_local(directory)
+    listener=safe_listener(connection['port'])
+    health=get_local_api(connection['port'],'/v1/health')['data']
+    if (health['startup_profile']!='SAFE_START' or health['worker_state']!='WORKER_DISABLED'
+            or not background_enabled(directory,connection) or listener!=safe_listener(connection['port'])):
+        raise LaunchError('acra_background_host_unverified')
+    show_window(directory,executable,safe_start=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare-only', action='store_true')
@@ -224,12 +240,23 @@ def main():
                 if launch and args.acra_review_ui_fixture:
                     launch = partial(launch, rights_enabled=False)
                 connection = validate_local(directory)
+                acra_scheduler_host=bool(launch and not args.safe_start and not args.acra_review_ui_fixture)
+                if acra_scheduler_host:
+                    from dev_acra_automation import window_scheduler
+                    launch=partial(window_scheduler,directory,connection,launch)
                 stores = fixture_stores() if args.acra_review_ui_fixture else actual_stores(directory, connection)
-                serve_safe_start(directory, connection, launch, candidate_stores=stores)
+                serve_safe_start(directory, connection, launch, candidate_stores=stores,acra_scheduler_host=acra_scheduler_host)
             return 0
         except KeyboardInterrupt:
             return 0
         except (LaunchError, workspaces.WorkspaceError, DesktopWindowError) as error:
+            if (isinstance(error,workspaces.WorkspaceError) and str(error)=='workspace_busy'
+                    and not (args.safe_start or args.prepare_only or args.acra_review_ui_fixture)):
+                try:
+                    reopen_acra_background(artifact_path(check_artifact()))
+                    return 0
+                except (OSError,RuntimeError,ValueError) as retry:
+                    error=retry
             print(f'SAFE_START stopped: {error}', file=sys.stderr)
             return 2
         except (OSError, ValueError):

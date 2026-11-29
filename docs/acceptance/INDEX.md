@@ -156,6 +156,7 @@
 | OSS-01.5.2.17 | oss | BLOCKED - real CSV rejected at secondary SSIC<br>PASS - real ACRA C collection, candidate commit and Owner review persisted | [OSS-01.5.2.17_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.2.17_ACCEPTANCE_REPORT.md>)<br>[OSS-01.5.2.17-RETEST_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.2.17-RETEST_ACCEPTANCE_REPORT.md>) | 真实权利与执行授权、原账本、CSV 停止证据及隔离回归 |
 | OSS-01.5.3 | oss | CONDITIONAL - 27 synthetic shards and native desktop passed; expanded live scope blocked | [OSS-01.5.3_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.3_ACCEPTANCE_REPORT.md>) | 分片目录、合成 Worker、跨分片候选、原生构建及保护核验 |
 | OSS-01.5.3-LIVE | oss | CONDITIONAL - attended ACRA collection verified within the pilot scope | [OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md>) | Owner 集中审阅、真实源账本、逐分片 Schema、候选回执及原生验证 |
+| OSS-01.5.4 | oss | CONDITIONAL - standing execution, bounded scheduling and source recovery | [OSS-01.5.4_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>) | Owner 授权、定向对账、唯一账本、自动调度和 Windows 原生核验 |
 
 ## 任务报告与配套资料
 

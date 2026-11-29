@@ -60,11 +60,18 @@ def pilot_datasets(directory=None):
     return tuple(next(row for row in rows if row.shard==shard) for shard in PILOT_SHARDS)
 
 
-def approve_collection_rights(registry, actor, operation, terms, datasets, *, verify_owner):
+def standing_datasets():
+    from ..b2b_sources.acra.automation_admission import profiles
+
+    return tuple(dataset for dataset,_ in profiles().values())
+
+
+def approve_collection_rights(registry, actor, operation, terms, datasets, *, verify_owner, standing_scope=False):
     """All dataset decisions share one transaction and original Owner session."""
     datasets=tuple(datasets)
+    eligible=standing_datasets() if standing_scope else pilot_datasets()
     if (not isinstance(terms,ReviewTerms) or terms.processing_country!='CN'
-            or not datasets or datasets!=tuple(row for row in pilot_datasets() if row in datasets)):
+            or not datasets or datasets!=tuple(row for row in eligible if row in datasets)):
         raise ApiError('acra_rights_review_invalid',422)
     selected=[registry.for_dataset(dataset) for dataset in datasets]
     payload=dict(binding=registry.binding,terms=terms.model_dump(mode='json'),
@@ -113,9 +120,11 @@ def append_policy(registry, actor, operation, *, verify_owner, maximum=PILOT_DAI
 
 
 def _protect_decisions(con):
+    from .acra_standing import CONFIG_KIND, GRANT_KIND
+
     for event in ('UPDATE','DELETE'):
-        con.execute(f"""CREATE TRIGGER IF NOT EXISTS acra_collection_no_{event.lower()} BEFORE {event} ON objects
-            WHEN OLD.kind IN ('{PLAN_KIND}','{QUOTA_KIND}','{CONTROL_KIND}')
+        con.execute(f"""CREATE TRIGGER IF NOT EXISTS acra_automation_no_{event.lower()} BEFORE {event} ON objects
+            WHEN OLD.kind IN ('{PLAN_KIND}','{QUOTA_KIND}','{CONTROL_KIND}','{GRANT_KIND}','{CONFIG_KIND}')
             BEGIN SELECT RAISE(ABORT,'immutable ACRA collection decision'); END""")
 
 
@@ -158,16 +167,17 @@ def _spec(selection, date):
     return TaskSpec.model_validate(value)
 
 
-def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, requests_already_reserved=0):
+def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, requests_already_reserved=0,
+                standing_batch_id=None, trigger='manual'):
     now=registry.clock()
     maximum=policy(registry)
-    datasets=pilot_datasets()
+    datasets=standing_datasets() if standing_batch_id else pilot_datasets()
     if dataset_ids is not None:
         known={d.dataset_id for d in datasets}
         if not dataset_ids or len(set(dataset_ids))!=len(dataset_ids) or set(dataset_ids)-known:
             raise WorkerError('authorization_scope')
         datasets=tuple(dataset for dataset in datasets if dataset.dataset_id in dataset_ids)
-    batch_id=uuid4()
+    batch_id=standing_batch_id or uuid4()
     limits=BatchLimits(requests_per_day=maximum,requests_per_batch=len(datasets)*6,requests_per_shard=6,
                        records_per_task=maximum_records,requests_already_reserved=requests_already_reserved)
     selection=BatchSelection(shards=[dataset.shard for dataset in datasets],codes=['23951'],match='primary')
@@ -185,7 +195,8 @@ def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, request
                                       daily_requests=maximum,code=task['code'],side=task['side'])
         operation=stable_id(MODE,str(batch_id),dataset.dataset_id)
         plan=stable_id(MODE,registry.binding['worker_authority'],operation)
-        execution=stable_id('worker_execution',registry.binding['worker_authority'],plan,'manual:'+operation)
+        occurrence=('daily:' if trigger=='schedule' else 'manual:')+operation
+        execution=stable_id('worker_execution',registry.binding['worker_authority'],plan,occurrence)
         children.append(dict(selection=selection.model_dump(mode='json'),operation=operation,plan=plan,
                              execution=execution,rights_revision=revision.revision_id))
     return dict(batch_id=str(batch_id),binding=registry.binding,seal=seal.value,children=children,
@@ -209,8 +220,19 @@ def last_batch(registry):
     with registry.management.connect() as con:
         row=con.execute('SELECT natural_key FROM objects WHERE kind=? ORDER BY rowid DESC LIMIT 1',(PLAN_KIND,)).fetchone()
         if row:
-            return _verified_decision(con,registry.management,PLAN_KIND,row[0],PLAN_COMMAND)
+            return _batch(con,registry,row[0])
     return None
+
+
+def _batch(con,registry,identity):
+    from .acra_standing import DERIVE_ACTION, GRANT_ACTION, GRANT_KIND
+
+    row=con.execute('SELECT owner,value FROM objects WHERE kind=? AND natural_key=?',(PLAN_KIND,identity)).fetchone()
+    if row and row['owner']==registry.binding['worker_authority']:
+        draft,_=_verified_decision(con,registry.management,PLAN_KIND,identity,DERIVE_ACTION)
+        _,employee=_verified_decision(con,registry.management,GRANT_KIND,draft['delegation']['revision'],GRANT_ACTION)
+        return draft,employee
+    return _verified_decision(con,registry.management,PLAN_KIND,identity,PLAN_COMMAND)
 
 
 def control_state(con, management, batch_id):
@@ -226,7 +248,7 @@ def change_batch_state(registry, actor, operation, batch_id, state, *, verify_ow
 
     def work(con,_):
         registry._verified(con,actor,verify_owner)
-        batch,employee=_verified_decision(con,registry.management,PLAN_KIND,batch_id,PLAN_COMMAND)
+        batch,employee=_batch(con,registry,batch_id)
         current=control_state(con,registry.management,batch_id)
         transitions={'paused':{'running'},'running':{'paused'},'stopped':{'running','paused'}}
         if employee!=actor.employee_id or batch['binding']!=registry.binding or current not in transitions[state]:
@@ -240,7 +262,7 @@ def change_batch_state(registry, actor, operation, batch_id, state, *, verify_ow
 class CollectionRightsAccess:
     """Content visibility follows each observation's own current revision."""
     def __init__(self, registry):
-        self.registries=[registry,*(registry.for_dataset(dataset) for dataset in pilot_datasets())]
+        self.registries=[registry,*(registry.for_dataset(dataset) for dataset in standing_datasets() if dataset.shard!='C')]
 
     def current(self):
         valid=[]
@@ -258,8 +280,15 @@ class CollectionRightsAccess:
         return revision or current[0]
 
 
-def summary(registry, service, candidates):
-    latest=last_batch(registry)
+def recent_batches(registry,service,candidates):
+    with registry.management.connect() as con:
+        rows=con.execute('SELECT natural_key FROM objects WHERE kind=? ORDER BY rowid DESC LIMIT 8',(PLAN_KIND,)).fetchall()
+        batches=[_batch(con,registry,row[0]) for row in rows]
+    return [summary(registry,service,candidates,latest=row) for row in batches]
+
+
+def summary(registry, service, candidates, *, latest=None):
+    latest=latest or last_batch(registry)
     if not latest:
         return None
     batch,_=latest
@@ -277,6 +306,8 @@ def summary(registry, service, candidates):
         status,error=run.get('status','queued'),(accounting.get('last_error') or run.get('error_code'))
         if status=='completed':
             error=None
+        if status=='closed_unresolved':
+            error='read_timeout'
         unknown=bool(run.get('external_pending') and status!='running') or status=='needs_reconciliation'
         if unknown:
             status='needs_reconciliation'
@@ -288,16 +319,36 @@ def summary(registry, service, candidates):
                          completeness=completeness(status,error,committed=bool(receipt))))
     with registry.management.connect() as con:
         state=control_state(con,registry.management,batch['batch_id'])
+        delegation=batch.get('delegation') or {}
+        if state=='running' and delegation.get('trigger')=='schedule':
+            from .acra_standing import configuration
+
+            config=configuration(registry,con=con)
+            if (not config or not config['settings']['enabled'] or config['revision']!=delegation['schedule_revision']):
+                if any(row['status']=='running' for row in rows):
+                    state='stopping'
+                elif any(row['status']=='queued' for row in rows):
+                    state='partial' if any(row['committed'] for row in rows) else 'stopped'
+    if state in {'paused','stopped'}:
+        if any(row['status']=='needs_reconciliation' for row in rows):
+            state='needs_reconciliation'
+        elif any(row['status']=='running' for row in rows):
+            state='pausing' if state=='paused' else 'stopping'
     if state=='running':
         if any(row['status']=='needs_reconciliation' for row in rows):
             state='needs_reconciliation'
+        elif any(row['status']=='closed_unresolved' for row in rows):
+            state='partial' if any(row['committed'] for row in rows) else 'closed_unresolved'
         elif any(row['error'] in SOURCE_STOPS for row in rows):
             state='source_blocked'
         elif all(row['status'] not in {'queued','running'} for row in rows):
-            state='completed' if all(row['committed'] for row in rows) else 'partial'
+            state=('completed' if all(row['committed'] for row in rows) else 'closed_unresolved'
+                   if all(row['status']=='closed_unresolved' for row in rows) else 'partial')
         elif registry.clock()>=datetime.fromisoformat(batch['valid_until']):
             state='expired'
     return dict(batch_id=batch['batch_id'],state=state,children=rows,maximum_requests=batch['maximum_requests'],
+                trigger=batch.get('delegation',{}).get('trigger','manual'),started_at=batch['issued_at'],
+                excluded=batch.get('excluded',{}),
                 actual_requests=sum(row['requests'] for row in rows),actual_cost_microusd=0,
                 candidate_totals={k:sum(row['quality'].get(k,0) for row in rows) for k in ('new','duplicate','conflict','updated')},
                 completeness='PARTIAL' if state=='partial' else 'UNKNOWN')
@@ -310,22 +361,28 @@ class CollectionLiveApproval:
         self.batch_id,self.operation=draft['batch_id'],child['operation']
         self.grant_id=PREFIX+self.operation
         self.selection=LiveCollectionScope.model_validate(child['selection'])
-        if self.selection.dataset not in pilot_datasets():
+        self.trigger=draft.get('delegation',{}).get('trigger','manual')
+        self.delegated='delegation' in draft
+        if self.selection.dataset not in (standing_datasets() if self.delegated else pilot_datasets()):
             raise WorkerError('authorization_scope')
         self.rights_registry=registry.for_dataset(self.selection.dataset)
 
     def validate(self, context):
+        from .acra_standing import verify_delegation
+
         now=context.service.clock()
         with self.registry.management.connect() as con:
-            if not self.verify_session(con,now):
+            draft,owner=_batch(con,self.registry,self.batch_id)
+            child=next((row for row in draft['children'] if row['operation']==self.operation),None)
+            if 'delegation' in draft:
+                verify_delegation(self.registry,con,draft,child)
+            elif not self.verify_session(con,now):
                 raise WorkerError('authorization_expired')
             state=control_state(con,self.registry.management,self.batch_id)
             # An issued request retains its original booking and can settle.
             if state not in {'running','paused','stopped'}:
                 raise WorkerError('authorization_scope')
-            draft,owner=_verified_decision(con,self.registry.management,PLAN_KIND,self.batch_id,PLAN_COMMAND)
             maximum=policy(self.registry,con=con)
-        child=next((row for row in draft['children'] if row['operation']==self.operation),None)
         if not child or maximum!=self.selection.daily_requests or draft['maximum_daily_requests']!=maximum:
             raise WorkerError('authorization_scope')
         try:
@@ -339,7 +396,7 @@ class CollectionLiveApproval:
         if (not issued<=now<until or owner!=self.employee or rights.terms!=collection_terms()
                 or binding!=draft['binding'] or child['selection']!=self.selection.model_dump(mode='json')
                 or context.execution_id!=child['execution'] or run['plan_id']!=child['plan']
-                or run['trigger_kind']!='manual' or run['scope_hash']!=task_hash(spec)
+                or run['trigger_kind']!=self.trigger or run['scope_hash']!=task_hash(spec)
                 or run['authorization_id']!=self.grant_id or context.service.authority_id!=binding['worker_authority']
                 or Path(context.service.path)!=self.registry.management.path.parent/'worker.sqlite3'):
             raise WorkerError('authorization_scope')
@@ -358,7 +415,7 @@ class CollectionLiveApproval:
         spec=_spec(self.selection,issued.astimezone(timezone.utc).date())
         execution,plan=child['execution'],child['plan']
         context=SimpleNamespace(service=service,execution_id=execution,run=dict(plan_id=plan,
-            scope_hash=task_hash(spec),authorization_id=self.grant_id,trigger_kind='manual'))
+            scope_hash=task_hash(spec),authorization_id=self.grant_id,trigger_kind=self.trigger))
         scope,rights=self.validate(context)
         if scope['state']!='running':
             raise WorkerError('plan_paused')
@@ -370,10 +427,10 @@ class CollectionLiveApproval:
             scope_hash=task_hash(spec),valid_from=issued,valid_until=scope['valid_until'],
             maximum_requests_per_day=self.selection.daily_requests,
             license_version=adapter.permission_version,version_policy='discover_then_lock',actor=self.employee,
-            reference='Attended DEV_LOCAL ACRA collection child')
+            reference=('Standing' if self.delegated else 'Attended')+' DEV_LOCAL ACRA collection child')
         pilot=ObservedPilot(execution,self.operation,plan,service.authority_id,grant.scope_hash,self.grant_id,
             rights.model_dump_json(),grant.valid_until,scope['rights_revision'],scope['owner_scope_sha256'],
-            collection=self.selection)
+            collection=self.selection,trigger=self.trigger,metadata_retry=self.delegated)
         with service.store.queue_write('collection') as con:
             prior=con.execute('SELECT status,started_at,external_pending,authorization_id,scope_hash,plan_id FROM worker_runs WHERE id=?',
                               (execution,)).fetchone()
@@ -390,7 +447,7 @@ class CollectionLiveApproval:
                             (self.grant_id,grant.model_dump_json()))
                 con.execute("""INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,
                     authorization_id,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)""",
-                    (execution,plan,'manual:'+self.operation,'manual',spec.model_dump_json(),grant.scope_hash,
+                    (execution,plan,('daily:' if self.trigger=='schedule' else 'manual:')+self.operation,self.trigger,spec.model_dump_json(),grant.scope_hash,
                      self.grant_id,'queued',stamp(service.clock())))
                 with service.store.queue_scope(con,'request'):
                     con.execute('INSERT INTO worker_provider_runs(run_id,child_authorization_id,binding_hash) VALUES(?,?,?)',

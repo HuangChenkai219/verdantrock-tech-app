@@ -1,0 +1,229 @@
+{
+  "task": "OSS-01.5.4",
+  "result": "CONDITIONAL",
+  "architecture": "ADR-0009",
+  "actual": {
+    "closure": {
+      "state": "closed_unresolved",
+      "outcome": "UNKNOWN",
+      "failure": "read_timeout",
+      "reservations": 4,
+      "settled": 3
+    },
+    "batches": [
+      {
+        "state": "completed",
+        "children": [
+          {
+            "shard": "Others",
+            "status": "completed",
+            "error": null,
+            "committed": true,
+            "observations": 0,
+            "quality": {
+              "conflict": 0,
+              "duplicate": 0,
+              "new": 0,
+              "updated": 0
+            },
+            "requests": 5,
+            "settled": 5,
+            "completeness": "UNKNOWN",
+            "ledger": [
+              {
+                "operation": "acra_metadata",
+                "status": "ok",
+                "http": 200,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_initiate_download",
+                "status": "ok",
+                "http": 201,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_poll_download",
+                "status": "ok",
+                "http": 201,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_download_file",
+                "status": "ok",
+                "http": 200,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_metadata",
+                "status": "ok",
+                "http": 200,
+                "acknowledged": true
+              }
+            ],
+            "snapshot": "observed_metadata_stable",
+            "source_receipt": true
+          }
+        ],
+        "maximum_requests": 6,
+        "trigger": "schedule",
+        "started_at": "2026-11-29T09:54:09.503075+00:00",
+        "excluded": {},
+        "actual_requests": 5,
+        "actual_cost_microusd": 0,
+        "candidate_totals": {
+          "new": 0,
+          "duplicate": 0,
+          "conflict": 0,
+          "updated": 0
+        },
+        "completeness": "UNKNOWN"
+      },
+      {
+        "state": "completed",
+        "children": [
+          {
+            "shard": "Others",
+            "status": "completed",
+            "error": null,
+            "committed": true,
+            "observations": 0,
+            "quality": {
+              "conflict": 0,
+              "duplicate": 0,
+              "new": 0,
+              "updated": 0
+            },
+            "requests": 5,
+            "settled": 5,
+            "completeness": "UNKNOWN",
+            "ledger": [
+              {
+                "operation": "acra_metadata",
+                "status": "ok",
+                "http": 200,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_initiate_download",
+                "status": "ok",
+                "http": 201,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_poll_download",
+                "status": "ok",
+                "http": 201,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_download_file",
+                "status": "ok",
+                "http": 200,
+                "acknowledged": true
+              },
+              {
+                "operation": "acra_metadata",
+                "status": "ok",
+                "http": 200,
+                "acknowledged": true
+              }
+            ],
+            "snapshot": "observed_metadata_stable",
+            "source_receipt": true
+          }
+        ],
+        "maximum_requests": 6,
+        "trigger": "manual",
+        "started_at": "2026-11-29T09:24:35.871714+00:00",
+        "excluded": {},
+        "actual_requests": 5,
+        "actual_cost_microusd": 0,
+        "candidate_totals": {
+          "new": 0,
+          "duplicate": 0,
+          "conflict": 0,
+          "updated": 0
+        },
+        "completeness": "UNKNOWN"
+      }
+    ],
+    "standing": true,
+    "acl": {
+      "shards": [
+        "Others",
+        "A",
+        "C"
+      ],
+      "manual": true,
+      "automatic": true,
+      "max_records": 20,
+      "daily_requests": 30,
+      "max_daily_slots": 1,
+      "max_cost_microusd": 0,
+      "metadata_retries": 1,
+      "validity_days": 30
+    },
+    "configuration": {
+      "enabled": false,
+      "background": false,
+      "local_time": "17:54",
+      "timezone": "Asia/Shanghai",
+      "activated_at": "2026-11-29T09:55:56.141663+00:00",
+      "shards": [
+        "Others"
+      ]
+    },
+    "ledger": {
+      "history_preserved": true,
+      "added_requests": 10,
+      "used": 10,
+      "limit": 30,
+      "hold": null
+    },
+    "protection": {
+      "receipts": true,
+      "reviews": true,
+      "formal": true,
+      "osm": true,
+      "historical_acra": true,
+      "crm": true
+    }
+  },
+  "windows": {
+    "native_build": "PASS",
+    "owner_reused": true,
+    "shard_scoped_closure": "PASS",
+    "standing": "PASS",
+    "manual": "PASS",
+    "automated_trigger": "PASS",
+    "automated_completion": "PASS",
+    "automated_plan_left_enabled": false,
+    "safe_start_restart": "PASS",
+    "safe_start_mode": "SAFE_START / WORKER_DISABLED",
+    "full_background": "NOT_EVALUATED",
+    "live_pause_resume_stop": "NOT_EVALUATED",
+    "active_exe_sha256": "d4d3e7a4c96e63f8017090dbc925ddf88d6c9031d66fbc01c6c730ab33a23ba9"
+  },
+  "tests": {
+    "python": {
+      "tests": 131,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "python_compatibility": 32,
+    "node": 14,
+    "rust": 53,
+    "document_governance": 19
+  },
+  "catalog": {
+    "registered": 27,
+    "known_schema_profiles": [
+      "A",
+      "C",
+      "Others"
+    ],
+    "nationwide_actual_coverage": "NOT_EVALUATED"
+  }
+}

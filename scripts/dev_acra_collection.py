@@ -69,6 +69,13 @@ def run_batch(directory, connection, args, *, dialog):
         previous=last_batch(registry)
         if not previous or previous[0]['batch_id']!=str(args.batch_id):
             raise WorkerError('authorization_scope')
+        if command=='resume' and previous[0].get('delegation',{}).get('trigger')=='schedule':
+            from verdantrock_leads.worker.acra_standing import configuration
+
+            config=configuration(registry)
+            if (not config or not config['settings']['enabled']
+                    or config['revision']!=previous[0]['delegation']['schedule_revision']):
+                raise WorkerError('plan_paused')
         change_batch_state(registry,actor,str(args.batch_control_id),str(args.batch_id),
                            {'pause':'paused','resume':'running','stop':'stopped'}[command],verify_owner=verify)
         if command!='resume':
@@ -136,14 +143,14 @@ def run_batch(directory, connection, args, *, dialog):
         return dict(state=result['state'],batch=result)
 
 
-def _dispatch(worker, registry, stores, draft, employee, verify_session, candidates):
+def _dispatch(worker, registry, stores, draft, employee, verify_session, candidates, *, allow_next=lambda:True):
     seal=ObservedStoreSeal(registry.binding,draft['seal'])
     protocol=BatchStore(stores['protocol'])
     engine=make_engine('sqlite:///'+Path(stores['candidate']).as_posix())
     try:
         for child in draft['children']:
             progress=summary(registry,worker,candidates)
-            if progress['state']!='running':
+            if progress['state']!='running' or not allow_next():
                 break
             state=next(row for row in progress['children'] if row['execution_id']==child['execution'])
             if state['status']!='queued':

@@ -172,6 +172,10 @@ class RequestAuthority:
             con.execute('UPDATE provider_usage SET status=? WHERE id=?',(state,row['usage_id']))
             con.execute('UPDATE worker_provider_calls SET status=?,http_status=?,response_bytes=? WHERE usage_id=?',
                 (state,values['http_status'],values['response_bytes'],row['usage_id']))
+            if self.quota is not None and values['http_status']==429:
+                from .acra_quota import note_source_cooldown
+
+                note_source_cooldown(con,self.service.clock(),values.get('diagnostic') or {})
         try:self.context.check()
         except WorkerError as error:
             self.error(error.code);raise
