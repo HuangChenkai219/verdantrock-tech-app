@@ -15,7 +15,7 @@
 | IDENTITY-OIDC OIDC身份适配 | 隔离协议适配非正式已配置IdP；不得新建密码体系 | 全局登录 未开放的外部身份入口 | P0 / 正式SSO独立批准 |
 | IDENTITY-WECOM 正式企业微信SSO | M3协议和安全边界已有，正式凭证/组织/回调/Windows业务登录未验收；本轮不接入 | 全局登录 现有登录页未来受控入口 | P0 / 正式SSO独立批准 |
 | HOME-SUMMARY 真实跨模块KPI、待办与动态 | 实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 | /workbench；/leads/overview 保留品牌/业务入口/四指标卡/待办/动态；独立并行读取当前授权国家线索/CRM及权限内研发/本人通知 | P3 / D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 |
-| SOURCE-ACRA ACRA目录发现、metadata/schema诊断 | D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 | /leads/sources 真实来源卡→已有诊断；在线metadata/schema发现未开放 | P2 / D5隔离整合；剩余项待后续批准 |
+| SOURCE-ACRA ACRA目录发现、metadata/schema诊断 | D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 | /leads/sources 真实来源卡→已有诊断；在线metadata/schema发现未开放 | P2 / D5隔离整合；剩余项待后续批准 |
 | ACRA-FILTERED ACRA有界过滤下载与版本校验 | 独立授权、字段投影、大小上限及来源版本必须保留；当前无有效桌面业务接线。 | /leads/tasks 建议任务范围/下载安全预检 | P2 / 采集/规划/补全后续独立子任务 |
 | ACRA-VERSION ACRA固定版本绑定与变更复核 | 版本绑定和执行前recheck没有有效桌面入口；当前无有效桌面业务接线。 | /leads/sources 建议来源版本Tab | P2 / 采集/规划/补全后续独立子任务 |
 | ACRA-PROMOTE ACRA登记晋升、交接与历史复核 | 旧CLI复核/晋升不等于A登记维度API；不能自动改变历史资格；当前无有效桌面业务接线。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 | /leads/database 建议真实准入详情；原有批量确认保持禁用 | P2 / 采集/规划/补全后续独立子任务；本轮ACRA-CSV-REPAIR |

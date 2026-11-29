@@ -59,11 +59,12 @@
 | 事项 | 本次可核实结果 |
 | --- | --- |
 | OSM 获取和筛选 | 从原新加坡目录重新收到经发布校验值核验的 39,083,260 字节 PBF，SHA-256 与上次一致。扩展了可解释的建材业标签及有经营者的场所识别。地理范围检查前命中 9 次，其中 4 次因缺少足够场所身份排除，5 条境内合法观察折叠为 3 个稳定地点。现有样本无网站标签。所有合格地点均已纳入，无截断。发布源和项目筛选范围以外的全国覆盖未知。道路仍是已验证的 6,500 条主道路展示子集。 |
-| 实际企业身份 | 官方公共行业目录和企业官网公开页交叉支持 1 家现有登记企业的身份与实际经营地址，PBF 中未找到对应已核实的地点。主窗口支持从地图位置进入登记候选关联审阅。当前确认关联 0，应用官网补全 0，正式线索 0，SG CRM 客户 0。现有实际去向权与网站适用范围仍需补齐。 |
-| ACRA 定向及批量路线 | 编译并隔离测试单分片、固定九字段、精确名称或 UEN 的 Datastore 请求，限制返回 2 条以报告歧义。公开官方契约支持逐字段筛选及九字段投影。扩大行范围仍需相应数据权、真实响应大小及完整性证据。已读回原 Owner 批准的 B 分片原九字段数据权，追加常设执行审阅已打开。历史真实事务范围为 A、C、Others。 |
+| 实际企业身份 | 公开行业目录及企业官网交叉支持 1 个场所作为定向核验样本，对应名称的候选数据集为 P。另一既有登记主体已取得公开企业与经营地址证据，PBF 没有对应地点。主窗口已实测从真场所打开登记企业建议。当前真实确认关联 0，应用官网补全 0，正式线索 0，SG CRM 客户 0。现有实际去向权与网站适用范围仍需补齐。 |
+| ACRA 定向及批量路线 | 编译并隔离测试单分片、固定九字段、精确名称或 UEN 的 Datastore 请求，限制返回 2 条以报告歧义。B 分片的原九字段数据权及常设执行均已读回原 Owner 回执。主窗口只发起一次手动 B 批次。历史 A、C、Others 加本次 B，共 4 个分片具备真实事务证据。扩大行范围仍需相应数据权、真实响应大小及完整性证据。 |
+| B 分片真实验收 | 查询主行业 SSIC 23951、Local Company、Live Company。5 次请求均结算，HTTP 顺序为 200、201、201、200、200。前后均识别 53 列源 Schema 及 9 列投影，观察一致。188 字节 CSV 为表头及 0 数据行，文件检查点、版本快照和 SourceReceipt 已持久化。CandidateReceipt 已提交 0 行，覆盖完整性 UNKNOWN。中心账本当日使用从 10 增至 15，剩余 15，费用 0，无未决请求，定向 Worker 退出至空闲。 |
 | 正常模式与回归 | 本机调度宿主已运行，自动采集关闭，定向 Worker 空闲，后台和登录启动关闭。构建统一 R3 Windows 客户端，保留 R2 回退副本。5 个定向测试文件共 53 项通过。真实自动联合任务、实际生命周期、跨日续接、后台及重启调度仍待验证。 |
 | 跨账号接管 | 更新现行项目规则并加入单一交接记录。接管时核对本地仓库、身份、进程、任务、账本及最新验收，避免重入真实事务。原有任务和结项标准继续有效。 |
 
-本检查点的新增真实 ACRA 查询、官网补全、关联写入、正式线索和 CRM 转换均为 0。B 分片真实采集等待常设执行回执。Overture 现有配置仅覆盖原获准范围，新加坡 Places 资产及适用权利未启用。大规模九字段投影和完整文件路径仍待实际准入及容量验证。
+当前 23 个分片仍缺真实事务证据。P 是下一项可定向验证的分片，精确查询及行业适用范围仍须取得有效权利与执行准入。公开资料核实仅建立候选线索，仍需可复用的软件证据及真实审批。Overture 现有配置仅覆盖原获准范围，新加坡 Places 资产及适用权利未启用。大规模九字段投影和完整文件路径仍待实际准入及容量验证。
 
-[交接记录](../../HANDOVER.md) · [OSM 来源和署名](https://www.openstreetmap.org/copyright) · [ACRA B 目录](https://data.gov.sg/datasets/d_3a3807c023c61ddfba947dc069eb53f2/view) · [官方搜索契约](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [Overture 署名要求](https://docs.overturemaps.org/attribution/)
+[交接记录](../../HANDOVER.md) · [OSM 来源和署名](https://www.openstreetmap.org/copyright) · [ACRA B 目录](https://data.gov.sg/datasets/d_3a3807c023c61ddfba947dc069eb53f2/view) · [ACRA P 目录](https://data.gov.sg/collections/2/datasets/d_181005ca270b45408b4cdfc954980ca2/view) · [BCA 预制建材公开目录](https://www1.bca.gov.sg/docs/default-source/docs-corp-news-and-publications/publications/for-industry/buildability-series/standard_prefabricated_building_components_lowres.pdf) · [官方搜索契约](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [Overture 署名要求](https://docs.overturemaps.org/attribution/)
