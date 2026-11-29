@@ -1,5 +1,5 @@
 """Unified DEV_LOCAL host for scoped collection automation."""
-from datetime import datetime
+from datetime import datetime, timezone
 from threading import Event, Thread
 from uuid import UUID
 
@@ -10,17 +10,19 @@ from dev_acra_collection import _dispatch
 from dev_local_owner import DevLocalOwner
 from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.b2b_sources.acra.batch import BatchStore
+from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery
 from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateStore
 from verdantrock_leads.b2b_sources.acra.observed_stores import ObservedStoreSeal, describe
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry, RightsError
 from verdantrock_leads.lead_collection.contracts import stable_id
-from verdantrock_leads.worker.acra_automation_schedule import AcraAutomationSchedule, evaluate_schedule
+from verdantrock_leads.worker.acra_automation_schedule import AcraAutomationSchedule, evaluate_schedule, occurrence_keys
 from verdantrock_leads.worker.acra_quota import AcraCQuota, require_source_available, source_cooldown
 from verdantrock_leads.worker.acra_standing import (
-    StandingScope, configuration, configure, derive_batch, review, standing,
+    CONFIG_ACTION, CONFIG_KIND, StandingScope, configuration, configure, derive_batch, review, standing,
 )
 from verdantrock_leads.worker.collection_live import (
-    approve_collection_rights, collection_terms, last_batch, standing_datasets, summary,
+    PLAN_KIND, _batch, _verified_decision, approve_collection_rights, collection_terms, last_batch, policy, standing_datasets,
+    summary,
 )
 from verdantrock_leads.worker.contracts import WorkerError
 from verdantrock_leads.worker.observed_live import unfinished_execution
@@ -51,7 +53,7 @@ def _dispatch_batch(worker,registry,stores,draft,employee):
     return _dispatch(worker,registry,stores,draft,employee,None,CandidateStore(stores['candidate']),allow_next=next_child)
 
 
-def _start(directory,connection,operation,shards,records,*,mode,settings_revision=None):
+def _start(directory,connection,operation,shards,records,*,mode,settings_revision=None,query=None):
     background=mode=='schedule'
     with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'),idle_or_safe_start(directory,connection,background=background):
         _,stores,registry,worker=_targets(directory,connection,background=background)
@@ -78,7 +80,7 @@ def _start(directory,connection,operation,shards,records,*,mode,settings_revisio
         _,employee=standing(registry)
         seal=ObservedStoreSeal(registry.binding,describe(stores['candidate'],stores['protocol'],registry.binding['candidate_authority']))
         draft,excluded=derive_batch(registry,seal,operation,shards,records=records,used=used,mode=mode,
-                                   schedule_revision=settings_revision)
+                                   schedule_revision=settings_revision,query=query)
         if draft is None:
             return dict(state='excluded',excluded=excluded)
         return _dispatch_batch(worker,registry,stores,draft,employee)
@@ -96,28 +98,39 @@ def native_action(directory,connection,args,dialog):
     action=args.acra_automation
     operation=str(args.automation_operation)
     shards=args.collection_shard or []
+    query=IndustryQuery(code=getattr(args,'collection_code',None) or '23951',
+                        side=getattr(args,'collection_side','primary'))
+    filter_label=f'{"主" if query.side=="primary" else "次"}行业 SSIC {query.code}'
     if action=='manual':
-        return _start(directory,connection,args.automation_operation,shards,args.collection_records,mode='manual')
+        return _start(directory,connection,args.automation_operation,shards,args.collection_records,mode='manual',query=query)
     if action=='approve-sources':
-        datasets=tuple(row for row in standing_datasets() if row.shard in shards and row.shard!='C')
+        datasets=tuple(row for row in standing_datasets() if row.shard in shards)
         if not datasets or len(datasets)!=len(shards):
             raise WorkerError('authorization_scope')
         content='\n'.join(f'{row.shard} · {row.dataset_id}' for row in datasets)
-        if dialog(None,f'{content}\n批准这些数据集的中国本机隔离使用权？仅原九字段、Primary SSIC 23951、'
-                  'Local Company、Live Company、原留存规则。后续执行仍须常设授权。',
+        if dialog(None,f'{content}\n批准这些数据集的中国本机隔离使用权？仅原九字段、{filter_label}、'
+                  'Local Company、Live Company、原留存规则。主动扩展会生成新的权利修订，历史内容可能需重新核验，'
+                  '执行新权利仍须常设授权。',
                   'ACRA · 数据集权利',0x124)!=6:
             return dict(state='cancelled')
         with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'),idle_or_safe_start(directory,connection):
             owner._backup()
             pending=[]
+            queries_by_dataset={}
             for row in datasets:
                 try:
-                    registry.for_dataset(row).require()
+                    previous=registry.for_dataset(row).require()
                 except RightsError:
-                    pending.append(row)
+                    previous=None
+                if previous and previous.permits(query):
+                    continue
+                if previous and previous.terms!=collection_terms():
+                    raise WorkerError('source_rights')
+                pending.append(row)
+                queries_by_dataset[row.dataset_id]=[*previous.approved_queries,query] if previous else [query]
             if pending:
                 approve_collection_rights(registry,actor,operation,collection_terms(),pending,
-                                          verify_owner=verify,standing_scope=True)
+                                          verify_owner=verify,standing_scope=True,queries_by_dataset=queries_by_dataset)
             protocol=BatchStore(stores['protocol'])
             installed={row['dataset_id'] for row in protocol.datasets()}
             missing=[row.model_dump() for row in datasets if row.dataset_id not in installed]
@@ -125,12 +138,17 @@ def native_action(directory,connection,args,dialog):
                 protocol.import_catalog(missing,source='official_page')
         return dict(state='approved')
     if action=='configure':
-        settings=AcraAutomationSchedule(enabled=args.auto_enabled,local_time=args.auto_time,timezone=args.auto_timezone,
-                                       missed_policy=args.auto_missed,shards=shards,background=getattr(args,'auto_background',False))
+        times=args.auto_time or ['08:00']
+        if isinstance(times,str):
+            times=[times]
+        settings=AcraAutomationSchedule(enabled=args.auto_enabled,local_time=times[0],
+                                       local_times=times if len(times)>1 else None,timezone=args.auto_timezone,
+                                       missed_policy=args.auto_missed,shards=shards,background=getattr(args,'auto_background',False),
+                                       query=query if query!=IndustryQuery() else None)
         if settings.enabled and dialog(None,
             f'允许在{"关闭窗口后继续后台运行" if settings.background else "主窗口运行期间"}，于 '
-            f'{settings.timezone} 每日 {settings.local_time} 自动采集 {"、".join(shards)}？'
-            '\n以当前常设授权、逐数据集权利、30 次内部共享日额度和零费用为限。可随时关闭。',
+            f'{settings.timezone} 每日 {"、".join(settings.schedule_times)} 自动采集 {"、".join(shards)}，{filter_label}？'
+            f'\n以当前常设授权、逐数据集权利、{policy(registry)} 次内部共享日额度和零费用为限。可随时关闭。',
             'ACRA · 自动采集启用',0x124)!=6:
             return dict(state='cancelled')
         configure(registry,actor,operation,settings,verify_owner=verify)
@@ -146,7 +164,9 @@ def native_action(directory,connection,args,dialog):
                       'ACRA · 定向对账',0x124)!=6:
                 return dict(state='cancelled')
             return close_unresolved(registry,worker,actor,operation,batch,execution,proof['revision'],verify_owner=verify)
-    scope=StandingScope(shards=shards) if action=='approve' else None
+    scope=StandingScope(shards=shards,max_daily_slots=getattr(args,'auto_slots',1),
+                        validity_days=getattr(args,'auto_valid_days',30),daily_requests=policy(registry),
+                        queries={shard:[query] for shard in shards} if query!=IndustryQuery() else {}) if action=='approve' else None
     if action=='approve':
         for shard in shards:
             if shard=='Others':
@@ -154,11 +174,12 @@ def native_action(directory,connection,args,dialog):
                     if unfinished_execution(con):
                         raise WorkerError('unsafe_resume')
     notice=('撤销常设执行权威？系统暂停后续请求，原任务、预算、数据权利及历史保留。' if action=='revoke' else
-            f'{"、".join(shards)}，Primary SSIC 23951、Local Company、Live Company、原九字段。\n'
-            '当前中国本机隔离库。允许手动操作、每日最多一个自动时段，30 次内部共享日额度，'
+            f'{"、".join(shards)}，{filter_label}、Local Company、Live Company、原九字段。\n'
+            f'当前中国本机隔离库。此操作更新当前常设授权。允许手动操作、每日最多 {scope.max_daily_slots} 个自动时段，'
+            f'{scope.daily_requests} 次内部共享日额度，'
             '每子任务最多 5 次 API 和 1 次文件 GET、20 条、2 MiB、并发 1、零费用。'
             '已收到 502、503 或 504 的前置 Metadata 最多重试一次，占用一个 Poll 名额。\n'
-            '批准自签发最多 30 日，遇权利到期提前结束，可随时撤销。授权与自动开关独立。')
+            f'批准自签发最多 {scope.validity_days} 日，遇权利到期提前结束，可随时撤销。授权与自动开关独立。')
     if dialog(None,notice,'ACRA · 常设执行授权',0x124)!=6:
         return dict(state='cancelled')
     owner._backup()
@@ -166,18 +187,55 @@ def native_action(directory,connection,args,dialog):
     return dict(state='revoked' if result['revoked'] else 'approved')
 
 
+def _schedule_operation(registry, settings, due_at):
+    daily,_ = occurrence_keys(settings, due_at)
+    workspace = registry.binding['workspace_id']
+    legacy = stable_id('acra-standing-daily',workspace,daily)
+    with registry.management.connect() as con:
+        row = con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',(PLAN_KIND,legacy)).fetchone()
+        if row:
+            draft,_ = _batch(con,registry,legacy)
+            previous, _ = _verified_decision(con,registry.management,CONFIG_KIND,
+                draft['delegation']['schedule_revision'],CONFIG_ACTION)
+            old = AcraAutomationSchedule.model_validate(previous['settings'])
+            # A persisted legacy day key is already consumed at its original
+            # wall time, even when the current configuration adds other slots.
+            old_day, old_slot = occurrence_keys(old,due_at)
+            if old_day == daily and old_slot.rsplit('/',1)[-1] in old.schedule_times:
+                return UUID(legacy)
+    utc_slot = due_at.astimezone(timezone.utc).isoformat()
+    return UUID(stable_id('acra-standing-daily',workspace,'utc:' + utc_slot))
+
+
 def scheduled_tick(directory,connection):
-    _,_,registry,_=_targets(directory,connection,background=True,check_region=False)
+    _,stores,registry,worker=_targets(directory,connection,background=True,check_region=False)
     config=configuration(registry)
     if not config or not config['settings']['enabled']:
         return
     settings=AcraAutomationSchedule.model_validate(config['settings'])
     opened=datetime.fromisoformat(config['activated_at'])
     cursor=evaluate_schedule(settings,now=opened,next_run_at=None).next_run_at
-    due=evaluate_schedule(settings,now=registry.clock(),next_run_at=cursor)
-    if due.occurrence_key:
-        operation=UUID(stable_id('acra-standing-daily',registry.binding['workspace_id'],due.occurrence_key))
-        _start(directory,connection,operation,settings.shards,20,mode='schedule',settings_revision=config['revision'])
+    now=registry.clock()
+    due=evaluate_schedule(settings,now=now,next_run_at=cursor)
+    grant,_=standing(registry)
+    if (config['grant_revision']!=grant['revision'] or
+            len(settings.schedule_times)>grant['scope']['max_daily_slots']):
+        raise WorkerError('authorization_scope')
+    prior=last_batch(registry)
+    operation=None
+    if prior:
+        draft=prior[0]
+        delegation=draft.get('delegation') or {}
+        if (delegation.get('trigger')=='schedule' and delegation.get('schedule_revision')==config['revision']
+                and now<datetime.fromisoformat(draft['valid_until'])):
+            progress=summary(registry,worker,CandidateStore(stores['candidate']),latest=prior)
+            if progress['state']=='running' and all(row['status']!='running' for row in progress['children']):
+                operation=UUID(draft['batch_id'])
+    if operation is None and due.due_at:
+        operation=_schedule_operation(registry,settings,due.due_at)
+    if operation is not None:
+        _start(directory,connection,operation,settings.shards,grant['scope']['max_records'],mode='schedule',
+               settings_revision=config['revision'],query=settings.query)
 
 
 def background_enabled(directory, connection):

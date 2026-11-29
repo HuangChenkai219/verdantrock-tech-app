@@ -3,6 +3,7 @@ import type {LeadDto} from './contracts.ts';
 export type Coordinates = [longitude: number, latitude: number];
 export type MapBounds = [west: number, south: number, east: number, north: number];
 export type MapViewport = {width: number; height: number};
+export type MapPolygons = readonly (readonly (readonly Coordinates[])[])[];
 export interface MapPoint {
   id: string;
   coordinates: Coordinates;
@@ -45,6 +46,20 @@ export function moveBounds(bounds: MapBounds, x: number, y: number, zoom = 1): M
   return [left, bottom, left + width, bottom + height];
 }
 
+function viewportPoint(coordinates: Coordinates, bounds: MapBounds, size: MapViewport) {
+  const [longitude, latitude] = coordinates;
+  const [west, south, east, north] = bounds;
+  return [(longitude - west) / (east - west) * size.width,
+    (north - latitude) / (north - south) * size.height] as const;
+}
+
+export function basemapPath(polygons: MapPolygons, bounds: MapBounds, size: MapViewport): string {
+  return polygons.flatMap(polygon => polygon.map(ring => ring.map((point, index) => {
+    const [x, y] = viewportPoint(point, bounds, size);
+    return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }).join('') + 'Z')).join('');
+}
+
 export function locationClusters<T extends MapPoint>(points: readonly T[], bounds: MapBounds, size: MapViewport) {
   const [west, south, east, north] = bounds;
   const clusters = new Map<string, {key: string; x: number; y: number; items: T[]}>();
@@ -52,8 +67,7 @@ export function locationClusters<T extends MapPoint>(points: readonly T[], bound
   for (const item of points) {
     const [longitude, latitude] = item.coordinates;
     if (longitude < west || longitude > east || latitude < south || latitude > north) continue;
-    const x = (longitude - west) / (east - west) * size.width;
-    const y = (north - latitude) / (north - south) * size.height;
+    const [x, y] = viewportPoint(item.coordinates, bounds, size);
     const key = `${Math.floor(x / 44)}:${Math.floor(y / 44)}`;
     const cluster = clusters.get(key);
     if (cluster) {

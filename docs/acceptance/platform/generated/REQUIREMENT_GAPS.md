@@ -33,5 +33,5 @@
 | WORKFLOW 公司审核步骤库与业务工作流 | 仅架构演进要求；无真实业务流程服务/UI，不允许任意用户脚本或自动开发邮件。 | 无现有独立页面 未来独立模块，沿用Table/Drawer和Worker接口 | P3 / 独立需求定义与批准 |
 | DATA-EVOLUTION 共享存储演进、最小缓存与跨模块数据接口 | PostgreSQL迁移/独立模块接口与事件演进尚未实施；并非当前Windows开发前置；物理部署仍Undecided，不授权迁移或部署。 | 系统设置未来维护入口 架构能力无需为每个内部函数加按钮 | P3 / 架构演进按需独立批准 |
 | EXPORT-CLEANUP 孤立临时导出文件受限清理 | 现有导出会删除正常临时文件；Windows崩溃遗留文件没有后台清扫机制，不能通过清理授权/账本替代。 | 无员工业务页面 受控管理员维护/开发运维，无通用文件权限 | P2 / 开发运维加固；正式发行前评估 |
-| LEAD-FUSION 地图、登记及官网融合 | 已取得登记读取及原生评分证据。真实地图与官网输入及多来源执行待实际授权和来源接线。 | /leads/map /leads/map | P1 / OSS-01.5.5 |
-| LEAD-FORMAL-ADMISSION 正式销售线索准入 | 原生读取已验证，真实准入和 CRM 转换仍需独立的实际权利及负责人操作。 | /leads/database?scope=formal /leads/database?scope=formal | P1 / OSS-01.5.5 |
+| LEAD-FUSION 地图、登记及官网融合 | 已在 Windows 读回现有登记、离线边界及评分配置。真实地图地点、关联写入、官网和联合执行仍未验收。 | /leads/map /leads/map | P1 / OSS-01.5.5 |
+| LEAD-FORMAL-ADMISSION 正式销售线索准入 | 现有 Owner 可进入集中业务去向审阅；实际无已批准去向或符合条件的融合样本。 | /leads/database?scope=formal /leads/database?scope=formal | P1 / OSS-01.5.5 |

@@ -6,7 +6,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
-from ..b2b_sources.acra.filtered_transport import DATASET_ID, download_body, validate_download_url
+from ..b2b_sources.acra.filtered_transport import DATASET_ID, collection_download_body, download_body, validate_download_url
 from ..b2b_sources.acra.pilot_rights import CandidateObservationRights
 from ..api.auth import ApiError
 from ..lead_collection.contracts import fingerprint, stable_id
@@ -336,8 +336,9 @@ class FilteredDownloadTransport:
         base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset_id}'
         if url==f'https://api-production.data.gov.sg/v2/public/api/datasets/{dataset_id}/metadata' and body is None:
             return 'metadata'
+        approved=collection_download_body(self.approval.selection) if self.collection else download_body(live_company_only=True)
         for path,operation in (('initiate-download','initiate_download'),('poll-download','poll_download')):
-            if url==base+'/'+path and body==download_body(live_company_only=True):
+            if url==base+'/'+path and body==approved:
                 return operation
         if parsed.scheme=='https' and body is None and self.issued_url==url:
             self.issued_url=None

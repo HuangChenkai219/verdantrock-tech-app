@@ -13,7 +13,7 @@ class FormalAdmissionCommand(SafeModel):
     confirmed: bool
 
 
-def install(app, *, require, ok, service=None, allow_admission=False):
+def install(app, *, require, ok, service=None, allow_admission=False, destinations=None):
     """Seat the service only after the hosting workspace has verified its bindings."""
     read = Depends(require('read'))
     write = Depends(require('sales_review'))
@@ -27,6 +27,12 @@ def install(app, *, require, ok, service=None, allow_admission=False):
     def formal_leads(request: Request, text: str = Query('', max_length=300),
                      offset: int = Query(0, ge=0, le=10000), limit: int = Query(50, ge=1, le=100), principal=read):
         return ok(request,binding().list(principal,text=text,offset=offset,limit=limit))
+
+    @app.get('/v1/formal-leads/destinations', response_model=Envelope[dict])
+    def destination_status(request: Request, principal=write):
+        if destinations is None or 'SG' not in principal.countries or principal.role!='admin':
+            raise ApiError('destination_review_unavailable',403)
+        return ok(request,destinations())
 
     @app.get('/v1/formal-leads/operations/{operation_id}', response_model=Envelope[dict])
     def formal_admission_operation(operation_id: UUID, request: Request, principal=write):

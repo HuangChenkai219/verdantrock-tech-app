@@ -228,8 +228,12 @@
 | GET /v1/acra-candidates/{id}/review/{operation} | ACRA-C-ISOLATED-REVIEW |
 | POST /v1/acra-candidates/retention/cleanup | ACRA-C-ISOLATED-REVIEW |
 | GET /v1/lead-fusion | LEAD-FUSION |
+| GET /v1/lead-fusion/scoring | LEAD-FUSION |
+| POST /v1/lead-fusion/scoring | LEAD-FUSION |
+| GET /v1/lead-fusion/scoring/operations/{id} | LEAD-FUSION |
 | GET /v1/lead-fusion/{id} | LEAD-FUSION |
 | GET /v1/formal-leads | LEAD-FORMAL-ADMISSION |
+| GET /v1/formal-leads/destinations | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/operations/{operation_id} | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/{enterprise_id}/admission | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/{id} | LEAD-FORMAL-ADMISSION |

@@ -11,6 +11,7 @@ from ..models import RightsGrant, SafeModel
 from .filtered_download import DATASET_ID
 from .filtered_transport import download_body
 from .pilot_rights import CandidateObservationRights
+from .collection_plan import IndustryQuery
 
 
 REVISION_KIND = 'acra_c_rights_revision'
@@ -74,6 +75,10 @@ class RightsRevision(SafeModel):
     terms: ReviewTerms
     effective_at: datetime
     review_expires_at: datetime
+    approved_queries: tuple[IndustryQuery, ...] = Field(default_factory=lambda:(IndustryQuery(),), min_length=1, max_length=20)
+
+    def permits(self, query):
+        return any(query.key == allowed.key for allowed in self.approved_queries)
 
     def deadlines(self, anchor):
         content_limit = min(self.review_expires_at,self.terms.source_content_until or self.review_expires_at)
@@ -129,7 +134,7 @@ class RightsRegistry:
 
         return self.management._command(actor,operation,None,'acra_rights_approved',None,payload,work,admin=True)
 
-    def write_revision(self, con, actor, operation, terms):
+    def write_revision(self, con, actor, operation, terms, *, approved_queries=None):
         from .content_screening import POLICY_REVISION
 
         self._ensure_immutable(con)
@@ -151,8 +156,22 @@ class RightsRegistry:
                    evidence=self.evidence,shard=self.shard,filters=project['filters'],terms=terms.model_dump(mode='json'),
                    screening_policy=POLICY_REVISION,rights=rights.model_dump(mode='json'),
                    effective_at=now.isoformat(),review_expires_at=until.isoformat())
-        value['sha256']=fingerprint(value)
         latest=self._latest(con)
+        if approved_queries is not None:
+            queries = tuple(IndustryQuery.model_validate(query) for query in approved_queries)
+            if not 1 <= len(queries) <= 20 or len({query.key for query in queries}) != len(queries):
+                raise ApiError('acra_rights_review_invalid',422)
+            value['approved_queries'] = [query.model_dump(mode='json') for query in queries]
+            if latest:
+                try:
+                    prior, content_predecessors = self._validated_revision(con,latest,now)
+                except RightsError:
+                    pass
+                else:
+                    if prior.terms == terms and {query.key for query in prior.approved_queries} <= {query.key for query in queries}:
+                        value['content_predecessors'] = [prior.revision_id, *(
+                            item.revision_id for item in self._read_predecessors(con,content_predecessors,now))]
+        value['sha256']=fingerprint(value)
         row=self.management._insert(con,REVISION_KIND,actor.employee_id,value,self.grant_id+':'+operation)
         return dict(id=row['id'],revision_id=row['id'],grant_id=self.grant_id,scope_sha256=value['sha256'],
                     previous_revision_id=latest['id'] if latest else None,state='approved',execution_authorized=False)
@@ -174,32 +193,53 @@ class RightsRegistry:
                                         dict(revision_id=revision_id),work,admin=True)
 
     def require(self, revision_id=None):
-        from .content_screening import POLICY_REVISION
-
         now=self.clock()
         with self.management.connect() as con:
-            row=self._latest(con)
-            if (not row or row['revision']!=0 or revision_id not in (None,row['id'])
-                    or con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',
-                                   (REVOCATION_KIND,row['id'])).fetchone()):
+            revision,_=self._validated_revision(con,self._latest(con),now)
+            if revision_id not in (None,revision.revision_id):
                 raise RightsError('acra_candidate_rights_unverified')
-            value=self.management._row(row)['value']
-            scope_sha=value.pop('sha256',None)
-            command=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
-                                (row['owner'],value['operation'])).fetchone()
-            if (scope_sha!=fingerprint(value) or value['binding']!=self.binding
-                    or value['screening_policy']!=POLICY_REVISION or value['shard']!=self.shard or not command
-                    or self._receipt_identity(command[0],row['id'])!=(row['id'],scope_sha)
-                    or not con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action='acra_rights_approved' AND result='success'",
-                                       (row['owner'],row['id'])).fetchone()):
-                raise RightsError('acra_candidate_rights_unverified')
-            revision=RightsRevision.model_validate(dict(revision_id=row['id'],**{key:value[key] for key in
-                ('grant_id','rights','terms','effective_at','review_expires_at')}),
-                context={'expected_dataset':self.dataset_id})
+            return revision
+
+    def content_revisions(self):
+        """Read approvals for existing observations. Execution always uses require()."""
+        now=self.clock()
+        with self.management.connect() as con:
+            current,predecessors=self._validated_revision(con,self._latest(con),now)
+            return (current, *self._read_predecessors(con,predecessors,now))
+
+    def _read_predecessors(self,con,predecessors,now):
+        for identity in predecessors:
+            row=con.execute('SELECT * FROM objects WHERE kind=? AND id=? AND natural_key LIKE ?',
+                            (REVISION_KIND,identity,self.grant_id+':%')).fetchone()
+            try:
+                revision,_=self._validated_revision(con,row,now)
+            except RightsError:
+                continue
+            yield revision
+
+    def _validated_revision(self,con,row,now):
+        from .content_screening import POLICY_REVISION
+
+        if (not row or row['revision']!=0 or con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',
+                (REVOCATION_KIND,row['id'])).fetchone()):
+            raise RightsError('acra_candidate_rights_unverified')
+        value=self.management._row(row)['value']
+        scope_sha=value.pop('sha256',None)
+        command=con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
+                            (row['owner'],value['operation'])).fetchone()
+        if (scope_sha!=fingerprint(value) or value['binding']!=self.binding
+                or value['screening_policy']!=POLICY_REVISION or value['shard']!=self.shard or not command
+                or self._receipt_identity(command[0],row['id'])!=(row['id'],scope_sha)
+                or not con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action='acra_rights_approved' AND result='success'",
+                                   (row['owner'],row['id'])).fetchone()):
+            raise RightsError('acra_candidate_rights_unverified')
+        revision=RightsRevision.model_validate(dict(revision_id=row['id'],**{key:value[key] for key in
+            ('grant_id','rights','terms','effective_at','review_expires_at','approved_queries') if key in value}),
+            context={'expected_dataset':self.dataset_id})
         if (not revision.effective_at<=now<revision.review_expires_at
                 or (revision.terms.source_content_until and now>=revision.terms.source_content_until)):
             raise RightsError('acra_candidate_rights_unverified')
-        return revision
+        return revision,value.get('content_predecessors',())
 
     @staticmethod
     def _receipt_identity(raw, revision_id):

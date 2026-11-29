@@ -26,6 +26,7 @@ pub enum ReadRequest {
         limit:Option<u8>, offset:Option<u32>},
     LeadFusionDetail{id:String}, FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>},
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
+    FusionScoring{}, FusionScoringOperation{id:String}, FormalDestinations{},
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
         batch_id:Option<String>,code:Option<String>,uen:Option<String>},
     AcraCandidate{id:String}, AcraCandidateReviewReceipt{id:String,operation_id:String},
@@ -75,9 +76,18 @@ pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:S
     action:ReviewAction, dimension:ReviewDimension, reason:String, evidence_url:Option<String>,
     rights_status:RightsStatus, rights_basis:String },
     FormalLeadAdmit {id:String,operation_id:String,expected_revision:String,confirmed:bool},
+    FusionScoringSave {operation_id:String,expected_revision:String,rules:Value},
     AcraCandidateReview { candidate_id:String,operation_id:String,expected_revision:String,decision:AcraDecision,reason:String } }
 
 fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fault> {
+    if let WriteRequest::FusionScoringSave{operation_id,expected_revision,rules}=request {
+        identifier(operation_id)?;
+        let revision_ok=expected_revision.split_once('+').is_some_and(|(name,hash)|
+            !name.is_empty() && name.len()<=64 && name.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||b".-".contains(&c))
+            && hash.len()==12 && hash.bytes().all(|c|c.is_ascii_digit()||(b'a'..=b'f').contains(&c)));
+        if !revision_ok || !rules.is_object() || rules.to_string().len()>6000 {return Err(fault("invalid_input",422));}
+        return Ok(("/v1/lead-fusion/scoring".into(),operation_id.clone(),expected_revision.clone(),rules.clone()));
+    }
     if let WriteRequest::FormalLeadAdmit{id,operation_id,expected_revision,confirmed}=request {
         identifier(id)?;identifier(operation_id)?;
         if !confirmed || expected_revision.len()!=64 || !expected_revision.bytes().all(|c|c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) {
@@ -154,6 +164,9 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::FormalLead{id}=>format!("/v1/formal-leads/{}",identifier(id)?),
         ReadRequest::FormalLeadAdmission{id}=>format!("/v1/formal-leads/{}/admission",identifier(id)?),
         ReadRequest::FormalLeadOperation{id}=>format!("/v1/formal-leads/operations/{}",identifier(id)?),
+        ReadRequest::FormalDestinations{}=>"/v1/formal-leads/destinations".into(),
+        ReadRequest::FusionScoring{}=>"/v1/lead-fusion/scoring".into(),
+        ReadRequest::FusionScoringOperation{id}=>format!("/v1/lead-fusion/scoring/operations/{}",identifier(id)?),
         ReadRequest::AcraCandidates{status,since,shard,offset,batch_id,code,uen}=>{
             page_offset(&mut query,*offset)?;
             if let Some(status)=status {query.push(("status".into(),serde_json::to_value(status).unwrap().as_str().unwrap().into()));}

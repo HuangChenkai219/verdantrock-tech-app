@@ -124,7 +124,8 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             try:
                 grant,_=standing(registry)
                 authorization=dict(shards=grant['scope']['shards'],manual=grant['scope']['manual'],
-                    automatic=grant['scope']['automatic'],valid_until=grant['valid_until'])
+                    automatic=grant['scope']['automatic'],valid_until=grant['valid_until'],
+                    max_daily_slots=grant['scope'].get('max_daily_slots',1),queries=grant['scope'].get('queries',{}))
             except WorkerError:
                 pass
             config=configuration(registry)

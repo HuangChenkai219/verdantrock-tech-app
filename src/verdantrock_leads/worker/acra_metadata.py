@@ -78,20 +78,17 @@ def fingerprint_metadata(raw, columns, *, payload=None, digest=signature, profil
         raise ValueError('metadata_projection_mismatch')
     fields = [dict(source_field=name, metadata_id=selected[name], title=labels[selected[name]],
                    position=order.index(selected[name]), mapping=mappings[selected[name]]) for name in columns]
-    page_types={'uen':'Text (UEN)','registration_incorporation_date':'Date (YYYY-MM-DD)'}
+    page_types={'uen':('Text (UEN)',),'registration_incorporation_date':('Date (YYYY-MM-DD)',)}
     if dataset:
         from ..b2b_sources.acra.automation_admission import profiles
 
         current=profiles().get(dataset.dataset_id)
         if not current or current[0]!=dataset:
             raise ValueError('metadata_dataset_identity')
-        # The transport profile pins metadata types independently of CSV value validation.
-        page_types['registration_incorporation_date']=current[1].registration_date_type
-    if dataset and any(item['mapping'].get('dataType')!=page_types.get(item['source_field'],'Text')
-                       for item in fields):
-        raise ValueError('metadata_projected_types_missing')
-    if any(type(item['mapping'].get('dataType')) is not int
-           and item['mapping'].get('dataType')!=page_types.get(item['source_field'],'Text') for item in fields):
+        # Explicit discovery admits only known encodings. The observed fingerprint includes the actual type.
+        page_types['registration_incorporation_date']=current[1].registration_date_types
+    if any((dataset or type(item['mapping'].get('dataType')) is not int)
+           and item['mapping'].get('dataType') not in page_types.get(item['source_field'],('Text',)) for item in fields):
         raise ValueError('metadata_projected_types_missing')
     version = data.get('datasetVersion', data.get('version'))
     if not isinstance(version, (str, int)) or type(version) is bool or version == '':version = None

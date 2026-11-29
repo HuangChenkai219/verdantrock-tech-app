@@ -182,6 +182,22 @@ class BatchSelection(SafeModel):
         return self
 
 
+class IndustryQuery(SafeModel):
+    """One official equality filter, never an implicit Cartesian grant."""
+    code: str = '23951'
+    side: Literal['primary', 'secondary'] = 'primary'
+
+    @model_validator(mode='after')
+    def known_code(self):
+        if self.code not in INDUSTRIES:
+            raise ValueError('acra_collection_code')
+        return self
+
+    @property
+    def key(self):
+        return self.code, self.side
+
+
 class CollectionExecutionScope(SafeModel):
     """Exact synthetic child scope. Current live transport rejects this mode."""
     batch_id: UUID

@@ -1,17 +1,27 @@
 import {fault} from "./client";
 
-export type AcraSchedule = {enabled:boolean; shards:string[]; local_time:string; timezone:string; missed_policy:"skip"|"coalesce"; background:boolean};
+export type IndustryQuery = {code:string;side:"primary"|"secondary"};
+export const standardAcraQuery:IndustryQuery = {code:"23951",side:"primary"};
+export type AcraSchedule = {enabled:boolean; shards:string[]; local_time:string;local_times?:string[]|null;
+  query?:IndustryQuery|null;timezone:string; missed_policy:"skip"|"coalesce"; background:boolean};
 export type AcraStandingStatus = {
   rights:Record<string,string>;
-  standing:{shards:string[]; manual:boolean; automatic:boolean; valid_until:string}|null;
+  standing:{shards:string[]; manual:boolean; automatic:boolean; valid_until:string;
+    max_daily_slots?:number; queries?:Record<string,IndustryQuery[]>}|null;
   scheduler:{settings:AcraSchedule; host:boolean; next_run_at:string|null};
 };
-type Command = {operation:"acra_standing_approve"; shards:string[]}
-  | {operation:"acra_standing_approve_sources"; shards:string[]}
+type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:number;validity_days?:number}&Partial<IndustryQuery>)
+  | ({operation:"acra_standing_approve_sources"; shards:string[]}&Partial<IndustryQuery>)
   | {operation:"acra_standing_revoke"}
-  | {operation:"acra_standing_manual"; shards:string[]; records:number}
-  | {operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; time:string; timezone:string; missed:"skip"|"coalesce"; background?:boolean}
+  | ({operation:"acra_standing_manual"; shards:string[]; records:number}&Partial<IndustryQuery>)
+  | ({operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; times:string[]; timezone:string;
+      missed:"skip"|"coalesce"; background?:boolean}&Partial<IndustryQuery>)
   | {operation:"acra_close_unresolved"; batch_id:string; execution_id:string};
+
+export function standingAllows(standing:AcraStandingStatus["standing"]|undefined,shard:string,query:IndustryQuery) {
+  return !!standing?.shards.includes(shard)&&(standing.queries?.[shard]??[standardAcraQuery])
+    .some(value=>value.code===query.code&&value.side===query.side);
+}
 
 export async function automationCommand(command:Command, operation_id=crypto.randomUUID()) {
   const bridge=window.__TAURI_INTERNALS__;

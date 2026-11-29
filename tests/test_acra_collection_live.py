@@ -29,6 +29,44 @@ def test_collection_rights_approval_is_atomic_and_revocation_is_per_dataset(regi
     assert legacy.require().revision_id==c['revision_id']
 
 
+def test_expanded_rights_keep_previous_content_visible_until_original_expiry(registry):
+    from datetime import timedelta
+
+    from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery
+    from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsError
+    from verdantrock_leads.worker.collection_live import (
+        CollectionRightsAccess, approve_collection_rights, collection_terms, pilot_datasets,
+    )
+
+    legacy, _, owner, _, actor, _ = registry
+    verify=lambda con:owner._current(con)
+    dataset=pilot_datasets()[0]
+    dataset_rights=legacy.for_dataset(dataset)
+    current_time=legacy.clock()
+    legacy.clock=lambda:current_time
+    dataset_rights.clock=legacy.clock
+    prior=approve_collection_rights(legacy,actor,str(uuid4()),collection_terms(),[dataset],verify_owner=verify)
+    previous=prior['revisions'][0]['revision_id']
+    expires=dataset_rights.require().review_expires_at
+    current_time+=timedelta(days=1)
+    result=approve_collection_rights(legacy,actor,str(uuid4()),collection_terms(),[dataset],verify_owner=verify,
+        standing_scope=True,queries_by_dataset={dataset.dataset_id:[IndustryQuery(),IndustryQuery(code='23940',side='secondary')]})
+    current=result['revisions'][0]['revision_id']
+    access=CollectionRightsAccess(legacy)
+    with pytest.raises(RightsError):
+        dataset_rights.require(previous)
+    assert [revision.revision_id for revision in dataset_rights.content_revisions()]==[current,previous]
+    assert dataset_rights.content_revisions()[1].review_expires_at==expires
+    assert access.require(previous)==previous
+    current_time=expires
+    with pytest.raises(RightsError):
+        access.require(previous)
+    assert access.require(current)==current
+    dataset_rights.revoke(actor,str(uuid4()),current,verify_owner=verify)
+    with pytest.raises(RightsError):
+        access.require()
+
+
 @pytest.mark.parametrize('status,receipt,expected',[
     ('completed',True,'UNKNOWN'),('needs_reconciliation',True,'UNKNOWN'),
     ('blocked',False,'OVER_LIMIT'),('partial',True,'PARTIAL'),
@@ -41,7 +79,8 @@ def test_result_completeness_is_independent_of_transaction(status,receipt,expect
 
 
 @pytest.mark.parametrize('limited,mode,retry',[(False,'attended',False),(True,'attended',False),
-    (False,'schedule',False),(False,'manual',False),(False,'manual',True),(False,'disable_schedule',False)])
+    (False,'schedule',False),(False,'manual',False),(False,'manual',True),(False,'disable_schedule',False),
+    (False,'industry',False)])
 def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monkeypatch,limited,mode,retry):
     import json
     import requests
@@ -50,6 +89,7 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
     from test_task5_2_5_batch import payload
     from verdantrock_leads.api.auth import Principal
     from verdantrock_leads.b2b_sources.acra.batch import load_batch_config
+    from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery
     from verdantrock_leads.b2b_sources.acra.observed_stores import ObservedStoreSeal, describe
     from verdantrock_leads.worker.acra_provider import OfflineAcraTransport, ProviderRegistry
     from verdantrock_leads.worker.acra_automation_schedule import AcraAutomationSchedule
@@ -65,7 +105,15 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
     actor=Principal(employee_id=existing.employee,role='admin',countries=['SG'])
     verify=lambda con:rights.management.get(actor.employee_id,con=con)
     profiles=pilot_datasets()
-    approve_collection_rights(rights,actor,str(uuid4()),collection_terms(),profiles,verify_owner=verify)
+    query=IndustryQuery(code='23940',side='secondary') if mode=='industry' else None
+    approved_queries={profile.dataset_id:[query] for profile in profiles} if query else None
+    if query:
+        approve_collection_rights(rights,actor,str(uuid4()),collection_terms(),profiles,verify_owner=verify)
+        append_policy(rights,actor,str(uuid4()),verify_owner=verify)
+        with pytest.raises(WorkerError,match='source_rights'):
+            review(rights,actor,str(uuid4()),StandingScope(shards=['A'],queries={'A':[query]}),verify_owner=verify)
+    approve_collection_rights(rights,actor,str(uuid4()),collection_terms(),profiles,verify_owner=verify,
+                              standing_scope=query is not None,queries_by_dataset=approved_queries)
     append_policy(rights,actor,str(uuid4()),verify_owner=verify)
     seal=ObservedStoreSeal(rights.binding,describe(candidates.path,protocol.path,candidates.installed()))
     protocol.import_catalog([profile.model_dump() for profile in profiles],source='official_page')
@@ -73,15 +121,21 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
         draft=draft_batch(rights,seal)
         approve_batch(rights,actor,draft,verify_owner=verify)
     else:
-        review(rights,actor,str(uuid4()),StandingScope(shards=['A','Others']),verify_owner=verify)
+        scope_queries={profile.shard:[query] for profile in profiles} if query else {}
+        review(rights,actor,str(uuid4()),StandingScope(shards=['A','Others'],queries=scope_queries),verify_owner=verify)
         schedule=str(uuid4())
-        trigger='schedule' if mode=='disable_schedule' else mode
+        trigger='schedule' if mode=='disable_schedule' else 'manual' if query else mode
         configure(rights,actor,schedule,AcraAutomationSchedule(enabled=trigger=='schedule',shards=['A','Others']),verify_owner=verify)
         key=uuid4()
-        draft,_=derive_batch(rights,seal,key,['A','Others','B'],records=20,used=0,mode=trigger,schedule_revision=schedule)
+        if query:
+            assert derive_batch(rights,seal,key,['A'],records=20,used=0,mode='manual',
+                                query=IndustryQuery(code=query.code,side='primary'))==(None,{'A':'authorization_scope'})
+            assert derive_batch(rights,seal,key,['A'],records=20,used=0,mode='manual')==(None,{'A':'authorization_scope'})
+        draft,_=derive_batch(rights,seal,key,['A','Others','B'],records=20,used=0,mode=trigger,
+                             schedule_revision=schedule,query=query)
         assert draft['excluded']=={'B':'authorization_scope'}
         assert derive_batch(rights,seal,key,['A','Others'],records=20,used=0,mode=trigger,
-                            schedule_revision=schedule)==(None,{'batch':'duplicate_occurrence'})
+                            schedule_revision=schedule,query=query)==(None,{'batch':'duplicate_occurrence'})
         if mode=='disable_schedule':
             configure(rights,actor,str(uuid4()),AcraAutomationSchedule(enabled=False,shards=['A','Others']),verify_owner=verify)
             stopped=summary(rights,service,candidates)
@@ -106,7 +160,8 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
         if profile.shard=='A':
             meta['columnMetadata']['metaMapping']['registration_incorporation_date']['dataType']='Date (YYYY-MM-DD)'
         raw=json.dumps({'code':0,'data':meta}).encode()
-        csv=payload(secondary='n.a.')
+        csv=payload(secondary='n.a.') if query is None else payload(secondary=query.code).replace(
+            b',23940,\r\n',b',23940,MANUFACTURE OF CEMENT LIME AND PLASTER\r\n')
         replies=[(200,raw,'application/json'),
             (201,b'{"code":0,"data":{"message":"started"}}'),
             (201,b'{"code":0,"data":{"status":"SUCCESS","url":"https://data.gov.sg/test.csv"}}'),
@@ -119,6 +174,8 @@ def test_attended_collection_uses_directed_worker_and_shared_ledger(bridge,monke
             assert not session.trust_env and options['verify'] and not options['allow_redirects']
             if not url.endswith('test.csv'):
                 assert profile.dataset_id in url
+            if query and url.endswith(('/initiate-download','/poll-download')):
+                assert options['json']['filters'][0]=={'columnName':'secondary_ssic_code','type':'EQ','value':query.code}
             calls.append((index,url))
             return offline.request(method,url,**options)
 

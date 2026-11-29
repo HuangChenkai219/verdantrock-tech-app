@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, fault, normalizeFault } from "./client";
 import { ErrorNotice, useConnection, useRead } from "./connection";
 import type { ApiFault } from "./contracts";
-import { automationCommand, type AcraStandingStatus } from "./acraAutomation";
+import { automationCommand, standingAllows, type AcraStandingStatus, type IndustryQuery } from "./acraAutomation";
 
 type Dataset = {shard:string; name:string; schema_status:string; rights_status:string};
 type Industry = {code:string; category:string; priority:string; title:string; mismatch_risk:string};
@@ -67,11 +67,14 @@ export function AcraBatchPanel() {
   const active=live&&(["running","paused","pausing","stopping","needs_reconciliation"].includes(live.state)
     || live.state==="source_blocked"&&(!cooldown||waiting));
   const allowed=status.data?.standing?.manual?status.data.standing.shards:[];
-  const manualShards=shards.filter(shard=>allowed.includes(shard)&&status.data?.rights[shard]==="active");
+  const query:IndustryQuery|null=codes.length===1&&side!=="either"?{code:codes[0],side}:null;
+  const manualShards=query?shards.filter(shard=>allowed.includes(shard)&&status.data?.rights[shard]==="active"
+    &&standingAllows(status.data?.standing,shard,query)):[];
   const startManual=async()=>{
+    if(!query)return;
     setOperating(true);setError(null);setOutcome("");
     try {
-      const result=await automationCommand({operation:"acra_standing_manual",shards:manualShards,records});
+      const result=await automationCommand({operation:"acra_standing_manual",shards:manualShards,records,...query});
       setOutcome([states[result.state]??result.state,result.error&&(errors[result.error]??result.error)].filter(Boolean).join(" · "));
     }catch(error){setError(normalizeFault(error));}
     finally{setOperating(false);status.refresh();}
@@ -132,7 +135,7 @@ export function AcraBatchPanel() {
             onChange={()=>{setShards(toggle(shards,dataset.shard));setBatch(null);}}/> {dataset.shard}
         </label>)}
       </div>
-      <p>C 分片有历史真实验收。多分片真实试点范围为 A 和 Others，其余分片可预览规划。</p>
+      <p>A、C 和 Others 有历史真实事务记录。新范围以当前数据权利和常设授权为准。</p>
       {status.data&&<p>数据使用权 · {Object.entries(status.data.rights).map(([shard,state])=>`${shard} ${state==="active"?"有效":"待审阅"}`).join(" / ")}</p>}
     </fieldset>
     <fieldset disabled={busy||!catalog.data}>
@@ -167,8 +170,8 @@ export function AcraBatchPanel() {
       {owner&&allowed.length>0&&<>
         <p>常设授权可执行分片 {manualShards.join("、")||"无"}。
           {shards.some(shard=>!manualShards.includes(shard))&&` 尚未准入 ${shards.filter(shard=>!manualShards.includes(shard)).join("、")}。`}</p>
-        <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||quota.remaining<6||
-          !manualShards.length||codes.length!==1||codes[0]!=="23951"||side!=="primary"}
+        {!query&&<p>当前真实入口每批执行一个行业代码和一个匹配字段。组合范围可以预览规划。</p>}
+        <button type="button" className="btn btn--primary" disabled={operating||!!active||!quota||quota.remaining<6||!manualShards.length}
           onClick={()=>void startManual()}>开始采集</button>
       </>}
       {owner&&!allowed.length&&liveSelection&&<>
@@ -196,8 +199,8 @@ export function AcraBatchPanel() {
         <button type="button" className="btn" disabled={live.state!=="running"} onClick={()=>control("pause")}>在子任务结束后暂停</button>
         <button type="button" className="btn" disabled={operating||live.state!=="paused"} onClick={()=>control("resume")}>恢复未开始任务</button>
         <button type="button" className="btn" disabled={!active} onClick={()=>control("stop")}>停止后续任务</button>
-        {live.children.filter(child=>child.shard==="Others"&&child.status==="needs_reconciliation").map(child=><button key={child.execution_id}
-          type="button" className="btn" disabled={operating} onClick={()=>void reconcile(live.batch_id,child.execution_id)}>审阅 Others 待对账请求</button>)}
+        {live.children.filter(child=>child.status==="needs_reconciliation").map(child=><button key={child.execution_id}
+          type="button" className="btn" disabled={operating} onClick={()=>void reconcile(live.batch_id,child.execution_id)}>审阅 {child.shard} 待对账请求</button>)}
       </div>
     </section>}
     {history.length>0&&<details><summary>最近历史批次</summary><ul>{history.map(batch=><li key={batch.batch_id}>

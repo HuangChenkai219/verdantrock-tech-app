@@ -7,7 +7,9 @@ if not exist "%VERDANTROCK_PYTHON%" (
     pause
     exit /b 2
 )
-if "%~1"=="safe-start" (
+if "%~1"=="normal" (
+    "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --normal
+) else if "%~1"=="safe-start" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --safe-start
 ) else if "%~1"=="worker-enabled" (
     "%VERDANTROCK_PYTHON%" -I -X utf8 "%VERDANTROCK_ROOT%\scripts\windows_dev.py" --worker-enabled

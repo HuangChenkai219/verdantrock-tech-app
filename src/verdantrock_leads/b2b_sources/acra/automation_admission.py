@@ -9,10 +9,17 @@ from ..models import SafeModel
 from .collection_plan import load_catalog
 
 CONFIG=Path(__file__).resolve().parents[4]/'config'
+REGISTRATION_DATE_TYPES = ('Date (YYYY-MM-DD)', 'Text')
 
 
 class SchemaProfile(SafeModel):
-    registration_date_type: Literal['Date (YYYY-MM-DD)','Text']
+    registration_date_type: Literal['Date (YYYY-MM-DD)','Text','discover_documented']
+
+    @property
+    def registration_date_types(self):
+        if self.registration_date_type == 'discover_documented':
+            return REGISTRATION_DATE_TYPES
+        return (self.registration_date_type,)
 
 
 class AdmissionProfiles(SafeModel):

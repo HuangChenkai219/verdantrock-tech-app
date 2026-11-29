@@ -181,3 +181,7 @@ DI-017所属进程心跳/所有权和DI-054安全字段复核已接原生；DI-0
 ## 2026-10-21 D7 persistence review
 
 D7固定合成批次已通过专用测试命名空间的Worker提交、列表/详情、原回执及Windows重启回读；不写正式业务表。D6-MULTISOURCE-INGRESS、DI-032、D6-PROVIDER-CONTRACT保留父问题与历史，测试子项证据见docs/d6/issues.json及desktop/D7_ACCEPTANCE.md。真实来源至业务候选入库、跨Provider法人证据、未知intent人工终态及许可撤销后治理仍未完成，不把测试隔离通过当作生产许可。正式发行继续Deferred / Pending Owner Approval。
+
+## 2026-11-29 新加坡业务结项
+
+新加坡仍处于 BLOCKED。全分片及行业实采、真实地图道路及地点、关联及官网、实际正式准入和 CRM 转换、联合自动化、后台及 Windows 登录启动按当前真实证据逐项追踪。[新加坡结项及重大遗留矩阵](../oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md)

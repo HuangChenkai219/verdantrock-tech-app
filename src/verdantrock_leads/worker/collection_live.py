@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 from pydantic import Field
 from ..api.auth import ApiError
-from ..b2b_sources.acra.collection_plan import BatchLimits, BatchSelection, COLUMNS, DatasetProfile, load_catalog
+from ..b2b_sources.acra.collection_plan import BatchLimits, BatchSelection, COLUMNS, DatasetProfile, IndustryQuery, load_catalog
 from ..b2b_sources.acra.rights_revisions import ReviewTerms
 from ..b2b_sources.acra.rights_revisions import RetentionTerms, RightsError
 from ..b2b_sources.models import SafeModel
@@ -34,13 +34,11 @@ CONTROL_COMMAND = 'acra_collection_batch_control'
 SOURCE_STOPS = {'api_http_error', 'rate_limit_busy', 'network_error', 'unsafe_resume'}
 
 
-class LiveCollectionScope(SafeModel):
+class LiveCollectionScope(IndustryQuery):
     batch_id: UUID
     dataset: DatasetProfile
     maximum_records: int = Field(default=20, ge=1, le=20)
     daily_requests: int = Field(ge=PILOT_BATCH_REQUESTS,le=PILOT_DAILY_REQUESTS)
-    code: Literal['23951'] = '23951'
-    side: Literal['primary'] = 'primary'
 
     @property
     def exact_selection(self):
@@ -48,7 +46,7 @@ class LiveCollectionScope(SafeModel):
 
     @property
     def row_filters(self):
-        return {2:'Local Company',3:'Live Company',5:self.code}
+        return {2:'Local Company',3:'Live Company',5 if self.side=='primary' else 7:self.code}
 
     @property
     def wire_columns(self):
@@ -66,7 +64,8 @@ def standing_datasets():
     return tuple(dataset for dataset,_ in profiles().values())
 
 
-def approve_collection_rights(registry, actor, operation, terms, datasets, *, verify_owner, standing_scope=False):
+def approve_collection_rights(registry, actor, operation, terms, datasets, *, verify_owner, standing_scope=False,
+                              queries_by_dataset=None):
     """All dataset decisions share one transaction and original Owner session."""
     datasets=tuple(datasets)
     eligible=standing_datasets() if standing_scope else pilot_datasets()
@@ -76,10 +75,18 @@ def approve_collection_rights(registry, actor, operation, terms, datasets, *, ve
     selected=[registry.for_dataset(dataset) for dataset in datasets]
     payload=dict(binding=registry.binding,terms=terms.model_dump(mode='json'),
                  datasets=[dict(id=r.dataset_id,shard=r.shard,evidence=r.evidence) for r in selected])
+    queries = {}
+    if queries_by_dataset is not None:
+        if not standing_scope or set(queries_by_dataset) != {r.dataset_id for r in selected}:
+            raise ApiError('acra_rights_review_invalid',422)
+        queries = {dataset:tuple(IndustryQuery.model_validate(query) for query in choices)
+                   for dataset,choices in queries_by_dataset.items()}
+        for item in payload['datasets']:
+            item['queries'] = [query.model_dump(mode='json') for query in queries[item['id']]]
 
     def work(con, _):
         registry._verified(con,actor,verify_owner)
-        revisions=[r.write_revision(con,actor,operation,terms) for r in selected]
+        revisions=[r.write_revision(con,actor,operation,terms,approved_queries=queries.get(r.dataset_id)) for r in selected]
         for revision in revisions:
             registry.management._audit(con,actor.employee_id,revision['id'],'acra_rights_approved')
         return dict(state='approved',revisions=revisions,execution_authorized=False)
@@ -160,15 +167,20 @@ def policy(registry, *, con=None):
 
 def _spec(selection, date):
     from .acra_pilot import readiness_spec
+    from ..b2b_sources.acra.batch import load_batch_config, rules
 
     value=readiness_spec(date).model_dump(mode='json')
+    rule = rules(load_batch_config(ROOT/'config')).get(selection.code)
+    if rule is None:
+        raise WorkerError('authorization_scope')
+    value['scope']['industries']=[rule.industry]
     value['acra_selection']=dict(zip(('shard','dataset_id','side','code'),selection.exact_selection,strict=True))
     value['limits']['max_records']=selection.maximum_records
     return TaskSpec.model_validate(value)
 
 
 def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, requests_already_reserved=0,
-                standing_batch_id=None, trigger='manual'):
+                standing_batch_id=None, trigger='manual', query=None):
     now=registry.clock()
     maximum=policy(registry)
     datasets=standing_datasets() if standing_batch_id else pilot_datasets()
@@ -180,7 +192,10 @@ def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, request
     batch_id=standing_batch_id or uuid4()
     limits=BatchLimits(requests_per_day=maximum,requests_per_batch=len(datasets)*6,requests_per_shard=6,
                        records_per_task=maximum_records,requests_already_reserved=requests_already_reserved)
-    selection=BatchSelection(shards=[dataset.shard for dataset in datasets],codes=['23951'],match='primary')
+    query = IndustryQuery.model_validate(query) if query is not None else IndustryQuery()
+    if standing_batch_id is None and query.key != IndustryQuery().key:
+        raise WorkerError('authorization_scope')
+    selection=BatchSelection(shards=[dataset.shard for dataset in datasets],codes=[query.code],match=query.side)
     routed=CountrySourceRouter.plan_acra_batch(ROOT/'config',selection,limits,batch_id)
     profiles={dataset.dataset_id:dataset for dataset in datasets}
     children=[]
@@ -189,7 +204,7 @@ def draft_batch(registry, seal, *, maximum_records=20, dataset_ids=None, request
             raise WorkerError('request_budget')
         dataset=profiles[task['dataset_id']]
         revision=registry.for_dataset(dataset).require()
-        if revision.terms!=collection_terms():
+        if revision.terms!=collection_terms() or not revision.permits(query):
             raise RightsError('acra_review_local_storage_unverified')
         selection=LiveCollectionScope(batch_id=batch_id,dataset=dataset,maximum_records=maximum_records,
                                       daily_requests=maximum,code=task['code'],side=task['side'])
@@ -260,7 +275,7 @@ def change_batch_state(registry, actor, operation, batch_id, state, *, verify_ow
 
 
 class CollectionRightsAccess:
-    """Content visibility follows each observation's own current revision."""
+    """An observation keeps its original expiry under an approved additive review."""
     def __init__(self, registry):
         self.registries=[registry,*(registry.for_dataset(dataset) for dataset in standing_datasets() if dataset.shard!='C')]
 
@@ -268,7 +283,7 @@ class CollectionRightsAccess:
         valid=[]
         for registry in self.registries:
             try:
-                valid.append(registry.require().revision_id)
+                valid.extend(revision.revision_id for revision in registry.content_revisions())
             except RightsError:
                 pass
         return tuple(valid)
@@ -306,8 +321,6 @@ def summary(registry, service, candidates, *, latest=None):
         status,error=run.get('status','queued'),(accounting.get('last_error') or run.get('error_code'))
         if status=='completed':
             error=None
-        if status=='closed_unresolved':
-            error='read_timeout'
         unknown=bool(run.get('external_pending') and status!='running') or status=='needs_reconciliation'
         if unknown:
             status='needs_reconciliation'
@@ -365,6 +378,8 @@ class CollectionLiveApproval:
         self.delegated='delegation' in draft
         if self.selection.dataset not in (standing_datasets() if self.delegated else pilot_datasets()):
             raise WorkerError('authorization_scope')
+        if not self.delegated and self.selection.key != IndustryQuery().key:
+            raise WorkerError('authorization_scope')
         self.rights_registry=registry.for_dataset(self.selection.dataset)
 
     def validate(self, context):
@@ -394,6 +409,7 @@ class CollectionLiveApproval:
         until=datetime.fromisoformat(draft['valid_until'])
         spec=_spec(self.selection,issued.astimezone(timezone.utc).date())
         if (not issued<=now<until or owner!=self.employee or rights.terms!=collection_terms()
+                or not rights.permits(self.selection)
                 or binding!=draft['binding'] or child['selection']!=self.selection.model_dump(mode='json')
                 or context.execution_id!=child['execution'] or run['plan_id']!=child['plan']
                 or run['trigger_kind']!=self.trigger or run['scope_hash']!=task_hash(spec)

@@ -1,24 +1,31 @@
-"""Daily ACRA scheduling policy using the Worker calendar and occurrence identity."""
+"""Bounded daily ACRA scheduling using the Worker calendar and occurrence identity."""
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import Field, field_validator
 
-from ..b2b_sources.acra.collection_plan import SHARDS
+from ..b2b_sources.acra.collection_plan import SHARDS, IndustryQuery
 from ..b2b_sources.models import SafeModel
 from .contracts import DailySchedule
 from .schedule import DEV_LOCAL_CATCH_UP_SECONDS, UTC, dispatch_due, latest_due, next_occurrence
 
 
+MAX_DAILY_SLOTS = 4
+LocalTime = Annotated[str, Field(pattern=r'^[0-9]{2}:[0-9]{2}$')]
+
+
 class AcraAutomationSchedule(SafeModel):
     enabled: bool = Field(default=False, strict=True)
     timezone: str = Field(default='Asia/Shanghai', min_length=1, max_length=80)
-    local_time: str = Field(default='08:00', pattern=r'^[0-9]{2}:[0-9]{2}$')
+    local_time: LocalTime = '08:00'
+    local_times: list[LocalTime] | None = Field(default=None, min_length=2, max_length=MAX_DAILY_SLOTS,
+                                               exclude_if=lambda value: value is None)
     missed_policy: Literal['skip', 'coalesce'] = 'skip'
     shards: list[str] = Field(default_factory=lambda: ['Others'], min_length=1, max_length=27)
     background: bool = Field(default=False, strict=True)
+    query: IndustryQuery | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @field_validator('timezone')
     @classmethod
@@ -30,6 +37,19 @@ class AcraAutomationSchedule(SafeModel):
     def valid_local_time(cls, value: str) -> str:
         DailySchedule.valid_time(value + ':00')
         return value
+
+    @field_validator('local_times')
+    @classmethod
+    def valid_local_times(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        if len(set(value)) != len(value):
+            raise ValueError('duplicate_time')
+        return sorted(cls.valid_local_time(item) for item in value)
+
+    @property
+    def schedule_times(self) -> tuple[str, ...]:
+        return tuple(self.local_times) if self.local_times else (self.local_time,)
 
     @field_validator('shards')
     @classmethod
@@ -44,6 +64,13 @@ class ScheduleDecision:
     next_run_at: datetime | None
     due_at: datetime | None = None
     occurrence_key: str | None = None
+
+
+def occurrence_keys(settings: AcraAutomationSchedule, due_at: datetime) -> tuple[str, str]:
+    """Return historic daily and new per-slot identities for the same instant."""
+    local = due_at.astimezone(ZoneInfo(settings.timezone))
+    daily = 'daily:' + local.date().isoformat()
+    return daily, daily + '/' + local.strftime('%H:%M')
 
 
 def evaluate_schedule(
@@ -68,6 +95,7 @@ def evaluate_schedule(
     schedule = DailySchedule(
         timezone=settings.timezone,
         local_time=settings.local_time + ':00',
+        local_times=[time + ':00' for time in settings.schedule_times],
         anchor_date=anchor.astimezone(zone).date(),
         missed_policy=settings.missed_policy,
     )
@@ -83,4 +111,5 @@ def evaluate_schedule(
     following = next_occurrence(schedule, now)
     if due is None:
         return ScheduleDecision(following)
-    return ScheduleDecision(following, due, 'daily:' + due.astimezone(zone).date().isoformat())
+    daily, slot = occurrence_keys(settings, due)
+    return ScheduleDecision(following, due, slot if settings.local_times else daily)

@@ -174,7 +174,7 @@ def idle_or_safe_start(directory, connection, *, background=False):
                     session={'employee_id':(owner._current(con) or {}).get('id')}
             else:
                 session=get_local_api(connection['port'],'/v1/session',token=connection['token'])['data']
-            if (health.get('startup_profile')!='SAFE_START' or health.get('worker_state')!='WORKER_DISABLED'
+            if (health.get('startup_profile') not in {'SAFE_START','DEV_LOCAL_NORMAL'} or health.get('worker_state')!='WORKER_DISABLED'
                     or health.get('scheduler_enabled') is not False or health.get('real_network_enabled') is not False
                     or session.get('employee_id')!=OWNER_ID or listener!=safe_listener(connection['port'])):
                 raise ValueError('acra_readiness_safe_start_required') from None

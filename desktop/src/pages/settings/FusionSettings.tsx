@@ -1,0 +1,145 @@
+import {useState} from 'react';
+import {api, fault, normalizeFault} from '../../api/client';
+import {ErrorNotice, useConnection, useRead} from '../../api/connection';
+import type {ApiFault, Envelope} from '../../api/contracts';
+
+type Priority='P1'|'P2'|'P3';
+type Rules={version:string;value_weights:Record<string,number>;confidence_weights:Record<string,number>;
+  grade_thresholds:[number,number];review_threshold:number;freshness_days:number;
+  industry_priority:Record<string,Priority>;map_category_priority:Record<string,Priority>;application_terms:string[]};
+type Revision={revision:string;rules:Rules;saved_at:string|null};
+type Settings={current:Revision;history:Revision[];history_partial:boolean;writable:boolean};
+type SaveReceipt={revision:string;operation_id:string;prior_revision:string};
+type Destination={shard:string;dataset_id:string;source_scope_current:boolean;lead:boolean;crm:boolean;source_until:string|null};
+type Destinations={items:Destination[];licence_url:string;fields:string[]};
+
+const captions:Record<string,string>={industry:'行业匹配',products:'产品匹配',operations:'经营活动',information:'信息完整度',
+  location:'地点依据',recency:'观测时效',registration:'登记身份',consistency:'来源一致性',website:'官网依据',
+  provenance:'来源可追溯性',current:'证据时效'};
+
+function ScoreEditor({employee}:{employee:string}) {
+  const settings=useRead<Settings>({operation:'fusion_scoring'});
+  const [draft,setDraft]=useState<{revision:string;rules:Rules}|null>(null);
+  const [error,setError]=useState<ApiFault|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const pendingKey=`sg-scoring-pending:${employee}`;
+  const [pending,setPending]=useState<string|null>(()=>{try{return localStorage.getItem(pendingKey);}catch{return null;}});
+  const current=settings.data?.current;
+  const rules=draft?.rules??current?.rules;
+  const revision=draft?.revision??current?.revision;
+  const editable=!!settings.data?.writable&&!pending&&!busy;
+  const change=<K extends keyof Rules,>(key:K,value:Rules[K])=>{
+    if(rules&&revision)setDraft({revision,rules:{...rules,[key]:value}});
+  };
+  const validWeights=(value:Record<string,number>)=>Object.values(value).every(n=>Number.isInteger(n)&&n>=0&&n<=100)
+    && Object.values(value).reduce((a,b)=>a+b,0)===100;
+  const consume=(receipt:Envelope<SaveReceipt>,operation:string)=>{
+    if(receipt?.api_version!=='lead-http.v1'||receipt.data?.operation_id!==operation||typeof receipt.data.revision!=='string'){
+      throw fault('review_result_unknown');
+    }
+    localStorage.removeItem(pendingKey);setPending(null);setDraft(null);settings.refresh();setMessage('评分规则已保存，企业评分将在读取时重新计算。');
+  };
+  async function run(queryReceipt:boolean) {
+    const operation=queryReceipt?pending:crypto.randomUUID();
+    if(!operation||!queryReceipt&&(!editable||!rules||!revision||!window.__TAURI_INTERNALS__))return;
+    setError(null);setBusy(true);setMessage('');
+    try {
+      if(queryReceipt) {
+        consume(await api.read<SaveReceipt>({operation:'fusion_scoring_operation',id:operation}),operation);
+      } else {
+        localStorage.setItem(pendingKey,operation);setPending(operation);
+        const result=await window.__TAURI_INTERNALS__!.invoke('api_review',{request:{operation:'fusion_scoring_save',
+          operation_id:operation,expected_revision:revision,rules}}) as Envelope<SaveReceipt>;
+        consume(result,operation);
+      }
+    } catch (problem) {
+      const known=normalizeFault(problem);
+      if(!queryReceipt&&[401,403,409,422,428].includes(known.status)) {
+        localStorage.removeItem(pendingKey);setPending(null);settings.refresh();
+      }
+      setError(known);
+    } finally {setBusy(false);}
+  }
+  return <section className="setting-group" aria-label="新加坡评分规则">
+    <h2 className="setting-group__title">新加坡评分规则</h2>
+    <ErrorNotice error={error||settings.error}/>
+    {settings.data&&!settings.data.writable&&<p>当前为安全启动。以正常模式打开后可编辑评分和业务设置。</p>}
+    {message&&<p role="status">{message}</p>}
+    {rules&&<fieldset disabled={!editable}>
+      <legend>商业价值及数据可信度</legend>
+      {(['value_weights','confidence_weights'] as const).map(key=><div key={key} className="toolbar">
+        <strong>{key==='value_weights'?'商业价值':'数据可信度'}</strong>
+        {Object.entries(rules[key]).map(([name,value])=><label key={name}>{captions[name]||name} <input className="input"
+          type="number" min={0} max={100} value={value} onChange={e=>change(key,{...rules[key],[name]:Number(e.target.value)})}/></label>)}
+      </div>)}
+      <div className="toolbar">
+        <label>中等级门槛<input className="input" type="number" min={1} max={99} value={rules.grade_thresholds[0]}
+          onChange={e=>change('grade_thresholds',[Number(e.target.value),rules.grade_thresholds[1]])}/></label>
+        <label>高等级门槛<input className="input" type="number" min={2} max={100} value={rules.grade_thresholds[1]}
+          onChange={e=>change('grade_thresholds',[rules.grade_thresholds[0],Number(e.target.value)])}/></label>
+        <label>复核提示门槛<input className="input" type="number" min={0} max={100} value={rules.review_threshold}
+          onChange={e=>change('review_threshold',Number(e.target.value))}/></label>
+        <label>新鲜度天数<input className="input" type="number" min={1} max={365} value={rules.freshness_days}
+          onChange={e=>change('freshness_days',Number(e.target.value))}/></label>
+      </div>
+      <div className="toolbar">{['23951','43904','23993','23959','23940','23999','46633','46639','41001','42100'].map(code=><label key={code}>
+        SSIC {code} <select className="select" value={rules.industry_priority[code]||''} onChange={e=>{
+          const next={...rules.industry_priority};const value=e.target.value as Priority|'';
+          if(value)next[code]=value;else delete next[code];change('industry_priority',next);
+        }}><option value="">规则默认</option><option>P1</option><option>P2</option><option>P3</option></select></label>)}</div>
+      <label>核实官网产品应用词，以逗号分隔 <input className="input" maxLength={500} value={rules.application_terms.join(',')}
+        onChange={e=>change('application_terms',e.target.value.split(','))}/></label>
+      <button className="btn btn--primary" disabled={!draft||!validWeights(rules.value_weights)||!validWeights(rules.confidence_weights)}
+        onClick={()=>void run(false)}>保存评分规则</button>
+    </fieldset>}
+    {pending&&<button className="btn" disabled={busy} onClick={()=>void run(true)}>查询原评分保存回执</button>}
+    {current&&<details><summary>当前版本与历史</summary><p>{current.revision}</p><ul>{settings.data?.history.map(row=>
+      <li key={`${row.revision}-${row.saved_at}`}>{row.revision} · {row.saved_at&&new Date(row.saved_at).toLocaleString('zh-CN')}</li>)}</ul>
+      {settings.data?.history_partial&&<p>当前显示最近 20 个修订。</p>}</details>}
+  </section>;
+}
+
+function DestinationEditor() {
+  const catalog=useRead<Destinations>({operation:'formal_destinations'});
+  const [selected,setSelected]=useState<string[]>([]);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState<ApiFault|null>(null);
+  const [message,setMessage]=useState('');
+  const choices=catalog.data?.items.filter(row=>row.source_scope_current||row.lead||row.crm)||[];
+  async function review(scope:'lead'|'lead_crm'|'revoke') {
+    if(!window.__TAURI_INTERNALS__||!selected.length||busy)return;
+    setBusy(true);setError(null);setMessage('');
+    try {
+      const proof=await window.__TAURI_INTERNALS__.invoke('api_workspace',{request:{operation:'formal_destination_review',
+        operation_id:crypto.randomUUID(),shards:selected,scope}}) as Envelope<{state:string;error?:string}>;
+      if(proof?.api_version!=='lead-http.v1'||!proof.data?.state)throw fault('acra_rights_result_check_required',409);
+      if(proof.data.state==='blocked')throw fault(proof.data.error||'destination_review_unavailable',403);
+      setMessage(proof.data.state==='cancelled'?'已取消。':'已完成当前选择，请以用途状态为准。');
+    }catch(problem){setError(normalizeFault(problem));}
+    finally{setBusy(false);catalog.refresh();}
+  }
+  return <section className="setting-group" aria-label="新加坡正式业务用途">
+    <h2 className="setting-group__title">新加坡正式业务用途</h2>
+    <p>对当前有效分片集中审核。只纳入核实的企业登记名称及 UEN。</p>
+    <ErrorNotice error={error||catalog.error}/>{message&&<p role="status">{message}</p>}
+    <fieldset disabled={busy}><legend>分片及用途状态</legend>
+      {choices.map(row=><label className="setting-row" key={row.dataset_id}><input type="checkbox" checked={selected.includes(row.shard)}
+        onChange={()=>setSelected(previous=>previous.includes(row.shard)?previous.filter(shard=>shard!==row.shard):[...previous,row.shard])}/>
+        {row.shard} · 正式线索{row.lead?'已获准':'待审阅'} · 客户库{row.crm?'已获准':'待审阅'}</label>)}
+      {!choices.length&&<p>当前没有适用原始权利的分片。</p>}
+      <div className="toolbar">
+        <button className="btn" disabled={!selected.length} onClick={()=>void review('lead')}>只审阅正式线索用途</button>
+        <button className="btn" disabled={!selected.length} onClick={()=>void review('lead_crm')}>审阅正式线索和 CRM 用途</button>
+        <button className="btn btn--danger" disabled={!selected.length} onClick={()=>void review('revoke')}>撤销所选业务用途</button>
+      </div>
+    </fieldset>
+  </section>;
+}
+
+export function FusionSettings() {
+  const {session,generation}=useConnection();
+  return session?.role==='admin'&&session.countries.includes('SG')?<div key={`${session.employee_id}:${generation}`}>
+    <ScoreEditor employee={session.employee_id}/><DestinationEditor/>
+  </div>:null;
+}

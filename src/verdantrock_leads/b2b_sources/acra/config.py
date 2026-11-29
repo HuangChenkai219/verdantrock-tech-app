@@ -52,7 +52,7 @@ class SSICRule(SafeModel):
     title: str
     industry: str
     priority: Literal['P1','P2','P3']
-    role: Literal['producer','distributor']
+    role: Literal['producer','distributor','contractor']
     status: Literal['possible','material_unconfirmed','related_supplier']
     anchors: list[str] = Field(min_length=1)
     limitation: str

@@ -18,7 +18,7 @@
       "id": "desktop:a554dc7621a484efd118:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 124,
+      "line": 127,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "选择全部分片",
@@ -34,7 +34,7 @@
       "id": "desktop:2c4ed1971741e0609bff:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 125,
+      "line": 128,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "选择首批 A / Others",
@@ -50,7 +50,7 @@
       "id": "desktop:f858bb93ca9d88ffa4fa:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 126,
+      "line": 129,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "清空选择",
@@ -66,7 +66,7 @@
       "id": "desktop:e9f95de7a4172033ac9c:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 131,
+      "line": 134,
       "owner": "AcraBatchPanel",
       "tag": "input",
       "label": "",
@@ -82,7 +82,7 @@
       "id": "desktop:591d242a18bcd3238471:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 141,
+      "line": 144,
       "owner": "AcraBatchPanel",
       "tag": "input",
       "label": "",
@@ -98,7 +98,7 @@
       "id": "desktop:37c5c8db6e0601fdf72c:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 145,
+      "line": 148,
       "owner": "AcraBatchPanel",
       "tag": "select",
       "label": "{Object.entries(sides).map(([value,label])=><option key={value} value={value}>{label}</option>)}",
@@ -112,7 +112,7 @@
       "id": "desktop:4da5938a81f0f8c0a4b1:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 149,
+      "line": 152,
       "owner": "AcraBatchPanel",
       "tag": "input",
       "label": "",
@@ -128,7 +128,7 @@
       "id": "desktop:a330d629efa4cfac7e5f:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 153,
+      "line": 156,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "预览批次与预算",
@@ -142,10 +142,10 @@
       "signature": "a330d629efa4cfac7e5fa725146e82cd3f3d260ac727b8f18c4f666630ab07be"
     },
     {
-      "id": "desktop:ad9f74218f31509d926f:1",
+      "id": "desktop:c475b169e0d824863fcd:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 170,
+      "line": 174,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "开始采集",
@@ -154,15 +154,15 @@
       },
       "attributes": {
         "type": "\"button\"",
-        "disabled": "{operating||!!active||!quota||quota.remaining<6|| !manualShards.length||codes.length!==1||codes[0]!==\"23951\"||side!==\"primary\"}"
+        "disabled": "{operating||!!active||!quota||quota.remaining<6||!manualShards.length}"
       },
-      "signature": "ad9f74218f31509d926fd5c8ce6a2b2f13748112eb8c7f6937214d1fa1a95230"
+      "signature": "c475b169e0d824863fcda4afbc75defc66babb0bb275f51c3e5d4f26a1686a07"
     },
     {
       "id": "desktop:6557961e79f05a86d5b3:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 175,
+      "line": 178,
       "owner": "AcraBatchPanel",
       "tag": "input",
       "label": "",
@@ -178,7 +178,7 @@
       "id": "desktop:98c97c24c111671380f1:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 178,
+      "line": 181,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "审阅并开始真实批次",
@@ -195,7 +195,7 @@
       "id": "desktop:e03097ebc3684f048915:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 196,
+      "line": 199,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "在子任务结束后暂停",
@@ -212,7 +212,7 @@
       "id": "desktop:f0b67bb47f30b83ca9f6:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 197,
+      "line": 200,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "恢复未开始任务",
@@ -229,7 +229,7 @@
       "id": "desktop:ab5fb14e8fd91e343f5a:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 198,
+      "line": 201,
       "owner": "AcraBatchPanel",
       "tag": "button",
       "label": "停止后续任务",
@@ -246,10 +246,10 @@
       "id": "desktop:fba2a0bb35fc145da044:1",
       "scope": "desktop",
       "file": "src/api/AcraBatchPanel.tsx",
-      "line": 199,
+      "line": 202,
       "owner": "AcraBatchPanel",
       "tag": "button",
-      "label": "审阅 Others 待对账请求",
+      "label": "审阅 {child.shard} 待对账请求",
       "handlers": {
         "onClick": "{()=>void reconcile(live.batch_id,child.execution_id)}"
       },
@@ -5500,7 +5500,7 @@
       "id": "desktop:a20b823120fc46d95b14:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 45,
+      "line": 50,
       "owner": "PlaceMap",
       "tag": "button",
       "label": "\"放大地图\"",
@@ -5517,7 +5517,7 @@
       "id": "desktop:9ca6f579f50efb273f60:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 46,
+      "line": 51,
       "owner": "PlaceMap",
       "tag": "button",
       "label": "\"缩小地图\"",
@@ -5534,7 +5534,7 @@
       "id": "desktop:be08d8d7ea2c5a5e29e1:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 47,
+      "line": 52,
       "owner": "PlaceMap",
       "tag": "button",
       "label": "重置视野",
@@ -5550,7 +5550,7 @@
       "id": "desktop:7dd9a23c8dce1dd63024:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 48,
+      "line": 53,
       "owner": "PlaceMap",
       "tag": "button",
       "label": "查询当前视野",
@@ -5566,7 +5566,7 @@
       "id": "desktop:1c3ae0843e50335296fe:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 52,
+      "line": 57,
       "owner": "PlaceMap",
       "tag": "svg",
       "label": "\"已授权经营场所坐标图\"",
@@ -5585,7 +5585,7 @@
       "id": "desktop:32fe362b76d893882712:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 86,
+      "line": 92,
       "owner": "PlaceMap",
       "tag": "g",
       "label": "{`查看 ${label}`}",
@@ -5602,7 +5602,7 @@
       "id": "desktop:13e4765bab99df780e13:1",
       "scope": "desktop",
       "file": "src/api/PlaceMap.tsx",
-      "line": 101,
+      "line": 107,
       "owner": "PlaceMap",
       "tag": "button",
       "label": "{item.name}",
@@ -16936,7 +16936,7 @@
       "signature": "6e8f41ac55d802943423d7b04810ae5596320816c38d6d7a70a8aadad26fa782"
     },
     {
-      "id": "desktop:75d3c252f8b3047bd18e:1",
+      "id": "desktop:0385079cf3717b59ebb7:1",
       "scope": "desktop",
       "file": "src/pages/leads/FusionMapPage.tsx",
       "line": 142,
@@ -16948,7 +16948,7 @@
         "onSearchArea": "{allowed ? newBounds => {setBounds(newBounds); setOffset(0); setSelected(null);} : undefined}"
       },
       "attributes": {},
-      "signature": "75d3c252f8b3047bd18e16247caf22a7910faf1c2bdd2bd968086c3c46b75232"
+      "signature": "0385079cf3717b59ebb7d65646baea4056d701090454c1542e9de74164ab27ff"
     },
     {
       "id": "desktop:dd5431b3428b8af79ac9:1",
@@ -18360,10 +18360,38 @@
       "signature": "3b77e089089c12f94f77490a3034202e14706ef28fcca2d919bc6e6663d4dd71"
     },
     {
+      "id": "desktop:3c632a03dfc3762e6e04:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraAutomationSettings.tsx",
+      "line": 31,
+      "owner": "industryFields",
+      "tag": "select",
+      "label": "{industries.map(row=><option key={row.code} value={row.code}>{row.code} · {row.category}</option>)}",
+      "handlers": {
+        "onChange": "{event=>onChange({...value,code:event.target.value})}"
+      },
+      "attributes": {},
+      "signature": "3c632a03dfc3762e6e0409a37d730f9d24f93607097a9d426e7215ec40366404"
+    },
+    {
+      "id": "desktop:971b94f7377335597fd2:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraAutomationSettings.tsx",
+      "line": 34,
+      "owner": "industryFields",
+      "tag": "select",
+      "label": "<option value=\"primary\">主要行业</option> <option value=\"secondary\">次要行业</option>",
+      "handlers": {
+        "onChange": "{event=>onChange({...value,side:event.target.value as IndustryQuery[\"side\"]})}"
+      },
+      "attributes": {},
+      "signature": "971b94f7377335597fd20d35683af0654040f14fa43c60738f90cdacc24dc084"
+    },
+    {
       "id": "desktop:7afbb936ffaaab87638e:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 43,
+      "line": 60,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18377,26 +18405,56 @@
       "signature": "7afbb936ffaaab87638e7120a20dd1c001dd4512015da1a93905140c19ba8066"
     },
     {
-      "id": "desktop:be11c018456ab18cacd2:1",
+      "id": "desktop:63eee1f84f6c14cefbee:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 47,
+      "line": 64,
+      "owner": "AcraAutomationSettings",
+      "tag": "select",
+      "label": "{[1,2,3,4].map(value=><option key={value}>{value}</option>)}",
+      "handlers": {
+        "onChange": "{event=>setSlots(Number(event.target.value))}"
+      },
+      "attributes": {},
+      "signature": "63eee1f84f6c14cefbee3ce206cae3fdd9827684f5baf136637ef6519220a406"
+    },
+    {
+      "id": "desktop:4822a4c3254f015ba40e:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraAutomationSettings.tsx",
+      "line": 67,
+      "owner": "AcraAutomationSettings",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{event=>setValidity(Number(event.target.value))}"
+      },
+      "attributes": {
+        "type": "\"number\""
+      },
+      "signature": "4822a4c3254f015ba40e3da52c80fc23609b43ba0d5b60fd79f9a17a998a7dd0"
+    },
+    {
+      "id": "desktop:22245ec538053d86c65a:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraAutomationSettings.tsx",
+      "line": 68,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "审阅手动与自动采集授权",
       "handlers": {
-        "onClick": "{()=>void run({operation:\"acra_standing_approve\",shards:selection})}"
+        "onClick": "{()=>void run({operation:\"acra_standing_approve\",shards:selection,slots,validity_days:validity,...query})}"
       },
       "attributes": {
         "disabled": "{!selection.length||selection.some(shard=>current.rights[shard]!==\"active\")}"
       },
-      "signature": "be11c018456ab18cacd25508b2054f92096812a824558b7e8aafd7778a83b628"
+      "signature": "22245ec538053d86c65a7017d75100a6c1f1b19f603ca7b8ada9c3d53a1b4a85"
     },
     {
       "id": "desktop:6fbf3f80fac4c4b1a9e2:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 49,
+      "line": 70,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "撤销常设授权",
@@ -18410,7 +18468,7 @@
       "id": "desktop:09bcb8102e890dbe5b60:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 54,
+      "line": 76,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18423,42 +18481,76 @@
       "signature": "09bcb8102e890dbe5b60d2c12c44e38e54c07fe23ae09d20be38f24f6b2f3320"
     },
     {
-      "id": "desktop:b1850215c9b41906e634:1",
+      "id": "desktop:263829a78316f4ea7911:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 57,
+      "line": 79,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "集中审阅数据权利",
       "handlers": {
-        "onClick": "{()=>void run({operation:\"acra_standing_approve_sources\",shards:newSources})}"
+        "onClick": "{()=>void run({operation:\"acra_standing_approve_sources\",shards:newSources,...query})}"
       },
       "attributes": {
         "disabled": "{!newSources.length}"
       },
-      "signature": "b1850215c9b41906e63452ac8dbf58021aa2f606075cff6975bf0970d971d70f"
+      "signature": "263829a78316f4ea7911b14554714e8c8e1f2cbc342ad2fc8e203433f6fa5f8e"
     },
     {
-      "id": "desktop:41681a15b3ae857b67de:1",
+      "id": "desktop:5e044e20cc98192d9df8:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 65,
+      "line": 88,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
       "handlers": {
-        "onChange": "{event=>setDraft({...settings,local_time:event.target.value})}"
+        "onChange": "{event=>{const updated=times.map((value,i)=>i===index?event.target.value:value);setDraft({...settings,local_time:updated[0],local_times:updated});}}"
       },
       "attributes": {
         "type": "\"time\""
       },
-      "signature": "41681a15b3ae857b67debf09280e6eb22fd63e511ce6290db1e29a28134d1265"
+      "signature": "5e044e20cc98192d9df8e4fb6419cfaadaca71ccc03bf18a85c46c7c5f7173be"
+    },
+    {
+      "id": "desktop:5009d66fe1a4269acb3e:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraAutomationSettings.tsx",
+      "line": 90,
+      "owner": "AcraAutomationSettings",
+      "tag": "button",
+      "label": "添加时段",
+      "handlers": {
+        "onClick": "{()=>setDraft({...settings,local_times:[...times,\"\"]})}"
+      },
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{times.length>=maxSlots}"
+      },
+      "signature": "5009d66fe1a4269acb3e233b722d2a274a22e27c646f2addd40c107d9c713ae2"
+    },
+    {
+      "id": "desktop:ac2ee75d8c95d8d613d4:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/AcraAutomationSettings.tsx",
+      "line": 92,
+      "owner": "AcraAutomationSettings",
+      "tag": "button",
+      "label": "移除最后时段",
+      "handlers": {
+        "onClick": "{()=>setDraft({...settings,local_times:times.slice(0,-1)})}"
+      },
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{times.length<=1}"
+      },
+      "signature": "ac2ee75d8c95d8d613d495e80ec547bfc9b9af1e66e04b06aa0603428ecd8d0f"
     },
     {
       "id": "desktop:8c4e01bbcb6147ba29e9:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 66,
+      "line": 94,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18472,7 +18564,7 @@
       "id": "desktop:0e02a1195b85f1a5a23b:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 67,
+      "line": 95,
       "owner": "AcraAutomationSettings",
       "tag": "select",
       "label": "<option value=\"skip\">跳过</option> <option value=\"coalesce\">一小时内最多补跑最近一次</option>",
@@ -18486,7 +18578,7 @@
       "id": "desktop:f6e5bcd171306e67b8b4:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 72,
+      "line": 100,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18502,7 +18594,7 @@
       "id": "desktop:370040048cde99d85281:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 75,
+      "line": 103,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18515,36 +18607,36 @@
       "signature": "370040048cde99d852810aac1caa2120d959058b982bd4274d971dfadcc7efb0"
     },
     {
-      "id": "desktop:5d55fea7ff1138e9038d:1",
+      "id": "desktop:cc34adb8c83d0df7985a:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 78,
+      "line": 106,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "保存并启用自动采集",
       "handlers": {
-        "onClick": "{()=>void run({operation:\"acra_standing_schedule\",enabled:true,shards:settings.shards,time:settings.local_time,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background})}"
+        "onClick": "{()=>void run({operation:\"acra_standing_schedule\",enabled:true,shards:settings.shards,times,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background,...scheduleQuery})}"
       },
       "attributes": {
-        "disabled": "{!current.standing?.automatic||!settings.shards.length||!settings.local_time||!settings.timezone}"
+        "disabled": "{!current.standing?.automatic||!settings.shards.length||!settings.timezone ||times.length>maxSlots||times.some(value=>!value)||new Set(times).size!==times.length ||settings.shards.some(shard=>!standingAllows(current.standing,shard,scheduleQuery))}"
       },
-      "signature": "5d55fea7ff1138e9038d2db6c05e6dcd779380f258a1b311ef0642618c327d8d"
+      "signature": "cc34adb8c83d0df7985ab0489839e635c2de89037d8ea227b9db92523621fb5b"
     },
     {
-      "id": "desktop:5872983af34c4d5a1df5:1",
+      "id": "desktop:c906c54afe23f98675da:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 80,
+      "line": 110,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "关闭自动采集",
       "handlers": {
-        "onClick": "{()=>void run({operation:\"acra_standing_schedule\",enabled:false,shards:current.scheduler.settings.shards, time:current.scheduler.settings.local_time,timezone:current.scheduler.settings.timezone,missed:current.scheduler.settings.missed_policy})}"
+        "onClick": "{()=>void run({operation:\"acra_standing_schedule\",enabled:false,shards:current.scheduler.settings.shards, times:current.scheduler.settings.local_times??[current.scheduler.settings.local_time],timezone:current.scheduler.settings.timezone, missed:current.scheduler.settings.missed_policy,...(current.scheduler.settings.query??standardAcraQuery)})}"
       },
       "attributes": {
         "disabled": "{!current.scheduler.settings.enabled}"
       },
-      "signature": "5872983af34c4d5a1df581df45f1902ea4b997e2518d5c1d23dbe4f2fecce64a"
+      "signature": "c906c54afe23f98675da7f9fa136fe2b3f34e28d931d3a9e3ddd4e5145c82ae0"
     },
     {
       "id": "desktop:2dafbecf0956c510cbf4:1",
@@ -18915,10 +19007,214 @@
       "signature": "6665d11f81cf920e362d0aac3acc8ad88cd5e8d369a48861c1a0a7b01f16a82d"
     },
     {
+      "id": "desktop:a07a4334ebf354a7762d:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 73,
+      "owner": "ScoreEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{e=>change(key,{...rules[key],[name]:Number(e.target.value)})}"
+      },
+      "attributes": {
+        "type": "\"number\""
+      },
+      "signature": "a07a4334ebf354a7762db4d0d61e60c1f4aa177eb1478c44627f0f262cdc365d"
+    },
+    {
+      "id": "desktop:c012c102e6533a5d9c6d:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 77,
+      "owner": "ScoreEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{e=>change('grade_thresholds',[Number(e.target.value),rules.grade_thresholds[1]])}"
+      },
+      "attributes": {
+        "type": "\"number\""
+      },
+      "signature": "c012c102e6533a5d9c6d3cc258903ba37f6db692078c7f74425fee3f59ce083f"
+    },
+    {
+      "id": "desktop:3a515aa515c0043f995c:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 79,
+      "owner": "ScoreEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{e=>change('grade_thresholds',[rules.grade_thresholds[0],Number(e.target.value)])}"
+      },
+      "attributes": {
+        "type": "\"number\""
+      },
+      "signature": "3a515aa515c0043f995c70490feaacb0edbc030851094eac077816fd493f446d"
+    },
+    {
+      "id": "desktop:2322ee0def0d441c3f33:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 81,
+      "owner": "ScoreEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{e=>change('review_threshold',Number(e.target.value))}"
+      },
+      "attributes": {
+        "type": "\"number\""
+      },
+      "signature": "2322ee0def0d441c3f33f5da45d9257911196cfd76a0a2742906221fc194aad1"
+    },
+    {
+      "id": "desktop:2c0701dfb9c2c261ef60:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 83,
+      "owner": "ScoreEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{e=>change('freshness_days',Number(e.target.value))}"
+      },
+      "attributes": {
+        "type": "\"number\""
+      },
+      "signature": "2c0701dfb9c2c261ef60c634fa350a430b51809b556d2a1b12c7c6a9aa2d165e"
+    },
+    {
+      "id": "desktop:b31d5bef70210f4c8927:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 87,
+      "owner": "ScoreEditor",
+      "tag": "select",
+      "label": "<option value=\"\">规则默认</option> <option>P1</option> <option>P2</option> <option>P3</option>",
+      "handlers": {
+        "onChange": "{e=>{ const next={...rules.industry_priority};const value=e.target.value as Priority|''; if(value)next[code]=value;else delete next[code];change('industry_priority',next); }}"
+      },
+      "attributes": {},
+      "signature": "b31d5bef70210f4c89279ed1b8fb30ce158b1d0f207481f07dd2eac41c5614b4"
+    },
+    {
+      "id": "desktop:df3af66f82675207cac6:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 91,
+      "owner": "ScoreEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{e=>change('application_terms',e.target.value.split(','))}"
+      },
+      "attributes": {},
+      "signature": "df3af66f82675207cac631703e23d90c3f9ee25aa43d09bfa5b8a2f08c1ade4a"
+    },
+    {
+      "id": "desktop:60ffea38d86c6fec350b:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 93,
+      "owner": "ScoreEditor",
+      "tag": "button",
+      "label": "保存评分规则",
+      "handlers": {
+        "onClick": "{()=>void run(false)}"
+      },
+      "attributes": {
+        "disabled": "{!draft||!validWeights(rules.value_weights)||!validWeights(rules.confidence_weights)}"
+      },
+      "signature": "60ffea38d86c6fec350be2650194a13d12e7ddfd09cc9b7f604c12ba6531af6b"
+    },
+    {
+      "id": "desktop:a3135ec74dbde0bc5393:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 96,
+      "owner": "ScoreEditor",
+      "tag": "button",
+      "label": "查询原评分保存回执",
+      "handlers": {
+        "onClick": "{()=>void run(true)}"
+      },
+      "attributes": {
+        "disabled": "{busy}"
+      },
+      "signature": "a3135ec74dbde0bc539304e602cf3f5e32684cab9b84f668651d6481ff1533fd"
+    },
+    {
+      "id": "desktop:238854d2331aa1be5786:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 127,
+      "owner": "DestinationEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{()=>setSelected(previous=>previous.includes(row.shard)?previous.filter(shard=>shard!==row.shard):[...previous,row.shard])}"
+      },
+      "attributes": {
+        "type": "\"checkbox\""
+      },
+      "signature": "238854d2331aa1be5786a4c0bdb13ba2cb65110e6169a0e92f133c298a3b87b4"
+    },
+    {
+      "id": "desktop:76203d0a9c7ddc8f83d1:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 132,
+      "owner": "DestinationEditor",
+      "tag": "button",
+      "label": "只审阅正式线索用途",
+      "handlers": {
+        "onClick": "{()=>void review('lead')}"
+      },
+      "attributes": {
+        "disabled": "{!selected.length}"
+      },
+      "signature": "76203d0a9c7ddc8f83d175b1fa0082de5817b4f8b0b46e0f4f4b3bb423765827"
+    },
+    {
+      "id": "desktop:b8fcae84abb754c6f4b3:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 133,
+      "owner": "DestinationEditor",
+      "tag": "button",
+      "label": "审阅正式线索和 CRM 用途",
+      "handlers": {
+        "onClick": "{()=>void review('lead_crm')}"
+      },
+      "attributes": {
+        "disabled": "{!selected.length}"
+      },
+      "signature": "b8fcae84abb754c6f4b322a7ef364582a5380390ec9e6bbed50bc67a4d5ee85d"
+    },
+    {
+      "id": "desktop:209b9c31a6b9a78109a0:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 134,
+      "owner": "DestinationEditor",
+      "tag": "button",
+      "label": "撤销所选业务用途",
+      "handlers": {
+        "onClick": "{()=>void review('revoke')}"
+      },
+      "attributes": {
+        "disabled": "{!selected.length}"
+      },
+      "signature": "209b9c31a6b9a78109a01d4467b10e8528c895e313d6b0bafe2dbc0c33bcce71"
+    },
+    {
       "id": "desktop:090bca817c95bc214025:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 17,
+      "line": 18,
       "owner": "unavailable",
       "tag": "Switch",
       "label": "",
@@ -18934,7 +19230,7 @@
       "id": "desktop:3df39e1bcdafe7966139:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "button",
       "label": "刷新权威设置",
@@ -18948,7 +19244,7 @@
       "id": "desktop:3829d32c72991c1ac55e:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Table",
       "label": "",
@@ -18960,7 +19256,7 @@
       "id": "desktop:ec8d883901d8cb6349b4:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Link",
       "label": "任务与门禁",
@@ -18974,7 +19270,7 @@
       "id": "desktop:a16a51c6ac686d2a1d53:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Link",
       "label": "管理计划与授权",
@@ -18988,7 +19284,7 @@
       "id": "desktop:723087619ca62e89ba13:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Table",
       "label": "",
@@ -19000,7 +19296,7 @@
       "id": "desktop:29b41ceb0949fc7bea0f:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Link",
       "label": "来源诊断与预算",
@@ -19014,7 +19310,7 @@
       "id": "desktop:09a5e56538a4c0760f83:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Table",
       "label": "",
@@ -19026,7 +19322,7 @@
       "id": "desktop:548184c1a422595b69f0:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Link",
       "label": "维护配置草稿与发布",
@@ -19040,7 +19336,7 @@
       "id": "desktop:f8ebdf35acc5ee815c2e:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Link",
       "label": "候选复核与合规导出",
@@ -19054,7 +19350,7 @@
       "id": "desktop:a16a51c6ac686d2a1d53:2",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "Link",
       "label": "逐项查看任务控制与回执",
@@ -19068,7 +19364,7 @@
       "id": "desktop:786d7a7e227739120a7a:1",
       "scope": "desktop",
       "file": "src/pages/settings/LeadsSettingsPage.tsx",
-      "line": 18,
+      "line": 19,
       "owner": "LeadsSettingsPage",
       "tag": "button",
       "label": "暂停全部任务 · 未接线",
@@ -29227,236 +29523,240 @@
     }
   ],
   "apis": {
-    "GET /v1/health": "93f07467bc67b2c716b29f8481716f4efdaea1d7b2c4b2a4e75b3ce19ac2909b",
-    "GET /v1/session": "6c8f25ca3a10923544b438796dd484d83961c7359910f67ec0de19f703255191",
-    "GET /v1/leads": "ab8b6112e1bbd6034d63bb069fb30772017de2deb436815d968987a10d9152ce",
-    "GET /v1/leads/{id}": "e2e7154d634259ebe3705285f5f9440060d902ebbfcc226d9d41e58e61a215dc",
-    "GET /v1/leads/{id}/evidence": "7dd296bd988865913c1af93729db8a068d8a76cc554fb5852571333f96f8e44f",
-    "GET /v1/map/places": "8db3afe7f4aa1e144ab39dc26adff3036955efd1d4167d8204be1ed0bf65f948",
-    "GET /v1/leads/{id}/places": "0056739cb072ceace2a70a226cff188246dc5524613f1e1c41920dddac0ff229",
-    "GET /v1/reviews": "2ab9b92e6a5567034a2c97c1fa74892a6f5cf542fd0f9b27826472d977b5cf8b",
-    "GET /v1/reviews/registrations/{id}/history": "1a8792c0af1682a942b298a590a6f50b3ae5ebd2dc488d76e6a89fe45d138e00",
-    "GET /v1/relationships": "023a5e89867983bbcab0af6f76865b5833ac5c168582cb4becc450e28561bd91",
-    "GET /v1/relationships/{id}": "550bc4fb31c818ef25a45b57b84d96f0c5d698b02318800db5a69a83c772aa11",
-    "GET /v1/relationships/{id}/history": "5ad8ffaf6c43cd2d4e45109bb33b3c4a9d45646e9b523f0899ec901be8ef5dbd",
-    "GET /v1/leads/{id}/suggestions": "5e3eb0e24b2a91d97cd6b7cb1f75988e621723c8196aa52679d22345b11578c2",
-    "GET /v1/reviews/registrations/{id}/capabilities": "d6c134a0174fb0797a98f7696aee6db897fef6d497d12908837c5cf6d57855d9",
-    "GET /v1/reviews/registrations/{id}/operations/{operation_id}": "e9119d5b4d53697b14659b6d4701b9373e387f4e9b979ebe2479def2eefd79d9",
-    "POST /v1/reviews/registrations/{id}": "8aa6ea4b841ead39438e5b9ac694cb3aebdcaec019f2a5b575ab8934cb10749f",
-    "POST /v1/reviews/relationships/{id}": "c5516a80562f01be8fab31aebf5e6d1e929f25744abe59e4f5b24edf5045b613",
-    "GET /v1/worker/plans": "817b6af17c7e163a537fd0a61c0a5a03c476f945843eaccf0af2c1600678a016",
-    "POST /v1/worker/plans": "81dcf089841381502c97b7d0cfd5553a05a58ec33bde31807ec4b2e6a6bcd30d",
-    "GET /v1/worker/plans/{id}": "56a23f11dd75a6974d49f32398680c028fa1257d9288d695a2f36d022bf685ad",
-    "PUT /v1/worker/plans/{id}": "b5a8a389d8637a7bb0191c6bc82d202d2a33db08b6027de40de06917c2e42631",
-    "POST /v1/worker/plans/{id}/enable": "7f4557b329b6ec181616f97de5e6f6e6366ec3a3d561ad72755439e349ce566c",
-    "POST /v1/worker/plans/{id}/pause": "16e6d722befd4e1d4889538aa5b751c70e0f3413ba07fbc73536ab06c2ab9394",
-    "POST /v1/worker/plans/{id}/trigger": "44489736a956f1ec6a897f6cda4299e542922bd1fd5e44f3f6510c2ca4986a8c",
-    "GET /v1/worker/runs/{id}": "aaa93de397c7ee49b3b852ac02f4f313c66ef9fa1a4005e60d4603bf3d0e6679",
-    "POST /v1/worker/runs/{id}/cancel": "cc2eea8bf85f6c9bd89623fd850c1b56f8d3dd72f23fbbd17026962dd44b1263",
-    "POST /v1/worker/runs/{id}/resume": "37bba44406e54df71262a5090ec513e3a3c72bfd4b58ed12effc87ba6b1a6659",
-    "GET /v1/worker/history": "fb40d6f30f94d3958450344f64b8615974223297851cfac7edf186b0fe0d10b3",
-    "GET /v1/worker/logs": "d7c5eabbe4d0291199be68dd0270476a2564a638571aca5726fc70c4135a54a7",
-    "GET /v1/worker/budget": "cd6cd3c0d07e308afd822b75e6e7684a293d32627edf9d63e571ad1fdd159e96",
-    "GET /v1/worker/authorizations/{id}": "24ecc59f935f49d1f67c279f1fd8ddcccb5df9f79f5443e1c7d3e204dce11649",
-    "POST /v1/auth/login": "e33f144aaf1a17cfde9709af71a94572e7c2676b268b4bc292a4fd8df1dadd79",
-    "POST /v1/auth/callback": "edb5b0b112482ae7b620689100e70d1855d4d03b188cea44f80c9e41eb7cb02d",
-    "POST /v1/auth/logout": "2d15dddcd57a280d889f51bc9edd1e952b4aff79756432053e6490ac89306c2c",
-    "POST /v1/me/sessions/revoke": "9df4a3683e98464ce780c0126348d72c49d09cbd91027593db315b0e3fc75250",
-    "GET /v1/me": "6dbbf27fd6bea8336de97a0a570b0eb51e02da376ea988669e06ee1c299aadee",
-    "PUT /v1/me/profile": "6ac96afa3781d28cbf01715e04ae0bc4dcfb662c6da0ee8d3f08a45c546d7b47",
-    "GET /v1/me/operations/{operation_id}": "6d7c88af49a83de800cf2f82e3d6ab7c434b8012be5e47bb72d3ca8fba789701",
-    "GET /v1/employees": "dfc573362b70d103ba8bd3ec696904a5f33f8e0efc9d4dab6d8a5a3a65b97401",
-    "POST /v1/employees": "3ca4a726602743c98f665c53cba9b63eac7761eea3088fe5a3abef818e28af4f",
-    "GET /v1/employees/{id}": "e8695b6597634302d2c69581209638cff7461e0e99728239ee31e9286b8f3aa7",
-    "PUT /v1/employees/{id}": "5a7817c6ef0d93ba3b8d2bfbf229832683631150aaaaaf462e34481e4ffc6a24",
-    "GET /v1/roles": "44cf52a8e2a2c7a84405174175eebd4f47088d58d84542ef92ac6870ed0a49f7",
-    "POST /v1/employees/{id}/sessions/revoke": "f676b8933b7f2be4141d7ed3caa1dd1b4b8fa7c0df73c8393710462dfecb9f0d",
-    "GET /v1/employees/{id}/history": "80dc8100c3bf45769a69e36f9fb52be7575e98eeb23997c87f75d143a9d3e85f",
-    "GET /v1/configuration-schema": "90428a6c1846f9d89b9c4bf60e3c43ea6d59e9df7bb60d1ade70524eb958e309",
-    "POST /v1/configurations": "a7aab01e8e48a7133304bbe7ed57887fecc9864d0ecb8e69c4caf4d3dbcb09a2",
-    "GET /v1/configurations": "139fb10640b37be07dc47d487b4c30fd0ac9ac29426b5da47b410c5479025ecf",
-    "POST /v1/configurations/batch": "8dd9cc3dddffd840c6e097cdab79cf8bcc21d5b33561e16bbf9decd8447aa522",
-    "GET /v1/configurations/operations/{operation_id}": "a6e557033922d90fbfd10aed7373ff77c6719ffd6a7d35de6bed6e0e4d3fe1aa",
-    "GET /v1/configurations/{id}": "96596f305f55dfe1ee56e58c755503887faa8ee4bd01e60e4f0f8d9be3831e11",
-    "PUT /v1/configurations/{id}": "4402f262fad38f71f8d1ff527705a47ec13ccb190080f19831ed8776644f1190",
-    "GET /v1/configurations/{id}/history": "86851ab397e3976cce0d2ab5bac83cc0539f9d8a894a30ae0eef190e5691931e",
-    "GET /v1/configurations/{id}/activation": "20575139807ee353299c9f8dba0ff20a649a6b28b4ffb0982c7a831ca30a6324",
-    "POST /v1/authorization-requests": "de97bc082f49c7260a2ff42541e702d9510ac611ca076eb2acdddb42fa02a71b",
-    "GET /v1/authorization-requests": "3e8b952196fa38a245360cfd8254417372c23a1a9680fd5933881d24e9fbd01a",
-    "GET /v1/authorization-requests/{id}": "49612c2850b71a879b7acf95e7f4589b11820f4286bb2bf945fb9dd685abb938",
-    "POST /v1/authorization-requests/{id}/decision": "0e0a545a91bcdc049b87d79927e218e1bd9f0ed4af65cd3a444054821332bed7",
-    "GET /v1/authorization-requests/{id}/history": "a0405ea7bed7c22d73823e7e64b80de78e7482fb7d7bd38d58877b5b9a569b6a",
-    "GET /v1/authorizations": "0fb233e30bcde052179eeb4d77defa4e80c636c96cb796a84bb965a67cc98320",
-    "POST /v1/exports": "f6e439084d89d3e9035815cbdbcbf3661bdcea4d3a331000e8c4e2c642c54ede",
-    "GET /v1/exports": "860f41ae295dc8f70562424f6b233fe237d6f93cd9081d6e67a319a7cf789d98",
-    "GET /v1/exports/capabilities": "ceffaf4f8d2de71123bd3d21c3734900a04e84e2309b583ec667fd4f4257964d",
-    "GET /v1/exports/history": "837abcb52e181c284deeb9dd53d264e430b5947740112177746135bf6ada933b",
-    "GET /v1/exports/operations/{operation_id}": "a917d39bda9a93c1e5cb214bc01f5e8756ac562ef2c354c56d9b771d3a107d66",
-    "GET /v1/exports/{id}": "33d73992dc203be327b0a7c29c54533057538a1efcd711aef429ce17a6e49c7e",
-    "GET /v1/exports/{id}/history": "4c67e8cd2bd06a4e391d04a4235c7d8a3fd8837adf9f619650c013a9fc79ffe2",
-    "GET /v1/exports/{id}/download": "937d4a2f639f95d69b6ddfb46fd49855e5cf0db5b727394445ba9cfd47bb4f09",
-    "GET /v1/notifications": "8df4314832d93d112fb6caa0f5d097e67020e1a3016e118bbaa622574643f961",
-    "POST /v1/notifications/{id}/read": "905d5074f09537d1d24f917bf93bb69c180de598f8e37107eecac5dee1df2f2e",
-    "GET /v1/audit": "e7c7dcd9be9f806e0e8d2ff888bb4e4984ee730158a7210fb30670161dffad58",
-    "POST /v1/publications": "b0a8d8050074b354285c18b47bac9b33a22ff8a6a8ded0e9d7666f0eea862d1b",
-    "GET /v1/publications": "c9eb9472698b013c421ec79622871e62dc8209fac102495d24b931194d6bf3f8",
-    "GET /v1/publications/{id}": "16ffa2a2cdcb71765f495452ea083e3726ca3570a3facf36f45d025345d9fcf2",
-    "GET /v1/publications/{id}/diff": "715f4db23078e3b3b2c7e85e51e77c4ec7bd59ecd4f924c8cc43000997eb3dc6",
-    "GET /v1/publications/{id}/history": "ef5ec7a58b3dd46d226d990272d34de723a2ab44b3f91889bc83f169f3724bd1",
-    "POST /v1/publications/{id}/validate": "bd964b3cc710fc85d3a9ffbb357f6bc324386cdb00e5c1526c70ebb62518748b",
-    "POST /v1/publications/{id}/decision": "cf96fdce2f6cd1a2e23f81a6f2e4a9ba290f2030ff5b224de8565c98610b291e",
-    "POST /v1/publications/{id}/publish": "e1b05bb2cef9352292512916fe743b85b2616fc1fe1d711c76f179cb1bee3ced",
-    "POST /v1/publications/{id}/reconcile": "f459efb616e6e135b42aff452b355db96d69f8164b2f24b05d90f2983bdc37d0",
-    "POST /v1/publications/{id}/handoff": "19c0d56001bbc324fbe089ae9e7ee3b596402053915cbc5851482ca18f67280c",
-    "GET /v1/control-schema": "35f4dcb6ee05232b6e208e76b82923c24fd32f7accddbceb859d88584a17d65c",
-    "GET /v1/worker/operations/{operation_id}": "7de7277f49cd4ccbef3fb1e57b496f8933beed77cb8a41548ec544dc11a1a91c",
-    "GET /v1/control-operations/{operation_id}": "f73357ee272f9cf9d328a950dbce5cde4f6956c7da6b009692e587f15123dbfd",
-    "GET /v1/experience/acra-reception": "d5aeb7446f37a94cbca1cfb7ec03480dfe45fecf68c53ff8c3d7b81ca26bab6c",
-    "GET /v1/experience/osm-trial": "84171b25903488ed2d58fb70572b6e270ec3a3025cedccdbd24f98f7450dba46",
-    "GET /v1/experience/retained-sources": "46d0acb88f0c7ecbd78acb2452af8992b5175537d989fc098d608bdd074496b7",
-    "GET /v1/experience/cross-source/{id}": "0700666cfefc6fe25c7da995ed0343c96918d10ff967c9682beffce27dcd82c7",
-    "GET /v1/experience/retained-source": "0f31361a8403368152e11b218e16c6cd11ec71e611a45b27054efc5b798216c2",
-    "GET /v1/experience/summary": "3e33b65f89523a9d2a4522cc2c2ac925a8b3b3d6c44ff273af066cd81e8a4791",
-    "GET /v1/experience/providers": "41078dcd1ed885717832cf390589a64cef1e3869189ae69dc2aaef42c302a360",
-    "POST /v1/experience/preview": "2220eee1f877415acfee385a53ee120f5aea02fdc04df712c537781bc3507444",
-    "GET /v1/experience/quality/{id}": "35f63f03cbadb868c1e2b4da748f770546ac82aa67ca8afcbb154a86226304d0",
-    "GET /v1/experience/relationship-operations/{operation_id}": "f9d64910c1cda151bf751505593f8192054b0080fdbb583e7c69e08087d7ae70",
-    "POST /v1/experience/relationship-proposals": "b13a2f5d7a5e03c6fe73af5f567c105306d1f36b36970939270f36e0dd584979",
-    "GET /v1/experience/source-runs": "e22baf1b10d70692106b76fc2d409f9ffcd3daafd1ead12f87f1032553661c74",
-    "GET /v1/experience/source-usage": "c19bc7e4491fbdd748212d3c932fcfc4828ad720220942384e9b2394f9752d21",
-    "GET /v1/experience/fields/{id}": "fbabc649855241dcd900c02b316f8ed283571ae3075bce3102407da4f9f8fd53",
-    "GET /v1/experience/fields/{id}/operations/{operation_id}": "392ace46a49048811d3ed2a2fd2fca1831c23ca3f310eff8d912d4e2018f5fc1",
-    "POST /v1/experience/fields/{id}/proposals": "1e6b4e78574645121c19dbd013c14b30b3decc2eeeef66fe79e57bc100b2bb2a",
-    "POST /v1/experience/fields/{id}/{evidence_id}/decisions": "08a738bce18db9fd438c4fe4ee41089ae99ee23d5d24a7029176661cd2d15443",
-    "POST /v1/experience/fields/{id}/actions/{action_id}/undo": "4f7fbb5f08dbb439484fc087fa944e203b0ce920c71e663aee8a8b3a1fe021a4",
-    "POST /v1/experience/compile": "c248e851af139ea332b74bf1835f713b0af73d75a6dccf2a42708148ac6f0ea8",
-    "GET /v1/experience/compile-runs/{identity}": "ff42f0e7a2355d15b484decd9bb8c8e7f10effc23485b8594912b72322ab47fb",
-    "GET /v1/experience/quality-profiles": "f606d3851aa3bcf9176fa1ed0db6ea715a627a2cf3b7ad2f7eadbff6cf8a2ad2",
-    "POST /v1/experience/eteams-preview": "3946b4095a67fccb0955cd20c60ab761c7022b6b09941362e60f7755afbcb184",
-    "GET /v1/worker/process-status": "7502d921e6dd7d56f8377238d91460e7eaa93c3cda42353a45e229fababf7dce",
-    "POST /v1/auth/oidc/start": "de4818604334ee07fffbe2b22ab498a73d2302889a21bc3bfb6c5756a0156077",
-    "POST /v1/auth/oidc/callback": "91615cae787953637f3f0370dd72850bb1c3a0bb19de6e0c1b7f5fa1e2721b5b",
-    "POST /v1/auth/wecom/start": "7c0e0c7b2a63eb7fcd631f96da6fc7d4a24d64769fa6c27f0222e908a5a8053a",
-    "POST /v1/auth/wecom/callback": "7dcf23279955a157dfe5705e8bfcf9f6f34befae34789be6952150b1c82b92d0",
-    "GET /v1/auth/wecom/callback": "8c9875406025fe352aa92da49e6735ac7e52653efea9c49397b693bc955b45fd",
-    "GET /v1/crm/schema": "06bb0e70dc1c1e28141801ae82f9400bbb5701e266e8a233f4afc2724b64787b",
-    "GET /v1/crm/employees": "0ed5e1c80d3d94eae2e9cb71db009a01200284d4e163ef24beafd5e7c74ee496",
-    "GET /v1/crm/customers": "6c75bee49338ed6c80de247b67270b3d90cc84a341e5a3e8e95a42324371b791",
-    "POST /v1/crm/customers": "c8b183964987f2c101f0866784f8bc0bf131494fc456e10a2f2af507bc202b76",
-    "GET /v1/crm/customers/{id}": "1c2707a681ca7e2cb1520811ccd590a281cf00451dcc3964b4690bb3898a59d0",
-    "PUT /v1/crm/customers/{id}": "c13c12091bbdbe585445f7ec601813dc07b73be352fae3604ac15926da8e6358",
-    "GET /v1/crm/customers/{id}/history": "038d411812c9715c173ab481686a31bf4a2abe741d57645acc8537a23e9d402e",
-    "GET /v1/crm/followups": "0d929fac7b65e3b1e02c28ad4e5a2ac905d3245f1050e4db9c1f1fa4ccb5f88c",
-    "POST /v1/crm/followups": "2dde48e77432d3024153dee1c4e564b835fb903cd63eab543a6d51621b7ef2b0",
-    "GET /v1/crm/opportunities": "846ea1344f0944f5c5d92df8b7cdd64b157f3e42c093c4d4bb48acde41a44ca2",
-    "POST /v1/crm/opportunities": "948aa94688a0d694458f81a258c572b6cb69fabf0cfd3cb170c42e12b3299174",
-    "GET /v1/crm/opportunities/{id}": "b9b1277a5f62e56a4a4029532dc86439d32981c4534a10522d8a82a04ba89998",
-    "PUT /v1/crm/opportunities/{id}": "1d0ac57e0c891637ecb00d881b7febd62a8b251946d2120f4cef64ebc3697eec",
-    "GET /v1/crm/opportunities/{id}/history": "22ba3353a5791bac4f80b44a0920d44398ecf268160b7931177a8de47b6b512b",
-    "GET /v1/crm/stats": "9fbf0d65079fecee87e028d5af67d0f9739be81e4797f7918c7304ec13ae4fa2",
-    "GET /v1/crm/exports": "a192b1a28a66b5f734bf91c9c70441508a672bc518432fef5d8a6214cf8e82aa",
-    "POST /v1/crm/exports": "bddba62136a8000dd6962eaa3ed921a968899082caffa4ef85f2c1450d7dd2d3",
-    "GET /v1/crm/exports/{id}": "857c992404ba1ac01326d0930ddfe2a0d39a9ebb768f18acc59e95df09b8b355",
-    "GET /v1/crm/exports/{id}/history": "34db3d145264675b4f364990457187db28c2be4ebf9c6cc23b76e347e1ad0529",
-    "GET /v1/crm/exports/{id}/download": "df2810d83df1b6e37221ffbaf71e2334d2bfc60d3da4d168f5873931f77b13de",
-    "GET /v1/crm/operations/{operation_id}": "2b49e5c8b07c10c40b7ca08edd8bbfc5787660479a1333460f91d3dfc9c2aabd",
-    "POST /v1/crm/lead-links/preview": "53ad15effad434a033d5929da1a22b67dc9ba60a1a661dfc8a9a6f37d3b17612",
-    "POST /v1/crm/lead-links": "03f6fb4e97f12a03166b6ba38dfbab2aaa2ba34dbfba38c7b1863a0db14af433",
-    "GET /v1/crm/lead-links": "a1635793122b4651c62664e5dbeeb66dd92c9b66742398fec5a8e0db424f89c8",
-    "POST /v1/crm/lead-links/{id}/unlink": "6c153255c6ae1a91ff6e03cfe4c2d9671117c3b048b1ca89242330893ba11b0a",
-    "GET /v1/material/schema": "6194d3a0c75adc69ca8b401b12d947b406693381009ceef38ad0d317977f2b2b",
-    "GET /v1/material/employees": "4d6c068bfa0502ce8487f18bad75badf5fa174cb4742dfabfc257c255d0eba92",
-    "GET /v1/material/stats": "4ccca0846f85a16c3f68176591aa6237f859343166c39911a9f98fe5299d66f6",
-    "GET /v1/material/operations/{operation_id}": "85030f00a6edc66cde8385872c91aa3cda00147ff4e7c60df6817f31408793f4",
-    "GET /v1/material/products": "677ae11247200e5516a97f7f10125fd24c25056aff3b61c5b30caab273692338",
-    "POST /v1/material/products": "d3c074210c001311f3c754ec4dd6df93cb24bdf7742d4fcb856b1c5b4ed45dae",
-    "GET /v1/material/products/{id}": "3238db5d5e4c746a3a3aa458a70b8129936663693835830a35001606562eba38",
-    "PUT /v1/material/products/{id}": "bf5e193e3a6d19b65a08217f35c3caaa13bbc5ffc441427c4886b5b8cb013a4b",
-    "DELETE /v1/material/products/{id}": "a299d545c13feaf2437276de4a94b8b9c951538f4fd99a0545e2c658843f6d79",
-    "GET /v1/material/products/{id}/history": "8e4a47437d2942c49a132bba1a2ed31a71873e81901c37487b4b9aa40aabc7de",
-    "GET /v1/material/projects": "df7576f7fd131a382f58f0b467eabf50c4d4003604320de979475c7b9511c076",
-    "POST /v1/material/projects": "dac655f7b858199cfa9eed38ea93fa83f3dae8792c6a1b23e7fe9a61b212d337",
-    "GET /v1/material/projects/{id}": "3029f258d42c6b6675fc8b5b27ff3e15ec8d6f04904b0ca059253a11b21422f0",
-    "PUT /v1/material/projects/{id}": "35f0313f193adb4d592870f9b33145bcc5d6d9221a3b1e9009873be20e86a7dc",
-    "DELETE /v1/material/projects/{id}": "c9c5b902c1d076081e16ae9a8e7db6ea379ed7023d68ac45bb682a33cee2a7ee",
-    "GET /v1/material/projects/{id}/history": "cc673ada14f4abb9a969a0e3ca258f8fa2a370112bf191fd84f59ecfec9d3840",
-    "GET /v1/material/templates": "0edd0d7f6048bfbf6051f961e32a5b6f05025f2920b136116d18da7e357998b3",
-    "POST /v1/material/templates": "6a5cea20e613a0d3d46dbed141ca96633bd4ecb6f47812224a5264f3209ca82d",
-    "GET /v1/material/templates/{id}": "de732725a417d6ece49d56fb4a65264e5abb42a0ed5d57eb9c2f14859943bcff",
-    "PUT /v1/material/templates/{id}": "17ebd8b62436e9a5be70be8843063f1778da369714cf41ccc5ce5b6083c2e804",
-    "DELETE /v1/material/templates/{id}": "4f73586763ebfe2a4868554cfb04b80f027cd18c479e6731307ae5c244158395",
-    "GET /v1/material/templates/{id}/history": "0b38de3f5e6f6d1a476d2aac992fa0cef8f4564b199678a3174c4d1119848fef",
-    "GET /v1/material/formulas": "c404515b85ee468076506bffed2ad04d7947ce2f71a07a1b1fe9d28eb6509f9f",
-    "POST /v1/material/formulas": "2fe9ce9471cf2fd9e265e773d11b7f8bd5a3b6f1e7ba25a626b31f320e9fd300",
-    "GET /v1/material/formulas/{id}": "31b865f6d3bb933581eec4af9bf9ceb4c0c43e12cab9715bc33aa981858a117b",
-    "PUT /v1/material/formulas/{id}": "d1c2c3515a1c2a9a46f9c250aca4464d65f2be6a6924493ab7f2f9ef3bc374bc",
-    "DELETE /v1/material/formulas/{id}": "271d69a8524e19ac16f7a4138774f4be9a5680ccde6f37fe81060b7579513189",
-    "GET /v1/material/formulas/{id}/history": "37d45960b0a12aab062f1e03f86b19d88fec0e5e17a7b73a5f6b1f0a62358446",
-    "GET /v1/material/trials": "a6e20d321b77df5fa9d0cad9b63d3200dab86cb92b7ad595abaf21b2a66c9b08",
-    "POST /v1/material/trials": "f041d7d913a803d2520ab799c77869428e4df205d7506a13cc51db66386ffee0",
-    "GET /v1/material/trials/{id}": "34799c7c8aa109bd28687185bc1bfa1d8a3f5ae2b8fb67723ebd61f19164bd2b",
-    "PUT /v1/material/trials/{id}": "c9825778284fd10b12f9e92203d4385b03bef5e82a97903820fc7af07fdaedc3",
-    "DELETE /v1/material/trials/{id}": "9479ad0e45047df2bab6e815c3fd6aa4baf092b9ac1376c23b9aff2f3bcf1501",
-    "GET /v1/material/trials/{id}/history": "5bc6b527045063b71604c2c4f4544f08d715e0297f7e284cfbb3643935a1f178",
-    "GET /v1/material/folders": "b050faa8cf6f972303efbfa85bbbbbbabb1c4c101bad7536546650ec7997c8a9",
-    "POST /v1/material/folders": "e6e2fdbb7a3230302842520c4ae99d74c29ceb21ea6181801b80ba4c53bebd20",
-    "GET /v1/material/folders/{id}": "f1054baa90adedebf4bad5cd51d7f37bac403adebb2c943f76331f39af9ee5dc",
-    "PUT /v1/material/folders/{id}": "33041e759b36ca0bcc4cddcf985c5a3a1c8423dbc13259954150d931ce09c06c",
-    "DELETE /v1/material/folders/{id}": "a4c81f731cf722d9ad54370831b13778ba486fa167172e692ef9b83b01360822",
-    "GET /v1/material/folders/{id}/history": "555f9b6730103b2cfce4ea498d1f1495b85f40abb7a858934b4fdd84ff6f04a9",
-    "GET /v1/material/plans": "2698476a909188c928c74dea0cfa2fd69e96e7c944353595af0c041192930437",
-    "POST /v1/material/plans": "2a66e09d81fe6dddec87d6040df049b9eda87766f5e265b9bb2654ea41f18ecd",
-    "GET /v1/material/plans/{id}": "72f1e9979d2c6f372a391bb6130b0b3abbef1cbeca03888640160e7edde96a75",
-    "PUT /v1/material/plans/{id}": "e1dfe5ab281559f2236b35c4455467332409ecada101491f83927dbde3408d5e",
-    "DELETE /v1/material/plans/{id}": "4749365d2458bf2c306e867d77e60c564c35f03607c448924885b913e50c30a6",
-    "GET /v1/material/plans/{id}/history": "858ce702117b08a12938fe5c05ab36a5ccdae41dc5e5a8c96e26df4ece9a29e6",
-    "GET /v1/material/results": "ac7291dff721d7422f96e4215c54bdaf8d23d2fbcbae380d00d380b785ce9f9f",
-    "POST /v1/material/results": "d2c405b78ab14a9ae530dffbf5ce5f08f9dace3b1a96e15441e105f7f43fb5e1",
-    "GET /v1/material/results/{id}": "0a8bbe7f9e8d4553e710c6c46e7fed9ab00d39504767336a3bcc403054680976",
-    "PUT /v1/material/results/{id}": "6d65f94633690b61c24fed885daf4fbba77f29a2dd5ab7b76e89f0e5128ec70b",
-    "DELETE /v1/material/results/{id}": "74773820524fe9efc6340226b9ec0a44aac7364146e4185695852e7ea4ca16cd",
-    "GET /v1/material/results/{id}/history": "60638e633088e0a69d9554d4ce5752afeafb05cf5bab9aea98374ba9bf7d0bf0",
-    "GET /v1/material/files": "319829a003e782f53ef0be13249c26b379c746f55ef3f1e6645524f504e8fb4e",
-    "POST /v1/material/files": "ccc051be035461178850ef70014fd7e50b15cc6139446ffc692924dc2410cc7d",
-    "GET /v1/material/files/{id}": "2e239936c48253c8ef60acda6daf69b8b8e5536705ee0e8110d91837915e1889",
-    "PUT /v1/material/files/{id}": "6a056e73bf48697ffe6c043084830e0fc232e7e825f078bb59ac0f03b24296c5",
-    "DELETE /v1/material/files/{id}": "9921546af504041134edebf2b7462061eaaa657bd5a425d317f250d8725318be",
-    "GET /v1/material/files/{id}/history": "2966ac31108b3da510524bda73272c11cd138aa28a0e96bc19c5bf3a76634079",
-    "POST /v1/material/files/{id}/versions": "954355f8270fcc8da9c1816b493cf44d0e1e4735f726968b13dd92a623f4ce6f",
-    "GET /v1/material/files/{id}/download": "82614f1643b0d458c434eda40fa201158ad1f2e340eaf8fe5a2e33ed6201f5c2",
-    "GET /v1/collection-control/catalog": "c35774a674b1f582b1c5b4551f5a64247fa7fe71a40a383a1682c9b20853d837",
-    "GET /v1/collection-control/tasks": "3e21d490d14ee6c944aa3bd170daac28609d8548ebdddf2d16c93596417c518f",
-    "POST /v1/collection-control/tasks": "32d8fe78629109a479692d3f699c65d1055c1023a6c518afbb9f6f7ffc01c994",
-    "GET /v1/collection-control/tasks/{id}": "451ccd6f5ffd63642fac245a60c7c5dfb80ecfb7ae62b4cf25ea499f5c2b9c10",
-    "GET /v1/collection-control/operations/{key}": "390096c5211d3acb437ab7a8c89b683cb42cbf32d33a1d41d98222a4ad23d3c9",
-    "POST /v1/collection-control/tasks/{id}/actions/{action}": "50791a73f93505ef48d36ff93b87c60e64a9c4a914fbedfaf9895b443e4ce2c2",
-    "POST /v1/collection-control/grants": "824a3fbb62d3b8af9642539afda862f74d001b8a9a1ac4455b5975adbe873f6c",
-    "POST /v1/collection-control/grants/{id}/revoke": "7c2f50e5dec4c23598d07e4241d0c6e1cf5b84a57f218ebcd1da6debb75eb889",
-    "POST /v1/collection-control/emergency": "c69d26fba1b2c20432673c9562f2209e8fe3536d9deea8d4a80ce4e71088c507",
-    "GET /v1/owner/desktop-status": "2dcd6281127b07aed18bbf777b2daab5bea2c22bd2deea53aaedd688b96a2c3e",
-    "GET /v1/worker/desktop-budget": "d656480e0a44177b03378701e471d23b8fad9a9708fe8408683d1226e0c238c1",
-    "GET /v1/worker/runs/{id}/execution-evidence": "7538c699eea8566bad05496cf3ced4dfadc9f4ffa1cb6a5b86537a47d5df2b6b",
-    "GET /v1/experience/acra-csv/catalog": "22d227aac87f8162885951e0ceaf0d877d69111dafa19d11ea3d367292a3c082",
-    "GET /v1/experience/acra-csv/imports": "11bb8aa451aa546abfa1da942b98b4029c5d85b225301f50b67c9e3d75e5eb1b",
-    "GET /v1/experience/acra-csv/imports/{id}": "7351852a13976f2a969d2b5c02132590ffdc578e42ece046ef60c40d97216b56",
-    "GET /v1/experience/acra-csv/operations/{key}": "bdcf7543a5f8549b3769ec3f4871c68a67caddf88da5d1e2898e932d12f3f54a",
-    "POST /v1/experience/acra-csv/receive": "2eacd87f79b4d9ca882ac167c5b46025c3b85d9ddb2536eb95ebb27376fb779b",
-    "POST /v1/owner/control": "21e1eae261a5130cf91c2b5c5a0fdf57e9407aeb0ed00890bc3c728d1a34aea7",
-    "GET /v1/acra-batches/catalog": "f4b537649764f1a6f7b2f00fd28ed441f4f4d1c68ca16a3fd268e830caa34a4c",
-    "GET /v1/acra-batches/preview": "d488ad9b41e38bbdd6d24aaba948adc670b430e5d4552a2c7af266343d00314f",
-    "GET /v1/acra-batches/status": "87fb9aba865e7edc06150cd2bf8fbedc6c0cc1701f47f3e67ce87e9a12f20b2b",
-    "GET /v1/acra-candidates": "d82814a8ff843a869892af13d0f0feac19c9e41528cf59572bdcdf64af4bcfe2",
-    "GET /v1/acra-candidates/{id}": "c43fe2a320667da36d9a053adafd5e474749748dce20eeae6a66f70edcd67d11",
-    "POST /v1/acra-candidates/{id}/review": "0787bd886d9f47d409a566f255866c814a54d27ac99fd51461eed160e6766b5b",
-    "GET /v1/acra-candidates/{id}/review/{operation}": "d846c47e422949acbe78ba88e8a006282ded8c49045ad5f9c95aa45c93878612",
-    "POST /v1/acra-candidates/retention/cleanup": "e2dbc659c69715958b7a0945a0b4299819617727c8650ff76105cbf9d3cbe6c6",
-    "GET /v1/lead-fusion": "a14689a65c5a45a10613560d727e30fa34346fdbc51ec471fb50017ada722194",
-    "GET /v1/lead-fusion/{id}": "0990ba7ede211e5c476a0499e7cc4e426cb3419b728f6152381b2b60882dda83",
-    "GET /v1/formal-leads": "9eee0f49fc9d81114bfd94d316069135d8ef280e052bfe553d49b3bb0b9c3e23",
-    "GET /v1/formal-leads/operations/{operation_id}": "c60c7cf0e48926485e45aaec5f36c12654afb51c80d733ee455a1f404866f379",
-    "GET /v1/formal-leads/{enterprise_id}/admission": "cdb494163ccc1b10e8e832a773cb28075d55c40c8a4bbcf20090be3b0e1fe359",
-    "GET /v1/formal-leads/{id}": "a59dda66365135294a4a1efbe317c7a37885eb054dc8c2cad7ed64524bdc44be",
-    "POST /v1/formal-leads/{enterprise_id}/admit": "0f16efe627d4a0135fe7c19234d6311c9411ab2c4fe5089b78611e29a8a8121d"
+    "GET /v1/health": "6ce66acd438d25cbe7eaf67a7a6e9802b2f62d48f180096d88968dc576af5cc9",
+    "GET /v1/session": "3573bc0f3019a7026d407934b6a850cb05d0f9dcbb1fcf8e152d42b27cc8e213",
+    "GET /v1/leads": "b65ce6b2bdfaa048d5cba9f64508ff2c5be47eb17474db6af818a3fb551ba572",
+    "GET /v1/leads/{id}": "7a5ffa4b99e126a69789bacaec2b899fb6dbb87585bbba8d8d7081db2ccd14a4",
+    "GET /v1/leads/{id}/evidence": "fd2daa2d258e94e1027b4cdd3ef17e750665517a5b2696532e992e4772638e82",
+    "GET /v1/map/places": "96ca45436e253267367556a0991f2c6db26b12c2717cfe97b7b5f7f24c6f45ee",
+    "GET /v1/leads/{id}/places": "906599e10b06c95394f12fa3230e278634cb7d51916c6a64e0e8544950e40dd8",
+    "GET /v1/reviews": "600540e4e197f2f32126ba3ba5d078eaa61ebedaae46c2483687206f7df9a51b",
+    "GET /v1/reviews/registrations/{id}/history": "aecc5af1917c3dc996a87368c96eacc262a46be05b7028d75398d62f6245a7cd",
+    "GET /v1/relationships": "8f4b3561ee9479391cff93b5434df622f75438350965f17f4c600de1a19e6c46",
+    "GET /v1/relationships/{id}": "f847a25d89b2725b20eb1e9524051f955e0010b196c2fa7380b0e6e16b6a0dd8",
+    "GET /v1/relationships/{id}/history": "6fe54f6962dc791936f92a9f647ebb27192eb512756044a5d00c90846e8b5b25",
+    "GET /v1/leads/{id}/suggestions": "c53b141cba9509b5011aebfb2f9216a0552071d4133807cb4bd8e74cf3fccd49",
+    "GET /v1/reviews/registrations/{id}/capabilities": "45304afed10df01d745d9514a3b12c2b2c0e171405292c7411affbe4d2e49983",
+    "GET /v1/reviews/registrations/{id}/operations/{operation_id}": "3e88aea3fecb6bd6e686339dde3e41afb5c26686abbdb961a0d29043105f5ad2",
+    "POST /v1/reviews/registrations/{id}": "d2c03048c4b5357fda3c2e0b2485e8f42d2f8ed2d26bca84a0707b6282e62f0c",
+    "POST /v1/reviews/relationships/{id}": "7c5745294a82e8b12f1f4e2f1d1f933baaa2e89c6684fa86822e8324fea4b10f",
+    "GET /v1/worker/plans": "5990382de3f8e22ef1daf2b8caaa88d8d79ac1b939f182e4b15f15e4d18f1cba",
+    "POST /v1/worker/plans": "1b933337949058b21a0182f3d3e8cfe98d4553cbf616cb957d0aaf1350576f8e",
+    "GET /v1/worker/plans/{id}": "b5e34bb7cf8d40ec6e5dec7740dffe75d9a18fb026dfcfbce8b139a500632686",
+    "PUT /v1/worker/plans/{id}": "67e0004f57fc442e087feddb454296fd9af90ff22f8b149af82c4a15003cf54a",
+    "POST /v1/worker/plans/{id}/enable": "636652789c0c90d9274a15fb60259a8e561cc18670ad59159aea873370bea3ee",
+    "POST /v1/worker/plans/{id}/pause": "3d7e3d6dec307eddd8ca37d098fa0ce4da3d9b32b1633dfc1bda9b4f4c16dab4",
+    "POST /v1/worker/plans/{id}/trigger": "f7d02026fe408c068f5d651b8b137e93d3dedf8e2702c4386350315046917e44",
+    "GET /v1/worker/runs/{id}": "36fb00c85b6bdc6a42690b394e7177a248131aae6e1a91b059c56c180f82809e",
+    "POST /v1/worker/runs/{id}/cancel": "5be04458f66b50fc10f34009fb168ba7e6ce8f21bf708bb68cacc08e4b148bc4",
+    "POST /v1/worker/runs/{id}/resume": "52162a419dd2fbbc9b59abc4de4ab0b8e062c991338e7007bc553bf645be4bd4",
+    "GET /v1/worker/history": "fc7d7661a4801f0f81f30ca361faf855de887fb1a56ea3ffce007cb80ba11674",
+    "GET /v1/worker/logs": "984f8da4af9135f9fa2ffdf8f2c7c4e5d836de23130491025a37ebae3173d9a8",
+    "GET /v1/worker/budget": "3e0a332cdf0237e844c34640f7a36052a94fb35388d46fe4f74e60bcc54144ab",
+    "GET /v1/worker/authorizations/{id}": "2fe1edb9f49ad78d9f85fca4e0e0a96d041e008cb650e64446ae02a87a7b0a7f",
+    "POST /v1/auth/login": "177430e313c2669943defa1aadb8429a1f014c0dfb2635abba029dd7534ea92a",
+    "POST /v1/auth/callback": "ec3db8d823b45c6fbda4de5ace43d521b2ea70d43ad0bf711ee88bd46078738c",
+    "POST /v1/auth/logout": "45f4723891dc6ce559af952da9a1098ecf11d9ae2313be2fa159867f4dcbebe8",
+    "POST /v1/me/sessions/revoke": "7b04c5620ee3c3b795c0c18534beff719f6bcb0e7628677baab2aaa31cf5bb7d",
+    "GET /v1/me": "b6de56fa339c41bd3e069a03ba4397b20b8e35be2b323bf376ac7b23f4351813",
+    "PUT /v1/me/profile": "ef8d86b835087a21476293255e4fdbd929064884df72f12dd137ec13a8681347",
+    "GET /v1/me/operations/{operation_id}": "243f4a7e3b0d652c5cde8113d5f4eaf9bf9fa719dbdbfae03913617d497d472f",
+    "GET /v1/employees": "ca7acf61d1f68a9fa99a2d540afdb868e0b5d08dcba0bd8f71b8e99f580b9dd0",
+    "POST /v1/employees": "c6d4dfda6b7cdd93944e7bb4f54645d767dcff8130612926f83f254c36bf5453",
+    "GET /v1/employees/{id}": "25ca61f034e369da5b5c558e8b9c293669994ea969c10f9b52a6e38fea2d74d6",
+    "PUT /v1/employees/{id}": "17bf919cc290ee77e32bfa2c8ca56477cb17299da9065f7eb36ca75004b8fcdb",
+    "GET /v1/roles": "af809203ff1002c9b45e2223306d2a4aa69f558107553f03f4a16bec6fc26436",
+    "POST /v1/employees/{id}/sessions/revoke": "a78b3fc99168583bf2a5fea1c0c715adf3fb8239d49fae32b7e444ae33870c11",
+    "GET /v1/employees/{id}/history": "528a12513025dfa5ef71894425212c7a1dd4b9b71ee41e01ddab9eb84ff4277d",
+    "GET /v1/configuration-schema": "c35dc1508c8f5fe68167dab09be40481f4095ddffdbbdddcb06668b831661092",
+    "POST /v1/configurations": "d70a2a424869f4439de7a2ecd62c27fac1ca78ef8f06e047d512cf790d18fd4a",
+    "GET /v1/configurations": "b37401f02a10549002f824526b5a257b45cb1edced255008cd65207f32178ae2",
+    "POST /v1/configurations/batch": "f8f0ea0b9734134164c92ba379a62372faa97ce697440011ade67cba45be80ef",
+    "GET /v1/configurations/operations/{operation_id}": "b10f6881c6b824d8b72987bac0b486eda23e2a6c60b668f425902db2a337f92c",
+    "GET /v1/configurations/{id}": "662ea8fff360e69a5ce05a354b62a766d5b8ca9dbd6e5762207f0ec1d5492207",
+    "PUT /v1/configurations/{id}": "4a243011778474ca2ff55294cb2d07f515f645337d781daba2d88b467a8a5306",
+    "GET /v1/configurations/{id}/history": "d9d626c54a45cc3a59461a2cf217412b348546c7eef1462245e87d2c12518628",
+    "GET /v1/configurations/{id}/activation": "40cd21134d188fc65ea3b2f9cafa05cb1c99c5c363ef2d9d9e83a3703ef781a0",
+    "POST /v1/authorization-requests": "bbdb9762cb4cb41d58102b5ad7580f21bc0b5267fde95e699f50c34a8607e834",
+    "GET /v1/authorization-requests": "40e625e1e1e05b879a2dfe894b36ac3e1390744da8e4c876bae5bc192b258b3a",
+    "GET /v1/authorization-requests/{id}": "82c9d8532c44257954e4dfa1eeec692b7dc2ce2495de031f1286c07521d5bb44",
+    "POST /v1/authorization-requests/{id}/decision": "be4181f478fa0ff994eb4e56fca867a5ad6f9902002e4d28d4f52778dfb62f14",
+    "GET /v1/authorization-requests/{id}/history": "583708fcd8140de1c0c94d9426e8cfa29a34a7f57d305ccdcf825b9f0b3059b9",
+    "GET /v1/authorizations": "7bd76d0c5e6b305465ce6d29393a437ab4f9b838a01ebf5eb6b33c4049a3627a",
+    "POST /v1/exports": "504eb7e640b732be735593bfe980dce654e78d129efa4c52778d2324ec1ab4f9",
+    "GET /v1/exports": "c9292494b82e35759daaa4fdfab25d3806419d8aa4a5360aae8b05102bc68b58",
+    "GET /v1/exports/capabilities": "b2ac594011fa332cb04462ef27bcc50f9a7bc425e6338bcef608dcd03830b6be",
+    "GET /v1/exports/history": "7214c077bf5dd0636b0d18f7fa3708800c97bd069824258b21e01358e99ae378",
+    "GET /v1/exports/operations/{operation_id}": "a6a764a3809c993da44211eaf473a72a3be74fa01cb02aa9dae7656ac8081ed3",
+    "GET /v1/exports/{id}": "1cee0efa8fbaee6a6b40396e0138386bafe14c98333ac88d307a19b31e361dc4",
+    "GET /v1/exports/{id}/history": "be7f98961268df2afd66e9842392cc1d8ee4b44d70d1769b03b03952e09f8ee4",
+    "GET /v1/exports/{id}/download": "df82ce8627436240cf93669aae35a67261e7e7b7360d5f2f6427a4a031807124",
+    "GET /v1/notifications": "fac84ac6bd60269f1eb13c00be4ed3fbf44b49727471e611ec887f6ac4187c23",
+    "POST /v1/notifications/{id}/read": "ce5507683e7783444ce9e30f5fb399b639a2c00876c2995633e05b87b1da084a",
+    "GET /v1/audit": "e3428a4c7085296653ec5ab2441404801a569289870a1369efeee96836e0a78b",
+    "POST /v1/publications": "20b895ff38124d792544dd3deede9eec84bf18f983476e3126dfe9366ca11bf0",
+    "GET /v1/publications": "3e9ba1699f0816bee2655dc4d082cfc0c9a7e6fbab6888b9dc0ac6853ebfe37f",
+    "GET /v1/publications/{id}": "ea8180af9ec44b92706bd84be6b9145ed9f747eb9d2e1e64fcc0a1eb7340309b",
+    "GET /v1/publications/{id}/diff": "4e91cde6f6cedec46a63c1cb78a20b5237bc07a2238aaf530c52e34f852eacc7",
+    "GET /v1/publications/{id}/history": "6716200da7dbe05a3a376885d11cef5116129498c8e74270e696632786e77141",
+    "POST /v1/publications/{id}/validate": "e8601147332c12987443103d0a730c4bd10d7f2f152b084eee44ae0873d5cc9e",
+    "POST /v1/publications/{id}/decision": "55b1abcdeaf057407430757185b8c800713c1d6bbd1917ed815de17aa678b929",
+    "POST /v1/publications/{id}/publish": "25a5eec2869621a05af78f2f7606d6a8c06ff793644920113d23b5c75d2c38a4",
+    "POST /v1/publications/{id}/reconcile": "53440488cb9c67df6d0ef3ed7ddee0d2326d6c9b4350384b7fa54a2e9a8e47a7",
+    "POST /v1/publications/{id}/handoff": "78edd87cf395d76b6c72eea23fe67679cf96b10f663e2a78644efdd85f6d92f9",
+    "GET /v1/control-schema": "600a4f37d7ae8364735b284d659eb7ecb582cc52c5d4ce12e796770982948107",
+    "GET /v1/worker/operations/{operation_id}": "732406f96284eec392a78e6ca774d071749714e1060bdebc7571f027c7f89959",
+    "GET /v1/control-operations/{operation_id}": "08d4fe42cdf97570d7ebf753d3f5e78b66d74ab326f4c0e549b9483bead887e7",
+    "GET /v1/experience/acra-reception": "fb3ddbbfd4e4fade17766eac1f7df1b2153a445d2d765de61a46a40b6a8967f8",
+    "GET /v1/experience/osm-trial": "6d9bbe83c7d915790441bfb4eb8eef1975fe4cff1728861556955d62c38842e2",
+    "GET /v1/experience/retained-sources": "e51b9c3ce6de1929737b301cd7d4247416444da6db60ab8b3929e5e8473a061b",
+    "GET /v1/experience/cross-source/{id}": "545fdb185acdc8e4873efae1ec7b6e7e95393c9cacf3b557cb5d5831e4a0421c",
+    "GET /v1/experience/retained-source": "1e790727e1e1c230ebead083f8e430bb7f38e50d4531aeb12b650909c267e03d",
+    "GET /v1/experience/summary": "1e0b5eee65d33025d8de6a11bae03701f2a1dbaa4b5e2e82e41a3958f1bd09a0",
+    "GET /v1/experience/providers": "bf8a274c4fd0cebf1e3dba679a62a3e7919cd1944030258a2f652f81a46c89ff",
+    "POST /v1/experience/preview": "44f40fcb6e302e7486e98931921fa220f7d43813bfb37e2e2b6a44b3000f3152",
+    "GET /v1/experience/quality/{id}": "984bb8f5398e668c85560e55b18bed96584043ea5cede72d233f98f57b8f7a66",
+    "GET /v1/experience/relationship-operations/{operation_id}": "eb5140cb7ef14c117b43c9f311139e1ca71d9534fbede4b580a4fb6c0a76fa66",
+    "POST /v1/experience/relationship-proposals": "1c866ca03064572caaa45d429204b00d1938996f8cd11b907555a5c200273f67",
+    "GET /v1/experience/source-runs": "a2e98ee8aa5b5370e44cf70badc2fb3bbcf8b1d037f85786e23cdff98e25c650",
+    "GET /v1/experience/source-usage": "349da86806c360506f4bedcf143f5a1574024c061a356c45b52e20cba22eb6ce",
+    "GET /v1/experience/fields/{id}": "d79fbad7f9cae128b20defafa4d251e94004061e9d5802093d3621811a62f618",
+    "GET /v1/experience/fields/{id}/operations/{operation_id}": "0d1c904fdcd9bccd28fd7700b5135c4d01b31b1e2dd56e50b9cb246575d4b445",
+    "POST /v1/experience/fields/{id}/proposals": "a0e2149b57813247a3ef93aac32015f038df87d83f2b608c7a94e5b54494eb06",
+    "POST /v1/experience/fields/{id}/{evidence_id}/decisions": "acf5fdd8a5cb25a8c6574d5bcc3994534e66445bbf291f44242845002b6dac88",
+    "POST /v1/experience/fields/{id}/actions/{action_id}/undo": "7afd004ca80dd0e23fd30740b0d581c24edcb9c73990b3d21a876cf04a73560d",
+    "POST /v1/experience/compile": "1e44da9127e2c2a93f02c781489922e8cd8f8b76623a1fe2cc467dba1cd4e98d",
+    "GET /v1/experience/compile-runs/{identity}": "88038662b5e56671d1dab4dda26ceee591290362f98b1e82cb69194dcd9641db",
+    "GET /v1/experience/quality-profiles": "2d9e4bf6e9fc4bab325a9e44ff2817843462103216b53655644d457eda07cab6",
+    "POST /v1/experience/eteams-preview": "208933c2daecc01df7f3989e3e6281c8a7beb020e4bb1910e120a7844e5830b5",
+    "GET /v1/worker/process-status": "4e60243b36f0cd029589c2e3751873090edb4713c2ac6ef6a1e58c408b39692c",
+    "POST /v1/auth/oidc/start": "52a369425f1bc8352afe0aa5c8376a63c7ca1a19e10bf54a425d10eeac6d0bc4",
+    "POST /v1/auth/oidc/callback": "f73496bc088ff4e315fdb4a2abef3f28443ba369b771f2b62d951a0a254ed2ab",
+    "POST /v1/auth/wecom/start": "bccb6ffe291b46b0181175f188afe001e085cc1ffcd3072aff37d102b8315969",
+    "POST /v1/auth/wecom/callback": "b4918e7af5b1d24913efc73e1fee3cf3f202b2ff704e544b68ab0ac22c2341ce",
+    "GET /v1/auth/wecom/callback": "c24757d4545534ca66c54e9871e933732dedf4bf7d9cd7b2469f08609c11d2dc",
+    "GET /v1/crm/schema": "2d5dcbd2597d6d4ac8719b1c2faab9978e614224f715fe68520cf90f3eb5ed5c",
+    "GET /v1/crm/employees": "ec11710e512cc727df0200f063eab2ca885ade0b339ccbd118944b8005ede229",
+    "GET /v1/crm/customers": "9804eacf5b7341974dd35b64edb437b6bfbf9bd56077e6c822ed551979bf6196",
+    "POST /v1/crm/customers": "cc71b59a76975f9dcd340dfccbba24a0c307310f526807c0540d5368f8c6c36d",
+    "GET /v1/crm/customers/{id}": "9edf11e8d373ec01aca3bb9edc6add43118092ceb9c83c307803669fffb5b540",
+    "PUT /v1/crm/customers/{id}": "66c12430515900722cb3d12f1ddc7f13a62214110f6a6365c2d6109772a13ee2",
+    "GET /v1/crm/customers/{id}/history": "50cd08c6f827f3892783fa3f089fab5f9bc786540e4904122f2a243eb8a83d5f",
+    "GET /v1/crm/followups": "42b61d3253d1b116e2e6788f84c629fd6126cf5457ed0ac1930568d40268937d",
+    "POST /v1/crm/followups": "6e4c1430ba49186ec6c88324fc35999fc8eb75b720c6bcb5b78ef2c4b86af4a4",
+    "GET /v1/crm/opportunities": "e7bbda55a4440901319b76cc17c1b98ba784e40436a394361e56b60d8b54eb47",
+    "POST /v1/crm/opportunities": "b1d9859d276864cc84e6c69eb428e1ed4f9b53f96edb21afc64e1914eedd51f3",
+    "GET /v1/crm/opportunities/{id}": "3711b5a02a22183bdc30401ac1439a08c403b105b7b8be0b61ee190d94fbd6fe",
+    "PUT /v1/crm/opportunities/{id}": "ce97a53df2150bb76f28a428f9b1b7102b01b54059357cce13fb75333378fc34",
+    "GET /v1/crm/opportunities/{id}/history": "71eb8ffc9e7500fdef11dbc73f345a511f4eb6e4478494e8d7cf8642593c5bf2",
+    "GET /v1/crm/stats": "bfd5ab40a116e20a537f576aafa27acc07bf90bd754ba20a73b63111adda836a",
+    "GET /v1/crm/exports": "c623ff6e3403f974b327d81e396e4718cf76416bf7a563211b741f458172391e",
+    "POST /v1/crm/exports": "0d25acdde4d017cd0d0c63a565e274bd6f1467849783f69541cba01e234117a0",
+    "GET /v1/crm/exports/{id}": "bd0ad1a4d3a25dd3663687e5b8753ae6a806c97fb47c3c10fe53739cf4346c1e",
+    "GET /v1/crm/exports/{id}/history": "912941c76797219c477c96f8c0f860930142195132945bda36b2ff5c3dd82c41",
+    "GET /v1/crm/exports/{id}/download": "c79af18b5d3bbd6abe9533717df25a3586cc780d5eeecf018c51fe1b4f4a85d3",
+    "GET /v1/crm/operations/{operation_id}": "09ee79373597e6ea86fe4b43b6c53197e70e6f7f02b1d3be04a92e204e5acb70",
+    "POST /v1/crm/lead-links/preview": "e196e5f5ee6ee9fda883455112866f9698833be0d94967e9344b3b8e21b846a5",
+    "POST /v1/crm/lead-links": "15a97bf97621c2287ac68f68d7995257632b3f49d5a983460c367bcae297b8c1",
+    "GET /v1/crm/lead-links": "e41cccaf23595ddc5f30b9784fb014d0c5ee631d823e3fe6f0e1931cde8ced6c",
+    "POST /v1/crm/lead-links/{id}/unlink": "3b54a78557243ac035e3563c0ce2d851cd73175c87adcb91e08ff8318e5adda3",
+    "GET /v1/material/schema": "d8d5422b917265c5ec328bdeccafcbc48a2696cedc77dba0b2dbbbe1c3fc004d",
+    "GET /v1/material/employees": "0b30e2ba73c4e9901a29eeae0c5fa5155cdfb7f9072c098874ed0559f93515d0",
+    "GET /v1/material/stats": "2d166754165740611695daf9f27c2ab1971e80826dc18bf60b79b82fc8c82d68",
+    "GET /v1/material/operations/{operation_id}": "99e4f6fb0c79e1def47c5a5bba42ca17dc10e7307a0424b41db0159e741a8cfc",
+    "GET /v1/material/products": "56edc1654d89dbd74bb1f64dd50377a75dd81d51c4c0beb844700c67fa950ee0",
+    "POST /v1/material/products": "5e8eec14079040fcfaabf73aab177cc1c70469f7575681b50ea0fd7c9e64f756",
+    "GET /v1/material/products/{id}": "3dfab45ea3612fc470ad5b3c6e43046c846a0e667da9f0b56a1ea69a608e1a32",
+    "PUT /v1/material/products/{id}": "33b99e3e7c3ac616721ee3f44bddfcb187118f3edf9e2304923418df506134a0",
+    "DELETE /v1/material/products/{id}": "730e56923f71d00e2dfef50a031d3bc8b8b415753c566c40504bfd8ee5cfcd18",
+    "GET /v1/material/products/{id}/history": "baa3d7ed4778433046db08ab9a9a9b0a57245c7ef0568776b2d2a5a446805f4e",
+    "GET /v1/material/projects": "3eb3d81b73cfc889910cb3b8485ba53ab43319955e29af334cffd2fcdc63cb9d",
+    "POST /v1/material/projects": "a98243274f22573bdc24e9f2fc527fd6c3f4d7969545d4e1d2c65ab132cc1995",
+    "GET /v1/material/projects/{id}": "8f183cf03c8114ffa1fe147fe55b2d08abfb6e9bdec73bf29aff136c9ca685e7",
+    "PUT /v1/material/projects/{id}": "9d16131f945eeece66b261661c78a81aef58a70e6a9e6665a3799fd023d8d29e",
+    "DELETE /v1/material/projects/{id}": "6e4c5fba971481af9360b1bfa3888469ea4b31d7203220de200fea139089b5d8",
+    "GET /v1/material/projects/{id}/history": "37f245baad5b8e89b8c7b455fd3a0de255c20a940dfaf306628884f98df339c8",
+    "GET /v1/material/templates": "6c4036159a0279fa080613f8eac9f63efd1e0a2726242aa4a7a9313c0e7507dc",
+    "POST /v1/material/templates": "1e581e984b8e76306b49216fbb5260bf93a3f006176df50a921ffb3340a2731f",
+    "GET /v1/material/templates/{id}": "9e2ca4f55001547859c458c416add2f7f24ad85840a23b8203c730f13b000403",
+    "PUT /v1/material/templates/{id}": "b48abed907a16f47905d70949904eadc35bc77b4cd6675074ac43e6072698fc5",
+    "DELETE /v1/material/templates/{id}": "db0d2029ee57e1cb7ed7001cb8d5de3b36a010166150004b3afc1b61e4eaa125",
+    "GET /v1/material/templates/{id}/history": "cbc8fe4251876fc07b0f7b7abeec5ee9142d636e108de341becceeaf37672a79",
+    "GET /v1/material/formulas": "2b6e0a2e57a2b51e776c85835a0a69c018fa9f9e3b34c99ded10a31437c89d18",
+    "POST /v1/material/formulas": "a8705277909364db5582b123e81694d4e64f11a023a0635421baaab4d7bf0b7d",
+    "GET /v1/material/formulas/{id}": "9f1ea47eb59f73be89837bb187263d2e96fa140acda08e93e486176d86dac89b",
+    "PUT /v1/material/formulas/{id}": "76106a04941d4ac07e4e834b1ef70d4a8a451bdb34e3d15fdaaf69f5d29a60a7",
+    "DELETE /v1/material/formulas/{id}": "29ef8ee0ff99e319ef5fc5c89ac135a00f71e9ef725229f515162d3237ce49fe",
+    "GET /v1/material/formulas/{id}/history": "0e4225780eff8f672aa3ab2258254bcd24399cbde2ba768749ff4e743570752a",
+    "GET /v1/material/trials": "bddefa889b405ac4aa809a4e42c8d73edbe98769d80669a63d42c6d2c231681f",
+    "POST /v1/material/trials": "a95f71dad0bba1ae31c18ba9fdb94f304f6b5a861125f954693606bacccd5606",
+    "GET /v1/material/trials/{id}": "0ac2e02127a0ef076853921e41b9173680d4f812d5e3949941abd19cd7397502",
+    "PUT /v1/material/trials/{id}": "765de8d4b07c9b3b4738d390b73e08343bbfae05143f4eaed0f0f1ded5cbd60b",
+    "DELETE /v1/material/trials/{id}": "e510e153c96f16ca9b4322e5c7ae303c816d93e4be973bf26dc0774952ad39b5",
+    "GET /v1/material/trials/{id}/history": "b57bb880cc11a97e8bdd52a16b34d175ad6b83b1415a211c0e254217497d4535",
+    "GET /v1/material/folders": "6eaea1b09f2004faac531de8fc50fe85715c95b2de445fe810ed69da3edb8a67",
+    "POST /v1/material/folders": "dc1262947e4efc27dd34fedff15370d3d4ba5939eb50b633732967219ffe11ae",
+    "GET /v1/material/folders/{id}": "b65d708f89c62f34f324b0c5a129bcef674d132ca85716a5d2fe5d0da9ee81ab",
+    "PUT /v1/material/folders/{id}": "bb0499f3f25657670a45f292fb6f47d09c816b266eaa7c11d701f2841dcc5785",
+    "DELETE /v1/material/folders/{id}": "c0fb2691397fb8a68bd59b9a68d9bd0a4fd14b68474a15201bf6e63ff90a64db",
+    "GET /v1/material/folders/{id}/history": "9052588068d2507b352d2af0f4ebab20a6c630c5ab32aa125e82250730e57a62",
+    "GET /v1/material/plans": "e4ed71de993ebce0751bc01acd964a618c854a7ffdba1a9e2e7c5dffb236c1ed",
+    "POST /v1/material/plans": "7932760f74c6a090ccd3a79a5cd87507be2dafb2d0b314ceb6bcafa7edd1e9ab",
+    "GET /v1/material/plans/{id}": "151f3089f04574742756f32c5759c60bf17424dbf143783d1d9ccf1d1f7406d2",
+    "PUT /v1/material/plans/{id}": "1d2103948b611d2b34f6e4d09f8e2307f6e2688a69b51ab0def29902f559a05e",
+    "DELETE /v1/material/plans/{id}": "58ad71154ca940bef0737d82a66dbf88e66eb64841c68a83bc3d51beafecab90",
+    "GET /v1/material/plans/{id}/history": "c5c9080592067cb72efad1143e0906d0de92dfb431366547eaba8a74f15a5fe6",
+    "GET /v1/material/results": "94a3e22bc7bf8c4d57cfe10c2f8881b61ccba1185bcf00c2ba8ba1f6aa44f423",
+    "POST /v1/material/results": "d47faf95a2890b4ea7afff43b904ca91f6f88b710e352a93a3c55bc9306307ad",
+    "GET /v1/material/results/{id}": "00a06ec1894ed3bf602a8e082a8e04347227a1a5bcc70285f6ec6b32d2af21c0",
+    "PUT /v1/material/results/{id}": "ee42e6a7fca921f612f441765e75b5f1a8f379a60eeefa7e3591c5b70e9fe0e2",
+    "DELETE /v1/material/results/{id}": "88b1ad71c85c7f05bec9c1cd51949ec86529bbf5e186435e3c26f60c3ec3c460",
+    "GET /v1/material/results/{id}/history": "304d4306fe9c0420927a7b79fd20a1340527bad2aedea23e772e20f41ff06f7b",
+    "GET /v1/material/files": "e9f52af1d1b1b46ff4cfa8e5c87641ed9aa9e9b3be9e0f09a160248a05ebe92c",
+    "POST /v1/material/files": "9b9dba30ee4654356401bcd5fb2bea99fc770c5c6cbefa5c1bb1865f2a0696b8",
+    "GET /v1/material/files/{id}": "de42560a204ce40476934cccccb9506acc51121d963dc56a600ca3fe10a73a82",
+    "PUT /v1/material/files/{id}": "f7a2da1e3044ba5374821fad4824f0d2fecf093361e40f5fe80d1a5eda871e3a",
+    "DELETE /v1/material/files/{id}": "9df3dc6df02729127bb92ea9c9249fae9a3a7df299c9d882813691ba8353a8f2",
+    "GET /v1/material/files/{id}/history": "b86a7d5ddfae7f753138a679090bcd72e2171882b4f022d8ad27718e4944de50",
+    "POST /v1/material/files/{id}/versions": "95b67387907dd08703c903e795045bf60a3c68e401fc172124059b9b22b20050",
+    "GET /v1/material/files/{id}/download": "b1fb87ff40cbc2aebb5e7a6c311501f24006f98361708cad11b71f7a395def76",
+    "GET /v1/collection-control/catalog": "47dc118de5c18f5a9e85c7f05ac9119af920455df4a1c9be4fd614ddb307a281",
+    "GET /v1/collection-control/tasks": "f42462a58b1d09e396d13ce413578254d56481f53f0441927933ac3f5f285195",
+    "POST /v1/collection-control/tasks": "7f29a5c12cc8b08249db096ff1399c313c8d1a2c6f27a6c8dc570c9544a15070",
+    "GET /v1/collection-control/tasks/{id}": "26965187b69b202e311ce0637a24672f132dcd14848c360f7cb409e576ce5dcc",
+    "GET /v1/collection-control/operations/{key}": "07152d07f9770b727c58655564b7158ac09cc6de70b8ef9c82919abbac15ba5b",
+    "POST /v1/collection-control/tasks/{id}/actions/{action}": "d4850711fd6709a45f453fdebaea19dbc4ae5b38263ecb576540141fb598ba0a",
+    "POST /v1/collection-control/grants": "baeceb646db241d6fc94820c801be9f882481fc18e755a7b7030d9b7f172c1e7",
+    "POST /v1/collection-control/grants/{id}/revoke": "98383068eaf89dc3d5a61db734b60774855b9c783c9daf37eacaee00171d14dd",
+    "POST /v1/collection-control/emergency": "09246e33549312a7d7f733ff16f11e456b96cba43af51a54ac1f57671311b688",
+    "GET /v1/owner/desktop-status": "32beb564dc0956dfb65fc944af781d265a92bcd446bca9d479e0c84af5edb114",
+    "GET /v1/worker/desktop-budget": "90f16081f82e5bbcc733bf518ed008fc33bf3c49c6a35290a75d27fc67e5d221",
+    "GET /v1/worker/runs/{id}/execution-evidence": "a63eedbf3be4e64c02dd8251c2baf2f90ece2d2adda0cc140fd2a9f4c2d53ddf",
+    "GET /v1/experience/acra-csv/catalog": "17bba3981f5f6a70cdc165a0868ffe2580b4ef1346207837c32278ca252594bf",
+    "GET /v1/experience/acra-csv/imports": "3565e25137c843ba50748a00de78c8375a473218ae8cf6645b5f87664798577a",
+    "GET /v1/experience/acra-csv/imports/{id}": "21583b9dabf09d9a1363326810fe08e90bdc10c1d47431eabe5f609e16548053",
+    "GET /v1/experience/acra-csv/operations/{key}": "b05148dd426782bf2aaa427bf44ffcf45a34144cdee91b0d779ae6722d0611ae",
+    "POST /v1/experience/acra-csv/receive": "b1eb5d99f16b661416db9d1623bd894a20f9bd380d838177b716c1f64c7403e3",
+    "POST /v1/owner/control": "be5073455168c35828240f71e85fa06821214904da8f54881d4768cea9879c8b",
+    "GET /v1/acra-batches/catalog": "7754242043804c20b36b2862cd07ddb6896c1184d0b982136c68ca1186a35095",
+    "GET /v1/acra-batches/preview": "5b8bfe36fbe011e1dca5f369e61a3e4901e098e1c951168bd9203109ce44a490",
+    "GET /v1/acra-batches/status": "4e548b7bee8f7a4c8b01c624796ebc8da2d05e66b70050eb67b2e21264c8f92b",
+    "GET /v1/acra-candidates": "72c636b3f886dc5aefc7ac418bca832bebcc37e44df245c4bbb3de7e75811870",
+    "GET /v1/acra-candidates/{id}": "e8804c625e359e5172d92b7bd0c91d80c964db6045c182891998a2e877d48c17",
+    "POST /v1/acra-candidates/{id}/review": "df71cab2acc6d33513bf84ea163301a23e020fd534e0c582d80646280f0f151e",
+    "GET /v1/acra-candidates/{id}/review/{operation}": "1257256bef02157267a74122aad4b63d82133282f49a9f89e4102f1f1c2baeba",
+    "POST /v1/acra-candidates/retention/cleanup": "817aea0cd6d5e6f30aac47c66299682ab8b8875e602043649f141b447ddea590",
+    "GET /v1/lead-fusion": "3f1bf5c4da0e9045f47552531dc6312f2426120d9968098f8e91b507b2952fd5",
+    "GET /v1/lead-fusion/scoring": "388a75899e4ba57976b24281c85951c8d868c1ad6b88ef22cc992a9d6dfd00c3",
+    "POST /v1/lead-fusion/scoring": "f28fc334c58f8b98cd900062d7244ac4bbf92505383a33746a69a1786c22e3d5",
+    "GET /v1/lead-fusion/scoring/operations/{id}": "f19befc29baa542aeebfdf5081e8385412b9f84ad23c4380163ec26f94b7097f",
+    "GET /v1/lead-fusion/{id}": "4d886c055924d5cd918e7129b8fa6e3426aa2927945dda6f5a11d5b84027fa48",
+    "GET /v1/formal-leads": "ab800c8f1af92ab4442e54576826f13589b63c162913f1c96e78117367a2abd2",
+    "GET /v1/formal-leads/destinations": "291fe85b1f460cec5caeb72905a5c65ffe6bc4bee14db90fd4c0a8767e3d4923",
+    "GET /v1/formal-leads/operations/{operation_id}": "0cf96945dba5b631cad50e6176976174d6c2d3f8cc170efffaf88074a5e00de8",
+    "GET /v1/formal-leads/{enterprise_id}/admission": "c54ab39df054a363c51e09c602e8f0bfa4dc023a86ea8fd57504eb3cb602ae5a",
+    "GET /v1/formal-leads/{id}": "fb1a92f1e089c8f807ee52c284c0ebce22f6fb9e811f8b8c78612538a0cf960e",
+    "POST /v1/formal-leads/{enterprise_id}/admit": "85ee4d3ca113e053b6e1a3223f990b4b95b4099be563335a6025739a3aed561c"
   },
   "sources": {
     "src/verdantrock_crm/models.py": "ddbe42bb43786aad163e7a76b2f7cea80f49cedeecd8d130139e84fefd35c130",
@@ -29465,7 +29765,7 @@
     "src/verdantrock_leads/__init__.py": "f07f6e6437b7ca5b0513db84de8352b3a7037af8ac539436d27e5048e2e3d4ec",
     "src/verdantrock_leads/api/__init__.py": "6082b9fcaa1cb28bdf1adba5e5e70b6314e41b92cc8376395ca4933ef8b6f12e",
     "src/verdantrock_leads/api/__main__.py": "cdc164374a5640314db49e88a6ac20a4148eaf50a5b113d5170fb141ef60640c",
-    "src/verdantrock_leads/api/acra_candidates.py": "8724587d22c8eaf8c5220131d885a1a71354f88ed0d5426a87d51477e3bd4694",
+    "src/verdantrock_leads/api/acra_candidates.py": "bce1aadd75d17b9c7f8e1d83ccade9bd85884ffa8e75cfefd22cd6dcc4748e81",
     "src/verdantrock_leads/api/acra_csv_routes.py": "bdb884a6a809a4815c610c3427039f5809f630344abb5ada519625e529aab62b",
     "src/verdantrock_leads/api/app.py": "dc4d167d9966fb53665cb7420d1cad472ef6b170c362f34344c7dc0a49c34590",
     "src/verdantrock_leads/api/auth.py": "412102c7f4d9e809b97a987bf4ba250bdd6863d7a97c5ed1487ea900d666d66b",
@@ -29477,13 +29777,14 @@
     "src/verdantrock_leads/api/eteams_routes.py": "5de67a889678a8c9108dc674c74e9238a158072ff7eecf0271c6abc422937b30",
     "src/verdantrock_leads/api/experience_routes.py": "6054e6176560fc99b7b9524a7c7e6ed1840899deab13b0c568068c9fadd71275",
     "src/verdantrock_leads/api/field_routes.py": "93ac93181250fc22a5ac831383014137e8678c3c519c44a16739340e156518d2",
-    "src/verdantrock_leads/api/formal_lead_routes.py": "71f6bce171f9d66bab8c801b9c94f1cfb6db32b7436686b66c93d9278f2261d0",
-    "src/verdantrock_leads/api/fusion_routes.py": "c428ac94fba03184590999b21ba403bbabb1418e53486453c95aa2f99965bf2e",
+    "src/verdantrock_leads/api/formal_lead_routes.py": "abc81db79c849796bfbac95dd6774695e1a007e126b296ebc13422bd7e060a18",
+    "src/verdantrock_leads/api/fusion_routes.py": "b9fa307d8f3d038b3e7042073bdf5f3869c75bbb462cbbf8c06d807ede8cea15",
     "src/verdantrock_leads/api/management_routes.py": "d9a8f7c3aa69ee18c8a1848efdff57e8c7f41809b45f466bd187a44992e22c3a",
     "src/verdantrock_leads/api/material_routes.py": "9d749e093b8850b909b3e696730230029777560980ac341d858859726550995d",
     "src/verdantrock_leads/api/oidc_routes.py": "4bb83460c4916fe698551e6da6e7e58aa1c38768339d0ad75b0876ba410a1481",
     "src/verdantrock_leads/api/owner_routes.py": "d28bab5453e267f7e9fd2b81218966c86641cde745d9acf6f34de58c2921c9c3",
     "src/verdantrock_leads/api/planning_routes.py": "7f9f416fdfd373c51df78e0457e4b0b8e23cac3efdd24a9276ce8fff0a9660be",
+    "src/verdantrock_leads/api/preconditions.py": "f615960b32c01d52af7f9025aa35b8fb87c9970bb670f1f9da0cec1e88534dcf",
     "src/verdantrock_leads/api/publication_routes.py": "197761d28055fcd495fcbbd2f29edfc346f7edc8930ebbbb94583866f1760975",
     "src/verdantrock_leads/api/quality_profiles.py": "35598790ce38771ba13bd264ea26c49665d42a53e655ea717adb0c796023db8a",
     "src/verdantrock_leads/api/runtime_status.py": "f1f6fbd329a4a6952336a9fd8880fac332520681c8f8bfa563a4df50aef895bb",
@@ -29493,7 +29794,7 @@
     "src/verdantrock_leads/b2b_sources/__init__.py": "cc4f2215b48cf97cb69f11defd08cc40f439e5521172fbb878d3c7ebf4e78dfe",
     "src/verdantrock_leads/b2b_sources/acra/__init__.py": "7eca619c580b4cd8f7d032aa387276534be0005f81524510d1ada23b990e804d",
     "src/verdantrock_leads/b2b_sources/acra/adapter.py": "32d7734b31cf93ff7f900b2160eb9f4b3c3ff292c3f203c28cb95bfd9fe12160",
-    "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": "70b1db517133191749d94e5a3915acb521e1bdefc9720217dc7f6225b5518798",
+    "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": "b15d7d05064bbb402e2dab4566f084fff24e8629dff2fcd62d8926d42c516be4",
     "src/verdantrock_leads/b2b_sources/acra/batch.py": "e7e204006709a7f1e68be2f55985aaddaee34d2e202ed6c46baa67a033285c06",
     "src/verdantrock_leads/b2b_sources/acra/batch_cli.py": "4152935cb87215219f99094645167ac2d6bb599663aa45aab65f0c66ce65d5ea",
     "src/verdantrock_leads/b2b_sources/acra/batch_executor.py": "9a731ff85e2d267996085cc3b8c97422d03d0f753f139cabf6c6acd2153f37f6",
@@ -29502,14 +29803,14 @@
     "src/verdantrock_leads/b2b_sources/acra/candidate_preflight.py": "3a4560882e8b0e267c19d5160a18c81c0a4d0775057b7b3b78329e3175c210d2",
     "src/verdantrock_leads/b2b_sources/acra/candidate_schema.py": "258692bad5c25540f98c3e7227d09193649786a5ffb16634702a6006b5613478",
     "src/verdantrock_leads/b2b_sources/acra/cli.py": "62e260a8117484ac6dcfa75a4f7f2775db2e2dcd664f60980b06416038e5cc64",
-    "src/verdantrock_leads/b2b_sources/acra/collection_plan.py": "177acdac7ca66322bb7b66c5d092deb24579fb9f15a2cb3da7f40c8107b8ec70",
-    "src/verdantrock_leads/b2b_sources/acra/config.py": "040261543de2bc3abfd45e1a0f989a276580ff64122fe3b6a99c0d89c7e633e2",
+    "src/verdantrock_leads/b2b_sources/acra/collection_plan.py": "fff559cf5bc2309a5be0bf5fae3775f9dae960df27308ba248437718e1fec37c",
+    "src/verdantrock_leads/b2b_sources/acra/config.py": "3f0f4185f6faa7cd7090f73b10ad419b2d23a1c2f17aa24f2054634703e20a9c",
     "src/verdantrock_leads/b2b_sources/acra/content_screening.py": "72bba418e763ee1113dda71a2800e0ec166ad9fc154a98ce88e8c914cf3a5707",
     "src/verdantrock_leads/b2b_sources/acra/db.py": "7c555c4e2401393bc93c2f352c941210bbab2109cb633c38313266a6e1b80d47",
     "src/verdantrock_leads/b2b_sources/acra/diagnostic.py": "9889b69c7d2579bfcc04fd2cd00e4ebce4abad20c56b81414a96003a50f8c54d",
     "src/verdantrock_leads/b2b_sources/acra/errors.py": "a965c284f5db6d756fb7b444581cf0ba99f7a8e181319ace177da2e0e578534e",
     "src/verdantrock_leads/b2b_sources/acra/filtered_download.py": "b6a135f5a6a26cade520d53266e05f7486360f54627af6477476e93e1fbafc97",
-    "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py": "c4ae24eb439aa274be6daad2a71795511c19283b87edcaf0d367b98f28ca4cc2",
+    "src/verdantrock_leads/b2b_sources/acra/filtered_transport.py": "cb18d07e77450c8c9a9bb13b1e0589208598104c6e75b08cef2bf88ba92925e9",
     "src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py": "ae48ef24859d6587ff795708e8c0274262a8e942146f37e0bf6a62f769ec5cae",
     "src/verdantrock_leads/b2b_sources/acra/metadata_diagnostic.py": "e0cce2427391cdea71ea9066bf6d85e95b999e45118924993ac464a407aaa263",
     "src/verdantrock_leads/b2b_sources/acra/models.py": "66e12b7d1fd3464c49fd80629dbf11a1101a5d437b3ac98936b57a8a81dfd5f5",
@@ -29521,7 +29822,7 @@
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv.py": "f980725f78422ab8247a20090d2f39290e73f67ea96942a4a5c7090921c78ea1",
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv_evidence.py": "4d671cfc33ad80390c4c94934f9881c0a7fef6eb5c12781e394caa64b07a3216",
     "src/verdantrock_leads/b2b_sources/acra/quality.py": "80a86c2da3afab37cd96596ea35021fec396bdca93284321984b2298a345b898",
-    "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py": "8aa92f5b11eb27df0d823b06ce83df93574081a13bb6d9189c0c5c8fb56d4b97",
+    "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py": "9aed204d9d6d86ba14726d24968c919506ec1a2b5375a0924dbf2a8bc60bf9d8",
     "src/verdantrock_leads/b2b_sources/acra/service.py": "e614e095d601adb1b9d0a2bffb401b1fde3baaeb198a6357a7b6b8474a6beb24",
     "src/verdantrock_leads/b2b_sources/acra/ssic.py": "b51ac6a57f1ab84723b8819be48fe3b083c5f69be03973766a32343cd67825d3",
     "src/verdantrock_leads/b2b_sources/acra/transport.py": "259894c845d34347e81e3da1e5b0a9e0b099a899eae1f6c9a33d20ca3373ba46",
@@ -29572,7 +29873,7 @@
     "src/verdantrock_leads/lead_collection/errors.py": "5312fb67e0383f9b1249fb4298863adfb2f2f4bf7d38783ddf7e270e94ab2e06",
     "src/verdantrock_leads/lead_collection/formal_leads.py": "bc8221e609ab2b1a395f857aa86cdfefa082a1485bb275cb5738349148a885c6",
     "src/verdantrock_leads/lead_collection/fusion.py": "d1630fcac536fbe304f04597b933922c6aca60896d57c8abdaf0a69c006b17e6",
-    "src/verdantrock_leads/lead_collection/fusion_scoring.py": "6a54f2907c3cfea9139d3a3005dfd61355977c830a6fde86dd3ec8a6b474f39c",
+    "src/verdantrock_leads/lead_collection/fusion_scoring.py": "b6b883044fd0049ce49e5c474edaf79dd138ae9facb47b15fa51224a0388cd59",
     "src/verdantrock_leads/lead_collection/map_sample.py": "7b64cef448142e52888828599d9d64a4ca149a35defa657717620834fa5d3225",
     "src/verdantrock_leads/lead_collection/osm_ingress.py": "df62ea7a772fb380c7d6daef254eaef4686b3e517e1d2ad8d5c2c93697844a42",
     "src/verdantrock_leads/lead_collection/osm_package.py": "1f1e499d856b9ce0dbcf4f46c185e0ce1954bf94a6e66d4133c0d14161915d73",
@@ -29585,6 +29886,7 @@
     "src/verdantrock_leads/lead_collection/retained_acra.py": "0efdf3c5992d0362b4b67afb53d6b49b94a5bee048afd0f84e17586046745adc",
     "src/verdantrock_leads/lead_collection/retained_places.py": "16c5d63642cd598caf726176adb506fc1d3a0479a0a52f63fa0127ba307e5d63",
     "src/verdantrock_leads/lead_collection/router.py": "5e58793c8d177b9bdbf67a7b2374439dc229d276e982e22d296a924d0f2a68e8",
+    "src/verdantrock_leads/lead_collection/scoring_settings.py": "98a7fbc19fed1fa501034394f37939c71670494963e1c10021e153736f172ffb",
     "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
     "src/verdantrock_leads/lead_collection/simulation_export.py": "2e2acff1b727075b73eb492b00351287f40682d9bb46941deb4b5b7b44f8dcca",
     "src/verdantrock_leads/lead_collection/test_ingress.py": "2ba11d9cf8e20dad157901f1d78f241646dedc8b30b9c1bd237c64bbf34b08c8",
@@ -29659,21 +29961,21 @@
     "src/verdantrock_leads/storage.py": "3be3db38ede19df4fb24d6b21c80c1fa3d722f300d959318242ce3d2f0e4e973",
     "src/verdantrock_leads/worker/__init__.py": "90b9eb1ac93e2eac26cbd6ab45a832aa76dd33875df4e6d838bfa21292aa03da",
     "src/verdantrock_leads/worker/__main__.py": "c676eb29d4c98dbefca05f7cfbcf0b041440d01f5db757484f68eb70bedc6cbc",
-    "src/verdantrock_leads/worker/acra_automation_schedule.py": "55568a965fbdd53dc2003a2977d5891b85a3d4022819ae74d02cdb0977b0466d",
+    "src/verdantrock_leads/worker/acra_automation_schedule.py": "5de3ea53263fd102a92926bcbd81dad9a492f483f0ff8eff89567454073d620e",
     "src/verdantrock_leads/worker/acra_collection.py": "4825c0f227ddea278e8029fa524f459d6bba7d2198984521a468dfc3e4273fca",
-    "src/verdantrock_leads/worker/acra_metadata.py": "e6afe98f31dcf54da9449f45a222abb84712d329cc9bc0dd13e7aa34d6762bb3",
-    "src/verdantrock_leads/worker/acra_pilot.py": "fbdeb44f069d1ef2d340087ea43386e1e69101e85d66657347e5498e206f2996",
+    "src/verdantrock_leads/worker/acra_metadata.py": "ec1e52e2adb9054134fab5e8fc61cd13d4f9addfde8e45a79c1e738862459b71",
+    "src/verdantrock_leads/worker/acra_pilot.py": "f34a229ba57c7ed132bc9b8fe0e2c2319de9b16940677947c39e629853f9eff4",
     "src/verdantrock_leads/worker/acra_provider.py": "ad631c32aa4e7c34143bb3137efe7d9815eb4966e6d3535242c8347d064055b7",
     "src/verdantrock_leads/worker/acra_quota.py": "9dd228d9f97e1d587cf290a65a91bc716d577ea71859b35bd444432c053ab45c",
-    "src/verdantrock_leads/worker/acra_reconciliation.py": "59551e6e0d1e00406ac6f47eb13cbbf01d915e716b36befaf69dc6b09f1f74a8",
+    "src/verdantrock_leads/worker/acra_reconciliation.py": "6115f67bb6968d8b7f9a369e3d9ace68d55091053f7519d10ead1dda2067852b",
     "src/verdantrock_leads/worker/acra_retry.py": "418cf617f09123fc41b903309b4217ecf8bcc98f13a8e4ff841b0828a4291fc5",
-    "src/verdantrock_leads/worker/acra_standing.py": "b2d6996d9fe6eaabfcce366023c5dafe48e137443e3abe1d92f818226b155c71",
+    "src/verdantrock_leads/worker/acra_standing.py": "82a00f52cde8f1b3edc68ca2dcb730213ea58f30292e6a83b2ad9a3e2c5008fe",
     "src/verdantrock_leads/worker/authorization_bridge.py": "cea743c65b40c9814d5b4a93c85464284d29ccb9f8634ff43e5e1d14ce6e1ad6",
     "src/verdantrock_leads/worker/authorization_policy.py": "687a4a659166d023a75e7714fc3d65cd7727552157d048fb4d5d9a346b074710",
     "src/verdantrock_leads/worker/autonomy.py": "58da438b47c3b46e8767e2b9da0456536de3d9f1fde139703b0aeba370e4c6ab",
     "src/verdantrock_leads/worker/autonomy_contracts.py": "feb6b95837f6e02f9b6642598c82baf7e64cf8f1b6eac4cd693ebbfef449731f",
     "src/verdantrock_leads/worker/batch_commit.py": "73ad28541c50810e0bce87334059a012d8af9149ebb00e4be4254709081e6e12",
-    "src/verdantrock_leads/worker/collection_live.py": "858f95e343e16fb7c8c5a8cfa05bebb80e8ad7f0b11029c907f1ea78f2dac004",
+    "src/verdantrock_leads/worker/collection_live.py": "754dd0cd311a45b560a7dfa4c4fdab56417c9f4f8a5174993bc6a45b3f7f758e",
     "src/verdantrock_leads/worker/compiled_provider.py": "c7ad969e28d23c1c51072931b388a54fca4eb5c8c66974b4bcd54b0d385b68e0",
     "src/verdantrock_leads/worker/contracts.py": "0a9fdf2b14e143591ea34941d14f3abbb25da564ab2787ad2eb599db61a2cec5",
     "src/verdantrock_leads/worker/csv_acra_provider.py": "e14b00732215a7116ad45f51c2803a2c696ac0f15d837b8868e90963c661c99d",
@@ -29703,7 +30005,7 @@
     "src/verdantrock_material/repository.py": "e7bf0f155ce7641381111f9abe405335d6eabe507e1f27d21f6151ddbbf146fe",
     "src/verdantrock_material/service.py": "167bb6bfad70a2f350b9083c6db6b10e883e790ec16f674236a4ce02f451f810",
     "desktop/src/App.tsx": "a93b25a20850af96cb84136483f9e500ffc7f756551fd06468ac2dffe1301358",
-    "desktop/src/api/AcraBatchPanel.tsx": "e2c21b9590ae247b9ac72a3756525b9c49b234945e05ce438937ffd00f597298",
+    "desktop/src/api/AcraBatchPanel.tsx": "04a32594d436f1fef5e4489fef52e07edde8541a9f9edef05f9036453dfb2a40",
     "desktop/src/api/AcraCandidatePanel.tsx": "2801b1291dde6ea53a1a1e99f519bb8ebf38dfde3ed4b31c4cd55c83ba51ca9d",
     "desktop/src/api/AcraCsvPanel.tsx": "4c582300d1d1bc23ec9e3ead4bf2d88e53e6afc13d6f748ad878af3d7b5d3dcb",
     "desktop/src/api/CollectionControlPanel.tsx": "f210cee173900a07cd0f879217e6899b3d5c34182b8741ea46a2425d4da1613c",
@@ -29721,7 +30023,7 @@
     "desktop/src/api/LeadCustomerPanel.tsx": "1092e398aee23ceb34964f6d9b4b8e764c3077eb1ba58a322c4c5092701a4d5d",
     "desktop/src/api/MultiSourcePanel.tsx": "9346ddf8b9c0731e4549cdffd78c079c0fd02eed1aa07ca9e7d993ff2be6fad6",
     "desktop/src/api/OwnerGovernancePanel.tsx": "e33dd4a2c82f719cca4b0eb649454226501424a9b912575b85cc2312f7de4a43",
-    "desktop/src/api/PlaceMap.tsx": "d85eb7a3c692bf17b9a8b7e35d119e39f35e8b355ffa4133215af3956a028206",
+    "desktop/src/api/PlaceMap.tsx": "ce934b18b2d45603b28b8816cf7342b65ecb7b912d62d5c2b99c37022913ae3b",
     "desktop/src/api/PublicationPanel.tsx": "b906bff8ba6822b6bdd8d642c10c0044ce0ff8cb440dd899937b466422cea87c",
     "desktop/src/api/QualityPanel.tsx": "77a66f71ef9e6f39b9a6807a7387f9545949b441ad183a13a2f3714fa3641bc3",
     "desktop/src/api/ReviewPanel.tsx": "58350e4ae36d1ac33761a5157e610557caa6a63719be80ef88e7527d8dfee289",
@@ -29730,14 +30032,14 @@
     "desktop/src/api/WorkerEvidencePanel.tsx": "b06a27b59269c1e8caa9cdecdd76bf21b4907bffdc65f523cf7dad1d15efe0da",
     "desktop/src/api/acra-capture-view.ts": "d102446028dda84d2a553591cf0c44cea09e15f9dd3ea0b70b10af7cdaab13e3",
     "desktop/src/api/acra-csv.ts": "4eaa80ede19411b6f535fa4a2b35269be12fdea8562ae15bb4c5019f27b6ca19",
-    "desktop/src/api/acraAutomation.ts": "a528b0cee2aa0b67bcac829337728c4cb6111bbb13a49bcd8c4a9626db246802",
+    "desktop/src/api/acraAutomation.ts": "dc15f77d33990d3c5f7fc4ffaf799138daf8b255b93c3de7326ecb5952b11376",
     "desktop/src/api/client.ts": "4e1087d69ea11bcb78200a1a3113ae5fc4f4c13b433ad8500e396dabb155223c",
     "desktop/src/api/collection-control.ts": "fcd65fdf243a8d261cbb1c657f740b5cb10536aaf84b36833928f781ef70874c",
     "desktop/src/api/config-client.ts": "be934b7cc187c7a4edd86b04450324e9b2d4122b72e67978b8d6b5e78942f38d",
     "desktop/src/api/config-flow.ts": "9093c41bdbd0dcc29658d6578d4fa9131322ba5c8cc4ae30d32199dfea6a2777",
     "desktop/src/api/config-form.ts": "1fbeb86d9d7fe929c212cc6d1e278622e695c51ca0d3157e0f2ee6fe10c049a6",
     "desktop/src/api/connection.tsx": "f48c91796b8057b23c1afad7af5beb02f48781642b98d8d58cd23f6f4f4fe008",
-    "desktop/src/api/contracts.ts": "44e69b649a5b5c961442b73d1c1e086ad3281a4a7cd4fc881888f3ee5771f817",
+    "desktop/src/api/contracts.ts": "4e9f33144244c167d2938c976f1a511ea858e8cde7f28a579c3e280566f2d7f1",
     "desktop/src/api/control-client.ts": "3b20c8463ee00306ffc2bcf676e477e36f808e5fc5e4514193b1bd722be75f58",
     "desktop/src/api/control-flow.ts": "fd59cd857a3d67c39f1fcbba0a1f65e1bc0e8d868c645b2b136bda6c97d51443",
     "desktop/src/api/d5-planning.ts": "ece4a6a84d8bce8fcdfc52b773fcfb6490c58f441a5056a48924487f5cb7201a",
@@ -29746,7 +30048,7 @@
     "desktop/src/api/fusion-view.ts": "337e126169d1361c89b8988a154430bf68bc11b8c21de8ccc19b8c581c350531",
     "desktop/src/api/owner.ts": "bf950e1f3519f43f0ae04db609914e493aacf8276f29c5c2d207c1d8583baf58",
     "desktop/src/api/pending-storage.ts": "326024bc7e8ecf8a68387612a720aaf10a8fa7e758a2d66b35ccd819eb254d52",
-    "desktop/src/api/place-map.ts": "0c668c88a75784bd44d2a559ef7971f21ff94d97c6b8588258afe27b06beb5ee",
+    "desktop/src/api/place-map.ts": "a7d689ea098a26eed5ae1b39897f0dfb54c1961428cd240da185e1f53e082d4b",
     "desktop/src/api/review-flow.ts": "b8306894258584995b85cc983895add7f84fe19bb269bba822501a78e080a7ce",
     "desktop/src/api/source-flow.ts": "4f67718bf54ce04756bb751b38e715bffd9165220eb86427b6c4aace3d060c96",
     "desktop/src/api/view-model.ts": "ba107223e65ae0079b8922161859458f907d674fd42002ab986a262d118d14ab",
@@ -29800,7 +30102,7 @@
     "desktop/src/pages/customers/CustomersLayout.tsx": "22df2de8332212a9bc2c52b97ff06359d0fc39660adbdacfbb23d9c9916c99a8",
     "desktop/src/pages/leads/ConfigPage.tsx": "46c46a6c75827db285bb83b50a3c2f0891040f9ddf390af67789be7dcd197d8d",
     "desktop/src/pages/leads/DatabasePage.tsx": "85f5bb1723641ef37b128e2b907a7c50dbc605a8cce809a2598644347c64f5a6",
-    "desktop/src/pages/leads/FusionMapPage.tsx": "53ef6638a03ac15f10fc6ca5257f5581ffeecef6dfb7534ff9a7e8704f248d4e",
+    "desktop/src/pages/leads/FusionMapPage.tsx": "f3318e7134b34e26a47c3117751a4a92d0172c20d4571d3030b683f8d2ce9555",
     "desktop/src/pages/leads/LeadsLayout.tsx": "4def8143a12530575171b660e9a0ad41502fcd707a7a38acb5ad5236586a6116",
     "desktop/src/pages/leads/LogsPage.tsx": "866810925307681a9a5d44f3cd22b6e1d9d899ad03a67d4f13d49156e4cef024",
     "desktop/src/pages/leads/OverviewPage.tsx": "1f920cfeebc0062947dd78a68b3832bf509e8fbffef5e8d819200417325ad5a8",
@@ -29815,10 +30117,11 @@
     "desktop/src/pages/material/MaterialLayout.tsx": "bf7e836f1f66e47e4e6e1a0f7b967b11c4d157475d0f9be1bd5c4cc76fe7b98c",
     "desktop/src/pages/material/parts.tsx": "a04585fbcec672495fc172c3feaab8a7113edb655cd36c16b663a16ffe02cf22",
     "desktop/src/pages/settings/AccountPage.tsx": "45cdc22c2937411fa7da01b905433667994cd866a25069fd2282ec886593039c",
-    "desktop/src/pages/settings/AcraAutomationSettings.tsx": "9a2e670a64b77decbc8d713fd16a0797d5973244a2ac749ff5c6ab6f8fc012ef",
+    "desktop/src/pages/settings/AcraAutomationSettings.tsx": "e265ccc1a42bb816fe29d50d1325ce88f4df8ae2b60dc36f2592ac2a5f4cd7d4",
     "desktop/src/pages/settings/AcraRightsPanel.tsx": "789a6b853d8fdf98a35605ade28deb246422e1f386acff81c825114f34f0f51b",
     "desktop/src/pages/settings/AppearancePage.tsx": "c2c59aa1d49a776adf916ed7036b1eaa82d39471aab741fb9808a93ae37e2cf6",
-    "desktop/src/pages/settings/LeadsSettingsPage.tsx": "3a6a4e7592d959e39daf13bafd7c97cde5b48e0379e5a10d8c8a49e6f4f6d4fd",
+    "desktop/src/pages/settings/FusionSettings.tsx": "30300a6988b89f7458a7ccfb6644921dae1b08930fa83f83f3b9ab9ea57f6070",
+    "desktop/src/pages/settings/LeadsSettingsPage.tsx": "bbde569ce75d758567b7654187e01309f35896664debdc1f4805bdd92e01a5ce",
     "desktop/src/pages/settings/LoginScreen.tsx": "37eed7d7719a884f91c03d65c1f5764411ae2198f6a2b47e82f15e36341ee92c",
     "desktop/src/pages/settings/NotificationsPage.tsx": "522be92a6edcbeea9a6338eeb8f7c66a2d667b4b84403e63ac97fdf9d53cbcc7",
     "desktop/src/pages/settings/SettingsLayout.tsx": "57cacb5c225f603c69346662a5072df7ba7a9839c37c25b5ed1741a5398bdc10",
@@ -29885,7 +30188,7 @@
     "template/src/types/nav.ts": "dbcbc884e74d7859ac8ddd3c39866fb5566e84b4d318eb5cf102a426ba886762",
     "template/src/utils/prefs.ts": "43ea85e9eb684953459797de48e7a04cff6362d7ff2360edea2ecc9530294aa5",
     "desktop/src/api/collection-control.css": "c6f23591c3b2b8d0873595a44ab195b4abed8e7e6e5cdeae0e3dfc0f7151ec16",
-    "desktop/src/api/place-map.css": "52f79aefbb358425000da0577d76f8d43b8eeb3606a833dbfdd2ce49831f7e17",
+    "desktop/src/api/place-map.css": "7599536800611b2e9870673b0b223f0d8c830fe3c61b405f0acc3c6ba2c70ec7",
     "desktop/src/layouts/layout.css": "2bcf84b7588d8b68ae274be7e1df1c915df17fe1ebda369077b30ef38e8730c1",
     "desktop/src/pages/workbench.css": "58753fb9c3eab0bd9cbf65856adb0f8d995ec5b679cc2029ae7118f3f72d5c05",
     "desktop/src/styles/global.css": "bfc6e5ce82dfced45d516d22a0d78767c319b117718b82aff5b213026ec83812",
@@ -29906,7 +30209,7 @@
     "template/src/pages/settings/settings.css": "3ce900c1556c1ad04460c4b9c4efc2ba26a49dc12c84616065ba09dc46eaea0d",
     "template/src/components/ui/ui.css": "6e8b59e985c1e119343f81a0231fa41d5aec6ac6f776b9bbfff795f7c4394d58",
     "desktop/src-tauri/src/acra_csv.rs": "a68f03ceaeb8135c300d40183a5f69f6d79627ce7ee5ab3e49767ebf3c16c804",
-    "desktop/src-tauri/src/bridge.rs": "989f0168c6a92127c54817b0cc1089d6d54b7ed184779bb774e90a6dcfb48034",
+    "desktop/src-tauri/src/bridge.rs": "f49c930b3fa0920db539c85ca193bda47f884711a4275fad46a69e0e3a4ff752",
     "desktop/src-tauri/src/configurations.rs": "2c6a210519fc0e1f1bcce342cf4e6afcb2cdd644e9e18263e755bdd071421d5f",
     "desktop/src-tauri/src/controls.rs": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
     "desktop/src-tauri/src/crm.rs": "c410b71c966aab7f5725ae181ad2f06764d2d176a3e02252ab35996ff43cb300",
@@ -29915,7 +30218,7 @@
     "desktop/src-tauri/src/material.rs": "939bdce5197e7732874eae66602d9a00e7253da1085efb48c98ff005895f38c7",
     "desktop/src-tauri/src/owner.rs": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
     "desktop/src-tauri/src/system.rs": "02b9e83a7040dfc894e608a43a30b4204129aa54f639c852efccdcf1f2bb119e",
-    "desktop/src-tauri/src/workspaces.rs": "bb5772228041f2030349bdae1984a9bc22df5ea09cc26e4a5a7d4e972b715e0d",
+    "desktop/src-tauri/src/workspaces.rs": "37fa016bfc0cea7b74b8de6af164ca780cfd00c83a3b8f8c5e7c76e0c3e0f3c3",
     "desktop/src-tauri/capabilities/main.json": "478bfe369c8a476ad29d6ecb1d160e0c2b08e8dc5579e60e96f3a357b74d2e3e",
     "desktop/src-tauri/permissions/autogenerated/api_acra_csv.toml": "cd0505b890c5133913584143956edd537553243e1452c37213604017c6808db1",
     "desktop/src-tauri/permissions/autogenerated/api_config.toml": "6ed0f29004c487446e878f0d7bbf511e2c510b362876efe01c980db5920edb08",
@@ -29975,18 +30278,19 @@
     "scripts/d8_environment.py": "dc43ed92733a77603bd139c4326191b71496c7485856a6f2aa7a6dbdccfbf169",
     "scripts/d8_prepare.py": "b3500a0312b0b2413829508ffe09a44bb312bd0c85f757afc494fff9f16c7a64",
     "scripts/d9_prepare.py": "6acf40ab8ae0604942ed51583ce1d6edaf28acb6501a4fe44d7b0379906a24ee",
-    "scripts/dev_acra_automation.py": "6bb1540c2922be22c72ee48d407af002e3961bc0b11b122460282210b6e5e1bf",
+    "scripts/dev_acra_automation.py": "38c913228d6ffacce71bc49f3c65c828007d053fdb64b1fc1234ba59258fd77d",
     "scripts/dev_acra_collection.py": "d819f106d42255ea182f3d306cf49c07c28731539ccea08d33a6e64c6b4a1548",
     "scripts/dev_acra_c_download.py": "441025eb034a5fb81f786cb043a9246c10236de87632fc21b1264f79c74691a8",
     "scripts/dev_acra_c_environment.py": "2b736242dfdbfa2fa62763dd92a3efb95945832da16ab5ce2f0f929b2dd0eea8",
     "scripts/dev_acra_c_metadata.py": "ae8a8870ef68f0e0de6a19cceccfeb80580bb62467e68b5d35ed79a29cae57eb",
     "scripts/dev_acra_c_pilot.py": "45e3bbe2c337eb7745ce03070c377d6d3905d9c7a866bdb6a70165d4fb42367f",
-    "scripts/dev_acra_c_readiness.py": "c699612b628122ff36a3c443d4a02ca4bf84d96c7e9d2ae807afc71db577fac5",
+    "scripts/dev_acra_c_readiness.py": "56f9aab1c86e15c71b52f7dc144888db107fc09be088cb5452da8b62ec0b75a1",
     "scripts/dev_acra_c_review.py": "62a7ab31bba4f1c126fffb239ba239d9bd03df1275c54e73264d556292904448",
-    "scripts/dev_acra_c_rights.py": "c9a8c171b05f0c6dd53d5cc063329df7741f0dcf7a9f89ad608f891be8300dc3",
+    "scripts/dev_acra_c_rights.py": "b22c48ab77dc916172b2dc0e2b315a4975b2ba0adfd625d0f5e578abf5beca81",
+    "scripts/dev_formal_lead_rights.py": "9131e3897107e214f239d2033188c58d5ec32003732ef4777cae920f9b12ec0a",
     "scripts/dev_local_owner.py": "2ac3c3cdb814b7491c9352214e0a6e53ab647992f0aa902b29cf36edda61a980",
     "scripts/dev_local_website_pilot.py": "bc503204ddf3b9d3b515e5069a02a4ea1326678643fca9640d84df10d1cb98c3",
-    "scripts/dev_safe_start.py": "2bd12e591db0971d2f56089fe1e4d62ee4f166f7a7cc8a3e4863af27167ff04d",
+    "scripts/dev_safe_start.py": "5e044071bb109b9bc5d83ff74b3baa408892d0fae7bda2b3309720b1448fdb04",
     "scripts/diagnose_google_task3_2.py": "3b44ac0a1a4138d3b1bafa01fa65cd3dd07400d054ab231481dab589cbf4311d",
     "scripts/feature_coverage.py": "a96ee0c00084c3615bc474438a8b2dab76cbe73d4aa37f344b4c7c83fda0460d",
     "scripts/m1_1_trial.py": "3ad6410f835dee4ec4afae025c364a8b4131c2d0a68358857b842be16b82aa3c",
@@ -30038,7 +30342,7 @@
     "scripts/validate_google_task3_1.py": "bc270ce35065b53a8f53f57527fb893ddef43c4904a3bb84dcb9c1df1af6443c",
     "scripts/validate_google_task3_3.py": "2bd92c4e6efac28a4aa948b6083e7739202f8322135e691fe9f4399b65494ff3",
     "scripts/verify_task3.py": "d01523bcfbc212869953457335c63b9fa5b598cc042c81bf30093d6d2a79d082",
-    "scripts/windows_dev.py": "f60e1ffe6f3c3781061937b5faee4306d33f8ab084f5ac9b165d866d126ba667",
+    "scripts/windows_dev.py": "42b419e40e54992a9fb4326b3182ec3fafe0448e3b5dbc08d4fefe9107410f8d",
     "scripts/check-feature-coverage.ps1": "48697e4e3fed75ca141e4b4babf5d0367792abb5cac2df6f26d4f5869528d7cc",
     "scripts/coverage_inventory.mjs": "4c122023df2e8c1a5640ae4150e1aa61e3f77b21e8decbf3f0ab54af51deb211",
     "desktop/scripts/d10-integrity.py": "fb0328fa0b19d5a134d8c2f94ddff2c3bd8b3047c562d2b13d29bd6d018e63cb",
@@ -30095,7 +30399,7 @@
     "desktop/scripts/verify-d9.mjs": "40de3734aed0ada93ad6ae45fba8444643b64d628fdc809656b3d8b69e8fe101",
     "desktop/scripts/verify.mjs": "6806346f72edc494fc72f4cc49956a182304e48f3eda7849b71008640b8d8f4e",
     "desktop/scripts/d22-launch-from-explorer.cmd": "7bccd53987609ad969d1b573af9cbdf3e2a223f852f67dd905abfc67060552e8",
-    "desktop/scripts/launch-windows-dev.cmd": "2fb650483f6cd445eb48e39498ed7062ff14afef95ff0eb624111050f079d318",
+    "desktop/scripts/launch-windows-dev.cmd": "35ccedccaec387cb68f0a0d89e520fe4831d7f1b4a30e80cda9a5440b1e4ba16",
     "desktop/tests/acra-candidate-client.test.mjs": "d74c5786e3956d8d1b610cf0202d47d76d7bd37e12b08251745f00b93315f981",
     "desktop/tests/acra-capture-view.test.mjs": "42d2010cd47f7ee7137428760102b8fbc0459183ccc59022b7e5a3de85714777",
     "desktop/tests/acra-csv.test.mjs": "0c37ca862a2aff232ddcc254ca0a71fe28b994ef2b4030136a6ce4d6ada65767",
@@ -30115,6 +30419,7 @@
     "desktop/tests/pending-storage.test.mjs": "14cccba09af79deaf955d5545bf99504bf3a60ffaa4b524fd67ed881c85d7e20",
     "desktop/tests/review-client.test.mjs": "553208580af194d9795eca66b044a61295acea121fba7e67d7f6d73580141857",
     "desktop/tests/review-flow.test.mjs": "1ad30e132820d8ad8c07804f4441e5a319e0d7f809d60407680112a6d1b2cde1",
+    "desktop/tests/sg-basemap.test.mjs": "33253545236e7f65c484d2a0f730e2df6cd269202abd86175f34d6f5e642ff11",
     "desktop/tests/system-flow.test.mjs": "bc1d5a31be7f3fb1b6aab81fe5eade0b1bd1f5d2340f8aaeef0a47f68a4f61a1",
     "desktop/tests/workspace-flow.test.mjs": "d077d225fae52bcc6beb7eb22be59bf3ba98937d8f803fdec3b866d206278e0b",
     "tests/test_d10_api.py": "2e6ba26dc6214944897ac55a504ed299a829653581378755012700d2afa973d3",
@@ -30206,7 +30511,7 @@
     "desktop/src-tauri/Cargo.lock": "ffecaf7557dd27d566a9032a794264a0d06511008577306f227d5c26865f4d64",
     "config/acra.yaml": "acd7b93266b4b547680859a6192f48fd738e00dd26c21e080afc5fb0cb7ad927",
     "config/acra_automation_admission.yaml": "a4eea60534da34fb675228f94dbc0fd09ed19f986fcde014762469596222061e",
-    "config/acra_batch.yaml": "5d79cc7e310bbcbd469f2f3423f8976ff43166a933a85ee1592e7a850edcd0de",
+    "config/acra_batch.yaml": "60c29ac88ff53f3f28d16051b3f3cb4366d5ce70d42e39d8c5e29eb31e50b872",
     "config/acra_batch_catalog.yaml": "5c1eb1aae9e0c0924db52121d53f78a025257e1224c740223d5f32d33f5998eb",
     "config/acra_ssic.yaml": "e07f644f0ed831487ad078673063133dcf6e09ff65bd7caf9631acec443b5270",
     "config/app.yaml": "aaca9b02c02312dfd1f2d9b265f5be56f83ee14e8a9961851965009ba8f6a8f8",
@@ -30230,7 +30535,7 @@
     "config/source_admission.disabled.json": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
     "config/source_reliability.yaml": "eb9223c9821feddba9dcb926a16a90255f87cc07d84b1dba005b51fb1f83fb9a",
     "config/taxonomy_map.yaml": "b8924e6dd050355fa560f24fb82b7fa56b4bc64aabf92a24ae8dc73f4f4e6712",
-    "config/windows_dev.json": "d2ffd2c814f44cbbc6b1c3e5ab0d0ec0e80099eebf191b1028440026d2bfa1e3",
+    "config/windows_dev.json": "b96d4d0b8eab86ce5ce8c20c192884fe0fb9242cf725026a06e47f6424445fb4",
     "config/baselines/task1_industries.yaml": "8eb1e05b222bcc6805424ecd0ac056f6d35065bb2b33040ac0b90862df4d250e",
     "config/baselines/task1_scoring.yaml": "26829555a96979df6422957a3bf40aacb683a7bc33a85db01e0b167991a3b209",
     "src/verdantrock_leads/lead_collection/offline_fixtures/acra_reception.json": "49165bb75c1e5407537020b29cd3b6faf7039e82ca4cc61548a4e205b2971ef5",
@@ -30401,7 +30706,7 @@
     "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-06_ACCEPTANCE_REPORT.md": "3b7e36f2807a63eec376cb571ac81b4095e0d12ebe3ac6c0d5a1a2a875ef0647",
     "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_ACCEPTANCE_REPORT.md": "c2ce721ec3dc8f8e03640c1f3657ab82bccc8818582e9002d1f17d5149110295",
     "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-07_CLOSEOUT_REPORT.md": "b0b2a2e23aaec2d7d3195b0fcb8c064857540149901798fe92a0f7fa3276565a",
-    "docs/acceptance/INDEX.md": "00618a072cc5c8019540a9fcbd218f09a1cdf82663b83ef77cb75e3dc3f82696",
+    "docs/acceptance/INDEX.md": "a0fb83a9f0ce9946b03c81b537f099492664a08967748d40093e785d2b5365d2",
     "docs/acceptance/lead-collection/ACCEPTANCE_REPORT.md": "b16073bd8dfcf80199f063276a7c11ee151847db71949e092ebaf801d1fb5bfb",
     "docs/acceptance/lead-collection/acra_csv/domain-report.md": "92182f7a5a3c83343c10998be498b9e28fc3f668a4525e3773b4445597958867",
     "docs/acceptance/lead-collection/acra_csv/PLAN.md": "56072cd5a738fc47f4fec1cdb94b867f16890499ac49bbbe3f104fc033cc0277",
@@ -30570,6 +30875,7 @@
     "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md": "82fc6eb89342fafb176b727660f1f0dbee173c2efc2a00335b881eb551c26e0b",
     "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md": "17e068026f81eb7775a0c3f3010dd6f8e3ec292bd7b0bebfa14e760e221e580b",
     "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md": "b02a5b2e38e1e50466ce0f3804dbe86cc0dd34d284a2c480fd2e24e59239da55",
+    "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md": "a46e3808933b414148d4b436ad43b4936c64e5811b4b4ffaa38425f644259330",
     "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md": "adf5bb8e8644002288b80f88dae4f13f520d4eea2dd260c5b0600f3522b8c163",
     "docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md": "c21a9560cfbf3b56cafd21fa40e9961bc7f2b2a8c4d6c1223fe49e7cbd7c8cba",
     "docs/acceptance/oss/OSS-STRATEGY-01_ACCEPTANCE_REPORT.md": "d5080702e339a5727b38f77c1922c437e2eecb169b0a274b06f96adbe92c0091",
@@ -30585,7 +30891,7 @@
     "docs/acceptance/platform/ARCHITECTURE_ACCEPTANCE_REPORT.md": "7b65e221c0766b862911c08b3ea61e5b0b0f80577e514baa7c1a105e80711a39",
     "docs/acceptance/platform/AUDIT_REPORT.md": "8b25b306f1c84ee9565dc9be9872c721015f62902f3f9c256fe7ada9fc613207",
     "docs/acceptance/platform/coverage/PLAN.md": "6f2289051695154caf360b8ba9c92d199dff127c96b3af9ddcbf43d024cabbe8",
-    "docs/acceptance/platform/DEFERRED_ISSUES_REGISTER.md": "15382dffb48dfc68fce56e50b5a7f24844ee1d9f380fd5da5ea9cccc378d6339",
+    "docs/acceptance/platform/DEFERRED_ISSUES_REGISTER.md": "ab0b25ae3ac5817134c0abbbb8033f9a94276012ad32403c40c69c9707153516",
     "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md": "7f64a2d5dd0b79c69e59512162f36c584538a52a5e13c83f57856cd72798fd8d",
     "docs/acceptance/platform/desktop/D1_DELIVERY_PLAN.md": "309a762876235dd09bb631a970000334244bd9bc8899431dbc704d39cd2be44f",
     "docs/acceptance/platform/desktop/DESKTOP_BACKEND_INTEGRATION.md": "91528ba9e2e01c06f8c61c521ca4a06ab657dbac6f20a3206addfbb4a163d033",
@@ -30651,7 +30957,7 @@
     "docs/architecture/SYSTEM_ARCHITECTURE.md": "f9c9efe060d8feaa426400d2e08e3f94b7a91925123f57496ed2fc7096b96708",
     "docs/d22/GOVERNANCE_POLICY.md": "448ee1d90fe78d5b884eaeeb5c9a8792fc98700766f75d1d48bd3a15daa61ac5",
     "docs/d22/IMPLEMENTATION_PLAN.md": "4d83bb5f5ccc2267c00708a707ebed838da17f7554a653c8e3028e675c7c464d",
-    "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": "189776eefe706a549dd39be9c074abf68345a50f9bc8300876acb89506351e8b",
+    "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": "89184c6f6a3727a35277ad64b46370a7c0ceb6458a5b30c35d87bf3ac2d9fa04",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy/random/LICENSE.md": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy-2.5.3.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md": "a732977853530066790c42817087f4829b518dd98d340c916acbfd227e39d3cb",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy-2.5.3.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md": "8db000e158c162e7249787852d8c69764706502ccee725c06641b31c1e95c8af",
@@ -30970,52 +31276,52 @@
       },
       {
         "name": "acra_no_cache",
-        "line": 143,
+        "line": 144,
         "kind": "AsyncFunctionDef"
       },
       {
         "name": "store_for",
-        "line": 149,
+        "line": 150,
         "kind": "FunctionDef"
       },
       {
         "name": "owner",
-        "line": 181,
+        "line": 182,
         "kind": "FunctionDef"
       },
       {
         "name": "perform",
-        "line": 195,
+        "line": 196,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_list",
-        "line": 200,
+        "line": 201,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_detail",
-        "line": 215,
+        "line": 216,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_review",
-        "line": 220,
+        "line": 221,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_review_receipt",
-        "line": 228,
+        "line": 229,
         "kind": "FunctionDef"
       },
       {
         "name": "acra_candidate_cleanup",
-        "line": 234,
+        "line": 235,
         "kind": "FunctionDef"
       },
       {
         "name": "list_visible",
-        "line": 207,
+        "line": 208,
         "kind": "FunctionDef"
       }
     ],
@@ -31898,75 +32204,100 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "formal_admission_operation",
+        "name": "destination_status",
         "line": 32,
         "kind": "FunctionDef"
       },
       {
-        "name": "formal_admission_preview",
-        "line": 36,
+        "name": "formal_admission_operation",
+        "line": 38,
         "kind": "FunctionDef"
       },
       {
-        "name": "formal_lead",
+        "name": "formal_admission_preview",
         "line": 42,
         "kind": "FunctionDef"
       },
       {
-        "name": "formal_admit",
+        "name": "formal_lead",
         "line": 48,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "formal_admit",
+        "line": 54,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/api/fusion_routes.py": [
       {
         "name": "candidate_observations",
-        "line": 20,
+        "line": 22,
         "kind": "FunctionDef"
       },
       {
         "name": "map_observations",
-        "line": 53,
+        "line": 55,
         "kind": "FunctionDef"
       },
       {
         "name": "install",
-        "line": 72,
+        "line": 74,
         "kind": "FunctionDef"
       },
       {
         "name": "service",
-        "line": 76,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "perform",
-        "line": 84,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "fusion_list",
-        "line": 96,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "fusion_detail",
-        "line": 111,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "fusion_no_cache",
-        "line": 120,
-        "kind": "AsyncFunctionDef"
-      },
-      {
-        "name": "registry",
         "line": 79,
         "kind": "FunctionDef"
       },
       {
+        "name": "perform",
+        "line": 88,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fusion_list",
+        "line": 100,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "require_scoring",
+        "line": 114,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_read",
+        "line": 120,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_save",
+        "line": 124,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_operation",
+        "line": 131,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fusion_detail",
+        "line": 135,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fusion_no_cache",
+        "line": 144,
+        "kind": "AsyncFunctionDef"
+      },
+      {
+        "name": "registry",
+        "line": 82,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "detail",
-        "line": 112,
+        "line": 136,
         "kind": "FunctionDef"
       }
     ],
@@ -32575,6 +32906,13 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/api/preconditions.py": [
+      {
+        "name": "operation_preconditions",
+        "line": 8,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/api/publication_routes.py": [
       {
         "name": "install",
@@ -32884,17 +33222,22 @@
     "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": [
       {
         "name": "SchemaProfile",
-        "line": 14,
+        "line": 15,
         "kind": "ClassDef"
       },
       {
         "name": "AdmissionProfiles",
-        "line": 18,
+        "line": 25,
         "kind": "ClassDef"
       },
       {
         "name": "profiles",
-        "line": 23,
+        "line": 30,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "registration_date_types",
+        "line": 19,
         "kind": "FunctionDef"
       }
     ],
@@ -33220,23 +33563,28 @@
         "kind": "ClassDef"
       },
       {
-        "name": "CollectionExecutionScope",
+        "name": "IndustryQuery",
         "line": 185,
         "kind": "ClassDef"
       },
       {
+        "name": "CollectionExecutionScope",
+        "line": 201,
+        "kind": "ClassDef"
+      },
+      {
         "name": "DatasetRightsProposal",
-        "line": 220,
+        "line": 236,
         "kind": "ClassDef"
       },
       {
         "name": "review_group",
-        "line": 238,
+        "line": 254,
         "kind": "FunctionDef"
       },
       {
         "name": "preview",
-        "line": 258,
+        "line": 274,
         "kind": "FunctionDef"
       },
       {
@@ -33295,33 +33643,43 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "known_code",
+        "line": 191,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "key",
+        "line": 197,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "mapped_code",
-        "line": 198,
+        "line": 214,
         "kind": "FunctionDef"
       },
       {
         "name": "exact_selection",
-        "line": 204,
+        "line": 220,
         "kind": "FunctionDef"
       },
       {
         "name": "row_filters",
-        "line": 208,
+        "line": 224,
         "kind": "FunctionDef"
       },
       {
         "name": "dataset",
-        "line": 212,
+        "line": 228,
         "kind": "FunctionDef"
       },
       {
         "name": "wire_columns",
-        "line": 216,
+        "line": 232,
         "kind": "FunctionDef"
       },
       {
         "name": "bounded_rights",
-        "line": 230,
+        "line": 246,
         "kind": "FunctionDef"
       }
     ],
@@ -33524,23 +33882,28 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "collection_download_body",
+        "line": 67,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "audit_metadata",
-        "line": 63,
+        "line": 72,
         "kind": "FunctionDef"
       },
       {
         "name": "validate_download_url",
-        "line": 87,
+        "line": 96,
         "kind": "FunctionDef"
       },
       {
         "name": "parse_projected_csv",
-        "line": 131,
+        "line": 140,
         "kind": "FunctionDef"
       },
       {
         "name": "FilteredDownloadClient",
-        "line": 198,
+        "line": 207,
         "kind": "ClassDef"
       },
       {
@@ -33550,42 +33913,42 @@
       },
       {
         "name": "unique",
-        "line": 112,
+        "line": 121,
         "kind": "FunctionDef"
       },
       {
         "name": "reject",
-        "line": 119,
+        "line": 128,
         "kind": "FunctionDef"
       },
       {
         "name": "initiate",
-        "line": 402,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "metadata",
-        "line": 410,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "metadata_bytes",
-        "line": 413,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "discover",
         "line": 418,
         "kind": "FunctionDef"
       },
       {
+        "name": "metadata",
+        "line": 426,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "metadata_bytes",
+        "line": 429,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "discover",
+        "line": 434,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "poll",
-        "line": 422,
+        "line": 438,
         "kind": "FunctionDef"
       },
       {
         "name": "download",
-        "line": 442,
+        "line": 458,
         "kind": "FunctionDef"
       }
     ],
@@ -33924,77 +34287,87 @@
     "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py": [
       {
         "name": "RightsError",
-        "line": 28,
+        "line": 29,
         "kind": "ClassDef"
       },
       {
         "name": "RetentionTerms",
-        "line": 32,
+        "line": 33,
         "kind": "ClassDef"
       },
       {
         "name": "ReviewTerms",
-        "line": 51,
+        "line": 52,
         "kind": "ClassDef"
       },
       {
         "name": "RightsRevision",
-        "line": 70,
+        "line": 71,
         "kind": "ClassDef"
       },
       {
         "name": "RightsRegistry",
-        "line": 83,
+        "line": 88,
         "kind": "ClassDef"
       },
       {
         "name": "deadlines",
-        "line": 39,
+        "line": 40,
         "kind": "FunctionDef"
       },
       {
         "name": "same_local_host",
-        "line": 62,
+        "line": 63,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "permits",
+        "line": 80,
         "kind": "FunctionDef"
       },
       {
         "name": "deadlines",
-        "line": 78,
+        "line": 83,
         "kind": "FunctionDef"
       },
       {
         "name": "for_dataset",
-        "line": 100,
+        "line": 105,
         "kind": "FunctionDef"
       },
       {
         "name": "approve",
-        "line": 119,
+        "line": 124,
         "kind": "FunctionDef"
       },
       {
         "name": "write_revision",
-        "line": 132,
+        "line": 137,
         "kind": "FunctionDef"
       },
       {
         "name": "revoke",
-        "line": 160,
+        "line": 179,
         "kind": "FunctionDef"
       },
       {
         "name": "require",
-        "line": 176,
+        "line": 195,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "content_revisions",
+        "line": 203,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 126,
+        "line": 131,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 164,
+        "line": 183,
         "kind": "FunctionDef"
       }
     ],
@@ -35759,22 +36132,27 @@
       },
       {
         "name": "load_rules",
-        "line": 44,
+        "line": 52,
         "kind": "FunctionDef"
       },
       {
         "name": "assess",
-        "line": 61,
+        "line": 69,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "bounded_terms",
+        "line": 31,
         "kind": "FunctionDef"
       },
       {
         "name": "weights",
-        "line": 30,
+        "line": 38,
         "kind": "FunctionDef"
       },
       {
         "name": "revision",
-        "line": 40,
+        "line": 48,
         "kind": "FunctionDef"
       }
     ],
@@ -36164,6 +36542,38 @@
       {
         "name": "plan",
         "line": 89,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/scoring_settings.py": [
+      {
+        "name": "ScoringSettings",
+        "line": 11,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "current_rules",
+        "line": 46,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read",
+        "line": 50,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "save",
+        "line": 57,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "operation",
+        "line": 78,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 63,
         "kind": "FunctionDef"
       }
     ],
@@ -39174,32 +39584,47 @@
     "src/verdantrock_leads/worker/acra_automation_schedule.py": [
       {
         "name": "AcraAutomationSchedule",
-        "line": 15,
+        "line": 19,
         "kind": "ClassDef"
       },
       {
         "name": "ScheduleDecision",
-        "line": 43,
+        "line": 63,
         "kind": "ClassDef"
       },
       {
+        "name": "occurrence_keys",
+        "line": 69,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "evaluate_schedule",
-        "line": 49,
+        "line": 76,
         "kind": "FunctionDef"
       },
       {
         "name": "known_timezone",
-        "line": 25,
+        "line": 32,
         "kind": "FunctionDef"
       },
       {
         "name": "valid_local_time",
-        "line": 30,
+        "line": 37,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "valid_local_times",
+        "line": 43,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "schedule_times",
+        "line": 51,
         "kind": "FunctionDef"
       },
       {
         "name": "distinct_shards",
-        "line": 36,
+        "line": 56,
         "kind": "FunctionDef"
       }
     ],
@@ -39228,62 +39653,62 @@
       },
       {
         "name": "MetadataWire",
-        "line": 108,
+        "line": 105,
         "kind": "ClassDef"
       },
       {
         "name": "lock_metadata_snapshot",
-        "line": 136,
+        "line": 133,
         "kind": "FunctionDef"
       },
       {
         "name": "discover",
-        "line": 181,
+        "line": 178,
         "kind": "FunctionDef"
       },
       {
         "name": "request",
-        "line": 113,
+        "line": 110,
         "kind": "FunctionDef"
       },
       {
         "name": "ledger_guard",
-        "line": 203,
+        "line": 200,
         "kind": "FunctionDef"
       },
       {
         "name": "Delegate",
-        "line": 214,
+        "line": 211,
         "kind": "ClassDef"
       },
       {
         "name": "reserve",
-        "line": 231,
+        "line": 228,
         "kind": "FunctionDef"
       },
       {
         "name": "gate",
-        "line": 237,
+        "line": 234,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 246,
+        "line": 243,
         "kind": "FunctionDef"
       },
       {
         "name": "close_owned",
-        "line": 129,
+        "line": 126,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 218,
+        "line": 215,
         "kind": "FunctionDef"
       },
       {
         "name": "registered",
-        "line": 226,
+        "line": 223,
         "kind": "FunctionDef"
       }
     ],
@@ -39380,7 +39805,7 @@
       },
       {
         "name": "accept_polled_url",
-        "line": 347,
+        "line": 348,
         "kind": "FunctionDef"
       },
       {
@@ -39501,17 +39926,17 @@
     "src/verdantrock_leads/worker/acra_reconciliation.py": [
       {
         "name": "preview_closure",
-        "line": 133,
+        "line": 162,
         "kind": "FunctionDef"
       },
       {
         "name": "close_unresolved",
-        "line": 140,
+        "line": 169,
         "kind": "FunctionDef"
       },
       {
         "name": "approve",
-        "line": 145,
+        "line": 174,
         "kind": "FunctionDef"
       }
     ],
@@ -39540,47 +39965,52 @@
     "src/verdantrock_leads/worker/acra_standing.py": [
       {
         "name": "StandingScope",
-        "line": 25,
+        "line": 26,
         "kind": "ClassDef"
       },
       {
         "name": "review",
-        "line": 62,
+        "line": 70,
         "kind": "FunctionDef"
       },
       {
         "name": "standing",
-        "line": 82,
+        "line": 91,
         "kind": "FunctionDef"
       },
       {
         "name": "configure",
-        "line": 105,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "configuration",
         "line": 114,
         "kind": "FunctionDef"
       },
       {
+        "name": "configuration",
+        "line": 127,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "verify_delegation",
-        "line": 121,
+        "line": 134,
         "kind": "FunctionDef"
       },
       {
         "name": "derive_batch",
-        "line": 136,
+        "line": 152,
         "kind": "FunctionDef"
       },
       {
         "name": "exact_scope",
-        "line": 37,
+        "line": 39,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "allows",
+        "line": 48,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 50,
+        "line": 58,
         "kind": "FunctionDef"
       }
     ],
@@ -39797,137 +40227,137 @@
       },
       {
         "name": "pilot_datasets",
-        "line": 58,
+        "line": 56,
         "kind": "FunctionDef"
       },
       {
         "name": "standing_datasets",
-        "line": 63,
+        "line": 61,
         "kind": "FunctionDef"
       },
       {
         "name": "approve_collection_rights",
-        "line": 69,
+        "line": 67,
         "kind": "FunctionDef"
       },
       {
         "name": "completeness",
-        "line": 90,
+        "line": 97,
         "kind": "FunctionDef"
       },
       {
         "name": "collection_terms",
-        "line": 103,
+        "line": 110,
         "kind": "FunctionDef"
       },
       {
         "name": "append_policy",
-        "line": 107,
+        "line": 114,
         "kind": "FunctionDef"
       },
       {
         "name": "policy",
-        "line": 147,
+        "line": 154,
         "kind": "FunctionDef"
       },
       {
         "name": "draft_batch",
-        "line": 170,
+        "line": 182,
         "kind": "FunctionDef"
       },
       {
         "name": "approve_batch",
-        "line": 207,
+        "line": 222,
         "kind": "FunctionDef"
       },
       {
         "name": "last_batch",
-        "line": 219,
+        "line": 234,
         "kind": "FunctionDef"
       },
       {
         "name": "control_state",
-        "line": 238,
+        "line": 253,
         "kind": "FunctionDef"
       },
       {
         "name": "change_batch_state",
-        "line": 244,
+        "line": 259,
         "kind": "FunctionDef"
       },
       {
         "name": "CollectionRightsAccess",
-        "line": 262,
+        "line": 277,
         "kind": "ClassDef"
       },
       {
         "name": "recent_batches",
-        "line": 283,
+        "line": 298,
         "kind": "FunctionDef"
       },
       {
         "name": "summary",
-        "line": 290,
+        "line": 305,
         "kind": "FunctionDef"
       },
       {
         "name": "CollectionLiveApproval",
-        "line": 357,
+        "line": 370,
         "kind": "ClassDef"
       },
       {
         "name": "exact_selection",
-        "line": 46,
+        "line": 44,
         "kind": "FunctionDef"
       },
       {
         "name": "row_filters",
-        "line": 50,
+        "line": 48,
         "kind": "FunctionDef"
       },
       {
         "name": "wire_columns",
-        "line": 54,
+        "line": 52,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 80,
+        "line": 87,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 113,
+        "line": 120,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 208,
+        "line": 223,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 249,
+        "line": 264,
         "kind": "FunctionDef"
       },
       {
         "name": "current",
-        "line": 267,
+        "line": 282,
         "kind": "FunctionDef"
       },
       {
         "name": "require",
-        "line": 276,
+        "line": 291,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 370,
+        "line": 385,
         "kind": "FunctionDef"
       },
       {
         "name": "stage",
-        "line": 408,
+        "line": 424,
         "kind": "FunctionDef"
       }
     ],

@@ -36,7 +36,7 @@ def artifact_path(profile):
     if path is None:
         return EXE
     versioned = isinstance(path, str) and re.fullmatch(
-        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|oss-01\.5\.3(?:-live)?|oss-01\.5\.[45]|project-consolidation-01)/verdantrock-desktop\.exe', path)
+        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|oss-01\.5\.3(?:-live)?|oss-01\.5\.4|oss-01\.5\.5(?:-live)?|project-consolidation-01)/verdantrock-desktop\.exe', path)
     if path != DEV_LOCAL_PACKAGE and not versioned:
         raise LaunchError('development_exe_path_invalid')
     return ROOT / path
@@ -212,7 +212,7 @@ def reopen_acra_background(executable):
     connection=validate_local(directory)
     listener=safe_listener(connection['port'])
     health=get_local_api(connection['port'],'/v1/health')['data']
-    if (health['startup_profile']!='SAFE_START' or health['worker_state']!='WORKER_DISABLED'
+    if (health['startup_profile'] not in {'SAFE_START','DEV_LOCAL_NORMAL'} or health['worker_state']!='WORKER_DISABLED'
             or not background_enabled(directory,connection) or listener!=safe_listener(connection['port'])):
         raise LaunchError('acra_background_host_unverified')
     show_window(directory,executable,safe_start=True)
@@ -224,6 +224,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--acceptance', choices=('controls', 'evidence', 'inflight'))
     mode.add_argument('--safe-start', action='store_true')
+    mode.add_argument('--normal', action='store_true')
     mode.add_argument('--worker-enabled', action='store_true')
     mode.add_argument('--acra-review-ui-fixture', action='store_true')
     args = parser.parse_args()
@@ -245,7 +246,8 @@ def main():
                     from dev_acra_automation import window_scheduler
                     launch=partial(window_scheduler,directory,connection,launch)
                 stores = fixture_stores() if args.acra_review_ui_fixture else actual_stores(directory, connection)
-                serve_safe_start(directory, connection, launch, candidate_stores=stores,acra_scheduler_host=acra_scheduler_host)
+                serve_safe_start(directory, connection, launch, candidate_stores=stores,
+                                 acra_scheduler_host=acra_scheduler_host,operational=args.normal)
             return 0
         except KeyboardInterrupt:
             return 0

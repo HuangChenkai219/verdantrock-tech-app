@@ -15,6 +15,8 @@ from ..lead_collection.fusion import FusionQuery, FusionService, LocationPrecisi
 from ..lead_collection.fusion_scoring import load_rules
 from .auth import ApiError
 from .contracts import Envelope
+from .preconditions import operation_preconditions
+from ..lead_collection.fusion_scoring import ScoringRules
 
 
 def candidate_observations(store, config_dir):
@@ -69,7 +71,8 @@ def map_observations(leads):
     return observations,partial
 
 
-def install(app, *, require, ok, candidate_store, leads, formal=None, website_evidence=lambda _:()):
+def install(app, *, require, ok, candidate_store, leads, formal=None, website_evidence=lambda _:(),
+            scoring=None, allow_scoring_save=False):
     read = Depends(require('read'))
     config_dir = Path(getattr(app.state.settings,'config_dir',Path(__file__).resolve().parents[3]/'config'))
 
@@ -79,7 +82,8 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
         def registry():
             return candidate_observations(candidate_store(principal),config_dir)
         return FusionService(registry=registry,maps=lambda:map_observations(leads),
-            relationships=leads.relationships if leads else lambda:(),rules=load_rules(config_dir),website=website_evidence)
+            relationships=leads.relationships if leads else lambda:(),
+            rules=scoring.current_rules() if scoring else load_rules(config_dir),website=website_evidence)
 
     def perform(request, fn):
         try:
@@ -106,6 +110,26 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
         except ValueError:
             raise ApiError('fusion_invalid_query',422) from None
         return perform(request,lambda:service(principal).query(query))
+
+    def require_scoring():
+        if scoring is None:
+            raise ApiError('fusion_scoring_unavailable',503)
+        return scoring
+
+    @app.get('/v1/lead-fusion/scoring', response_model=Envelope[dict])
+    def scoring_read(request:Request,principal=read):
+        return ok(request,require_scoring().read(principal,writable=allow_scoring_save))
+
+    @app.post('/v1/lead-fusion/scoring', response_model=Envelope[dict])
+    def scoring_save(body:ScoringRules,request:Request,principal=read):
+        if not allow_scoring_save:
+            raise ApiError('dev_local_safe_start_read_only',403)
+        key,revision=operation_preconditions(request,revision_pattern=r'[a-z0-9][a-z0-9.-]{0,63}\+[a-f0-9]{12}')
+        return ok(request,require_scoring().save(principal,key,revision,body))
+
+    @app.get('/v1/lead-fusion/scoring/operations/{id}', response_model=Envelope[dict])
+    def scoring_operation(id:UUID,request:Request,principal=read):
+        return ok(request,require_scoring().operation(principal,str(id)))
 
     @app.get('/v1/lead-fusion/{id}', response_model=Envelope[dict])
     def fusion_detail(id:UUID,request:Request,principal=read):

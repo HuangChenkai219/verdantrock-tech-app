@@ -18,6 +18,8 @@
 
 双击 `desktop/scripts/launch-windows-dev.cmd`。启动器验证项目 Python、开发 EXE 的 SHA256、所属工作区和监听进程，再检查本机 API、lead/Worker 契约和 DEV_LOCAL Owner 管理会话。可见桌面窗口出现后结束启动检查。最后一次启动记录位于 `data/test_tmp/windows-dev-launch.json`，所属 API 和 Worker 日志继续由原工作区管理器保存。关闭窗口后后台可复用。仅调试后台时运行 `./.venv/Scripts/python.exe -I -X utf8 scripts/windows_dev.py --prepare-only`。
 
+使用同一入口的 `normal` 参数可打开 `DEV_LOCAL_NORMAL`。该模式要求已绑定的本机工作区与原 Owner，并接通正式线索准入、企业评分设置和 CRM 线索转换。数据权利、准入条件及负责人主动转换仍分别校验。`safe-start` 显式关闭自动调度宿主。`worker-enabled` 继续用于隔离测试。正常模式仅在已单独配置并取得授权时执行 ACRA 调度，安装及启动过程无需注册 Windows 登录任务。
+
 D24 合成配置继续使用原 Worker。日常启动器在原默认委托自然到期后为新合成任务续发同范围委托，外部请求及费用上限为零。手工撤销继续有效，已有任务保留原委托、运行和回执。关闭自动只阻止后续自动时隙；停止任务和查询旧运行从采集任务页进入。
 
 日常启动器按 `config/windows_dev.json` 中的路径及 SHA256 加载 `desktop/artifacts/windows/dev-local/verdantrock-desktop.exe`。重建时沿用项目 Tauri `--debug --no-bundle`，在独立目录构建并完成原生验收后再更新开发包及摘要。[原生构建与启动验收](../acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md)

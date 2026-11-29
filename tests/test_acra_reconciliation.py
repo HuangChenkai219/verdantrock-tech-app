@@ -28,7 +28,12 @@ def shard():
 
 
 @pytest.fixture
-def timed_out(bridge, monkeypatch, shard):
+def failing_call():
+    return 4
+
+
+@pytest.fixture
+def timed_out(bridge, monkeypatch, shard, failing_call):
     import json
     import requests
 
@@ -58,8 +63,8 @@ def timed_out(bridge, monkeypatch, shard):
 
     def fake_request(_session, method, url, **options):
         requests_seen.append(method)
-        if url.endswith('/test.csv'):
-            raise requests.ReadTimeout('synthetic file handoff followed by a timeout')
+        if len(requests_seen)==failing_call:
+            raise requests.ReadTimeout('synthetic transport handoff followed by a timeout')
         return offline.request(method, url, **options)
 
     monkeypatch.setattr(requests.Session, 'request', fake_request)
@@ -73,7 +78,7 @@ def timed_out(bridge, monkeypatch, shard):
     execution = approval.stage(worker, draft, child)
     assert Worker(worker, lease_seconds=250).run_once(execution_id=execution)
     assert worker.run(execution)['status'] == 'needs_reconciliation'
-    assert len(requests_seen) == 4
+    assert len(requests_seen) == failing_call
     return rights, worker, actor, verify, draft['batch_id'], execution, requests_seen
 
 
@@ -135,14 +140,18 @@ def test_close_rejects_wrong_revision_wrong_run_and_missing_owner(timed_out):
 
 
 @pytest.mark.parametrize('shard', ['A'])
-def test_same_timeout_evidence_on_another_shard_cannot_be_closed(timed_out):
-    from verdantrock_leads.worker.acra_reconciliation import preview_closure
+@pytest.mark.parametrize('failing_call', [1, 2, 3, 4])
+def test_exact_timeouts_close_across_shards_and_download_stages(timed_out, failing_call):
+    from verdantrock_leads.worker.acra_reconciliation import close_unresolved, preview_closure
 
-    rights, worker, _, _, batch, execution, requests_seen = timed_out
-    with pytest.raises(WorkerError, match='authorization_scope'):
-        preview_closure(rights, worker, batch, execution)
-    assert worker.run(execution)['status'] == 'needs_reconciliation'
-    assert len(requests_seen) == 4
+    rights, worker, actor, verify, batch, execution, requests_seen = timed_out
+    before = _durable_source_rows(worker)
+    preview = preview_closure(rights, worker, batch, execution)
+    assert (preview['shard'], preview['reservations'], preview['settled']) == ('A', failing_call, failing_call-1)
+    result = close_unresolved(rights, worker, actor, str(uuid4()), batch, execution, preview['revision'], verify_owner=verify)
+    assert result['state'] == 'closed_unresolved'
+    assert _durable_source_rows(worker) == before
+    assert len(requests_seen) == failing_call
 
 
 def test_same_owner_operation_recovers_after_worker_transaction_rolls_back(timed_out, monkeypatch):

@@ -1,6 +1,6 @@
 import {useMemo, useRef, useState} from 'react';
 import type {LeadDto} from './contracts';
-import {fitBounds, locationClusters, moveBounds, point, type MapBounds, type MapPoint} from './place-map';
+import {basemapPath, fitBounds, locationClusters, moveBounds, point, type MapBounds, type MapPoint, type MapPolygons} from './place-map';
 import './place-map.css';
 
 export interface DisplayPlace extends MapPoint {
@@ -15,13 +15,15 @@ interface Props {
   rows?: readonly LeadDto[];
   locations?: readonly DisplayPlace[];
   initialBounds?: MapBounds;
+  basemap?: 'SG';
   onOpen?: (id: string) => void;
   onSearchArea?: (bounds: MapBounds) => void;
 }
 
 const size = {width: 660, height: 345};
+declare const __SG_BASEMAP_POLYGONS__: MapPolygons | null;
 
-export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}: Props) {
+export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSearchArea}: Props) {
   const points = useMemo<readonly DisplayPlace[]>(() => locations ?? (rows ?? []).flatMap(row => {
     const coordinates = point(row);
     return coordinates ? [{id: row.id, coordinates, name: row.fields.company_name || row.id,
@@ -33,6 +35,8 @@ export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}:
   const drag = useRef<{x: number; y: number; bounds: MapBounds} | null>(null);
   const bounds = viewport ?? fittedBounds;
   const clusters = useMemo(() => locationClusters(points, bounds, size), [points, bounds]);
+  const boundary = useMemo(() => basemap === 'SG' && __SG_BASEMAP_POLYGONS__
+    ? basemapPath(__SG_BASEMAP_POLYGONS__, bounds, size) : '', [basemap, bounds]);
   const selectedItems = points.filter(item => selected?.includes(item.id));
   const attributions = [...new Set(clusters.flatMap(cluster => cluster.items.map(item => item.attribution)).filter(Boolean))];
   const move = (x: number, y: number, zoom?: number) => setViewport(current => moveBounds(current ?? fittedBounds, x, y, zoom));
@@ -40,7 +44,8 @@ export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}:
 
   return <section className="card place-map" data-place-map>
     <div className="place-map__top">
-      <div><h3>经营场所位置</h3><p>经纬度网格 · 仅展示获准坐标</p></div>
+      <div><h3>经营场所位置</h3><p>{boundary ? '新加坡离线轮廓 · 道路图层未配置'
+        : basemap ? '离线轮廓未装配 · 经纬度网格' : '经纬度网格 · 仅展示获准坐标'}</p></div>
       <div className="place-map__controls">
         <button className="btn btn--sm" type="button" aria-label="放大地图" onClick={() => move(0, 0, 0.7)}>＋</button>
         <button className="btn btn--sm" type="button" aria-label="缩小地图" onClick={() => move(0, 0, 1.4)}>－</button>
@@ -48,7 +53,7 @@ export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}:
         {onSearchArea && <button className="btn btn--sm" type="button" onClick={() => onSearchArea(bounds)}>查询当前视野</button>}
       </div>
     </div>
-    <p className="place-map__hint">拖动网格或使用方向键平移。聚合按显示密度分组，每个地点保留独立记录。</p>
+    <p className="place-map__hint">拖动地图或使用方向键平移。每个地点保留独立记录。</p>
     <svg viewBox={`0 0 ${size.width} ${size.height}`} className="place-map__surface"
       role="group" aria-label="已授权经营场所坐标图" tabIndex={0}
       onKeyDown={event => {
@@ -72,6 +77,7 @@ export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}:
           (event.clientY - drag.current.y) / rectangle.height));
       }}
       onLostPointerCapture={() => {drag.current = null;}}>
+      {boundary && <path className="place-map__basemap" data-basemap="sg-boundary" d={boundary} fillRule="evenodd" pointerEvents="none"/>}
       {[1, 2, 3, 4].map(index => <g key={index} className="place-map__grid" pointerEvents="none">
         <path d={`M${size.width * index / 5} 0V${size.height} M0 ${size.height * index / 5}H${size.width}`}/>
         <text x={size.width * index / 5 + 3} y={size.height - 5}>{(west + (east - west) * index / 5).toFixed(4)}°</text>
@@ -103,5 +109,6 @@ export function PlaceMap({rows, locations, initialBounds, onOpen, onSearchArea}:
       </li>)}
     </ul>}
     {attributions.length > 0 && <p className="place-map__attribution">{attributions.join(' · ')}</p>}
+    {boundary && <p className="place-map__attribution">轮廓数据 geoBoundaries · Urban Redevelopment Authority · ODbL 1.0 · 2016 年边界</p>}
   </section>;
 }

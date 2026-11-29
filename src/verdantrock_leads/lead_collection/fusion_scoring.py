@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from ..b2b_sources.models import SafeModel
 from .contracts import fingerprint
@@ -25,6 +25,14 @@ class ScoringRules(SafeModel):
     industry_priority: dict[str, Literal['P1', 'P2', 'P3']] = Field(default_factory=dict)
     map_category_priority: dict[str, Literal['P1', 'P2', 'P3']] = Field(default_factory=dict)
     application_terms: tuple[str, ...] = ('ready mix concrete','precast concrete','spun pile','混凝土','管桩','胶凝材料','矿物掺合料')
+
+    @field_validator('application_terms')
+    @classmethod
+    def bounded_terms(cls, value):
+        terms=tuple(dict.fromkeys(term.strip() for term in value if term.strip()))
+        if len(value)>40 or any(len(term)>60 or not term.isprintable() for term in terms):
+            raise ValueError('fusion_application_terms')
+        return terms
 
     @model_validator(mode='after')
     def weights(self):

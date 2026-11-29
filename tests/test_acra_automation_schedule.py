@@ -43,6 +43,10 @@ def test_automation_defaults_to_off_and_never_selects_a_slot_when_disabled():
     {'shards': ['A', 'C', 'Others', 'A']},
     {'enabled': 'true'},
     {'background': 'false'},
+    {'local_times': ['08:00']},
+    {'local_times': ['08:00', '08:00']},
+    {'local_times': ['08:00', '24:00']},
+    {'local_times': ['08:00', '09:00', '10:00', '11:00', '12:00']},
 ])
 def test_settings_validate_bounded_cadence_and_shards(change):
     with pytest.raises(ValidationError):
@@ -120,3 +124,87 @@ def test_rejects_naive_clocks_and_cursor_that_does_not_match_a_scheduled_slot():
         evaluate_schedule(settings, now=at(29), next_run_at=at(29).replace(tzinfo=None))
     with pytest.raises(ValueError, match='schedule_cursor_mismatch'):
         evaluate_schedule(settings, now=at(29), next_run_at=at(28, 0, 1))
+
+
+def test_multi_slot_occurrences_remain_distinct_on_the_same_local_day():
+    settings = AcraAutomationSchedule(enabled=True, local_times=['13:30', '08:00'])
+    assert settings.schedule_times == ('08:00', '13:30')
+    first = evaluate_schedule(settings, now=at(29), next_run_at=None)
+    assert first.occurrence_key == 'daily:2026-11-29/08:00'
+    assert first.next_run_at == at(29, 5, 30)
+    same = evaluate_schedule(settings, now=at(29, 0, 1), next_run_at=first.next_run_at)
+    assert same.occurrence_key is None
+    second = evaluate_schedule(settings, now=at(29, 5, 30), next_run_at=first.next_run_at)
+    assert second.occurrence_key == 'daily:2026-11-29/13:30'
+    assert second.next_run_at == at(30)
+
+
+def test_multi_slot_catchup_coalesces_to_only_latest_recent_slot():
+    settings = AcraAutomationSchedule(enabled=True, local_times=['08:00', '13:30'], missed_policy='coalesce')
+    due = evaluate_schedule(settings, now=at(29, 6), next_run_at=at(21))
+    assert due.occurrence_key == 'daily:2026-11-29/13:30'
+    assert due.next_run_at == at(30)
+
+
+def test_host_keeps_legacy_identity_and_uses_one_key_per_utc_slot(monkeypatch):
+    from contextlib import nullcontext
+    from pathlib import Path
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    from verdantrock_leads.lead_collection.contracts import stable_id
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    def connect():
+        return nullcontext(SimpleNamespace(execute=lambda *_: SimpleNamespace(fetchone=lambda: (1,))))
+
+    old = AcraAutomationSchedule(enabled=True)
+    current = AcraAutomationSchedule(enabled=True, local_times=['08:00', '13:30'])
+    registry = SimpleNamespace(binding={'workspace_id':'workspace'}, management=SimpleNamespace(connect=connect))
+    monkeypatch.setattr(host, '_batch', lambda *_: ({'delegation':{'schedule_revision':'legacy'}},'owner'))
+    monkeypatch.setattr(host, '_verified_decision', lambda *_: ({'settings':old.model_dump()},'owner'))
+    original = UUID(stable_id('acra-standing-daily','workspace','daily:2026-11-29'))
+    assert host._schedule_operation(registry,current,at(29)) == original
+    extra = host._schedule_operation(registry,current,at(29,5,30))
+    assert extra != original
+    switched_timezone = AcraAutomationSchedule(enabled=True,timezone='UTC',local_time='05:30')
+    assert host._schedule_operation(registry,switched_timezone,at(29,5,30)) == extra
+
+
+def test_host_resumes_only_bound_unexpired_batch_after_dispatch_grace(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    conf = {'settings': AcraAutomationSchedule(enabled=True).model_dump(), 'activated_at': at(28, 23, 59).isoformat(),
+            'grant_revision': 'grant', 'revision': 'config'}
+    registry = SimpleNamespace(clock=lambda: at(29,0,2))
+    previous = uuid4()
+    draft = {'batch_id': str(previous), 'valid_until': at(29,0,15).isoformat(),
+             'delegation': {'trigger':'schedule', 'schedule_revision':'config'}}
+    progress = {'state': 'running', 'children': [{'status':'queued'}]}
+    dispatches = []
+    monkeypatch.setattr(host, '_targets', lambda *_,**__: (None,{'candidate':'stub'},registry,None))
+    monkeypatch.setattr(host, 'configuration', lambda _: conf)
+    monkeypatch.setattr(host, 'standing', lambda _: ({'revision':'grant','scope':{'max_daily_slots':1,'max_records':10}},'owner'))
+    monkeypatch.setattr(host, 'last_batch', lambda _: (draft,'owner'))
+    monkeypatch.setattr(host, 'CandidateStore', lambda _: None)
+    monkeypatch.setattr(host, 'summary', lambda *_,**__: progress)
+    monkeypatch.setattr(host, '_start', lambda *args,**kwargs: dispatches.append((args,kwargs)))
+
+    host.scheduled_tick('directory','connection')
+    assert len(dispatches)==1
+    assert dispatches[0][0]==('directory','connection',previous,['Others'],10)
+    assert dispatches[0][1]==dict(mode='schedule',settings_revision='config',query=None)
+    progress['children'][0]['status']='running'
+    host.scheduled_tick('directory','connection')
+    assert len(dispatches)==1
+    progress['children'][0]['status']='queued'
+    draft['valid_until']=at(29,0,1).isoformat()
+    host.scheduled_tick('directory','connection')
+    assert len(dispatches)==1

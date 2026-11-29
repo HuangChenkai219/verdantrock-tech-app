@@ -139,7 +139,7 @@ function MapSession() {
       <button className="btn btn--sm" onClick={() => {setBounds(null); setOffset(0);}}>查看全区域</button>
     </div>}
     <div className="fusion-workspace">
-      <PlaceMap locations={allowed ? locations : []} initialBounds={singaporeBounds} onOpen={setSelected}
+      <PlaceMap locations={allowed ? locations : []} initialBounds={singaporeBounds} basemap="SG" onOpen={setSelected}
         onSearchArea={allowed ? newBounds => {setBounds(newBounds); setOffset(0); setSelected(null);} : undefined}/>
       <section className="card fusion-results" aria-label="企业列表">
         <div className="fusion-results__heading"><h3>企业列表</h3><span>{page.data?.total == null ? '总量未知' : `共 ${page.data.total} 家`}</span></div>

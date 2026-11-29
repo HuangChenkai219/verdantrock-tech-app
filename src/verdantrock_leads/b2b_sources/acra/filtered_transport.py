@@ -47,6 +47,12 @@ def download_body(*,side: str='primary',code: str='23951',columns=None,live_comp
                   fixture_collection=False) -> dict:
     """Nine Column legend names, exact SSIC and corporate entity conditions."""
     columns=columns or CANDIDATE_COLUMNS
+    if live_company_only and not fixture_collection and (side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS):
+        raise FilteredDownloadError('request_scope')
+    return _download_body(side,code,columns,live_company_only)
+
+
+def _download_body(side,code,columns,live_company_only):
     if side not in {'primary','secondary'} or not re.fullmatch(r'\d{5}',code) or set(columns)!=set(CANDIDATE_COLUMNS):
         raise FilteredDownloadError('request_scope')
     filters = [
@@ -54,10 +60,13 @@ def download_body(*,side: str='primary',code: str='23951',columns=None,live_comp
         {'columnName': columns['entity_type'], 'type': 'EQ', 'value': 'Local Company'},
     ]
     if live_company_only:
-        if not fixture_collection and (side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS):
-            raise FilteredDownloadError('request_scope')
         filters.append({'columnName': columns['registration_status'], 'type': 'EQ', 'value': 'Live Company'})
     return {'columnNames': list(columns.values()), 'filters': filters}
+
+
+def collection_download_body(selection) -> dict:
+    """Build only the reviewed collection adapter's exact, nine-field request."""
+    return _download_body(selection.side,selection.code,CANDIDATE_COLUMNS,True)
 
 
 def audit_metadata(payload: dict) -> tuple[DatasetSchema, dict]:
@@ -218,13 +227,20 @@ class FilteredDownloadClient:
             if type(session) is not OfflineAcraTransport or not live_company_only:
                 raise FilteredDownloadError('resource_scope')
         from ...worker.acra_pilot import FilteredDownloadTransport
-        attended=type(session) is FilteredDownloadTransport and session.collection
-        if live_company_only and ((dataset_id!=DATASET_ID and not (fixture_collection or attended))
+        collection=type(session) is FilteredDownloadTransport and session.collection
+        if live_company_only and ((dataset_id!=DATASET_ID and not (fixture_collection or collection))
                                   or min_interval<13 or maximum_requests>7):
             raise FilteredDownloadError('resource_scope')
         self.dataset_id=dataset_id;self.base=f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset_id}'
-        self.body=download_body(side=side,code=code,columns=columns,live_company_only=live_company_only,
-                                fixture_collection=fixture_collection)
+        if collection:
+            selection=session.approval.selection
+            if ((dataset_id,side,code)!=(selection.dataset.dataset_id,selection.side,selection.code)
+                    or columns not in (None,CANDIDATE_COLUMNS) or not live_company_only):
+                raise FilteredDownloadError('request_scope')
+            self.body=collection_download_body(selection)
+        else:
+            self.body=download_body(side=side,code=code,columns=columns,live_company_only=live_company_only,
+                                    fixture_collection=fixture_collection)
         self.maximum_requests=maximum_requests;self.maximum_polls=maximum_polls;self.maximum_bytes=maximum_bytes
         self.finish = finish
         self.session = session

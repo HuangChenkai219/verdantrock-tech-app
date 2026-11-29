@@ -197,9 +197,12 @@ def main():
     action.add_argument('--execute-observed',action='store_true')
     action.add_argument('--collection-batch',choices=('start','pause','resume','stop'))
     action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
+    action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
     parser.add_argument('--collection-shard',choices=(*ascii_uppercase,'Others'),action='append')
     parser.add_argument('--collection-records',type=int,choices=range(1,21),default=20)
+    parser.add_argument('--collection-code')
+    parser.add_argument('--collection-side',choices=('primary','secondary'),default='primary')
     parser.add_argument('--collection-daily',type=int,choices=range(12,31),default=30)
     parser.add_argument('--batch-id',type=UUID)
     parser.add_argument('--batch-control-id',type=UUID)
@@ -207,7 +210,10 @@ def main():
     parser.add_argument('--automation-execution',type=UUID)
     parser.add_argument('--auto-enabled',action='store_true')
     parser.add_argument('--auto-background',action='store_true')
-    parser.add_argument('--auto-time',default='08:00')
+    parser.add_argument('--auto-time',action='append')
+    parser.add_argument('--auto-slots',type=int,choices=range(1,5),default=1,
+                        help='Maximum daily slots in a new standing grant')
+    parser.add_argument('--auto-valid-days',type=int,choices=range(1,91),default=30)
     parser.add_argument('--auto-timezone',default='Asia/Shanghai')
     parser.add_argument('--auto-missed',choices=('skip','coalesce'),default='skip')
     parser.add_argument('--country',help='Actual physical processing and local storage country (ISO alpha-2)')
@@ -233,7 +239,7 @@ def main():
         if args.preflight:
             print(json.dumps(pilot_preflight(directory,stores),ensure_ascii=False,indent=2))
             return 0
-        if not (args.approve or args.revoke or args.execute_observed or args.collection_batch or args.acra_automation):
+        if not (args.approve or args.revoke or args.execute_observed or args.collection_batch or args.acra_automation or args.formal_destination):
             print(json.dumps(preview,ensure_ascii=False,indent=2))
             return 0
         from ctypes import c_void_p, windll
@@ -241,9 +247,21 @@ def main():
         def dialog(_window,message,title,flags):
             return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
 
-        if args.execute_observed or args.collection_batch or args.acra_automation:
+        if args.execute_observed or args.collection_batch or args.acra_automation or args.formal_destination:
             if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
                 raise RightsError('acra_rights_desktop_workspace_mismatch')
+        if args.formal_destination:
+            from dev_formal_lead_rights import native_destination
+
+            if args.automation_operation is None:
+                parser.error('destination operation required')
+            try:
+                result=native_destination(directory,connection,stores,str(args.automation_operation),args.collection_shard or (),
+                                          scope=args.formal_destination,dialog=dialog)
+            except (ApiError,RightsError) as error:
+                result=dict(state='blocked',error=error.code if isinstance(error,ApiError) else str(error))
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
         if args.acra_automation:
             from dev_acra_automation import native_action
             from verdantrock_leads.worker.contracts import WorkerError
