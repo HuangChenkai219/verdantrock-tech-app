@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {api,fault,normalizeFault} from './client';
 import {ErrorNotice,useConnection,useRead} from './connection';
-import type {ApiFault,Envelope} from './contracts';
+import type {ApiFault,Envelope,FusionRow} from './contracts';
 
 type Choice={id:string;label:string};
 type Action='confirm'|'reject'|'revoke';
@@ -109,5 +109,24 @@ export function FusionRelationshipPanel({candidateId,choices,onChanged}:{
       {distinct.map(value=><option key={value.id} value={value.id}>{value.label}</option>)}
     </select></label>
     {place&&<RelationReview key={place.id} candidateId={candidateId} placeId={place.id} onChanged={onChanged}/>}
+  </section>;
+}
+
+export function FusionPlaceRelationshipPanel({placeId,suggestions,onChanged}:{placeId:string;
+  suggestions:NonNullable<FusionRow['registry_suggestions']>;onChanged:()=>void;
+}) {
+  const {session}=useConnection();
+  const [selected,setSelected]=useState('');
+  const owner=session?.role==='admin';
+  const candidate=suggestions.find(value=>value.candidate_id===selected&&value.can_review);
+  return <section aria-label="场所对应的登记企业">
+    <h3>登记企业建议</h3>
+    {suggestions.length===0?<p>当前没有符合匹配条件的获准登记记录。</p>:<ul>
+      {suggestions.map(value=><li key={value.candidate_id}>
+        <span>{value.name} · {value.level==='conflict'?'存在冲突':value.level==='high_confidence_candidate'?'高置信待复核':'待核验'}</span>
+        {owner&&value.can_review&&<button type="button" className="btn btn--sm" onClick={()=>setSelected(value.candidate_id)}>复核关联</button>}
+      </li>)}
+    </ul>}
+    {owner&&candidate&&<RelationReview key={candidate.candidate_id} candidateId={candidate.candidate_id} placeId={placeId} onChanged={onChanged}/>}
   </section>;
 }

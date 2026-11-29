@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from ..multi_source.osm_local import LocalOSMSource,SingaporePbfLimits,checked_manifest
 from ..multi_source.types import SearchRequest
+from . import osm_package
 from .osm_package import singapore_pbf_review_scope,trial_scope,TAGS
 
 
@@ -29,7 +30,7 @@ def published_singapore_pbf(url):
             and source.path=='/osm/bbbike/Singapore/Singapore.osm.pbf')
 
 
-def project_pbf(path,manifest,*,config_dir='config',company_names=(),target_industries=False):
+def project_pbf(path,manifest,*,config_dir='config',company_names=(),target_industries=False,statistics=None):
     manifest=checked_manifest(manifest);u=urlsplit(manifest.source_url)
     if manifest.country_codes!=['SG'] or u.hostname not in {'download.bbbike.org','download2.bbbike.org','extract.bbbike.org'}:
         raise ValueError('pbf_sg_provenance_required')
@@ -46,15 +47,19 @@ def project_pbf(path,manifest,*,config_dir='config',company_names=(),target_indu
     source=LocalOSMSource(options=dict(path=str(path),manifest=manifest.model_dump(mode='json'),
         tag_config=str(Path(config_dir)/'osm_tags.yaml'),boundary_wkt=load_boundary(area).geometry.wkt),
         singapore_limits=limits,company_names=company_names,target_industries=target_industries)
-    request=SearchRequest(country_code='SG',region=scope['region'],bbox=scope['bbox'],queries=['configured tags'],max_records=20,max_pages=1)
+    request=SearchRequest(country_code='SG',region=scope['region'],bbox=scope['bbox'],queries=['configured tags'],max_records=50 if target_industries else 20,max_pages=1)
     batch=source.search(request)
-    if not batch.exhaustive and not (target_industries and source.statistics.get('max_records_reached')):
+    if statistics is not None:
+        statistics.update(source.statistics,returned=batch.returned,exhaustive=batch.exhaustive,truncated=batch.truncated)
+    bounded_sample=target_industries and (not batch.truncated or source.statistics.get('max_records_reached'))
+    if not batch.exhaustive and not bounded_sample:
         raise ValueError('pbf_incomplete_or_limit')
+    fields=osm_package.SG_REVIEW_TAGS if target_industries else TAGS
     elements=[]
     for c in batch.candidates:
         meta=c.metadata;kind,identity=c.source_record_id.split('/')
         row=dict(type=kind,id=int(identity),version=meta['object_version'],timestamp=meta['timestamp'],
-            tags={k:v for k,v in meta['tags'].items() if k in TAGS})
+            tags={k:v for k,v in meta['tags'].items() if k in fields})
         if kind=='node':row.update(lat=c.latitude,lon=c.longitude)
         else:row['center']=dict(lat=c.latitude,lon=c.longitude)
         elements.append(row)

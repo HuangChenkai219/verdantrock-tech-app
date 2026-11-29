@@ -93,6 +93,37 @@ def test_response_pagination_never_follows_untrusted_links():
     records,stats=adapter().parse_page(page([row()],total=50),parse_metadata(metadata(),DATASET),side='primary',code='23951',limit=10,offset=0,observed_at=NOW)
     assert stats['has_more'] and stats['next_offset']==1 and 'untrusted' not in str(stats)
 
+
+def test_exact_identity_uses_nine_resolved_fields_and_never_sends():
+    schema=parse_metadata(metadata(),DATASET)
+    a=adapter()
+    params=a.identity_parameters(schema,uen='202612345A')
+    assert set(params['fields'].split(','))==set(LABELS)
+    assert params['resource_id']==DATASET and params['offset']==0 and params['limit']==2
+    assert json.loads(params['filters'])=={
+        'uen':'202612345A','entity_type_description':'Local Company','entity_status_description':'Live Company'}
+    assert 'q' not in params and 'sort' not in params
+    with pytest.raises(ValueError,match='One exact identity'):
+        a.identity_parameters(schema,uen='202612345A',legal_name='SYNTHETIC CONCRETE PTE. LTD.')
+    with pytest.raises(ValueError,match='Invalid UEN'):
+        a.identity_parameters(schema,uen='BAD')
+
+
+def test_identity_lookup_rejects_extra_fields_and_ambiguous_matches():
+    schema=parse_metadata(metadata(),DATASET)
+    a=adapter()
+    name='SYNTHETIC CONCRETE PTE. LTD.'
+    allowed={key:row()[key] for key in LABELS}
+    assert json.loads(a.identity_parameters(schema,legal_name=name)['filters'])['entity_name']==name
+    records,stats=a.parse_identity_page(page([allowed]),schema,legal_name=name,observed_at=NOW)
+    assert [item.registration_number for item in records]==['202612345A'] and not stats['has_more']
+    with pytest.raises(ACRAError,match='filter_unverified'):
+        a.parse_identity_page(page([allowed]),schema,legal_name=name.lower(),observed_at=NOW)
+    with pytest.raises(ACRAError,match='schema_changed'):
+        a.parse_identity_page(page([row()]),schema,legal_name=name,observed_at=NOW)
+    with pytest.raises(ACRAError,match='identity_ambiguous'):
+        a.parse_identity_page(page([allowed],total=2),schema,legal_name=name,observed_at=NOW)
+
 def test_discovery_reads_documented_collection_wrapper():
     data={'code':0,'data':{'collectionMetadata':{'collectionId':'2','childDatasets':[DATASET]},
         'datasetMetadata':[metadata()['data']]},'errorMsg':''}

@@ -129,8 +129,8 @@
         "SOURCE-ACRA-RECEPTION",
         "SOURCE-ACRA"
       ],
-      "signature": "32d7734b31cf93ff7f900b2160eb9f4b3c3ff292c3f203c28cb95bfd9fe12160",
-      "note": "Share existing registry missing-value recognition."
+      "signature": "b2249957ac86d01f687ce6165a55db6ea756af2d7cef2cbc450b0dfdbefe115c",
+      "note": "Exact single-shard Datastore projection, tested without live transport."
     },
     "src/verdantrock_leads/b2b_sources/acra/batch.py": {
       "features": [
@@ -510,8 +510,8 @@
         "SOURCE-ACRA-RECEPTION",
         "LEAD-LIST"
       ],
-      "signature": "6783f1a7f92040a4f72162af7099c703498bd89d1552775767d1c9c5c1818c28",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: Storage/provenance uses original receipt scope; synthetic persisted rows never receive real-business destinations."
+      "signature": "4ea677c5e7490bdf9dbdf1b6da1b363367ca2a16834a432773f13c2447d83dfd",
+      "note": "Bind projection reads to approved committed package evidence."
     },
     "src/verdantrock_leads/lead_collection/cli.py": {
       "features": [
@@ -578,8 +578,8 @@
         "RELATION-REVIEW",
         "CONTROL-RECEIPT"
       ],
-      "signature": "cb2525ff996c29c4eeb023d87455abb6159c80725e8a783ff78a442a1ee0eede",
-      "note": "D1.5逐文件审阅：固定桥、现有许可与审计、纯只读投影/预览、fixture显式隔离；不能据文件存在推导业务完成。"
+      "signature": "dbab6d17cd107a6a9ff50af02c21ad1d689e3f457ee5bddc1abf1db4f4ce7f93",
+      "note": "Reuse eligible ODbL and registry checks on relationship mutation."
     },
     "src/verdantrock_leads/lead_collection/router.py": {
       "features": [
@@ -844,15 +844,15 @@
       "features": [
         "SOURCE-OSM"
       ],
-      "signature": "9b01cf51d28499495bf5de10185fcd921f55c26294c836d2ff7b950bc63e3d48",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "eaf228e966d0d1c40bc3ee0cc99b10ff5a077e4dc3f93e2adf28231b5abe9f3a",
+      "note": "Interpret additional SG industrial tags and preserve source roles."
     },
     "src/verdantrock_leads/multi_source/osm_local.py": {
       "features": [
         "SOURCE-OSM-LOCAL"
       ],
-      "signature": "6fcc578ce4ac1b99e882cd720752fe40c924e6d518162e07306e6f33227844f4",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "5aec15fb84ccb8617e51484921453624ae403b9ff838a74ea4ec8f92eb13b9d5",
+      "note": "Apply scoped filtering, deduplication and aggregated screening metrics."
     },
     "src/verdantrock_leads/multi_source/overture.py": {
       "features": [
@@ -1291,8 +1291,8 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "d1c42e4f6525e84b8eec903bbd9b6fd84d7062d04b5b6852d437f58578252ceb",
-      "note": "三个固定只读操作。"
+      "signature": "f2ec989716dc7ded29c80f6b0455b53c6fcdf354a90983352d894aef9cd8183a",
+      "note": "Scoped registry suggestions omit UEN."
     },
     "desktop/src/api/review-flow.ts": {
       "features": [
@@ -4924,15 +4924,15 @@
       "features": [
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "0ae9cc2b444a166e94ae31847beede27a4db5ab462f9d5b134831063c419e4c6",
-      "note": "Exclude file observation provenance only from same-version object comparison; stored source evidence/transactions preserved and real content conflicts rejected."
+      "signature": "56ede7accf4b773cf0af0d8719743bee54c668b4d7be55a33a65d21a110db721",
+      "note": "Verify committed ODbL receipts and preserve prior approvals."
     },
     "src/verdantrock_leads/lead_collection/osm_package.py": {
       "features": [
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "495e444eda34240f9deb577ec05a62aba0d1ecc71d25f12d12fabbc3541d0ac8",
-      "note": "PBF evidence is separately validated, no fake wire; original per-record identity/grant/country and ODbL projection reused."
+      "signature": "61a0069b677a814458c07f2c44c02fc4b9600ed0e57c20c9a1b5b50d28f75c45",
+      "note": "Allow explicit SG-reviewed tags and retain package constraints."
     },
     "src/verdantrock_leads/worker/osm_package_provider.py": {
       "features": [
@@ -5146,8 +5146,8 @@
       "features": [
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "8a2755a9d8e312daad09541298f4dee91ac08d7a23bfce566c1f176a45f52f3d",
-      "note": "Host-only existing bounded parser->permitted tags/package; explicit file provenance and geometry representative point, no renderer paths/download."
+      "signature": "e2771c28578138fab2fb8ad242b183e2d039c148c3d2ebc7c3055548bd340e14",
+      "note": "Apply Singapore target-industry projection to local PBF."
     },
     "scripts/d13_sources_prepare.py": {
       "features": [
@@ -5777,8 +5777,8 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "9472fc3238be1fe58d7122afe916b9ef7471a0cd05ae422e09f61750fdcf2b16",
-      "note": "Tracked relative test artifact location and SHA256 for the unified SAFE_START EXE."
+      "signature": "19bf413804d1a62802bdab0cf7bc12f8d23fb714d4e165914a020022ac3a6bc5",
+      "note": "R3 unified executable binding and verified R2 fallback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
       "features": [
@@ -6618,8 +6618,8 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "337e126169d1361c89b8988a154430bf68bc11b8c21de8ccc19b8c581c350531",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+      "signature": "5950870c6760893978b8e97696bdaefebc2afec86733c0ea1fd33265226a339e",
+      "note": "Normalize rights-filtered map-to-registry suggestions."
     },
     "desktop/src/api/place-map.css": {
       "features": [
@@ -6633,8 +6633,8 @@
         "LEAD-FUSION",
         "MAP-DISPLAY"
       ],
-      "signature": "3843d4a87cbdf9d863332a96cc468bd83aa0f30b000bc7c8072f0703c0a1b925",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+      "signature": "1cc13002695985d6bc0a346515a7328c9579355acf0c1d1f44fb6e2677548146",
+      "note": "Open relationship review from an eligible OSM place."
     },
     "desktop/src/pages/leads/fusion-map.css": {
       "features": [
@@ -6678,8 +6678,8 @@
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "37e6d24c9522e1270c8dd1d390b6ea5ceee0ba08d94249da9808edad543d689e",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+      "signature": "23f8fdb3db97eb2cea4c2c766360009c23c38fa318b5c23312cd4e8ecbcb1b88",
+      "note": "Read-only permitted candidate suggestions in map-first details."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
       "features": [
@@ -6739,16 +6739,16 @@
         "LEAD-FUSION",
         "LEAD-RELATION-READ"
       ],
-      "signature": "f4de488412657dc5e158710951acdc7e9fd9092e9a5ecac120f55b1e23448d08",
-      "note": "Reviewed OSS-01.5.5-LIVE continuation."
+      "signature": "ae1d5229f6c2b089ad6e287195825d937da01720e2d615f54cd27ae1ba44c9ff",
+      "note": "Map-to-registry selection reuses the scoped relationship review."
     },
     "scripts/dev_sg_osm_review.py": {
       "features": [
         "WORKER-OSM-PACKAGE",
         "LEAD-FUSION"
       ],
-      "signature": "596d6946815181d51abba4dc6bb50b8b8d0c5a8be76aa985d75ec8a7914e2ffd",
-      "note": "Reviewed OSS-01.5.5-LIVE continuation."
+      "signature": "73cf33217f5152da0078d3f93ef3cfe4f300579db93669b76cb7aa3073aee4c3",
+      "note": "Scoped Singapore package approval supports distinct immutable receipts."
     },
     "scripts/dev_windows_login_startup.py": {
       "features": [
@@ -10375,7 +10375,7 @@
       "note": "D22-05 original CONDITIONAL retrospectively archived from actual conversation tool outputs; no fresh native/business acceptance, deployment, identity or rebind"
     },
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": {
-      "signature": "8ca72e5377f716c9211f61992d7bf94b5cfe16d7ac9b6a50b8f3cb26971dd499",
+      "signature": "75c2a80c9045a9cfa4d8fd141758cebb20d16c2c29a79ca0d9e7f15c90bc69b0",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -10874,8 +10874,15 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "f5388241ee8eab15cdc1bef4c42f484c7a190942b2ca0f2155eef37c0362f708",
+      "signature": "eea33b5418afb9ed6848e5ef5cb8aa49a1bc8dc39ed0f7f91c894ad5eec6540c",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
+    },
+    "docs/HANDOVER.md": {
+      "features": [
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "9913447b1a95c73fdd3632963e0db5cbc306df8392de9af7717d873f6d0dff43",
+      "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },
   "symbols": {
@@ -13081,77 +13088,87 @@
     "src/verdantrock_leads/b2b_sources/acra/adapter.py": [
       {
         "name": "ACRAError",
-        "line": 21,
+        "line": 22,
         "kind": "ClassDef"
       },
       {
         "name": "normalize_entity_name",
-        "line": 37,
+        "line": 38,
         "kind": "FunctionDef"
       },
       {
         "name": "parse_metadata",
-        "line": 53,
+        "line": 54,
         "kind": "FunctionDef"
       },
       {
         "name": "parse_discovery",
-        "line": 80,
+        "line": 81,
         "kind": "FunctionDef"
       },
       {
         "name": "missing_registry_text",
-        "line": 97,
+        "line": 98,
         "kind": "FunctionDef"
       },
       {
         "name": "valid_uen",
-        "line": 109,
+        "line": 110,
         "kind": "FunctionDef"
       },
       {
         "name": "rights_for",
-        "line": 114,
+        "line": 115,
         "kind": "FunctionDef"
       },
       {
         "name": "ACRAAdapter",
-        "line": 121,
+        "line": 122,
         "kind": "ClassDef"
       },
       {
         "name": "diagnostics",
-        "line": 28,
+        "line": 29,
         "kind": "FunctionDef"
       },
       {
         "name": "discover",
-        "line": 126,
+        "line": 127,
         "kind": "FunctionDef"
       },
       {
         "name": "metadata",
-        "line": 130,
+        "line": 131,
         "kind": "FunctionDef"
       },
       {
         "name": "search_parameters",
-        "line": 135,
+        "line": 136,
         "kind": "FunctionDef"
       },
       {
         "name": "parse_page",
-        "line": 146,
+        "line": 147,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "identity_parameters",
+        "line": 151,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parse_identity_page",
+        "line": 158,
         "kind": "FunctionDef"
       },
       {
         "name": "filtered_search",
-        "line": 186,
+        "line": 229,
         "kind": "FunctionDef"
       },
       {
         "name": "search",
-        "line": 196,
+        "line": 239,
         "kind": "FunctionDef"
       }
     ],
@@ -15690,57 +15707,57 @@
     "src/verdantrock_leads/lead_collection/bridges.py": [
       {
         "name": "session_at",
-        "line": 31,
+        "line": 32,
         "kind": "FunctionDef"
       },
       {
         "name": "RegistryBridge",
-        "line": 57,
+        "line": 58,
         "kind": "ClassDef"
       },
       {
         "name": "MapBridge",
-        "line": 145,
+        "line": 146,
         "kind": "ClassDef"
       },
       {
         "name": "connect",
-        "line": 37,
+        "line": 38,
         "kind": "FunctionDef"
       },
       {
         "name": "records",
-        "line": 61,
+        "line": 62,
         "kind": "FunctionDef"
       },
       {
         "name": "read",
-        "line": 65,
+        "line": 66,
         "kind": "FunctionDef"
       },
       {
         "name": "permits",
-        "line": 85,
+        "line": 86,
         "kind": "FunctionDef"
       },
       {
         "name": "view",
-        "line": 95,
+        "line": 96,
         "kind": "FunctionDef"
       },
       {
         "name": "suggestions",
-        "line": 141,
+        "line": 142,
         "kind": "FunctionDef"
       },
       {
         "name": "records",
-        "line": 152,
+        "line": 153,
         "kind": "FunctionDef"
       },
       {
         "name": "view",
-        "line": 186,
+        "line": 198,
         "kind": "FunctionDef"
       }
     ],
@@ -16020,8 +16037,13 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "reviewable_osm_pair",
+        "line": 144,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "FusionService",
-        "line": 148,
+        "line": 156,
         "kind": "ClassDef"
       },
       {
@@ -16041,22 +16063,22 @@
       },
       {
         "name": "query",
-        "line": 284,
+        "line": 301,
         "kind": "FunctionDef"
       },
       {
         "name": "detail",
-        "line": 292,
+        "line": 309,
         "kind": "FunctionDef"
       },
       {
         "name": "source",
-        "line": 299,
+        "line": 316,
         "kind": "FunctionDef"
       },
       {
         "name": "accepts",
-        "line": 273,
+        "line": 290,
         "kind": "FunctionDef"
       }
     ],
@@ -16112,126 +16134,131 @@
     "src/verdantrock_leads/lead_collection/osm_ingress.py": [
       {
         "name": "OsmIngress",
-        "line": 11,
+        "line": 12,
         "kind": "ClassDef"
       },
       {
         "name": "initialize",
-        "line": 18,
+        "line": 19,
         "kind": "FunctionDef"
       },
       {
         "name": "connect",
-        "line": 43,
+        "line": 44,
         "kind": "FunctionDef"
       },
       {
         "name": "receipt",
-        "line": 57,
+        "line": 58,
         "kind": "FunctionDef"
       },
       {
         "name": "read_receipt",
-        "line": 62,
+        "line": 63,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "reviewed_policy_hash",
+        "line": 73,
         "kind": "FunctionDef"
       },
       {
         "name": "persist",
-        "line": 71,
+        "line": 97,
         "kind": "FunctionDef"
       },
       {
         "name": "projection",
-        "line": 118,
+        "line": 187,
         "kind": "FunctionDef"
       },
       {
-        "name": "object_content",
-        "line": 88,
+        "name": "normalize",
+        "line": 149,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/lead_collection/osm_package.py": [
       {
         "name": "trial_scope",
-        "line": 23,
+        "line": 26,
         "kind": "FunctionDef"
       },
       {
         "name": "singapore_pbf_review_scope",
-        "line": 39,
+        "line": 42,
         "kind": "FunctionDef"
       },
       {
         "name": "trial_proposal",
-        "line": 46,
+        "line": 49,
         "kind": "FunctionDef"
       },
       {
         "name": "OsmPackagePolicy",
-        "line": 65,
+        "line": 68,
         "kind": "ClassDef"
       },
       {
         "name": "checked_file",
-        "line": 102,
+        "line": 105,
         "kind": "FunctionDef"
       },
       {
         "name": "date",
-        "line": 108,
+        "line": 111,
         "kind": "FunctionDef"
       },
       {
         "name": "project_wire",
-        "line": 115,
+        "line": 118,
         "kind": "FunctionDef"
       },
       {
         "name": "OsmPackage",
-        "line": 138,
+        "line": 141,
         "kind": "ClassDef"
       },
       {
         "name": "bounded",
-        "line": 82,
+        "line": 85,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 153,
+        "line": 156,
         "kind": "FunctionDef"
       },
       {
         "name": "batch",
-        "line": 161,
+        "line": 164,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 240,
+        "line": 246,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/lead_collection/osm_pbf.py": [
       {
         "name": "singapore_pbf_limits",
-        "line": 15,
+        "line": 16,
         "kind": "FunctionDef"
       },
       {
         "name": "published_singapore_pbf",
-        "line": 26,
+        "line": 27,
         "kind": "FunctionDef"
       },
       {
         "name": "project_pbf",
-        "line": 32,
+        "line": 33,
         "kind": "FunctionDef"
       },
       {
         "name": "validate_pbf_evidence",
-        "line": 74,
+        "line": 79,
         "kind": "FunctionDef"
       }
     ],
@@ -16381,32 +16408,32 @@
       },
       {
         "name": "fusion_preview",
-        "line": 147,
+        "line": 142,
         "kind": "FunctionDef"
       },
       {
         "name": "fusion_operation",
-        "line": 159,
+        "line": 154,
         "kind": "FunctionDef"
       },
       {
         "name": "fusion_apply",
-        "line": 168,
+        "line": 163,
         "kind": "FunctionDef"
       },
       {
         "name": "propose",
-        "line": 215,
+        "line": 210,
         "kind": "FunctionDef"
       },
       {
         "name": "operation",
-        "line": 251,
+        "line": 246,
         "kind": "FunctionDef"
       },
       {
         "name": "review",
-        "line": 261,
+        "line": 256,
         "kind": "FunctionDef"
       }
     ],
@@ -18239,18 +18266,23 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "sg_target_categories",
+        "line": 41,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "adapt_osm",
-        "line": 32,
+        "line": 58,
         "kind": "FunctionDef"
       },
       {
         "name": "OSMSource",
-        "line": 55,
+        "line": 83,
         "kind": "ClassDef"
       },
       {
         "name": "search",
-        "line": 59,
+        "line": 87,
         "kind": "FunctionDef"
       }
     ],
@@ -18292,22 +18324,22 @@
       },
       {
         "name": "LocalOSMSource",
-        "line": 215,
+        "line": 231,
         "kind": "ClassDef"
       },
       {
         "name": "supervised_pbf",
-        "line": 246,
+        "line": 262,
         "kind": "FunctionDef"
       },
       {
         "name": "backup_local_database",
-        "line": 278,
+        "line": 294,
         "kind": "FunctionDef"
       },
       {
         "name": "import_local",
-        "line": 288,
+        "line": 304,
         "kind": "FunctionDef"
       },
       {
@@ -18317,7 +18349,7 @@
       },
       {
         "name": "search",
-        "line": 232,
+        "line": 248,
         "kind": "FunctionDef"
       }
     ],

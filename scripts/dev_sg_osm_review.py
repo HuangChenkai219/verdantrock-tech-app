@@ -1,13 +1,15 @@
-"""Native Owner approval for one locally received Singapore OSM evidence package."""
+"""Native Owner approval for locally received Singapore OSM evidence packages."""
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import os
 import sqlite3
-from tempfile import TemporaryDirectory
 
 from verdantrock_leads.lead_collection.osm_ingress import OsmIngress
-from verdantrock_leads.lead_collection.osm_package import OsmPackage, OsmPackagePolicy, singapore_pbf_review_scope
+from verdantrock_leads.lead_collection.contracts import fingerprint
+from verdantrock_leads.lead_collection.osm_package import (
+    OsmPackage,OsmPackagePolicy,SG_PBF_REVIEW_DIRECTORY,SG_PBF_REVIEW_MAX_RECORDS,singapore_pbf_review_scope)
 from verdantrock_leads.lead_collection.osm_pbf import validate_pbf_evidence, published_singapore_pbf
 from verdantrock_leads.lead_collection.osm_package import date
 from verdantrock_leads.worker.store import protect
@@ -28,7 +30,7 @@ def _bundle():
     payload = json.loads(raw)
     items = payload.get('elements')
     base=date(payload.get('osm3s',{}).get('timestamp_osm_base'))
-    if payload.get('synthetic') is not False or not isinstance(items,list) or not 1 <= len(items) <= 20:
+    if payload.get('synthetic') is not False or not isinstance(items,list) or not 1 <= len(items) <= SG_PBF_REVIEW_MAX_RECORDS:
         raise ValueError('osm_pending_review_scope')
     capture=payload.get('capture',{})
     validate_pbf_evidence(capture,base,config_dir=ROOT/'config')
@@ -46,6 +48,29 @@ def _create(path,data):
         os.fsync(stream.fileno())
 
 
+def _review_status(database,digest):
+    workspaces.safe_path(database)
+    with closing(sqlite3.connect(database.as_uri()+'?mode=ro',uri=True)) as con:
+        tables={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'osm_ingress_meta' not in tables:
+            if (tables!={'alembic_version','osm_records','osm_assessments'}
+                or con.execute('SELECT count(*) FROM osm_records').fetchone()[0]):
+                raise ValueError('osm_existing_target_requires_migration')
+            return False,False
+        meta=dict(con.execute('SELECT key,value FROM osm_ingress_meta'))
+        if (meta.get('path')!=str(database) or meta.get('schema')!='d10.2'
+            or meta.get('profile')!='isolated_odbl_business'):
+            raise ValueError('osm_target_binding_changed')
+        rows=con.execute('''SELECT a.policy_hash,r.receipt_json FROM osm_ingress_audit a
+            JOIN osm_ingress_receipts r ON r.execution_id=a.execution_id WHERE a.package_hash=?''',(digest,)).fetchall()
+    for policy,raw in rows:
+        receipt=json.loads(raw)
+        if (receipt.get('committed') is True and receipt.get('synthetic') is False
+            and receipt.get('policy_hash')==policy and receipt.get('package_sha256')==digest):
+            return True,True
+    return True,False
+
+
 def native_review(directory,connection,action,operation,dialog):
     owner=DevLocalOwner(directory)
     employee=owner.require_existing(connection)
@@ -55,11 +80,10 @@ def native_review(directory,connection,action,operation,dialog):
     raw,digest,count=asset
     database=directory/'osm_leads.sqlite3'
     protect(database)
-    package_path=directory/'osm-package.json'
-    policy_path=directory/'osm-policy.json'
+    _,already_committed=_review_status(database,digest)
     if action=='status':
-        return dict(state='already_installed' if policy_path.exists() else 'ready',records=count)
-    if not operation or package_path.exists() or policy_path.exists():
+        return dict(state='already_installed' if already_committed else 'ready',records=count)
+    if not operation or already_committed:
         return dict(state='already_installed')
     listener=safe_listener(connection['port'])
     if (listener[2]!='DEV_LOCAL_NORMAL'
@@ -80,13 +104,9 @@ def native_review(directory,connection,action,operation,dialog):
         person=owner.require_existing(current)
         if person['id']!=employee['id'] or _bundle()!=asset or safe_listener(current['port'])!=listener:
             raise ValueError('osm_owner_or_pending_changed')
-        if package_path.exists() or policy_path.exists():
+        initialized,already_committed=_review_status(database,digest)
+        if already_committed:
             return dict(state='already_installed')
-        with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as con:
-            tables={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            if (tables!={'alembic_version','osm_records','osm_assessments'}
-                or con.execute('SELECT count(*) FROM osm_records').fetchone()[0]):
-                raise ValueError('osm_existing_target_requires_migration')
         policy=OsmPackagePolicy(package_sha256=digest,source_kind='real_provider',
             country_code='SG',region=scope['region'],bbox=scope['bbox'],boundary_sha256=scope['boundary_sha256'],
             review_reference='DEV_LOCAL Windows Owner native scoped SG OSM review '+str(operation),
@@ -98,20 +118,39 @@ def native_review(directory,connection,action,operation,dialog):
                 fields=['company_name','address','industry_category'],commercial_internal='permitted',
                 b2b_prospecting='permitted',retention='permitted',crm_storage='denied',csv_export='denied',
                 reviewer=person['id'],reviewed_at=now,expires_at=now+timedelta(days=30)))
-        serialized=policy.model_dump_json().encode('utf-8')
-        with TemporaryDirectory(dir=directory) as staging:
-            pending=directory/staging
-            _create(pending/'osm-package.json',raw)
-            _create(pending/'osm-policy.json',serialized)
-            batch=OsmPackage(pending,config_dir=ROOT/'config').batch()
+        root=workspaces.safe_path(directory/SG_PBF_REVIEW_DIRECTORY)
+        root.mkdir(exist_ok=True)
+        edition=workspaces.safe_path(root/fingerprint(policy.model_dump(mode='json')))
+        edition.mkdir()
+        package_path=edition/'osm-package.json'
+        policy_path=edition/'osm-policy.json'
+        receipt=None
+        try:
+            _create(package_path,raw)
+            _create(policy_path,policy.model_dump_json().encode('utf-8'))
+            package=OsmPackage(edition,config_dir=ROOT/'config')
+            batch=package.batch()
             if len(batch.records)!=count:raise ValueError('osm_scope_count_changed')
-        _create(package_path,raw)
-        _create(policy_path,serialized)
-        package=OsmPackage(directory,config_dir=ROOT/'config')
-        store=OsmIngress.initialize(database,package,storage_profile='isolated_odbl_business')
-        def require_owner():
-            if owner.require_existing(current)['id']!=person['id']:
-                raise ValueError('osm_owner_changed')
-        receipt=store.persist(batch,execution_id=str(operation),plan_id='sg-osm-owner-'+digest,
-            actor=person['id'],countries=['SG'],guard=require_owner)
-        return dict(state='committed',records=receipt['counts']['created'])
+            store=(OsmIngress(database,package) if initialized else OsmIngress.initialize(
+                database,package,storage_profile='isolated_odbl_business'))
+
+            def require_owner():
+                if owner.require_existing(current)['id']!=person['id']:
+                    raise ValueError('osm_owner_changed')
+
+            receipt=store.persist(batch,execution_id=str(operation),plan_id='sg-osm-owner-'+digest,
+                actor=person['id'],countries=['SG'],guard=require_owner)
+        finally:
+            # The checked package is needed for ingestion only. Preserve the
+            # per-edition policy for committed projections and later revocation.
+            package_path.unlink(missing_ok=True)
+            if receipt is None:
+                try:
+                    durable=OsmIngress.read_receipt(database,str(operation))
+                except (ValueError,OSError,sqlite3.Error):
+                    durable=True
+                if durable is None:
+                    policy_path.unlink(missing_ok=True)
+                    edition.rmdir()
+        counts=receipt['counts']
+        return dict(state='committed',records=counts['created']+counts['updated']+counts.get('refreshed',0))

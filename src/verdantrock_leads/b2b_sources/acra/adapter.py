@@ -15,7 +15,8 @@ LABELS={'uen':'Uen','company_name':'Entity Name','entity_type':'Entity Type Desc
     'secondary_ssic_code':'Secondary Ssic Code','secondary_ssic_description':'Secondary Ssic Description'}
 REQUIRED={'uen','company_name','entity_type','registration_status','primary_ssic_code','secondary_ssic_code'}
 ERRORS={'worker_execution_required','authorization_required','request_limit','time_limit','response_limit','network_error','api_quota',
-    'api_access_denied','api_http_error','response_format','schema_changed','filter_unverified','dataset_scope','record_limit'}
+    'api_access_denied','api_http_error','response_format','schema_changed','filter_unverified','dataset_scope','record_limit',
+    'identity_ambiguous'}
 
 
 class ACRAError(Exception):
@@ -144,19 +145,61 @@ class ACRAAdapter:
         return params
 
     def parse_page(self,payload: dict,schema: DatasetSchema,*,side: str,code: str,limit: int,offset: int,observed_at: datetime) -> tuple[list[ACRAEnterprise],dict]:
+        return self._parse_datastore_page(payload,schema,{side+'_ssic_code':code},limit=limit,offset=offset,
+                                          observed_at=observed_at)
+
+    def identity_parameters(self,schema: DatasetSchema,*,uen: str|None=None,legal_name: str|None=None) -> dict:
+        """Compile one exact identity lookup. The caller must independently authorize the send."""
+        conditions=self._identity_filters(schema,uen=uen,legal_name=legal_name)
+        return dict(resource_id=schema.dataset_id,limit=2,offset=0,fields=','.join(schema.columns.values()),
+                    filters=json.dumps({schema.columns[key]:value for key,value in conditions.items()},
+                                        ensure_ascii=False,separators=(',',':')))
+
+    def parse_identity_page(self,payload: dict,schema: DatasetSchema,*,observed_at: datetime,
+                            uen: str|None=None,legal_name: str|None=None) -> tuple[list[ACRAEnterprise],dict]:
+        conditions=self._identity_filters(schema,uen=uen,legal_name=legal_name)
+        records,stats=self._parse_datastore_page(payload,schema,conditions,limit=2,offset=0,
+                                                 observed_at=observed_at,exact_projection=True)
+        if stats['returned']>1 or stats['has_more']:
+            raise ACRAError('identity_ambiguous')
+        return records,stats
+
+    def _identity_filters(self,schema: DatasetSchema,*,uen: str|None,legal_name: str|None) -> dict[str,str]:
+        if schema.dataset_id not in {item.dataset_id for item in self.config.datasets}:
+            raise ACRAError('dataset_scope')
+        if set(schema.columns)!=set(LABELS) or len(set(schema.columns.values()))!=len(LABELS):
+            raise ACRAError('schema_changed')
+        if (uen is None)==(legal_name is None):
+            raise ValueError('One exact identity required')
+        if uen is not None:
+            if not isinstance(uen,str) or not valid_uen(uen):
+                raise ValueError('Invalid UEN format')
+            identity={'uen':uen}
+        else:
+            if (not _text(legal_name,500) or legal_name!=legal_name.strip() or not legal_name.isprintable()):
+                raise ValueError('Invalid exact legal name')
+            identity={'company_name':legal_name}
+        return {**identity,'entity_type':'Local Company','registration_status':'Live Company'}
+
+    def _parse_datastore_page(self,payload,schema,conditions,*,limit,offset,observed_at,exact_projection=False):
         try:
-            result=payload['result'];rows=result['records'];fields={f['id'] for f in result['fields']}
+            result=payload['result'];rows=result['records'];fields=[f['id'] for f in result['fields']]
             if payload.get('success') is not True or result['resource_id']!=schema.dataset_id or not isinstance(rows,list):raise ACRAError('response_format')
-            if set(schema.columns.values())-fields:raise ACRAError('schema_changed')
+            projected=set(schema.columns.values())
+            if projected-set(fields) or (exact_projection and (set(fields)!=projected or len(fields)!=len(projected))):
+                raise ACRAError('schema_changed')
             if len(rows)>limit:raise ACRAError('record_limit')
             total=result.get('total')
             if total is not None and (type(total) is not int or total<offset+len(rows)):raise ACRAError('response_format')
             records=[];stats=dict(returned=len(rows),invalid=0,personal_scope_excluded=0,inactive_excluded=0,
                 has_more=(offset+len(rows)<total) if total is not None else None,next_offset=offset+len(rows),server_total=total)
             for raw in rows:
+                if exact_projection and (not isinstance(raw,dict) or set(raw)!=projected):
+                    raise ACRAError('schema_changed')
                 if not isinstance(raw,dict):stats['invalid']+=1;continue
                 values={name:raw.get(key) for name,key in schema.columns.items()}
-                if values[side+'_ssic_code']!=code:raise ACRAError('filter_unverified')
+                if any(values.get(field)!=value for field,value in conditions.items()):
+                    raise ACRAError('filter_unverified')
                 try:
                     values={name:_text(v,500 if name=='company_name' else 1000) for name,v in values.items()}
                     uen=values['uen'];name=values['company_name'];entity=values['entity_type']

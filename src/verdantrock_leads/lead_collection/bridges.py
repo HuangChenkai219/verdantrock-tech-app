@@ -6,6 +6,7 @@ LeadView and never join these tables themselves. OSM contents remain memory-only
 from contextlib import contextmanager
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 from sqlalchemy import create_engine, select
@@ -147,7 +148,7 @@ class MapBridge:
         self.path = Path(path)
         self.field_policies = field_policies
         self.config_dir=Path(config_dir)
-        self._package=None
+        self._packages={}
 
     def records(self):
         if not allowed('osm', 'company_name', 'odbl', self.field_policies):
@@ -176,11 +177,22 @@ class MapBridge:
         return result, len(rows) > READ_CAP
 
     def _package_projection(self,record):
-        from .osm_package import OsmPackage
+        from .osm_package import OsmPackage,SG_PBF_REVIEW_DIRECTORY
         from .osm_ingress import OsmIngress
         try:
-            if self._package is None:self._package=OsmPackage(self.path.parent,config_dir=self.config_dir)
-            return OsmIngress(self.path,self._package).projection(record)
+            policy=OsmIngress.reviewed_policy_hash(self.path,record)
+            if not policy or not re.fullmatch(r'[a-f0-9]{64}',policy):return None
+            parent=self.path.resolve().parent
+            editions=parent/SG_PBF_REVIEW_DIRECTORY
+            edition=editions/policy
+            if editions.is_symlink() or edition.is_symlink() or edition.resolve()!=edition:return None
+            root=edition if edition.exists() else parent
+            if policy not in self._packages:
+                package=OsmPackage(root,config_dir=self.config_dir)
+                if package.policy_hash!=policy:return None
+                if len(self._packages)>=32:self._packages.clear()
+                self._packages[policy]=package
+            return OsmIngress(self.path,self._packages[policy]).projection(record)
         except (ValueError,OSError,sqlite3.Error):return None
 
     def view(self,record, industry, exists, assessment) -> LeadView:
@@ -203,10 +215,9 @@ class MapBridge:
             source_url=record.source_url, source_license=record.source_license,
             attribution='© OpenStreetMap contributors; ODbL 1.0', permitted_destinations=['odbl_review_only'])
         if record.metadata.get('package_sha256'):
-            from .osm_package import OsmPackage
-            from .osm_ingress import OsmIngress
             if record.metadata.get('synthetic'):
-                view=view.model_copy(update=dict(storage_scope='synthetic_test',permitted_destinations=['odbl_review_only']))
+                return view.model_copy(update=dict(storage_scope='synthetic_test',permitted_destinations=['odbl_review_only'],
+                    fields={},industries=[],geometry=None,coordinate_kind=None,source_url=None))
             # Nothing is disclosed merely because a row carries a package marker.
             try:
                 permission=self._package_projection(record)
@@ -221,4 +232,6 @@ class MapBridge:
                         persistence=dict(committed=True,partition='odbl',execution_id=permission['execution_id'],execution_ids=[permission['execution_id']],policy_hash=permission['policy_hash'],
                             input_origin='approved_real_osm_package',production_authorized=False)))
             except (ValueError,OSError,sqlite3.Error):pass
+            if 'map_api:provenance' not in view.permitted_destinations:
+                raise LeadError('rights_denied')
         return view

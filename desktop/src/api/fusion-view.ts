@@ -43,6 +43,10 @@ export function isFusionRow(value: unknown): value is FusionRow {
     && strings(value.industries) && strings(value.products) && string(value.status)
     && Object.hasOwnProperty.call(fusionStatusLabels, value.status)
     && string(value.review_status) && typeof value.can_admit === 'boolean' && nullableString(value.website)
+    && (value.registry_suggestions === undefined || Array.isArray(value.registry_suggestions)
+      && value.registry_suggestions.length <= 20 && value.registry_suggestions.every(suggestion => record(suggestion)
+        && string(suggestion.candidate_id) && string(suggestion.name) && typeof suggestion.can_review === 'boolean'
+        && ['conflict','high_confidence_candidate','needs_review'].some(level => level === suggestion.level)))
     && validScore(value.value) && validScore(value.confidence)
     && Array.isArray(value.locations) && value.locations.every(location =>
       record(location) && string(location.id) && string(location.name) && nullableString(location.region)

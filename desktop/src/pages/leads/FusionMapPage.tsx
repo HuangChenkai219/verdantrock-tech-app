@@ -8,7 +8,7 @@ import {singaporeBounds, type MapBounds} from '../../api/place-map';
 import {Drawer} from '../../components/ui/Drawer';
 import {Tag} from '../../components/ui/Tag';
 import {FormalAdmissionPanel} from '../../api/FormalLeadPanel';
-import {FusionRelationshipPanel} from '../../api/FusionRelationshipPanel';
+import {FusionPlaceRelationshipPanel, FusionRelationshipPanel} from '../../api/FusionRelationshipPanel';
 import './fusion-map.css';
 
 type FilterForm = {mode:FusionFilters['mode']; text:string; region:string; industry:string;
@@ -87,6 +87,8 @@ function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;
           id:place.place_id,label:place.place_name||'经营场所建议',
         })),...row.locations.filter(place=>place.provider==='osm').map(place=>({id:place.id,label:place.name}))]}
         onChanged={()=>{detail.refresh();onChanged();setCommit(value=>value+1);}}/>}
+      {!row.enterprise_id&&!row.synthetic&&row.registry_suggestions&&<FusionPlaceRelationshipPanel placeId={row.id}
+        suggestions={row.registry_suggestions} onChanged={()=>{detail.refresh();onChanged();}}/>}
       {row.enterprise_id && <FormalAdmissionPanel key={row.enterprise_id+':'+commit} enterpriseId={row.enterprise_id}/>}
       {row.lead_id && <Link className="btn" to={`/leads/database?lead=${encodeURIComponent(row.lead_id)}`}>查看线索及复核</Link>}
     </div>}

@@ -10,7 +10,7 @@ from ..b2b_sources.adapter import field_allowed
 from .bridges import session_at
 from .contracts import RelationshipPermission, RelationshipCommand, stable_id, fingerprint
 from .errors import LeadError, safe_boundary
-from .fusion import permitted_place
+from .fusion import permitted_place, reviewable_osm_pair
 from .cross_source import pair
 
 PROVIDER = 'lead_collection_link'
@@ -90,12 +90,7 @@ class RelationshipService:
     @staticmethod
     def _fusion_sources(observation, raw_place):
         place = permitted_place(raw_place)
-        receipt = (place.persistence or {}) if place else {}
-        if (not place or place.provider!='osm' or place.synthetic or observation.synthetic
-                or place.source_license!='ODbL-1.0' or place.storage_scope!='isolated_business'
-                or not receipt.get('committed') or receipt.get('partition')!='odbl'
-                or not receipt.get('policy_hash') or not observation.rights_revision
-                or not observation.observed_at <= datetime.now(timezone.utc) < observation.expires_at):
+        if not place or not reviewable_osm_pair(observation,place,datetime.now(timezone.utc)):
             raise LeadError('rights_denied')
         suggestion = pair(observation.view(),place)
         if not suggestion:

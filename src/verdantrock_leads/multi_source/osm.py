@@ -29,15 +29,43 @@ def overpass_query(bbox: tuple[float, float, float, float], timeout: int,
     return f"[out:json][timeout:{timeout}][maxsize:16777216];(" + "".join(selectors) + ");out meta center;"
 
 
+SG_TARGETS = (
+    ('concrete_products_manufacturer', re.compile(r'\b(?:precast|spun[- ]piles?|concrete[- ]piles?)\b', re.I)),
+    ('concrete_manufacturer', re.compile(r'\b(?:ready[- ]?mix(?:ed)?|concrete)\b', re.I)),
+    ('cement_manufacturer', re.compile(r'\bcement\b', re.I)),
+    ('mineral_materials', re.compile(r'\b(?:fly[- ]ash|slag|silica[- ]fume|mineral admixtures?)\b', re.I)),
+    ('building_materials_supplier', re.compile(r'\b(?:building[- ]materials|builders.?[- ]merchants?)\b', re.I)),
+)
+
+
+def sg_target_categories(tags, mappings):
+    categories = [m['category'] for m in mappings if m['category'] != 'manufacturer'
+                  and all(v in tags.get(k,'').split(';') for k,v in m['selector'].items())]
+    if categories:
+        return categories
+    place_signal = (tags.get('man_made') == 'works' or tags.get('industrial') is not None
+                    or tags.get('landuse') == 'industrial' or tags.get('office') == 'company'
+                    or tags.get('shop') in {'building_materials','trade','hardware'} or tags.get('craft'))
+    if not place_signal:
+        return []
+    identity = ' '.join(tags.get(key,'') for key in ('name','name:en','operator','product'))
+    for category, pattern in SG_TARGETS:
+        if pattern.search(identity):
+            return [category]
+    return []
+
+
 def adapt_osm(raw: dict, country_code: str, region: str,
-              mappings: list[dict] | None = None) -> Candidate:
+              mappings: list[dict] | None = None, *, sg_target_review=False) -> Candidate:
     tags = raw.get("tags") or {}
     kind, element_id = raw.get("type"), raw.get("id")
     if kind not in {"node", "way", "relation"} or not isinstance(element_id, int):
         raise ProviderError("osm_element_invalid")
     center = raw if kind == "node" else raw.get("center") or {}
-    categories = [item["category"] for item in mappings or load_tags()
-                  if all(v in str(tags.get(k, "")).split(";") for k,v in item["selector"].items())]
+    mappings = mappings or load_tags()
+    categories = sg_target_categories(tags,mappings) if sg_target_review else [
+        item['category'] for item in mappings
+        if all(v in str(tags.get(k,'')).split(';') for k,v in item['selector'].items())]
     name = tags.get("name") or tags.get("name:en") or tags.get("name:ms") or tags.get("operator")
     address = " ".join(str(tags[k]) for k in ("addr:housenumber", "addr:street", "addr:postcode", "addr:city") if tags.get(k)) or None
     return Candidate(source_provider="osm", source_record_id=f"{kind}/{element_id}",

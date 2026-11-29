@@ -51,3 +51,19 @@
 首次验收记录的 11 份数据库再次核对。独立本机 ODbL 库发生了有回执的实际写入，其余 10 份数据库摘要一致，包含正式企业库、CRM、Worker、管理、既有候选库和协议库。
 
 [BBBike 新加坡目录](https://download.bbbike.org/osm/bbbike/Singapore/) · [源资产校验清单](https://download.bbbike.org/osm/bbbike/Singapore/CHECKSUM.txt) · [OpenStreetMap 许可及署名](https://www.openstreetmap.org/copyright) · [Filtered Download](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [Datastore Search](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [续作机器证据](../../oss/evidence/oss_01_5_05_live/continuation.json)
+
+## 续作记录 · 2026-11-30
+
+**结项仍为 BLOCKED。** 新加坡 OSM 实际新增 2 个目标场所，累计 3 个。新包已经原 Owner 审阅并提交，独立 ODbL 库保留 2 份真实接收回执。统一 Windows R3 客户端通过原启动器进入正常模式，启动后本机 API 读回 3 个有权场所及 4 家历史登记主体。[覆盖扩展证据](../../oss/evidence/oss_01_5_05_live/coverage-expansion.json)
+
+| 事项 | 本次可核实结果 |
+| --- | --- |
+| OSM 获取和筛选 | 从原新加坡目录重新收到经发布校验值核验的 39,083,260 字节 PBF，SHA-256 与上次一致。扩展了可解释的建材业标签及有经营者的场所识别。地理范围检查前命中 9 次，其中 4 次因缺少足够场所身份排除，5 条境内合法观察折叠为 3 个稳定地点。现有样本无网站标签。所有合格地点均已纳入，无截断。发布源和项目筛选范围以外的全国覆盖未知。道路仍是已验证的 6,500 条主道路展示子集。 |
+| 实际企业身份 | 官方公共行业目录和企业官网公开页交叉支持 1 家现有登记企业的身份与实际经营地址，PBF 中未找到对应已核实的地点。主窗口支持从地图位置进入登记候选关联审阅。当前确认关联 0，应用官网补全 0，正式线索 0，SG CRM 客户 0。现有实际去向权与网站适用范围仍需补齐。 |
+| ACRA 定向及批量路线 | 编译并隔离测试单分片、固定九字段、精确名称或 UEN 的 Datastore 请求，限制返回 2 条以报告歧义。公开官方契约支持逐字段筛选及九字段投影。扩大行范围仍需相应数据权、真实响应大小及完整性证据。已读回原 Owner 批准的 B 分片原九字段数据权，追加常设执行审阅已打开。历史真实事务范围为 A、C、Others。 |
+| 正常模式与回归 | 本机调度宿主已运行，自动采集关闭，定向 Worker 空闲，后台和登录启动关闭。构建统一 R3 Windows 客户端，保留 R2 回退副本。5 个定向测试文件共 53 项通过。真实自动联合任务、实际生命周期、跨日续接、后台及重启调度仍待验证。 |
+| 跨账号接管 | 更新现行项目规则并加入单一交接记录。接管时核对本地仓库、身份、进程、任务、账本及最新验收，避免重入真实事务。原有任务和结项标准继续有效。 |
+
+本检查点的新增真实 ACRA 查询、官网补全、关联写入、正式线索和 CRM 转换均为 0。B 分片真实采集等待常设执行回执。Overture 现有配置仅覆盖原获准范围，新加坡 Places 资产及适用权利未启用。大规模九字段投影和完整文件路径仍待实际准入及容量验证。
+
+[交接记录](../../HANDOVER.md) · [OSM 来源和署名](https://www.openstreetmap.org/copyright) · [ACRA B 目录](https://data.gov.sg/datasets/d_3a3807c023c61ddfba947dc069eb53f2/view) · [官方搜索契约](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [Overture 署名要求](https://docs.overturemaps.org/attribution/)

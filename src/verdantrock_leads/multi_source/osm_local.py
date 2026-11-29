@@ -22,7 +22,7 @@ from pydantic import BaseModel,ConfigDict,Field,model_validator
 from shapely import wkt
 from shapely.geometry import box,Point
 
-from .osm import adapt_osm,load_tags
+from .osm import adapt_osm,load_tags,sg_target_categories
 from .types import SearchBatch,SearchRequest,ProviderError
 
 
@@ -121,8 +121,6 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
     mappings=load_tags(Path(tag_path) if tag_path else None)
     if target_industries:
         if not singapore:raise ValueError('sg_review_scope_required')
-        mappings=[m for m in mappings if m['category'] in {'concrete_manufacturer','concrete_products_manufacturer',
-            'cement_manufacturer','building_materials_supplier'}]
     selected=box(*req.bbox)
     if boundary_wkt: selected=selected.intersection(wkt.loads(boundary_wkt))
     if selected.is_empty or not selected.is_valid:raise ValueError('Invalid local geographic scope')
@@ -131,13 +129,20 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
         'outside_bbox':0,'unresolved_geometry':0,'invalid_records':0,'area_assembly_passes':2,
         'primitive_count_excludes_native_relation_prescan':True,'network_requests':0,'result_content_bytes':0,
         'administrative_geometry_filter_applied':bool(boundary_wkt)}
+    if target_industries:
+        metrics.update(industry_matches_before_geography=0,named_industry_matches=0,
+                       operator_industry_matches=0,website_industry_matches=0,identity_rejected=0,
+                       in_scope_valid_observations=0,duplicate_source_observations=0)
     truncated=False
     # Area assembly resolves multipolygon relations; pyosmium performs a relation
     # pre-pass. Worker RSS/deadline cover it even though primitive counts do not.
     processor=osmium.FileProcessor(path).with_locations().with_areas()
-    if names or target_industries:
+    if names:
         processor=processor.with_filter(osmium.filter.KeyFilter('name','name:en','operator'))
         metrics['primitive_count_excludes_native_name_filter']=True
+    elif target_industries:
+        processor=processor.with_filter(osmium.filter.KeyFilter('industrial','man_made','landuse','office','shop','craft'))
+        metrics['primitive_count_excludes_native_industry_prefilter']=True
     for obj in processor:
         if not obj.is_area():
             if metrics['primitive_elements_scanned']>=limits.max_scan_elements:truncated=True;break
@@ -146,11 +151,19 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
         native_tags=obj.tags
         if names and not any(_name_parts(name,'SG')[1] in names for key in ('name','name:en','operator')
             if (name:=native_tags.get(key))):continue
-        if not any(all(v in native_tags.get(k,'').split(';') for k,v in m['selector'].items()) for m in mappings):continue
+        if target_industries:
+            if not sg_target_categories(native_tags,mappings):continue
+            metrics['industry_matches_before_geography']+=1
+        elif not any(all(v in native_tags.get(k,'').split(';') for k,v in m['selector'].items()) for m in mappings):continue
         tags={str(t.k):str(t.v) for t in native_tags}
         if target_industries:
             identities=[tags[key] for key in ('name','name:en','operator') if tags.get(key)]
-            if not identities or any('@' in label or '://' in label for label in identities):continue
+            metrics['named_industry_matches']+=bool(tags.get('name') or tags.get('name:en'))
+            metrics['operator_industry_matches']+=bool(tags.get('operator'))
+            metrics['website_industry_matches']+=bool(tags.get('website') or tags.get('contact:website'))
+            if not identities or any('@' in label or '://' in label for label in identities):
+                metrics['identity_rejected']+=1
+                continue
         if len(tags)>100 or any(len(k)>200 or len(v)>2000 for k,v in tags.items()):
             metrics['invalid_records']+=1;continue
         kind=('way' if obj.from_way() else 'relation') if obj.is_area() else obj.type_str()
@@ -175,6 +188,9 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
             if geometry.is_empty or not geometry.is_valid:raise ValueError('invalid geometry')
             if key in pending:raw=pending.pop(key)
             if not geometry.intersects(selected):metrics['outside_bbox']+=1;continue
+            if target_industries:
+                metrics['in_scope_valid_observations']+=1
+                metrics['duplicate_source_observations']+=key in by_id
             if key not in by_id and len(by_id)>=req.max_records:
                 metrics['max_records_reached']=True
                 truncated=True
@@ -183,7 +199,7 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
             point=geometry.intersection(selected).representative_point()
             if kind=='node':raw.update(lon=point.x,lat=point.y)
             else:raw['center']={'lon':point.x,'lat':point.y}
-            candidate=adapt_osm(raw,req.country_code,req.region,mappings)
+            candidate=adapt_osm(raw,req.country_code,req.region,mappings,sg_target_review=target_industries)
             candidate.metadata.update(coordinate_kind='node' if kind=='node' else 'in_scope_geometry_representative_point',
                 geometry_type=geometry.geom_type,geometry_wkt=geometry.wkt,
                 element_kind=kind,object_version=raw['version'],extract_sha256=manifest.sha256,

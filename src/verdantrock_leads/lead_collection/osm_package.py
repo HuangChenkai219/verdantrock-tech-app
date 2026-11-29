@@ -15,9 +15,12 @@ from .contracts import stable_id,fingerprint
 from .provider_protocol import ProviderRecord,ProviderBatch,SourceRights
 
 TAGS={'name','name:en','operator','industrial','man_made','product','shop','addr:housenumber','addr:street','addr:postcode','addr:city','addr:country'}
+SG_REVIEW_TAGS=TAGS|{'landuse','office','craft','building','trade'}
 FIELDS={'company_name','address','industry_category'}
 ROOT=Path(__file__).resolve().parents[3]
 SG_PBF_REVIEW='sg_osm_pbf_review'
+SG_PBF_REVIEW_MAX_RECORDS=50
+SG_PBF_REVIEW_DIRECTORY='osm-reviewed-packages'
 
 
 def trial_scope(config_dir='config'):
@@ -164,11 +167,14 @@ class OsmPackage:
         if sha256(raw).hexdigest()!=p.package_sha256:raise ValueError('osm_package_hash_changed')
         data=json.loads(raw);synthetic=p.source_kind=='synthetic_test'
         if bool(data.get('synthetic',False))!=synthetic:raise ValueError('osm_synthetic_origin_mismatch')
-        if data.get('remark') or not isinstance(data.get('elements'),list) or len(data['elements'])>20:raise ValueError('osm_incomplete_or_record_limit')
+        sg_review=p.region==SG_PBF_REVIEW
+        maximum=SG_PBF_REVIEW_MAX_RECORDS if sg_review else 20
+        admissible_tags=SG_REVIEW_TAGS if sg_review else TAGS
+        if data.get('remark') or not isinstance(data.get('elements'),list) or len(data['elements'])>maximum:raise ValueError('osm_incomplete_or_record_limit')
         base=date(data.get('osm3s',{}).get('timestamp_osm_base'))
         if base>datetime.now(timezone.utc):raise ValueError('osm_future_version')
         pbf=data.get('capture',{}).get('projection')=='d13.pbf.v1'
-        if p.region==SG_PBF_REVIEW:
+        if sg_review:
             from .osm_pbf import published_singapore_pbf
             if (not pbf or not published_singapore_pbf(data['capture'].get('source_url',''))
                     or 'selection' not in data['capture']):
@@ -180,14 +186,14 @@ class OsmPackage:
         boundary=self.boundary
         w,s,e,n=p.bbox;records=[];seen={};duplicates=0
         for raw_row in data['elements']:
-            if not synthetic and (set(raw_row)-{'type','id','version','timestamp','lat','lon','center','tags'} or set(raw_row.get('tags',{}))-TAGS):raise ValueError('osm_unapproved_raw_field')
+            if not synthetic and (set(raw_row)-{'type','id','version','timestamp','lat','lon','center','tags'} or set(raw_row.get('tags',{}))-admissible_tags):raise ValueError('osm_unapproved_raw_field')
             row={k:v for k,v in raw_row.items() if k in {'type','id','version','timestamp','lat','lon','center'}}
-            row['tags']={k:v for k,v in (raw_row.get('tags') or {}).items() if k in TAGS}
+            row['tags']={k:v for k,v in (raw_row.get('tags') or {}).items() if k in admissible_tags}
             if row['tags'].get('addr:country','SG').upper()!='SG':raise ValueError('osm_country_denied')
             if type(row.get('id')) is not int or row['id']<=0 or type(row.get('version')) is not int or row['version']<=0:raise ValueError('osm_object_version_required')
             observed=date(row.get('timestamp'))
             if observed>base:raise ValueError('osm_object_newer_than_snapshot')
-            c=adapt_osm(row,'SG',p.region,self.mappings)
+            c=adapt_osm(row,'SG',p.region,self.mappings,sg_target_review=sg_review)
             if c.latitude is None or c.longitude is None or not (w<=c.longitude<=e and s<=c.latitude<=n) or not boundary.covers(Point(c.longitude,c.latitude)):raise ValueError('osm_country_scope_denied')
             if not c.taxonomy:raise ValueError('osm_industry_selector_mismatch')
             c.metadata.update(synthetic=synthetic,package_sha256=p.package_sha256,snapshot_base=base.isoformat(),source_kind=p.source_kind)

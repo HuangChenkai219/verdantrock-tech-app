@@ -65,6 +65,23 @@ def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
     assert not discovery['can_admit'] and not registry['can_admit']
 
 
+def test_place_detail_surfaces_authorized_registry_suggestions_without_confirming_them():
+    regs = [registration(synthetic=False, rights_revision='active-rights'),
+            registration('test-r', UBL), registration('expired-r', UBL, expires_at=NOW)]
+    osm = place(provider='osm', synthetic=False, source_license='ODbL-1.0', storage_scope='isolated_business',
+                persistence={'committed': True, 'partition': 'odbl', 'policy_hash': 'active-map-rights'})
+    app = application(regs, [osm])
+    detail = app.detail(osm.id)
+    [suggestion] = detail['registry_suggestions']
+    assert suggestion['candidate_id'] == 'r1'
+    assert suggestion['level'] == 'needs_review' and suggestion['can_review']
+    assert 'uen' not in suggestion and not detail['can_admit']
+    assert app.query(FusionQuery(mode='map_first'))['items'][0].get('registry_suggestions') is None
+    expired = app.clock() + timedelta(days=2)
+    app.clock = lambda: expired
+    assert app.detail(osm.id)['registry_suggestions'] == []
+
+
 def test_redaction_precedes_match_filter_and_score_and_links_expire():
     regs = [registration(),registration('retired',UBL, expires_at=NOW)]
     maps = [place(),place('blocked',fields={'company_name':'Hidden unique secret'},

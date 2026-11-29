@@ -141,6 +141,14 @@ def _visible_match(registration, place):
         level='conflict' if conflict else 'high_confidence_candidate' if corroborated else 'needs_review')
 
 
+def reviewable_osm_pair(registration, place, now):
+    receipt = place.persistence or {}
+    return bool(place.provider=='osm' and not place.synthetic and not registration.synthetic
+        and place.source_license=='ODbL-1.0' and place.storage_scope=='isolated_business'
+        and receipt.get('committed') and receipt.get('partition')=='odbl' and receipt.get('policy_hash')
+        and registration.rights_revision and registration.observed_at <= now < registration.expires_at)
+
+
 def _place_ref(place):
     return dict(provider=place.provider,id=place.id,version=place.source_version,attribution=place.attribution)
 
@@ -152,7 +160,7 @@ class FusionService:
         self.rules, self.website, self.clock = rules, website, clock
         self.admission_available = admission_available
 
-    def _read(self):
+    def _read(self, *, map_detail=None):
         now = self.clock()
         registrations, registry_partial = self.registry()
         map_unavailable = False
@@ -178,11 +186,16 @@ class FusionService:
                 if record.get('map_policy'):
                     modern_relations[place.id].append(record.get('revision',''))
         rows, trusted, claimed = [], {}, set()
+        registry_suggestions = []
         for identity, observations in by_enterprise.items():
             observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
             reg = observations[0]
             suggestions = [x for place in maps.values() if (x:=_visible_match(reg,place)) is not None]
             suggestions.sort(key=lambda x:(x['level']=='conflict',-x['scores']['candidate'],x['place_id']))
+            if (place := maps.get(map_detail)) is not None and place.synthetic==reg.synthetic:
+                if suggestion := next((x for x in suggestions if x['place_id']==map_detail),None):
+                    registry_suggestions.append((suggestion['scores']['candidate'],dict(candidate_id=reg.case_id,
+                        name=reg.name,level=suggestion['level'],can_review=reviewable_osm_pair(reg,place,now))))
             if len(suggestions) > 20:
                 map_partial = True
             incompatible = {x['place_id'] for x in suggestions if x['level']=='conflict'}
@@ -211,6 +224,10 @@ class FusionService:
                 commercial_relevance=bool(business_places and any(code in INDUSTRIES for code in reg.industries)),
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
         rows.extend(self._map_row(place,now) for place in maps.values() if place.id not in claimed)
+        if map_detail in maps and map_detail not in claimed:
+            detail=next(row for row in rows if row['id']==map_detail)
+            registry_suggestions.sort(key=lambda entry:(entry[1]['level']=='conflict',-entry[0],entry[1]['candidate_id']))
+            detail['registry_suggestions']=[value for _,value in registry_suggestions[:20]]
         partial = registry_partial or map_partial or max(len(registrations),len(locations)) > OBSERVATION_CAP
         providers = dict(registry='available' if regs else 'no_current_observations',
                          map='unavailable' if map_unavailable else 'available' if maps else 'no_current_authorized_places',
@@ -290,7 +307,7 @@ class FusionService:
             next_offset=end if end<len(rows) else None,providers=providers,ruleset=self.rules.revision)
 
     def detail(self, identity):
-        rows,_,_,_=self._read()
+        rows,_,_,_=self._read(map_detail=identity)
         result=next((row for row in rows if row['id']==identity),None)
         if result is None:
             raise LeadError('not_found')

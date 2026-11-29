@@ -33,6 +33,7 @@ Codex、DeepSeek Harness 或其他开发人员因上下文切换而：
 | `docs/architecture/ARCHITECTURE_BASELINE.md`     | 六项 Accepted ADR 及长期架构边界             | 必须遵守，不重复批准或改写           |
 | 六项 ADR 原文                  | 各项架构决策的批准范围、未决事项和变更依据   | 发生架构影响时逐项核对               |
 | `AGENTS.md`                    | 仓库级开发指令和安全要求                     | 每项 Codex 任务必须先读取            |
+| [开发交接](docs/HANDOVER.md) | 当前任务、工作区和运行检查点 | 切换账号或接管工作时复核，验收结论以原报告为准 |
 | `docs/acceptance/catalog.json` | 正式验收目录维护源                           | 验收状态以原目录及报告为准           |
 | `docs/acceptance/INDEX.md`     | 正式验收报告导航                             | 查找任务报告，不从任务编号推断通过   |
 | `docs/coverage/features.json`  | 全量业务功能覆盖矩阵的生成源                 | 功能状态应回到该数据源和原生证据核对 |

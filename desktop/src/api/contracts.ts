@@ -56,6 +56,7 @@ export interface FusionRow {
   confidence: FusionScore;
   source_observations: {provider:string; id:string; version:string|null; attribution:string}[];
   matches?: {place_id:string;place_provider:string;place_name?:string;level:string}[];
+  registry_suggestions?: {candidate_id:string;name:string;level:'conflict'|'high_confidence_candidate'|'needs_review';can_review:boolean}[];
   website: string|null;
   can_admit: boolean;
 }

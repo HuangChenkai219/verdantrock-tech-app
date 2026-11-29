@@ -1,9 +1,10 @@
 """Atomic receipts inside the existing separate ODbL store, not a second lead DB."""
-from contextlib import contextmanager
+from contextlib import closing,contextmanager
 from pathlib import Path
 from datetime import datetime,timezone
 import json,sqlite3
 from .contracts import fingerprint,stable_id
+from .osm_package import SG_PBF_REVIEW,SG_REVIEW_TAGS,TAGS
 from ..multi_source.odbl_store import ODbLStore
 from ..worker.store import protect
 
@@ -68,6 +69,31 @@ class OsmIngress:
             r=con.execute('SELECT receipt_json FROM osm_ingress_receipts WHERE execution_id=?',(execution_id,)).fetchone()
         return json.loads(r[0]) if r else None
 
+    @staticmethod
+    def reviewed_policy_hash(database,candidate):
+        """Resolve the grant bound to a committed object, never the newest grant."""
+        path=Path(database);protect(path)
+        if path.is_symlink() or not path.is_file() or path.stat().st_nlink!=1:return None
+        with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)) as con:
+            meta=dict(con.execute('SELECT key,value FROM osm_ingress_meta'))
+            if meta.get('path')!=str(path.resolve()) or meta.get('schema')!='d10.2' or meta.get('profile')!='isolated_odbl_business':
+                return None
+            row=con.execute('''SELECT l.policy_hash,a.package_hash,r.receipt_json,p.policy_json
+                FROM osm_ingress_links l
+                JOIN osm_ingress_audit a ON a.execution_id=l.execution_id AND a.policy_hash=l.policy_hash
+                JOIN osm_ingress_receipts r ON r.execution_id=l.execution_id
+                JOIN osm_ingress_policies p ON p.policy_hash=l.policy_hash
+                WHERE l.source_record_id=? AND l.source_version=? AND l.content_hash=?''',
+                (candidate.source_record_id,candidate.source_version,fingerprint(candidate.model_dump(mode='json')))).fetchone()
+        if not row:return None
+        policy,package,receipt,stored=row
+        receipt=json.loads(receipt)
+        if (package!=candidate.metadata.get('package_sha256') or fingerprint(json.loads(stored))!=policy
+            or receipt.get('committed') is not True or receipt.get('synthetic') is not False
+            or receipt.get('policy_hash')!=policy or receipt.get('package_sha256')!=package):
+            return None
+        return policy
+
     def persist(self,batch,*,execution_id,plan_id,actor,countries,guard=lambda:None,failpoint=lambda stage:None):
         if countries!=['SG']:raise ValueError('osm_country_denied')
         if not execution_id or not plan_id or not actor:raise ValueError('osm_operation_identity_required')
@@ -82,28 +108,31 @@ class OsmIngress:
             guard();counts=dict(created=0,updated=0,duplicate=batch.duplicates,skipped=0,pending_review=0,rejected=0)
             for row in batch.records:
                 candidate=row.retained_place;old=con.execute('SELECT content_json FROM osm_records WHERE source_record_id=?',(row.source_record_id,)).fetchone()
+                refreshed=False
                 if old:
-                    prior=json.loads(old[0]);prior.get('metadata',{}).pop('observation_history',None)
-                    # A package hash is a transport observation, not object content.
-                    def object_content(value):
-                        value=json.loads(json.dumps(value));m=value.get('metadata',{})
-                        for key in ('package_sha256','snapshot_base','file_provenance'):m.pop(key,None)
-                        return value
-                    if prior['source_version']==candidate.source_version and fingerprint(object_content(prior))!=fingerprint(object_content(candidate.model_dump(mode='json'))):
-                        raise ValueError('osm_same_version_content_conflict')
-                created,decision=ODbLStore.save_in_transaction(con,candidate,dict(status='pending_review',facility='unknown',sales='not_approved'),self.package.policy_hash)
+                    prior=json.loads(old[0])
+                    if prior['source_version']==candidate.source_version:
+                        replacement=candidate.model_dump(mode='json')
+                        before,after=self._compare_object(prior,replacement)
+                        if before!=after:raise ValueError('osm_same_version_content_conflict')
+                        refreshed=self._refresh_review(con,prior,candidate)
+                if refreshed:
+                    created=False;decision='review_refreshed'
+                else:
+                    created,decision=ODbLStore.save_in_transaction(con,candidate,dict(status='pending_review',facility='unknown',sales='not_approved'),self.package.policy_hash)
                 if created:counts['created']+=1
                 elif decision=='version_advanced_history_retained':counts['updated']+=1
+                elif refreshed:counts['refreshed']=counts.get('refreshed',0)+1
                 elif old and json.loads(old[0])['source_version']==candidate.source_version:counts['duplicate']+=1
                 else:counts['skipped']+=1
-                if created or decision=='version_advanced_history_retained':
+                if created or decision=='version_advanced_history_retained' or refreshed:
                     counts['pending_review']+=1
                     stored=con.execute('SELECT content_json FROM osm_records WHERE source_record_id=?',(row.source_record_id,)).fetchone()[0]
                     con.execute('INSERT INTO osm_ingress_links VALUES(?,?,?,?,?) ON CONFLICT(source_record_id) DO UPDATE SET source_version=excluded.source_version,content_hash=excluded.content_hash,policy_hash=excluded.policy_hash,execution_id=excluded.execution_id',
                         (row.source_record_id,row.source_version,fingerprint(json.loads(stored)),self.package.policy_hash,execution_id))
                 failpoint('record')
             guard();self.package.check();failpoint('before_commit')
-            changed=counts['created']+counts['updated']
+            changed=counts['created']+counts['updated']+counts.get('refreshed',0)
             receipt=dict(execution_id=execution_id,plan_id=plan_id,content_hash=digest,committed=True,ingested=bool(changed),
                 business_ingested=bool(changed and not batch.synthetic),synthetic=batch.synthetic,storage_scope=self.profile,
                 production_authorized=False,partition='odbl',counts=counts,package_sha256=self.package.policy.package_sha256,
@@ -114,6 +143,46 @@ class OsmIngress:
             con.execute('INSERT INTO osm_ingress_audit VALUES(?,?,?,?,?)',(execution_id,actor,receipt['completed_at'],self.package.policy_hash,self.package.policy.package_sha256))
             con.execute('INSERT OR IGNORE INTO osm_ingress_policies VALUES(?,?)',(self.package.policy_hash,self.package.policy.model_dump_json()))
             return receipt
+
+    def _compare_object(self,prior,replacement):
+        # Provenance bindings and industry derivations can change between captures.
+        def normalize(value):
+            value=json.loads(json.dumps(value))
+            metadata=value.get('metadata',{})
+            for key in ('package_sha256','snapshot_base','file_provenance','observation_history'):
+                metadata.pop(key,None)
+            if self.package.policy.region==SG_PBF_REVIEW:
+                for key in ('basic_category','taxonomy'):value.pop(key,None)
+            return value
+        left,right=normalize(prior),normalize(replacement)
+        if self.package.policy.region==SG_PBF_REVIEW:
+            # The original SG projection did not capture these optional raw tags.
+            # Comparable tags still have to match for the same OSM object version.
+            old_tags=left.get('metadata',{}).get('tags',{})
+            new_tags=right.get('metadata',{}).get('tags',{})
+            for key in SG_REVIEW_TAGS-TAGS:
+                if key not in old_tags or key not in new_tags:
+                    old_tags.pop(key,None);new_tags.pop(key,None)
+        return left,right
+
+    def _refresh_review(self,con,prior,candidate):
+        if self.profile!='isolated_odbl_business' or self.package.policy.region!=SG_PBF_REVIEW:
+            return False
+        old=con.execute('''SELECT l.policy_hash,l.content_hash,p.policy_json FROM osm_ingress_links l
+            JOIN osm_ingress_policies p ON p.policy_hash=l.policy_hash WHERE l.source_record_id=?''',
+            (candidate.source_record_id,)).fetchone()
+        if not old or old[0]==self.package.policy_hash or old[1]!=fingerprint(prior):return False
+        old_policy=json.loads(old[2])
+        if fingerprint(old_policy)!=old[0]:raise ValueError('osm_existing_policy_changed')
+        from .osm_package import OsmPackagePolicy
+        if self.package.policy.grant.reviewed_at<=OsmPackagePolicy.model_validate(old_policy).grant.reviewed_at:
+            return False
+        replacement=candidate.model_copy(deep=True)
+        if 'observation_history' in prior['metadata']:
+            replacement.metadata['observation_history']=prior['metadata']['observation_history']
+        con.execute('UPDATE osm_records SET content_json=?,last_seen_at=? WHERE source_record_id=?',
+            (replacement.model_dump_json(),datetime.now(timezone.utc).isoformat(),candidate.source_record_id))
+        return True
 
     def projection(self,candidate):
         """Review fields require a current, explicitly reviewed API permission."""
