@@ -117,3 +117,9 @@ D6 旧夹具改用既有显式登记行业范围，并修复离线公共过滤�
 补查历史 Overture 传输用例 `test_no_native_s3_session_retries_or_proxy_secret_logging`，该用例直接调用裸 `live_session()`，被既有 Worker Gate 以 `worker_execution_required` 拒绝。对照 `4973e37` 源码确认该拒绝早已存在。本次保留该失败用例和生产门禁，重测应使用正式 Worker 发送入口。
 
 [本轮机器证据](../../oss/evidence/oss_01_5_05_live/response-and-scale.json) · [官方过滤下载契约](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [公开样例](https://data.gov.sg/datasets/d_f74e5ee9575e98ba439bee67e8f9b097/view) · [Overture 发行索引](https://stac.overturemaps.org/2026-11-18.0/collections.parquet)
+
+### P 原登记观察人工复核
+
+复用已入库的 P 原候选和来源回执。本次没有重发该企业登记请求。原 Owner 的 `evidence_usable` 决定已持久化，复核动作、操作 ID、版本、原候选、快照和来源回执绑定均在本机核对。统一 Windows 主窗口显示一项可审阅的 OSM 地点建议且无身份冲突。已预填政府公开名录链接，等待 Owner 对地图位置与运营场所作最终确认。[政府名录](https://file.go.gov.sg/migrant-worker-dormitories.pdf) · [企业设施页面](https://pohcheong.com/plants-facilities.html)
+
+关联前，后端和主窗口读回商业价值 40/100、数据可信度 55/100。当前无已确认地点，正式线索预检返回 `commercial_evidence_missing`，P 的正式线索与 CRM 去向均未获准。企业官网仅用于人工交叉核对，未采集其页面内容入应用，未确认可自动提取及留存的授权依据。正式线索、官网字段与 CRM 均未写入，结项仍为 BLOCKED。[本轮机器证据](../../oss/evidence/oss_01_5_05_live/owner-review.json)
