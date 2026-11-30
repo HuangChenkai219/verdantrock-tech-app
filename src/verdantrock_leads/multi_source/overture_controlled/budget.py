@@ -15,6 +15,7 @@ from ...b2b_sources.models import SafeModel
 from ...lead_collection.contracts import fingerprint
 from ...lead_collection.trial_preparation import BBOX
 from ...providers import PLACE_DISCOVERY_COLUMNS
+from ...response_diagnostics import ResponseFingerprint, ResponseRejection
 from ..usage import UsageLedger,timestamp
 from ..config import Limits
 from ..types import ProviderError
@@ -186,13 +187,22 @@ class Campaign:
         except ProviderError as exc:raise TrialError('request_limit' if exc.code=='run_quota' else exc.code) from None
         return request_id,ticket
 
-    def record(self,request_id,*,received=0,http_status=None,complete=False,error=None,uncertain=False):
+    def record(self,request_id,*,received=0,http_status=None,complete=False,error=None,uncertain=False,
+               fingerprint:ResponseFingerprint|None=None,rejection:ResponseRejection|None=None):
         def update(con,status,state):
             if state['pending']!=request_id:raise TrialError('needs_reconciliation')
             call=state['calls'][-1]
             if received<0 or call['received']+received>call['credit']:raise TrialError('byte_limit')
             call['received']+=received;state['bytes_received']+=received
             if http_status is not None:call['http_status']=http_status
+            if fingerprint is not None:
+                if (not (complete or error) or fingerprint.usage_id!=call['usage_id']
+                    or fingerprint.execution_id!=self.run_id or fingerprint.http_status!=call['http_status']
+                    or fingerprint.body_bytes!=call['received'] or 'response_fingerprint' in call):
+                    raise TrialError('response_format')
+                call['response_fingerprint']=fingerprint.model_dump(mode='json')
+            if rejection is not None:
+                call['response_rejection']=rejection.model_dump(mode='json')
             if complete:
                 state['byte_charge']-=call['credit']-call['received'];state['pending']=None
                 call['status']='ok';call['finished_at']=timestamp()

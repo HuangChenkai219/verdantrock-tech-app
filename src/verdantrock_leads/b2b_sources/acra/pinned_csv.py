@@ -52,7 +52,12 @@ def _projected_rows(content, columns, maximum_bytes, maximum_rows, *, media=None
     try:
         header = next(reader, [])
         if summary is not None:
-            summary.update(header='invalid', header_columns=len(header))
+            wire_to_canonical = dict(zip(expected, COLUMNS))
+            visible = set(header) & wire_to_canonical.keys()
+            summary.update(header='invalid', header_columns=len(header),
+                           known_field_types={wire_to_canonical[name]:'str' for name in sorted(visible)},
+                           missing_fields=[column for name,column in wire_to_canonical.items() if name not in visible],
+                           unrecognized_field_count=sum(name not in wire_to_canonical for name in header))
         if (not header or not set(header).intersection(expected)
                 or any(not name for name in header) or len(set(header)) != len(header)):
             raise CsvRejected('invalid_header', 'header', line=reader.line_num or None, count=len(header))
@@ -90,8 +95,8 @@ def validate_capture_projection(content, columns, maximum_bytes, maximum_rows, *
 
 def inspect_csv_structure(content, columns, maximum_bytes, maximum_rows, **response):
     """Count only bounded, structurally readable records, without retaining values."""
-    summary = dict(encoding='not_checked', header='not_checked', header_columns=None,
-                   actual_rows=None, observed_rows=0)
+    summary = dict(encoding='not_checked', header='not_checked', header_columns=None, actual_rows=None,
+                   observed_rows=0, known_field_types={}, missing_fields=None, unrecognized_field_count=None)
     try:
         for _ in _projected_rows(content, columns, maximum_bytes, maximum_rows, summary=summary, **response):
             pass

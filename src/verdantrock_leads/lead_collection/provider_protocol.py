@@ -224,6 +224,10 @@ def _fixture_bytes(filename, digest, budget):
 def _matches(record, query):
     if record.country_code != query.country_code or record.region != query.region or record.industry != query.industry:
         return False
+    if record.provider == 'sg_acra':
+        # The projected CSV already passed the registry filter. It carries no
+        # geometry and does not participate in map keyword or location matching.
+        return record.geometry is None
     text = ' '.join(record.fields.values()).casefold()
     if any(term.casefold() in text for group in query.queries for term in group.exclusions):
         return False
@@ -233,8 +237,7 @@ def _matches(record, query):
         x, y = record.geometry['coordinates']
         w, s, e, n = query.bbox
         return w <= x <= e and s <= y <= n
-    # Registry evidence has no geometry: bbox cannot establish facility location.
-    return record.provider == 'sg_acra'
+    return False
 
 
 def run_offline_query(query: ProviderQuery | dict, fixture_id: str) -> ProviderBatch:

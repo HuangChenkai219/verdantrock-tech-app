@@ -89,6 +89,8 @@ def bridge(tmp_path,monkeypatch):
 
 @pytest.mark.parametrize('case',['candidate','zero','quota_error','unsafe_fields','bad_ssic'])
 def test_attended_run_uses_original_ledger_and_sealed_targets(bridge,monkeypatch,case):
+    from verdantrock_leads.worker import observed_acra
+
     service,store,target,rights,draft,approval,approve,hashes,_=bridge
     with pytest.raises(WorkerError,match='authorization_missing'):
         approval.stage(service)
@@ -132,6 +134,20 @@ def test_attended_run_uses_original_ledger_and_sealed_targets(bridge,monkeypatch
         return offline.request(method,url,**options)
 
     monkeypatch.setattr(requests.Session,'request',fake_http)
+    parse_structure=observed_acra.inspect_csv_structure
+
+    def structure_after_receive(raw,*args,**kwargs):
+        with store.connect() as con:
+            checkpoint=json.loads(con.execute("SELECT diagnostic_json FROM calls WHERE operation='download_file'").fetchone()[0])
+        received=checkpoint['response_received']
+        assert received['execution_id']==identity and received['usage_id']>0
+        assert received['contract_version']=='source_response_fingerprint.v1'
+        assert received['content_type']=='text/csv' and received['http_status']==200
+        assert received['body_bytes']==len(raw) and received['body_sha256']==sha256(raw).hexdigest()
+        assert 'csv_structure' not in checkpoint
+        return parse_structure(raw,*args,**kwargs)
+
+    monkeypatch.setattr(observed_acra,'inspect_csv_structure',structure_after_receive)
     execute=Worker.execute
 
     def diagnose(worker, context):
@@ -156,7 +172,8 @@ def test_attended_run_uses_original_ledger_and_sealed_targets(bridge,monkeypatch
             with store.connect() as con:
                 marker=json.loads(con.execute("SELECT diagnostic_json FROM calls WHERE operation='download_file'").fetchone()[0])
             assert marker['csv_structure']==dict(encoding='utf-8',header='matched',header_columns=9,
-                                                 actual_rows=2,observed_rows=2)
+                actual_rows=2,observed_rows=2,known_field_types={name:'str' for name in observed_acra.COLUMNS},
+                missing_fields=[],unrecognized_field_count=0)
             assert marker['rejection']==dict(stage='field_type',line=2,field='secondary_ssic_code',
                 actual_fields=9,expected_fields=9,value_shape=dict(length=8,empty=False,blank=False,
                     known_missing_marker=False,five_ascii_digits=False,anomalous_whitespace=True,
@@ -236,10 +253,13 @@ def test_csv_diagnostic_counts_only_complete_bounded_records():
     def inspect(raw):
         return inspect_csv_structure(raw,COLUMNS,2*1024*1024,20)
     assert inspect(b'\xef\xbb\xbf'+header)==dict(encoding='utf-8-bom',header='matched',
-        header_columns=9,actual_rows=0,observed_rows=0)
+        header_columns=9,actual_rows=0,observed_rows=0,known_field_types={name:'str' for name in COLUMNS},
+        missing_fields=[],unrecognized_field_count=0)
     limited=inspect(header+row*21)
     assert limited['actual_rows'] is None and limited['observed_rows']==21
     bad_header=inspect(header.replace(b'entity_name',b'unverified_name'))
     assert bad_header['header']=='projection_mismatch' and bad_header['header_columns']==9
     assert bad_header['actual_rows'] is None
+    assert bad_header['missing_fields']==['entity_name'] and bad_header['unrecognized_field_count']==1
+    assert 'unverified_name' not in json.dumps(bad_header)
     assert inspect(content+b'\xff')['encoding']=='invalid_utf8'

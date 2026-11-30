@@ -36,6 +36,7 @@ class MapSampleManifest(SafeModel):
     sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
     source_authorization_reference: str = Field(min_length=10,max_length=200,pattern=r'^[A-Za-z0-9:_ -]+$')
     regional_artifact_sha256: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
+    regional_ranges_sha256: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
     received_at: datetime
     synthetic: bool
 
@@ -54,7 +55,7 @@ def import_sample(app, file: Path, manifest: MapSampleManifest):
     """Validate the entire <=1 MiB sample before one isolated transaction."""
     app.require_write()
     manifest = verified_manifest(app, manifest)
-    if manifest.region != 'sg_west_tile8' or manifest.regional_artifact_sha256 is not None:
+    if manifest.region != 'sg_west_tile8' or manifest.regional_artifact_sha256 is not None or manifest.regional_ranges_sha256 is not None:
         raise LeadError('rights_denied')
     with Path(file).open('rb') as stream:
         raw=stream.read(MAX_BYTES+1)
@@ -92,7 +93,8 @@ def import_projection(app, raw: bytes, manifest: MapSampleManifest):
     data=json.loads(raw)
     if not isinstance(data,list) or len(data)>MAX_RECORDS:
         raise LeadError('resource_limit')
-    if (manifest.region == 'Singapore') != (manifest.regional_artifact_sha256 is not None):
+    receipts = sum(value is not None for value in (manifest.regional_artifact_sha256,manifest.regional_ranges_sha256))
+    if receipts != int(manifest.region == 'Singapore'):
         raise LeadError('invalid_input')
     records=[];seen=set()
     boundary = singapore_boundary(app.config_dir) if manifest.region == 'Singapore' else None
@@ -154,6 +156,8 @@ def import_projection(app, raw: bytes, manifest: MapSampleManifest):
                     provenance='operator_declared_asset_not_independently_verified')
                 if manifest.regional_artifact_sha256 is not None:
                     receipt['regional_artifact_sha256'] = manifest.regional_artifact_sha256
+                if manifest.regional_ranges_sha256 is not None:
+                    receipt['regional_ranges_sha256'] = manifest.regional_ranges_sha256
                 outcomes[persist(session,record,MatchResult(match_score=0,status='review',
                     evidence=[json.dumps(receipt,sort_keys=True)]),field_policies=app.overture.policies,
                     allow_merge=boundary is None)]+=1

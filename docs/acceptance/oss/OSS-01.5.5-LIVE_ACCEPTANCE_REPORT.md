@@ -101,3 +101,19 @@
 用 data.gov.sg 官方文档的非 ACRA 公开示例确认显式投影可返回空字段描述。新增兼容只接受九个空对象，且必须有非空、键集精确、各值及范围均通过校验的行作为列名证据。混合描述、额外字段和无法独立证明列名的零记录继续拒绝。真实业务结项仍为 BLOCKED。 [官方接口文档](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset)
 
 原 Owner 通过统一主窗口批准修复后的单次复测。第三次两阶段均为 HTTP 200，两份响应均有解析前完整指纹及结构检查点。实际收到九个空字段描述和一条精确九列记录。通过企业筛选、值校验、权利校验及隔离事务后，提交一份 CandidateReceipt 和一条真实登记观察，主窗口已读回。两次请求结算，费用为 0，日预算余 24，无待对账。P 增加一项真实精确身份验证，行业批次保持 4/27。43 项定向测试通过，含空字段描述的隔离候选事务另行复验通过。地点关联、网站字段留存及正式去向继续按独立证据与对应权限办理。
+
+### 共用响应留证及规模化补充验证
+
+**结项保持 BLOCKED。** `source_response_fingerprint.v1` 统一记录 HTTP 状态、规范媒体类型、字节数、完整 SHA-256、解析器与契约版本、执行和 Usage ID。JSON、过滤下载 CSV 及 Overture 分段读取采用该契约。CSV 与 JSON 已用断言验证指纹先于解码，脱敏结构只保存获准键名、类型、缺项和计数。拒绝采用固定阶段和错误码。不可证明完整的响应不生成完整指纹。首轮 P 格式失败的具体根因仍为 UNKNOWN。
+
+第四次 P 实机执行由原 Owner 单次批准，沿用现有 P 权利。HTTP 状态均为 200，响应分别为 12,872 与 1,639 字节。新版结构和完整指纹均已持久化。结算两次、费用零、没有待对账。复测确认与原观察相同，只生成本次事务回执，原候选及复核状态保留，重启后主窗口读回该候选。当前有一个 OSM 地点建议，待 Owner 检查原登记观察。官网补全、正式线索和 CRM 未发生本轮写入。
+
+Overture 官方相交资产 HEAD 声明 Range 支持并返回 732,082,173 字节总长，探测没有接收实体正文。稀疏范围读取复用预算、ETag、PyArrow 嵌套列、安全统计裁剪和 Shapely，独立计量实际 HTTP 实体字节与输出字节，并采样进程 RSS。隔离测试证明能跳过域外组及联系人页。真实新加坡 Places 范围及字段权利仍待 Owner 核准，实时 Worker 发送入口仍待接线。本轮没有接收跨境原片或新加坡 Places 正文。
+
+data.gov.sg 官方公开非 ACRA 样例经 Initiate、Poll、GET 实测。无行过滤、仅指定列返回 66 行和 335 字节，同列两个不同 `EQ` 返回表头和 0 行。该实证支持继续评估九字段宽投影和本地多行业筛选，不能据此推断 ACRA 全量完整性、真实体积或许可。宽投影已有容量受限的本地流式校验，实际 ACRA 宽范围接收权、响应上限和完整性仍待验证。真实行业范围仍为 4/27。
+
+D6 旧夹具改用既有显式登记行业范围，并修复离线公共过滤器误以地图关键词排除已筛选 ACRA 数据的问题。原两项正式线索 HTTP 路由用例在受限 Windows 沙箱的 Python 回环 socketpair 初始化前停滞。在正常本机回环权限下原断言通过。定向回归按不同测试文件分组统计为 40、16、7 项，共 63 项。
+
+补查历史 Overture 传输用例 `test_no_native_s3_session_retries_or_proxy_secret_logging`，该用例直接调用裸 `live_session()`，被既有 Worker Gate 以 `worker_execution_required` 拒绝。对照 `4973e37` 源码确认该拒绝早已存在。本次保留该失败用例和生产门禁，重测应使用正式 Worker 发送入口。
+
+[本轮机器证据](../../oss/evidence/oss_01_5_05_live/response-and-scale.json) · [官方过滤下载契约](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [公开样例](https://data.gov.sg/datasets/d_f74e5ee9575e98ba439bee67e8f9b097/view) · [Overture 发行索引](https://stac.overturemaps.org/2026-11-18.0/collections.parquet)

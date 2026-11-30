@@ -12,12 +12,12 @@
 | --- | --- |
 | 项目与身份 | `D:\Thoma\Codex files\verdantrock-tech-app`，GitHub `HuangChenkai219/verdantrock-tech-app`，继续使用原有 Windows 主窗口、Owner、Worker Authority 和账本。 |
 | 已验证 Git 基线 | 本次开发从 `main` 的 `a8563f263bf23be58530a37497535cd573433c19` 开始。当前交接对应 `git log -1 -- docs/HANDOVER.md`。接管时核对 `git status --short`、`git log -1` 与远程引用。 |
-| 工作区变更 | `8309446` 保存正常启动规则、ACRA 多行业授权和调度、Overture 区域导入和网站字段控制。R5 检查点接通 P 精确核验，跟踪清单由当前检查点的 Git 差异确认。原未跟踪历史资料留在工作区。 |
+| 工作区变更 | 本轮起点 `4973e37`。追加共用响应留证、P 重复结果处理、Overture 区域分段读取、ACRA 宽投影本地流式筛选和 D6 离线适配修复。当前检查点以 `git log -1 -- docs/HANDOVER.md` 为准。原未跟踪历史资料留在工作区。 |
 | Windows | 装配版本 `oss-01.5.5-live-r5`，原 Owner 已进入 `DEV_LOCAL_NORMAL`。R4 回退副本可用。[Windows 配置](../config/windows_dev.json) 记录当前指纹。调度宿主运行，自动采集、后台及登录启动关闭。 |
-| 地图实际状态 | 原 OSM 三场所和两份接收回执仍可读。核实 Overture 新版本真实资产索引，覆盖新加坡的唯一分片仍包含跨境范围。区域 Parquet 导入已隔离验证，真实 Places 内容接收和新增场所均为 0。 |
-| ACRA 实际状态 | A、B、C、Others 的主要 SSIC 23951 权利及常设执行继续有效。P 主要 SSIC 43904 权利已生效，第三次定向核验成功提交一条真实登记观察，主窗口读回。累计结算 6 次请求，日预算剩 24，无待对账。行业批次真实覆盖为 4/27，宽行请求为 0。[P 核验证据](oss/evidence/oss_01_5_05_live/p-exact-lookup.json) |
-| 本轮测试 | 证据链和响应兼容 Python 43 项通过。空字段描述隔离候选事务另行复验通过。前一检查点 Rust 56 项、Vite 和 R5 Windows EXE 构建通过。批次、地图、官网见 [既有机器证据](oss/evidence/oss_01_5_05_live/identity-and-scale.json)。 |
-| 业务阻塞 | 3 个场所尚无已确认企业关联。P 已接通原生权利审阅、专用 Worker 及隔离候选回执，实际进度见 P 核验证据。官网访问及字段留存需适用依据。应用官网补全、正式线索和 CRM 均为 0。 |
+| 地图实际状态 | OSM 三处仍可读。Overture 实际 HEAD 证实官方相交资产声明支持 Range，未接收 Places 正文。本机稀疏读取、物理列投影与地域裁剪已通过隔离测试。真实业务接收待确切区域读取权及带账本的 Worker 接线。 |
+| ACRA 实际状态 | 原常设范围继续有效。P 第四次定向核验结算 2 次且费用为零，生成重复记录的本次回执，唯一候选保留并于重启后读回。UTC 日账本占用 8，余额 22，无待对账。行业批次仍为 4/27，新增 ACRA 宽投影实际请求为 0。[本轮诊断与规模化证据](oss/evidence/oss_01_5_05_live/response-and-scale.json) |
+| 本轮测试 | 响应、P 查询、Overture 区域、宽投影与 D6 组 40 项，CSV/隔离候选组 16 项，正常 Windows 回环正式线索组 7 项。 |
+| 业务阻塞 | P 原候选待原 Owner 完成人工复核。本机融合投影有一项候选地点建议，正式关联尚未提交。第三方官网 Worker 授权及字段留存需适用依据。正式线索和 CRM 尚无本轮写入。 |
 
 ## 接管顺序
 

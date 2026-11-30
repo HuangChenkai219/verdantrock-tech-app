@@ -5,6 +5,7 @@ return zero padding, so Arrow's initial footer read cannot fetch unrelated colum
 No Arrow filesystem, S3 URI, prefetcher or native remote reader is constructed.
 """
 import io
+from math import isfinite
 import struct
 from hashlib import sha256
 import re
@@ -29,7 +30,9 @@ class RangeFile(io.RawIOBase):
         start=self.size-8-footer_size
         footer=self._fetch(start,self.size-8)
         if sha256(footer).hexdigest()!=expected:raise TrialError('asset_changed')
-        self.intervals=[(0,4),(start,self.size)]
+        self.footer_start=start
+        self.header_intervals=[(0,4),(start,self.size)]
+        self.intervals=self.header_intervals
 
     def _fetch(self,start,end):
         for offset,data in self.cache:
@@ -67,16 +70,20 @@ class RangeFile(io.RawIOBase):
     def readinto(self,buffer):
         data=self.read(len(buffer));buffer[:len(data)]=data;return len(data)
 
-    def select_group(self,metadata,index,remaining_decoded,remaining_scan):
+    def select_group(self,metadata,index,remaining_decoded,remaining_scan,*,physical_columns=None):
         rowgroup=metadata.row_group(index)
         if rowgroup.num_rows>remaining_scan:raise TrialError('scan_limit')
         intervals=[];upper=0
         for i in range(rowgroup.num_columns):
             column=rowgroup.column(i)
-            if column.path_in_schema.split('.')[0] not in PLACE_DISCOVERY_COLUMNS:continue
-            start=min(x for x in (column.dictionary_page_offset,column.data_page_offset) if x is not None and x>=4)
+            if physical_columns is None:
+                if column.path_in_schema.split('.')[0] not in PLACE_DISCOVERY_COLUMNS:continue
+            elif column.path_in_schema not in physical_columns:continue
+            offsets=[value for value in (column.dictionary_page_offset,column.data_page_offset) if value is not None and value>=4]
+            if column.file_path or not offsets:raise TrialError('schema_incompatible')
+            start=min(offsets)
             length=column.total_compressed_size
-            if length<=0 or start+length>self.size-8:raise TrialError('schema_incompatible')
+            if length<=0 or start+length>self.footer_start:raise TrialError('schema_incompatible')
             # Pessimistic expansion bound, including repeated dictionary values.
             # Reject an unprovable group before decoding; never treat compressed
             # or uncompressed Parquet size alone as Arrow allocation size.
@@ -94,6 +101,16 @@ class RangeFile(io.RawIOBase):
         self.intervals=sorted(set(self.intervals+intervals))
         return upper
 
+    def release_group(self):
+        """Discard served chunk bytes between regional batches. Retain only pinned metadata."""
+        metadata=[]
+        for start,end in self.header_intervals:
+            for offset,chunk in self.cache:
+                left,right=max(start,offset),min(end,offset+len(chunk))
+                if left<right:metadata.append((left,chunk[left-offset:right-offset]))
+        self.cache=metadata
+        self.intervals=self.header_intervals
+
 
 def groups_in_bbox(metadata,bbox):
     """Only prune with complete, trustworthy numeric statistics; otherwise unknown."""
@@ -105,7 +122,10 @@ def groups_in_bbox(metadata,bbox):
             if column.path_in_schema in {'bbox.xmin','bbox.xmax','bbox.ymin','bbox.ymax'}:
                 stats=column.statistics
                 if stats and stats.has_min_max:
-                    bounds[column.path_in_schema]=(stats.min,stats.max)
+                    minimum,maximum=stats.min,stats.max
+                    if (type(minimum) in (int,float) and type(maximum) in (int,float)
+                        and isfinite(minimum) and isfinite(maximum) and minimum<=maximum):
+                        bounds[column.path_in_schema]=(minimum,maximum)
         if len(bounds)==4 and (bounds['bbox.xmin'][0]>e or bounds['bbox.xmax'][1]<w
             or bounds['bbox.ymin'][0]>n or bounds['bbox.ymax'][1]<s):continue
         yield index

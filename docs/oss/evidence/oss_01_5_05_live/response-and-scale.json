@@ -1,0 +1,48 @@
+{
+  "task": "OSS-01.5.5-LIVE",
+  "status": "BLOCKED",
+  "first_p_failure_root_cause": "UNKNOWN",
+  "shared_response_contract": "source_response_fingerprint.v1",
+  "p_explicit_retest": {
+    "owner_approved": true,
+    "existing_rights_reused": true,
+    "status": "completed",
+    "settled_requests": 2,
+    "http_statuses": [200, 200],
+    "response_bytes": [12872, 1639],
+    "complete_fingerprints": 2,
+    "sanitized_structures": 2,
+    "candidate_receipt_committed": true,
+    "validated_rows": 1,
+    "new_candidates": 0,
+    "duplicate_rows": 1,
+    "native_restart_readback": true,
+    "owner_candidate_review": "pending",
+    "cost_microusd": 0,
+    "daily_remaining": 22,
+    "unreconciled": false
+  },
+  "overture": {
+    "release": "2026-11-18.0",
+    "catalog_fragment_bytes": 732082173,
+    "head_status": 200,
+    "head_accept_ranges": "bytes",
+    "actual_entity_body_bytes": 0,
+    "actual_business_candidates": 0,
+    "actual_processing_elapsed_seconds": null,
+    "actual_peak_rss_bytes": null,
+    "controlled_range_fixture_passed": true
+  },
+  "acra_scale": {
+    "live_industry_shards": 4,
+    "registered_shards": 27,
+    "live_wide_acra_requests": 0,
+    "public_non_acra_sample": {
+      "column_only": {"http_statuses": [201, 201, 200], "rows": 66, "bytes": 335},
+      "two_distinct_eq_on_one_field": {"http_statuses": [201, 201, 200], "rows": 0, "bytes": 5}
+    }
+  },
+  "checks": {"diagnostics_and_scale": 40, "isolated_candidate_and_csv_worker": 16, "formal_leads_with_loopback": 7,
+    "legacy_overture_suite_passed": 31, "legacy_overture_suite_failed": 1,
+    "legacy_overture_direct_session_reproduced_failure": "worker_execution_required"}
+}

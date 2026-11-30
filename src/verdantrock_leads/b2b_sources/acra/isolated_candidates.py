@@ -221,9 +221,9 @@ class CandidateStore:
             source_url=f'https://data.gov.sg/datasets/{scope.dataset.dataset_id}/view',
             licence_url=revision.rights.grant.license_url, raw_file_retained=False,
             candidate_count=len(rows), received_at=timestamp(now), committed=True, retention=retention)
-        return self._commit_observations(context, record, rows, track_matches=True)
+        return self._commit_observations(context, record, rows, track_matches=True, stage_duplicates=False)
 
-    def _commit_observations(self, context, record, rows, *, track_matches):
+    def _commit_observations(self, context, record, rows, *, track_matches, stage_duplicates=True):
         """Commit a validated source projection with the existing worker-first lock order."""
         from ...worker.contracts import WorkerError
 
@@ -247,7 +247,7 @@ class CandidateStore:
                 if self.installed(target)!=authority:raise WorkerError('unsafe_resume')
                 matches={}
                 if track_matches:
-                    matches = {row['uen']: self._observe_match(target,row,record) for row in rows}
+                    matches = {row['uen']: self._observe_match(target,row,record,same_rights=not stage_duplicates) for row in rows}
                     record['quality'] = dict(new=sum(v=='new' for v in matches.values()),
                                              duplicate=sum(v=='duplicate' for v in matches.values()),
                                              conflict=sum(v=='conflict' for v in matches.values()),
@@ -255,7 +255,10 @@ class CandidateStore:
                 record['receipt_id']=self._receipt_id(record)
                 target.execute('INSERT INTO acra_c_candidate_receipts VALUES(?,?,?,?)',
                                (execution,record['receipt_id'],record['binding_sha256'],json_text(record)))
-                for row in rows:self._stage(target, record, row, matches.get(row['uen']))
+                for row in rows:
+                    match=matches.get(row['uen'])
+                    if stage_duplicates or match!='duplicate':
+                        self._stage(target,record,row,match)
                 service._checked(worker,execution,context.token)
                 self._check_revision(record['rights_grant_revision'])
                 if timestamp(service.clock())>=min(record['retention'].values()):raise CandidateError('candidate_expired',410)
@@ -267,7 +270,7 @@ class CandidateStore:
             if receipt[key]!=snapshot[key]:raise CandidateError('candidate_execution_conflict')
         if receipt['source_receipt_id']!=source['receipt_id']:raise CandidateError('candidate_execution_conflict')
 
-    def _observe_match(self, con, fields, receipt):
+    def _observe_match(self, con, fields, receipt, *, same_rights=False):
         candidate=con.execute('SELECT id FROM acra_candidates WHERE uen=?',(fields['uen'],)).fetchone()
         if not candidate:
             return 'new'
@@ -277,6 +280,8 @@ class CandidateStore:
             WHERE c.candidate_id=? AND c.content_expires_at>?
             ORDER BY c.received_at DESC,c.id""",(candidate[0],receipt['received_at']))
         for row in prior:
+            if same_rights and row[1]!=receipt['rights_grant_revision']:
+                continue
             try:
                 self._check_revision(row[1])
             except CandidateError:

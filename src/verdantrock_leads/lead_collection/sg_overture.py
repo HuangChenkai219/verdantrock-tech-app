@@ -2,14 +2,17 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 import re
 import stat
 import struct
+from time import perf_counter
 
+import psutil
 import pyarrow as pa
 import pyarrow.parquet as pq
-from pydantic import Field
+from pydantic import Field, model_validator
 from shapely import from_wkb
 from shapely.errors import GEOSException
 from shapely.geometry import box
@@ -17,9 +20,12 @@ from shapely.geometry import box
 from ..b2b_sources.models import SafeModel
 from ..classifier import classify
 from ..config import load_config
+from ..multi_source.overture_controlled import TrialError
+from ..multi_source.overture_controlled.http import ControlledHTTP
 from ..multi_source.overture_controlled.local_locator import VerifiedRegionalParquet, official_places_url
-from ..multi_source.overture_controlled.parquet import groups_in_bbox
+from ..multi_source.overture_controlled.parquet import RangeFile, groups_in_bbox
 from ..providers import PLACE_DISCOVERY_COLUMNS, adapt_overture
+from .contracts import fingerprint
 from .errors import LeadError
 from .map_sample import MAX_BYTES, MAX_RECORDS, MapSampleManifest, import_projection, singapore_boundary
 from .overture_bridge import LICENSE
@@ -31,6 +37,16 @@ REVIEWED_FIELDS = {'company_name', 'address', 'industry_category'}
 SOURCE_FIELDS = ('dataset', 'license', 'property', 'record_id', 'update_time')
 INDEX_COLUMNS = ('id', 'collection', 'type', 'bbox', 'num_rows', 'num_row_groups',
                  'assets.aws.href', 'assets.aws.file:size')
+REQUIRED_LEAVES = frozenset({
+    'id','version','geometry','names.primary','taxonomy.primary','addresses.list.element.country',
+    'sources.list.element.property','sources.list.element.dataset','sources.list.element.license',
+    'bbox.xmin','bbox.ymin','bbox.xmax','bbox.ymax',
+})
+OPTIONAL_LEAVES = frozenset({
+    'basic_category','operating_status','addresses.list.element.freeform','addresses.list.element.locality',
+    'taxonomy.hierarchy.list.element','taxonomy.alternates.list.element',
+    'sources.list.element.record_id','sources.list.element.update_time',
+})
 
 
 class RegionalPlacesAsset(VerifiedRegionalParquet):
@@ -46,6 +62,38 @@ class PlacesLimits(SafeModel):
     max_rows_examined: int = Field(default=250_000, ge=1, le=1_000_000)
     max_decoded_bytes: int = Field(default=64 * MIB, ge=1, le=256 * MIB)
     max_records: int = Field(default=MAX_RECORDS, ge=1, le=MAX_RECORDS)
+
+
+class RegionalPlacesRangeScope(SafeModel):
+    """Bound to one official asset, one current grant and one approved Singapore window."""
+
+    release: str = Field(pattern=r'^\d{4}-\d{2}-\d{2}\.\d+$')
+    official_url: str
+    expected_size: int = Field(ge=12, le=2**40)
+    etag: str = Field(pattern=r'^"[A-Za-z0-9-]{1,100}"$')
+    country_code: str = 'SG'
+    region_bbox: tuple[float, float, float, float]
+    source_authorization_reference: str = Field(min_length=10, max_length=200, pattern=r'^[A-Za-z0-9:_ -]+$')
+    received_at: datetime
+    synthetic: bool
+
+    @model_validator(mode='after')
+    def validate_scope(self):
+        w,s,e,n=self.region_bbox
+        if (self.country_code!='SG' or not official_places_url(self.official_url,self.release)
+            or not all(isfinite(value) for value in self.region_bbox)
+            or not (-180<=w<e<=180 and -90<=s<n<=90) or self.received_at.utcoffset() is None):
+            raise ValueError('invalid_regional_scope')
+        return self
+
+    @property
+    def transport_asset(self):
+        return {'url':self.official_url,'size':self.expected_size,'etag':self.etag}
+
+    @property
+    def scope_hash(self):
+        return fingerprint(self.model_dump(mode='json',exclude={'received_at'})|{
+            'columns':sorted(REQUIRED_LEAVES|OPTIONAL_LEAVES),'format':'sg_places_ranges.v1'})
 
 
 def locate_sg_places_assets(file: Path, release: str, *, config_dir='config'):
@@ -190,8 +238,9 @@ def _project(row, boundary):
     return row, None
 
 
-def _collect(reader, boundary, asset, limits, config):
+def _collect(reader, boundary, asset, limits, config, *, columns=COLUMNS, remote=None):
     rows = {}
+    process=psutil.Process() if remote else None
     statistics = dict(row_groups=0, rows_examined=0, decoded_bytes=0, rejections={}, duplicate_places=0)
     for index in groups_in_bbox(reader.metadata, boundary.bounds):
         group = reader.metadata.row_group(index)
@@ -200,12 +249,17 @@ def _collect(reader, boundary, asset, limits, config):
         projected_bytes = sum(
             column.total_uncompressed_size for column in (
                 group.column(column_index) for column_index in range(group.num_columns)
-            ) if column.path_in_schema.split('.', 1)[0] in COLUMNS
+            ) if (column.path_in_schema in columns if remote else column.path_in_schema.split('.', 1)[0] in columns)
         )
         if statistics['decoded_bytes'] + projected_bytes > limits.max_decoded_bytes:
             raise LeadError('resource_limit')
         statistics['row_groups'] += 1
-        for batch in reader.iter_batches(row_groups=[index], columns=COLUMNS, batch_size=128, use_threads=False):
+        if remote:
+            remote.select_group(reader.metadata,index,limits.max_decoded_bytes-statistics['decoded_bytes'],
+                                limits.max_rows_examined-statistics['rows_examined'],physical_columns=columns)
+        for batch in reader.iter_batches(row_groups=[index], columns=columns, batch_size=128, use_threads=False):
+            if process:
+                statistics['peak_sampled_rss_bytes']=max(statistics.get('peak_sampled_rss_bytes',0),process.memory_info().rss)
             statistics['rows_examined'] += batch.num_rows
             statistics['decoded_bytes'] += batch.nbytes
             if statistics['decoded_bytes'] > limits.max_decoded_bytes:
@@ -230,7 +284,91 @@ def _collect(reader, boundary, asset, limits, config):
                 if len(rows) >= limits.max_records:
                     raise LeadError('resource_limit')
                 rows[key] = row
+        if remote:
+            remote.release_group()
     return rows, statistics
+
+
+def _regional_columns(reader):
+    if not reader.metadata.num_row_groups or reader.metadata.num_columns > 512 or reader.metadata.num_row_groups > 4096:
+        raise LeadError('invalid_input')
+    if any('.' in name for name in reader.schema_arrow.names) or set(reader.schema_arrow.metadata or ())- {b'geo',b'ARROW:schema'}:
+        raise LeadError('rights_denied')
+    selected=set()
+    for index in range(reader.metadata.num_row_groups):
+        group=reader.metadata.row_group(index)
+        columns=[group.column(i) for i in range(group.num_columns)]
+        for column in columns:
+            if column.file_path:
+                raise LeadError('invalid_input')
+            if column.path_in_schema in REQUIRED_LEAVES|OPTIONAL_LEAVES:
+                selected.add(column.path_in_schema)
+            elif column.statistics is not None:
+                raise LeadError('rights_denied')
+    if not REQUIRED_LEAVES<=selected:
+        raise LeadError('invalid_input')
+    return sorted(selected)
+
+
+def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRangeScope, *,limits:PlacesLimits|None=None):
+    """Commit only a Singapore projection read under an existing controlled campaign."""
+    app.require_write()
+    scope=RegionalPlacesRangeScope.model_validate(scope.model_dump())
+    limits=PlacesLimits.model_validate(limits.model_dump()) if limits else PlacesLimits()
+    _require_permission(app,scope)
+    campaign=http.campaign
+    campaign.check_approval(campaign.approval)
+    before=campaign.snapshot()['state']
+    if (campaign.approval.synthetic!=scope.synthetic or before.get('regional_scope_sha256')!=scope.scope_hash
+        or before.get('assets')!=[scope.transport_asset] or before.get('release')!=scope.release):
+        raise LeadError('rights_denied')
+    local_boundary=singapore_boundary(app.config_dir)
+    w,s,e,n=scope.region_bbox
+    # Epsilon is unnecessary because the same audited boundary defines the bounds.
+    west,south,east,north=local_boundary.bounds
+    if w<west or s<south or e>east or n>north:
+        raise LeadError('rights_denied')
+    boundary=local_boundary.intersection(box(*scope.region_bbox))
+    if boundary.is_empty or boundary.area<=0:
+        raise LeadError('invalid_input')
+    started=perf_counter()
+    process=psutil.Process()
+    initial_rss=process.memory_info().rss
+    try:
+        with RangeFile(http,scope.transport_asset) as stream:
+            with pq.ParquetFile(stream,pre_buffer=False,memory_map=False,buffer_size=0,
+                    thrift_string_size_limit=4*MIB,thrift_container_size_limit=100_000) as reader:
+                _verify_schema(reader)
+                columns=_regional_columns(reader)
+                records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),columns=columns,remote=stream)
+    except TrialError as exc:
+        raise LeadError('resource_limit' if exc.code in {'request_limit','row_group_too_large','scan_limit','byte_limit'}
+                        else 'invalid_input') from None
+    except (pa.ArrowException,AttributeError,TypeError,KeyError,ValueError,struct.error):
+        raise LeadError('invalid_input') from None
+    after=campaign.snapshot()['state']
+    calls=after['calls'][len(before['calls']):]
+    # The digest represents the observed requests and their complete individual
+    # response fingerprints, not a whole-file or regional artifact digest.
+    ranges=[{'range':call['requested_range'],'response':call.get('response_fingerprint')} for call in calls]
+    if not ranges or any(not item['response'] or item['response']['body_state']!='complete' for item in ranges):
+        raise LeadError('invalid_input')
+    received=after['bytes_received']-before['bytes_received']
+    batch=json.dumps(list(records.values()),ensure_ascii=False,separators=(',',':')).encode('utf-8')
+    if len(batch)>MAX_BYTES:
+        raise LeadError('resource_limit')
+    receipt=fingerprint(dict(scope=scope.scope_hash,ranges=ranges))
+    manifest=MapSampleManifest(region='Singapore',source_version=scope.release,source_url=scope.official_url,
+        sha256=sha256(batch).hexdigest(),source_authorization_reference=scope.source_authorization_reference,
+        regional_ranges_sha256=receipt,received_at=scope.received_at,synthetic=scope.synthetic)
+    _require_permission(app,scope)
+    result=import_projection(app,batch,manifest)
+    return dict(result,network_requests=0 if scope.synthetic else len(calls),controlled_range_requests=len(calls),
+        observed_entity_bytes=received,actual_network_entity_bytes=0 if scope.synthetic else received,
+        published_asset_bytes=scope.expected_size,projection_bytes=len(batch),regional_ranges_sha256=receipt,
+        elapsed_seconds=perf_counter()-started,initial_rss_bytes=initial_rss,
+        peak_sampled_rss_bytes=max(initial_rss,statistics.pop('peak_sampled_rss_bytes',0),process.memory_info().rss),
+        statistics=statistics)
 
 
 def import_sg_parquet(app, file: Path, asset: RegionalPlacesAsset, *, limits: PlacesLimits | None = None):

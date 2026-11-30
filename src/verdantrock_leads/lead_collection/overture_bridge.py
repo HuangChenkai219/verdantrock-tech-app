@@ -173,6 +173,8 @@ class OvertureMapBridge:
                     provenance='operator_declared_asset_not_independently_verified')
                 if re.fullmatch('[a-f0-9]{64}',str(receipt.get('regional_artifact_sha256',''))):
                     field['regional_artifact_sha256'] = receipt['regional_artifact_sha256']
+                if re.fullmatch('[a-f0-9]{64}',str(receipt.get('regional_ranges_sha256',''))):
+                    field['regional_ranges_sha256'] = receipt['regional_ranges_sha256']
         return LeadView(id=stable_id('map_place','overture',source.source_record_id),kind='map_place',
             provider='overture',source_record_id=source.source_record_id,source_version=source.source_version,
             country_code=company.country_code,region=location.region,fields=values,industries=industries,

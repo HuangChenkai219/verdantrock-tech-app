@@ -64,3 +64,13 @@ def test_p_lookup_commits_real_isolated_candidate_transaction(bridge, monkeypatc
         assert detail['candidate_receipt']['raw_file_status']=='not_retained'
         assert detail['evidence']['response_sha256']==receipt['response_sha256']
     assert not Worker(service).run_once(execution_id=execution)
+    if matched:
+        approval.update(operation_id=str(uuid4()), issued_at=service.clock().isoformat(),
+            valid_until=(service.clock()+timedelta(minutes=10)).isoformat())
+        bodies=iter([json.dumps(metadata).encode(),json.dumps(data).encode()])
+        additional=worker.stage_identity(service,scope,registry,load_acra('config'),approval,verify_owner,sealed.accept_identity)
+        assert Worker(service,lease_seconds=90).run_once(execution_id=additional)
+        state=service.run(additional)
+        assert state['status']=='completed',state['error_code']
+        assert sealed.receipt(additional)['quality']['duplicate']==1
+        assert [item['id'] for item in sealed.list(shard='P')['items']]==[candidates[0]['id']]

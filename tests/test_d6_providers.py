@@ -61,7 +61,9 @@ def test_budget_excess_fails_without_partial_batch():
 
 def test_acra_filtered_csv_adapter_retains_registry_scope_and_synthetic_flag():
     from verdantrock_leads.lead_collection.provider_protocol import run_offline_query
-    result = run_offline_query(query('sg_acra', purposes=['registry_identity']), 'd6.sg.acra.v1')
+    # The ACRA fixture uses a projected registry filter, without map keywords.
+    result = run_offline_query(query('sg_acra', purposes=['registry_identity'], queries=[]), 'd6.sg.acra.v1')
+    assert result.strategy == 'projected_filtered_csv' and result.network_requests == 0
     assert len(result.records) == 1
     row = result.records[0]
     assert row.kind == 'registry_candidate' and row.synthetic

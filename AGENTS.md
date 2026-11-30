@@ -33,6 +33,8 @@
 
 官方咨询为可选证据补充，已明确的公开许可可直接作为审批参考。影响合法使用、额度准入或业务安全的未知项维持适用限制。咨询发送由负责人独立决定。
 
+新增真实响应解析路径复用 `ResponseFingerprint` 与 `ResponseRejection`，在现有请求账本或接收检查点绑定执行、请求、HTTP 响应和解析器版本。完整响应先落盘指纹再解码，分段响应只标识实际接收的分段。结构证据只记录获准列名、类型、数量和稳定拒绝原因。原始响应留存独立执行来源权利、现行加密和到期清理规则。无可靠历史证据时保持 UNKNOWN。
+
 ## 跨账号开发与交接
 
 - 个人账号、Business 账号及后续接手会话共用 `D:\Thoma\Codex files\verdantrock-tech-app` 和现有 GitHub 仓库。ChatGPT 与 Codex 的账号切换独立于软件内 Owner。沿用原项目、数据库、Owner、Worker Authority、账本、来源权利和历史任务。

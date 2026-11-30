@@ -17,6 +17,7 @@ from ..b2b_sources.acra.pinned_csv import CsvRejected
 from ..b2b_sources.acra.rights_revisions import RightsError
 from ..lead_collection.contracts import fingerprint, stable_id
 from ..multi_source.types import ProviderError
+from ..response_diagnostics import ResponseFingerprint, ResponseRejection
 from .acra_quota import AcraCQuota, IDENTITY_OPERATIONS, note_source_cooldown, require_source_available
 from .acra_retry import parse_retry_after
 from .collection_live import LiveCollectionScope, _spec, collection_terms, policy, standing_datasets
@@ -29,6 +30,7 @@ from .store import protect
 
 PREFIX = 'acra_identity_once_'
 MODE = 'acra_datastore_exact_identity_v1'
+PARSERS = {'acra_metadata':'acra_observed_metadata.v1', 'acra_datastore_identity':'acra_identity_projection.v2'}
 METADATA = 'https://api-production.data.gov.sg/v2/public/api/datasets/{dataset}/metadata'
 
 
@@ -84,7 +86,8 @@ def verify_identity_proof(context, evidence):
             usage = evidence.get(usage_key)
             received = response_checkpoint(con, execution, usage, 'received')
             structure = response_checkpoint(con, execution, usage, 'structure')
-            if (not received or received['body_state'] != 'complete' or received['http_status'] != 200
+            if (not received or received.get('execution_id') != execution or received.get('usage_id') != usage
+                    or received['body_state'] != 'complete' or received['http_status'] != 200
                     or received['body_sha256'] != evidence.get(sha_key) or not structure or not structure['json_object']):
                 raise WorkerError('unsafe_resume')
     if (not run['external_pending'] or not str(run['authorization_id']).startswith(PREFIX)
@@ -202,18 +205,17 @@ class IdentityLookup:
                 con.execute("UPDATE worker_provider_calls SET status='network_error' WHERE usage_id=?", (usage,))
             raise WorkerError('unsafe_resume') from None
         media = next((value for name,value in headers.items() if name.lower() == 'content-type'), '')
-        json_media = media.partition(';')[0].strip().lower() == 'application/json'
-        self.checkpoint_response(context, usage, 'received', {
-            'http_status':status, 'body_state':body_state, 'json_media_type':json_media,
-            'body_bytes':len(raw) if raw is not None else None,
-            'body_sha256':sha256(raw).hexdigest() if raw is not None else None,
-        })
+        received = ResponseFingerprint.from_body(execution_id=identity, usage_id=usage, format='json',
+            parser_version=PARSERS[operation], http_status=status, content_type=media, body=raw, body_state=body_state)
+        json_media = received.content_type == 'application/json'
+        self.checkpoint_response(context, usage, 'received', received.model_dump(mode='json'))
         self.checkpoint_response(context, usage, 'structure', response_structure(raw) if raw else {'json_object':False})
         if status != 200 or not raw or not json_media:
             outcome = 'http_error' if status != 200 else 'format_error'
             code = 'api_http_error' if status != 200 else 'response_limit' if body_state == 'too_large' else 'response_format'
             self.record(context, usage, status, raw or b'', outcome, headers=headers, evidence={
                 'kind':'acra_identity_transport_rejection_v1', 'code':code, 'usage_id':usage,
+                'response_rejection':ResponseRejection(stage='transport',code=code).model_dump(mode='json'),
                 'provider_diagnostics':diagnose_body(status, raw, body_state=None if raw is not None else 'not_captured'),
             })
             self.acknowledge(context, usage, 0, {}, outcome)
@@ -267,6 +269,7 @@ class IdentityLookup:
             code = code if code in CODES else 'metadata_invalid'
             self.record(context, metadata_id, status, raw, 'format_error', evidence={
                 'kind':'acra_identity_metadata_rejection_v1','code':code,'usage_id':metadata_id,
+                'response_rejection':ResponseRejection(stage='metadata',code=code).model_dump(mode='json'),
             })
             self.acknowledge(context, metadata_id, 0, {}, 'format_error')
             raise WorkerError(code) from None
@@ -281,8 +284,11 @@ class IdentityLookup:
             code = getattr(error, 'code', None)
             code = code if code in CODES else 'provider_error'
             rejection = error.rejection if isinstance(error, CsvRejected) else None
+            stage = ('content' if code.startswith('content_') else 'schema' if code in {'schema_changed','response_format'}
+                     else 'projection')
             self.record(context, usage, status, raw, 'format_error', evidence={
                 'kind':'acra_datastore_identity_rejection_v1', 'code':code,
+                'response_rejection':ResponseRejection(stage=stage,code=code).model_dump(mode='json'),
                 'response_bytes':len(raw), 'response_sha256':sha256(raw).hexdigest(),
                 'projection_rejection':rejection,
                 'provider_diagnostics':error.diagnostics if isinstance(error, ACRAError) else None,

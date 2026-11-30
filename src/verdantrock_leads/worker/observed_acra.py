@@ -19,6 +19,7 @@ from ..b2b_sources.acra.observed_binding import (
 )
 from ..b2b_sources.acra.pilot_rights import CandidateObservationRights
 from ..b2b_sources.acra.pinned_csv import CsvRejected, inspect_csv_structure, validate_rows
+from ..response_diagnostics import ResponseFingerprint, ResponseRejection
 from ..b2b_sources.acra.pinned_csv_evidence import read_observed_response, retain_response
 from ..b2b_sources.acra.rights_revisions import RightsError
 from ..b2b_sources.acra.version_binding import authorize_versions, reserve_version_call
@@ -377,7 +378,7 @@ class ObservedExecution:
         self.check_scope()
         with self.store.connect(write=True) as con:
             saved=con.execute('SELECT diagnostic_json FROM calls WHERE id=? AND grant_id=?',(self.ticket,self.child)).fetchone()
-            if 'csv_structure' in marker:
+            if 'csv_structure' in marker or 'response_received' in marker:
                 marker=json.loads(saved[0] or '{}') | marker
             con.execute('UPDATE calls SET diagnostic_json=? WHERE id=? AND grant_id=?',
                         (encoded(marker),self.ticket,self.child))
@@ -512,15 +513,21 @@ class ObservedExecution:
                               (self.ticket,self.identity)).fetchone()
         if not usage:raise WorkerError('unsafe_resume')
         before=self.metadata(BEFORE)['proof']
+        received=ResponseFingerprint.from_body(execution_id=self.identity,usage_id=usage[0],format='csv',
+            parser_version='acra_pinned_csv.v1',http_status=response['http_status'],
+            content_type=response['content_type'],body=raw)
+        self.mark(response_received=received.model_dump(mode='json'))
         structure=inspect_csv_structure(raw,COLUMNS,LIMITS['bytes'],self.pilot.maximum_records,
             wire_columns=self.collection.wire_columns if self.collection else None,
             media=response['content_type'],encoding=response['content_encoding'])
-        sha=sha256(raw).hexdigest()
+        sha=received.body_sha256
         diagnostic=dict(csv_structure=structure,raw_sha256=sha,file_bytes=len(raw))
         try:
             self.screen_csv(raw,response)
         except FilteredDownloadError as error:
             diagnostic['file_rejected']=error.code
+            stage='content' if error.code.startswith('content_') else 'projection'
+            diagnostic['response_rejection']=ResponseRejection(stage=stage,code=error.code).model_dump(mode='json')
             if isinstance(error,CsvRejected):
                 diagnostic['rejection']={key:value for key,value in error.rejection.items() if key in
                     {'stage','line','field','actual_fields','expected_fields','value_shape','secondary_pair_missing','reason'}}

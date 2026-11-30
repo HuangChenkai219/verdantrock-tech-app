@@ -66,6 +66,9 @@ def test_p_identity_send_settles_shared_ledger_and_never_resends(bridge, monkeyp
             received = worker.response_checkpoint(con, execution, usage, 'received')
             assert received['body_sha256'] == sha256(raw).hexdigest()
             assert received['body_bytes'] == len(raw)
+            assert received['contract_version'] == 'source_response_fingerprint.v1'
+            assert received['format'] == 'json' and received['content_type'] == 'application/json'
+            assert received['execution_id'] == execution and received['usage_id'] == usage
             assert worker.response_checkpoint(con, execution, usage, 'structure') is None
         return original_structure(raw)
 
@@ -123,6 +126,7 @@ def test_p_identity_send_settles_shared_ledger_and_never_resends(bridge, monkeyp
             raw = con.execute('SELECT result_json FROM worker_provider_runs WHERE run_id=?',(execution,)).fetchone()[0]
             assert 'PRIVATE' not in raw
             assert json.loads(raw)['provider_diagnostics']['reason'] == 'invalid_fields'
+            assert json.loads(raw)['response_rejection']['code'] == 'datastore_rejected'
             saved = con.execute("SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE 'identity-response:%'",(execution,)).fetchall()
             assert len(saved) == 4 and all('PRIVATE' not in row[0] for row in saved)
         if case == 'cooldown':
