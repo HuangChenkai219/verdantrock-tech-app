@@ -126,8 +126,6 @@ class CandidateStore:
 
     def accept(self, flow, result, raw, proof, *, requested_retention=None):
         """Validate evidence outside the lock, then use Worker -> target lock order."""
-        from ...worker.contracts import WorkerError
-
         snapshot, source = result['snapshot'],result['source_receipt']
         self._check_revision(snapshot['rights_grant_revision'])
         original = self.receipt(flow.identity)
@@ -186,23 +184,69 @@ class CandidateStore:
                     != (collection.dataset.shard,collection.code,collection.side)):
                 raise CandidateError('candidate_evidence_mismatch')
             record.update({k:snapshot[k] for k in ('dataset_id','batch_id','shard','code','side')})
-        service=flow.context.service
+        return self._commit_observations(flow.context, record, rows, track_matches=bool(collection))
+
+    def accept_identity(self, context, scope, registry, *, rows, evidence):
+        """Publish only the checked nine-field JSON projection from the exact-query Worker."""
+        from ...worker.acra_identity_lookup import verify_identity_proof
+        from ...lead_collection.contracts import fingerprint
+
+        verify_identity_proof(context, evidence)
+        binding=registry.binding
+        revision=scope.require_data_rights(registry)
+        if (str(self.path)!=binding['candidate'] or self.installed()!=binding['candidate_authority']
+                or str(context.service.authority_id)!=binding['worker_authority']
+                or evidence['dataset_id']!=scope.dataset.dataset_id
+                or evidence['execution_id']!=context.execution_id
+                or evidence['rights_revision']!=revision.revision_id
+                or evidence['scope_sha256']!=fingerprint(scope.model_dump(mode='json'))
+                or evidence['candidate_projection_sha256']!=fingerprint(rows)
+                or evidence['row_count']!=len(rows) or len(rows)>1):
+            raise CandidateError('candidate_evidence_mismatch')
+        self._check_revision(revision.revision_id)
+        previous=self.receipt(context.execution_id)
+        if previous:
+            if previous['source_receipt_id']!=evidence['source_receipt_id'] or previous['response_sha256']!=evidence['response_sha256']:
+                raise CandidateError('candidate_execution_conflict')
+            return previous
+        now=context.service.clock()
+        retention={key:timestamp(value) for key,value in revision.deadlines(now).items()}
+        if min(retention.values())<=timestamp(now):raise CandidateError('candidate_expired',410)
+        record=dict(execution_id=context.execution_id, snapshot_id=stable_id('acra-datastore-observation',context.execution_id),
+            dataset_id=scope.dataset.dataset_id, shard=scope.dataset.shard, code=scope.industry.code, side=scope.industry.side,
+            binding_sha256=fingerprint(evidence), response_sha256=evidence['response_sha256'],
+            metadata_sha256=evidence['metadata_sha256'], projection_schema_sha256=evidence['projection_sha256'],
+            source_receipt_id=evidence['source_receipt_id'], rights_grant_revision=revision.revision_id,
+            usage_id=evidence['datastore_usage_id'], version_confidence='datastore_identity_observed',
+            source_url=f'https://data.gov.sg/datasets/{scope.dataset.dataset_id}/view',
+            licence_url=revision.rights.grant.license_url, raw_file_retained=False,
+            candidate_count=len(rows), received_at=timestamp(now), committed=True, retention=retention)
+        return self._commit_observations(context, record, rows, track_matches=True)
+
+    def _commit_observations(self, context, record, rows, *, track_matches):
+        """Commit a validated source projection with the existing worker-first lock order."""
+        from ...worker.contracts import WorkerError
+
+        service=context.service
+        execution=context.execution_id
+        if execution!=record['execution_id'] or record['candidate_count']!=len(rows):
+            raise CandidateError('candidate_evidence_mismatch')
         authority=self.installed()
         if not authority:raise CandidateError('candidate_store_unavailable',503)
         # A crash without a receipt after this intent is deliberately UNKNOWN.
         with service.store.queue_write('checkpoint') as worker:
-            service._checked(worker,flow.identity,flow.context.token)
+            service._checked(worker,execution,context.token)
             prior=worker.execute("SELECT step_key FROM worker_steps WHERE run_id=? AND step_key LIKE 'candidate-intent:%'",
-                                 (flow.identity,)).fetchone()
+                                 (execution,)).fetchone()
             if prior:raise WorkerError('unsafe_resume')
             worker.execute('INSERT INTO worker_steps VALUES(?,?,?,?)',
-                           (flow.identity,'candidate-intent:'+authority,'{"step":1}',0))
+                           (execution,'candidate-intent:'+authority,'{"step":1}',0))
         with service.store.queue_write('checkpoint') as worker:
-            service._checked(worker,flow.identity,flow.context.token)
+            service._checked(worker,execution,context.token)
             with self.connect(write=True) as target:
                 if self.installed(target)!=authority:raise WorkerError('unsafe_resume')
                 matches={}
-                if collection:
+                if track_matches:
                     matches = {row['uen']: self._observe_match(target,row,record) for row in rows}
                     record['quality'] = dict(new=sum(v=='new' for v in matches.values()),
                                              duplicate=sum(v=='duplicate' for v in matches.values()),
@@ -210,12 +254,12 @@ class CandidateStore:
                                              updated=sum(v=='new_observation' for v in matches.values()))
                 record['receipt_id']=self._receipt_id(record)
                 target.execute('INSERT INTO acra_c_candidate_receipts VALUES(?,?,?,?)',
-                               (flow.identity,record['receipt_id'],record['binding_sha256'],json_text(record)))
+                               (execution,record['receipt_id'],record['binding_sha256'],json_text(record)))
                 for row in rows:self._stage(target, record, row, matches.get(row['uen']))
-                service._checked(worker,flow.identity,flow.context.token)
-                self._check_revision(snapshot['rights_grant_revision'])
-                if timestamp(flow.clock())>=min(retention.values()):raise CandidateError('candidate_expired',410)
-        return self.receipt(flow.identity)
+                service._checked(worker,execution,context.token)
+                self._check_revision(record['rights_grant_revision'])
+                if timestamp(service.clock())>=min(record['retention'].values()):raise CandidateError('candidate_expired',410)
+        return self.receipt(execution)
 
     @staticmethod
     def _matches(receipt,snapshot,source):
@@ -341,11 +385,14 @@ class CandidateStore:
             review_current=min(row['review_expires_at'],r['retention']['audit'])>now
             history=con.execute("""SELECT id,action,actor,reason,prior_status,new_status,operation_id,created_at
                  FROM review_actions WHERE review_id=? ORDER BY rowid DESC LIMIT 50""",(identity,)).fetchall() if review_current and can_review else []
-            evidence={k:r[k] for k in ('snapshot_id','source_receipt_id','full_schema_sha256','csv_sha256','version_confidence',
-                     'binding_sha256','source_url','licence_url')} if r['retention']['source_snapshot']>now else None
+            evidence_keys=('snapshot_id','source_receipt_id','full_schema_sha256','csv_sha256','version_confidence',
+                           'binding_sha256','source_url','licence_url','response_sha256','metadata_sha256',
+                           'projection_schema_sha256')
+            evidence={k:r[k] for k in evidence_keys if k in r} if r['retention']['source_snapshot']>now else None
             receipt_view={k:r[k] for k in ('receipt_id','committed','candidate_count','received_at')}
             receipt_view['retention']={'csv':r['retention']['csv']}
-            receipt_view['raw_file_status']='expired' if r['retention']['csv']<=now else 'within_retention_window'
+            receipt_view['raw_file_status']=('not_retained' if r.get('raw_file_retained') is False else
+                'expired' if r['retention']['csv']<=now else 'within_retention_window')
             self._check_revision(row['rights_revision'])
             result = dict(id=identity,status=row['status'],revision=row['revision'],fields=json.loads(f[0]),evidence=evidence,
                         candidate_receipt=receipt_view if r['retention']['candidate_receipt']>now else None,

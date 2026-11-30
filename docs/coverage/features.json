@@ -1951,7 +1951,8 @@
         "src/verdantrock_leads/worker/dev_website.py",
         "scripts/dev_local_website_pilot.py",
         "desktop/src/pages/settings/AcraAutomationSettings.tsx",
-        "src/verdantrock_leads/worker/acra_automation_schedule.py"
+        "src/verdantrock_leads/worker/acra_automation_schedule.py",
+        "src/verdantrock_leads/worker/acra_identity_lookup.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -3648,7 +3649,8 @@
         "src/verdantrock_leads/b2b_sources/acra/adapter.py",
         "config/acra_automation_admission.yaml",
         "src/verdantrock_leads/b2b_sources/acra/automation_admission.py",
-        "src/verdantrock_leads/b2b_sources/acra/identity_query.py"
+        "src/verdantrock_leads/b2b_sources/acra/identity_query.py",
+        "scripts/dev_acra_identity.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -7401,7 +7403,9 @@
         "scripts/d14_acra_once.py",
         "src/verdantrock_leads/lead_collection/acra_datastore_schema.py",
         "scripts/d15_acra_once.py",
-        "src/verdantrock_leads/b2b_sources/acra/identity_query.py"
+        "src/verdantrock_leads/b2b_sources/acra/identity_query.py",
+        "scripts/dev_acra_identity.py",
+        "src/verdantrock_leads/worker/acra_identity_lookup.py"
       ],
       "apis": [
         "GET /v1/experience/acra-reception"
@@ -7506,9 +7510,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/identity-and-scale.json",
           "pointer": "/acra/p_identity_projection",
           "value": "ISOLATED_VERIFIED"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/p-exact-lookup.json",
+          "pointer": "/p_exact_identity/first_run/request_acknowledgements",
+          "value": 2
         }
       ],
-      "issue": "D14单GET实际HTTP200/2527bytes/7records但schema失败、具体条件未知。D15离线兼容及诊断修复；D16只读核验原D15申请/URL/捕获代码SHA不变。本轮0新GET，未登记owner/network批准、窗口或意图，can_execute=false。D16专用seal技术不授予捕获或Worker权限；没有新原生验证。 长期要求不改变D16精确单GET试运行、独立Windows联网及处理门禁，不将未来日常模式追溯用于当前申请。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 P 精确响应已离线核验，缺实际 Owner 签发、Worker 发送及候选接收。",
+      "issue": "D14单GET实际HTTP200/2527bytes/7records但schema失败、具体条件未知。D15离线兼容及诊断修复；D16只读核验原D15申请/URL/捕获代码SHA不变。本轮0新GET，未登记owner/network批准、窗口或意图，can_execute=false。D16专用seal技术不授予捕获或Worker权限；没有新原生验证。 长期要求不改变D16精确单GET试运行、独立Windows联网及处理门禁，不将未来日常模式追溯用于当前申请。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 P 专用 Owner 原生审阅与定向 Worker 实机接通，首次送出两次请求并完成结算，实际候选接收待通过。",
       "priority": "P1",
       "task": "D14 / D15 / D16；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D17权限内准备完成，真实执行待独立批准；本轮ACRA-CSV-REPAIR"
     },
@@ -20236,6 +20245,36 @@
       "status": "partial",
       "note": "Open native Owner review for an explicit multi-query standing scope.",
       "signature": "902bbee636d2df39173b70f67eec1a2e223a41f95c7ab72a2b1ea8088b76b0bf"
+    },
+    "desktop:bb38dde6fcd0ebb8858e:1": {
+      "feature": "SOURCE-ACRA-DATASTORE-CAPTURE",
+      "status": "local_only",
+      "note": "Bind the exact primary or secondary industry side.",
+      "signature": "bb38dde6fcd0ebb8858ee9757daedaf316384535dac2df7166b4c1f35a1ee498"
+    },
+    "desktop:5df258d1bce0f1101e7f:1": {
+      "feature": "SOURCE-ACRA-DATASTORE-CAPTURE",
+      "status": "partial",
+      "note": "Open native review or read the result of the original operation.",
+      "signature": "5df258d1bce0f1101e7f2c71821a6ac14c874fc9dae0384aa3887b271cca2e5f"
+    },
+    "desktop:19c8598f65c6a24d623d:1": {
+      "feature": "SOURCE-ACRA-DATASTORE-CAPTURE",
+      "status": "local_only",
+      "note": "Enter only the chosen registered identifier.",
+      "signature": "19c8598f65c6a24d623d78b3cc1f4a9e09110013b054254ea7cd9330ca1e8180"
+    },
+    "desktop:82a831dadba9f886495b:1": {
+      "feature": "SOURCE-ACRA-DATASTORE-CAPTURE",
+      "status": "local_only",
+      "note": "Select exact UEN or exact registration name.",
+      "signature": "82a831dadba9f886495bd8a467163f207b606ed22d36bb59f93a649a5042c301"
+    },
+    "desktop:6471e007223d85d10270:1": {
+      "feature": "SOURCE-ACRA-DATASTORE-CAPTURE",
+      "status": "local_only",
+      "note": "Select a verified SSIC configuration.",
+      "signature": "6471e007223d85d102708bf25a077121f278588abd8de831ea744e9ecc600074"
     }
   },
   "apis": {
@@ -22130,8 +22169,8 @@
         "SOURCE-ACRA-RECEPTION",
         "SOURCE-ACRA"
       ],
-      "signature": "c6509f71a0abfc7424bf5b31a90d57819196b8e3cf829d98fb9e5fbd6ec85184",
-      "note": "Reject ambiguous exact-name results and enforce approved industry."
+      "signature": "82a768272b5225e61a6d68889d9d658b74fb0095e9693dc3ba83903b32061cd3",
+      "note": "Classify explicit official application-layer rejection."
     },
     "src/verdantrock_leads/b2b_sources/acra/batch.py": {
       "features": [
@@ -23145,8 +23184,8 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET"
       ],
-      "signature": "0a9fdf2b14e143591ea34941d14f3abbb25da564ab2787ad2eb599db61a2cec5",
-      "note": "Fixed one-run grant shape for observed mode."
+      "signature": "4dfe167a685867788207c08a2bd59f8ee1d6f79c908a10f73537e6c6d7280293",
+      "note": "Add the narrow identity authority and bounded datastore outcomes."
     },
     "src/verdantrock_leads/worker/management.py": {
       "features": [
@@ -23164,8 +23203,8 @@
         "WORKER-AUTHORITY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "40716a6243f03de561d3b6d37c57d90d3dd72a375a239bc92e2139a70146f8d8",
-      "note": "Status identifies attended observed execution without changing canonical spending."
+      "signature": "1274ccc50574502c209a5340188b67adc52da75c5867e0456c8143b870740f16",
+      "note": "Classify exact identity usage as a real API request."
     },
     "src/verdantrock_leads/worker/runtime.py": {
       "features": [
@@ -23179,8 +23218,8 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET"
       ],
-      "signature": "290393640cc2fe0b09ebb64ae1fa9a9eeae7b64572f1b3c026ab35ba2c700cac",
-      "note": "Explicit execution ID only for pilot, no polling Worker or global recovery."
+      "signature": "a7e157218b901f6926f2d2dc17a2418859bbbc4763f197578a466696ec3f7b75",
+      "note": "Run identity lookup only as a directed, independently authorized handler."
     },
     "src/verdantrock_leads/worker/schedule.py": {
       "features": [
@@ -23208,8 +23247,8 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "33027c4c6c2fad324b5091f870e894c38d09e8680514ef1e0b4a5d61febde9d3",
-      "note": "Claim and authorize the exact directed execution using the audited one-run grant."
+      "signature": "60ab13782097f423e95d2f1e84ef3147574a6a6e0abef2bdf041337eb586106f",
+      "note": "Verify identity execution fences, settlement and terminal status."
     },
     "src/verdantrock_leads/worker/store.py": {
       "features": [
@@ -26164,8 +26203,8 @@
         "ACRA-C-ISOLATED-REVIEW",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "e4a82b296d204558b8dfcdd79708595c3bf98eff1be7e3d65299a22f29b600f6",
-      "note": "Bounded explicit ACRA industry and side pairs over the existing native bridge."
+      "signature": "f15587acc2b39bab56f3a39bf546915ff16ed3f79b4e181819ce30da0080c231",
+      "note": "Closed identity IPC with bounded private stdin and limited response."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
       "features": [
@@ -27778,8 +27817,8 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "aaca01ef2c9ebfd881de820b6d38b877f026a7df931e21023e4fb49e83a5e319",
-      "note": "R4 DEV_LOCAL executable binding with verified R3 fallback."
+      "signature": "2d2ae78426ef3c82034975c44c47eb75aaada4a36c3eaafaacca2b0846bd1e64",
+      "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
       "features": [
@@ -28374,8 +28413,8 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "2801b1291dde6ea53a1a1e99f519bb8ebf38dfde3ed4b31c4cd55c83ba51ca9d",
-      "note": "Reviewed against .13 isolated receipt, review, expiry, closed UI transport and read-only preflight."
+      "signature": "4949943628223c1bdaa51e78fd63767552a6b44c1c08f2ab41ce23c838290de4",
+      "note": "Show Datastore evidence distinctly from CSV evidence."
     },
     "desktop/tests/acra-candidate-client.test.mjs": {
       "features": [
@@ -28411,8 +28450,8 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "82e721b65157dccd841da718b52c1e96caf8c2cd354d32215f3c6c68e5462a89",
-      "note": "Dedicated writes require a matching signed-off store identity. Owner expiry cleanup remains separate."
+      "signature": "849bc1e6a8a182f0a12a791b92abc0d3e9cca34cfe514ae13f723e6bea1ee5fc",
+      "note": "Validate exact Worker proof and reuse the isolated candidate transaction."
     },
     "scripts/dev_acra_c_review.py": {
       "features": [
@@ -28445,8 +28484,8 @@
         "ACRA-C-ISOLATED-REVIEW",
         "WORKER-AUTHORITY"
       ],
-      "note": "OSS-01.5.2.16 受限 ACRA C；真实授权与传输仍关闭。",
-      "signature": "9dd228d9f97e1d587cf290a65a91bc716d577ea71859b35bd444432c053ab45c"
+      "note": "Meter directed identity operations on the existing shared source quota.",
+      "signature": "46db8dac6251835e94fb0922c7aede77eab156eebc4a668d86adcf2961749e80"
     },
     "scripts/dev_acra_c_environment.py": {
       "features": [
@@ -28462,8 +28501,8 @@
         "ACRA-C-ISOLATED-REVIEW",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "note": "Parse bounded explicit exact query combinations through the native path.",
-      "signature": "453e21fbd7f85215407ec62de656f9f6b936925c73ca44fa71eefc3e31316e77"
+      "note": "Pass a bounded exact selection into the existing parent-window Owner host.",
+      "signature": "458b72a2096ca190eb7ee4f4f495aca72bfe3cc4b146d2a76c85a1ecc3bb314b"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -28486,8 +28525,8 @@
         "WORKER-AUTHORITY",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "8c4965758564c5d78afce49e15d639a9b41764436c247bb9e83631365c2931a8",
-      "note": "One native decision binds the rights revision, exact execution, absolute local targets and canonical budget."
+      "signature": "ad9676bd156fcce4a8259e47edd5d8b47efda5c389b0b440ee2b75d6fbd7790c",
+      "note": "Hold other ACRA requests while an identity send is unresolved."
     },
     "desktop/src/api/AcraBatchPanel.tsx": {
       "features": [
@@ -28540,16 +28579,16 @@
         "ACRA-BATCH",
         "WORKER-AUTHORITY"
       ],
-      "signature": "8716469054cacb0c8595742d5fa6c12beb397c12950df95d82de2428ccfe1674",
-      "note": "Allowlisted exact query combinations for existing commands."
+      "signature": "7d5f914a58d979994a70c15e9b3143d32f391b1c4fe5148c168f3459343c3b7f",
+      "note": "Add the typed local exact lookup operation."
     },
     "desktop/src/pages/settings/AcraAutomationSettings.tsx": {
       "features": [
         "WORKER-AUTHORITY",
         "WORKER-RUNTIME"
       ],
-      "signature": "6b5f785e736d5662240506049f2698768c8821db496db611d136e8f3265fe6c2",
-      "note": "Explicit industry/side controls for source and schedule review."
+      "signature": "6b1145c3f7414c4f45fe380479e933b5f8134f7efe88252382315ec3ab4bc884",
+      "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
       "features": [
@@ -28778,8 +28817,8 @@
         "SOURCE-ACRA-DATASTORE-CAPTURE",
         "SOURCE-ACRA"
       ],
-      "signature": "6c9b7e0e73e4d3243416bfa37b3da45fe44f7af9513367905839ee962bdd44e3",
-      "note": "Offline validated exact Datastore scope and aggregate projection proof."
+      "signature": "2a5347d0de217827e84e56437a0f4bc345669abf7bc2fa8cbf28b46086afe062",
+      "note": "Validate strict projected identity rows and normalize known matching secondary markers."
     },
     "src/verdantrock_leads/lead_collection/sg_overture.py": {
       "features": [
@@ -28788,6 +28827,22 @@
       ],
       "signature": "99c601a591487f6fec4fd6de05d729bca5d28aeeee1e7dd1a35a7fb215177c0d",
       "note": "Pinned official index and constrained isolated SG regional import."
+    },
+    "scripts/dev_acra_identity.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "SOURCE-ACRA"
+      ],
+      "signature": "0c2d8d68fd65e4dc48a36f574ebef8854d033e8f0cb0360ce35a674398bbbb9d",
+      "note": "Native Owner review and two separate audit decisions."
+    },
+    "src/verdantrock_leads/worker/acra_identity_lookup.py": {
+      "features": [
+        "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "51dab6e3846f3c84b915ff86db9624f853155e053b20d1611b057a0c308bca73",
+      "note": "Shared ledger, send fencing, sanitized rejection and committed proof."
     }
   },
   "requirements": {
@@ -32891,14 +32946,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "8a4dc67a91d07238afde8b723c093200e54e9dc933602d0ab5221bd9f77f8836",
+      "signature": "0bd53099a26ffb1a692b81d817d6225c79acec1d8ed423af91c390da437eb839",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "10aaf143725f83d34a4f39bbd1bb39ddde40711192f548e9240433851e42f3b0",
+      "signature": "90f5d11200e98def6cfbd070f3fddbe4efbddfc339d3c79fdaceeadaaf19262a",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

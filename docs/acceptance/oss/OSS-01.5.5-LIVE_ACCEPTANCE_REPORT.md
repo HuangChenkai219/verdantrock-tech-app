@@ -83,3 +83,13 @@
 定向回归见机器证据。另有一个 D6 旧 ACRA 夹具仍传入现行 `sg_acra` 模型拒绝的关键词。两项正式线索 HTTP 路由用例在本轮组合测试中停滞，未计为通过。历史数据、运行配置和真实请求的证据分别保留。
 
 [本轮机器证据](../../oss/evidence/oss_01_5_05_live/identity-and-scale.json) · [官方 Datastore 参数](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset) · [官方下载参数](https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset) · [Overture 资产索引](https://stac.overturemaps.org/2026-11-18.0/collections.parquet) · [Overture 署名](https://docs.overturemaps.org/attribution/)
+
+## 续作记录 · P 分片精确核验
+
+**结项保持 BLOCKED。** 已装配统一 Windows R5，在原 Owner 的 `DEV_LOCAL_NORMAL` 会话打开专用原生审阅。审阅同时呈现新增 P 数据使用范围和本次一次性执行，分别留下审计记录。Worker 在原共享账本内最多发送一次元数据和一次 Datastore 请求，仅在原九字段、单一稳定标识或精确名称和获准行业侧内处理。候选回执保存 JSON 查询证据及验证摘要。单次身份查询与行业批量覆盖独立计数，仍有 4/27 分片具备实际行业批次事务证据。
+
+首轮由原 Owner 确认后，P 数据权生效。元数据 HTTP 200，12,872 字节，九字段契约核验通过。Datastore HTTP 200，1,639 字节，格式校验失败。2 次真实请求均已结算，费用为 0，无待对账请求。无 CandidateReceipt 和新增候选。原响应未保留，首次拒绝的具体字段或应用错误无法从现有证据恢复。修复已知次要 SSIC 缺失标记在适配前的校验顺序，并记录固定错误类型和脱敏结构信息。精确范围、行业证据及内容筛查仍严格核验。
+
+修复后 Python 定向验证 13 项通过，Rust 验证 56 项通过。覆盖 `SOURCE-ACRA-DATASTORE-CAPTURE`、`SOURCE-ACRA`、`WORKER-RUNTIME`。R5 构建和主窗口打开已核验，R4 可回退。自动计划、后台和登录启动保持关闭。P 数据权可复用，重新发送需要本次复测的 Owner 执行确认。Overture 尚待区域资产授权，实际企业关联、官网补全、正式线索和 CRM 转换均待完成。
+
+[P 核验证据](../../oss/evidence/oss_01_5_05_live/p-exact-lookup.json) · [开发交接](../../HANDOVER.md)

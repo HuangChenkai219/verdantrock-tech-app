@@ -28,7 +28,9 @@ CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_
     'full_schema_changed','release_properties_changed','metadata_invalid','metadata_update_time',
     'metadata_dataset_identity','metadata_manager_missing','metadata_schema_missing','metadata_field_mapping',
     'metadata_full_schema_structure','metadata_catalog_order_mismatch','metadata_projection_mismatch',
-    'metadata_projected_types_missing','metadata_content_type','api_http_error'} | PINNED_CSV_CODES
+    'metadata_projected_types_missing','metadata_content_type','api_http_error','identity_ambiguous',
+    'identity_unverified','datastore_rejected','response_format','schema_changed','response_limit',
+    'record_limit'} | PINNED_CSV_CODES
 
 
 class WorkerError(Exception):
@@ -168,6 +170,17 @@ class AcraCObservedAuthorization(AcraCDownloadAuthorization):
 class AcraCollectionAuthorization(AcraCObservedAuthorization):
     authorization_id: str = Field(pattern=r'^acra_collection_once_[a-f0-9-]{36}$')
     maximum_requests_per_day: int = Field(ge=12,le=30)
+
+
+class AcraIdentityAuthorization(StandingAuthorization):
+    authorization_id: str = Field(pattern=r'^acra_identity_once_[a-f0-9-]{36}$')
+    synthetic: Literal[False] = False
+    maximum_runs: Literal[1] = 1
+    maximum_requests: Literal[2] = 2
+    maximum_requests_per_run: Literal[2] = 2
+    maximum_requests_per_day: Literal[2] = 2
+    maximum_cost_microusd: Literal[0] = 0
+    minimum_interval_seconds: Literal[13] = 13
 
 
 def task_hash(spec:TaskSpec)->str:

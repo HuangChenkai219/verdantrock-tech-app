@@ -57,6 +57,7 @@ class Worker:
         adapter=getattr(getattr(self.service,'provider_registry',None),'adapter',None)
         transport=getattr(adapter,'transport',None)
         if (type(transport) is FilteredDownloadTransport or getattr(adapter,'observed_pilot',None)
+                or getattr(adapter, 'requires_directed_execution', False)
                 or resume_observed) and execution_id is None:
             raise WorkerError('real_network_disabled')
         if execution_id is None:
@@ -127,7 +128,9 @@ class Worker:
     def serve(self,*,poll_seconds=.5,max_seconds=None):
         from .acra_pilot import FilteredDownloadTransport
         registry=getattr(self.service,'provider_registry',None)
-        if type(getattr(getattr(registry,'adapter',None),'transport',None)) is FilteredDownloadTransport:
+        adapter=getattr(registry,'adapter',None)
+        if (type(getattr(adapter,'transport',None)) is FilteredDownloadTransport
+                or getattr(adapter,'requires_directed_execution',False)):
             raise WorkerError('real_network_disabled')
         if not .05<=poll_seconds<=60 or max_seconds is not None and max_seconds<=0:raise WorkerError('invalid_input')
         start=time.monotonic();executed=0

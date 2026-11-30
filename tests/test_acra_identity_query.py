@@ -13,6 +13,7 @@ from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery, lo
 from verdantrock_leads.b2b_sources.acra.config import load_acra
 from verdantrock_leads.b2b_sources.acra.filtered_download import CANDIDATE_COLUMNS
 from verdantrock_leads.b2b_sources.acra.identity_query import DatastoreIdentityQuery, IdentityScope
+from verdantrock_leads.b2b_sources.acra.pinned_csv import CsvRejected
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsError
 
 
@@ -53,7 +54,7 @@ def test_p_exact_uses_public_wire_names_and_industry_guard():
     assert entities[0].synthetic and rows[0]['secondary_ssic_code'] == ''
     assert proof['row_count'] == 1 and proof['request_sha256'] == query.request_digest()
     assert '202612345A' not in str(proof)
-    with pytest.raises(ACRAError, match='filter_unverified'):
+    with pytest.raises(CsvRejected, match='filter_unverified'):
         query.validate_projection(response(query, primary_ssic_code='23951'), observed_at=NOW)
 
 
@@ -75,3 +76,31 @@ def test_registered_p_configuration_does_not_grant_data_rights():
     registry = SimpleNamespace(for_dataset=lambda _: SimpleNamespace(require=lambda: rights))
     with pytest.raises(RightsError, match='source_rights'):
         query.scope.require_data_rights(registry)
+
+
+def test_datastore_row_key_stays_out_of_committed_fields():
+    query = p_query()
+    payload = json.loads(response(query, _id=246))
+    payload['result']['fields'].insert(0, {'id':'_id','type':'int'})
+    _, rows, _ = query.validate_projection(json.dumps(payload).encode(), observed_at=NOW)
+    assert set(rows[0]) == set(CANDIDATE_COLUMNS.values())
+    payload['result']['records'][0]['_id'] = 'not an integer'
+    with pytest.raises(ACRAError, match='schema_changed'):
+        query.validate_projection(json.dumps(payload).encode(), observed_at=NOW)
+
+
+def test_p_datastore_normalizes_known_missing_secondary_pair_before_adaptation():
+    query = p_query()
+    entities, rows, _ = query.validate_projection(response(query, secondary_ssic_code='na',
+        secondary_ssic_description='na'), observed_at=NOW)
+    assert entities[0].secondary_ssic_code is None
+    assert rows[0]['secondary_ssic_code'] == rows[0]['secondary_ssic_description'] == ''
+    with pytest.raises(ValueError, match='invalid_ssic'):
+        query.validate_projection(response(query, secondary_ssic_code='???'), observed_at=NOW)
+
+
+def test_datastore_application_error_has_stable_code_without_content():
+    query = p_query()
+    payload = b'{"success":false,"error":{"message":"not approved to retain"}}'
+    with pytest.raises(ACRAError, match='^datastore_rejected$'):
+        query.validate_projection(payload, observed_at=NOW)

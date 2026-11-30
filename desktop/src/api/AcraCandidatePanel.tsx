@@ -16,7 +16,9 @@ const fields:Record<string,string>={uen:"UEN",entity_name:"登记名称",entity_
   registration_incorporation_date:"登记日期",primary_ssic_code:"主要 SSIC",primary_ssic_description:"主要 SSIC 说明",
   secondary_ssic_code:"次要 SSIC",secondary_ssic_description:"次要 SSIC 说明"};
 const evidenceLabels:Record<string,string>={snapshot_id:"Snapshot ID",source_receipt_id:"SourceReceipt ID",full_schema_sha256:"Schema SHA256",
-  csv_sha256:"CSV SHA256",version_confidence:"Metadata 观测",binding_sha256:"绑定 SHA256",source_url:"官方来源",licence_url:"来源许可"};
+  csv_sha256:"CSV SHA256",response_sha256:"Datastore 响应 SHA256",metadata_sha256:"Metadata SHA256",
+  projection_schema_sha256:"投影 Schema SHA256",version_confidence:"来源观测",
+  binding_sha256:"绑定 SHA256",source_url:"官方来源",licence_url:"来源许可"};
 const columns:Column<Row>[]=[
   {key:"name",title:"登记名称"},{key:"id",title:"候选编号"},{key:"uen",title:"UEN"},{key:"ssic",title:"SSIC"},
   {key:"shard",title:"分片"},{key:"version_confidence",title:"Snapshot"},
@@ -44,7 +46,8 @@ export function AcraCandidatePanel(){
   const fresh=(validatedAt?:number)=>validatedAt!==undefined&&clock-validatedAt<=REVALIDATE_MS*2;
   const viewed=fresh(detail.validatedAt)&&detail.data?.id===selected?detail.data:null;
   const visible=viewed&&Date.parse(viewed.content_expires_at)>clock?viewed:null;
-  const fileExpiry=(visible?.candidate_receipt?.retention as Record<string,string>|undefined)?.csv;
+  const jsonEvidence=visible?.candidate_receipt?.raw_file_status==="not_retained";
+  const fileExpiry=jsonEvidence?undefined:(visible?.candidate_receipt?.retention as Record<string,string>|undefined)?.csv;
   const fileExpired=visible?.candidate_receipt?.raw_file_status==="expired"||(fileExpiry!==undefined&&Date.parse(fileExpiry)<=clock);
   const refresh=()=>{detail.refresh();list.refresh();};
   const candidateColumns=columns.map(column=>column.key==="name"
@@ -86,10 +89,11 @@ export function AcraCandidatePanel(){
     {visible&&<section className="drawer-section">
       <h2>登记观察与证据</h2><dl className="kv">
         {Object.entries(fields).map(([key,label])=><div key={key} style={{display:"contents"}}><dt>{label}</dt><dd>{visible.fields[key]||"—"}</dd></div>)}
-        {Object.entries(evidenceLabels).map(([key,label])=><div key={key} style={{display:"contents"}}><dt>{label}</dt><dd style={{overflowWrap:"anywhere"}}>{visible.evidence?.[key]??"无可见证据"}</dd></div>)}
+        {Object.entries(evidenceLabels).filter(([key])=>visible.evidence?.[key]!==undefined)
+          .map(([key,label])=><div key={key} style={{display:"contents"}}><dt>{label}</dt><dd style={{overflowWrap:"anywhere"}}>{visible.evidence?.[key]}</dd></div>)}
         <dt>CandidateReceipt</dt><dd style={{overflowWrap:"anywhere"}}>{String(visible.candidate_receipt?.receipt_id??"—")}</dd>
         <dt>接收状态</dt><dd>{visible.candidate_receipt?.committed===true?"已提交 · "+String(visible.candidate_receipt.candidate_count)+" 条":"无可见回执"}</dd>
-        <dt>文件证据到期</dt><dd>{fileExpiry??"—"}</dd>
+        {jsonEvidence?<><dt>回应留存</dt><dd>原始 JSON 不留存，已保存核验摘要。</dd></>:<><dt>文件证据到期</dt><dd>{fileExpiry??"—"}</dd></>}
         {fileExpired&&<><dt>原始文件</dt><dd>留存期已结束，无法再核验原文件。SHA256 仅供识别先前接收的字节。</dd></>}
       </dl>
       {Date.parse(visible.review_expires_at)>clock&&<><h3>复核历史</h3><ol>{visible.history.map(item=><li key={item.id}>

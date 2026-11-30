@@ -14,6 +14,7 @@ WINDOWS = ((10, 2), (60, 5))
 OPERATION_CAPS = {"acra_metadata": 2, "acra_initiate_download": 1,
                   "acra_poll_download": 2, "acra_download_file": 1}
 FILE = "acra_download_file"
+IDENTITY_OPERATIONS = {"acra_metadata": 1, "acra_datastore_identity": 1}
 COOLDOWN_KEY = 'acra_source_http_cooldown'
 
 
@@ -71,6 +72,7 @@ class AcraCQuota:
     # unrelated to the historical five-attempt discovery policy or vendor quota.
     daily_attempts: int = 6
     metadata_retry: bool = False
+    identity_lookup: bool = False
 
     def __post_init__(self):
         if type(self.daily_attempts) is not int or self.daily_attempts < 1:
@@ -92,13 +94,14 @@ class AcraCQuota:
         return end
 
     def _check_run(self, con, usage_id, run, operation):
-        if operation not in OPERATION_CAPS:
+        caps = IDENTITY_OPERATIONS if self.identity_lookup else OPERATION_CAPS
+        if operation not in caps:
             raise WorkerError("authorization_scope")
         acknowledgement='c.acknowledged' if self.metadata_retry else '0'
         history = con.execute(f"""SELECT u.operation,u.status,c.http_status,{acknowledgement} FROM provider_usage u
             LEFT JOIN worker_provider_calls c ON c.usage_id=u.id
             WHERE u.provider=? AND u.run_id=? AND u.id!=? ORDER BY u.id""", (PROVIDER, run, usage_id)).fetchall()
-        if any(old not in OPERATION_CAPS for old, _, _, _ in history):
+        if any(old not in caps for old, _, _, _ in history):
             raise WorkerError("authorization_scope")
         # Only a settled, side-effect-free metadata failure can use a new attempt.
         if any(status in {"reserved", "network_error", "UNKNOWN"} for _, status, _, _ in history):
@@ -107,7 +110,9 @@ class AcraCQuota:
                    and history[0][1]=='http_error' and history[0][2] in RETRYABLE_HTTP_STATUSES and history[0][3]==1)
         if any(status != "ok" or http in {401, 403, 429} for _, status, http, _ in history[int(retry):]):
             raise WorkerError("api_http_error")
-        cap=OPERATION_CAPS[operation]+(int(retry) if operation=='acra_metadata' else -int(retry) if operation=='acra_poll_download' else 0)
+        cap=caps[operation]+(int(retry) if operation=='acra_metadata' else -int(retry) if operation=='acra_poll_download' else 0)
+        if self.identity_lookup and [old for old,_,_,_ in history] != ([] if operation=='acra_metadata' else ['acra_metadata']):
+            raise WorkerError('authorization_scope')
         if (sum(previous == operation for previous, _, _, _ in history) >= cap
                 or operation != FILE and sum(previous != FILE for previous, _, _, _ in history) >= 5):
             raise WorkerError("request_budget")

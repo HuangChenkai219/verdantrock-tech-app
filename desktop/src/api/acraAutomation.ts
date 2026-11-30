@@ -23,6 +23,7 @@ type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:numb
   | ({operation:"acra_standing_approve_sources"; shards:string[]}&QuerySelection)
   | {operation:"acra_standing_revoke"}
   | ({operation:"acra_standing_manual"; shards:string[]; records:number}&QuerySelection)
+  | ({operation:"acra_identity_lookup"; uen?:string; legal_name?:string}&IndustryQuery)
   | ({operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; times:string[]; timezone:string;
       missed:"skip"|"coalesce"; background?:boolean}&QuerySelection)
   | {operation:"windows_login_startup"; enabled:boolean}
@@ -37,7 +38,7 @@ export async function automationCommand(command:Command, operation_id=crypto.ran
   const bridge=window.__TAURI_INTERNALS__;
   if(!bridge) throw fault("native_bridge_required");
   const response=await bridge.invoke("api_workspace",{request:{...command,operation_id}}) as
-    {api_version:string; data:{state:string; error?:string; excluded?:Record<string,string>}};
+    {api_version:string; data:{state:string; error?:string; excluded?:Record<string,string>; records?:number|null; requests?:number|null}};
   if(response?.api_version!=="lead-http.v1"||!response.data)throw fault("contract_mismatch");
   return response.data;
 }

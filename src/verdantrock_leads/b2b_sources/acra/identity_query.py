@@ -10,6 +10,7 @@ from .adapter import ACRAAdapter, ACRAError, missing_registry_text, valid_uen
 from .collection_plan import DatasetProfile, IndustryQuery
 from .config import ACRAConfig, Dataset
 from .content_screening import require_screened_rows, screen_value
+from .errors import diagnose_payload
 from .filtered_download import CANDIDATE_COLUMNS
 from .filtered_transport import _strict_json
 from .models import DatasetSchema
@@ -80,23 +81,60 @@ class DatastoreIdentityQuery:
         if not isinstance(raw, bytes) or not raw or len(raw) > MAX_RESPONSE_BYTES:
             raise ACRAError('response_limit')
         payload = _strict_json(raw)
-        records, stats = self.adapter.parse_identity_page(payload, self.schema, observed_at=observed_at,
-            uen=self.scope.uen, legal_name=self.scope.legal_name, industry=self.scope.industry)
+        # CKAN can add its integer row key. It is protocol metadata and must
+        # not reach the candidate fields, identity comparison or evidence body.
+        self._discard_row_keys(payload)
+        if payload.get('success') is False:
+            raise ACRAError('datastore_rejected', diagnostics=diagnose_payload(200, payload))
+        result = payload.get('result')
+        rows = result.get('records') if isinstance(result, dict) else None
+        if payload.get('success') is not True or not isinstance(rows, list):
+            raise ACRAError('response_format')
+        if len(rows) > 2:
+            raise ACRAError('record_limit')
         wire_filters = self._wire_filters()
         filters = {COLUMNS.index(field): value for field, value in wire_filters.items()}
         projection = []
-        for line, cells in enumerate(payload['result']['records'], start=1):
+        for line, cells in enumerate(rows, start=1):
+            if not isinstance(cells, dict) or set(cells) != set(COLUMNS):
+                raise ACRAError('schema_changed')
             projected = {column: '' if cells[column] is None else cells[column]
-                         for column in self.schema.columns.values()}
+                         for column in COLUMNS}
             projected = validate_registry_projection(projected, line=line, filters=filters)
             require_screened_rows([projected], fixed_values=wire_filters, line_numbers=[line],
                                   ssic_rules=self.adapter.config.ssic.versions[self.adapter.config.ssic_version])
             projection.append(projected)
+        # Normalize known missing values before adapting the screened rows to the
+        # existing enterprise model and checking the scoped response total.
+        result['records'] = projection
+        records, stats = self.adapter.parse_identity_page(payload, self.schema, observed_at=observed_at,
+            uen=self.scope.uen, legal_name=self.scope.legal_name, industry=self.scope.industry)
         evidence = dict(kind='acra_datastore_exact_identity_v1', dataset_id=self.schema.dataset_id,
             response_sha256=sha256(raw).hexdigest(), response_bytes=len(raw), row_count=len(projection),
             request_sha256=self.request_digest(), metadata_sha256=self._proof['raw_metadata_sha256'],
             projection_sha256=self._proof['projected_schema_sha256'], scoped_total=stats['server_total'])
         return records, projection, evidence
+
+    @staticmethod
+    def _discard_row_keys(payload):
+        result = payload.get('result')
+        if not isinstance(result, dict):
+            return
+        fields, rows = result.get('fields'), result.get('records')
+        if not isinstance(fields, list) or not isinstance(rows, list):
+            return
+        descriptors = [field for field in fields if isinstance(field, dict) and field.get('id') == '_id']
+        if len(descriptors) > 1:
+            raise ACRAError('schema_changed')
+        if descriptors:
+            result['fields'] = [field for field in fields if field is not descriptors[0]]
+        seen = set()
+        for row in rows:
+            if isinstance(row, dict) and '_id' in row:
+                key = row.pop('_id')
+                if not descriptors or type(key) is not int or key < 1 or key in seen:
+                    raise ACRAError('schema_changed')
+                seen.add(key)
 
     def _wire_filters(self):
         identity = {'uen': self.scope.uen} if self.scope.uen else {'entity_name': self.scope.legal_name}

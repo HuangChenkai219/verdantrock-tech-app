@@ -84,6 +84,7 @@ export function AcraAutomationSettings() {
         </label>)}</div>
         <button className="btn" disabled={!queries.length||!newSources.length} onClick={()=>void run({operation:"acra_standing_approve_sources",shards:newSources,queries})}>集中审阅数据权利</button>
       </fieldset>
+      {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraIdentityLookup industries={industries}/>}
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
         <p>{current.scheduler.settings.enabled?"自动采集已配置启用":"自动采集关闭"} · {current.scheduler.host?"调度宿主运行中":"调度宿主未启动"}</p>
@@ -129,4 +130,52 @@ export function AcraAutomationSettings() {
       </fieldset>}
     </>}
   </section>;
+}
+
+function AcraIdentityLookup({industries}:{industries:{code:string;category:string}[]}) {
+  const [method,setMethod]=useState<"uen"|"legal_name">("uen");
+  const [identity,setIdentity]=useState("");
+  const [query,setQuery]=useState<IndustryQuery>({code:"43904",side:"primary"});
+  const [operation,setOperation]=useState(()=>crypto.randomUUID());
+  const [busy,setBusy]=useState(false);
+  const [result,setResult]=useState("");
+  const [error,setError]=useState<ApiFault|null>(null);
+  const normalized=method==="uen"?identity.trim().toUpperCase():identity.trim();
+  const allowed=method==="uen"?/^[0-9A-Z]{9,10}$/.test(normalized):normalized.length>0;
+  const reset=()=>{setOperation(crypto.randomUUID());setResult("");setError(null);};
+  const lookup=async()=>{
+    setBusy(true);setError(null);
+    try {
+      const receipt=await automationCommand({operation:"acra_identity_lookup",...query,[method]:normalized},operation);
+      const labels:Record<string,string>={completed:"核验完成",blocked:"核验受阻",cancelled:"已取消",failed:"核验未通过",
+        needs_reconciliation:"待对账",authorized_not_started:"已审阅，尚未发送"};
+      const requests=receipt.requests==null?"":` · ${receipt.requests} 次预留`;
+      const rows=receipt.records==null?"":` · ${receipt.records} 条登记观察`;
+      setResult(`${labels[receipt.state]??receipt.state}${requests}${rows}${receipt.error?` · ${receipt.error}`:""}`);
+    } catch(error) {setError(normalizeFault(error));}
+    finally {setBusy(false);}
+  };
+  return <fieldset disabled={busy}>
+    <legend>ACRA P 分片精确身份核验</legend>
+    <div className="toolbar">
+      <label>核验方式 <select className="select" value={method} onChange={event=>{
+        setMethod(event.target.value as typeof method);setIdentity("");reset();}}>
+        <option value="uen">UEN</option><option value="legal_name">精确登记名称</option>
+      </select></label>
+      <label>{method==="uen"?"UEN":"精确登记名称"} <input className="input" autoComplete="off"
+        maxLength={method==="uen"?10:500} value={identity} onChange={event=>{setIdentity(event.target.value);reset();}}/></label>
+      <label>目标行业 <select className="select" value={query.code} onChange={event=>{setQuery({...query,code:event.target.value});reset();}}>
+        {industries.map(industry=><option key={industry.code} value={industry.code}>{industry.code} · {industry.category}</option>)}
+      </select></label>
+      <label>登记字段 <select className="select" value={query.side} onChange={event=>{
+        setQuery({...query,side:event.target.value as IndustryQuery["side"]});reset();}}>
+        <option value="primary">主要行业</option><option value="secondary">次要行业</option>
+      </select></label>
+    </div>
+    <button className="btn" disabled={!allowed||!industries.some(item=>item.code===query.code)} onClick={()=>void lookup()}>
+      {result?"读取本次核验状态":"审阅并核验"}
+    </button>
+    <ErrorNotice error={error}/>
+    {result&&<p role="status">{result}</p>}
+  </fieldset>;
 }

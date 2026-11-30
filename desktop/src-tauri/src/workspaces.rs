@@ -2,7 +2,7 @@
 use crate::bridge::{fault, identifier, Fault};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::{collections::HashMap, fs::File, io::Read, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{LazyLock, Mutex}, time::{Duration, Instant}};
+use std::{collections::HashMap, fs::File, io::{Read, Write}, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{LazyLock, Mutex}, time::{Duration, Instant}};
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
@@ -32,6 +32,7 @@ pub enum WorkspaceRequest {
     SgOsmImport {operation_id:String},
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
+    AcraIdentityLookup { operation_id: String, code: String, side: IndustrySide, uen: Option<String>, legal_name: Option<String> },
     AcraStandingSchedule { operation_id: String, shards: Vec<crate::bridge::AcraShard>, enabled: bool,
         time: Option<String>, times: Option<Vec<String>>, timezone: String, missed: MissedSchedule,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, #[serde(default)] background:bool },
@@ -354,6 +355,8 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 Ok(args)
             }),
         WorkspaceRequest::AcraStandingRevoke { operation_id } => automation_args("revoke",operation_id,&[]),
+        WorkspaceRequest::AcraIdentityLookup { operation_id, .. } => identifier(operation_id).map(|_|vec![
+            "--identity-lookup".into(),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::WindowsLoginStartup {operation_id,enabled} => identifier(operation_id).map(|_| vec![
             "--windows-login-startup".into(),if *enabled {"enable"} else {"disable"}.into()]),
         WorkspaceRequest::SgOsmStatus {}=>Ok(vec!["--sg-osm-review".into(),"status".into()]),
@@ -460,7 +463,19 @@ fn automation_args(action:&str,operation:&str,shards:&[crate::bridge::AcraShard]
     Ok(args)
 }
 
-fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
+fn identity_input(request: &WorkspaceRequest) -> Result<Option<Vec<u8>>, Fault> {
+    let WorkspaceRequest::AcraIdentityLookup { code, side, uen, legal_name, .. } = request else { return Ok(None); };
+    if code.len()!=5 || !code.bytes().all(|byte| byte.is_ascii_digit()) || uen.is_some()==legal_name.is_some()
+        || uen.as_ref().is_some_and(|value| !(9..=10).contains(&value.len()) || !value.bytes().all(|byte|byte.is_ascii_uppercase()||byte.is_ascii_digit()))
+        || legal_name.as_ref().is_some_and(|value| value.is_empty()||value.len()>1000||value.chars().any(char::is_control)) {
+        return Err(fault("invalid_acra_identity_scope",422));
+    }
+    let side=match side {IndustrySide::Primary=>"primary", IndustrySide::Secondary=>"secondary"};
+    let body=json!({"code":code,"side":side,"uen":uen,"legal_name":legal_name});
+    Ok(Some(serde_json::to_vec(&body).map_err(|_|fault("invalid_acra_identity_scope",422))?))
+}
+
+fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Value, Fault> {
     if !cfg!(debug_assertions) { return Err(fault("workspace_development_only",403)); }
     let root = PathBuf::from(std::env::var_os("VERDANTROCK_ACRA_RIGHTS_ROOT")
         .ok_or_else(|| fault("acra_rights_safe_start_required",403))?);
@@ -474,7 +489,14 @@ fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
         .arg("--desktop-parent").arg(parent.to_string()).current_dir(root)
         .stdin(Stdio::null()).stderr(Stdio::null());
     hidden(&mut command);
-    let output = command.output().map_err(|_| fault("acra_rights_host_unavailable",503))?;
+    let output = if let Some(data)=input {
+        command.stdin(Stdio::piped()).stdout(Stdio::piped());
+        let mut child=command.spawn().map_err(|_|fault("acra_rights_host_unavailable",503))?;
+        let mut writer=child.stdin.take().ok_or_else(||fault("acra_rights_host_unavailable",503))?;
+        writer.write_all(&data).map_err(|_|fault("acra_rights_host_unavailable",503))?;
+        drop(writer);
+        child.wait_with_output().map_err(|_|fault("acra_rights_host_unavailable",503))?
+    } else { command.output().map_err(|_| fault("acra_rights_host_unavailable",503))? };
     if !output.status.success() || output.stdout.len() > 65536 {
         return Err(fault("acra_rights_result_check_required",409));
     }
@@ -497,6 +519,10 @@ fn rights(args: Vec<String>, parent: isize) -> Result<Value, Fault> {
     if args[0] == "--sg-osm-review" {
         return Ok(json!({"state":value["state"],"records":value["records"],"error":value["error"]}));
     }
+    if args[0] == "--identity-lookup" {
+        return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"records":value["records"],
+            "requests":value["requests"],"error":value["error"]}));
+    }
     if matches!(args[0].as_str(),"--acra-automation"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));
     }
@@ -508,11 +534,12 @@ pub async fn api_workspace(request: WorkspaceRequest, window: tauri::WebviewWind
     if let Some(args) = rights_arguments(&request) {
         if window.label() != "main" { return Err(fault("acra_rights_safe_start_required",403)); }
         let args = args?;
+        let input = identity_input(&request)?;
         #[cfg(windows)]
         let parent = window.hwnd().map_err(|_| fault("acra_rights_host_unavailable",503))?.0 as isize;
         #[cfg(not(windows))]
         let parent = 0;
-        let data = tauri::async_runtime::spawn_blocking(move || rights(args,parent)).await
+        let data = tauri::async_runtime::spawn_blocking(move || rights(args,parent,input)).await
             .map_err(|_| fault("acra_rights_host_unavailable",503))??;
         return Ok(json!({"api_version":"lead-http.v1","request_id":"native_acra_rights","data":data}));
     }
@@ -539,6 +566,21 @@ mod tests {
         let execute = parse(json!({"operation":"acra_observed_execute"}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--execute-observed"]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_observed_execute","approved":true})).is_err());
+    }
+    #[test]
+    fn exact_lookup_passes_identity_only_on_private_stdin() {
+        let request:WorkspaceRequest=serde_json::from_value(json!({"operation":"acra_identity_lookup",
+            "operation_id":ID,"code":"43904","side":"primary","uen":"202612345A"})).unwrap();
+        let args=rights_arguments(&request).unwrap().unwrap();
+        assert_eq!(args,vec!["--identity-lookup","--automation-operation",ID]);
+        let body:Value=serde_json::from_slice(&identity_input(&request).unwrap().unwrap()).unwrap();
+        assert_eq!(body["uen"],"202612345A");
+        for input in [json!({"uen":"--verbose"}),json!({"uen":"202612345A","legal_name":"TEST"}),
+            json!({"legal_name":"BAD\nTEXT"})] {
+            let mut request=json!({"operation":"acra_identity_lookup","operation_id":ID,"code":"43904","side":"primary"});
+            request.as_object_mut().unwrap().extend(input.as_object().unwrap().clone());
+            assert!(identity_input(&serde_json::from_value(request).unwrap()).is_err());
+        }
     }
     #[test]
     fn acra_exact_query_list_is_bounded_and_serialized_without_widening() {
