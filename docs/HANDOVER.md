@@ -15,8 +15,8 @@
 | 工作区变更 | `8309446` 保存正常启动规则、ACRA 多行业授权和调度、Overture 区域导入和网站字段控制。R5 检查点接通 P 精确核验，跟踪清单由当前检查点的 Git 差异确认。原未跟踪历史资料留在工作区。 |
 | Windows | 装配版本 `oss-01.5.5-live-r5`，原 Owner 已进入 `DEV_LOCAL_NORMAL`。R4 回退副本可用。[Windows 配置](../config/windows_dev.json) 记录当前指纹。调度宿主运行，自动采集、后台及登录启动关闭。 |
 | 地图实际状态 | 原 OSM 三场所和两份接收回执仍可读。核实 Overture 新版本真实资产索引，覆盖新加坡的唯一分片仍包含跨境范围。区域 Parquet 导入已隔离验证，真实 Places 内容接收和新增场所均为 0。 |
-| ACRA 实际状态 | A、B、C、Others 的主要 SSIC 23951 权利及常设执行继续有效。B 历史零行回执仍可读。P 主要 SSIC 43904 权利已生效，首轮元数据通过，Datastore 响应格式未通过，累计 2 次已结算请求且无待对账。行业批次真实覆盖为 4/27，宽行请求为 0。[P 核验证据](oss/evidence/oss_01_5_05_live/p-exact-lookup.json) |
-| 本轮测试 | P 精确查询和候选事务定向 Python 13 项通过，Rust 56 项通过。Vite 和 R5 Windows EXE 构建通过。批次、地图、官网等上一检查点结果见 [机器证据](oss/evidence/oss_01_5_05_live/identity-and-scale.json)。 |
+| ACRA 实际状态 | A、B、C、Others 的主要 SSIC 23951 权利及常设执行继续有效。P 主要 SSIC 43904 权利已生效，第三次定向核验成功提交一条真实登记观察，主窗口读回。累计结算 6 次请求，日预算剩 24，无待对账。行业批次真实覆盖为 4/27，宽行请求为 0。[P 核验证据](oss/evidence/oss_01_5_05_live/p-exact-lookup.json) |
+| 本轮测试 | 证据链和响应兼容 Python 43 项通过。空字段描述隔离候选事务另行复验通过。前一检查点 Rust 56 项、Vite 和 R5 Windows EXE 构建通过。批次、地图、官网见 [既有机器证据](oss/evidence/oss_01_5_05_live/identity-and-scale.json)。 |
 | 业务阻塞 | 3 个场所尚无已确认企业关联。P 已接通原生权利审阅、专用 Worker 及隔离候选回执，实际进度见 P 核验证据。官网访问及字段留存需适用依据。应用官网补全、正式线索和 CRM 均为 0。 |
 
 ## 接管顺序

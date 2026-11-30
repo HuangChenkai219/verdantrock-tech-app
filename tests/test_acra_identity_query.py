@@ -12,7 +12,7 @@ from verdantrock_leads.b2b_sources.acra.adapter import ACRAError
 from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery, load_catalog
 from verdantrock_leads.b2b_sources.acra.config import load_acra
 from verdantrock_leads.b2b_sources.acra.filtered_download import CANDIDATE_COLUMNS
-from verdantrock_leads.b2b_sources.acra.identity_query import DatastoreIdentityQuery, IdentityScope
+from verdantrock_leads.b2b_sources.acra.identity_query import DatastoreIdentityQuery, IdentityScope, response_structure
 from verdantrock_leads.b2b_sources.acra.pinned_csv import CsvRejected
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsError
 
@@ -104,3 +104,34 @@ def test_datastore_application_error_has_stable_code_without_content():
     payload = b'{"success":false,"error":{"message":"not approved to retain"}}'
     with pytest.raises(ACRAError, match='^datastore_rejected$'):
         query.validate_projection(payload, observed_at=NOW)
+
+
+def test_response_structure_retains_only_counts_known_keys_and_primitive_types():
+    query = p_query()
+    payload = json.loads(response(query, hidden_company_property='restricted', secondary_ssic_code=None))
+    payload['result']['fields'].append({'id':'hidden_company_property'})
+    shape = response_structure(json.dumps(payload).encode())
+    assert shape['unrecognized_field_count'] == 1
+    assert shape['row_shapes'][0]['extra_count'] == 1
+    assert shape['row_shapes'][0]['known_field_types']['secondary_ssic_code'] == 'NoneType'
+    assert all(private not in str(shape) for private in ('restricted','hidden_company_property','202612345A'))
+    assert response_structure(b'{"success":true,"success":false}') == {'json_object':False}
+
+
+def test_empty_gov_descriptors_require_independent_exact_row_projection():
+    query = p_query()
+    payload = json.loads(response(query))
+    result = payload['result']
+    result['fields'] = [{} for _ in CANDIDATE_COLUMNS]
+    raw = json.dumps(payload).encode()
+    assert response_structure(raw)['empty_field_descriptors'] == 9
+    _, rows, _ = query.validate_projection(raw, observed_at=NOW)
+    assert len(rows) == 1
+
+    result['records'][0]['unauthorized'] = 'private'
+    with pytest.raises(ACRAError, match='schema_changed'):
+        query.validate_projection(json.dumps(payload).encode(), observed_at=NOW)
+
+    result.update(records=[], total=0)
+    with pytest.raises(ACRAError, match='schema_changed'):
+        query.validate_projection(json.dumps(payload).encode(), observed_at=NOW)

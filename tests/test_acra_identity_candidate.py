@@ -41,10 +41,12 @@ def test_p_lookup_commits_real_isolated_candidate_transaction(bridge, monkeypatc
     for item in metadata['data']['columnMetadata']['metaMapping'].values():
         item['dataType']='Text (UEN)' if item['name']=='uen' else 'Text'
     data=json.loads(response(query))
-    if not matched:
+    if matched:
+        data['result']['fields'] = [{} for _ in data['result']['fields']]
+    else:
         data['result'].update(records=[],total=0)
     bodies=iter([json.dumps(metadata).encode(),json.dumps(data).encode()])
-    monkeypatch.setattr(worker,'_get',lambda *_args,**_kwargs:(200,{},next(bodies)))
+    monkeypatch.setattr(worker,'_get',lambda *_args,**_kwargs:(200,{'Content-Type':'application/json'},next(bodies),'complete'))
 
     def verify_owner(value):
         assert value==approval

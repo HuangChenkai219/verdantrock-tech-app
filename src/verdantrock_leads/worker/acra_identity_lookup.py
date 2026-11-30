@@ -9,7 +9,10 @@ from uuid import UUID
 import requests
 
 from ..b2b_sources.acra.adapter import ACRAError
-from ..b2b_sources.acra.identity_query import DATASTORE, MAX_RESPONSE_BYTES, DatastoreIdentityQuery, IdentityScope
+from ..b2b_sources.acra.errors import diagnose_body
+from ..b2b_sources.acra.identity_query import (
+    DATASTORE, MAX_RESPONSE_BYTES, DatastoreIdentityQuery, IdentityScope, response_structure,
+)
 from ..b2b_sources.acra.pinned_csv import CsvRejected
 from ..b2b_sources.acra.rights_revisions import RightsError
 from ..lead_collection.contracts import fingerprint, stable_id
@@ -40,18 +43,15 @@ def _get(context, url, *, parameters=None):
             with session.get(url, params=parameters, headers={'Accept': 'application/json',
                     'Accept-Encoding':'identity'}, timeout=(5, 8), verify=True, allow_redirects=False, stream=True) as response:
                 headers = dict(response.headers)
-                if response.status_code != 200:
-                    return response.status_code, headers, b''
-                if (response.headers.get('Content-Encoding', 'identity').lower() != 'identity'
-                        or response.headers.get('Content-Type', '').partition(';')[0].strip().lower() != 'application/json'):
-                    return response.status_code, headers, b''
+                if response.headers.get('Content-Encoding', 'identity').strip().lower() != 'identity':
+                    return response.status_code, headers, None, 'unsupported_encoding'
                 raw = bytearray()
                 for block in response.iter_content(chunk_size=16384):
                     context.check()
                     if len(raw) + len(block) > MAX_RESPONSE_BYTES:
-                        return response.status_code, headers, b''
+                        return response.status_code, headers, None, 'too_large'
                     raw.extend(block)
-                return response.status_code, headers, bytes(raw)
+                return response.status_code, headers, bytes(raw), 'complete'
         except requests.RequestException:
             raise TransportUnknown from None
 
@@ -66,6 +66,12 @@ def identity_execution_id(authority_id, operation_id):
     return stable_id(MODE, authority_id, _uuid(operation_id), 'execution')
 
 
+def response_checkpoint(con, execution, usage, step):
+    row = con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
+                      (execution, f'identity-response:{usage}:{step}')).fetchone()
+    return json.loads(row[0]) if row else None
+
+
 def verify_identity_proof(context, evidence):
     """Bind candidate admission to the exact response checkpoint of the leased run."""
     service, execution = context.service, context.execution_id
@@ -74,6 +80,13 @@ def verify_identity_proof(context, evidence):
         row = con.execute('SELECT result_json FROM worker_provider_runs WHERE run_id=?', (execution,)).fetchone()
         calls = con.execute('''SELECT u.id,u.operation,u.status,c.acknowledged FROM provider_usage u
             JOIN worker_provider_calls c ON c.usage_id=u.id WHERE u.run_id=? ORDER BY u.id''', (execution,)).fetchall()
+        for usage_key, sha_key in [('metadata_usage_id','metadata_sha256'), ('datastore_usage_id','response_sha256')]:
+            usage = evidence.get(usage_key)
+            received = response_checkpoint(con, execution, usage, 'received')
+            structure = response_checkpoint(con, execution, usage, 'structure')
+            if (not received or received['body_state'] != 'complete' or received['http_status'] != 200
+                    or received['body_sha256'] != evidence.get(sha_key) or not structure or not structure['json_object']):
+                raise WorkerError('unsafe_resume')
     if (not run['external_pending'] or not str(run['authorization_id']).startswith(PREFIX)
             or not row or not row[0] or json.loads(row[0]) != evidence or evidence.get('execution_id') != execution
             or [tuple(call) for call in calls] != [
@@ -182,18 +195,40 @@ class IdentityLookup:
             self.quota.start(con, usage, service.clock())
             con.execute("UPDATE worker_provider_calls SET status='sending' WHERE usage_id=?", (usage,))
         try:
-            status, headers, raw = _get(context, url, parameters=parameters)
+            status, headers, raw, body_state = _get(context, url, parameters=parameters)
         except TransportUnknown:
             with service.store.queue_write('request') as con:
                 con.execute("UPDATE provider_usage SET status='UNKNOWN' WHERE id=?", (usage,))
                 con.execute("UPDATE worker_provider_calls SET status='network_error' WHERE usage_id=?", (usage,))
             raise WorkerError('unsafe_resume') from None
-        if status != 200 or not raw:
+        media = next((value for name,value in headers.items() if name.lower() == 'content-type'), '')
+        json_media = media.partition(';')[0].strip().lower() == 'application/json'
+        self.checkpoint_response(context, usage, 'received', {
+            'http_status':status, 'body_state':body_state, 'json_media_type':json_media,
+            'body_bytes':len(raw) if raw is not None else None,
+            'body_sha256':sha256(raw).hexdigest() if raw is not None else None,
+        })
+        self.checkpoint_response(context, usage, 'structure', response_structure(raw) if raw else {'json_object':False})
+        if status != 200 or not raw or not json_media:
             outcome = 'http_error' if status != 200 else 'format_error'
-            self.record(context, usage, status, raw, outcome, headers=headers)
+            code = 'api_http_error' if status != 200 else 'response_limit' if body_state == 'too_large' else 'response_format'
+            self.record(context, usage, status, raw or b'', outcome, headers=headers, evidence={
+                'kind':'acra_identity_transport_rejection_v1', 'code':code, 'usage_id':usage,
+                'provider_diagnostics':diagnose_body(status, raw, body_state=None if raw is not None else 'not_captured'),
+            })
             self.acknowledge(context, usage, 0, {}, outcome)
-            raise WorkerError('api_http_error' if status != 200 else 'provider_error')
+            raise WorkerError(code)
         return usage, status, raw
+
+    def checkpoint_response(self, context, usage, step, facts):
+        with context.service.store.queue_write('request') as con:
+            run = context.service._checked(con, context.execution_id, context.token)
+            pending = con.execute('SELECT 1 FROM worker_provider_calls WHERE usage_id=? AND run_id=? AND status=?',
+                                  (usage, context.execution_id, 'sending')).fetchone()
+            if not run['external_pending'] or not pending:
+                raise WorkerError('unsafe_resume')
+            con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
+                        (context.execution_id, f'identity-response:{usage}:{step}', json.dumps(facts, sort_keys=True)))
 
     def record(self, context, usage, status, raw, outcome, *, headers=None, evidence=None):
         with context.service.store.queue_write('request') as con:
@@ -227,10 +262,14 @@ class IdentityLookup:
         metadata_id, status, raw = self.request(context, 'acra_metadata')
         try:
             query = DatastoreIdentityQuery(self.scope, self.config, raw)
-        except (ACRAError, ValueError):
-            self.record(context, metadata_id, status, raw, 'format_error')
+        except (ACRAError, ValueError) as error:
+            code = getattr(error, 'code', None)
+            code = code if code in CODES else 'metadata_invalid'
+            self.record(context, metadata_id, status, raw, 'format_error', evidence={
+                'kind':'acra_identity_metadata_rejection_v1','code':code,'usage_id':metadata_id,
+            })
             self.acknowledge(context, metadata_id, 0, {}, 'format_error')
-            raise WorkerError('metadata_invalid') from None
+            raise WorkerError(code) from None
         version = sha256(raw).hexdigest()
         self.record(context, metadata_id, status, raw, 'ok')
         self.acknowledge(context, metadata_id, 0, {'step':1})

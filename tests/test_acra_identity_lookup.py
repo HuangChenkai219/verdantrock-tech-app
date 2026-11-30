@@ -1,5 +1,6 @@
 """Directed P lookup with a real isolated Worker and an inert wire boundary."""
 from datetime import timedelta
+from hashlib import sha256
 import json
 from uuid import uuid4
 
@@ -48,14 +49,33 @@ def test_p_identity_send_settles_shared_ledger_and_never_resends(bridge, monkeyp
         if len(wire) == 1:
             if case == 'revoked':
                 active[0] = False
-            return 200, {}, json.dumps(metadata).encode()
+            return 200, {'Content-Type':'application/json'}, json.dumps(metadata).encode(), 'complete'
         if case == 'unknown':
             raise worker.TransportUnknown()
         if case == 'cooldown':
-            return 429, {'Retry-After':'75'}, b''
+            return 429, {'Retry-After':'75'}, b'', 'complete'
         if case == 'rejected':
-            return 200, {}, b'{"success":false,"error":{"__type":"Validation Error","message":"invalid fields","example":"PRIVATE"}}'
-        return 200, {}, response(query)
+            return 200, {'Content-Type':'application/json'}, b'{"success":false,"error":{"__type":"Validation Error","message":"invalid fields","example":"PRIVATE"}}', 'complete'
+        return 200, {'Content-Type':'application/json'}, response(query), 'complete'
+
+    original_structure = worker.response_structure
+
+    def structure_after_fingerprint(raw):
+        with service.store.connect() as con:
+            usage = con.execute('SELECT max(id) FROM provider_usage WHERE run_id=?',(execution,)).fetchone()[0]
+            received = worker.response_checkpoint(con, execution, usage, 'received')
+            assert received['body_sha256'] == sha256(raw).hexdigest()
+            assert received['body_bytes'] == len(raw)
+            assert worker.response_checkpoint(con, execution, usage, 'structure') is None
+        return original_structure(raw)
+
+    original_validate = worker.DatastoreIdentityQuery.validate_projection
+
+    def validate_after_structure(query, raw, **kwargs):
+        with service.store.connect() as con:
+            usage = con.execute('SELECT max(id) FROM provider_usage WHERE run_id=?',(execution,)).fetchone()[0]
+            assert worker.response_checkpoint(con, execution, usage, 'structure') == original_structure(raw)
+        return original_validate(query, raw, **kwargs)
 
     admitted = []
 
@@ -68,6 +88,8 @@ def test_p_identity_send_settles_shared_ledger_and_never_resends(bridge, monkeyp
         return {'committed':True, 'candidate_count':len(rows)}
 
     monkeypatch.setattr(worker, '_get', get)
+    monkeypatch.setattr(worker, 'response_structure', structure_after_fingerprint)
+    monkeypatch.setattr(worker.DatastoreIdentityQuery, 'validate_projection', validate_after_structure)
     execution = worker.stage_identity(service, scope, registry, load_acra('config'), approval, verify_approval, accept)
     assert execution == worker.identity_execution_id(service.authority_id, approval['operation_id'])
     with pytest.raises(WorkerError, match='real_network_disabled'):
@@ -101,6 +123,8 @@ def test_p_identity_send_settles_shared_ledger_and_never_resends(bridge, monkeyp
             raw = con.execute('SELECT result_json FROM worker_provider_runs WHERE run_id=?',(execution,)).fetchone()[0]
             assert 'PRIVATE' not in raw
             assert json.loads(raw)['provider_diagnostics']['reason'] == 'invalid_fields'
+            saved = con.execute("SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE 'identity-response:%'",(execution,)).fetchall()
+            assert len(saved) == 4 and all('PRIVATE' not in row[0] for row in saved)
         if case == 'cooldown':
             with pytest.raises(WorkerError, match='rate_limit_busy'):
                 require_source_available(con, service.clock())

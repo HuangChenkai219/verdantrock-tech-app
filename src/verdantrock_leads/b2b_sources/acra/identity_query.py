@@ -23,6 +23,39 @@ DATASTORE = 'https://data.gov.sg/api/action/datastore_search'
 MAX_RESPONSE_BYTES = 256 * 1024
 
 
+def response_structure(raw):
+    """Describe only known envelope shapes and projected field types."""
+    try:
+        payload = _strict_json(raw)
+    except ValueError:
+        return {'json_object': False}
+    result = payload.get('result')
+    metadata = payload.get('data')
+    shape = {'json_object': True, 'success': payload.get('success') if type(payload.get('success')) is bool else None,
+             'error_object': isinstance(payload.get('error'), dict), 'metadata_object': isinstance(metadata, dict),
+             'result_object': isinstance(result, dict)}
+    if not isinstance(result, dict):
+        return shape
+    fields, rows = result.get('fields'), result.get('records')
+    known = set(COLUMNS) | {'_id'}
+    field_ids = [entry.get('id') if isinstance(entry, dict) else None for entry in fields] if isinstance(fields, list) else []
+    known_ids = [field for field in field_ids if isinstance(field, str) and field in known]
+    shape.update(field_count=len(fields) if isinstance(fields, list) else None,
+                 missing_projection_fields=sorted(set(COLUMNS) - set(known_ids)),
+                 empty_field_descriptors=sum(entry == {} for entry in fields) if isinstance(fields, list) else None,
+                 unrecognized_field_count=len(field_ids) - len(known_ids),
+                 duplicate_known_fields=len(known_ids) - len(set(known_ids)),
+                 row_count=len(rows) if isinstance(rows, list) else None,
+                 total_kind=type(result.get('total')).__name__, resource_id_is_string=isinstance(result.get('resource_id'), str))
+    if isinstance(rows, list) and len(rows) <= 2:
+        shape['row_shapes'] = [
+            {'field_count':len(row), 'extra_count':len(row.keys() - known),
+             'known_field_types':{field:type(row[field]).__name__ for field in sorted(row.keys() & known)}}
+            if isinstance(row, dict) else {'object':False} for row in rows
+        ]
+    return shape
+
+
 class IdentityScope(SafeModel):
     dataset: DatasetProfile
     industry: IndustryQuery
@@ -104,6 +137,13 @@ class DatastoreIdentityQuery:
             require_screened_rows([projected], fixed_values=wire_filters, line_numbers=[line],
                                   ssic_rules=self.adapter.config.ssic.versions[self.adapter.config.ssic_version])
             projection.append(projected)
+        # data.gov.sg can emit empty field descriptors for an explicit fields
+        # projection. A nonempty, exact, screened row independently identifies
+        # the names. Fail closed for zero rows or mixed/unknown descriptors.
+        if result.get('fields') == [{}] * len(COLUMNS):
+            if not projection:
+                raise ACRAError('schema_changed')
+            result['fields'] = [{'id':column} for column in COLUMNS]
         # Normalize known missing values before adapting the screened rows to the
         # existing enterprise model and checking the scoped response total.
         result['records'] = projection

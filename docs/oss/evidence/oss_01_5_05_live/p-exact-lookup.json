@@ -32,11 +32,55 @@
       "candidate_count": 0,
       "cost_microusd": 0
     },
+    "second_run": {
+      "state": "failed",
+      "rights_reused": true,
+      "requests_counted": 2,
+      "request_acknowledgements": 2,
+      "http_statuses": [200, 200],
+      "response_bytes": [12872, 1639],
+      "complete_fingerprints_persisted_before_decode": 2,
+      "sanitized_structure_checkpoints": 2,
+      "datastore_reported_rows": 1,
+      "descriptor_count": 9,
+      "recognized_descriptor_ids": 0,
+      "projected_row_key_count": 9,
+      "error_code": "response_format",
+      "candidate_receipt_committed": false,
+      "raw_response_retained": false,
+      "remaining_after_run": 26,
+      "unresolved_after_run": false,
+      "cost_microusd": 0
+    },
+    "descriptor_compatibility": {
+      "public_documentation_example": "Empty field descriptor for an explicit projection was observed on data.gov.sg's public example dataset.",
+      "fallback_requires_screened_exact_nonempty_rows": true
+    },
+    "third_run": {
+      "state": "completed",
+      "rights_reused": true,
+      "requests_counted": 2,
+      "request_acknowledgements": 2,
+      "http_statuses": [200, 200],
+      "response_bytes": [12872, 1639],
+      "complete_fingerprints_persisted_before_decode": 2,
+      "sanitized_structure_checkpoints": 2,
+      "empty_field_descriptors": 9,
+      "validated_projected_rows": 1,
+      "candidate_receipt_committed": true,
+      "candidates": 1,
+      "native_candidate_readback": true,
+      "raw_response_retained": false,
+      "remaining_after_run": 24,
+      "unresolved_after_run": false,
+      "cost_microusd": 0
+    },
     "daily_budget": 30,
     "remaining_after_first_run": 28,
     "unresolved_after_first_run": false,
     "industry_batch_coverage": {"completed": 4, "registered": 27}
   },
   "checks": {"python_passed": 13, "rust_passed": 56, "vite_build_passed": true},
-  "actual_business": {"osm_places_existing": 3, "overture_places_added": 0, "confirmed_links_added": 0, "website_enrichments_added": 0, "formal_leads_added": 0, "crm_conversions": 0}
+  "descriptor_fix_checks": {"python_passed": 43, "empty_descriptor_candidate_transaction_retested": true},
+  "actual_business": {"osm_places_existing": 3, "overture_places_added": 0, "p_candidate_owner_review": "pending", "p_candidate_place_suggestions": 1, "confirmed_links_added": 0, "website_enrichments_added": 0, "formal_leads_added": 0, "crm_conversions": 0}
 }

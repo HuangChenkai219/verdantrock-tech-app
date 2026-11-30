@@ -6777,8 +6777,8 @@
         "SOURCE-ACRA-DATASTORE-CAPTURE",
         "SOURCE-ACRA"
       ],
-      "signature": "2a5347d0de217827e84e56437a0f4bc345669abf7bc2fa8cbf28b46086afe062",
-      "note": "Validate strict projected identity rows and normalize known matching secondary markers."
+      "signature": "9c8bd7782f1d5b23b5e1fa027c06369fcea567632c59bd3cbd10d3b81ed48b7f",
+      "note": "Sanitized JSON structure and exact-row fallback for empty public field descriptors."
     },
     "src/verdantrock_leads/lead_collection/sg_overture.py": {
       "features": [
@@ -6801,8 +6801,8 @@
         "SOURCE-ACRA-DATASTORE-CAPTURE",
         "WORKER-RUNTIME"
       ],
-      "signature": "51dab6e3846f3c84b915ff86db9624f853155e053b20d1611b057a0c308bca73",
-      "note": "Shared ledger, send fencing, sanitized rejection and committed proof."
+      "signature": "c334b44df52fb112be2653ba11488a83c276f618b8d262114834b6de392d5e05",
+      "note": "Store complete response digests before decoding and bind receipts to both audit checkpoints."
     }
   },
   "requirements": {
@@ -10906,14 +10906,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "0bd53099a26ffb1a692b81d817d6225c79acec1d8ed423af91c390da437eb839",
+      "signature": "2c25f6fa48d89f3f0998e4214ee6272e2930b71e68078c5118fda38f5719eccf",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "90f5d11200e98def6cfbd070f3fddbe4efbddfc339d3c79fdaceeadaaf19262a",
+      "signature": "af34d08d21f4e8c1f2d31da154d1f30d2385bc5f8486c214acfdcf0a791c0c0e",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },
@@ -13944,38 +13944,43 @@
     ],
     "src/verdantrock_leads/b2b_sources/acra/identity_query.py": [
       {
-        "name": "IdentityScope",
+        "name": "response_structure",
         "line": 26,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "IdentityScope",
+        "line": 59,
         "kind": "ClassDef"
       },
       {
         "name": "DatastoreIdentityQuery",
-        "line": 51,
+        "line": 84,
         "kind": "ClassDef"
       },
       {
         "name": "exact_identity",
-        "line": 33,
+        "line": 66,
         "kind": "FunctionDef"
       },
       {
         "name": "require_data_rights",
-        "line": 44,
+        "line": 77,
         "kind": "FunctionDef"
       },
       {
         "name": "parameters",
-        "line": 72,
+        "line": 105,
         "kind": "FunctionDef"
       },
       {
         "name": "request_digest",
-        "line": 76,
+        "line": 109,
         "kind": "FunctionDef"
       },
       {
         "name": "validate_projection",
-        "line": 80,
+        "line": 113,
         "kind": "FunctionDef"
       }
     ],
@@ -19829,7 +19834,7 @@
     "src/verdantrock_leads/worker/acra_identity_lookup.py": [
       {
         "name": "TransportUnknown",
-        "line": 32,
+        "line": 35,
         "kind": "ClassDef"
       },
       {
@@ -19838,58 +19843,68 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "verify_identity_proof",
+        "name": "response_checkpoint",
         "line": 69,
         "kind": "FunctionDef"
       },
       {
+        "name": "verify_identity_proof",
+        "line": 75,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "IdentityLookupRegistry",
-        "line": 85,
+        "line": 98,
         "kind": "ClassDef"
       },
       {
         "name": "IdentityLookup",
-        "line": 94,
+        "line": 107,
         "kind": "ClassDef"
       },
       {
         "name": "stage_identity",
-        "line": 265,
+        "line": 304,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 89,
+        "line": 102,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 138,
+        "line": 151,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 149,
+        "line": 162,
         "kind": "FunctionDef"
       },
       {
         "name": "request",
-        "line": 156,
+        "line": 169,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_response",
+        "line": 223,
         "kind": "FunctionDef"
       },
       {
         "name": "record",
-        "line": 198,
+        "line": 233,
         "kind": "FunctionDef"
       },
       {
         "name": "acknowledge",
-        "line": 215,
+        "line": 250,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 226,
+        "line": 261,
         "kind": "FunctionDef"
       }
     ],
