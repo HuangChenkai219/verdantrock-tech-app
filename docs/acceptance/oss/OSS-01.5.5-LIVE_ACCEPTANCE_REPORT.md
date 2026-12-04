@@ -150,6 +150,8 @@ R8 统一主窗口实际读回原执行并打开 Owner 原生对账审阅。只�
 
 [本次实际分段证据](../../oss/evidence/oss_01_5_05_live/live-business-continuation.json)
 
+原 Owner 已在 R8 原生窗口确认结束第一次 Overture 执行。读回 1 份审阅和 1 份 Worker 终结回执，执行状态为 `closed_unresolved`。原有 3 次成功结算及 1 次 UNKNOWN 均保留，本机对账产生 0 次来源请求。窗口已打开独立复测审阅，原数据权有效，复测审阅前 UTC 日已占用 4 次、剩余 20 次。
+
 ### P 原登记观察人工复核
 
 复用已入库的 P 原候选和来源回执。本次没有重发该企业登记请求。原 Owner 的 `evidence_usable` 决定已持久化，复核动作、操作 ID、版本、原候选、快照和来源回执绑定均在本机核对。统一 Windows 主窗口显示一项可审阅的 OSM 地点建议且无身份冲突。已预填政府公开名录链接，等待 Owner 对地图位置与运营场所作最终确认。[政府名录](https://file.go.gov.sg/migrant-worker-dormitories.pdf) · [企业设施页面](https://pohcheong.com/plants-facilities.html)
