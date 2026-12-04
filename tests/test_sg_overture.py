@@ -261,6 +261,48 @@ def test_formal_worker_records_actual_range_before_persisting_isolated_projectio
     assert Worker(worker).run_once(execution_id=execution) is False
 
 
+@pytest.mark.parametrize(('failure', 'code', 'status'), [
+    ('invalid_thrift', 'parquet_footer_decode', 'failed'),
+    ('missing_field', 'parquet_required_columns', 'failed'),
+    ('invalid_geo', 'geoparquet_metadata', 'failed'),
+    ('unreviewed_metadata', 'parquet_unreviewed_metadata', 'blocked'),
+])
+def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stores, failure, code, status):
+    from verdantrock_leads.worker.runtime import Worker
+
+    row = place()
+    if failure == 'missing_field':
+        del row['taxonomy']
+    geo = {'primary_column': 'geometry', 'columns': {'geometry': {'encoding': 'WKB'}}}
+    metadata = {b'geo': json.dumps(geo).encode()}
+    if failure == 'invalid_geo':
+        metadata[b'geo'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
+    if failure == 'unreviewed_metadata':
+        metadata[b'unreviewed'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
+    table = pa.Table.from_pylist([row]).replace_schema_metadata(metadata)
+    sink = pa.BufferOutputStream()
+    pq.write_table(table, sink, write_statistics=False)
+    body = sink.getvalue().to_pybytes()
+    if failure == 'invalid_thrift':
+        footer_size = struct.unpack('<I', body[-8:-4])[0]
+        body = body[:-8-footer_size] + b'\xff' * footer_size + body[-8:]
+    sender = RangeSender(body)
+    worker, execution, app = formal_worker(stores, sender, len(body), regional=True)
+
+    assert Worker(worker).run_once(execution_id=execution)
+    assert worker.run(execution)['status'] == status
+    assert not app.query(LeadQuery(provider='overture')).items
+    with worker.store.connect() as con:
+        steps = dict(con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?',(execution,)))
+        assert [row[0] for row in con.execute('SELECT status FROM provider_usage WHERE run_id=?',(execution,))] == ['ok'] * 3
+    assert len(sender.calls) == 3
+    assert 'places-footer' in steps and 'places-structure' not in steps
+    assert json.loads(steps['places-run-rejection']) == {
+        'contract_version': 'source_response_rejection.v1', 'stage': 'schema', 'code': code,
+    }
+    assert 'RESTRICTED_DIAGNOSTIC_FIXTURE' not in str(steps)
+
+
 def test_formal_worker_rejects_ignored_range_before_body_read(stores):
     from test_m1_3_1_transport import Response, Sender
     from verdantrock_leads.worker.runtime import Worker

@@ -11,7 +11,9 @@ from uuid import UUID
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import CollectionScope, fingerprint, stable_id
 from ..lead_collection.errors import LeadError
-from ..lead_collection.sg_overture import PlacesLimits, RegionalPlacesRangeScope, _require_permission, import_sg_controlled_ranges
+from ..lead_collection.sg_overture import (
+    PlacesLimits, PlacesSchemaError, RegionalPlacesRangeScope, _require_permission, import_sg_controlled_ranges,
+)
 from ..multi_source.overture_controlled import TrialError
 from ..multi_source.overture_controlled.http import ControlledHTTP
 from ..multi_source.types import ProviderError
@@ -161,6 +163,9 @@ class OvertureRangeProvider:
                     'row_group_too_large':'resource_limit','scan_limit':'resource_limit','rights_denied':'source_rights'}
             campaign.rejection(code.get(error.code, 'response_format'),stage='transport')
             raise WorkerError(code.get(error.code, 'response_format')) from None
+        except PlacesSchemaError as error:
+            campaign.rejection(error.reason, stage='schema')
+            raise WorkerError('source_rights' if error.code == 'rights_denied' else 'response_format') from None
         except LeadError as error:
             code = {'source_version_changed':'source_version_changed','rights_denied':'source_rights',
                     'resource_limit':'resource_limit','invalid_input':'response_format'}.get(error.code,'provider_error')

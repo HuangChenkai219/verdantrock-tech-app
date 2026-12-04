@@ -180,19 +180,34 @@ def _parquet_reader(stream, asset, limits):
                           thrift_container_size_limit=100_000)
 
 
+class PlacesSchemaError(LeadError):
+    """Classify a known schema failure without serializing its source contents."""
+
+    def __init__(self, reason, *, code='invalid_input'):
+        super().__init__(code)
+        self.reason = reason
+
+
 def _verify_schema(reader):
-    if set(COLUMNS) - set(reader.schema_arrow.names):
-        raise LeadError('invalid_input')
-    metadata = reader.schema_arrow.metadata or {}
-    geo = json.loads(metadata.get(b'geo', b'{}'))
-    geometry = geo.get('columns', {}).get('geometry', {})
-    crs = geometry.get('crs', {})
+    try:
+        schema = reader.schema_arrow
+    except (OSError, pa.ArrowException):
+        raise PlacesSchemaError('parquet_arrow_schema') from None
+    if set(COLUMNS) - set(schema.names):
+        raise PlacesSchemaError('parquet_required_columns')
+    metadata = schema.metadata or {}
+    try:
+        geo = json.loads(metadata.get(b'geo', b'{}'))
+        geometry = geo.get('columns', {}).get('geometry', {})
+        crs = geometry.get('crs', {})
+    except (UnicodeError, ValueError, AttributeError):
+        raise PlacesSchemaError('geoparquet_metadata') from None
     identifier = crs.get('id', {}) if isinstance(crs, dict) else {}
     standard_coordinates = 'crs' not in geometry or identifier in (
         {'authority': 'OGC', 'code': 'CRS84'}, {'authority': 'EPSG', 'code': 4326},
     )
     if geo.get('primary_column') != 'geometry' or geometry.get('encoding') != 'WKB' or not standard_coordinates:
-        raise LeadError('invalid_input')
+        raise PlacesSchemaError('geoparquet_metadata')
 
 
 def _project(row, boundary, permission):
@@ -296,9 +311,11 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
 
 def _regional_columns(reader, permission, *, receipt=None):
     if not reader.metadata.num_row_groups or reader.metadata.num_columns > 512 or reader.metadata.num_row_groups > 4096:
-        raise LeadError('invalid_input')
-    if any('.' in name for name in reader.schema_arrow.names) or set(reader.schema_arrow.metadata or ())- {b'geo',b'ARROW:schema'}:
-        raise LeadError('rights_denied')
+        raise PlacesSchemaError('parquet_structure_bounds')
+    if any('.' in name for name in reader.schema_arrow.names):
+        raise PlacesSchemaError('parquet_ambiguous_fields', code='rights_denied')
+    if set(reader.schema_arrow.metadata or ()) - {b'geo', b'ARROW:schema'}:
+        raise PlacesSchemaError('parquet_unreviewed_metadata', code='rights_denied')
     wanted=REQUIRED_LEAVES|OPTIONAL_LEAVES
     if permission.regional_profile is not None:
         wanted=wanted-{'sources.list.element.record_id','sources.list.element.update_time'}
@@ -322,8 +339,10 @@ def _regional_columns(reader, permission, *, receipt=None):
                      excluded_statistics=forbidden_statistics,external_columns=external_columns))
     if forbidden_statistics:
         raise LeadError('rights_denied')
-    if missing or external_columns:
-        raise LeadError('invalid_input')
+    if missing:
+        raise PlacesSchemaError('parquet_required_leaves')
+    if external_columns:
+        raise PlacesSchemaError('parquet_external_columns')
     return sorted(selected)
 
 
@@ -353,8 +372,12 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
     initial_rss=process.memory_info().rss
     try:
         with RangeFile(http,scope.transport_asset) as stream:
-            with pq.ParquetFile(stream,pre_buffer=False,memory_map=False,buffer_size=0,
-                    thrift_string_size_limit=4*MIB,thrift_container_size_limit=100_000) as reader:
+            try:
+                reader = pq.ParquetFile(stream, pre_buffer=False, memory_map=False, buffer_size=0,
+                                        thrift_string_size_limit=4*MIB, thrift_container_size_limit=100_000)
+            except (OSError, pa.ArrowException):
+                raise PlacesSchemaError('parquet_footer_decode') from None
+            with reader:
                 _verify_schema(reader)
                 permission=app.overture.permission
                 columns=_regional_columns(reader,permission,
@@ -366,6 +389,8 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
             raise
         raise LeadError('resource_limit' if exc.code in {'request_limit','row_group_too_large','scan_limit','byte_limit'}
                         else 'invalid_input') from None
+    except LeadError:
+        raise
     except (pa.ArrowException,AttributeError,TypeError,KeyError,ValueError,struct.error):
         raise LeadError('invalid_input') from None
     after=campaign.snapshot()['state']

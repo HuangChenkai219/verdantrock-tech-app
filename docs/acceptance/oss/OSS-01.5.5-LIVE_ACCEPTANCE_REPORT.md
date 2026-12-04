@@ -157,3 +157,11 @@ R8 统一主窗口实际读回原执行并打开 Owner 原生对账审阅。只�
 复用已入库的 P 原候选和来源回执。本次没有重发该企业登记请求。原 Owner 的 `evidence_usable` 决定已持久化，复核动作、操作 ID、版本、原候选、快照和来源回执绑定均在本机核对。统一 Windows 主窗口显示一项可审阅的 OSM 地点建议且无身份冲突。已预填政府公开名录链接，等待 Owner 对地图位置与运营场所作最终确认。[政府名录](https://file.go.gov.sg/migrant-worker-dormitories.pdf) · [企业设施页面](https://pohcheong.com/plants-facilities.html)
 
 关联前，后端和主窗口读回商业价值 40/100、数据可信度 55/100。当前无已确认地点，正式线索预检返回 `commercial_evidence_missing`，P 的正式线索与 CRM 去向均未获准。企业官网仅用于人工交叉核对，未采集其页面内容入应用，未确认可自动提取及留存的授权依据。正式线索、官网字段与 CRM 均未写入，结项仍为 BLOCKED。[本轮机器证据](../../oss/evidence/oss_01_5_05_live/owner-review.json)
+
+### Overture 第二次真实分段接收和格式诊断
+
+原 Owner 在 R8 原生窗口批准独立复测。真实 Worker 结算 10 次请求，包括 1 次 HEAD HTTP 200 和 9 次 Range HTTP 206。共接收 1,636,000 字节，其中页脚 1,635,988 字节，已在解码前提交完整页脚指纹。费用为零，复测没有 UNKNOWN 请求。执行在 Schema 阶段以 `response_format` 终止，无结构检查点、地点列请求、地点输出或入库。运行约 137 秒，候选统计和峰值内存没有生成。首次执行原账本和 UNKNOWN 保持历史记录。
+
+隔离复现发现，外层 `ValueError` 处理覆盖了继承自它的业务拒绝码。损坏的 Thrift 页脚也可能以 `OSError` 退出且缺少拒绝检查点。修复保留既有错误契约，在账本中区分页脚解码、必需字段、GeoParquet 元数据和未经审阅的嵌入元数据。`SOURCE-OVERTURE` 相关的 44 项 Worker、传输与 Parquet 隔离回归通过，验证拒绝回执保留固定类别且未读取未获准的地点列。真实复测时的详细原因仍为 UNKNOWN，原始页脚未落地，后续没有继续发送来源请求。
+
+Overture 地点接收、应用内实际官网补全、ACRA 九字段规模化真实运行及全量行业覆盖仍待验证。P 的正式线索和 CRM 结果沿用已验收的实际证据，新加坡全功能结项保持 **BLOCKED**。[脱敏复测证据](../../oss/evidence/oss_01_5_05_live/live-business-continuation.json)
