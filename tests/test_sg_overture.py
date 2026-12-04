@@ -27,6 +27,20 @@ RELEASE = '2026-11-18.0'
 REFERENCE = 'synthetic-regional-acceptance'
 
 
+def test_native_review_scope_accepts_pinned_release_and_keeps_exact_license_reference(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from dev_sg_overture_review import SINGAPORE_ASSET, _permission, _scope
+
+    scope = _scope(SINGAPORE_ASSET, datetime.now(timezone.utc))
+    permission = _permission(scope, str(uuid4()))
+    assert scope.release == permission.source_version == RELEASE
+    assert scope.expected_size == 732_082_173
+    assert scope.source_authorization_reference == permission.grant.contract_reference
+    assert scope.source_authorization_reference == 'overture-sg-local-2026-11-18-0'
+
+
 def place(key='test-place', *, x=103.76, y=1.35, country='SG', license_name='CDLA-Permissive-2.0',
           name='SYNTHETIC Ready Mix Concrete', category='concrete_manufacturer'):
     return dict(id=key, version=1, geometry=Point(x,y).wkb, operating_status='open',

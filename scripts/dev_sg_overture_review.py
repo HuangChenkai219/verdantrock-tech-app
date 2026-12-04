@@ -48,7 +48,8 @@ SINGAPORE_ASSET = PublishedAsset(release=REGIONAL_RELEASE,size=732_082_173,
 def _scope(asset, observed_at):
     return RegionalPlacesRangeScope(release=asset.release,official_url=asset.url,expected_size=asset.size,
         region_bbox=singapore_boundary(ROOT/'config').bounds,
-        source_authorization_reference='overture-sg-local-'+asset.release,received_at=observed_at,synthetic=False)
+        source_authorization_reference='overture-sg-local-'+asset.release.replace('.', '-'),
+        received_at=observed_at,synthetic=False)
 
 
 def _permission(scope, actor):
@@ -125,6 +126,7 @@ def native_review(directory, connection, action, operation, dialog, binding):
     if prior and (prior['external_pending'] or prior['status'] in {'queued','running','needs_reconciliation','completed'}):
         return _result(worker,prior['id'])
     if action=='status':
+        _permission(_scope(asset, datetime.now(timezone.utc)), employee['id'])
         return dict(state='ready',release=asset.release,published_bytes=asset.size,**{
             'last':_result(worker,prior['id']) if prior else None})
     operation_id = str(operation)

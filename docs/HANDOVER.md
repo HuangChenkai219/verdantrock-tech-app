@@ -14,7 +14,7 @@
 | 已验证 Git 基线 | 本次开发从 `main` 的 `a8563f263bf23be58530a37497535cd573433c19` 开始。当前交接对应 `git log -1 -- docs/HANDOVER.md`。接管时核对 `git status --short`、`git log -1` 与远程引用。 |
 | 工作区变更 | 本次接手实际基线 `21aaea4`。在原登记候选确认后继续核对真实地点关系、下游用途及传输接线。已验证检查点以 `git log -1 -- docs/HANDOVER.md` 为准。原未跟踪历史资料留在工作区。 |
 | Windows | 装配版本 `oss-01.5.5-live-r7`，以 `DEV_LOCAL_NORMAL` 实际启动并在原生窗口读回转换结果。R6 回退包已核对。[Windows 配置](../config/windows_dev.json) 记录当前指纹。本次没有改变自动采集、后台或登录启动配置。 |
-| 地图实际状态 | OSM 真实场所及来源仍可读。Overture 先前 HEAD 证实官方相交资产声明支持 Range。R7 已接入分段采集原生审阅及统一账本，隔离验证通过。待 Owner 审阅固定发布和分段范围后的实际内容接收。 |
+| 地图实际状态 | OSM 真实场所及来源仍可读。Overture 先前 HEAD 证实官方相交资产声明支持 Range。R7 已接入分段采集原生审阅及统一账本。已修复正式发布权限引用校验，原生审阅框已重新打开。待 Owner 决定及实际内容接收。 |
 | ACRA 实际状态 | 原常设范围继续有效。P 第四次定向核验结算 2 次且费用为零，生成重复记录的本次回执，唯一候选保留并于重启后读回。UTC 日账本占用 8，余额 22，无待对账。行业批次仍为 4/27，新增 ACRA 宽投影实际请求为 0。[本轮诊断与规模化证据](oss/evidence/oss_01_5_05_live/response-and-scale.json) |
 | 本轮测试 | 受影响的 Worker、宽投影、Overture、官网字段与正式线索/CRM 回归 118 项通过。 |
 | 业务阻塞 | 原 P 权利及 Owner 业务去向审阅已核对。真实 OSM 场所和登记证据形成 1 条正式线索，负责人完成 1 次 CRM 转换。原回执与重启后的本机 API 均确认同一企业、一个客户及一条有效关联。应用内真实官网采集待独立来源与字段权。结项继续 BLOCKED。[当前脱敏证据](oss/evidence/oss_01_5_05_live/live-business-continuation.json) |
