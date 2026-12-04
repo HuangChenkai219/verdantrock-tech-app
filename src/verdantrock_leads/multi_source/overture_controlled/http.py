@@ -27,6 +27,11 @@ DOC_URLS=(
 STAC='https://stac.overturemaps.org/catalog.json'
 ORIGIN='https://overturemaps-us-west-2.s3.amazonaws.com'
 ASSET_HOSTS=frozenset({urlsplit(ORIGIN).netloc,'overturemaps-us-west-2.s3.us-west-2.amazonaws.com'})
+BODY_DEADLINE_SECONDS = 30
+
+
+class BodyDeadlineExceeded(requests.ReadTimeout):
+    """The local budget for the complete response body elapsed."""
 
 
 class NoAuth(AuthBase):
@@ -167,6 +172,7 @@ class ControlledHTTP:
             headers.update(Range=f'bytes={byte_range[0]}-{byte_range[1]}',**{'If-Match':asset['etag']})
         response=None;completed=False;status=None
         content_type=None;body=bytearray();body_state='not_captured'
+        body_started=None;body_reader_time=0.0
         def fingerprint(state):
             if status is None or not 100<=status<=599:return None
             return ResponseFingerprint.from_body(execution_id=self.campaign.run_id,usage_id=ticket,
@@ -195,7 +201,7 @@ class ControlledHTTP:
                 if (response.headers.get('Content-Range')!=expected
                     or length!=byte_range[1]-byte_range[0]+1):raise TrialError('range_invalid')
                 if response.headers.get('ETag')!=asset['etag']:raise TrialError('asset_changed')
-            body_state='incomplete';deadline=time.monotonic()+30
+            body_state='incomplete';body_started=time.monotonic();deadline=body_started+BODY_DEADLINE_SECONDS
             response.raw.decode_content=False
             while length is None or len(body)<length:
                 if worker:self.campaign.check()
@@ -203,13 +209,17 @@ class ControlledHTTP:
                 if remaining<=0:
                     body_state='too_large'
                     raise TrialError('byte_limit')
-                if time.monotonic()>=deadline:raise requests.ReadTimeout()
-                data=response.raw.read(min(65536,remaining,(length-len(body)) if length is not None else remaining))
+                read_started=time.monotonic()
+                if read_started>=deadline:raise BodyDeadlineExceeded()
+                try:
+                    data=response.raw.read(min(65536,remaining,(length-len(body)) if length is not None else remaining))
+                finally:
+                    body_reader_time+=time.monotonic()-read_started
                 if not data:
                     if length is not None and len(body)!=length:raise TrialError('response_format')
                     break
                 self.campaign.record(request_id,received=len(data));body.extend(data)
-                if time.monotonic()>=deadline:raise requests.ReadTimeout()
+                if time.monotonic()>=deadline:raise BodyDeadlineExceeded()
             self.campaign.record(request_id,complete=True,fingerprint=fingerprint('complete'));completed=True
             return bytes(body)
         except TrialError as error:
@@ -218,6 +228,11 @@ class ControlledHTTP:
             raise
         except Exception as error:
             diagnostic=classify_network_error(error,http_status=status)
+            if worker and diagnostic['category']=='read_timeout':
+                diagnostic['read_timeout_origin']='body_deadline' if isinstance(error,BodyDeadlineExceeded) else 'transport'
+                if body_started is not None:
+                    diagnostic['body_elapsed_ms']=round(1000*(time.monotonic()-body_started))
+                    diagnostic['body_reader_ms']=round(1000*body_reader_time)
             self.campaign.record(request_id,error='needs_reconciliation',uncertain=True,fingerprint=fingerprint(body_state),
                 rejection=ResponseRejection(stage='transport',code='needs_reconciliation'))
             if worker:

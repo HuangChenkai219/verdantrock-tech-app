@@ -140,6 +140,16 @@ Overture 首次原生接收启动未产生审批或运行记录。本机复现�
 
 [本次验收证据](../../oss/evidence/oss_01_5_05_live/live-business-continuation.json)
 
+### Overture 原 Owner 批准后的真实分段接收
+
+原 Owner 在 R7 审阅框批准一次新加坡 Places 接收。1 次 HEAD HTTP 200、2 次短 Range HTTP 206 均成功结算。第四次 Range 返回 HTTP 206，1,635,988 字节的页脚请求只收到 458,752 字节后读取超时。整次运行 43.469 秒，实际读取 HTTP 实体 458,764 字节，费用为零。最后一次预留和部分接收记录为 UNKNOWN，运行进入原待对账状态。页脚未完整，未拆解 Schema 或提取地点，没有入库或输出。未获得输出量、内存峰值或候选统计回执。原始诊断不能区分本地截止时间与传输层读取超时，超时来源保持 UNKNOWN。
+
+后续运行将页脚划为最多 256 KiB 的独立已计量 Range，仍验证同一强 ETag 和精确长度，完整组装并留证后才解析。请求数、累计字节、零费用及无自动重发约束继续适用。失败诊断新增响应体读取耗时及超时来源。40 项 Overture、传输和 Parquet 隔离回归通过，包括两类超时均保留原预留且不重新领取，以及完整页脚已存在时拒绝按前置中断规则结束。
+
+R8 统一主窗口实际读回原执行并打开 Owner 原生对账审阅。只有已证实在页脚解码和入库前中断的对应执行可以进入该审阅。审阅前后校验原执行和账本修订，预留和原 UNKNOWN 状态继续保存。该操作只处置原本机执行。最后核验时等待 Owner 确认，修复后尚未复跑真实来源。
+
+[本次实际分段证据](../../oss/evidence/oss_01_5_05_live/live-business-continuation.json)
+
 ### P 原登记观察人工复核
 
 复用已入库的 P 原候选和来源回执。本次没有重发该企业登记请求。原 Owner 的 `evidence_usable` 决定已持久化，复核动作、操作 ID、版本、原候选、快照和来源回执绑定均在本机核对。统一 Windows 主窗口显示一项可审阅的 OSM 地点建议且无身份冲突。已预填政府公开名录链接，等待 Owner 对地图位置与运营场所作最终确认。[政府名录](https://file.go.gov.sg/migrant-worker-dormitories.pdf) · [企业设施页面](https://pohcheong.com/plants-facilities.html)

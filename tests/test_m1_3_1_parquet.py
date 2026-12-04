@@ -97,6 +97,35 @@ def test_unreviewed_footer_is_blocked_before_any_http(tmp_path):
     assert not sender.calls and c.snapshot()['requests']==0
 
 
+def test_worker_large_footer_is_partitioned_and_fingerprinted_as_one_body():
+    from types import SimpleNamespace
+    from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile, WORKER_FOOTER_RANGE_BYTES
+
+    footer = b'fixture-footer' * 100_000
+    body = b'PAR1' + b'unselected data' + footer + struct.pack('<I4s', len(footer), b'PAR1')
+    asset = {'url': 'https://fixture.invalid/asset.parquet', 'size': len(body), 'etag': '"fixture-etag"'}
+    requests = []
+    fingerprints = []
+
+    def receive(operation, url, *, byte_range, asset):
+        assert operation == 'range' and url == asset['url'] and asset['etag'] == '"fixture-etag"'
+        start, end = byte_range
+        requests.append(byte_range)
+        return body[start:end + 1]
+
+    campaign = SimpleNamespace(snapshot=lambda: {'state': {'footer_policy': 'checkpoint_before_decode'}},
+                               caps=SimpleNamespace(max_response_bytes=2 * 1024**2),
+                               checkpoint_footer=fingerprints.append)
+    view = RangeFile(SimpleNamespace(campaign=campaign, worker_bound=True, get=receive), asset)
+
+    assert requests[:2] == [(0, 3), (len(body) - 8, len(body) - 1)]
+    ranges = requests[2:]
+    assert len(ranges) > 1 and all(end - start + 1 <= WORKER_FOOTER_RANGE_BYTES for start, end in ranges)
+    assert [start for start, _ in ranges[1:]] == [end + 1 for _, end in ranges[:-1]]
+    assert ranges[0][0] == view.footer_start and ranges[-1][1] == len(body) - 9
+    assert fingerprints == [hashlib.sha256(footer).hexdigest()]
+
+
 def test_bad_etag_or_footer_hash_stops_and_does_not_fallback(tmp_path):
     from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile
     c,asset,h,sender=prepared(tmp_path,parquet_bytes())

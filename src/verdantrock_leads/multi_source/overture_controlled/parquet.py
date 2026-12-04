@@ -15,6 +15,8 @@ import pyarrow.parquet as pq
 from ...providers import PLACE_DISCOVERY_COLUMNS
 from . import TrialError
 
+WORKER_FOOTER_RANGE_BYTES = 256 * 1024
+
 
 class RangeFile(io.RawIOBase):
     def __init__(self,http,asset):
@@ -30,7 +32,15 @@ class RangeFile(io.RawIOBase):
         footer_size=struct.unpack('<I',tail[:4])[0]
         if not 0<footer_size<=min(2*1024**2,self.size-12):raise TrialError('schema_incompatible')
         start=self.size-8-footer_size
-        footer=self._fetch(start,self.size-8)
+        if discover_footer:
+            # Each footer piece gets its own metered Range and the same pinned ETag.
+            # Nothing is decoded until the complete footer has been fingerprinted.
+            end = self.size - 8
+            step = min(WORKER_FOOTER_RANGE_BYTES, http.campaign.caps.max_response_bytes)
+            footer = b''.join(self._fetch(offset, min(offset + step, end))
+                              for offset in range(start, end, step))
+        else:
+            footer = self._fetch(start, self.size - 8)
         observed=sha256(footer).hexdigest()
         if expected and observed!=expected:raise TrialError('asset_changed')
         if discover_footer:http.campaign.checkpoint_footer(observed)

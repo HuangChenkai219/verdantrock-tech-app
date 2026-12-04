@@ -280,6 +280,87 @@ def test_formal_worker_rejects_ignored_range_before_body_read(stores):
     assert received['http_status']==200 and received['body_bytes']==0 and received['body_sha256'] is None
 
 
+@pytest.mark.parametrize('origin', ['body_deadline', 'transport'])
+def test_formal_worker_preserves_unknown_and_distinguishes_range_timeout(stores, monkeypatch, origin):
+    from types import SimpleNamespace
+    import requests
+
+    from test_m1_3_1_transport import Response, Sender
+    from verdantrock_leads.multi_source.overture_controlled import http as transport
+    from verdantrock_leads.worker.runtime import Worker
+
+    size = 1_000_000
+    response = Response(b'PAR1', 206, {'Content-Range': f'bytes 0-3/{size}', 'ETag': '"fixture-etag"'})
+    if origin == 'body_deadline':
+        ticks = iter([0.0, 0.0, 31.0, 31.0, 31.0])
+        monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: next(ticks)))
+    else:
+        class TimedOut(io.BytesIO):
+            def read(self, size):
+                raise requests.ReadTimeout('private fixture value')
+        response.raw = TimedOut()
+    sender = Sender(response)
+    worker, execution, app = formal_worker(stores, sender, size)
+    worker_loop = Worker(worker)
+    assert worker_loop.run_once(execution_id=execution)
+    assert not worker_loop.run_once(execution_id=execution)
+    assert worker.run(execution)['status'] == 'needs_reconciliation'
+    assert len(sender.calls) == 1 and response.closed
+    assert not app.query(LeadQuery(provider='overture')).items
+    with worker.store.connect() as con:
+        assert con.execute('SELECT status FROM provider_usage WHERE run_id=?', (execution,)).fetchone()[0] == 'UNKNOWN'
+        checkpoint = con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE ?',
+                                 (execution, 'places-receive:%')).fetchone()[0]
+    call = json.loads(checkpoint)
+    diagnostic = call['network_diagnostic']
+    assert diagnostic['read_timeout_origin'] == origin
+    assert diagnostic['http_status'] == 206
+    assert 0 <= diagnostic['body_reader_ms'] <= diagnostic['body_elapsed_ms']
+    assert call['response_fingerprint']['body_state'] == 'incomplete'
+    assert call['response_fingerprint']['body_sha256'] is None
+    assert call['received'] == (4 if origin == 'body_deadline' else 0)
+    assert 'private fixture value' not in checkpoint
+
+
+def test_overdue_footer_can_be_reviewed_only_before_any_decode_or_commit(stores, monkeypatch):
+    from pathlib import Path
+    import requests
+    from test_m1_3_1_transport import Response, Sender
+    from verdantrock_leads.worker.contracts import WorkerError
+    from verdantrock_leads.worker.runtime import Worker
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from dev_sg_overture_review import _footer_closure_facts
+
+    size = 1_000_000
+    etag = '"fixture-etag"'
+    footer = b'f' * 64
+    start = size - 8 - len(footer)
+    body = Response(footer, 206, {'Content-Range': f'bytes {start}-{size-9}/{size}', 'ETag': etag})
+
+    class ExpiredRead(io.BytesIO):
+        def read(self, size):
+            raise requests.ReadTimeout()
+
+    body.raw = ExpiredRead()
+    sender = Sender(
+        Response(headers={'Content-Length':str(size),'Accept-Ranges':'bytes','ETag':etag}),
+        Response(b'PAR1', 206, {'Content-Range':f'bytes 0-3/{size}','ETag':etag}),
+        Response(struct.pack('<I4s',len(footer),b'PAR1'), 206,
+                 {'Content-Range':f'bytes {size-8}-{size-1}/{size}','ETag':etag}),
+        body,
+    )
+    worker, execution, app = formal_worker(stores, sender, size, etag=None)
+    assert Worker(worker).run_once(execution_id=execution)
+    with worker.store.queue_write('request') as con:
+        facts = _footer_closure_facts(con,execution)
+        assert (facts['state'],facts['requests'],facts['entity_bytes']) == ('needs_reconciliation',4,12)
+        con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)', (execution,'places-footer','{}'))
+        with pytest.raises(WorkerError, match='unsafe_resume'):
+            _footer_closure_facts(con,execution)
+    assert not app.query(LeadQuery(provider='overture')).items
+
+
 def test_formal_worker_rechecks_map_permission_before_claim_and_reservation(stores):
     from test_m1_3_1_transport import Sender
     from verdantrock_leads.worker.runtime import Worker

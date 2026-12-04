@@ -4057,9 +4057,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/response-and-scale.json",
           "pointer": "/overture/controlled_range_fixture_passed",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/overture_first_real_range_run/requests_reserved",
+          "value": 4
         }
       ],
-      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程，新加坡 Places 真实内容尚未接收。 单次审阅及有界传输已接线，真实分段取数和新加坡结果仍须验收。",
+      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程，新加坡 Places 真实内容尚未接收。 单次审阅及有界传输已接线，真实分段取数和新加坡结果仍须验收。 首次新加坡真实分段接收已持久化 4 次请求，页脚未完整并保留 UNKNOWN，无地点入库。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration"
     },
@@ -20345,11 +20350,11 @@
       "signature": "b0c9c9ab382686f73d96a1fb24e8a272a0a934912c48a7224bba5d55838e88ed",
       "note": "统一设置的状态或 Owner 原生确认入口。真实传输和采集效果需要独立回执。"
     },
-    "desktop:c6e12f1d46516b3abba0:1": {
+    "desktop:0f2f7ce1b05f3bced4cc:1": {
       "feature": "SOURCE-OVERTURE",
       "status": "partial",
-      "signature": "c6e12f1d46516b3abba0ec80ced21d4677f17d9cdb8bb4536abd8e072d6e2d90",
-      "note": "统一设置的状态或 Owner 原生确认入口。真实传输和采集效果需要独立回执。"
+      "signature": "0f2f7ce1b05f3bced4cc6009a707caa59574cdc98e4aea38898073418a54aee0",
+      "note": "按持久状态显示 Owner 的单次来源审阅或本机对账审阅，分别核验真实回执。"
     }
   },
   "apis": {
@@ -22994,7 +22999,7 @@
       "features": [
         "OVERTURE-ADMISSION"
       ],
-      "signature": "06bab09fa5ae910ca58e07cb1f8e411c638cb9485c4700d8e784f47dd906eeb5",
+      "signature": "aa78a76e239ef51bf494e3958ab329897e03bf79c65410a51bdbad23b55c1bb5",
       "note": "Fingerprint bounded HTTP range bodies before returning bytes to the parser."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/metadata.py": {
@@ -23008,7 +23013,7 @@
       "features": [
         "OVERTURE-ADMISSION"
       ],
-      "signature": "39a8f5dff0bcb6aa3f461e57cb842cd9a57bf818723d1f31ee62eaa45f056b6b",
+      "signature": "75188cf38f88dfafefa7480a84bf6dadd3d3f15704429ef6e25dc327e88388d9",
       "note": "Fetch only selected physical intervals and prune groups only on bounds evidence."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/release_discovery.py": {
@@ -27892,7 +27897,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "e5e05a05786223a4e391b16181e0490a33e0ca10ba06d79faecc8467c6a9ab93",
+      "signature": "cd09cecc94d5f6d4efd94390f1d7359bc9a726001bc813571b7f585b1a3b4cfc",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -28808,7 +28813,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "5652ab36cb2fe6bd08de73594c4d7a65bef640eafa1ae924e88308a0a84f438d",
+      "signature": "ee7770ccfc230955977bd8a0ef5bd1c8da1d3c1ce2e416864844ae40e81e037b",
       "note": "Reviewed Singapore operations or evidence."
     },
     "desktop/tests/sg-basemap.test.mjs": {
@@ -28941,7 +28946,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "422057baeed72510914ff8b4647e00b5e71f20b30a2444a753dea4e181329385"
+      "signature": "d7257741e7c1206c965a1e0d74f9af1cbe68d63b85fc20cd02ae5462f8f3391d"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
@@ -33066,14 +33071,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "55ec234193b2e0d626cfced8eb360f6ff6fa8193a2f6440c4795250ef9cc26c6",
+      "signature": "b297039d84ce1c1414a00e8ea94199716884618986d400d757e6199b50ff5c72",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "3181ee8e37d7ddeef93aaa27471a350437e6fac34e1f86b33533d7f974d42eb9",
+      "signature": "bd9e0808c5583fb10c46d535e75d543a0b23b6950fba358e5b6b57a662fa67b0",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

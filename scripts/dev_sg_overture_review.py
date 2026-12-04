@@ -30,6 +30,8 @@ MIB = 1024**2
 MAX_BYTES = 32*MIB
 MAX_RANGE = 8*MIB
 MAX_PLACES = 100
+CLOSURE_KIND = 'sg_overture_footer_unresolved_closure'
+CLOSURE_ACTION = 'sg_overture_footer_close_unresolved'
 
 
 class PublishedAsset(SafeModel):
@@ -110,6 +112,108 @@ def _result(worker, execution):
         entity_bytes=entity_bytes,elapsed_seconds=result.get('elapsed_seconds'))
 
 
+def _footer_closure_facts(worker_con, execution):
+    """Prove a settled execution stopped before decoding, with one incomplete Range."""
+    run = worker_con.execute('SELECT * FROM worker_runs WHERE id=?', (execution,)).fetchone()
+    if (not run or (run['status'], run['external_pending']) not in {
+            ('needs_reconciliation', 1), ('closed_unresolved', 0)}
+            or not run['receipt_json'] or not run['ended_at'] or run['lease_token'] or run['lease_until']):
+        raise WorkerError('unsafe_resume')
+    usage = [dict(row) for row in worker_con.execute(
+        'SELECT * FROM provider_usage WHERE run_id=? ORDER BY id', (execution,))]
+    steps = {row[0]: json.loads(row[1]) for row in worker_con.execute(
+        'SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?', (execution,))}
+    calls = [steps.get(f"places-receive:{item['id']}") for item in usage]
+    non_requests = set(steps) - {f"places-receive:{item['id']}" for item in usage}
+    if (not 1 <= len(usage) <= MAX_REQUESTS or any(call is None for call in calls)
+            or non_requests != {'places-etag', 'places-run-rejection'}
+            or steps['places-run-rejection'].get('code') != 'unsafe_resume'
+            or [item['status'] for item in usage] != ['ok'] * (len(usage) - 1) + ['UNKNOWN']
+            or any(item['provider'] != 'overture' or item['cost_microusd'] != 0 or not item['scheduled_at']
+                   or (item['id'], item['operation'], item['status']) !=
+                      (call.get('usage_id'), call.get('operation'), call.get('status'))
+                   for item, call in zip(usage, calls, strict=True))):
+        raise WorkerError('unsafe_resume')
+    last = calls[-1]
+    received = last.get('response_fingerprint') or {}
+    if (last['operation'] != 'overture_places_range' or last.get('http_status') != 206
+            or last.get('network_diagnostic', {}).get('category') != 'read_timeout'
+            or received.get('body_state') != 'incomplete' or received.get('body_sha256') is not None
+            or not 0 <= last['received'] < last['credit']
+            or (received.get('execution_id'), received.get('usage_id'), received.get('body_bytes')) !=
+               (execution, last['usage_id'], last['received'])):
+        raise WorkerError('unsafe_resume')
+    revision = fingerprint(dict(usage=usage, steps=steps, receipt=run['receipt_json'], ended_at=run['ended_at']))
+    return dict(state=run['status'], revision=revision, requests=len(usage),
+                entity_bytes=sum(call['received'] for call in calls))
+
+
+def _close_footer_review(owner, connection, worker, operation, prior, dialog):
+    management = owner.service
+    execution = prior['id']
+    original = prior['authorization_id'].removeprefix(PREFIX)
+    employee = owner.require_existing(connection)
+    principal = Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
+
+    def verify(con):
+        evidence, actor = _verified_decision(con, management, DECISION_KIND, original, DECISION_ACTION)
+        decision = RangeDecision.model_validate(evidence['execution'])
+        current = owner._current(con)
+        if (not current or actor != current['id'] or actor != principal.employee_id or 'SG' not in principal.countries
+                or not owner._reusable(con, current, connection, datetime.now(timezone.utc))
+                or decision.scope.synthetic or decision.target != owner.directory / 'leads.sqlite3'
+                or str(decision.owner_id) != actor or decision.worker_authority != worker.authority_id
+                or str(decision.operation_id) != original
+                or stable_id(PREFIX, worker.authority_id, original, 'execution') != execution
+                or fingerprint(evidence['permission']) != decision.permission_sha256):
+            raise WorkerError('authorization_scope')
+
+    with management.connect() as con, worker.store.connect() as worker_con:
+        verify(con)
+        preview = _footer_closure_facts(worker_con, execution)
+        pending = con.execute("SELECT natural_key FROM objects WHERE kind=? AND json_extract(value,'$.execution')=?",
+                              (CLOSURE_KIND,execution)).fetchall()
+        if len(pending) > 1:
+            raise WorkerError('operation_conflict')
+    if preview['state'] != 'needs_reconciliation':
+        raise WorkerError('unsafe_resume')
+    payload = dict(execution=execution, revision=preview['revision'])
+
+    def save(con, _):
+        verify(con)
+        for event in ('UPDATE', 'DELETE'):
+            con.execute(f'''CREATE TRIGGER IF NOT EXISTS overture_closure_no_{event.lower()} BEFORE {event} ON objects
+                WHEN OLD.kind='{CLOSURE_KIND}' BEGIN SELECT RAISE(ABORT,'immutable Overture closure'); END''')
+        row = management._insert(con,CLOSURE_KIND,principal.employee_id,payload,str(operation))
+        return {'id':row['id'], **payload}
+
+    if pending:
+        operation = pending[0][0]
+    else:
+        details = (f"原执行占用 {preview['requests']} 次请求，接收 {preview['entity_bytes']:,} 字节。"
+                   '页脚未完整，未解析或入库。保守结束原执行，最后一次请求仍为 UNKNOWN，保留原预留及历史证据。'
+                   '本操作仅处理本机账本，不发送请求。')
+        if dialog(None,details,'Overture · 结束原待对账执行',0x124)!=6:
+            return dict(state='cancelled')
+        management._command(principal,str(operation),None,CLOSURE_ACTION,None,payload,save,admin=True)
+    with management.connect(True) as con, worker.store.queue_write('control') as worker_con:
+        verify(con)
+        approved, actor = _verified_decision(con,management,CLOSURE_KIND,str(operation),CLOSURE_ACTION)
+        if approved != payload or actor != principal.employee_id:
+            raise WorkerError('authorization_scope')
+        actual = _footer_closure_facts(worker_con, execution)
+        if actual != preview:
+            raise WorkerError('revision_conflict')
+        now = worker.clock().isoformat()
+        receipt = json.dumps(dict(state='closed_unresolved', outcome='UNKNOWN', **payload), sort_keys=True)
+        worker_con.execute("UPDATE worker_runs SET status='closed_unresolved',external_pending=0 WHERE id=?", (execution,))
+        worker_con.execute('INSERT INTO worker_events(run_id,code,created_at) VALUES(?,?,?)',
+                           (execution,'closed_unresolved',now))
+        worker_con.execute('INSERT INTO worker_commands VALUES(?,?,?,?,?,?,?)',
+                           (str(operation),actor,CLOSURE_ACTION,execution,fingerprint(payload),receipt,now))
+    return _result(worker,execution)
+
+
 def native_review(directory, connection, action, operation, dialog, binding):
     require_local_target(binding)
     owner = DevLocalOwner(directory)
@@ -121,8 +225,11 @@ def native_review(directory, connection, action, operation, dialog, binding):
             get_local_api(connection['port'],'/v1/health')['data'].get('startup_profile')!=listener[2]):
         return dict(state='normal_mode_required')
     with worker.store.connect() as con:
-        prior = con.execute('''SELECT id,status,external_pending FROM worker_runs
+        prior = con.execute('''SELECT id,status,external_pending,authorization_id FROM worker_runs
             WHERE substr(authorization_id,1,?)=? ORDER BY created_at DESC LIMIT 1''',(len(PREFIX),PREFIX)).fetchone()
+    if action=='receive' and prior and prior['status']=='needs_reconciliation':
+        with workspaces.file_lock(directory/'sg-overture-review.lock'):
+            return _close_footer_review(owner,connection,worker,operation,prior,dialog)
     if prior and (prior['external_pending'] or prior['status'] in {'queued','running','needs_reconciliation','completed'}):
         return _result(worker,prior['id'])
     if action=='status':

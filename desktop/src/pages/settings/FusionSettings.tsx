@@ -187,7 +187,8 @@ function OvertureReview() {
   const outcome=proof?.last||proof;
   const statusLabels:Record<string,string>={ready:'发布资产已就绪',normal_mode_required:'请使用正常运行模式',
     completed:'分段采集已完成',cancelled:'本次采集已取消',failed:'分段采集失败',blocked:'本次采集暂不可用',
-    needs_reconciliation:'请求结果待对账',running:'正在分段采集',queued:'任务等待领取',authorized_not_started:'已审阅，任务尚未开始'};
+    needs_reconciliation:'请求结果待对账',closed_unresolved:'原执行已结束，请求结果仍未知',
+    running:'正在分段采集',queued:'任务等待领取',authorized_not_started:'已审阅，任务尚未开始'};
   const reasons:Record<string,string>={request_budget:'请求额度不足',resource_limit:'达到获准的资源上限',source_rights:'来源或字段超出适用权利',
     overture_http_error:'发布服务返回未预期的 HTTP 状态',overture_range_invalid:'发布服务返回的分段或版本边界不符',
     overture_asset_changed:'发布资产版本已变化',response_format:'发布资产格式需核实',overture_network_prohibited:'当前运行环境禁止来源请求'};
@@ -202,7 +203,8 @@ function OvertureReview() {
       {outcome.error&&reasons[outcome.error]&&` · ${reasons[outcome.error]}`}</p>}
     <div className="toolbar">
       <button className="btn" disabled={busy} onClick={()=>void run()}>检查分段采集状态</button>
-      <button className="btn" disabled={busy||proof?.state!=='ready'} onClick={()=>void run(true)}>审阅并开始分段采集</button>
+      <button className="btn" disabled={busy||!['ready','needs_reconciliation'].includes(proof?.state||'')} onClick={()=>void run(true)}>
+        {proof?.state==='needs_reconciliation'?'审阅并结束待对账执行':'审阅并开始分段采集'}</button>
     </div>
   </section>;
 }
