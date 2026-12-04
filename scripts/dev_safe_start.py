@@ -18,6 +18,8 @@ from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.api.fusion_routes import install as install_fusion
 from verdantrock_leads.api.formal_lead_routes import install as install_formal_leads
 from verdantrock_leads.api.preconditions import operation_preconditions
+from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
+from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess
 from verdantrock_leads.lead_collection.formal_leads import FormalLeadService
 from verdantrock_leads.lead_collection.fusion_scoring import load_rules
 from verdantrock_leads.lead_collection.scoring_settings import ScoringSettings
@@ -39,6 +41,14 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
     employee = owner.require_existing(connection)
     if employee['id'] != expected:
         raise workspaces.WorkspaceError('dev_local_owner_workspace_mismatch')
+    if operational:
+        registry = candidate_stores['rights_registry']
+        if registry.management.path != owner.service.path:
+            raise workspaces.WorkspaceError('operational_workspace_binding_required')
+        # A running host shares Owner transactions. Read through SQLite's normal
+        # locking instead of the immutable diagnostic connection.
+        candidate_stores = dict(candidate_stores, rights_registry=RightsRegistry(
+            owner.service, registry.binding, clock=registry.clock))
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = SimpleNamespace(isolated_root=directory,config_dir=config_dir)
     app.state.owner_runtime = None
@@ -109,10 +119,13 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
 
     leads = LeadCollectionService(directory/'leads.sqlite3',directory/'osm_leads.sqlite3',
                                   config_dir=config_dir,allow_writes=operational)
+    from dev_sg_overture_review import current_permission as overture_permission
+    leads.overture.permission_source=lambda:overture_permission(owner,connection)
     scoring = ScoringSettings(owner.service,lambda:load_rules(config_dir),verify_owner)
+    website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner)
     fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
-        scoring=scoring,allow_scoring_save=operational,allow_relationship_write=operational)
+        scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational)
     trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
     formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner)
     install_formal_leads(app,require=require_owner,ok=ok,service=formal,allow_admission=operational,

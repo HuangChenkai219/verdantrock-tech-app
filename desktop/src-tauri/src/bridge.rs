@@ -364,6 +364,13 @@ impl Bridge {
             }
         } else {self.client.get(url).query(query)};
         if authenticated {let token=self.auth_token()?;if !token.is_empty(){request=request.bearer_auth(token);}}
+        // These local operations resolve current evidence across the registry and map stores.
+        if matches!(path, "/v1/lead-fusion" | "/v1/formal-leads"
+            | "/v1/crm/customers" | "/v1/crm/lead-links" | "/v1/crm/lead-links/preview")
+            || path.starts_with("/v1/lead-fusion/") || path.starts_with("/v1/formal-leads/")
+            || path.strip_prefix("/v1/crm/customers/").is_some_and(|id| identifier(id).is_ok()) {
+            request = request.timeout(Duration::from_secs(20));
+        }
         let mut response=request.send().await.map_err(|e|fault(if e.is_connect(){"api_disconnected"}else if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
         let status=response.status().as_u16();
         let mut bytes=Vec::new();

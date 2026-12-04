@@ -43,6 +43,33 @@ class FilteredDownloadError(ValueError):
         return safe_diagnostics(self._diagnostic) if self._diagnostic is not None else None
 
 
+class FileReceiveError(FilteredDownloadError):
+    def __init__(self, code: str, byte_count: int):
+        super().__init__(code)
+        self.byte_count = byte_count
+
+
+def receive_file_chunks(raw, *, maximum_bytes, declared_bytes, deadline):
+    """Read a capped body and confirm its length before reporting completion."""
+    size = 0
+    while True:
+        if time.monotonic() >= deadline:
+            raise FileReceiveError('time_limit', size)
+        chunk = raw.read(min(65_536, maximum_bytes - size + 1))
+        size += len(chunk)
+        if time.monotonic() >= deadline:
+            raise FileReceiveError('time_limit', size)
+        if size > maximum_bytes:
+            raise FileReceiveError('file_size_limit', size)
+        if declared_bytes is not None and size > declared_bytes:
+            raise FileReceiveError('invalid_content_length', size)
+        if not chunk:
+            break
+        yield chunk
+    if declared_bytes is not None and size != declared_bytes:
+        raise FileReceiveError('invalid_content_length', size)
+
+
 def download_body(*,side: str='primary',code: str='23951',columns=None,live_company_only=False,
                   fixture_collection=False) -> dict:
     """Nine Column legend names, exact SSIC and corporate entity conditions."""
@@ -328,18 +355,14 @@ class FilteredDownloadClient:
                     if declared > self.maximum_bytes:
                         raise FilteredDownloadError('file_size_limit')
                 content = bytearray()
-                while True:
-                    if time.monotonic() - started > 30:
-                        raise FilteredDownloadError('time_limit')
-                    chunk = response.raw.read(min(4096, self.maximum_bytes - size + 1))
-                    size += len(chunk)
-                    if size > self.maximum_bytes:
-                        raise FilteredDownloadError('file_size_limit')
-                    if not chunk:
-                        break
-                    content.extend(chunk)
-                if declared is not None and declared != size:
-                    raise FilteredDownloadError('invalid_content_length')
+                try:
+                    for chunk in receive_file_chunks(response.raw, maximum_bytes=self.maximum_bytes,
+                            declared_bytes=declared, deadline=started + 30):
+                        size += len(chunk)
+                        content.extend(chunk)
+                except FileReceiveError as error:
+                    size = error.byte_count
+                    raise
                 self.file_complete = True
                 self.file_response['downloaded_at'] = datetime.now(timezone.utc).isoformat()
             elif operation == 'download_file':

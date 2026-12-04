@@ -165,9 +165,51 @@ function OsmReview() {
   </section>;
 }
 
+type OvertureOutcome={state:string;records?:number|null;requests?:number|null;entity_bytes?:number|null;error?:string};
+type OvertureReviewResult=OvertureOutcome&{release?:string;published_bytes?:number;last?:OvertureOutcome|null};
+
+function OvertureReview() {
+  const [proof,setProof]=useState<OvertureReviewResult|null>(null);
+  const [error,setError]=useState<ApiFault|null>(null);
+  const [busy,setBusy]=useState(false);
+  async function run(receive=false) {
+    if(!window.__TAURI_INTERNALS__||busy)return;
+    setBusy(true);setError(null);
+    try {
+      const response=await window.__TAURI_INTERNALS__.invoke('api_workspace',{request:receive?
+        {operation:'sg_overture_receive',operation_id:crypto.randomUUID()}:{operation:'sg_overture_status'}}) as Envelope<OvertureReviewResult>;
+      if(response?.api_version!=='lead-http.v1'||!response.data?.state)throw fault('sg_overture_review_unavailable',503);
+      setProof(response.data);
+      if(response.data.error&&response.data.state==='blocked')setError(fault(response.data.error,409));
+    }catch(problem){setError(normalizeFault(problem));}
+    finally{setBusy(false);}
+  }
+  const outcome=proof?.last||proof;
+  const statusLabels:Record<string,string>={ready:'发布资产已就绪',normal_mode_required:'请使用正常运行模式',
+    completed:'分段采集已完成',cancelled:'本次采集已取消',failed:'分段采集失败',blocked:'本次采集暂不可用',
+    needs_reconciliation:'请求结果待对账',running:'正在分段采集',queued:'任务等待领取',authorized_not_started:'已审阅，任务尚未开始'};
+  const reasons:Record<string,string>={request_budget:'请求额度不足',resource_limit:'达到获准的资源上限',source_rights:'来源或字段超出适用权利',
+    overture_http_error:'发布服务返回未预期的 HTTP 状态',overture_range_invalid:'发布服务返回的分段或版本边界不符',
+    overture_asset_changed:'发布资产版本已变化',response_format:'发布资产格式需核实',overture_network_prohibited:'当前运行环境禁止来源请求'};
+  return <section className="setting-group" aria-label="新加坡 Overture Places">
+    <h2 className="setting-group__title">新加坡 Overture Places</h2>
+    <ErrorNotice error={error}/>
+    {busy&&<p role="status">正在核验发布信息或接收分段，请保留主窗口。</p>}
+    {outcome&&<p role="status">{statusLabels[outcome.state]||'分段采集状态待核验'}
+      {proof?.release&&` · ${proof.release}`}{outcome.requests!=null&&` · ${outcome.requests} 次请求`}
+      {outcome.entity_bytes!=null&&` · ${outcome.entity_bytes.toLocaleString()} 字节`}
+      {outcome.records!=null&&` · ${outcome.records} 个合法场所`}
+      {outcome.error&&reasons[outcome.error]&&` · ${reasons[outcome.error]}`}</p>}
+    <div className="toolbar">
+      <button className="btn" disabled={busy} onClick={()=>void run()}>检查分段采集状态</button>
+      <button className="btn" disabled={busy||proof?.state!=='ready'} onClick={()=>void run(true)}>审阅并开始分段采集</button>
+    </div>
+  </section>;
+}
+
 export function FusionSettings() {
   const {session,generation}=useConnection();
   return session?.role==='admin'&&session.countries.includes('SG')?<div key={`${session.employee_id}:${generation}`}>
-    <OsmReview/><ScoreEditor employee={session.employee_id}/><DestinationEditor/>
+    <OsmReview/><OvertureReview/><ScoreEditor employee={session.employee_id}/><DestinationEditor/>
   </div>:null;
 }

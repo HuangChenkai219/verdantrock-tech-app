@@ -29,8 +29,9 @@ CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_
     'metadata_dataset_identity','metadata_manager_missing','metadata_schema_missing','metadata_field_mapping',
     'metadata_full_schema_structure','metadata_catalog_order_mismatch','metadata_projection_mismatch',
     'metadata_projected_types_missing','metadata_content_type','api_http_error','identity_ambiguous',
-    'identity_unverified','datastore_rejected','response_format','schema_changed','response_limit',
-    'record_limit'} | PINNED_CSV_CODES
+    'identity_unverified','datastore_rejected','response_format','response_read','schema_changed','response_limit',
+    'record_limit','overture_http_error','overture_range_invalid','overture_asset_changed',
+    'overture_network_prohibited'} | PINNED_CSV_CODES
 
 
 class WorkerError(Exception):
@@ -77,12 +78,29 @@ class DailySchedule(SafeModel):
         return sorted(result)
 
 
+class OvertureRangeLimits(PlanLimits):
+    """Resource ceilings for one approved Singapore source asset."""
+
+    profile: Literal['sg_overture_range_v1'] = 'sg_overture_range_v1'
+    max_requests: int = Field(ge=3, le=24)
+    max_bytes: int = Field(ge=1024, le=32 * 1024**2)
+    max_records: int = Field(ge=1, le=100)
+    max_cost_usd: Literal[0] = 0
+
+
+class AcraWideProjectionLimits(PlanLimits):
+    profile: Literal['acra_nine_column_measurement_v1'] = 'acra_nine_column_measurement_v1'
+    max_requests: Literal[6] = 6
+    max_bytes: int = Field(ge=1, le=64 * 1024**2 + 5 * 65_536)
+    max_cost_usd: Literal[0] = 0
+
+
 class TaskSpec(SafeModel):
     scope: CollectionScope
     provider: str = Field(pattern=r'^[a-z0-9_-]{1,60}$')
     handler: Literal['offline_fixture','local_query','provider','offline_compiled']
     schedule: DailySchedule
-    limits: PlanLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
+    limits: PlanLimits | OvertureRangeLimits | AcraWideProjectionLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
     timeout_seconds: int = Field(default=60, ge=1, le=3600)
     fixture_steps: int = Field(default=3, ge=1, le=100)
     step_delay_seconds: float = Field(default=0, ge=0, le=20)
@@ -92,10 +110,26 @@ class TaskSpec(SafeModel):
     compiled_query: ProviderQuery | None = None
     compile_hash: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
     website_permission_id: str | None = Field(default=None, pattern=r'^[a-f0-9-]{36}$', exclude_if=lambda value: value is None)
+    overture_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
+    acra_wide_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
 
     @model_validator(mode='after')
     def exact_provider(self):
         if self.scope.providers != [self.provider]:raise ValueError('explicit_single_provider_required')
+        if self.acra_wide_scope_sha256 is not None or isinstance(self.limits, AcraWideProjectionLimits):
+            if (not self.acra_wide_scope_sha256 or type(self.limits) is not AcraWideProjectionLimits
+                    or self.provider != 'sg_acra' or self.handler != 'provider'
+                    or self.scope.country_code != 'SG' or self.scope.region != 'Singapore'
+                    or self.scope.purposes != ['registry_identity'] or self.acra_selection
+                    or self.source_database or self.osm_database):
+                raise ValueError('acra_wide_scope_required')
+        if self.overture_scope_sha256 is not None or isinstance(self.limits, OvertureRangeLimits):
+            if (not self.overture_scope_sha256 or type(self.limits) is not OvertureRangeLimits
+                    or self.provider != 'overture' or self.handler != 'provider'
+                    or self.scope.country_code != 'SG' or self.scope.region != 'Singapore'
+                    or self.scope.purposes != ['place_discovery']
+                    or self.source_database or self.osm_database or self.acra_selection):
+                raise ValueError('overture_regional_scope_required')
         if self.provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER}:
             if (self.handler != 'provider' or not self.website_permission_id or self.scope.purposes != ['contact_evidence']
                     or self.source_database or self.osm_database or self.acra_selection or self.limits.max_cost_usd != 0):
@@ -181,6 +215,24 @@ class AcraIdentityAuthorization(StandingAuthorization):
     maximum_requests_per_day: Literal[2] = 2
     maximum_cost_microusd: Literal[0] = 0
     minimum_interval_seconds: Literal[13] = 13
+
+
+class AcraWideProjectionAuthorization(AcraCObservedAuthorization):
+    authorization_id: str = Field(pattern=r'^acra_wide_once_[a-f0-9-]{36}$')
+    maximum_requests_per_day: int = Field(ge=6, le=30)
+
+
+class OvertureRangeAuthorization(StandingAuthorization):
+    """Single use, exact asset and data-use terms bound via the task scope."""
+
+    authorization_id: str = Field(pattern=r'^sg_overture_range_[a-f0-9-]{36}$')
+    synthetic: bool
+    maximum_runs: Literal[1] = 1
+    maximum_requests: int = Field(ge=3, le=24)
+    maximum_requests_per_run: int = Field(ge=3, le=24)
+    maximum_requests_per_day: int = Field(ge=3, le=24)
+    maximum_cost_microusd: Literal[0] = 0
+    version_policy: Literal['pinned'] = 'pinned'
 
 
 def task_hash(spec:TaskSpec)->str:

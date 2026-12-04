@@ -20,8 +20,10 @@ class RangeFile(io.RawIOBase):
     def __init__(self,http,asset):
         self.http,self.asset=http,asset;self.position=0;self.size=asset['size']
         self.cache=[];self.intervals=[]
-        expected=http.campaign.snapshot()['state'].get('footer_sha256',{}).get(asset['url'],'')
-        if not re.fullmatch('[a-f0-9]{64}',expected):raise TrialError('admission_required')
+        state=http.campaign.snapshot()['state']
+        expected=state.get('footer_sha256',{}).get(asset['url'],'')
+        discover_footer=state.get('footer_policy')=='checkpoint_before_decode' and getattr(http,'worker_bound',False)
+        if not discover_footer and not re.fullmatch('[a-f0-9]{64}',expected):raise TrialError('admission_required')
         magic=self._fetch(0,4)
         tail=self._fetch(self.size-8,self.size)
         if magic!=b'PAR1' or tail[4:]!=b'PAR1':raise TrialError('response_format')
@@ -29,7 +31,9 @@ class RangeFile(io.RawIOBase):
         if not 0<footer_size<=min(2*1024**2,self.size-12):raise TrialError('schema_incompatible')
         start=self.size-8-footer_size
         footer=self._fetch(start,self.size-8)
-        if sha256(footer).hexdigest()!=expected:raise TrialError('asset_changed')
+        observed=sha256(footer).hexdigest()
+        if expected and observed!=expected:raise TrialError('asset_changed')
+        if discover_footer:http.campaign.checkpoint_footer(observed)
         self.footer_start=start
         self.header_intervals=[(0,4),(start,self.size)]
         self.intervals=self.header_intervals

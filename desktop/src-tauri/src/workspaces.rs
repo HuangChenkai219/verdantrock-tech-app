@@ -30,6 +30,8 @@ pub enum WorkspaceRequest {
     FormalDestinationReview {operation_id:String,shards:Vec<crate::bridge::AcraShard>,scope:DestinationScope},
     SgOsmStatus {},
     SgOsmImport {operation_id:String},
+    SgOvertureStatus {},
+    SgOvertureReceive {operation_id:String},
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
     AcraIdentityLookup { operation_id: String, code: String, side: IndustrySide, uen: Option<String>, legal_name: Option<String> },
@@ -362,6 +364,9 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
         WorkspaceRequest::SgOsmStatus {}=>Ok(vec!["--sg-osm-review".into(),"status".into()]),
         WorkspaceRequest::SgOsmImport {operation_id}=>identifier(operation_id).map(|_|vec![
             "--sg-osm-review".into(),"import".into(),"--automation-operation".into(),operation_id.clone()]),
+        WorkspaceRequest::SgOvertureStatus {}=>Ok(vec!["--sg-overture-review".into(),"status".into()]),
+        WorkspaceRequest::SgOvertureReceive {operation_id}=>identifier(operation_id).map(|_|vec![
+            "--sg-overture-review".into(),"receive".into(),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::FormalDestinationReview{operation_id,shards,scope}=>{
             if shards.is_empty(){return Some(Err(fault("destination_dataset_scope",422)));}
             automation_args("approve",operation_id,shards).map(|mut args| {
@@ -519,6 +524,16 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
     if args[0] == "--sg-osm-review" {
         return Ok(json!({"state":value["state"],"records":value["records"],"error":value["error"]}));
     }
+    if args[0] == "--sg-overture-review" {
+        let last = &value["last"];
+        let outcome = |row: &Value| json!({"state":row["state"],"error":row["error"],"requests":row["requests"],
+            "records":row["records"],"new":row["new"],"entity_bytes":row["entity_bytes"],"elapsed_seconds":row["elapsed_seconds"]});
+        let mut public = outcome(&value);
+        public["release"] = value["release"].clone();
+        public["published_bytes"] = value["published_bytes"].clone();
+        public["last"] = if last.is_object() { outcome(last) } else { Value::Null };
+        return Ok(public);
+    }
     if args[0] == "--identity-lookup" {
         return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"records":value["records"],
             "requests":value["requests"],"error":value["error"]}));
@@ -566,6 +581,9 @@ mod tests {
         let execute = parse(json!({"operation":"acra_observed_execute"}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--execute-observed"]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_observed_execute","approved":true})).is_err());
+        let execute = parse(json!({"operation":"sg_overture_receive","operation_id":ID}));
+        assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--sg-overture-review","receive","--automation-operation",ID]);
+        assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"sg_overture_receive","operation_id":ID,"url":"https://other.invalid","approved":true})).is_err());
     }
     #[test]
     fn exact_lookup_passes_identity_only_on_private_stdin() {

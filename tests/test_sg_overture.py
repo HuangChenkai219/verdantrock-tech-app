@@ -4,6 +4,7 @@ from hashlib import sha256
 import io
 import json
 import struct
+from uuid import uuid4
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -56,6 +57,37 @@ def service(stores):
     permission.grant.expires_at = datetime.now(timezone.utc) + timedelta(minutes=1)
     return LeadCollectionService(stores['database'], stores['osm_database'],
                                  allow_writes=True, overture_permission=permission)
+
+
+def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False):
+    from verdantrock_leads.lead_collection.contracts import fingerprint
+    from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
+    from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
+    from verdantrock_leads.worker.service import WorkerService
+
+    app=service(stores)
+    if regional:
+        permission=app.overture.permission
+        permission.regional_profile='sg_places_2026_11_cdla'
+        permission.grant.crm_storage=permission.grant.csv_export='denied'
+    worker=WorkerService.create(app.database.parent/'worker.sqlite3')
+    now=datetime.now(timezone.utc)
+    scope=RegionalPlacesRangeScope(release=RELEASE,expected_size=size,etag=etag,
+        official_url=f'https://overturemaps-us-west-2.s3.amazonaws.com/release/{RELEASE}/theme=places/type=place/part-test.parquet',
+        region_bbox=singapore_boundary(app.config_dir).bounds,source_authorization_reference=REFERENCE,
+        received_at=now,synthetic=True)
+    decision=RangeDecision(operation_id=uuid4(),owner_id=uuid4(),worker_authority=worker.authority_id,
+        target=app.database,scope=scope,permission_sha256=fingerprint(app.overture.permission.model_dump(mode='json')),
+        limits=OvertureRangeLimits(max_requests=24,max_bytes=256*1024,max_records=20),
+        places_limits=PlacesLimits(max_records=20),source_daily_requests=24,max_range_bytes=128*1024,
+        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=30))
+
+    def verify_fixture(value):
+        if value != decision:
+            raise WorkerError('authorization_scope')
+
+    run=stage_range_review(worker,app,decision,verify or verify_fixture,fixture_transport=sender)
+    return worker,run,app
 
 
 def test_select_sg_industry_and_licensed_points_reuses_existing_transaction(stores, tmp_path):
@@ -165,3 +197,83 @@ def test_nested_ranges_prune_foreign_group_and_never_fetch_contact_pages(stores,
         assert receipt['body_sha256']==sha256(body[start:end+1]).hexdigest()
         assert receipt['http_status']==206 and receipt['format']=='geoparquet'
     assert 'UNAPPROVED_NESTED_FIELD' not in str(audit)
+
+
+def test_formal_worker_records_actual_range_before_persisting_isolated_projection(stores, tmp_path):
+    from test_m1_3_1_transport import Response
+    from verdantrock_leads.worker.runtime import Worker
+
+    valid=place()
+    valid['sources'][0]['dataset']='Krick'
+    unreviewed=place('unreviewed')
+    unreviewed['sources'][0]['dataset']='unreviewed-label'
+    table=pa.Table.from_pylist([valid,unreviewed,place('foreign',x=101.,y=2.,country='MY')])
+    geo={'version':'1.1.0','primary_column':'geometry','columns':{'geometry':{'encoding':'WKB'}}}
+    file=tmp_path/'ranges.parquet'
+    pq.write_table(table.replace_schema_metadata({b'geo':json.dumps(geo).encode()}),file,row_group_size=1,
+        write_statistics=['bbox.xmin','bbox.xmax','bbox.ymin','bbox.ymax'],compression='NONE')
+    body=file.read_bytes()
+
+    class HeadAndRanges(RangeSender):
+        def request(self,method,url,**kw):
+            if method=='HEAD':
+                self.calls.append(None)
+                return Response(b'',200,{'Accept-Ranges':'bytes','Content-Length':str(len(body)),'ETag':self.etag})
+            return super().request(method,url,**kw)
+
+    sender=HeadAndRanges(body)
+    worker,execution,app=formal_worker(stores,sender,len(body),etag=None,regional=True)
+    assert Worker(worker).run_once(execution_id=execution)
+    run=worker.run(execution)
+    assert run['status']=='completed' and run['receipt']['synthetic']
+    assert run['receipt']['actual_requests']==len(sender.calls) and run['receipt']['processed_records']==1
+    place_row,=app.query(LeadQuery(provider='overture')).items
+    assert place_row.source_record_id=='test-place' and 'Krick' in place_row.attribution
+    assert 'map_display' in place_row.permitted_destinations and not any('crm' in key for key in place_row.permitted_destinations)
+    with worker.store.connect() as con:
+        usage=con.execute('SELECT id,status FROM provider_usage WHERE run_id=? ORDER BY id',(execution,)).fetchall()
+        checkpoint=dict(con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?',(execution,)))
+    assert len(usage)==len(sender.calls)
+    head=json.loads(checkpoint['places-receive:'+str(usage[0][0])])
+    assert head['operation']=='overture_places_head' and head['received']==0 and head['status']=='ok'
+    assert sender.calls[0] is None and json.loads(checkpoint['places-etag'])['etag']==sender.etag
+    for (ticket,status),(start,end) in zip(usage[1:],sender.calls[1:]):
+        result=json.loads(checkpoint['places-receive:'+str(ticket)])['response_fingerprint']
+        assert status=='ok' and result['body_sha256']==sha256(body[start:end+1]).hexdigest()
+        assert result['execution_id']==execution and result['usage_id']==ticket
+    stats=json.loads(checkpoint['places-transfer-metrics'])['statistics']
+    assert stats['row_groups']==2 and stats['rejections']=={'license_not_admitted':1}
+    assert 'places-footer' in checkpoint and 'synthetic-private@example.invalid' not in str(checkpoint)
+    assert Worker(worker).run_once(execution_id=execution) is False
+
+
+def test_formal_worker_rejects_ignored_range_before_body_read(stores):
+    from test_m1_3_1_transport import Response, Sender
+    from verdantrock_leads.worker.runtime import Worker
+
+    full=Response(b'UNAPPROVED FULL RESPONSE',200)
+    sender=Sender(full)
+    worker,execution,app=formal_worker(stores,sender,1_000_000)
+    assert Worker(worker).run_once(execution_id=execution)
+    run=worker.run(execution)
+    assert run['status']=='failed' and run['error_code']=='overture_http_error'
+    assert run['receipt']['actual_requests']==1 and full.raw.tell()==0 and full.closed
+    assert not app.query(LeadQuery(provider='overture')).items
+    with worker.store.connect() as con:
+        checkpoint=con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE ?',
+                               (execution,'places-receive:%')).fetchone()[0]
+    received=json.loads(checkpoint)['response_fingerprint']
+    assert received['http_status']==200 and received['body_bytes']==0 and received['body_sha256'] is None
+
+
+def test_formal_worker_rechecks_map_permission_before_claim_and_reservation(stores):
+    from test_m1_3_1_transport import Sender
+    from verdantrock_leads.worker.runtime import Worker
+
+    sender=Sender()
+    worker,execution,app=formal_worker(stores,sender,1_000_000)
+    app.overture.permission=None
+    assert not Worker(worker).run_once(execution_id=execution)
+    run=worker.run(execution)
+    assert run['status']=='blocked' and run['error_code']=='source_rights'
+    assert not sender.calls and run['receipt']['actual_requests']==0

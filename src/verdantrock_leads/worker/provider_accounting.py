@@ -32,6 +32,7 @@ def status(service,identity):
     from .observed_live import PREFIX
     from .collection_live import PREFIX as COLLECTION_PREFIX
     from .acra_identity_lookup import PREFIX as IDENTITY_PREFIX
+    from .acra_wide_projection import PREFIX as WIDE_PREFIX, MODE as WIDE_MODE
     with service.store.connect() as con:
         run=con.execute('SELECT status,external_pending,authorization_id FROM worker_runs WHERE id=?',(identity,)).fetchone()
         if not run:raise WorkerError('not_found')
@@ -44,8 +45,9 @@ def status(service,identity):
     collection=str(run['authorization_id']).startswith(COLLECTION_PREFIX)
     observed=collection or str(run['authorization_id']).startswith(PREFIX)
     exact=str(run['authorization_id']).startswith(IDENTITY_PREFIX)
-    real=observed or exact or str(run['authorization_id']).startswith('acra_c_download_')
-    mode=('acra_datastore_exact_identity_v1' if exact else
+    wide=str(run['authorization_id']).startswith(WIDE_PREFIX)
+    real=observed or exact or wide or str(run['authorization_id']).startswith('acra_c_download_')
+    mode=(WIDE_MODE if wide else 'acra_datastore_exact_identity_v1' if exact else
           'observed_acra_collection_protocol' if collection else 'observed_acra_c_protocol' if observed
           else 'pinned_acra_c_protocol' if real else 'isolated_acra_protocol')
     return dict(execution_mode=mode,synthetic=not real,real_network_enabled=False,

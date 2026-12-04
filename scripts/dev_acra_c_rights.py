@@ -202,6 +202,7 @@ def main():
     action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
     action.add_argument('--sg-osm-review',choices=('status','import'))
+    action.add_argument('--sg-overture-review',choices=('status','receive'))
     action.add_argument('--windows-login-startup',choices=('enable','disable'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
     parser.add_argument('--collection-shard',choices=(*ascii_uppercase,'Others'),action='append')
@@ -246,7 +247,7 @@ def main():
             print(json.dumps(pilot_preflight(directory,stores),ensure_ascii=False,indent=2))
             return 0
         if not (args.approve or args.revoke or args.execute_observed or args.identity_lookup or args.collection_batch or args.acra_automation
-                or args.formal_destination or args.windows_login_startup or args.sg_osm_review):
+                or args.formal_destination or args.windows_login_startup or args.sg_osm_review or args.sg_overture_review):
             print(json.dumps(preview,ensure_ascii=False,indent=2))
             return 0
         from ctypes import c_void_p, windll
@@ -255,7 +256,7 @@ def main():
             return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
 
         if (args.execute_observed or args.identity_lookup or args.collection_batch or args.acra_automation or args.formal_destination
-                or args.windows_login_startup or args.sg_osm_review):
+                or args.windows_login_startup or args.sg_osm_review or args.sg_overture_review):
             if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
                 raise RightsError('acra_rights_desktop_workspace_mismatch')
         if args.identity_lookup:
@@ -280,6 +281,20 @@ def main():
                 result=native_review(directory,connection,args.sg_osm_review,args.automation_operation,dialog)
             except (ValueError,OSError,sqlite3.Error):
                 result=dict(state='blocked',error='sg_osm_review_unavailable')
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
+        if args.sg_overture_review:
+            from dev_sg_overture_review import native_review
+            from verdantrock_leads.worker.contracts import WorkerError
+
+            try:
+                if args.sg_overture_review=='receive' and args.automation_operation is None:
+                    raise WorkerError('authorization_scope')
+                result=native_review(directory,connection,args.sg_overture_review,args.automation_operation,dialog,registry.binding)
+            except (WorkerError,ApiError) as error:
+                result=dict(state='blocked',error=error.code)
+            except (ValueError,OSError,sqlite3.Error):
+                result=dict(state='blocked',error='sg_overture_review_unavailable')
             print(json.dumps(result,ensure_ascii=False))
             return 0
         if args.windows_login_startup:

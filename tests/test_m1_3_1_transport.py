@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 import requests
 
+from test_m1_application import stores
 from verdantrock_leads.multi_source.usage import UsageLedger
 
 
@@ -101,12 +102,44 @@ def test_repeated_prepare_different_authorization_does_not_reset_campaign(tmp_pa
     assert c.snapshot()['requests']==0
 
 
-def test_no_native_s3_session_retries_or_proxy_secret_logging():
-    from verdantrock_leads.multi_source.overture_controlled.http import live_session
-    s=live_session()
-    assert set(s.adapters)=={'https://'}
+def test_no_native_s3_session_retries_or_proxy_secret_logging(stores,monkeypatch,caplog):
+    import pyarrow.fs
+
+    from test_sg_overture import formal_worker
+    from verdantrock_leads.multi_source.overture_controlled.http import ControlledHTTP, live_session
+    from verdantrock_leads.worker.runtime import Worker
+
+    with pytest.raises(Exception,match='worker_execution_required'):
+        live_session()
+    with pytest.raises(Exception,match='worker_execution_required'):
+        ControlledHTTP._for_worker(object())
+    monkeypatch.setattr(pyarrow.fs,'S3FileSystem',lambda *args,**kw:pytest.fail('native S3 forbidden'))
+    monkeypatch.setenv('HTTPS_PROXY','https://proxy-user:fixture-password@localhost:9000')
+    sessions=[]
+    make_session=requests.Session
+
+    def session():
+        result=make_session()
+        sessions.append(result)
+        return result
+
+    monkeypatch.setattr(requests,'Session',session)
+    sender=Sender(requests.exceptions.ProxyError('proxy-user:fixture-password'))
+    worker,execution,_=formal_worker(stores,sender,1024)
+    assert Worker(worker).run_once(execution_id=execution)
+    assert len(sender.calls)==len(sessions)==1
+    s=sessions[0]
+    assert not s.trust_env and set(s.adapters)=={'https://'}
     retry=s.adapters['https://'].max_retries
-    assert retry.total==0 and retry.connect==0 and retry.read==0 and retry.redirect==0
+    assert retry.total==retry.connect==retry.read==retry.redirect==retry.status==0
+    run=worker.run(execution)
+    assert run['status']=='needs_reconciliation' and run['receipt']['actual_requests']==1
+    assert Worker(worker).run_once(execution_id=execution) is False
+    with worker.store.connect() as con:
+        audit=str([tuple(row) for row in con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=?',(execution,))])
+        assert con.execute('SELECT status FROM provider_usage WHERE run_id=?',(execution,)).fetchone()[0]=='UNKNOWN'
+    assert 'network_diagnostic' in audit
+    assert all(secret not in audit+caplog.text for secret in ('proxy-user','fixture-password'))
 
 
 def test_copied_authority_is_rejected(tmp_path):

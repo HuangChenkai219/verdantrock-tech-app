@@ -52,7 +52,7 @@ def add_commands(sub):
 def osm_pilot_candidates(path: Path) -> list[dict]:
     """Read eligible industrial facilities in their ODbL scope; never join companies."""
     if not path.exists():return []
-    with sqlite3.connect(f'file:{path.resolve().as_posix()}?mode=ro',uri=True) as con:
+    with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as con:
         rows=con.execute('SELECT r.source_record_id,r.content_json,a.assessment_json FROM osm_records r JOIN osm_assessments a USING(source_record_id)').fetchall()
     candidates={}
     for rid,content,assessment in rows:

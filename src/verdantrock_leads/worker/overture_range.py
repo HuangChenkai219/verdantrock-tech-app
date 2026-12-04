@@ -1,0 +1,379 @@
+"""Directed Singapore Places receive path on the existing Worker and request ledger."""
+
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Literal
+from uuid import UUID
+
+from ..b2b_sources.models import SafeModel
+from ..lead_collection.contracts import CollectionScope, fingerprint, stable_id
+from ..lead_collection.errors import LeadError
+from ..lead_collection.sg_overture import PlacesLimits, RegionalPlacesRangeScope, _require_permission, import_sg_controlled_ranges
+from ..multi_source.overture_controlled import TrialError
+from ..multi_source.overture_controlled.http import ControlledHTTP
+from ..multi_source.types import ProviderError
+from ..response_diagnostics import ResponseRejection
+from .contracts import DailySchedule, OvertureRangeAuthorization, OvertureRangeLimits, TaskSpec, WorkerError, task_hash
+from .runtime import ExecutionContext, ResultEnvelope
+from .service import stamp
+from .store import protect
+
+
+PREFIX = 'sg_overture_range_'
+OPERATION = 'overture_places_range'
+HEAD_OPERATION = 'overture_places_head'
+STEP_PREFIX = 'places-receive:'
+INDUSTRIES = ['ready_mix_concrete', 'precast_concrete', 'concrete_products', 'cement']
+DECISION_KIND = 'sg_overture_range_decision'
+DECISION_ACTION = 'sg_overture_range_review'
+
+
+class RangeDecision(SafeModel):
+    """Exact review payload. The host verifies its immutable Owner decision on use."""
+
+    operation_id: UUID
+    owner_id: UUID
+    worker_authority: str
+    target: Path
+    scope: RegionalPlacesRangeScope
+    permission_sha256: str
+    limits: OvertureRangeLimits
+    places_limits: PlacesLimits
+    source_daily_requests: int
+    max_range_bytes: int
+    # A Parquet footer may include statistics for excluded columns. This permits
+    # transient inspection, never persistence of the footer or those values.
+    allow_structural_footer_receive: Literal[True]
+    issued_at: datetime
+    valid_until: datetime
+
+
+class NativeRangeApproval:
+    """Read a persisted native decision from the active DEV_LOCAL Owner authority."""
+
+    def __init__(self, owner, connection):
+        from dev_local_owner import DevLocalOwner
+
+        if type(owner) is not DevLocalOwner:
+            raise WorkerError('authorization_scope')
+        self.owner = owner
+        self.connection = connection
+
+    def __call__(self, decision):
+        from .collection_live import _verified_decision
+
+        if decision.scope.synthetic or decision.target.parent != self.owner.directory:
+            raise WorkerError('authorization_scope')
+        with self.owner.service.connect() as con:
+            value, actor = _verified_decision(con, self.owner.service, DECISION_KIND, str(decision.operation_id), DECISION_ACTION)
+            employee = self.owner._current(con)
+            if (not employee or employee['id'] != actor or actor != str(decision.owner_id)
+                    or value.get('execution') != decision.model_dump(mode='json')
+                    or fingerprint(value.get('permission')) != decision.permission_sha256
+                    or not self.owner._reusable(con,employee,self.connection,datetime.now(timezone.utc))):
+                raise WorkerError('authorization_scope')
+
+
+class OvertureRangeRegistry:
+    def __init__(self, adapter):
+        self.adapter = adapter
+
+    def validate(self, spec, worker_path):
+        if worker_path != self.adapter.worker_path or spec != self.adapter.spec:
+            raise WorkerError('authorization_scope')
+
+
+class OvertureRangeProvider:
+    requires_directed_execution = True
+
+    def __init__(self, service, app, decision, verify_decision, fixture_transport=None):
+        self.app = app
+        self.worker_path = service.path
+        self.decision = decision = RangeDecision.model_validate(decision.model_dump())
+        self.verify_decision = verify_decision
+        self.fixture_transport = fixture_transport
+        self.scope = decision.scope
+        if (decision.issued_at.utcoffset() is None or decision.valid_until.utcoffset() is None
+                or not timedelta(seconds=1) <= decision.valid_until-decision.issued_at <= timedelta(minutes=15)
+                or decision.worker_authority != service.authority_id or decision.target != app.database
+                or not decision.limits.max_requests <= decision.source_daily_requests <= 24
+                or not 1024 <= decision.max_range_bytes <= min(decision.limits.max_bytes, 8*1024**2)
+                or decision.places_limits.max_records != decision.limits.max_records
+                or self.scope.synthetic != (fixture_transport is not None)
+                or not self.scope.synthetic and type(verify_decision) is not NativeRangeApproval):
+            raise WorkerError('authorization_scope')
+        protect(app.database)
+        if (self.worker_path.parent != app.database.parent or not app.database.is_file()
+                or app.database.stat().st_nlink != 1 or self.worker_path.stat().st_nlink != 1):
+            raise WorkerError('protected_database')
+        self.permission_version = fingerprint(decision.model_dump(mode='json'))
+        self.plan = stable_id(PREFIX, service.authority_id, str(decision.operation_id), 'plan')
+        self.execution = stable_id(PREFIX, service.authority_id, str(decision.operation_id), 'execution')
+        self.spec = TaskSpec(provider='overture', handler='provider', limits=decision.limits,
+            scope=CollectionScope(country_code='SG', region='Singapore', industries=INDUSTRIES,
+                                  purposes=['place_discovery'], providers=['overture']),
+            schedule=DailySchedule(anchor_date=decision.issued_at.date()),
+            timeout_seconds=min(840,int((decision.valid_until-decision.issued_at).total_seconds())),
+            overture_scope_sha256=self.permission_version)
+        self.grant = OvertureRangeAuthorization(synthetic=self.scope.synthetic, authority_id=service.authority_id,
+            authorization_id=PREFIX+str(decision.operation_id), scope_hash=task_hash(self.spec),
+            valid_from=decision.issued_at, valid_until=decision.valid_until, minimum_interval_seconds=2,
+            maximum_requests=decision.limits.max_requests, maximum_requests_per_run=decision.limits.max_requests,
+            maximum_requests_per_day=decision.source_daily_requests, license_version=self.permission_version,
+            pinned_version=self.scope.scope_hash, actor=str(decision.owner_id), reference=self.scope.source_authorization_reference)
+
+    def verify(self, now):
+        self.verify_decision(self.decision)
+        if not self.decision.issued_at <= now < self.decision.valid_until:
+            raise WorkerError('authorization_expired')
+        try:
+            _require_permission(self.app, self.scope)
+        except LeadError:
+            raise WorkerError('source_rights') from None
+        if fingerprint(self.app.overture.permission.model_dump(mode='json')) != self.decision.permission_sha256:
+            raise WorkerError('source_rights')
+
+    def verify_run(self, service, run, grant):
+        self.verify(service.clock())
+        if (run['id'] != self.execution or run['plan_id'] != self.plan or run['trigger_kind'] != 'manual'
+                or grant != self.grant):
+            raise WorkerError('authorization_scope')
+
+    def execute(self, context):
+        context.lock_version(self.scope.scope_hash)
+        campaign = WorkerRangeCampaign(context, self)
+        transport = ControlledHTTP._for_worker(campaign)
+        try:
+            scope = self.scope
+            if scope.etag is None:
+                etag = transport.pinned_asset_etag(scope.official_url,scope.expected_size)
+                scope = scope.model_copy(update={'etag':etag})
+            result = import_sg_controlled_ranges(self.app, transport, scope, limits=self.decision.places_limits)
+            result['head_requests'] = int(self.scope.etag is None)
+            result['network_requests'] += int(not self.scope.synthetic and self.scope.etag is None)
+        except TrialError as error:
+            code = {'needs_reconciliation':'unsafe_resume','byte_limit':'resource_limit','request_limit':'request_budget',
+                    'daily_quota':'request_budget','range_invalid':'overture_range_invalid','asset_changed':'overture_asset_changed',
+                    'http_error':'overture_http_error','network_prohibited':'overture_network_prohibited',
+                    'row_group_too_large':'resource_limit','scan_limit':'resource_limit','rights_denied':'source_rights'}
+            campaign.rejection(code.get(error.code, 'response_format'),stage='transport')
+            raise WorkerError(code.get(error.code, 'response_format')) from None
+        except LeadError as error:
+            code = {'source_version_changed':'source_version_changed','rights_denied':'source_rights',
+                    'resource_limit':'resource_limit','invalid_input':'response_format'}.get(error.code,'provider_error')
+            stage = 'schema' if code in {'response_format','source_rights'} else 'projection'
+            campaign.rejection(code,stage=stage)
+            raise WorkerError(code) from None
+        finally:
+            if not self.scope.synthetic:
+                transport.sender.close()
+        count = result['processed_records']
+        campaign.result(result)
+        context.service.commit_step(context.execution_id, context.token, 'places-result', {'observed_count':count}, count)
+        return ResultEnvelope('completed',count,synthetic=self.scope.synthetic)
+
+
+def stage_range_review(service, app, decision, verify_decision, *, fixture_transport=None):
+    """Stage a disabled one-use plan. This boundary cannot grant source rights."""
+    adapter = OvertureRangeProvider(service, app, decision, verify_decision, fixture_transport)
+    adapter.verify(service.clock())
+    if not decision.scope.synthetic:
+        # Workers must use the already-bound DEV_LOCAL workspace and normal host.
+        from d4_workspaces import base_path
+        root = base_path().resolve()
+        if (adapter.worker_path.name!='worker.sqlite3' or app.database.name!='leads.sqlite3'
+                or not adapter.worker_path.is_relative_to(root)
+                or adapter.worker_path.parent!=verify_decision.owner.directory):
+            raise WorkerError('protected_database')
+    with service.store.queue_write('collection') as con:
+        if service.collection_only or service._governed(con):
+            raise WorkerError('real_network_disabled')
+        service._emergency_gate(con, 'overture')
+        if con.execute('''SELECT 1 FROM worker_runs WHERE substr(authorization_id,1,?)=?
+                       AND (id=? OR status IN ('queued','running','needs_reconciliation') OR external_pending=1)''',
+                       (len(PREFIX),PREFIX,adapter.execution)).fetchone():
+            raise WorkerError('unsafe_resume')
+        service._insert_plan(con,adapter.spec,False,identity=adapter.plan)
+        con.execute('INSERT INTO worker_authorizations(id,grant_json) VALUES(?,?)',
+                    (adapter.grant.authorization_id,adapter.grant.model_dump_json()))
+        con.execute('''INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,
+                       authorization_id,status,created_at) VALUES(?,?,?,?,?,?,?,'queued',?)''',
+                    (adapter.execution,adapter.plan,'manual:'+str(decision.operation_id),'manual',adapter.spec.model_dump_json(),
+                     task_hash(adapter.spec),adapter.grant.authorization_id,stamp(service.clock())))
+        service._event(con,adapter.execution,'queued')
+    service.provider_registry = OvertureRangeRegistry(adapter)
+    return adapter.execution
+
+
+class WorkerRangeCampaign:
+    """Translate existing range checkpoints into the original Worker ledger transaction."""
+
+    def __init__(self, context, adapter):
+        if type(context) is not ExecutionContext or context.service._overture_range_registry().adapter is not adapter:
+            raise TrialError('worker_execution_required')
+        self.context = context
+        self.run_id = context.execution_id
+        self.adapter = adapter
+        self.approval = adapter.grant
+        self.fixture_transport = adapter.fixture_transport
+        # The transport and RangeFile only use this one per-response bound.
+        self.caps = SimpleNamespace(max_response_bytes=adapter.decision.max_range_bytes)
+        self.check()
+
+    def check(self):
+        self.context.check()
+        if self.run_id != self.adapter.execution:
+            raise TrialError('worker_execution_required')
+
+    def check_approval(self, grant):
+        self.check()
+        if grant != self.approval:
+            raise TrialError('worker_execution_required')
+
+    def _steps(self, con):
+        return con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?', (self.run_id,)).fetchall()
+
+    def _calls(self, con):
+        calls = [json.loads(row[1]) for row in self._steps(con) if row[0].startswith(STEP_PREFIX)]
+        return sorted(calls,key=lambda call:call['usage_id'])
+
+    def snapshot(self):
+        with self.context.service.store.connect() as con:
+            calls = self._calls(con)
+            values = dict(self._steps(con))
+            footer = json.loads(values['places-footer'])['sha256'] if 'places-footer' in values else None
+        scope = self.adapter.scope
+        if 'places-etag' in values:
+            scope = scope.model_copy(update={'etag':json.loads(values['places-etag'])['etag']})
+        return {'state':dict(calls=calls,assets=[scope.transport_asset],release=scope.release,
+            regional_scope_sha256=scope.scope_hash, bytes_received=sum(call['received'] for call in calls),
+            footer_policy='checkpoint_before_decode',footer_sha256={scope.official_url:footer} if footer else {})}
+
+    def reserve(self, operation, *, url_key, requested_range):
+        head = operation=='head' and requested_range is None
+        if not head and (operation!='range' or not requested_range):
+            raise TrialError('url_denied')
+        self.check()
+        service = self.context.service
+        ledger = service.ledger(self.run_id,self.context.token)
+        credit = 0 if head else requested_range[1]-requested_range[0]+1
+        ledger_operation = HEAD_OPERATION if head else OPERATION
+        decision = self.adapter.decision
+        def recorder(con, usage):
+            calls = self._calls(con)
+            if any(call['requested_range']==requested_range for call in calls):
+                raise WorkerError('unsafe_resume')
+            if credit > self.caps.max_response_bytes or credit+sum(call['credit'] for call in calls)>decision.limits.max_bytes:
+                raise TrialError('byte_limit')
+            claim = dict(usage_id=usage,operation=ledger_operation,url_key=url_key,requested_range=requested_range,
+                         credit=credit,received=0,status='reserved',http_status=None)
+            con.execute('INSERT INTO worker_steps VALUES(?,?,?,0)', (self.run_id,STEP_PREFIX+str(usage),json.dumps(claim)))
+        ledger.reservation_recorder = recorder
+        limits = service.request_limits(self.run_id).model_copy(update={
+            'max_requests_per_day':decision.source_daily_requests,'min_interval_seconds':0 if decision.scope.synthetic else 2,
+        })
+        try:
+            usage = ledger.reserve('overture',self.run_id,ledger_operation,'regional_entity_bytes',0,limits)
+        except ProviderError as error:
+            raise TrialError('request_limit' if error.code=='run_quota' else error.code) from None
+        return usage,usage
+
+    def allow_head(self, url, size):
+        self.check()
+        scope=self.adapter.scope
+        return scope.etag is None and url==scope.official_url and size==scope.expected_size
+
+    def _call(self, con, usage):
+        row = con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
+                          (self.run_id,STEP_PREFIX+str(usage))).fetchone()
+        if not row:
+            raise TrialError('needs_reconciliation')
+        return json.loads(row[0])
+
+    def _save(self, con, call):
+        con.execute('UPDATE worker_steps SET checkpoint_json=? WHERE run_id=? AND step_key=?',
+                    (json.dumps(call),self.run_id,STEP_PREFIX+str(call['usage_id'])))
+
+    def authorize_send(self, usage, ticket):
+        if usage!=ticket:
+            raise TrialError('needs_reconciliation')
+        self.context.delay(self.context.service.ledger(self.run_id,self.context.token).wait_seconds(ticket))
+        with self.context.service.store.queue_write('request') as con:
+            row = self.context.service._checked(con,self.run_id,self.context.token)
+            call = self._call(con, usage)
+            if (not row['external_pending'] or call['status']!='reserved' or row['cancel_requested']
+                    or row['pause_requested'] or self.context.stop.is_set()):
+                raise TrialError('needs_reconciliation')
+            call['status']='sending'
+            self._save(con,call)
+
+    def record(self, usage, *, received=0, http_status=None, complete=False, error=None, uncertain=False,
+               fingerprint=None, rejection=None):
+        service = self.context.service
+        with service.store.queue_write('request') as con:
+            # Allow recording non-content facts after a right is withdrawn mid-wire,
+            # but only while this Worker still owns the original send.
+            run = service._leased_run(con,self.run_id,self.context.token)
+            call = self._call(con,usage)
+            if not run['external_pending'] or call['status']!='sending' or not 0<=call['received']+received<=call['credit']:
+                raise TrialError('needs_reconciliation')
+            call['received']+=received
+            if http_status is not None:call['http_status']=http_status
+            if fingerprint is not None:
+                if (fingerprint.execution_id!=self.run_id or fingerprint.usage_id!=usage
+                        or fingerprint.body_bytes!=call['received'] or fingerprint.http_status!=call['http_status']):
+                    raise TrialError('needs_reconciliation')
+                call['response_fingerprint']=fingerprint.model_dump(mode='json')
+            if rejection is not None:call['response_rejection']=rejection.model_dump(mode='json')
+            if complete or error:
+                status = 'ok' if complete else 'UNKNOWN' if uncertain else 'http_error'
+                call['status']=status
+                settled = con.execute('UPDATE provider_usage SET status=? WHERE id=? AND run_id=? AND status=?',
+                                      (status,usage,self.run_id,'reserved'))
+                if settled.rowcount != 1:
+                    raise TrialError('needs_reconciliation')
+                if not uncertain:
+                    con.execute('UPDATE worker_runs SET external_pending=0 WHERE id=?',(self.run_id,))
+            self._save(con,call)
+
+    def record_failure(self,usage,diagnostic):
+        with self.context.service.store.queue_write('request') as con:
+            self.context.service._leased_run(con,self.run_id,self.context.token)
+            call = self._call(con,usage)
+            call['network_diagnostic']=diagnostic
+            self._save(con,call)
+
+    def _checkpoint(self, name, values):
+        with self.context.service.store.queue_write('request') as con:
+            self.context.service._leased_run(con,self.run_id,self.context.token)
+            con.execute('INSERT INTO worker_steps VALUES(?,?,?,0)',(self.run_id,name,json.dumps(values)))
+
+    def checkpoint_footer(self, observed):
+        self.check()
+        self._checkpoint('places-footer',{'sha256':observed})
+
+    def checkpoint_etag(self, observed):
+        self.check()
+        self._checkpoint('places-etag',{'etag':observed})
+
+    def checkpoint_structure(self, observed):
+        self.check()
+        self._checkpoint('places-structure',observed)
+
+    def result(self, result):
+        self._checkpoint('places-transfer-metrics',result)
+
+    def rejection(self, code, *, stage):
+        self._checkpoint('places-run-rejection',ResponseRejection(stage=stage,code=code).model_dump(mode='json'))
+
+    @contextmanager
+    def commit_fence(self):
+        self.check()
+        with self.context.service.store.queue_write('finish') as con:
+            run = self.context.service._checked(con,self.run_id,self.context.token)
+            if run['external_pending'] or self.context.stop.is_set():
+                raise WorkerError('unsafe_resume')
+            yield

@@ -5,16 +5,21 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
+from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.b2b_sources.models import RightsGrant
 from verdantrock_leads.enrichment.evidence import EvidenceManager
 from verdantrock_leads.enrichment.fusion import WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
+from verdantrock_leads.enrichment.fusion_authority import REVIEW, WebsiteEvidenceAccess
 from verdantrock_leads.enrichment.models import CompanyFact, FieldEvidence, Proposal, WebsitePermission
+from verdantrock_leads.management.contracts import EmployeeWrite
+from verdantrock_leads.management.service import ManagementService
 from verdantrock_leads.models import Base, Company
 
 
 @pytest.fixture
-def reviewed_site(tmp_path):
+def reviewed_site(tmp_path, monkeypatch):
     now = datetime.now(timezone.utc)
+    monkeypatch.setattr('verdantrock_leads.enrichment.evidence.utcnow', lambda: now)
     engine = create_engine(f'sqlite:///{tmp_path / "synthetic.sqlite3"}')
     Base.metadata.create_all(engine)
     with Session(engine) as session:
@@ -42,7 +47,7 @@ def reviewed_site(tmp_path):
                 manager.decide(evidence.evidence_id, 'accept', 'reviewer', 'Checked source and field')
             return evidence
 
-        yield session, company, site, grant, propose, now+timedelta(seconds=1)
+        yield session, company, site, grant, propose, now
     engine.dispose()
 
 
@@ -142,3 +147,66 @@ def test_scoped_review_rejects_noncanonical_or_unauthorized_page_paths(reviewed_
     permission = WebsiteProjectionPermission(grant=grant.model_copy(update={'fields': ['website']}), retention_days=15)
     with pytest.raises(ValueError, match='website_scope_'):
         WebsiteCollectionScope(enterprise_id=company.internal_id, permission=permission, pages=(site.website_url, page))
+
+
+@pytest.fixture
+def projection_review(reviewed_site, tmp_path):
+    session, company, site, grant, propose, now = reviewed_site
+    propose('business_role', 'manufacturer')
+    session.commit()
+    management = ManagementService.create(tmp_path / 'management.sqlite3', isolated_root=tmp_path)
+    owner = management.bootstrap_employee(EmployeeWrite(issuer='https://owner.fixture.invalid', subject='test-owner',
+        display_name='Isolated Owner', role='admin', countries=['SG']))
+    principal = Principal(employee_id=owner['id'], role='admin', countries=['SG'])
+    clock = [now]
+    access = WebsiteEvidenceAccess(management, tmp_path / 'synthetic.sqlite3',
+        verify_owner=lambda _: owner, clock=lambda: clock[0])
+    scope = WebsiteCollectionScope(enterprise_id=company.internal_id,
+        permission=WebsiteProjectionPermission(grant=grant.model_copy(update={
+            'reviewer': owner['id'], 'fields': ['business_role']}), retention_days=30),
+        pages=(site.website_url, 'https://synthetic.test/contact'))
+    return management, access, principal, scope, clock
+
+
+def test_fusion_website_authority_projects_only_current_audited_scope(projection_review):
+    management, access, principal, scope, clock = projection_review
+    assert access.project(scope.enterprise_id) == []
+    key = str(uuid4())
+    approved = access.review_projection(principal, key, scope)
+    assert access.review_projection(principal, key, scope) == approved
+    [fact] = access.project(scope.enterprise_id)
+    assert (fact.field_name, fact.field_value, fact.permission_id) == (
+        'business_role', 'manufacturer', scope.permission.grant.dataset_id)
+    assert access.project(str(uuid4())) == []
+    assert WebsiteEvidenceAccess(management, access.database, verify_owner=lambda _: None).project(scope.enterprise_id) == []
+
+    expired = scope.model_copy(update={'permission': scope.permission.model_copy(update={
+        'grant': scope.permission.grant.model_copy(update={'expires_at': clock[0] + timedelta(seconds=1)})})})
+    access.review_projection(principal, str(uuid4()), expired)
+    clock[0] += timedelta(seconds=2)
+    assert access.project(scope.enterprise_id) == []
+    access.review_projection(principal, str(uuid4()), scope)
+    assert access.project(scope.enterprise_id)
+    access.review_projection(principal, str(uuid4()), scope, revoke=True)
+    assert access.project(scope.enterprise_id) == []
+
+
+def test_fusion_website_authority_checks_exact_evidence_page_and_receipt(projection_review):
+    management, access, principal, scope, _ = projection_review
+    unapproved_page = scope.model_copy(update={'pages': scope.pages[:1]})
+    access.review_projection(principal, str(uuid4()), unapproved_page)
+    assert access.project(scope.enterprise_id) == []
+
+    key = str(uuid4())
+    approved = access.review_projection(principal, key, scope)
+    with management.connect() as con:
+        assert con.execute("SELECT 1 FROM audit WHERE target=? AND action=? AND result='success'",
+                           (approved['id'], REVIEW)).fetchone()
+    with management.connect(True) as con:
+        con.execute('DELETE FROM commands WHERE operation_id=?', (key,))
+    assert access.project(scope.enterprise_id) == []
+
+    unbound_reviewer = scope.model_copy(update={'permission': scope.permission.model_copy(update={
+        'grant': scope.permission.grant.model_copy(update={'reviewer': 'unbound'})})})
+    with pytest.raises(ApiError, match='website_projection_scope'):
+        access.review_projection(principal, str(uuid4()), unbound_reviewer)

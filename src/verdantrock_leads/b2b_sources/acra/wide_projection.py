@@ -1,6 +1,6 @@
-"""Review a wider nine-column request and scan an already-received CSV locally.
+"""Review a wider nine-column request and receive its bounded CSV locally.
 
-This module has no transport or database access. The existing exact-query
+This module cannot initiate a network request. The existing exact-query
 authorization does not authorize receiving a wider file. A live caller must
 separately establish authority for every row received, a bounded file transfer,
 and the usual candidate intake and version checks.
@@ -9,9 +9,14 @@ and the usual candidate intake and version checks.
 import csv
 from dataclasses import dataclass, field
 from hashlib import sha256
+from io import BytesIO
+import re
+import time
 from typing import BinaryIO
 
 from pydantic import Field, model_validator
+from requests.exceptions import RequestException
+from urllib3.exceptions import HTTPError
 
 from ...lead_collection.contracts import fingerprint
 from ...response_diagnostics import ResponseFingerprint
@@ -19,12 +24,15 @@ from ..models import SafeModel
 from .adapter import missing_registry_text
 from .collection_plan import BatchLimits, IndustryQuery, ShardSchema, exact_queries
 from .content_screening import require_screened_rows
+from .filtered_transport import FileReceiveError, receive_file_chunks
 from .pinned_csv import COLUMNS, CsvRejected, validate_registry_projection
 
 
 LOCAL_LIVE_COMPANIES = {'entity_type_description': 'Local Company', 'entity_status_description': 'Live Company'}
 CORPORATE_FILTERS = {COLUMNS.index(field): value for field, value in LOCAL_LIVE_COMPANIES.items()}
 MAX_LINE_BYTES = 65_536
+RECEIVE_DEADLINE_SECONDS = 30
+CSV_MEDIA = frozenset({'text/csv', 'application/csv', 'application/octet-stream'})
 PARSER_VERSION = 'acra.wide_csv.v1'
 
 
@@ -50,6 +58,7 @@ class WideProjectionScope(SafeModel):
         per_task = BatchLimits().per_task
         plan = {
             'dataset_id': self.schema_profile.dataset_id,
+            'schema_profile_sha256': fingerprint(self.schema_profile.model_dump(mode='json')),
             'request_body': {'columnNames': list(columns), 'filters': [
                 {'columnName': columns[position], 'type': 'EQ', 'value': value}
                 for position, value in CORPORATE_FILTERS.items()]},
@@ -73,13 +82,69 @@ class WideProjectionScan:
     source_completeness: str = 'UNKNOWN'
 
 
+def receive_wide_projection(response, scope: WideProjectionScope, *, execution_id, usage_id, checkpoint,
+                            ssic_rules=None) -> WideProjectionScan:
+    """Stream an already-authorized HTTP response into a bounded volatile buffer.
+
+    The caller owns request authority, response closure and durable checkpoint
+    storage. No on-disk copy of pre-approval row contents is created here.
+    """
+    status = response.status_code
+    content_type = response.headers.get('Content-Type', '')
+    byte_count = 0
+    digest = sha256()
+
+    def record(state):
+        receipt = ResponseFingerprint.from_digest(execution_id=execution_id, usage_id=usage_id,
+            format='csv', parser_version=PARSER_VERSION, http_status=status, content_type=content_type,
+            byte_count=byte_count, sha256=digest.hexdigest() if state == 'complete' else None, body_state=state)
+        checkpoint(receipt)
+        return receipt
+
+    def reject(code, state):
+        record(state)
+        raise CsvRejected(code, 'wide_receive') from None
+
+    if status != 200:
+        reject('api_http_error', 'not_captured')
+    if response.headers.get('Content-Range') is not None:
+        reject('unexpected_content_range', 'not_captured')
+    if content_type.partition(';')[0].strip().lower() not in CSV_MEDIA:
+        reject('non_csv_response', 'not_captured')
+    if response.headers.get('Content-Encoding', '').strip().lower() not in {'', 'identity'}:
+        reject('unsupported_encoding', 'unsupported_encoding')
+    raw_length = response.headers.get('Content-Length')
+    if raw_length is not None and not re.fullmatch(r'[0-9]{1,18}', raw_length):
+        reject('invalid_content_length', 'not_captured')
+    declared = int(raw_length) if raw_length is not None else None
+    if declared is not None and declared > scope.maximum_bytes:
+        reject('file_size_limit', 'too_large')
+
+    deadline = time.monotonic() + RECEIVE_DEADLINE_SECONDS
+    with BytesIO() as volatile:
+        try:
+            for chunk in receive_file_chunks(response.raw, maximum_bytes=scope.maximum_bytes,
+                    declared_bytes=declared, deadline=deadline):
+                byte_count += len(chunk)
+                digest.update(chunk)
+                volatile.write(chunk)
+        except FileReceiveError as error:
+            byte_count = error.byte_count
+            reject(error.code, 'too_large' if error.code == 'file_size_limit' else 'incomplete')
+        except (OSError, RequestException, HTTPError):
+            reject('response_read', 'incomplete')
+        received = record('complete')
+        volatile.seek(0)
+        return scan_wide_projection(volatile, scope, received=received, ssic_rules=ssic_rules)
+
+
 def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, received: ResponseFingerprint,
                          ssic_rules=None) -> WideProjectionScan:
     """Apply local industry union with bounded work and no unmatched row retention."""
     if (received.format, received.parser_version, received.http_status, received.body_state) != (
             'csv', PARSER_VERSION, 200, 'complete'):
         raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint')
-    if received.content_type not in {'text/csv', 'application/csv', 'application/octet-stream'}:
+    if received.content_type not in CSV_MEDIA:
         raise CsvRejected('non_csv_response', 'wide_checkpoint')
     if received.body_bytes > scope.maximum_bytes:
         raise CsvRejected('file_size_limit', 'wide_checkpoint')

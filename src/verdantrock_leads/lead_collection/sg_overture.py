@@ -28,7 +28,7 @@ from ..providers import PLACE_DISCOVERY_COLUMNS, adapt_overture
 from .contracts import fingerprint
 from .errors import LeadError
 from .map_sample import MAX_BYTES, MAX_RECORDS, MapSampleManifest, import_projection, singapore_boundary
-from .overture_bridge import LICENSE
+from .overture_bridge import admitted_places_source
 
 
 MIB = 1024 * 1024
@@ -70,7 +70,7 @@ class RegionalPlacesRangeScope(SafeModel):
     release: str = Field(pattern=r'^\d{4}-\d{2}-\d{2}\.\d+$')
     official_url: str
     expected_size: int = Field(ge=12, le=2**40)
-    etag: str = Field(pattern=r'^"[A-Za-z0-9-]{1,100}"$')
+    etag: str | None = Field(default=None,pattern=r'^"[A-Za-z0-9-]{1,100}"$')
     country_code: str = 'SG'
     region_bbox: tuple[float, float, float, float]
     source_authorization_reference: str = Field(min_length=10, max_length=200, pattern=r'^[A-Za-z0-9:_ -]+$')
@@ -147,9 +147,9 @@ def _require_permission(app, asset):
         or grant.countries != ['SG'] or grant.identity_kinds != ['place']
         or not REVIEWED_FIELDS <= set(grant.fields) or grant.license_url != 'https://cdla.dev/permissive-2-0/'
         or not grant.reviewed_at <= asset.received_at or not grant.expires_at or now >= grant.expires_at
-        or grant.restricted_for_marketing
+        or grant.restricted_for_marketing or not permission.storage_permitted
         or any(value != 'permitted' for value in (
-            grant.commercial_internal, grant.b2b_prospecting, grant.crm_storage, grant.retention,
+            grant.commercial_internal, grant.b2b_prospecting, grant.retention,
             permission.map_api, permission.map_display, permission.geometry,
         ))
     ):
@@ -195,7 +195,7 @@ def _verify_schema(reader):
         raise LeadError('invalid_input')
 
 
-def _project(row, boundary):
+def _project(row, boundary, permission):
     """Keep only the existing place profile. Public contact fields are excluded."""
     geometry = row.pop('geometry')
     if not isinstance(geometry, bytes) or len(geometry) != 21:
@@ -225,9 +225,14 @@ def _project(row, boundary):
         return None, 'invalid_place'
     row['names'] = {'primary': name.strip()}
     sources = row.get('sources') or []
-    if (not sources or not any(item.get('property') == '' for item in sources)
-        or any(item.get('license') != LICENSE or not item.get('dataset') for item in sources)):
+    if (not sources or len(sources)>64 or any(not admitted_places_source(item,permission)
+        or not item.get('dataset') for item in sources) or not any(item.get('property') == '' for item in sources)):
         return None, 'license_not_admitted'
+    if permission.regional_profile is not None:
+        # Exclude source record IDs, timestamps and pointers belonging to fields
+        # outside the approved Places projection, while retaining attribution.
+        sources = [{'dataset':item['dataset'],'license':item['license'],'property':'' if item.get('property')=='' else 'field'}
+                   for item in sources]
     row['sources'] = [
         {key: item[key].isoformat() if isinstance(item[key], datetime) else item[key]
          for key in SOURCE_FIELDS if item.get(key) is not None}
@@ -238,7 +243,7 @@ def _project(row, boundary):
     return row, None
 
 
-def _collect(reader, boundary, asset, limits, config, *, columns=COLUMNS, remote=None):
+def _collect(reader, boundary, asset, limits, config, permission, *, columns=COLUMNS, remote=None):
     rows = {}
     process=psutil.Process() if remote else None
     statistics = dict(row_groups=0, rows_examined=0, decoded_bytes=0, rejections={}, duplicate_places=0)
@@ -265,7 +270,7 @@ def _collect(reader, boundary, asset, limits, config, *, columns=COLUMNS, remote
             if statistics['decoded_bytes'] > limits.max_decoded_bytes:
                 raise LeadError('resource_limit')
             for raw in batch.to_pylist():
-                row, reason = _project(raw, boundary)
+                row, reason = _project(raw, boundary, permission)
                 if row is not None:
                     place = adapt_overture(row, asset.release, 'SG', 'Singapore')
                     match = classify(place, config.industries, config.scoring, config.taxonomy_map, config.roles)
@@ -289,23 +294,35 @@ def _collect(reader, boundary, asset, limits, config, *, columns=COLUMNS, remote
     return rows, statistics
 
 
-def _regional_columns(reader):
+def _regional_columns(reader, permission, *, receipt=None):
     if not reader.metadata.num_row_groups or reader.metadata.num_columns > 512 or reader.metadata.num_row_groups > 4096:
         raise LeadError('invalid_input')
     if any('.' in name for name in reader.schema_arrow.names) or set(reader.schema_arrow.metadata or ())- {b'geo',b'ARROW:schema'}:
         raise LeadError('rights_denied')
-    selected=set()
+    wanted=REQUIRED_LEAVES|OPTIONAL_LEAVES
+    if permission.regional_profile is not None:
+        wanted=wanted-{'sources.list.element.record_id','sources.list.element.update_time'}
+    selected={}
+    forbidden_statistics=0
+    external_columns=0
     for index in range(reader.metadata.num_row_groups):
         group=reader.metadata.row_group(index)
         columns=[group.column(i) for i in range(group.num_columns)]
         for column in columns:
             if column.file_path:
-                raise LeadError('invalid_input')
-            if column.path_in_schema in REQUIRED_LEAVES|OPTIONAL_LEAVES:
-                selected.add(column.path_in_schema)
+                external_columns+=1
+            if column.path_in_schema in wanted:
+                selected[column.path_in_schema]=column.physical_type
             elif column.statistics is not None:
-                raise LeadError('rights_denied')
-    if not REQUIRED_LEAVES<=selected:
+                forbidden_statistics+=1
+    missing=sorted(REQUIRED_LEAVES-set(selected))
+    if receipt is not None:
+        receipt(dict(column_count=reader.metadata.num_columns,row_group_count=reader.metadata.num_row_groups,
+                     permitted_physical_types=selected,missing_permitted_columns=missing,
+                     excluded_statistics=forbidden_statistics,external_columns=external_columns))
+    if forbidden_statistics:
+        raise LeadError('rights_denied')
+    if missing or external_columns:
         raise LeadError('invalid_input')
     return sorted(selected)
 
@@ -339,9 +356,14 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
             with pq.ParquetFile(stream,pre_buffer=False,memory_map=False,buffer_size=0,
                     thrift_string_size_limit=4*MIB,thrift_container_size_limit=100_000) as reader:
                 _verify_schema(reader)
-                columns=_regional_columns(reader)
-                records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),columns=columns,remote=stream)
+                permission=app.overture.permission
+                columns=_regional_columns(reader,permission,
+                    receipt=campaign.checkpoint_structure if getattr(http,'worker_bound',False) else None)
+                records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),permission,
+                                            columns=columns,remote=stream)
     except TrialError as exc:
+        if getattr(http,'worker_bound',False):
+            raise
         raise LeadError('resource_limit' if exc.code in {'request_limit','row_group_too_large','scan_limit','byte_limit'}
                         else 'invalid_input') from None
     except (pa.ArrowException,AttributeError,TypeError,KeyError,ValueError,struct.error):
@@ -362,7 +384,11 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
         sha256=sha256(batch).hexdigest(),source_authorization_reference=scope.source_authorization_reference,
         regional_ranges_sha256=receipt,received_at=scope.received_at,synthetic=scope.synthetic)
     _require_permission(app,scope)
-    result=import_projection(app,batch,manifest)
+    if getattr(http,'worker_bound',False):
+        with campaign.commit_fence():
+            result=import_projection(app,batch,manifest)
+    else:
+        result=import_projection(app,batch,manifest)
     return dict(result,network_requests=0 if scope.synthetic else len(calls),controlled_range_requests=len(calls),
         observed_entity_bytes=received,actual_network_entity_bytes=0 if scope.synthetic else received,
         published_asset_bytes=scope.expected_size,projection_bytes=len(batch),regional_ranges_sha256=receipt,
@@ -389,7 +415,7 @@ def import_sg_parquet(app, file: Path, asset: RegionalPlacesAsset, *, limits: Pl
             reader = _parquet_reader(stream, asset, limits)
             try:
                 _verify_schema(reader)
-                records, statistics = _collect(reader, boundary, asset, limits, load_config(app.config_dir))
+                records, statistics = _collect(reader, boundary, asset, limits, load_config(app.config_dir),app.overture.permission)
             finally:
                 reader.close()
     except (pa.ArrowException, AttributeError, TypeError, KeyError, ValueError, struct.error) as exc:

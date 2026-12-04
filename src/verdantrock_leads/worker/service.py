@@ -38,6 +38,15 @@ class WorkerService:
 
     def _provider_gate(self,spec):
         from .acra_identity_lookup import IdentityLookupRegistry
+        from .acra_wide_projection import WideProjectionRegistry
+        if spec.acra_wide_scope_sha256 is not None:
+            if type(self.provider_registry) is not WideProjectionRegistry:
+                raise WorkerError('real_network_disabled')
+            self.provider_registry.validate(spec,self.path)
+            return
+        if spec.overture_scope_sha256 is not None:
+            self._overture_range_registry().validate(spec,self.path)
+            return
         if type(self.provider_registry) is IdentityLookupRegistry:
             self.provider_registry.validate(spec,self.path)
             return
@@ -72,6 +81,12 @@ class WorkerService:
     def _live_website_registry(self):
         from .dev_website import DevWebsiteRegistry
         if self.collection_only or type(self.provider_registry) is not DevWebsiteRegistry:
+            raise WorkerError('real_network_disabled')
+        return self.provider_registry
+
+    def _overture_range_registry(self):
+        from .overture_range import OvertureRangeRegistry
+        if self.collection_only or type(self.provider_registry) is not OvertureRangeRegistry:
             raise WorkerError('real_network_disabled')
         return self.provider_registry
 
@@ -389,7 +404,9 @@ class WorkerService:
         from .observed_live import PREFIX
         from .collection_live import PREFIX as COLLECTION_PREFIX
         from .acra_identity_lookup import IdentityLookupRegistry, PREFIX as IDENTITY_PREFIX
-        from .contracts import AcraCObservedAuthorization, AcraCollectionAuthorization, AcraIdentityAuthorization
+        from .acra_wide_projection import WideProjectionRegistry
+        from .contracts import (AcraCObservedAuthorization, AcraCollectionAuthorization, AcraIdentityAuthorization,
+                                AcraWideProjectionAuthorization, OvertureRangeAuthorization)
         if self._governed(con):
             if self.execution_fence is None:raise WorkerError('real_network_disabled')
             return self.execution_fence.authorize_run(con,row)
@@ -426,7 +443,10 @@ class WorkerService:
         collection=spec.provider=='sg_acra' and str(row['authorization_id']).startswith(COLLECTION_PREFIX)
         identity=spec.provider=='sg_acra' and str(row['authorization_id']).startswith(IDENTITY_PREFIX)
         observed=collection or spec.provider=='sg_acra' and str(row['authorization_id']).startswith(PREFIX)
-        grant_type = (AcraIdentityAuthorization if identity else AcraCollectionAuthorization if collection else AcraCObservedAuthorization if observed
+        overture = spec.overture_scope_sha256 is not None
+        wide = spec.acra_wide_scope_sha256 is not None
+        grant_type = (AcraWideProjectionAuthorization if wide else OvertureRangeAuthorization if overture
+                      else AcraIdentityAuthorization if identity else AcraCollectionAuthorization if collection else AcraCObservedAuthorization if observed
                       else AcraCDownloadAuthorization if pinned
                       else DevWebsiteAuthorization if spec.provider == DEV_WEBSITE_PROVIDER else StandingAuthorization)
         grant=grant_type.model_validate_json(g['grant_json']);now=self.clock()
@@ -452,8 +472,16 @@ class WorkerService:
             if observed and (p['enabled'] or p['authorization_id'] is not None
                     or grant.valid_until!=datetime.fromisoformat(scope['valid_until'])):
                 raise WorkerError('authorization_scope')
+        elif overture:
+            if p['enabled'] or p['authorization_id'] is not None:
+                raise WorkerError('authorization_scope')
+            self._overture_range_registry().adapter.verify_run(self,row,grant)
         elif identity:
             if type(self.provider_registry) is not IdentityLookupRegistry or p['enabled'] or p['authorization_id'] is not None:
+                raise WorkerError('authorization_scope')
+            self.provider_registry.adapter.verify_run(self, row, grant)
+        elif wide:
+            if type(self.provider_registry) is not WideProjectionRegistry or p['enabled'] or p['authorization_id'] is not None:
                 raise WorkerError('authorization_scope')
             self.provider_registry.adapter.verify_run(self, row, grant)
         elif not source or not source['approved'] or source['license_version']!=grant.license_version:raise WorkerError('source_rights')
@@ -652,7 +680,10 @@ class WorkerService:
             if spec.handler=='provider':
                 self._provider_gate(spec)
                 from .contracts import AcraIdentityAuthorization
-                if provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER} or type(g) is AcraIdentityAuthorization:
+                if spec.overture_scope_sha256 is not None:
+                    if cost != 0 or operation not in {'overture_places_head','overture_places_range'}:
+                        raise WorkerError('invalid_input')
+                elif provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER} or type(g) is AcraIdentityAuthorization:
                     if cost != 0 or operation not in self.provider_registry.adapter.operations:
                         raise WorkerError('invalid_input')
                 elif operation not in {'acra_metadata','acra_initiate_download','acra_poll_download','acra_download_file'}:
@@ -692,8 +723,9 @@ class WorkerService:
             run=self._checked(con,identity,token)
             call=con.execute('SELECT status,provider FROM provider_usage WHERE id=? AND run_id=?',(ticket,identity)).fetchone()
             from .acra_identity_lookup import PREFIX as IDENTITY_PREFIX
-            identity_known_failure = str(run['authorization_id']).startswith(IDENTITY_PREFIX) and settled_status in {'http_error','format_error','response_limit'}
-            if (not call or call['status']!=settled_status or settled_status!='ok' and not identity_known_failure and
+            from .acra_wide_projection import PREFIX as WIDE_PREFIX
+            acra_known_failure = str(run['authorization_id']).startswith((IDENTITY_PREFIX,WIDE_PREFIX)) and settled_status in {'http_error','format_error','response_limit'}
+            if (not call or call['status']!=settled_status or settled_status!='ok' and not acra_known_failure and
                     (call['provider'] not in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER}
                      or settled_status not in {'http_error','network_error','response_limit'})):
                 raise WorkerError('unsafe_resume')
@@ -726,6 +758,7 @@ class WorkerService:
         from .observed_live import PREFIX
         from .collection_live import PREFIX as COLLECTION_PREFIX
         from .acra_identity_lookup import IdentityLookupRegistry
+        from .acra_wide_projection import WideProjectionRegistry
         acra_live=bool(transport and not transport.synthetic and (
             transport.pinned and str(r['authorization_id']).startswith('acra_c_download_')
             or transport.observed and str(r['authorization_id']).startswith((PREFIX,COLLECTION_PREFIX))))
@@ -733,12 +766,17 @@ class WorkerService:
         if transport and transport.pinned and transport.scope and transport.scope['execution_id']==r['id']:
             from .provider_accounting import pinned_receipt_detail
             pinned_detail = pinned_receipt_detail(con,r['id'],transport.scope)
+        overture_real=False
+        if spec.overture_scope_sha256 is not None:
+            from .overture_range import OvertureRangeRegistry
+            overture_real=(type(self.provider_registry) is OvertureRangeRegistry
+                and spec==self.provider_registry.adapter.spec and not self.provider_registry.adapter.grant.synthetic)
         receipt=ExecutionReceipt(execution_id=r['id'],task_id=r['plan_id'],plan_id=r['plan_id'],scope_hash=r['scope_hash'],
             authorization_id=r['authorization_id'] or 'missing',status=status if status in {'completed','waiting','partial','skip_unchanged','failed','cancelled'} else 'blocked',
             actual_requests=used,processed_records=count,known_total_records=None,acra_pinned=pinned_detail,
             synthetic=spec.handler!='local_query' and spec.provider!=DEV_WEBSITE_PROVIDER and not (
                 spec.handler=='provider' and (spec.provider=='sg_acra' and type(self.provider_registry) is RetainedRegistry
-                or acra_live or osm_real or type(self.provider_registry) is IdentityLookupRegistry
+                or acra_live or osm_real or overture_real or type(self.provider_registry) in {IdentityLookupRegistry,WideProjectionRegistry}
                 or type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry,OwnerCsvRegistry} and not self.provider_registry.adapter.source.synthetic)))
         con.execute('UPDATE worker_runs SET status=?,error_code=?,receipt_json=?,ended_at=?,lease_token=NULL,lease_until=NULL WHERE id=?',
             (status,code if code in CODES else 'handler_failed',receipt.model_dump_json(),stamp(self.clock()),r['id']))

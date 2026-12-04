@@ -24,6 +24,10 @@ from .contracts import LeadView, stable_id
 from .errors import LeadError
 
 LICENSE = 'CDLA-Permissive-2.0'
+REGIONAL_PROFILE = 'sg_places_2026_11_cdla'
+REGIONAL_RELEASE = '2026-11-18.0'
+REGIONAL_CDLA_DATASETS = frozenset({'birdeye','brightquery','dac','krick','microsoft','opentravel',
+    'pinmeto','renderseo','uberall','meta','overture'})
 
 
 class OvertureMapPermission(SafeModel):
@@ -39,13 +43,39 @@ class OvertureMapPermission(SafeModel):
     map_display: Right = 'unknown'
     geometry: Right = 'unknown'
     association: Right = 'unknown'
+    regional_profile: Literal['sg_places_2026_11_cdla'] | None = None
     synthetic: bool = False
+
+    @property
+    def storage_permitted(self):
+        if self.regional_profile == REGIONAL_PROFILE:
+            return (self.source_version==REGIONAL_RELEASE and self.grant.expires_at is not None
+                and self.grant.crm_storage==self.grant.csv_export=='denied')
+        return self.grant.crm_storage == 'permitted'
+
+
+def admitted_places_source(item, permission):
+    if not isinstance(item,dict) or item.get('license') != LICENSE:
+        return False
+    if permission.regional_profile is None:
+        return True
+    dataset=item.get('dataset')
+    return isinstance(dataset,str) and dataset.casefold() in REGIONAL_CDLA_DATASETS
 
 
 class OvertureMapBridge:
     def __init__(self, policies, permission: OvertureMapPermission | None = None):
         self.policies = policies
         self.permission = permission
+        self.permission_source = None
+
+    @property
+    def permission(self):
+        return self.permission_source() if self.permission_source is not None else self._permission
+
+    @permission.setter
+    def permission(self, value):
+        self._permission = value
 
     def records(self, session):
         rows = session.execute(select(SourceRecord, Company, BusinessLocation)
@@ -68,16 +98,21 @@ class OvertureMapBridge:
             or grant.reviewed_at > now or grant.expires_at and grant.expires_at <= now
             or source.source_license != LICENSE
             or grant.license_url != 'https://cdla.dev/permissive-2-0/'
-            or grant.restricted_for_marketing
+            or grant.restricted_for_marketing or not permission.storage_permitted
             or any(x != 'permitted' for x in (grant.commercial_internal,grant.b2b_prospecting,
-                                             grant.crm_storage,grant.retention))):
+                                             grant.retention))):
             return None
+        if permission.regional_profile is not None:
+            received = source.extracted_at
+            if received.tzinfo is None:received=received.replace(tzinfo=timezone.utc)
+            if received < grant.reviewed_at or received >= grant.expires_at:
+                return None
         try:
             metadata = json.loads(source.source_metadata_json or '[]')
         except (TypeError,ValueError):
             return None
         if (not isinstance(metadata,list) or not metadata
-            or not all(isinstance(x,dict) and x.get('license') == LICENSE for x in metadata)
+            or not all(admitted_places_source(x,permission) for x in metadata)
             or not any(x.get('property') == '' for x in metadata)):
             return None
         count = (session.scalar(select(func.count()).select_from(SourceRecord)
@@ -114,8 +149,9 @@ class OvertureMapBridge:
             dto = EnterpriseDTO(provider_id='overture',product_id='places',dataset_id=source.source_version,
                 source_record_id=source.source_record_id,country_code=company.country_code,identity_kind='place',facts=facts)
             for field in facts:
-                if (field_allowed(dto,permission.grant,field,'crm')
-                    and allowed('overture',field,'central',self.policies)):
+                licensed = (field in permission.grant.fields if permission.regional_profile is not None
+                            else field_allowed(dto,permission.grant,field,'crm'))
+                if licensed and allowed('overture',field,'central',self.policies):
                     key = 'industry' if field == 'industry_category' else field
                     if field == 'industry_category':
                         industries = [source.basic_category]
@@ -143,6 +179,7 @@ class OvertureMapBridge:
                     observed_at=observed.isoformat(),accuracy='unknown',license=LICENSE)
             if permission.map_api == 'permitted':
                 destinations.append('map_api:provenance')
+                if permission.regional_profile is not None:destinations.append('map_api:region')
             if permission.map_display == 'permitted' and permission.map_api == 'permitted':
                 destinations.append('map_display')
             if permission.association == 'permitted' and 'company_name' in values:

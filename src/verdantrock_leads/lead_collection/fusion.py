@@ -11,7 +11,7 @@ from ..b2b_sources.acra.adapter import valid_uen
 from ..b2b_sources.acra.collection_plan import INDUSTRIES
 from ..b2b_sources.models import SafeModel
 from .contracts import LeadQuery, LeadView, RelationshipPermission, fingerprint, stable_id
-from .cross_source import _name_parts, pair
+from .cross_source import _name_parts, _text, pair
 from .errors import LeadError
 from .fusion_scoring import assess
 
@@ -107,6 +107,32 @@ def _location(place, reviewed=False):
     return dict(id=place.id,name=place.fields['company_name'],region=place.region,latitude=latitude,
         longitude=longitude,precision=precision,provider=place.provider,attribution=place.attribution,
         source_url=place.source_url,address=place.fields.get('address'),relationship_reviewed=reviewed)
+
+
+def _coincident_places(places):
+    """Group only unique, rights-filtered observations with matching venue details."""
+    candidates = defaultdict(list)
+    for place in places:
+        if (not {'map_api:address','map_api:association'} <= set(place.permitted_destinations)
+                or place.coordinate_kind in {'bbox_center','approximate','geocoded','centroid','registered_address'}):
+            continue
+        name, address = (_text(place.fields.get(field)) for field in ('company_name','address'))
+        longitude, latitude = _coordinates(place)
+        if not name or len(address.split())<3 or not any(char.isdecimal() for char in address) or longitude is None:
+            continue
+        candidates[(name,address,place.synthetic)].append((place,longitude,latitude))
+    matched = {}
+    for values in candidates.values():
+        if len(values)!=2:
+            continue
+        (first,lon_a,lat_a),(second,lon_b,lat_b) = values
+        if {first.provider,second.provider}!={'osm','overture'} or math.hypot(lon_a-lon_b,lat_a-lat_b)>0.0002:
+            continue
+        if first.registration and second.registration and first.registration!=second.registration:
+            continue
+        matched[first.id]=second
+        matched[second.id]=first
+    return matched
 
 
 def _relationship_support(record, reg, place, now):
@@ -223,7 +249,16 @@ class FusionService:
                 identity_confirmed=reg.status=='evidence_usable',identity_conflict=status=='conflict',
                 commercial_relevance=bool(business_places and any(code in INDUSTRIES for code in reg.industries)),
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
-        rows.extend(self._map_row(place,now) for place in maps.values() if place.id not in claimed)
+        unclaimed = [place for place in maps.values() if place.id not in claimed]
+        coincident = _coincident_places(unclaimed)
+        for place in unclaimed:
+            overlapping = coincident.get(place.id)
+            if overlapping and (overlapping.id==map_detail or place.provider=='overture' and place.id!=map_detail):
+                continue
+            row = self._map_row(place,now)
+            if overlapping:
+                row['source_observations'].append(_place_ref(overlapping))
+            rows.append(row)
         if map_detail in maps and map_detail not in claimed:
             detail=next(row for row in rows if row['id']==map_detail)
             registry_suggestions.sort(key=lambda entry:(entry[1]['level']=='conflict',-entry[0],entry[1]['candidate_id']))

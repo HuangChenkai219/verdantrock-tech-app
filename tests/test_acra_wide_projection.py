@@ -2,12 +2,14 @@ import csv
 from hashlib import sha256
 from io import BytesIO, StringIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from test_acra_collection import shard_fixture
 from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery, load_catalog
 from verdantrock_leads.b2b_sources.acra.pinned_csv import CsvRejected
+from verdantrock_leads.b2b_sources.acra import wide_projection
 from verdantrock_leads.b2b_sources.acra.wide_projection import PARSER_VERSION, WideProjectionScope, scan_wide_projection
 from verdantrock_leads.response_diagnostics import ResponseFingerprint
 
@@ -37,6 +39,77 @@ def company(number=1, primary='23951', secondary='43904'):
 def receive(body):
     return ResponseFingerprint.from_body(execution_id='wide-fixture', usage_id=1, format='csv',
         parser_version=PARSER_VERSION, http_status=200, content_type='text/csv; charset=utf-8', body=body)
+
+
+def test_wide_receive_checkpoints_actual_bytes_before_csv_decode(scope, monkeypatch):
+    raw = make_csv(scope, company())
+    fingerprints = []
+    original_scan = wide_projection.scan_wide_projection
+
+    def scan(*args, **kwargs):
+        assert fingerprints == [receive(raw)]
+        return original_scan(*args, **kwargs)
+
+    class Chunked(BytesIO):
+        def read(self, size):
+            assert size > 0
+            return super().read(min(size, 11))
+
+    response = SimpleNamespace(status_code=200, raw=Chunked(raw), headers={
+        'Content-Type': 'text/csv; filename=PRIVATE.csv', 'Content-Length': str(len(raw)),
+    })
+    monkeypatch.setattr(wide_projection, 'scan_wide_projection', scan)
+    result = wide_projection.receive_wide_projection(response, scope, execution_id='wide-fixture', usage_id=1,
+                                                      checkpoint=fingerprints.append)
+    assert result.scanned_rows == 1
+    assert result.source_completeness == 'UNKNOWN'
+    assert 'PRIVATE' not in str(fingerprints)
+
+
+@pytest.mark.parametrize(('adjust', 'error', 'body_state', 'received_bytes'), [
+    ({'Content-Length': '9000'}, 'file_size_limit', 'too_large', 0),
+    ({'Content-Length': '1'}, 'invalid_content_length', 'incomplete', None),
+    ({'Content-Length': 'bad-length'}, 'invalid_content_length', 'not_captured', 0),
+    ({'Content-Range': 'bytes 0-149/500'}, 'unexpected_content_range', 'not_captured', 0),
+    ({'Content-Encoding': 'gzip'}, 'unsupported_encoding', 'unsupported_encoding', 0),
+    ({'Content-Type': 'text/html'}, 'non_csv_response', 'not_captured', 0),
+])
+def test_wide_receive_rejects_unsafe_http_evidence(scope, adjust, error, body_state, received_bytes):
+    raw = make_csv(scope, company())
+    fingerprints = []
+    response = SimpleNamespace(status_code=200, raw=BytesIO(raw), headers={
+        'Content-Type': 'text/csv', 'Content-Length': str(len(raw)), **adjust,
+    })
+    with pytest.raises(CsvRejected, match=error):
+        wide_projection.receive_wide_projection(response, scope, execution_id='wide-fixture', usage_id=1,
+                                                checkpoint=fingerprints.append)
+    assert fingerprints[0].body_state == body_state
+    assert fingerprints[0].body_bytes == (len(raw) if received_bytes is None else received_bytes)
+    assert fingerprints[0].body_sha256 is None
+
+
+def test_wide_receive_checkpoints_unknown_break_with_no_digest(scope):
+    fingerprints = []
+
+    class Interrupted:
+        def __init__(self):
+            self.first = True
+
+        def read(self, _):
+            if self.first:
+                self.first = False
+                return b'prefix'
+            raise TimeoutError('private diagnostic')
+
+    response = SimpleNamespace(status_code=200, raw=Interrupted(), headers={'Content-Type': 'text/csv'})
+    with pytest.raises(CsvRejected, match='response_read') as error:
+        wide_projection.receive_wide_projection(response, scope, execution_id='wide-fixture', usage_id=1,
+                                                checkpoint=fingerprints.append)
+    assert len(fingerprints) == 1
+    assert fingerprints[0].body_state == 'incomplete'
+    assert fingerprints[0].body_bytes == 6
+    assert fingerprints[0].body_sha256 is None
+    assert 'private' not in str(error.value)
 
 
 def test_preview_separates_received_scope_from_local_union(scope):

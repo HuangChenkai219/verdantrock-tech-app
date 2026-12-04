@@ -48,7 +48,9 @@ class UsageLedger:
         """Reserve before sending even retries. SQLite immediate transaction avoids race overspend."""
         if cost < 0:
             raise ProviderError("invalid_price")
-        now = self.clock().astimezone(timezone.utc).isoformat() if self.clock else timestamp()
+        observed = self.clock().astimezone(timezone.utc) if self.clock else datetime.now(timezone.utc)
+        now = observed.isoformat()
+        request_time = observed.timestamp()
         with self.connect() as con:
             con.execute("BEGIN IMMEDIATE")
             _require_legacy_writer(con)
@@ -69,8 +71,8 @@ class UsageLedger:
             if Decimal(monthly + cost) > Decimal(str(limits.monthly_budget_usd)) * 1000000:
                 raise ProviderError("monthly_budget")
             previous_slot = con.execute("SELECT coalesce(max(scheduled_at),0) FROM provider_usage WHERE provider=?",(provider,)).fetchone()[0]
-            scheduled = max(time.time(),previous_slot + limits.min_interval_seconds)
-            if scheduled-time.time() > 60:
+            scheduled = max(request_time, previous_slot + limits.min_interval_seconds)
+            if scheduled - request_time > 60:
                 raise ProviderError("rate_limit_busy")
             ticket = insert_usage(con,provider,run_id,now,operation,sku,cost,scheduled)
             if self.reservation_recorder is not None:
@@ -80,7 +82,8 @@ class UsageLedger:
     def wait_seconds(self, reservation: int) -> float:
         with self.connect() as con:
             slot = con.execute("SELECT scheduled_at FROM provider_usage WHERE id=?",(reservation,)).fetchone()[0]
-        return max(0,slot-time.time())
+        request_time = self.clock().timestamp() if self.clock else time.time()
+        return max(0, slot - request_time)
 
     def finish(self, reservation: int, status: str) -> None:
         if status not in {"ok", "http_error", "network_error", "format_error", "response_limit"}:

@@ -39,7 +39,16 @@ class NoCookies(DefaultCookiePolicy):
 
 def live_session():
     raise TrialError('worker_execution_required')
+
+
+def _worker_session(campaign):
+    from ...worker.overture_range import WorkerRangeCampaign
+
+    if type(campaign) is not WorkerRangeCampaign:
+        raise TrialError('worker_execution_required')
+    campaign.check()
     session=requests.Session()
+    session.trust_env=False
     session.adapters.clear()
     session.mount('https://',HTTPAdapter(max_retries=Retry(total=0,connect=0,read=0,redirect=0,status=0)))
     session.cookies.set_policy(NoCookies())
@@ -69,6 +78,19 @@ class ControlledHTTP:
         self.campaign=campaign;self.sender=sender or live_session()
         self.network_confirmed=network_confirmed
 
+    @classmethod
+    def _for_worker(cls,campaign):
+        """Use only a leased and authorized Overture execution as the transport owner."""
+        transport=cls.__new__(cls)
+        transport.sender=_worker_session(campaign)
+        if campaign.approval.synthetic:
+            transport.sender.close()
+            transport.sender=campaign.fixture_transport
+        transport.campaign=campaign
+        transport.network_confirmed=True
+        transport.worker_bound=True
+        return transport
+
     def allowed_request(self,operation,url,byte_range,asset):
         """Default policy unchanged; trusted subclasses may use a stricter profile."""
         state=self.campaign.snapshot()['state']
@@ -86,13 +108,57 @@ class ControlledHTTP:
     def observe_response(self,response,request_id):
         """Optional fixed safe header evidence; no response body logging."""
 
+    def pinned_asset_etag(self,url,size):
+        """Resolve one sanctioned strong version token before a regional Range run."""
+        if not getattr(self,'worker_bound',False) or not self.campaign.allow_head(url,size):
+            raise TrialError('worker_execution_required')
+        if not self.campaign.approval.synthetic and network_permission(explicitly_authorized=True)!='explicitly_authorized':
+            raise TrialError('network_prohibited')
+        request_id,ticket=self.campaign.reserve('head',url_key=hashlib.sha256(url.encode()).hexdigest(),requested_range=None)
+        self.campaign.authorize_send(request_id,ticket)
+        response=None;status=None
+        try:
+            response=self.sender.request('HEAD',url,headers={'User-Agent':'VerdantRockLeads/controlled-trial',
+                'Accept-Encoding':'identity'},stream=True,allow_redirects=False,verify=True,timeout=(5,10),auth=NoAuth())
+            status=int(response.status_code)
+            self.campaign.record(request_id,http_status=status)
+            fingerprint=ResponseFingerprint.from_body(execution_id=self.campaign.run_id,usage_id=ticket,
+                format='geoparquet',parser_version='overture_controlled_range.v1',http_status=status,
+                content_type=response.headers.get('Content-Type'),body=b'',body_state='not_captured')
+            etag=response.headers.get('ETag')
+            error=('http_error' if status!=200 else 'range_invalid' if response.headers.get('Accept-Ranges')!='bytes'
+                or response.headers.get('Content-Length')!=str(size) or not isinstance(etag,str)
+                or not re.fullmatch(r'"[A-Za-z0-9-]{1,100}"',etag) else None)
+            if error:
+                self.campaign.record(request_id,error=error,fingerprint=fingerprint,
+                                     rejection=ResponseRejection(stage='transport',code=error))
+                raise TrialError(error)
+            self.campaign.record(request_id,complete=True,fingerprint=fingerprint)
+            self.campaign.checkpoint_etag(etag)
+            return etag
+        except TrialError:
+            raise
+        except requests.RequestException as error:
+            self.campaign.record(request_id,error='needs_reconciliation',uncertain=True,
+                                 rejection=ResponseRejection(stage='transport',code='needs_reconciliation'))
+            self.campaign.record_failure(request_id,classify_network_error(error,http_status=status))
+            raise TrialError('needs_reconciliation') from None
+        finally:
+            if response is not None:response.close()
+
     def get(self,operation,url,*,byte_range=None,asset=None,max_bytes=None):
-        if not self.campaign.approval.synthetic and network_permission(explicitly_authorized=self.network_confirmed)!='explicitly_authorized':
+        worker=getattr(self,'worker_bound',False)
+        if worker:
+            self.campaign.check()
+        if (not self.campaign.approval.synthetic
+                and network_permission(explicitly_authorized=self.network_confirmed)!='explicitly_authorized'):
             raise TrialError('network_prohibited')
         if not self.allowed_request(operation,url,byte_range,asset):raise TrialError('url_denied')
         request_id,ticket=self.campaign.reserve(operation,url_key=hashlib.sha256(url.encode()).hexdigest(),
             requested_range=list(byte_range) if byte_range else None)
-        if not self.campaign.approval.synthetic:
+        if worker:
+            self.campaign.authorize_send(request_id,ticket)
+        elif not self.campaign.approval.synthetic:
             time.sleep(self.campaign.ledger.wait_seconds(ticket))
         credit=self.campaign.snapshot()['state']['calls'][-1]['credit']
         ceiling=min(credit,max_bytes or credit)
@@ -132,6 +198,7 @@ class ControlledHTTP:
             body_state='incomplete';deadline=time.monotonic()+30
             response.raw.decode_content=False
             while length is None or len(body)<length:
+                if worker:self.campaign.check()
                 remaining=ceiling-len(body)
                 if remaining<=0:
                     body_state='too_large'
@@ -153,8 +220,11 @@ class ControlledHTTP:
             diagnostic=classify_network_error(error,http_status=status)
             self.campaign.record(request_id,error='needs_reconciliation',uncertain=True,fingerprint=fingerprint(body_state),
                 rejection=ResponseRejection(stage='transport',code='needs_reconciliation'))
-            # Fixed diagnostics only, never exception text, URL, headers or response.
-            self.campaign.change(lambda con,status,state:state.update(network_diagnostic=diagnostic) and None)
+            if worker:
+                self.campaign.record_failure(request_id,diagnostic)
+            else:
+                # Fixed diagnostics only, never exception text, URL, headers or response.
+                self.campaign.change(lambda con,status,state:state.update(network_diagnostic=diagnostic) and None)
             raise TrialError('needs_reconciliation') from None
         finally:
             if response is not None:response.close()

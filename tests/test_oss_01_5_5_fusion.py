@@ -65,6 +65,23 @@ def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
     assert not discovery['can_admit'] and not registry['can_admit']
 
 
+def test_exact_current_cross_map_venue_has_one_pin_two_sources_and_separate_lookup():
+    fields={'company_name':'Synthetic Concrete Pte Ltd','address':'31 Synthetic Road'}
+    allowed=[*place().permitted_destinations,'map_api:address']
+    osm=place('osm-one',provider='osm',fields=fields,permitted_destinations=allowed)
+    overture=place('overture-one',fields=fields,permitted_destinations=allowed,
+        geometry={'type':'Point','coordinates':[103.85005,1.28005]})
+    app=application([], [osm,overture])
+    row,=app.query(FusionQuery(mode='map_first'))['items']
+    assert row['id']==osm.id and len(row['locations'])==1 and row['enterprise_id'] is None
+    assert {source['provider'] for source in row['source_observations']}=={'osm','overture'}
+    assert app.detail(overture.id)['id']==overture.id
+    closed=overture.model_copy(update={'permitted_destinations':list(set(allowed)-{'map_api:address'})})
+    assert application([], [osm,closed]).query(FusionQuery())['total']==2
+    ambiguous=overture.model_copy(update={'id':'overture-two'})
+    assert application([], [osm,overture,ambiguous]).query(FusionQuery())['total']==3
+
+
 def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_evidence():
     from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation
 
