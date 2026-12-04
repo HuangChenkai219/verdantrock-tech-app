@@ -29,7 +29,7 @@ CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_
     'metadata_dataset_identity','metadata_manager_missing','metadata_schema_missing','metadata_field_mapping',
     'metadata_full_schema_structure','metadata_catalog_order_mismatch','metadata_projection_mismatch',
     'metadata_projected_types_missing','metadata_content_type','api_http_error','identity_ambiguous',
-    'identity_unverified','datastore_rejected','response_format','response_read','schema_changed','response_limit',
+    'identity_unverified','datastore_rejected','response_format','response_read','file_receive_deadline','schema_changed','response_limit',
     'record_limit','overture_http_error','overture_range_invalid','overture_asset_changed',
     'overture_network_prohibited'} | PINNED_CSV_CODES
 

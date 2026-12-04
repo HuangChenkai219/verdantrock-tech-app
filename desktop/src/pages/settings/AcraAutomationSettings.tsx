@@ -85,6 +85,7 @@ export function AcraAutomationSettings() {
         <button className="btn" disabled={!queries.length||!newSources.length} onClick={()=>void run({operation:"acra_standing_approve_sources",shards:newSources,queries})}>集中审阅数据权利</button>
       </fieldset>
       {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraIdentityLookup industries={industries}/>}
+      {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraWideMeasurement rights={current.rights} onComplete={status.refresh}/>}
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
         <p>{current.scheduler.settings.enabled?"自动采集已配置启用":"自动采集关闭"} · {current.scheduler.host?"调度宿主运行中":"调度宿主未启动"}</p>
@@ -130,6 +131,48 @@ export function AcraAutomationSettings() {
       </fieldset>}
     </>}
   </section>;
+}
+
+function AcraWideMeasurement({rights,onComplete}:{rights:AcraStandingStatus["rights"];onComplete:()=>void}) {
+  const shards=Object.keys(rights).filter(shard=>rights[shard]==="active").sort();
+  const [selected,setSelected]=useState("");
+  const shard=selected|| (shards.includes("B")?"B":shards[0]);
+  const [operation,setOperation]=useState(()=>crypto.randomUUID());
+  const [busy,setBusy]=useState(false);
+  const [receipt,setReceipt]=useState<Awaited<ReturnType<typeof automationCommand>>|null>(null);
+  const [error,setError]=useState<ApiFault|null>(null);
+  const measure=async()=>{
+    setBusy(true);setError(null);
+    try {setReceipt(await automationCommand({operation:"acra_wide_measurement",shard},operation));}
+    catch(fault) {setError(normalizeFault(fault));}
+    finally {setBusy(false);onComplete();}
+  };
+  const states:Record<string,string>={completed:"测量完成",failed:"测量未通过",blocked:"测量受阻",cancelled:"已取消",
+    waiting:"来源未生成文件",needs_reconciliation:"待对账",authorized_not_started:"已审阅，尚未发送"};
+  const hasReceipt=receipt&&receipt.state!=="blocked"&&receipt.state!=="cancelled";
+  return <fieldset disabled={busy}>
+    <legend>ACRA 九字段宽投影测量</legend>
+    <p>单次审阅后临时接收选定分片的活跃本地企业九字段，测量十个目标行业的主、次登记活动覆盖。仅保存测量结果。</p>
+    <label>分片 <select className="select" value={shard??""} onChange={event=>{
+      setSelected(event.target.value);setOperation(crypto.randomUUID());setReceipt(null);setError(null);
+    }}>
+      {!shards.length&&<option value="">无当前有效的数据权利</option>}
+      {shards.map(value=><option key={value} value={value}>{value}</option>)}
+    </select></label>
+    <button className="btn" disabled={!shard||!shards.includes(shard)} onClick={()=>void measure()}>
+      {hasReceipt?"读取本次测量结果":"审阅并开始宽投影测量"}
+    </button>
+    <ErrorNotice error={error}/>
+    {receipt&&<p role="status">{[states[receipt.state]??receipt.state,receipt.error,
+      receipt.requests==null?null:`${receipt.requests} 次请求预留`,
+      receipt.entity_bytes==null?null:`接收 ${receipt.entity_bytes.toLocaleString("zh-CN")} 字节`,
+      receipt.records==null?null:`扫描 ${receipt.records.toLocaleString("zh-CN")} 行`,
+      receipt.matches==null?null:`匹配 ${receipt.matches.toLocaleString("zh-CN")} 个主体`,
+      receipt.elapsed_seconds==null?null:`运行 ${receipt.elapsed_seconds} 秒`,
+      receipt.worker_peak_rss_bytes==null?null:`进程峰值 ${(receipt.worker_peak_rss_bytes/1048576).toFixed(1)} MiB`,
+      receipt.completeness==="UNKNOWN"?"分片完整性未知":receipt.completeness,
+      receipt.cost_microusd===0?"费用为零":null].filter(value=>value!=null).join(" · ")}</p>}
+  </fieldset>;
 }
 
 function AcraIdentityLookup({industries}:{industries:{code:string;category:string}[]}) {

@@ -293,15 +293,17 @@ def change_batch_state(registry, actor, operation, batch_id, state, *, verify_ow
 class CollectionRightsAccess:
     """An observation keeps its original expiry under an approved additive review."""
     def __init__(self, registry):
+        self.management=registry.management
         self.registries=[registry,*(registry.for_dataset(dataset) for dataset in standing_datasets() if dataset.shard!='C')]
 
     def current(self):
         valid=[]
-        for registry in self.registries:
-            try:
-                valid.extend(revision.revision_id for revision in registry.content_revisions())
-            except RightsError:
-                pass
+        with self.management.connect() as con:
+            for registry in self.registries:
+                try:
+                    valid.extend(revision.revision_id for revision in registry.content_revisions(con=con))
+                except RightsError:
+                    pass
         return tuple(valid)
 
     def require(self, revision=None):

@@ -139,6 +139,10 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             employee_directory=lambda _:[owner.require_existing(connection)],lead_projection=formal.projection)
         formal.crm_status=app.state.crm.active_lead_customer
         install_crm(app,require=require_owner,ok=ok,key_revision=operation_preconditions)
+        from verdantrock_leads.api.owner_workbench import install as install_owner_workbench
+
+        install_owner_workbench(app,require=require_owner,ok=ok,candidates=candidates,formal=formal,
+            registry=candidate_stores['rights_registry'])
 
     @app.get('/v1/health')
     def health():

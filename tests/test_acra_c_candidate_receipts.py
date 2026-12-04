@@ -34,6 +34,7 @@ def test_worker_commits_candidate_receipt(observed,kind,count):
     assert receipt and receipt['committed'] and receipt['candidate_count'] == count
     assert e['service'].run(execution)['status'] == 'completed'
     assert len(store.list()['items'])==count
+    assert store.workbench_counts()==(count,count)
     assert not worker.run_once(execution_id=execution)
     with store.connect() as con:
         assert con.execute('PRAGMA foreign_key_check').fetchall()==[]
@@ -142,6 +143,7 @@ def test_retention_is_separate_expiry_denial_and_cleanup(received,monkeypatch):
     assert expiry_policy(expires,{'candidate':expires-timedelta(minutes=1)})['candidate']!=expiry_policy(expires)['csv']
     e['now'][0]=expires
     assert store.list()['items']==[]
+    assert store.workbench_counts()==(0,0)
     with pytest.raises(CandidateError,match='candidate_expired'):store.detail(case)
     old=isolated_candidates.prune_expired
     def corrupt(*_a,**_k):raise CleanupRejected('unverified_capsule',0)

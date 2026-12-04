@@ -140,12 +140,13 @@ def _validate_filters(cells, line, filters=None):
             raise _field_error('filter_unverified', 'filters', cells, line, index)
 
 
-def validate_registry_projection(row, *, line, filters):
+def validate_registry_projection(row, *, line, filters, defer_secondary_pair_error=False):
     """Validate a single nine-field observation from a non-CSV source."""
     if set(row) != set(COLUMNS) or any(not isinstance(value, str) for value in row.values()):
         raise CsvRejected('unsafe_projection', 'fields', line=line, count=len(row))
     cells = [row[field] for field in COLUMNS]
-    _validate_cells(cells, line, set(), allow_missing_secondary_markers=True, filters=filters)
+    _validate_cells(cells, line, set(), allow_missing_secondary_markers=True, filters=filters,
+                    defer_secondary_pair_error=defer_secondary_pair_error)
     if missing_registry_text(cells[7]):
         cells[7] = cells[8] = ''
     return dict(zip(COLUMNS, cells))
@@ -160,7 +161,7 @@ def _field_error(code, stage, cells, line, index):
     return error
 
 
-def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers, filters=None):
+def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers, filters=None, defer_secondary_pair_error=False):
     def reject(code, stage, index):
         raise _field_error(code, stage, cells, line, index)
 
@@ -173,8 +174,10 @@ def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers, filte
     _validate_filters(cells, line, filters)
     if filters is not None and not re.fullmatch(r'[0-9]{5}', cells[5]):
         reject('invalid_ssic', 'field_type', 5)
+    invalid_secondary_pair = False
     if allow_missing_secondary_markers and missing_registry_text(cells[7]):
-        if not missing_registry_text(cells[8]):
+        invalid_secondary_pair = not missing_registry_text(cells[8])
+        if invalid_secondary_pair and not defer_secondary_pair_error:
             reject('invalid_ssic', 'secondary_pair', 8)
     elif cells[7] and not re.fullmatch(r'[0-9]{5}', cells[7]):
         reject('invalid_ssic', 'field_type', 7)
@@ -190,3 +193,5 @@ def _validate_cells(cells, line, seen, *, allow_missing_secondary_markers, filte
         value = value.strip()
         if len(value) > (500 if index == 1 else 1000) or any(ord(char) < 32 for char in cells[index]):
             reject('invalid_registry_row', 'field_type', index)
+    if invalid_secondary_pair:
+        reject('invalid_ssic', 'secondary_pair', 8)

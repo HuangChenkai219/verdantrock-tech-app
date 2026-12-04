@@ -22,26 +22,46 @@ from ...lead_collection.contracts import fingerprint
 from ...response_diagnostics import ResponseFingerprint
 from ..models import SafeModel
 from .adapter import missing_registry_text
-from .collection_plan import BatchLimits, IndustryQuery, ShardSchema, exact_queries
+from .collection_plan import BatchLimits, DatasetProfile, IndustryQuery, ShardSchema, exact_queries
 from .content_screening import require_screened_rows
 from .filtered_transport import FileReceiveError, receive_file_chunks
+from .network_errors import classify_network_error
 from .pinned_csv import COLUMNS, CsvRejected, validate_registry_projection
 
 
 LOCAL_LIVE_COMPANIES = {'entity_type_description': 'Local Company', 'entity_status_description': 'Live Company'}
 CORPORATE_FILTERS = {COLUMNS.index(field): value for field, value in LOCAL_LIVE_COMPANIES.items()}
 MAX_LINE_BYTES = 65_536
-RECEIVE_DEADLINE_SECONDS = 30
+DEFAULT_RECEIVE_SECONDS = 360
 CSV_MEDIA = frozenset({'text/csv', 'application/csv', 'application/octet-stream'})
 PARSER_VERSION = 'acra.wide_csv.v1'
 
 
+class WideDatasetSchema(SafeModel):
+    """Use the documented production ACRA schema discovery for an admitted shard."""
+
+    dataset: DatasetProfile
+
+    @property
+    def columns(self):
+        return COLUMNS
+
+    @property
+    def dataset_id(self):
+        return self.dataset.dataset_id
+
+    @property
+    def allow_known_secondary_markers(self):
+        return True
+
+
 class WideProjectionScope(SafeModel):
-    schema_profile: ShardSchema
+    schema_profile: ShardSchema | WideDatasetSchema
     queries: tuple[IndustryQuery, ...]
     maximum_bytes: int = Field(ge=1, le=64 * 1024 * 1024)
     maximum_scanned_rows: int = Field(ge=1, le=500_000)
     maximum_matching_rows: int = Field(ge=1, le=5_000)
+    receive_timeout_seconds: int = Field(default=DEFAULT_RECEIVE_SECONDS, ge=30, le=360)
 
     @model_validator(mode='after')
     def valid_scope(self):
@@ -54,7 +74,7 @@ class WideProjectionScope(SafeModel):
         """Describe the wire and local scopes separately without issuing authority."""
         columns = self.schema_profile.columns
         volume = dict(maximum_bytes=self.maximum_bytes, maximum_scanned_rows=self.maximum_scanned_rows,
-                      maximum_matching_rows=self.maximum_matching_rows)
+                      maximum_matching_rows=self.maximum_matching_rows, receive_timeout_seconds=self.receive_timeout_seconds)
         per_task = BatchLimits().per_task
         plan = {
             'dataset_id': self.schema_profile.dataset_id,
@@ -78,12 +98,17 @@ class WideProjectionScan:
     scanned_rows: int
     matches_by_query: dict[str, int]
     rows: tuple[dict[str, str], ...] = field(repr=False)
+    excluded_rows_by_reason: dict[str, int] = field(default_factory=dict)
     # End-of-file establishes the file scan, not the completeness of a source shard.
     source_completeness: str = 'UNKNOWN'
 
+    @property
+    def measurement_status(self):
+        return 'PARTIAL' if self.excluded_rows_by_reason else 'MEASURED'
+
 
 def receive_wide_projection(response, scope: WideProjectionScope, *, execution_id, usage_id, checkpoint,
-                            ssic_rules=None) -> WideProjectionScan:
+                            ssic_rules=None, transport_diagnostic=None) -> WideProjectionScan:
     """Stream an already-authorized HTTP response into a bounded volatile buffer.
 
     The caller owns request authority, response closure and durable checkpoint
@@ -120,7 +145,14 @@ def receive_wide_projection(response, scope: WideProjectionScope, *, execution_i
     if declared is not None and declared > scope.maximum_bytes:
         reject('file_size_limit', 'too_large')
 
-    deadline = time.monotonic() + RECEIVE_DEADLINE_SECONDS
+    started = time.monotonic()
+    deadline = started + scope.receive_timeout_seconds
+
+    def record_transport(code):
+        if transport_diagnostic is not None:
+            transport_diagnostic(dict(code=code, declared_bytes=declared, received_bytes=byte_count,
+                body_elapsed_ms=round((time.monotonic() - started) * 1000), deadline_ms=scope.receive_timeout_seconds * 1000))
+
     with BytesIO() as volatile:
         try:
             for chunk in receive_file_chunks(response.raw, maximum_bytes=scope.maximum_bytes,
@@ -130,8 +162,10 @@ def receive_wide_projection(response, scope: WideProjectionScope, *, execution_i
                 volatile.write(chunk)
         except FileReceiveError as error:
             byte_count = error.byte_count
+            record_transport('local_body_deadline' if error.code == 'time_limit' else error.code)
             reject(error.code, 'too_large' if error.code == 'file_size_limit' else 'incomplete')
-        except (OSError, RequestException, HTTPError):
+        except (OSError, RequestException, HTTPError) as error:
+            record_transport(classify_network_error(error, http_status=status)['category'])
             reject('response_read', 'incomplete')
         received = record('complete')
         volatile.seek(0)
@@ -175,6 +209,8 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
     matches = []
     seen = set()
     scanned = 0
+    excluded = 0
+    documented = isinstance(scope.schema_profile, WideDatasetSchema)
     reader = csv.reader(lines(), strict=True)
     try:
         if tuple(next(reader, ())) != scope.schema_profile.columns:
@@ -193,7 +229,15 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
             marker = raw_row['secondary_ssic_code']
             if marker.strip() and missing_registry_text(marker) and not scope.schema_profile.allow_known_secondary_markers:
                 raise CsvRejected('invalid_ssic', 'wide_scan', line=line, field='secondary_ssic_code')
-            row = validate_registry_projection(raw_row, line=line, filters=CORPORATE_FILTERS)
+            try:
+                row = validate_registry_projection(raw_row, line=line, filters=CORPORATE_FILTERS,
+                                                   defer_secondary_pair_error=documented)
+            except CsvRejected as error:
+                if not documented or (error.code, error.rejection['stage'], error.rejection['field']) != (
+                        'invalid_ssic', 'secondary_pair', 'secondary_ssic_description'):
+                    raise
+                excluded += 1
+                continue
             matched = {f'primary:{row["primary_ssic_code"]}', f'secondary:{row["secondary_ssic_code"]}'} & selected_keys
             if not matched:
                 continue
@@ -211,4 +255,5 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
     body_digest = digest.hexdigest()
     if (bytes_read, body_digest) != (received.body_bytes, received.body_sha256):
         raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint')
-    return WideProjectionScan(bytes_read, body_digest, scanned, per_query, tuple(matches))
+    reasons = {'secondary_description_without_code': excluded} if excluded else {}
+    return WideProjectionScan(bytes_read, body_digest, scanned, per_query, tuple(matches), excluded_rows_by_reason=reasons)

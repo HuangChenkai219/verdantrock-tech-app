@@ -289,6 +289,12 @@ def background_enabled(directory, connection):
 def window_scheduler(directory, connection, launch_window, *, ready=None):
     """Use the existing launcher lifetime and exact-ID Worker, leaving SAFE_START opt-out intact."""
     stop=Event()
+    executable=artifact_path(check_artifact())
+
+    def can_dispatch():
+        if stop.is_set():
+            return False
+        return bool(existing_dev_window(directory,executable)) or background_enabled(directory,validate_local(directory))
 
     def run():
         if ready is not None:
@@ -296,8 +302,7 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
         try:
             while not stop.wait(5):
                 try:
-                    scheduled_tick(directory,validate_local(directory),resume_manual=True,
-                                   allow_dispatch=lambda:not stop.is_set())
+                    scheduled_tick(directory,validate_local(directory),resume_manual=True,allow_dispatch=can_dispatch)
                 except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError):
                     # Durable execution and access status are displayed by the existing API.
                     continue
@@ -309,7 +314,6 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
     scheduler.start()
     try:
         result=launch_window()
-        executable=artifact_path(check_artifact())
         while not stop.wait(1):
             if existing_dev_window(directory,executable):
                 continue

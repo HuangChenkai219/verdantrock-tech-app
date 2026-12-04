@@ -94,7 +94,7 @@ def test_multi_query_batch_keeps_exact_scopes_distinct_and_uses_original_authori
     assert scheduled['delegation']['schedule_revision'] == revision
 
 
-def test_expanded_rights_keep_previous_content_visible_until_original_expiry(registry):
+def test_expanded_rights_keep_previous_content_visible_until_original_expiry(registry,monkeypatch):
     from datetime import timedelta
 
     from verdantrock_leads.b2b_sources.acra.collection_plan import IndustryQuery
@@ -122,7 +122,17 @@ def test_expanded_rights_keep_previous_content_visible_until_original_expiry(reg
         dataset_rights.require(previous)
     assert [revision.revision_id for revision in dataset_rights.content_revisions()]==[current,previous]
     assert dataset_rights.content_revisions()[1].review_expires_at==expires
+    original_connect=legacy.management.connect
+    scans=0
+
+    def count_connection(*args,**kwargs):
+        nonlocal scans
+        scans+=1
+        return original_connect(*args,**kwargs)
+
+    monkeypatch.setattr(legacy.management,'connect',count_connection)
     assert access.require(previous)==previous
+    assert scans==1
     current_time=expires
     with pytest.raises(RightsError):
         access.require(previous)

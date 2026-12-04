@@ -62,6 +62,14 @@ def dev_owner(monkeypatch, sid='a' * 64):
     return module.DevLocalOwner
 
 
+def _bound_review_registry(directory, service, worker_authority):
+    from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
+
+    return RightsRegistry(service,dict(workspace_id=directory.name[5:],candidate_authority=str(uuid4()),
+        candidate=str(directory/'acra-c-pilot-candidates.sqlite3'),protocol=str(directory/'acra-c-pilot-protocol.sqlite3'),
+        worker_authority=worker_authority))
+
+
 def test_safe_start_uses_existing_owner_and_only_exposes_read_only_api(workspace, monkeypatch):
     from fastapi.testclient import TestClient
     from dev_safe_start import create_safe_api
@@ -101,6 +109,36 @@ def test_safe_start_refuses_missing_or_expired_owner_without_provision(workspace
     config['expires_at'] = '2000-01-01T00:00:00+00:00'
     with pytest.raises(ws.WorkspaceError, match='existing_owner_session_required'):
         create_safe_api(directory, config)
+
+
+def test_normal_workbench_summary_uses_owner_scope_and_reports_unavailable_metrics_as_unknown(workspace, monkeypatch):
+    from fastapi.testclient import TestClient
+    from dev_safe_start import create_safe_api
+    from verdantrock_crm.repository import CrmRepository
+    from verdantrock_leads.worker.service import WorkerService
+
+    directory, service, _, _ = workspace
+    owner = dev_owner(monkeypatch)(directory)
+    config = ws.read_json(directory / 'desktop-connection.json')
+    config.update(owner.session(config))
+    worker = WorkerService.create(directory / 'worker.sqlite3')
+    CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
+    rights = _bound_review_registry(directory,service,worker.authority_id)
+    app = create_safe_api(directory, config, candidate_stores={'rights_registry': rights}, operational=True)
+    endpoint = '/v1/experience/summary'
+    headers = {'Authorization': 'Bearer ' + config['token']}
+    with TestClient(app) as client:
+        assert client.get(endpoint, params={'country_code': 'SG'}).status_code == 401
+        assert client.get(endpoint, params={'country_code': 'MY'}, headers=headers).status_code == 403
+        result = client.get(endpoint, params={'country_code': 'SG'}, headers=headers)
+        assert result.status_code == 200
+        summary = result.json()['data']
+        assert summary['candidate_count'] is None and summary['pending_review'] is None
+        assert summary['active_runs'] == 0 and summary['needs_reconciliation'] == 0
+        assert summary['daily_acra_budget']['used'] == 0
+        assert summary['formal_leads'] == 0 and summary['converted_leads'] == 0
+        assert summary['recent_runs'] == [] and summary['network_requests'] == 0
+        assert client.post(endpoint, headers=headers).status_code == 403
 
 
 def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeypatch):
@@ -208,7 +246,7 @@ def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspac
     import dev_acra_c_review as review_module
     from verdantrock_crm.repository import CrmRepository
 
-    directory,_,_,_=workspace
+    directory,management,_,_=workspace
     owner=dev_owner(monkeypatch)(directory)
     CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
     with socket.socket() as sock:
@@ -237,7 +275,8 @@ def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspac
     monkeypatch.setattr(automation,'background_enabled',lambda *args:False)
     monkeypatch.setattr(automation,'scheduled_tick',no_dispatch)
     monkeypatch.setattr(windows_dev,'show_window',desktop)
-    monkeypatch.setattr(review_module,'actual_stores',lambda *args:{'rights_registry':object()})
+    registry=_bound_review_registry(directory,management,str(uuid4()))
+    monkeypatch.setattr(review_module,'actual_stores',lambda *args:{'rights_registry':registry})
 
     assert windows_dev.main()==0
     assert len(observed)==1 and observed[0]['startup_profile']=='DEV_LOCAL_NORMAL'

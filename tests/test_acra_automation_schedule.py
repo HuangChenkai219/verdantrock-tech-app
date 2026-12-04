@@ -264,3 +264,59 @@ def test_host_shutdown_blocks_next_child_without_changing_batch(monkeypatch):
     host._dispatch_batch(None,None,{'candidate':'stub'}, {'delegation':{'trigger':'manual'}},'owner',
                          allow_dispatch=lambda:open_window[0])
     assert decisions==[True,False]
+
+
+def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    class TickOnce:
+        def __init__(self):
+            self.waited = False
+            self.stopped = False
+
+        def wait(self, interval):
+            if interval != 5:
+                return False
+            completed = self.waited
+            self.waited = True
+            return completed
+
+        def is_set(self):
+            return self.stopped
+
+        def set(self):
+            self.stopped = True
+
+    class InlineThread:
+        def __init__(self, *, target, name):
+            self.start = target
+
+        def join(self):
+            pass
+
+    open_window, background = True, False
+    decisions = []
+
+    def tick(*_, allow_dispatch, **__):
+        nonlocal open_window, background
+        decisions.append(allow_dispatch())
+        open_window = False
+        decisions.append(allow_dispatch())
+        background = True
+        decisions.append(allow_dispatch())
+        background = False
+
+    monkeypatch.setattr(host, 'Event', TickOnce)
+    monkeypatch.setattr(host, 'Thread', InlineThread)
+    monkeypatch.setattr(host, 'check_artifact', lambda: 'artifact')
+    monkeypatch.setattr(host, 'artifact_path', lambda artifact: artifact)
+    monkeypatch.setattr(host, 'existing_dev_window', lambda *_: open_window)
+    monkeypatch.setattr(host, 'validate_local', lambda _: 'connection')
+    monkeypatch.setattr(host, 'background_enabled', lambda *_: background)
+    monkeypatch.setattr(host, 'scheduled_tick', tick)
+
+    assert host.window_scheduler('directory', 'connection', lambda: 42) == 42
+    assert decisions == [True, False, True]

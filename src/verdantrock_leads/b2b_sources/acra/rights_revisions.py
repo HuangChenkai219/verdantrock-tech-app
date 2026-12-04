@@ -200,12 +200,14 @@ class RightsRegistry:
                 raise RightsError('acra_candidate_rights_unverified')
             return revision
 
-    def content_revisions(self):
+    def content_revisions(self, *, con=None):
         """Read approvals for existing observations. Execution always uses require()."""
+        if con is None:
+            with self.management.connect() as db:
+                return self.content_revisions(con=db)
         now=self.clock()
-        with self.management.connect() as con:
-            current,predecessors=self._validated_revision(con,self._latest(con),now)
-            return (current, *self._read_predecessors(con,predecessors,now))
+        current,predecessors=self._validated_revision(con,self._latest(con),now)
+        return (current, *self._read_predecessors(con,predecessors,now))
 
     def _read_predecessors(self,con,predecessors,now):
         for identity in predecessors:

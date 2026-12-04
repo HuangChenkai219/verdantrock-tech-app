@@ -267,7 +267,11 @@ def test_formal_worker_records_actual_range_before_persisting_isolated_projectio
     ('invalid_geo', 'geoparquet_metadata', 'failed'),
     ('unreviewed_metadata', 'parquet_unreviewed_metadata', 'blocked'),
 ])
-def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stores, failure, code, status):
+def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stores, monkeypatch, failure, code, status):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from dev_sg_overture_review import _result
     from verdantrock_leads.worker.runtime import Worker
 
     row = place()
@@ -301,6 +305,10 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
         'contract_version': 'source_response_rejection.v1', 'stage': 'schema', 'code': code,
     }
     assert 'RESTRICTED_DIAGNOSTIC_FIXTURE' not in str(steps)
+    native_result = _result(worker, execution)
+    assert native_result['rejection'] == json.loads(steps['places-run-rejection'])
+    assert native_result['error'] == ('source_rights' if status == 'blocked' else 'response_format')
+    assert 'RESTRICTED_DIAGNOSTIC_FIXTURE' not in str(native_result)
 
 
 def test_formal_worker_rejects_ignored_range_before_body_read(stores):
@@ -364,7 +372,8 @@ def test_formal_worker_preserves_unknown_and_distinguishes_range_timeout(stores,
     assert 'private fixture value' not in checkpoint
 
 
-def test_overdue_footer_can_be_reviewed_only_before_any_decode_or_commit(stores, monkeypatch):
+@pytest.mark.parametrize('failure', ['body_timeout', 'connection_reset'])
+def test_overdue_footer_can_be_reviewed_only_before_any_decode_or_commit(stores, monkeypatch, failure):
     from pathlib import Path
     import requests
     from test_m1_3_1_transport import Response, Sender
@@ -390,7 +399,7 @@ def test_overdue_footer_can_be_reviewed_only_before_any_decode_or_commit(stores,
         Response(b'PAR1', 206, {'Content-Range':f'bytes 0-3/{size}','ETag':etag}),
         Response(struct.pack('<I4s',len(footer),b'PAR1'), 206,
                  {'Content-Range':f'bytes {size-8}-{size-1}/{size}','ETag':etag}),
-        body,
+        body if failure == 'body_timeout' else requests.ConnectionError(ConnectionResetError()),
     )
     worker, execution, app = formal_worker(stores, sender, size, etag=None)
     assert Worker(worker).run_once(execution_id=execution)

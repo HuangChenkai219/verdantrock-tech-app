@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 from uuid import UUID
 
+import psutil
 import requests
 from urllib3.exceptions import HTTPError
 
@@ -19,7 +20,7 @@ from ..b2b_sources.acra.filtered_transport import (
 from ..b2b_sources.acra.observed_binding import compare_observations, observe
 from ..b2b_sources.acra.pinned_csv import CsvRejected
 from ..b2b_sources.acra.rights_revisions import RightsError
-from ..b2b_sources.acra.wide_projection import WideProjectionScope, receive_wide_projection
+from ..b2b_sources.acra.wide_projection import WideDatasetSchema, WideProjectionScope, receive_wide_projection
 from ..lead_collection.contracts import fingerprint, stable_id
 from ..multi_source.types import ProviderError
 from ..response_diagnostics import ResponseFingerprint, ResponseRejection
@@ -36,10 +37,11 @@ KIND = 'acra_wide_projection_decision'
 ACTION = 'acra_wide_projection_review'
 MODE = 'acra_nine_column_measurement_v1'
 PREFIX = 'acra_wide_once_'
-REVIEW_LIFETIME = timedelta(minutes=10)
+REVIEW_LIFETIME = timedelta(minutes=15)
 MAX_CONTROL_BYTES = 65_536
 MAX_CONTROL_REQUESTS = 5
 MAX_REQUESTS = 6
+CONTROL_TIMEOUT_ALLOWANCE_SECONDS = 180
 CONFIG = Path(__file__).resolve().parents[3] / 'config'
 CONTROL_PARSER = 'acra.wide_control.v1'
 
@@ -69,6 +71,14 @@ def _canonical_operation(operation):
     except (TypeError, ValueError, AttributeError):
         pass
     raise WorkerError('authorization_scope')
+
+
+def execution_id(authority_id, operation):
+    return stable_id(MODE, authority_id, _canonical_operation(operation), 'execution')
+
+
+def execution_timeout(scope):
+    return scope.receive_timeout_seconds + CONTROL_TIMEOUT_ALLOWANCE_SECONDS
 
 
 def review(registry, actor, operation, scope, *, verify_owner):
@@ -147,7 +157,7 @@ class WideProjectionWorker:
                 or service.path != registry.management.path.parent / 'worker.sqlite3'
                 or not service.path.is_file() or service.path.stat().st_nlink != 1):
             raise WorkerError('authorization_scope')
-        self.id = stable_id(MODE, service.authority_id, operation, 'execution')
+        self.id = execution_id(service.authority_id, operation)
         self.plan = stable_id(MODE, service.authority_id, operation, 'plan')
         self.grant_id = PREFIX + operation
         self.permission_version = fingerprint(self.decision)
@@ -162,7 +172,7 @@ class WideProjectionWorker:
         self.download_base = f'https://api-open.data.gov.sg/v1/public/api/datasets/{dataset}'
         self.wire_body = self.scope.review_preview()['request_body']
         self.spec = TaskSpec.model_validate(dict(
-            provider='sg_acra', handler='provider', timeout_seconds=240,
+            provider='sg_acra', handler='provider', timeout_seconds=execution_timeout(self.scope),
             scope=dict(country_code='SG', region='Singapore', industries=list(self.industry_ids),
                        purposes=['registry_identity'], providers=['sg_acra']),
             schedule=dict(anchor_date=self.start.astimezone(timezone.utc).date(), timezone='Asia/Singapore'),
@@ -288,7 +298,7 @@ class WideProjectionWorker:
         def reject(error):
             code = error if error in CODES else 'response_format'
             self._checkpoint(context, usage, 'rejection', ResponseRejection(stage=stage, code=code).model_dump(mode='json'))
-            if code in {'unsafe_resume', 'response_read'} or received is None or received.body_state == 'incomplete':
+            if code in {'unsafe_resume', 'response_read', 'file_receive_deadline'} or received is None or received.body_state == 'incomplete':
                 outcome = 'UNKNOWN'
             elif code == 'api_http_error':
                 outcome = 'http_error'
@@ -315,15 +325,18 @@ class WideProjectionWorker:
                     stage = 'projection' if is_file else 'metadata' if operation == 'metadata' else 'transport'
                     if is_file:
                         result = receive_wide_projection(response, self.scope, execution_id=self.id,
-                            usage_id=usage, checkpoint=checkpoint, ssic_rules=self.ssic_rules)
+                            usage_id=usage, checkpoint=checkpoint, ssic_rules=self.ssic_rules,
+                            transport_diagnostic=lambda evidence: self._checkpoint(context, usage, 'body_transport', evidence))
                     else:
                         result = self._control(response, usage, checkpoint, parse)
             except (OSError, requests.RequestException, HTTPError):
                 reject('unsafe_resume')
             except (WorkerError, FilteredDownloadError) as exc:
-                if isinstance(exc, CsvRejected) and exc.code.startswith('content_'):
-                    stage = 'content'
-                reject(exc.code)
+                if isinstance(exc, CsvRejected):
+                    self._checkpoint(context, usage, 'csv_structure', exc.rejection)
+                    if exc.code.startswith('content_'):
+                        stage = 'content'
+                reject('file_receive_deadline' if is_file and exc.code == 'time_limit' else exc.code)
             except (ValueError, TypeError, KeyError, RecursionError) as exc:
                 code = str(exc) if str(exc) in CODES else 'response_format'
                 reject(code)
@@ -331,13 +344,17 @@ class WideProjectionWorker:
         return result, received
 
     def execute(self, context):
+        started = time.perf_counter()
         service = context.service
         with service.store.connect() as con:
             if con.execute('SELECT 1 FROM provider_usage WHERE run_id=?', (self.id,)).fetchone():
                 raise WorkerError('unsafe_resume')
 
         def metadata(raw):
-            return observe(raw, profile=self.scope.schema_profile)
+            schema = self.scope.schema_profile
+            if isinstance(schema, WideDatasetSchema):
+                return observe(raw, dataset=schema.dataset)
+            return observe(raw, profile=schema)
 
         def job_response(raw, *, poll):
             payload = _strict_json(raw)
@@ -361,11 +378,32 @@ class WideProjectionWorker:
         projection, file_receipt = self._exchange(context, 'download_file', None, polled_url=poll_url)
         after, _ = self._exchange(context, 'metadata', metadata)
         release_state = compare_observations(before, after)
+        stable_release = release_state in {'identical', 'serialization_only'}
+        either_side = dict.fromkeys(sorted({query.code for query in self.scope.queries}), 0)
+        permitted = {(query.side, query.code) for query in self.scope.queries}
+        for company in projection.rows:
+            matched = {code for side, code in (('primary', company['primary_ssic_code']),
+                                                ('secondary', company['secondary_ssic_code']))
+                       if (side, code) in permitted}
+            for code in matched:
+                either_side[code] += 1
         facts = dict(execution_id=self.id, dataset_id=self.scope.schema_profile.dataset_id,
                      authorization_scope_sha256=self.decision['scope_sha256'], http_fingerprint=file_receipt.model_dump(mode='json'),
                      release_state=release_state, records_scanned=projection.scanned_rows,
+                     measurement_status=projection.measurement_status if stable_release else 'UNVERIFIED',
+                     excluded_rows_by_reason=projection.excluded_rows_by_reason,
                      distinct_matching_uen_count=len(projection.rows), matching_by_query=projection.matches_by_query,
+                     matching_by_industry_any_side=either_side,
+                     full_schema_sha256_before=before['full_source_schema_sha256'],
+                     full_schema_sha256_after=after['full_source_schema_sha256'],
+                     projected_schema_sha256_before=before['projected_schema_sha256'],
+                     projected_schema_sha256_after=after['projected_schema_sha256'],
                      source_completeness=projection.source_completeness, retained_rows=0, committed_candidates=0)
+        try:
+            facts['worker_peak_rss_bytes'] = getattr(psutil.Process().memory_info(), 'peak_wset', None)
+        except psutil.Error:
+            facts['worker_peak_rss_bytes'] = None
+        facts['elapsed_seconds'] = round(time.perf_counter() - started, 3)
         context.check()
         with service.store.queue_write('request') as con:
             service._checked(con, self.id, context.token)
@@ -373,9 +411,10 @@ class WideProjectionWorker:
                                  (json.dumps(facts, sort_keys=True), self.id))
             if result.rowcount != 1:
                 raise WorkerError('unsafe_resume')
-        if release_state not in {'identical', 'serialization_only'}:
+        if not stable_release:
             raise WorkerError(release_state)
-        return ResultEnvelope('completed', 0, synthetic=False)
+        status = 'partial' if projection.measurement_status == 'PARTIAL' else 'completed'
+        return ResultEnvelope(status, 0, synthetic=False)
 
 
 def stage_wide_projection(service, registry, scope, operation):

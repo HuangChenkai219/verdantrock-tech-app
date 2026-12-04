@@ -16,6 +16,24 @@ test('paged lists reject stalled offsets wrong ownership and unknown notificatio
 
 test('one forbidden workbench module preserves other actual metrics and unknown never becomes zero',async()=>{const {loadIndependent}=await import('../src/system/workbench.ts');const modules=await loadIndependent({leads:async()=>({candidate_count:3}),crm:async()=>({customers:7}),material:async()=>{throw {status:403,code:'forbidden'};}});assert.equal(modules.leads.data.candidate_count,3);assert.equal(modules.crm.data.customers,7);assert.equal(modules.material.data,null);assert.equal(modules.material.error.status,403);});
 
+test('the workbench publishes a settled module while another module is still waiting',async()=>{
+    const {loadIndependent}=await import('../src/system/workbench.ts');
+    const slow=Promise.withResolvers();
+    const snapshots=[];
+    const completion=loadIndependent({leads:async()=>({candidate_count:3}),material:()=>slow.promise},snapshot=>snapshots.push(snapshot));
+    try {
+        await new Promise(resolve=>setImmediate(resolve));
+        assert.equal(snapshots.length,1);
+        assert.equal(snapshots[0].leads.data.candidate_count,3);
+        assert.equal(snapshots[0].material,undefined);
+    } finally {
+        slow.reject({status:503,code:'unavailable'});
+        await completion;
+    }
+    assert.equal(snapshots[0].material,undefined);
+    assert.equal(snapshots[1].material.error.status,503);
+});
+
 test('only the current native DEV_LOCAL Owner profile enters automatically', async () => {
     const { isDevLocalOwnerProfile } = await import('../src/system/flow.ts');
     const local = { ...row, value: { ...row.value, issuer: 'https://dev-local.verdantrock.invalid/windows-owner/v1' } };

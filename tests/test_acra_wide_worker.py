@@ -30,8 +30,64 @@ def test_wide_review_is_distinct_from_existing_exact_rights(registry, scope):
         acra_wide_projection.require_decision(rights, modified, operation)
 
 
-@pytest.mark.parametrize('interrupt', [False, True])
-def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(registry, scope, monkeypatch, interrupt):
+def test_native_measurement_scope_uses_reviewed_shard_and_all_target_industries():
+    from dev_acra_wide_review import measurement_scope
+    from verdantrock_leads.b2b_sources.acra.collection_plan import INDUSTRIES
+    from verdantrock_leads.b2b_sources.acra.pinned_csv import COLUMNS
+    from verdantrock_leads.worker.contracts import WorkerError
+
+    selected = measurement_scope('B')
+    assert selected.schema_profile.dataset.shard == 'B'
+    assert selected.schema_profile.columns == COLUMNS
+    assert (selected.maximum_bytes, selected.maximum_scanned_rows, selected.maximum_matching_rows) == (
+        64 * 1024 * 1024, 500_000, 5_000)
+    assert {(query.code, query.side) for query in selected.queries} == {
+        (code, side) for code in INDUSTRIES for side in ('primary', 'secondary')}
+    assert {rule['columnName'] for rule in selected.review_preview()['request_body']['filters']} == {
+        'entity_type_description', 'entity_status_description'}
+    with pytest.raises(WorkerError, match='authorization_scope'):
+        measurement_scope('not-a-shard')
+
+
+def test_native_cancel_keeps_wide_decision_and_ledger_empty(registry, monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    import dev_acra_wide_review as native
+    from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
+    from verdantrock_leads.worker.collection_live import approve_collection_rights, collection_terms
+    from verdantrock_leads.worker.service import WorkerService
+
+    original, _, owner, _, actor, clock = registry
+    clock[0] = clock[0].replace(hour=12, minute=0, second=0, microsecond=0)
+    directory = original.management.path.parent
+    service = WorkerService.create(directory / 'worker.sqlite3', clock=lambda: clock[0])
+    rights = RightsRegistry(original.management, {**original.binding, 'worker_authority': service.authority_id}, clock=service.clock)
+    dataset = native.measurement_scope('B').schema_profile.dataset
+    approve_collection_rights(rights, actor, str(uuid4()), collection_terms(), [dataset],
+        standing_scope=True, verify_owner=lambda con: owner._current(con))
+    with original.management.connect() as con:
+        employee = original.management.get(actor.employee_id, con=con)
+    monkeypatch.setattr(native, '_targets', lambda *_: (owner, {}, rights, service))
+    monkeypatch.setattr(owner, 'require_existing', lambda _: employee)
+    monkeypatch.setattr(native, 'idle_or_safe_start', lambda *_: nullcontext())
+    monkeypatch.setattr(native.psutil, 'virtual_memory', lambda: SimpleNamespace(available=10**9))
+
+    def reject(_, message, title, flags):
+        assert 'B 分片' in message and '不入候选库' in message and '0/6' in message
+        assert title == 'ACRA · 九字段宽投影测量' and flags == 0x124
+        return 7
+
+    assert native.native_wide_measurement(directory, {}, str(uuid4()), 'B', reject) == {'state': 'cancelled'}
+    with original.management.connect() as con:
+        assert not con.execute('SELECT 1 FROM objects WHERE kind=?', (native.wide.KIND,)).fetchone()
+    with service.store.connect() as con:
+        assert not con.execute('SELECT 1 FROM provider_usage').fetchone()
+        assert not con.execute('SELECT 1 FROM worker_runs').fetchone()
+
+
+@pytest.mark.parametrize(('interrupt','documented'), [(False, False), (True, False), (False, True)])
+def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(registry, scope, monkeypatch, interrupt, documented):
     from contextlib import contextmanager
     from datetime import timedelta
     from io import BytesIO
@@ -42,6 +98,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
 
     from test_acra_collection import shard_fixture
     from test_acra_wide_projection import company, make_csv
+    from dev_acra_wide_review import measurement_scope
     from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
     from verdantrock_leads.worker import acra_wide_projection
     from verdantrock_leads.worker.collection_live import approve_collection_rights, collection_terms, pilot_datasets
@@ -54,18 +111,33 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     service = WorkerService.create(original.management.path.parent / 'worker.sqlite3', clock=lambda: clock[0])
     rights = RightsRegistry(original.management, {**original.binding, 'worker_authority': service.authority_id}, clock=service.clock)
     verify = lambda con: owner._current(con)
-    approve_collection_rights(rights, actor, str(uuid4()), collection_terms(), pilot_datasets(), verify_owner=verify)
+    if documented:
+        scope = scope.model_copy(update={'schema_profile': measurement_scope('B').schema_profile})
+        datasets = [scope.schema_profile.dataset]
+    else:
+        datasets = pilot_datasets()
+    approve_collection_rights(rights, actor, str(uuid4()), collection_terms(), datasets,
+                              standing_scope=documented, verify_owner=verify)
     operation = str(uuid4())
     with pytest.raises(WorkerError, match='authorization_missing'):
         acra_wide_projection.stage_wide_projection(service, rights, scope, operation)
     acra_wide_projection.review(rights, actor, operation, scope, verify_owner=verify)
 
-    metadata = shard_fixture(scope.schema_profile.dataset, variation=True)[1]
+    metadata = shard_fixture(scope.schema_profile.dataset, variation=not documented)[1]
+    if documented:
+        fields = metadata['data']['columnMetadata']['metaMapping']
+        for name in scope.schema_profile.columns:
+            fields[name]['dataType'] = {'uen': 'Text (UEN)', 'registration_incorporation_date': 'Date (YYYY-MM-DD)'}.get(name, 'Text')
     document = json.dumps(metadata).encode()
     match = company()
     match[6] = 'Manufacture of ready-mix concrete'
     match[8] = 'Production of pre-cast components'
-    raw = make_csv(scope, match, company(2, primary='41001', secondary='N.A.'))
+    rows = [match, company(2, primary='41001', secondary='N.A.')]
+    if documented:
+        discarded = company(3, primary='23951', secondary='N.A.')
+        discarded[8] = 'UNVERIFIED SECONDARY DESCRIPTION'
+        rows.append(discarded)
+    raw = make_csv(scope, *rows)
     private_url = 'https://data.gov.sg/file.csv?temporary=sensitive-fixture'
     fixtures = iter([
         (200, 'application/json', document),
@@ -115,12 +187,35 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert any(json.loads(row[0])['body_state'] == 'incomplete' for row in checkpoints)
         assert last_error == 'response_read'
     else:
-        assert len(sent) == 5 and run['status'] == 'completed' and not run['external_pending'], last_error
+        assert len(sent) == 5 and run['status'] == ('partial' if documented else 'completed') and not run['external_pending'], last_error
         assert [tuple(row) for row in calls] == [('ok', 1)] * 5
         result = json.loads(facts)
-        assert result['records_scanned'] == 2 and result['distinct_matching_uen_count'] == 1
+        assert result['records_scanned'] == len(rows) and result['distinct_matching_uen_count'] == 1
+        assert result['measurement_status'] == ('PARTIAL' if documented else 'MEASURED')
+        assert result['excluded_rows_by_reason'] == ({'secondary_description_without_code': 1} if documented else {})
         assert result['release_state'] == 'identical' and result['source_completeness'] == 'UNKNOWN'
+        assert result['matching_by_industry_any_side'] == {'23951': 1, '43904': 1}
+        assert result['full_schema_sha256_before'] == result['full_schema_sha256_after']
+        assert result['projected_schema_sha256_before'] == result['projected_schema_sha256_after']
+        assert result['elapsed_seconds'] >= 0
         assert result['retained_rows'] == result['committed_candidates'] == 0
     assert len(sent) == len(checkpoints)
     with pytest.raises(WorkerError, match='unsafe_resume'):
         acra_wide_projection.stage_wide_projection(service, rights, scope, operation)
+    if interrupt:
+        from verdantrock_leads.worker.acra_wide_reconciliation import close_unresolved, preview_closure
+
+        proof, original_owner = preview_closure(rights, service, execution)
+        assert original_owner == actor.employee_id and proof['requests'] == 4 and proof['outcome'] == 'UNKNOWN'
+        closure_id = str(uuid4())
+        with pytest.raises(WorkerError, match='revision_conflict'):
+            close_unresolved(rights, service, actor, closure_id, execution, '0' * 64, verify_owner=verify)
+        result = close_unresolved(rights, service, actor, closure_id, execution, proof['revision'], verify_owner=verify)
+        assert result['state'] == 'closed_unresolved' and result['outcome'] == 'UNKNOWN'
+        assert close_unresolved(rights, service, actor, closure_id, execution, proof['revision'], verify_owner=verify) == result
+        assert service.run(execution)['external_pending'] == 0
+        with service.store.connect() as con:
+            saved = con.execute('SELECT u.status,c.acknowledged FROM provider_usage u JOIN worker_provider_calls c ON c.usage_id=u.id WHERE u.run_id=? ORDER BY u.id',
+                                (execution,)).fetchall()
+        assert list(map(tuple, saved)) == [('ok', 1)] * 3 + [('UNKNOWN', 0)]
+        assert len(sent) == 4

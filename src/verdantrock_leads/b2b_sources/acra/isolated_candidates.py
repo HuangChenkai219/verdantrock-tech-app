@@ -323,17 +323,42 @@ class CandidateStore:
             VALUES(?,?,?,?,?,?,?,?)""",(identity,candidate,action,actor,reason,json_text(before),json_text(after),at))
         return identity
 
-    def list(self, *, status=None, since=None, shard='C', batch_id=None, code=None, uen=None, limit=30, offset=0):
+    def _visible_cases(self):
         where=["c.observation_id IS NOT NULL","c.content_expires_at>?"]
         args=[timestamp(self.clock())]
         rights=self.admitted_revisions() if self.admitted_revisions else None
         legacy=self._check_revision() if rights is None else None
         rights=tuple(rights) if rights is not None else (legacy,) if legacy else None
-        if rights==():
-            return dict(items=[],next_offset=None)
         if rights:
             where.append("json_extract(r.body,'$.rights_grant_revision') IN ("+', '.join('?' for _ in rights)+')')
             args.extend(rights)
+        elif rights == ():
+            where.append('0')
+        return where, args, rights, legacy
+
+    def _recheck_visible_revisions(self, rights, legacy):
+        if self.admitted_revisions:
+            if set(rights)!=set(self.admitted_revisions()):
+                raise CandidateError('acra_candidate_rights_unverified',403)
+        else:
+            self._check_revision(legacy)
+
+    def workbench_counts(self):
+        where, args, rights, legacy = self._visible_cases()
+        with self.connect() as con:
+            count, pending = con.execute("""SELECT COUNT(DISTINCT c.candidate_id),
+                COUNT(CASE WHEN q.status IN ('pending','needs_supplement') THEN 1 END)
+                FROM acra_c_candidate_cases c JOIN review_queue q ON q.id=c.id
+                JOIN acra_observations o ON o.id=c.observation_id
+                JOIN acra_c_candidate_receipts r ON r.execution_id=c.execution_id
+                WHERE """+' AND '.join(where),args).fetchone()
+        self._recheck_visible_revisions(rights, legacy)
+        return count, pending
+
+    def list(self, *, status=None, since=None, shard='C', batch_id=None, code=None, uen=None, limit=30, offset=0):
+        where, args, rights, legacy = self._visible_cases()
+        if rights == ():
+            return dict(items=[],next_offset=None)
         if status:where.append('q.status=?');args.append(status)
         if since:where.append('c.received_at>=?');args.append(timestamp(since))
         if shard:
@@ -361,11 +386,7 @@ class CandidateStore:
             items.append({k:row[k] for k in ('id','received_at','content_expires_at','status','version_confidence',
                                              'shard','batch_id','registration_match')}
                          |dict(name=f['entity_name'],uen=f['uen'],ssic=f['primary_ssic_code']))
-        if self.admitted_revisions:
-            if set(rights)!=set(self.admitted_revisions()):
-                raise CandidateError('acra_candidate_rights_unverified',403)
-        else:
-            self._check_revision(legacy)
+        self._recheck_visible_revisions(rights,legacy)
         return dict(items=items,next_offset=offset+limit if len(rows)>limit else None)
 
     def _case(self, con, identity):

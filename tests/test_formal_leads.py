@@ -74,6 +74,7 @@ def test_formal_conversion_and_restart_have_one_enterprise_and_one_customer(work
     customer=link['value']['customer_id']
     assert formal.get(employee,lead)['customer_id']==customer
     assert formal.get(employee,lead)['state']=='converted'
+    assert formal.workbench_counts(employee)==dict(formal_leads=1,converted_leads=1,formal_counts_partial=False)
     with pytest.raises(ValueError,match='lead_already_linked'):
         crm.link(employee,key(),command)
 
@@ -103,6 +104,7 @@ def test_revocation_expiry_and_material_change_remove_destination_access(workflo
     now[0]=review.expires_at
     assert formal.get(employee,lead)['state']=='needs_recheck'
     assert formal.get(employee,lead)['name'] is None
+    assert formal.workbench_counts(employee)==dict(formal_leads=0,converted_leads=0,formal_counts_partial=False)
     assert formal.list(employee,text='Fixture')['total']==0
     renewed=review.model_copy(update={'expires_at':now[0]+timedelta(days=1)})
     formal.review_destination(employee,key(),renewed)

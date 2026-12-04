@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 import json
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 import d4_workspaces as workspaces
 from dev_acra_c_readiness import safe_listener
@@ -16,6 +16,7 @@ from verdantrock_leads.lead_collection.contracts import fingerprint, stable_id
 from verdantrock_leads.lead_collection.overture_bridge import OvertureMapPermission, REGIONAL_PROFILE, REGIONAL_RELEASE
 from verdantrock_leads.lead_collection.service import LeadCollectionService
 from verdantrock_leads.lead_collection.sg_overture import PlacesLimits, RegionalPlacesRangeScope, singapore_boundary
+from verdantrock_leads.response_diagnostics import ResponseRejection
 from verdantrock_leads.worker.collection_live import _verified_decision
 from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
 from verdantrock_leads.worker.overture_range import (
@@ -100,16 +101,22 @@ def _result(worker, execution):
         if error.code!='not_found':raise
         return {'state':'authorized_not_started','requests':0}
     with worker.store.connect() as con:
-        row = con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
-                          (execution,'places-transfer-metrics')).fetchone()
+        checkpoints = dict(con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=? '
+            'AND step_key IN (?,?)', (execution,'places-transfer-metrics','places-run-rejection')))
         requests = con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(execution,)).fetchone()[0]
         entity_bytes = sum(json.loads(value[0])['received'] for value in con.execute(
             'SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE ?',
             (execution,'places-receive:%')))
-    result = json.loads(row[0]) if row else {}
+    result = json.loads(checkpoints.get('places-transfer-metrics','{}'))
+    rejection = None
+    if 'places-run-rejection' in checkpoints:
+        try:
+            rejection = ResponseRejection.model_validate_json(checkpoints['places-run-rejection']).model_dump(mode='json')
+        except ValidationError:
+            pass  # Never return arbitrary checkpoint content to the native caller.
     return dict(state=run['status'],error=run.get('error_code') if run['status']!='completed' else None,
         requests=requests,records=result.get('processed_records'),new=result.get('outcomes',{}).get('new'),
-        entity_bytes=entity_bytes,elapsed_seconds=result.get('elapsed_seconds'))
+        entity_bytes=entity_bytes,elapsed_seconds=result.get('elapsed_seconds'),rejection=rejection)
 
 
 def _footer_closure_facts(worker_con, execution):
@@ -135,13 +142,16 @@ def _footer_closure_facts(worker_con, execution):
                    for item, call in zip(usage, calls, strict=True))):
         raise WorkerError('unsafe_resume')
     last = calls[-1]
-    received = last.get('response_fingerprint') or {}
-    if (last['operation'] != 'overture_places_range' or last.get('http_status') != 206
-            or last.get('network_diagnostic', {}).get('category') != 'read_timeout'
-            or received.get('body_state') != 'incomplete' or received.get('body_sha256') is not None
-            or not 0 <= last['received'] < last['credit']
-            or (received.get('execution_id'), received.get('usage_id'), received.get('body_bytes')) !=
-               (execution, last['usage_id'], last['received'])):
+    received = last.get('response_fingerprint')
+    category = last.get('network_diagnostic', {}).get('category')
+    incomplete_body = (category == 'read_timeout' and last.get('http_status') == 206 and received is not None
+        and received.get('body_state') == 'incomplete' and received.get('body_sha256') is None
+        and (received.get('execution_id'), received.get('usage_id'), received.get('body_bytes')) ==
+            (execution, last['usage_id'], last['received']))
+    reset_before_response = (category == 'connection_reset' and last.get('http_status') is None
+        and received is None and last['received'] == 0)
+    if (last['operation'] != 'overture_places_range' or not 0 <= last['received'] < last['credit']
+            or not (incomplete_body or reset_before_response)):
         raise WorkerError('unsafe_resume')
     revision = fingerprint(dict(usage=usage, steps=steps, receipt=run['receipt_json'], ended_at=run['ended_at']))
     return dict(state=run['status'], revision=revision, requests=len(usage),

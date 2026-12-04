@@ -112,6 +112,28 @@ def test_wide_receive_checkpoints_unknown_break_with_no_digest(scope):
     assert 'private' not in str(error.value)
 
 
+def test_wide_receive_uses_reviewed_deadline_and_preserves_safe_partial_metrics(scope, monkeypatch):
+    from verdantrock_leads.b2b_sources.acra import filtered_transport
+
+    now = [100.0]
+    monkeypatch.setattr(filtered_transport.time, 'monotonic', lambda: now[0])
+    measured = type(scope).model_validate(scope.model_dump() | {'receive_timeout_seconds': 360})
+    received, diagnostics = [], []
+
+    class SlowBody:
+        def read(self, _):
+            now[0] += 181.0
+            return b'123'
+
+    response = SimpleNamespace(status_code=200, raw=SlowBody(), headers={'Content-Type': 'text/csv', 'Content-Length': '50'})
+    with pytest.raises(CsvRejected, match='time_limit'):
+        wide_projection.receive_wide_projection(response, measured, execution_id='bounded', usage_id=1,
+            checkpoint=received.append, transport_diagnostic=diagnostics.append)
+    assert received[0].body_state == 'incomplete' and received[0].body_bytes == 6
+    assert diagnostics == [{'code': 'local_body_deadline', 'declared_bytes': 50, 'received_bytes': 6,
+                            'body_elapsed_ms': 362000, 'deadline_ms': 360000}]
+
+
 def test_preview_separates_received_scope_from_local_union(scope):
     preview = scope.review_preview()
     assert preview['request_body']['columnNames'] == list(scope.schema_profile.columns)
@@ -141,6 +163,35 @@ def test_stream_selects_local_union_once_without_retaining_nonmatches(scope):
     assert result.rows[-1]['secondary_ssic_code'] == ''
     assert result.source_completeness == 'UNKNOWN'
     assert rows[0][0] not in repr(result)
+
+
+def test_documented_wide_scope_excludes_only_inconsistent_secondary_pair(scope):
+    from verdantrock_leads.b2b_sources.acra.wide_projection import WideDatasetSchema
+
+    documented = scope.model_copy(update={'schema_profile': WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    discarded = company(1, '23951', 'N.A.')
+    discarded[8] = 'UNVERIFIED SECONDARY DESCRIPTION'
+    kept = company(2)
+    raw = make_csv(documented, discarded, kept)
+    result = scan_wide_projection(BytesIO(raw), documented, received=receive(raw))
+    assert result.scanned_rows == 2 and result.source_completeness == 'UNKNOWN'
+    assert result.measurement_status == 'PARTIAL'
+    assert result.excluded_rows_by_reason == {'secondary_description_without_code': 1}
+    assert result.matches_by_query == {'primary:23951': 1, 'secondary:43904': 1}
+    assert [row['uen'] for row in result.rows] == [kept[0]]
+    assert result.received_sha256 == sha256(raw).hexdigest()
+    assert discarded[8] not in repr(result)
+    with pytest.raises(CsvRejected, match='csv_evidence_mismatch'):
+        scan_wide_projection(BytesIO(raw), documented, received=receive(raw.replace(b'UNVERIFIED', b'UNOBSERVED')))
+
+    strict_raw = make_csv(scope, discarded, kept)
+    with pytest.raises(CsvRejected, match='invalid_ssic'):
+        scan_wide_projection(BytesIO(strict_raw), scope, received=receive(strict_raw))
+
+    discarded[4] = 'invalid-date'
+    corrupt = make_csv(documented, discarded, kept)
+    with pytest.raises(CsvRejected, match='invalid_registry_date'):
+        scan_wide_projection(BytesIO(corrupt), documented, received=receive(corrupt))
 
 
 def test_wide_scan_fails_closed_on_unknown_fields_and_unbound_or_over_budget_body(scope):

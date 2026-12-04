@@ -35,6 +35,7 @@ pub enum WorkspaceRequest {
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
     AcraIdentityLookup { operation_id: String, code: String, side: IndustrySide, uen: Option<String>, legal_name: Option<String> },
+    AcraWideMeasurement { operation_id: String, shard: crate::bridge::AcraShard },
     AcraStandingSchedule { operation_id: String, shards: Vec<crate::bridge::AcraShard>, enabled: bool,
         time: Option<String>, times: Option<Vec<String>>, timezone: String, missed: MissedSchedule,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, #[serde(default)] background:bool },
@@ -359,6 +360,8 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
         WorkspaceRequest::AcraStandingRevoke { operation_id } => automation_args("revoke",operation_id,&[]),
         WorkspaceRequest::AcraIdentityLookup { operation_id, .. } => identifier(operation_id).map(|_|vec![
             "--identity-lookup".into(),"--automation-operation".into(),operation_id.clone()]),
+        WorkspaceRequest::AcraWideMeasurement { operation_id, shard } => identifier(operation_id).map(|_|vec![
+            "--wide-measurement".into(),format!("{shard:?}"),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::WindowsLoginStartup {operation_id,enabled} => identifier(operation_id).map(|_| vec![
             "--windows-login-startup".into(),if *enabled {"enable"} else {"disable"}.into()]),
         WorkspaceRequest::SgOsmStatus {}=>Ok(vec!["--sg-osm-review".into(),"status".into()]),
@@ -538,6 +541,12 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
         return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"records":value["records"],
             "requests":value["requests"],"error":value["error"]}));
     }
+    if args[0] == "--wide-measurement" {
+        return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"requests":value["requests"],
+            "error":value["error"],"records":value["records"],"matches":value["matches"],"completeness":value["completeness"],
+            "entity_bytes":value["entity_bytes"],"elapsed_seconds":value["elapsed_seconds"],
+            "worker_peak_rss_bytes":value["worker_peak_rss_bytes"],"cost_microusd":value["cost_microusd"]}));
+    }
     if matches!(args[0].as_str(),"--acra-automation"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));
     }
@@ -581,6 +590,9 @@ mod tests {
         let execute = parse(json!({"operation":"acra_observed_execute"}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--execute-observed"]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_observed_execute","approved":true})).is_err());
+        let measure = parse(json!({"operation":"acra_wide_measurement","shard":"B","operation_id":ID}));
+        assert_eq!(rights_arguments(&measure).unwrap().unwrap(),vec!["--wide-measurement","B","--automation-operation",ID]);
+        assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_wide_measurement","shard":"B","operation_id":ID,"approved":true})).is_err());
         let execute = parse(json!({"operation":"sg_overture_receive","operation_id":ID}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--sg-overture-review","receive","--automation-operation",ID]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"sg_overture_receive","operation_id":ID,"url":"https://other.invalid","approved":true})).is_err());

@@ -246,6 +246,20 @@ class FormalLeadService:
                 raise ApiError('not_found',404)
             return self._view(con,principal,row)
 
+    def workbench_counts(self, principal):
+        """Count current business states within a bounded evidence recheck."""
+        self._scope(principal)
+        batch_size = 50
+        with self.management.connect() as con:
+            rows = con.execute('''SELECT * FROM objects WHERE kind=? AND json_extract(value,'$.synthetic')=?
+                                  ORDER BY rowid DESC LIMIT ?''', (LEAD, int(self.synthetic), batch_size+1)).fetchall()
+            if len(rows) > batch_size:
+                return dict(formal_leads=None,converted_leads=None,formal_counts_partial=True)
+            states = [self._view(con,principal,self.management._row(row))['state'] for row in rows]
+        return dict(formal_leads=sum(state in {'prospect','converted'} for state in states),
+                    converted_leads=states.count('converted') if self.crm_status else None,
+                    formal_counts_partial=False)
+
     def list(self, principal, *, text='', offset=0, limit=50):
         self._scope(principal)
         with self.management.connect() as con:
