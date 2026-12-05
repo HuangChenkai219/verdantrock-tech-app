@@ -3727,9 +3727,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_product_delivery/acra_wide_candidate_positive_zero_and_source_drift_verified",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_wide_b_candidate_run/failure_code",
+          "value": "invalid_ssic"
         }
       ],
-      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。",
+      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -28553,7 +28558,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "SOURCE-ACRA"
       ],
-      "signature": "4d0f8cbf918b115d90fb6aba5e3ea55aab7ab2093f46d9e3d96f957a2ce2ea5e",
+      "signature": "a634afd5b72946f4aba3e48a8228cb21d0f1738b47ec3fca8be1fff9b3f145a3",
       "note": "Allowlisted canonical column types, missing names and counts in structural evidence."
     },
     "src/verdantrock_leads/b2b_sources/acra/pinned_csv_evidence.py": {
@@ -29048,7 +29053,7 @@
       "features": [
         "SOURCE-ACRA"
       ],
-      "signature": "e31534852a0d8dce9918009eaf6545d41f1f1d47251bd028ffffb6cc0a722c56",
+      "signature": "e01e2248846eac22472fb61897b8aba6da6c4e871e4f3d6edc09ed15d6be4425",
       "note": "Fixed corporate wire scope preview and bounded streaming industry union with immutable body check."
     },
     "scripts/dev_sg_overture_review.py": {
@@ -29103,7 +29108,7 @@
         "ACRA-BATCH"
       ],
       "note": "Conservatively reconcile only the original incomplete wide-file execution.",
-      "signature": "ba0cc000fd67553eb964b332135f53840d5d8102d5d5ff5390e74e8a8b5a800c"
+      "signature": "0db7b836de029e93c3961184a1be83e9eee47facd93f4c5eecd75df15346ee07"
     }
   },
   "requirements": {
@@ -33207,14 +33212,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "30b72dc43b8ffef164918f1abb0adaf31e900560064da8d688d73c77e74d4276",
+      "signature": "7b6a819c16c4c6ba543ea0fa0c5d69cf534e0478f4238b00085080206306d24b",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "04f4fe7724e1533b4ca3d613be90e94560b066bdb8d02a84b0b2d97a902ce67b",
+      "signature": "7c9c9d51a304192aa0b62dc0c248e726982757f94d49bb9ac2ccd6833832832b",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

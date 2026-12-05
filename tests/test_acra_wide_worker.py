@@ -165,6 +165,8 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         rows.append(discarded)
     if writes == 'zero':
         rows = rows[1:]
+    if writes == 'partial':
+        rows.append(company(4, primary='3951'))
     raw = make_csv(scope, *rows)
     private_url = 'https://data.gov.sg/file.csv?temporary=sensitive-fixture'
     fixtures = iter([
@@ -218,7 +220,8 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert len(sent) == 5 and not run['external_pending'], run
         assert [tuple(row) for row in calls] == [('ok', 1)] * 5
         result = json.loads(facts)
-        reopened = CandidateStore(target.path, require_revision=lambda revision: rights.for_dataset(scope.schema_profile.dataset).require(revision).revision_id)
+        reopened = CandidateStore(target.path, clock=lambda: clock[0],
+            require_revision=lambda revision: rights.for_dataset(scope.schema_profile.dataset).require(revision).revision_id)
         receipt = reopened.receipt(execution)
         if writes == 'unstable':
             assert result['release_state'] != 'identical'
@@ -229,6 +232,9 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
             assert run['status'] == ('partial' if expected else 'completed'), run
             assert result['candidate_receipt_id'] == receipt['receipt_id']
             assert result['committed_candidates'] == receipt['candidate_count'] == expected
+            if writes == 'partial':
+                assert result['excluded_rows_by_reason']['invalid_primary_ssic_code'] == 1
+                assert result['records_scanned'] == len(rows) and result['quarantined_rows'] == 2
             assert service.effects(execution) == expected
             assert result['source_completeness'] == 'UNKNOWN' and result['candidate_transaction_committed']
             assert not receipt['raw_file_retained']

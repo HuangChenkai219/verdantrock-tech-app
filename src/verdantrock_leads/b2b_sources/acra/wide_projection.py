@@ -36,7 +36,19 @@ MAX_LINE_BYTES = 65_536
 DEFAULT_RECEIVE_SECONDS = 360
 CSV_MEDIA = frozenset({'text/csv', 'application/csv', 'application/octet-stream'})
 LEGACY_PARSER_VERSION = 'acra.wide_csv.v1'
-PARSER_VERSION = 'acra.wide_csv.v2'
+PRIOR_PARSER_VERSION = 'acra.wide_csv.v2'
+PARSER_VERSION = 'acra.wide_csv.v3'
+REPLAYABLE_PARSER_VERSIONS = (LEGACY_PARSER_VERSION, PRIOR_PARSER_VERSION)
+SSIC_EXCLUSIONS = {
+    ('field_type', 'primary_ssic_code'): 'invalid_primary_ssic_code',
+    ('field_type', 'secondary_ssic_code'): 'invalid_secondary_ssic_code',
+    ('secondary_pair', 'secondary_ssic_description'): 'secondary_description_without_code',
+}
+
+
+def _bounded_code_token(value):
+    """Allow discard of short code-like tokens and known markers without coercing them."""
+    return missing_registry_text(value) or re.fullmatch(r'[A-Za-z0-9.-]{1,5}', value) is not None
 
 
 class WideDatasetSchema(SafeModel):
@@ -187,9 +199,8 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
 
     Replaying legacy capture evidence does not open a path or grant storage or write access.
     """
-    parser = LEGACY_PARSER_VERSION if replay_legacy_capture else PARSER_VERSION
-    if (received.format, received.parser_version, received.http_status, received.body_state) != (
-            'csv', parser, 200, 'complete'):
+    parsers = REPLAYABLE_PARSER_VERSIONS if replay_legacy_capture else (PARSER_VERSION,)
+    if (received.format, received.http_status, received.body_state) != ('csv', 200, 'complete') or received.parser_version not in parsers:
         raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint')
     if received.content_type not in CSV_MEDIA:
         raise CsvRejected('non_csv_response', 'wide_checkpoint')
@@ -257,14 +268,15 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
                 raise CsvRejected('invalid_ssic', 'wide_scan', line=line, field='secondary_ssic_code')
             try:
                 row = validate_registry_projection(raw_row, line=line, filters=CORPORATE_FILTERS,
-                                                   defer_secondary_pair_error=documented)
+                                                   defer_ssic_errors=documented)
             except CsvRejected as error:
-                if not documented or (error.code, error.rejection['stage'], error.rejection['field']) != (
-                        'invalid_ssic', 'secondary_pair', 'secondary_ssic_description'):
+                reason = SSIC_EXCLUSIONS.get((error.rejection['stage'], error.rejection['field']))
+                if (not documented or error.code != 'invalid_ssic' or reason is None
+                        or not all(_bounded_code_token(raw_row[f'{side}_ssic_code']) for side in ('primary', 'secondary'))):
                     raise
                 require_screened_rows([raw_row], line_numbers=[line], fixed_values=LOCAL_LIVE_COMPANIES,
                                       measured_activity_fields=set())
-                excluded['secondary_description_without_code'] += 1
+                excluded[reason] += 1
                 continue
             matched = {f'primary:{row["primary_ssic_code"]}', f'secondary:{row["secondary_ssic_code"]}'} & selected_keys
             if not matched:

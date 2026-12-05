@@ -208,11 +208,43 @@ def test_wide_scan_fails_closed_on_unknown_fields_and_unbound_or_over_budget_bod
             update={'maximum_matching_rows':1}),received=receive(raw + raw.splitlines(keepends=True)[1]))
 
 
-def test_explicit_replay_verifies_legacy_capture_before_parsing(scope):
-    from verdantrock_leads.b2b_sources.acra.wide_projection import LEGACY_PARSER_VERSION
+def test_wide_scope_quarantines_bounded_malformed_ssic_without_coercion(scope):
+    documented = scope.model_copy(update={'schema_profile': wide_projection.WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    incomplete_primary = company(1, primary='3951')
+    incomplete_secondary = company(2, secondary='3904')
+    kept = company(3)
+    body = make_csv(documented, incomplete_primary, incomplete_secondary, kept)
+    result = scan_wide_projection(BytesIO(body), documented, received=receive(body))
 
+    assert result.scanned_rows == 3 and result.measurement_status == 'PARTIAL'
+    assert result.excluded_rows_by_reason == {'invalid_primary_ssic_code': 1, 'invalid_secondary_ssic_code': 1}
+    assert [row['uen'] for row in result.rows] == [kept[0]]
+    assert result.matches_by_query == {'primary:23951': 1, 'secondary:43904': 1}
+    strict_body = make_csv(scope, incomplete_primary, incomplete_secondary, kept)
+    with pytest.raises(CsvRejected, match='invalid_ssic'):
+        scan_wide_projection(BytesIO(strict_body), scope, received=receive(strict_body))
+
+
+@pytest.mark.parametrize(('index','value','code'), [
+    (1, 'SYNTHETIC CONTACT +65 6123 4567', 'content_out_of_scope'),
+    (2, 'Sole Proprietorship', 'filter_unverified'),
+    (4, '2026-02-31', 'invalid_registry_date'),
+    (7, 'hidden@example.invalid', 'invalid_ssic'),
+])
+def test_wide_scope_keeps_other_checks_when_primary_ssic_is_invalid(scope, index, value, code):
+    documented = scope.model_copy(update={'schema_profile': wide_projection.WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    row = company(primary='3951')
+    row[index] = value
+    body = make_csv(documented, row, company(2))
+    with pytest.raises(CsvRejected, match=code) as caught:
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+    assert value not in str(caught.value.rejection)
+
+
+@pytest.mark.parametrize('previous_version', wide_projection.REPLAYABLE_PARSER_VERSIONS)
+def test_explicit_replay_verifies_legacy_capture_before_parsing(scope, previous_version):
     raw = make_csv(scope, company())
-    previous = receive(raw).model_copy(update={'parser_version': LEGACY_PARSER_VERSION})
+    previous = receive(raw).model_copy(update={'parser_version': previous_version})
     with pytest.raises(CsvRejected, match='csv_evidence_mismatch'):
         scan_wide_projection(BytesIO(raw), scope, received=previous)
 
