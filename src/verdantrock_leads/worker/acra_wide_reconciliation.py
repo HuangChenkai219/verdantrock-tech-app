@@ -27,7 +27,8 @@ def _proof(registry, worker, management, con, execution):
     spec = TaskSpec.model_validate_json(run['spec_json'])
     provider = con.execute('SELECT * FROM worker_provider_runs WHERE run_id=?', (execution,)).fetchone()
     if (decision['binding'] != registry.binding or decision['operation_id'] != original
-            or decision['candidate_writes'] is not False or decision['retain_nonmatching_rows'] is not False
+            or type(decision['candidate_writes']) is not bool or decision['retain_nonmatching_rows'] is not False
+            or decision['candidate_writes'] and decision.get('retain_raw_response') is not False
             or execution != wide.execution_id(worker.authority_id, original)
             or run['plan_id'] != stable_id(wide.MODE, worker.authority_id, original, 'plan')
             or run['trigger_kind'] != 'manual' or run['occurrence_key'] != 'manual:' + original

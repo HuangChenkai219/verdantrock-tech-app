@@ -545,7 +545,8 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
         return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"requests":value["requests"],
             "error":value["error"],"records":value["records"],"matches":value["matches"],"completeness":value["completeness"],
             "entity_bytes":value["entity_bytes"],"elapsed_seconds":value["elapsed_seconds"],
-            "worker_peak_rss_bytes":value["worker_peak_rss_bytes"],"cost_microusd":value["cost_microusd"]}));
+            "worker_peak_rss_bytes":value["worker_peak_rss_bytes"],"cost_microusd":value["cost_microusd"],
+            "committed_candidates":value["committed_candidates"],"candidate_receipt_id":value["candidate_receipt_id"]}));
     }
     if matches!(args[0].as_str(),"--acra-automation"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));

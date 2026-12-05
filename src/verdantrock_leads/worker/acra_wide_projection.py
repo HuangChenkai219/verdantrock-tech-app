@@ -4,6 +4,7 @@ from copy import copy
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import sqlite3
 import time
 from uuid import UUID
 
@@ -17,16 +18,20 @@ from ..b2b_sources.acra.batch import load_batch_config, rules
 from ..b2b_sources.acra.filtered_transport import (
     FileReceiveError, FilteredDownloadError, _strict_json, receive_file_chunks, validate_download_url,
 )
-from ..b2b_sources.acra.observed_binding import compare_observations, observe
+from ..b2b_sources.acra.isolated_candidates import CandidateError, CandidateStore
+from ..b2b_sources.acra.observed_binding import WideProjectionSnapshot, compare_observations, observe
+from ..b2b_sources.acra.observed_stores import ObservedStoreSeal, describe
 from ..b2b_sources.acra.pinned_csv import CsvRejected
 from ..b2b_sources.acra.rights_revisions import RightsError
-from ..b2b_sources.acra.wide_projection import WideDatasetSchema, WideProjectionScope, receive_wide_projection
+from ..b2b_sources.acra.wide_projection import (
+    PARSER_VERSION, WideDatasetSchema, WideProjectionScope, receive_wide_projection,
+)
 from ..lead_collection.contracts import fingerprint, stable_id
 from ..multi_source.types import ProviderError
 from ..response_diagnostics import ResponseFingerprint, ResponseRejection
 from .acra_quota import AcraCQuota, note_source_cooldown, require_source_available
 from .acra_retry import parse_retry_after
-from .collection_live import _verified_decision, policy, standing_datasets
+from .collection_live import CollectionRightsAccess, _verified_decision, policy, standing_datasets
 from .contracts import AcraWideProjectionAuthorization, CODES, TaskSpec, WorkerError, task_hash
 from .management import _TransactionView
 from .runtime import ResultEnvelope
@@ -44,6 +49,8 @@ MAX_REQUESTS = 6
 CONTROL_TIMEOUT_ALLOWANCE_SECONDS = 180
 CONFIG = Path(__file__).resolve().parents[3] / 'config'
 CONTROL_PARSER = 'acra.wide_control.v1'
+SOURCE_PROOF = 'wide-source-receipt.v1'
+CANDIDATE_PROOF = 'wide-candidate-receipt.v1'
 
 
 def reviewed_scope(scope):
@@ -81,7 +88,32 @@ def execution_timeout(scope):
     return scope.receive_timeout_seconds + CONTROL_TIMEOUT_ALLOWANCE_SECONDS
 
 
-def review(registry, actor, operation, scope, *, verify_owner):
+def candidate_target(registry):
+    binding = registry.binding
+    try:
+        return ObservedStoreSeal(binding, describe(binding['candidate'], binding['protocol'],
+            binding['candidate_authority']))
+    except (OSError, ValueError, sqlite3.Error):
+        raise WorkerError('authorization_scope') from None
+
+
+def candidate_scope(registry, scope, rights, content_deadline):
+    if (any(not rights.permits(query) for query in scope.queries)
+            or tuple(rights.rights.source_fields) != scope.schema_profile.columns):
+        raise WorkerError('source_rights')
+    right_cutoff = min(rights.review_expires_at, rights.terms.source_content_until or rights.review_expires_at)
+    if content_deadline is None:
+        content_deadline = right_cutoff
+    if not content_deadline.tzinfo or not registry.clock() < content_deadline <= right_cutoff:
+        raise WorkerError('authorization_expired')
+    return dict(dataset_id=scope.schema_profile.dataset_id,
+        queries=scope.review_preview()['local_matches'], fields=list(scope.schema_profile.columns),
+        purposes=list(rights.rights.purposes), retention=rights.terms.retention.model_dump(mode='json'),
+        content_until=content_deadline.isoformat(),
+        target=candidate_target(registry).value)
+
+
+def review(registry, actor, operation, scope, *, verify_owner, candidate_writes=False, candidate_content_deadline=None):
     """Persist explicit fresh authority for bounded transient non-match processing."""
     operation = _canonical_operation(operation)
     scope = reviewed_scope(scope)
@@ -93,8 +125,14 @@ def review(registry, actor, operation, scope, *, verify_owner):
                    scope_sha256=scope.review_preview()['scope_sha256'], rights_revision=rights.revision_id,
                    issued_at=now.isoformat(), valid_until=valid_until.isoformat(), daily_requests=policy(registry),
                    transport='filtered_download_nine_columns', maximum_requests=MAX_REQUESTS,
-                   local_transient_processing=True, retain_nonmatching_rows=False, candidate_writes=False,
+                   local_transient_processing=True, retain_nonmatching_rows=False, candidate_writes=candidate_writes,
                    cost_microusd=0)
+    if candidate_writes is True:
+        bound = candidate_scope(registry, scope, rights, candidate_content_deadline)
+        payload.update(candidate_scope=bound, retain_raw_response=False,
+            valid_until=min(valid_until, datetime.fromisoformat(bound['content_until'])).isoformat())
+    elif candidate_writes is not False or candidate_content_deadline is not None:
+        raise WorkerError('authorization_scope')
 
     def persist(con, _):
         registry._verified(con, actor, verify_owner)
@@ -123,7 +161,7 @@ def require_decision(registry, scope, operation):
             or value['scope_sha256'] != scope.review_preview()['scope_sha256']
             or value['transport'] != 'filtered_download_nine_columns'
             or value['local_transient_processing'] is not True or value['retain_nonmatching_rows'] is not False
-            or value['candidate_writes'] is not False or value['cost_microusd'] != 0
+            or type(value['candidate_writes']) is not bool or value['cost_microusd'] != 0
             or value['operation_id'] != operation or value['maximum_requests'] != MAX_REQUESTS):
         raise WorkerError('authorization_scope')
     start, end = (datetime.fromisoformat(value[key]) for key in ('issued_at', 'valid_until'))
@@ -131,8 +169,96 @@ def require_decision(registry, scope, operation):
         raise WorkerError('authorization_expired')
     if value['daily_requests'] != policy(registry):
         raise WorkerError('request_budget')
-    _rights(registry, scope, value['rights_revision'])
+    rights = _rights(registry, scope, value['rights_revision'])
+    if value['candidate_writes']:
+        if value.get('retain_raw_response') is not False or not isinstance(value.get('candidate_scope'), dict):
+            raise WorkerError('authorization_scope')
+        bound = value['candidate_scope']
+        deadline = datetime.fromisoformat(bound['content_until'])
+        if end > deadline or bound != candidate_scope(registry, scope, rights, deadline):
+            raise WorkerError('authorization_scope')
+    elif 'candidate_scope' in value or value.get('retain_raw_response') is not None:
+        raise WorkerError('authorization_scope')
     return value, approver
+
+
+def _settled_calls(con, execution):
+    calls = con.execute('''SELECT u.id,u.operation,u.status,c.acknowledged,c.acra_call_id,c.http_status,c.response_bytes
+        FROM provider_usage u JOIN worker_provider_calls c ON c.usage_id=u.id AND c.run_id=u.run_id
+        WHERE u.run_id=? ORDER BY u.id''', (execution,)).fetchall()
+    operations = [call['operation'] for call in calls]
+    prefix = ['acra_metadata', 'acra_initiate_download', 'acra_poll_download']
+    suffix = ['acra_download_file', 'acra_metadata']
+    if (operations not in [prefix + suffix, prefix + ['acra_poll_download'] + suffix]
+            or any(call['status'] != 'ok' or not call['acknowledged'] for call in calls)):
+        raise WorkerError('unsafe_resume')
+    return calls
+
+
+def verify_candidate_proof(context, evidence, rows):
+    """Require the source proof and three complete response fingerprints from the leased run."""
+    service, execution = context.service, context.execution_id
+    snapshot, source = evidence['snapshot'], evidence['source_receipt']
+    with service.store.connect() as con:
+        run = service._checked(con, execution, context.token)
+        checkpoint = con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
+                                 (execution, SOURCE_PROOF)).fetchone()
+        calls = _settled_calls(con, execution)
+        if (run['external_pending'] or not run['authorization_id'].startswith(PREFIX)
+                or run['source_version'] != snapshot['release_observation_sha256']
+                or evidence['comparison'] not in {'identical', 'serialization_only'}
+                or not checkpoint or json.loads(checkpoint[0]) != evidence
+                or source['usage_ids'] != [call['id'] for call in calls]
+                or snapshot['usage_id'] != calls[-2]['id'] or snapshot['file_call_id'] != calls[-2]['acra_call_id']
+                or source['candidate_projection_sha256'] != fingerprint(rows) or len(rows) != snapshot['row_count']):
+            raise WorkerError('unsafe_resume')
+        for call, field, parser in ((calls[0], 'metadata_before_sha256', CONTROL_PARSER),
+                (calls[-2], 'csv_sha256', PARSER_VERSION), (calls[-1], 'metadata_after_sha256', CONTROL_PARSER)):
+            row = con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
+                              (execution, f"wide-response:{call['id']}:received")).fetchone()
+            received = ResponseFingerprint.model_validate_json(row[0]) if row else None
+            if (not received or received.execution_id != execution or received.usage_id != call['id']
+                    or received.body_state != 'complete' or received.http_status != call['http_status']
+                    or received.body_bytes != call['response_bytes'] or received.parser_version != parser
+                    or received.body_sha256 != snapshot[field]):
+                raise WorkerError('unsafe_resume')
+
+
+def candidate_result_proof(service, registry, execution):
+    """Read committed candidate evidence after an uncertain local acknowledgement."""
+    if service.authority_id != registry.binding['worker_authority'] or service.path != registry.management.path.parent / 'worker.sqlite3':
+        raise WorkerError('authorization_scope')
+    with service.store.connect() as con:
+        row = con.execute('''SELECT r.authorization_id,p.binding_hash,s.checkpoint_json
+            FROM worker_runs r JOIN worker_provider_runs p ON p.run_id=r.id
+            JOIN worker_steps s ON s.run_id=r.id AND s.step_key=? WHERE r.id=?''', (SOURCE_PROOF, execution)).fetchone()
+    if not row:
+        return None
+    authorization = row['authorization_id']
+    if not authorization.startswith(PREFIX):
+        raise WorkerError('authorization_scope')
+    operation = authorization.removeprefix(PREFIX)
+    with registry.management.connect() as con:
+        decision, _ = _verified_decision(con, registry.management, KIND, operation, ACTION)
+    if (decision['candidate_writes'] is not True or decision['binding'] != registry.binding
+            or row['binding_hash'] != fingerprint(decision) or execution_id(service.authority_id, operation) != execution):
+        raise WorkerError('authorization_scope')
+    evidence = json.loads(row['checkpoint_json'])
+    snapshot, source = evidence['snapshot'], evidence['source_receipt']
+    try:
+        seal = ObservedStoreSeal(registry.binding, decision['candidate_scope']['target'])
+        receipt = CandidateStore(seal.candidate).receipt(execution)
+        if receipt is None:
+            return None
+        CandidateStore._matches(receipt, snapshot, source)
+    except (OSError, ValueError, sqlite3.Error):
+        raise WorkerError('unsafe_resume') from None
+    if (snapshot['rights_grant_revision'] != decision['rights_revision'] or not receipt['committed']
+            or receipt['dataset_id'] != decision['candidate_scope']['dataset_id']):
+        raise WorkerError('unsafe_resume')
+    return dict(candidate_receipt_id=receipt['receipt_id'], source_receipt_id=receipt['source_receipt_id'],
+        snapshot_id=receipt['snapshot_id'], candidate_transaction_committed=True,
+        committed_candidates=sum(receipt['quality'][key] for key in ('new','updated','conflict')))
 
 
 class WideProjectionRegistry:
@@ -179,7 +305,7 @@ class WideProjectionWorker:
             scope=dict(country_code='SG', region='Singapore', industries=list(self.industry_ids),
                        purposes=['registry_identity'], providers=['sg_acra']),
             schedule=dict(anchor_date=self.start.astimezone(timezone.utc).date(), timezone='Asia/Singapore'),
-            limits=dict(profile=MODE, max_requests=MAX_REQUESTS, max_records=min(1000, self.scope.maximum_matching_rows),
+            limits=dict(profile=MODE, max_requests=MAX_REQUESTS, max_records=self.scope.maximum_matching_rows,
                         max_bytes=self.scope.maximum_bytes + MAX_CONTROL_REQUESTS * MAX_CONTROL_BYTES, max_cost_usd=0),
             acra_wide_scope_sha256=self.decision['scope_sha256']))
 
@@ -346,6 +472,65 @@ class WideProjectionWorker:
         self._settle(context, usage, received, outcome='ok')
         return result, received
 
+    def _publish_candidates(self, context, projection, before, after, release_state, file_receipt, downloaded_at):
+        service = context.service
+        current, _ = require_decision(self.registry, self.scope, self.operation)
+        if current != self.decision or not current['candidate_writes']:
+            raise WorkerError('authorization_scope')
+        rights = _rights(self.registry, self.scope, current['rights_revision'])
+        if (projection.received_sha256, projection.received_bytes) != (file_receipt.body_sha256, file_receipt.body_bytes):
+            raise WorkerError('unsafe_resume')
+        dataset = self.scope.schema_profile.dataset
+        expiry = min(rights.deadlines(downloaded_at)['source_snapshot'],
+                     datetime.fromisoformat(current['candidate_scope']['content_until']))
+        with service.store.queue_write('checkpoint') as con:
+            run = service._checked(con, self.id, context.token)
+            calls = _settled_calls(con, self.id)
+            snapshot = WideProjectionSnapshot(snapshot_id=stable_id(MODE, self.id, calls[-2]['acra_call_id']),
+                dataset_id=dataset.dataset_id, shard=dataset.shard, batch_id=self.plan,
+                official_dataset_version=before['dataset_version'], last_updated_at=before['timestamps']['lastUpdatedAt'],
+                last_updated_utc=before['last_updated_utc'], metadata_before_sha256=before['raw_metadata_sha256'],
+                metadata_after_sha256=after['raw_metadata_sha256'], release_observation_sha256=before['release_observation_sha256'],
+                full_schema_sha256=before['full_source_schema_sha256'], projection_schema_sha256=before['projected_schema_sha256'],
+                csv_sha256=projection.received_sha256, csv_size_bytes=projection.received_bytes, downloaded_at=downloaded_at.isoformat(),
+                row_count=len(projection.rows), execution_id=self.id, operation_id=self.operation, plan_id=self.plan,
+                file_call_id=calls[-2]['acra_call_id'], usage_id=file_receipt.usage_id, owner_scope_sha256=current['scope_sha256'],
+                worker_scope_sha256=run['scope_hash'], rights_grant_revision=rights.revision_id,
+                evidence_expiry_at=expiry.isoformat()).model_dump(mode='json')
+            usage = [call['id'] for call in calls]
+            binding = fingerprint(dict(mode=MODE, snapshot=snapshot, usage=usage, decision=self.permission_version))
+            source = dict(snapshot_id=snapshot['snapshot_id'], binding_sha256=binding, execution_id=self.id,
+                source_provider='sg_acra', dataset_id=dataset.dataset_id, attribution='ACRA / data.gov.sg',
+                license_url=rights.rights.grant.license_url, usage_ids=usage, synthetic=False,
+                candidate_projection_sha256=fingerprint(projection.rows))
+            proof = dict(snapshot={**snapshot, 'binding_sha256':binding},
+                         source_receipt={**source, 'receipt_id':fingerprint(source)}, comparison=release_state)
+            con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
+                        (self.id, SOURCE_PROOF, json.dumps(proof, sort_keys=True)))
+        access = CollectionRightsAccess(self.registry)
+        seal = ObservedStoreSeal(self.registry.binding, current['candidate_scope']['target'])
+        store = CandidateStore(seal.candidate, clock=self.registry.clock, require_revision=access.require, observed_seal=seal)
+        try:
+            return store.accept_wide(context, self, projection.rows, proof)
+        except (sqlite3.Error, CandidateError, OSError):
+            raise WorkerError('unsafe_resume') from None
+
+    def _record_candidate_result(self, context, candidate, facts):
+        committed = sum(candidate['quality'][key] for key in ('new', 'updated', 'conflict'))
+        if not 0 <= committed <= candidate['candidate_count'] <= self.spec.limits.max_records:
+            raise WorkerError('unsafe_resume')
+        facts.update(candidate_receipt_id=candidate['receipt_id'], source_receipt_id=candidate['source_receipt_id'],
+                     snapshot_id=candidate['snapshot_id'], committed_candidates=committed, candidate_transaction_committed=True)
+        service = context.service
+        with service.store.queue_write('checkpoint') as con:
+            service._checked(con, self.id, context.token)
+            checkpoint = dict(receipt_id=candidate['receipt_id'], observed_count=committed)
+            con.execute('INSERT INTO worker_steps VALUES (?,?,?,?)',
+                        (self.id, CANDIDATE_PROOF, json.dumps(checkpoint, sort_keys=True), committed))
+            with service.store.queue_scope(con, 'request'):
+                con.execute('UPDATE worker_provider_runs SET result_json=? WHERE run_id=?',
+                            (json.dumps(facts, sort_keys=True), self.id))
+
     def execute(self, context):
         started = time.perf_counter()
         service = context.service
@@ -379,6 +564,7 @@ class WideProjectionWorker:
         else:
             return ResultEnvelope('waiting', 0, synthetic=False)
         projection, file_receipt = self._exchange(context, 'download_file', None, polled_url=poll_url)
+        downloaded_at = service.clock()
         after, _ = self._exchange(context, 'metadata', metadata)
         release_state = compare_observations(before, after)
         stable_release = release_state in {'identical', 'serialization_only'}
@@ -409,7 +595,8 @@ class WideProjectionWorker:
                      full_schema_sha256_after=after['full_source_schema_sha256'],
                      projected_schema_sha256_before=before['projected_schema_sha256'],
                      projected_schema_sha256_after=after['projected_schema_sha256'],
-                     source_completeness=projection.source_completeness, retained_rows=0, committed_candidates=0)
+                     source_completeness=projection.source_completeness, retained_rows=0, committed_candidates=0,
+                     candidate_transaction_committed=False)
         try:
             facts['worker_peak_rss_bytes'] = getattr(psutil.Process().memory_info(), 'peak_wset', None)
         except psutil.Error:
@@ -424,8 +611,12 @@ class WideProjectionWorker:
                 raise WorkerError('unsafe_resume')
         if not stable_release:
             raise WorkerError(release_state)
+        if self.decision['candidate_writes']:
+            candidate = self._publish_candidates(context, projection, before, after, release_state, file_receipt, downloaded_at)
+            facts['elapsed_seconds'] = round(time.perf_counter() - started, 3)
+            self._record_candidate_result(context, candidate, facts)
         status = 'partial' if projection.measurement_status == 'PARTIAL' else 'completed'
-        return ResultEnvelope(status, 0, synthetic=False)
+        return ResultEnvelope(status, facts['committed_candidates'], synthetic=False)
 
 
 def stage_wide_projection(service, registry, scope, operation):
@@ -438,7 +629,8 @@ def stage_wide_projection(service, registry, scope, operation):
     grant = AcraWideProjectionAuthorization(authorization_id=adapter.grant_id, authority_id=service.authority_id,
         scope_hash=scope_hash, valid_from=adapter.start, valid_until=adapter.end, version_policy='discover_then_lock',
         maximum_requests_per_day=adapter.quota.daily_attempts, license_version=adapter.permission_version,
-        actor=adapter.approver, reference='Native Owner ACRA wide transient processing measurement')
+        actor=adapter.approver, reference=('Native Owner ACRA wide candidate intake'
+            if adapter.decision['candidate_writes'] else 'Native Owner ACRA wide transient processing measurement'))
     with service.store.queue_write('collection') as con:
         now = service.clock()
         if (service._governed(con) or unfinished_execution(con)

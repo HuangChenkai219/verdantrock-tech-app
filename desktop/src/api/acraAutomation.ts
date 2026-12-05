@@ -41,7 +41,8 @@ export async function automationCommand(command:Command, operation_id=crypto.ran
   const response=await bridge.invoke("api_workspace",{request:{...command,operation_id}}) as
     {api_version:string; data:{state:string; error?:string; excluded?:Record<string,string>; records?:number|null; requests?:number|null;
       matches?:number|null; completeness?:string|null; entity_bytes?:number|null; elapsed_seconds?:number|null;
-      worker_peak_rss_bytes?:number|null; cost_microusd?:number|null}};
+      worker_peak_rss_bytes?:number|null; cost_microusd?:number|null; committed_candidates?:number|null;
+      candidate_receipt_id?:string|null}};
   if(response?.api_version!=="lead-http.v1"||!response.data)throw fault("contract_mismatch");
   return response.data;
 }

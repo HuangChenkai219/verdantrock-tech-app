@@ -266,6 +266,7 @@ def test_formal_worker_records_actual_range_before_persisting_isolated_projectio
     ('missing_field', 'parquet_required_columns', 'failed'),
     ('invalid_geo', 'geoparquet_metadata', 'failed'),
     ('unreviewed_metadata', 'parquet_unreviewed_metadata', 'blocked'),
+    ('excluded_statistics', 'parquet_excluded_statistics', 'blocked'),
 ])
 def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stores, monkeypatch, failure, code, status):
     from pathlib import Path
@@ -283,9 +284,13 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
         metadata[b'geo'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
     if failure == 'unreviewed_metadata':
         metadata[b'unreviewed'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
+    if failure == 'excluded_statistics':
+        row['emails'] = ['RESTRICTED_DIAGNOSTIC_FIXTURE']
     table = pa.Table.from_pylist([row]).replace_schema_metadata(metadata)
     sink = pa.BufferOutputStream()
-    pq.write_table(table, sink, write_statistics=False)
+    pq.write_table(table, sink, write_statistics=(
+        ['emails.list.element'] if failure == 'excluded_statistics' else False
+    ))
     body = sink.getvalue().to_pybytes()
     if failure == 'invalid_thrift':
         footer_size = struct.unpack('<I', body[-8:-4])[0]
@@ -300,7 +305,14 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
         steps = dict(con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?',(execution,)))
         assert [row[0] for row in con.execute('SELECT status FROM provider_usage WHERE run_id=?',(execution,))] == ['ok'] * 3
     assert len(sender.calls) == 3
-    assert 'places-footer' in steps and 'places-structure' not in steps
+    assert 'places-footer' in steps
+    if failure == 'excluded_statistics':
+        structure = json.loads(steps['places-structure'])
+        assert structure['excluded_statistics'] == 1
+        assert structure['missing_permitted_columns'] == []
+        assert 'emails' not in str(structure)
+    else:
+        assert 'places-structure' not in steps
     assert json.loads(steps['places-run-rejection']) == {
         'contract_version': 'source_response_rejection.v1', 'stage': 'schema', 'code': code,
     }

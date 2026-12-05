@@ -20,6 +20,7 @@ LEAD = 'formal_lead_admission'
 ADMIT = 'formal_lead_admitted'
 POLICY = 'formal_lead_destination_reviewed'
 PUBLIC_FIELDS = frozenset({'name', 'registration_id'})
+SEARCH_SCAN_LIMIT = 1000
 
 
 class DestinationReview(SafeModel):
@@ -46,9 +47,10 @@ class AdmissionEvidence(SafeModel):
 
 
 class FormalLeadService:
-    def __init__(self, management, source, *, verify_owner, clock=None, synthetic=False):
+    def __init__(self, management, source, *, verify_owner, clock=None, synthetic=False, source_many=None):
         self.management = management
         self.source = source
+        self.source_many = source_many
         self.verify_owner = verify_owner
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.synthetic = synthetic
@@ -111,8 +113,11 @@ class FormalLeadService:
         return ids
 
     def _evidence(self, enterprise_id):
+        return self._current_evidence(enterprise_id, lambda: self.source(enterprise_id))
+
+    def _current_evidence(self, enterprise_id, read):
         try:
-            value = self.source(enterprise_id)
+            value = read()
         except (ApiError, LeadError) as error:
             if error.code not in {'not_found', 'rights_denied', 'acra_candidate_unavailable'} and getattr(error, 'status', None) not in {403, 404}:
                 raise
@@ -125,6 +130,13 @@ class FormalLeadService:
                 evidence.synthetic != self.synthetic):
             return None
         return evidence
+
+    def _evidence_for_rows(self, rows):
+        ids = tuple(dict.fromkeys(row['value']['enterprise_id'] for row in rows))
+        if not ids or self.source_many is None:
+            return {identity: self._evidence(identity) for identity in ids}
+        observed = self.source_many(ids)
+        return {identity: self._current_evidence(identity, lambda: observed.get(identity)) for identity in ids}
 
     @staticmethod
     def _lead_id(enterprise_id):
@@ -224,11 +236,11 @@ class FormalLeadService:
                         prefills=dict(name=evidence.name,registration_id=evidence.uen),
                         provenance=dict(lead_id=lead_id,enterprise_id=enterprise_id,destination_reviews=selected))
 
-    def _view(self, con, principal, row):
+    def _view(self, con, principal, row, evidence, *, decision=None):
         lead_id = row['value']['lead_id']
         enterprise_id = row['value']['enterprise_id']
-        evidence = self._evidence(enterprise_id)
-        decision = self._decision(con, enterprise_id, evidence)
+        if decision is None:
+            decision = self._decision(con, enterprise_id, evidence)
         eligible = decision['eligible']
         crm = eligible and bool(self._grants(con,evidence.dataset_ids,'crm'))
         linked = self.crm_status(principal, lead_id) if self.crm_status and crm else None
@@ -244,7 +256,7 @@ class FormalLeadService:
             row = self._find(con,lead_id)
             if not row:
                 raise ApiError('not_found',404)
-            return self._view(con,principal,row)
+            return self._view(con,principal,row,self._evidence(row['value']['enterprise_id']))
 
     def workbench_counts(self, principal):
         """Count current business states within a bounded evidence recheck."""
@@ -255,17 +267,41 @@ class FormalLeadService:
                                   ORDER BY rowid DESC LIMIT ?''', (LEAD, int(self.synthetic), batch_size+1)).fetchall()
             if len(rows) > batch_size:
                 return dict(formal_leads=None,converted_leads=None,formal_counts_partial=True)
-            states = [self._view(con,principal,self.management._row(row))['state'] for row in rows]
+            rows = [self.management._row(row) for row in rows]
+            evidence = self._evidence_for_rows(rows)
+            states = [self._view(con,principal,row,evidence[row['value']['enterprise_id']])['state'] for row in rows]
         return dict(formal_leads=sum(state in {'prospect','converted'} for state in states),
                     converted_leads=states.count('converted') if self.crm_status else None,
                     formal_counts_partial=False)
 
     def list(self, principal, *, text='', offset=0, limit=50):
         self._scope(principal)
+        scope = " FROM objects WHERE kind=? AND json_extract(value,'$.synthetic')=?"
+        args = (LEAD, int(self.synthetic))
         with self.management.connect() as con:
-            rows = con.execute('SELECT * FROM objects WHERE kind=? ORDER BY rowid DESC LIMIT 1001',(LEAD,)).fetchall()
-            items = [self._view(con,principal,self.management._row(row)) for row in rows[:1000]
-                     if json.loads(row['value'])['synthetic'] == self.synthetic]
-        items = [row for row in items if not text or text.casefold() in (row['name'] or '').casefold()]
-        return dict(items=items[offset:offset+limit], total=len(items) if len(rows)<=1000 else None,
-                    next_offset=offset+limit if offset+limit<len(items) else None,partial=len(rows)>1000)
+            if not text:
+                total, = con.execute('SELECT count(*)' + scope, args).fetchone()
+                rows = [self.management._row(row) for row in con.execute(
+                    'SELECT *' + scope + ' ORDER BY rowid DESC LIMIT ? OFFSET ?', (*args, limit, offset))]
+                evidence = self._evidence_for_rows(rows)
+                items = [self._view(con,principal,row,evidence[row['value']['enterprise_id']]) for row in rows]
+                return dict(items=items,total=total,next_offset=offset+limit if offset+limit<total else None,partial=False)
+
+            rows = con.execute('SELECT *' + scope + ' ORDER BY rowid DESC LIMIT ?',
+                               (*args, SEARCH_SCAN_LIMIT+1)).fetchall()
+            partial = len(rows) > SEARCH_SCAN_LIMIT
+            rows = [self.management._row(row) for row in rows[:SEARCH_SCAN_LIMIT]]
+            evidence = self._evidence_for_rows(rows)
+            needle = text.casefold()
+            matches = []
+            for row in rows:
+                identity = row['value']['enterprise_id']
+                source = evidence[identity]
+                if source and needle in source.name.casefold():
+                    decision = self._decision(con, identity, source)
+                    if decision['eligible']:
+                        matches.append((row, source, decision))
+            end = offset + limit
+            items = [self._view(con,principal,row,source,decision=decision) for row, source, decision in matches[offset:end]]
+        return dict(items=items,total=None if partial else len(matches),next_offset=end if end<len(matches) else None,
+                    partial=partial)

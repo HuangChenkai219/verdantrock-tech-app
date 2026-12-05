@@ -137,3 +137,12 @@ class CollectionObservedSnapshot(ObservedSnapshot):
     batch_id: UUID
     code: str = Field(pattern=r'^[0-9]{5}$')
     side: Literal['primary', 'secondary']
+
+
+class WideProjectionSnapshot(ObservedSnapshot):
+    schema_revision: Literal['acra-collection-wide-csv-v1'] = 'acra-collection-wide-csv-v1'
+    dataset_id: str = Field(pattern=r'^d_[a-f0-9]{32}$')
+    shard: str
+    batch_id: UUID
+    csv_size_bytes: int = Field(gt=0, le=64 * 1024 * 1024)
+    row_count: int = Field(ge=0, le=5_000)

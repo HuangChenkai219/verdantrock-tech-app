@@ -34,4 +34,4 @@
 | DATA-EVOLUTION 共享存储演进、最小缓存与跨模块数据接口 | PostgreSQL迁移/独立模块接口与事件演进尚未实施；并非当前Windows开发前置；物理部署仍Undecided，不授权迁移或部署。 | 系统设置未来维护入口 架构能力无需为每个内部函数加按钮 | P3 / 架构演进按需独立批准 |
 | EXPORT-CLEANUP 孤立临时导出文件受限清理 | 现有导出会删除正常临时文件；Windows崩溃遗留文件没有后台清扫机制，不能通过清理授权/账本替代。 | 无员工业务页面 受控管理员维护/开发运维，无通用文件权限 | P2 / 开发运维加固；正式发行前评估 |
 | LEAD-FUSION 地图、登记及官网融合 | 从地图场所核实一项真实 Owner 企业关联，回执可查。官网字段只读投影开始核对独立的审计权利。真实官网采集及正式去向仍需适用权利。 | /leads/map /leads/map | P1 / OSS-01.5.5 |
-| LEAD-FORMAL-ADMISSION 正式销售线索准入 | 原 Owner P 去向及真实单条准入已提交，保留可重查回执。其他分片和自动准入独立验收。 | /leads/database?scope=formal /leads/database?scope=formal | P1 / OSS-01.5.5 |
+| LEAD-FORMAL-ADMISSION 正式销售线索准入 | 原 Owner P 去向及真实单条准入已提交，保留可重查回执。其他分片和自动准入独立验收。 正式线索分页只复核本页，搜索批量读取来源并再次校验展示权。 | /leads/database?scope=formal /leads/database?scope=formal | P1 / OSS-01.5.5 |

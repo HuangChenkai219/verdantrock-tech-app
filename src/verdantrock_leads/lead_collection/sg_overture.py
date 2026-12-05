@@ -320,7 +320,7 @@ def _regional_columns(reader, permission, *, receipt=None):
     if permission.regional_profile is not None:
         wanted=wanted-{'sources.list.element.record_id','sources.list.element.update_time'}
     selected={}
-    forbidden_statistics=0
+    excluded_statistics=0
     external_columns=0
     for index in range(reader.metadata.num_row_groups):
         group=reader.metadata.row_group(index)
@@ -330,15 +330,15 @@ def _regional_columns(reader, permission, *, receipt=None):
                 external_columns+=1
             if column.path_in_schema in wanted:
                 selected[column.path_in_schema]=column.physical_type
-            elif column.statistics is not None:
-                forbidden_statistics+=1
+            elif column.is_stats_set:
+                excluded_statistics+=1
     missing=sorted(REQUIRED_LEAVES-set(selected))
     if receipt is not None:
         receipt(dict(column_count=reader.metadata.num_columns,row_group_count=reader.metadata.num_row_groups,
                      permitted_physical_types=selected,missing_permitted_columns=missing,
-                     excluded_statistics=forbidden_statistics,external_columns=external_columns))
-    if forbidden_statistics:
-        raise LeadError('rights_denied')
+                     excluded_statistics=excluded_statistics,external_columns=external_columns))
+    if excluded_statistics:
+        raise PlacesSchemaError('parquet_excluded_statistics', code='rights_denied')
     if missing:
         raise PlacesSchemaError('parquet_required_leaves')
     if external_columns:

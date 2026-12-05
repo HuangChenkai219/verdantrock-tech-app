@@ -127,7 +127,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
         scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational)
     trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
-    formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner)
+    formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner,
+                               source_many=lambda entities:fusion(trusted_principal).sources(entities))
     install_formal_leads(app,require=require_owner,ok=ok,service=formal,allow_admission=operational,
         destinations=lambda:destination_catalog(candidate_stores.get('rights_registry') if candidate_stores else None,formal))
     if operational:

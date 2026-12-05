@@ -186,7 +186,7 @@ class FusionService:
         self.rules, self.website, self.clock = rules, website, clock
         self.admission_available = admission_available
 
-    def _read(self, *, map_detail=None):
+    def _read(self, *, map_detail=None, source_ids=None):
         now = self.clock()
         registrations, registry_partial = self.registry()
         map_unavailable = False
@@ -214,6 +214,8 @@ class FusionService:
         rows, trusted, claimed = [], {}, set()
         registry_suggestions = []
         for identity, observations in by_enterprise.items():
+            if source_ids is not None and identity not in source_ids:
+                continue
             observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
             reg = observations[0]
             suggestions = [x for place in maps.values() if (x:=_visible_match(reg,place)) is not None]
@@ -236,8 +238,8 @@ class FusionService:
             has_suggestion = any(x['level']!='conflict' for x in suggestions)
             status = ('conflict' if conflict or (suggestions and not has_suggestion) else 'consistent' if own_places
                       else 'pending_match' if has_suggestion else 'single_source')
-            row = self._registry_row(reg,observations,own_places,suggestions[:20],status,now)
-            rows.append(row)
+            if source_ids is None:
+                rows.append(self._registry_row(reg,observations,own_places,suggestions[:20],status,now))
             business_places = [place.id for place in own_places if place.provider=='overture' or (
                 modern_relations[place.id] and 'map_api:business_evidence' in place.permitted_destinations)]
             trusted[identity] = dict(enterprise_id=identity,country_code='SG',uen=reg.uen,name=reg.name,
@@ -245,10 +247,12 @@ class FusionService:
                 source_revision=fingerprint(dict(registry=[(x.case_id,x.revision,x.rights_revision,x.review_revision,x.status,x.expires_at.isoformat())
                     for x in observations], locations=sorted((p.id,p.source_version,(p.persistence or {}).get('policy_hash'),
                         sorted(modern_relations[p.id])) for p in own_places),commercial=sorted(business_places),
-                    rules=row['value']['ruleset'])),
+                    rules=self.rules.revision)),
                 identity_confirmed=reg.status=='evidence_usable',identity_conflict=status=='conflict',
                 commercial_relevance=bool(business_places and any(code in INDUSTRIES for code in reg.industries)),
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
+        if source_ids is not None:
+            return rows,trusted,None,None
         unclaimed = [place for place in maps.values() if place.id not in claimed]
         coincident = _coincident_places(unclaimed)
         for place in unclaimed:
@@ -355,5 +359,8 @@ class FusionService:
 
     def source(self, enterprise_id):
         """Trusted server projection for formal admission; never a public query."""
-        _,trusted,_,_=self._read()
-        return trusted.get(enterprise_id)
+        return self.sources((enterprise_id,)).get(enterprise_id)
+
+    def sources(self, enterprise_ids):
+        _,trusted,_,_=self._read(source_ids=frozenset(enterprise_ids))
+        return trusted

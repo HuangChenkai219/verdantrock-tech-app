@@ -3,6 +3,7 @@ from uuid import uuid4
 import pytest
 
 from test_acra_c_rights_revisions import registry, workspace
+from test_acra_c_observed_live_bridge import bridge
 from test_acra_wide_projection import scope
 
 
@@ -72,10 +73,11 @@ def test_native_cancel_keeps_wide_decision_and_ledger_empty(registry, monkeypatc
     monkeypatch.setattr(owner, 'require_existing', lambda _: employee)
     monkeypatch.setattr(native, 'idle_or_safe_start', lambda *_: nullcontext())
     monkeypatch.setattr(native.psutil, 'virtual_memory', lambda: SimpleNamespace(available=10**9))
+    monkeypatch.setattr(native.wide, 'candidate_target', lambda *_: None)
 
     def reject(_, message, title, flags):
-        assert 'B 分片' in message and '不入候选库' in message and '0/6' in message
-        assert title == 'ACRA · 九字段宽投影测量' and flags == 0x124
+        assert all(word in message for word in ('B 分片', '隔离候选库', '原 CSV、非命中行和隔离行不留存', '0/6'))
+        assert title == 'ACRA · B 分片宽投影候选采集' and flags == 0x124
         return 7
 
     assert native.native_wide_measurement(directory, {}, str(uuid4()), 'B', reject) == {'state': 'cancelled'}
@@ -86,8 +88,12 @@ def test_native_cancel_keeps_wide_decision_and_ledger_empty(registry, monkeypatc
         assert not con.execute('SELECT 1 FROM worker_runs').fetchone()
 
 
-@pytest.mark.parametrize(('interrupt','documented'), [(False, False), (True, False), (False, True)])
-def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(registry, scope, monkeypatch, interrupt, documented):
+@pytest.mark.parametrize(('interrupt','documented','writes'), [
+    (False, False, None), (True, False, None), (False, True, None),
+    (False, True, 'partial'), (False, True, 'zero'), (False, True, 'unstable'), (True, True, 'interrupted'),
+])
+def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(registry, scope, monkeypatch, request,
+                                                                           interrupt, documented, writes):
     from contextlib import contextmanager
     from datetime import timedelta
     from io import BytesIO
@@ -99,6 +105,8 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     from test_acra_collection import shard_fixture
     from test_acra_wide_projection import company, make_csv
     from dev_acra_wide_review import measurement_scope
+    from verdantrock_leads.api.auth import Principal
+    from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateStore
     from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
     from verdantrock_leads.worker import acra_wide_projection
     from verdantrock_leads.worker.collection_live import approve_collection_rights, collection_terms, pilot_datasets
@@ -111,6 +119,12 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     service = WorkerService.create(original.management.path.parent / 'worker.sqlite3', clock=lambda: clock[0])
     rights = RightsRegistry(original.management, {**original.binding, 'worker_authority': service.authority_id}, clock=service.clock)
     verify = lambda con: owner._current(con)
+    if writes:
+        service, _, target, rights, _, existing, *_ = request.getfixturevalue('bridge')
+        clock = [service.clock().replace(hour=12, minute=0, second=0, microsecond=0)]
+        service.clock = rights.clock = lambda: clock[0]
+        actor = Principal(employee_id=existing.employee, role='admin', countries=['SG'])
+        verify = lambda con: rights.management.get(actor.employee_id, con=con)
     if documented:
         scope = scope.model_copy(update={'schema_profile': measurement_scope('B').schema_profile})
         datasets = [scope.schema_profile.dataset]
@@ -121,7 +135,16 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     operation = str(uuid4())
     with pytest.raises(WorkerError, match='authorization_missing'):
         acra_wide_projection.stage_wide_projection(service, rights, scope, operation)
-    acra_wide_projection.review(rights, actor, operation, scope, verify_owner=verify)
+    candidate_deadline = None
+    if writes:
+        with pytest.raises(WorkerError, match='source_rights'):
+            acra_wide_projection.review(rights, actor, operation, scope, verify_owner=verify, candidate_writes=True)
+        dataset = scope.schema_profile.dataset
+        candidate_deadline = clock[0] + timedelta(days=1)
+        approve_collection_rights(rights, actor, str(uuid4()), collection_terms(), datasets, verify_owner=verify,
+            standing_scope=True, queries_by_dataset={dataset.dataset_id:scope.queries})
+    acra_wide_projection.review(rights, actor, operation, scope, verify_owner=verify, candidate_writes=bool(writes),
+                               candidate_content_deadline=candidate_deadline)
 
     metadata = shard_fixture(scope.schema_profile.dataset, variation=not documented)[1]
     if documented:
@@ -129,14 +152,19 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         for name in scope.schema_profile.columns:
             fields[name]['dataType'] = {'uen': 'Text (UEN)', 'registration_incorporation_date': 'Date (YYYY-MM-DD)'}.get(name, 'Text')
     document = json.dumps(metadata).encode()
+    if writes == 'unstable':
+        metadata['data']['lastUpdatedAt'] = '2026-02-02T01:00:00.000Z'
+    after_document = json.dumps(metadata).encode()
     match = company()
     match[6] = 'Manufacture of ready-mix concrete'
     match[8] = 'Production of pre-cast components'
     rows = [match, company(2, primary='41001', secondary='N.A.')]
-    if documented:
+    if documented and writes != 'zero':
         discarded = company(3, primary='23951', secondary='N.A.')
         discarded[8] = 'UNVERIFIED SECONDARY DESCRIPTION'
         rows.append(discarded)
+    if writes == 'zero':
+        rows = rows[1:]
     raw = make_csv(scope, *rows)
     private_url = 'https://data.gov.sg/file.csv?temporary=sensitive-fixture'
     fixtures = iter([
@@ -144,7 +172,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         (201, 'application/json', b'{"code":0,"data":{"message":"started"}}'),
         (201, 'application/json', json.dumps({'code':0,'data':{'status':'SUCCESS','url':private_url}}).encode()),
         (200, 'text/csv', raw),
-        (200, 'application/json', document),
+        (200, 'application/json', after_document),
     ])
     sent = []
 
@@ -186,6 +214,32 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert facts is None
         assert any(json.loads(row[0])['body_state'] == 'incomplete' for row in checkpoints)
         assert last_error == 'response_read'
+    elif writes:
+        assert len(sent) == 5 and not run['external_pending'], run
+        assert [tuple(row) for row in calls] == [('ok', 1)] * 5
+        result = json.loads(facts)
+        reopened = CandidateStore(target.path, require_revision=lambda revision: rights.for_dataset(scope.schema_profile.dataset).require(revision).revision_id)
+        receipt = reopened.receipt(execution)
+        if writes == 'unstable':
+            assert result['release_state'] != 'identical'
+            assert receipt is None and not result['candidate_transaction_committed']
+            assert acra_wide_projection.candidate_result_proof(service, rights, execution) is None
+        else:
+            expected = int(writes == 'partial')
+            assert run['status'] == ('partial' if expected else 'completed'), run
+            assert result['candidate_receipt_id'] == receipt['receipt_id']
+            assert result['committed_candidates'] == receipt['candidate_count'] == expected
+            assert service.effects(execution) == expected
+            assert result['source_completeness'] == 'UNKNOWN' and result['candidate_transaction_committed']
+            assert not receipt['raw_file_retained']
+            assert len(reopened.list(shard='B', code='43904')['items']) == expected
+            assert receipt['source_receipt_id'] == result['source_receipt_id']
+            assert receipt['retention']['candidate'].startswith(candidate_deadline.date().isoformat())
+            original_time = clock[0]
+            clock[0] += timedelta(minutes=30)
+            facts_after_expiry = acra_wide_projection.candidate_result_proof(service, rights, execution)
+            assert facts_after_expiry == {key:result[key] for key in facts_after_expiry}
+            clock[0] = original_time
     else:
         assert len(sent) == 5 and run['status'] == ('partial' if documented else 'completed') and not run['external_pending'], last_error
         assert [tuple(row) for row in calls] == [('ok', 1)] * 5
@@ -212,6 +266,9 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
 
         proof, original_owner = preview_closure(rights, service, execution)
         assert original_owner == actor.employee_id and proof['requests'] == 4 and proof['outcome'] == 'UNKNOWN'
+        if writes:
+            assert CandidateStore(target.path).receipt(execution) is None
+            assert acra_wide_projection.candidate_result_proof(service, rights, execution) is None
         closure_id = str(uuid4())
         with pytest.raises(WorkerError, match='revision_conflict'):
             close_unresolved(rights, service, actor, closure_id, execution, '0' * 64, verify_owner=verify)

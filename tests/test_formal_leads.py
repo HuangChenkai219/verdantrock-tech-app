@@ -113,6 +113,46 @@ def test_revocation_expiry_and_material_change_remove_destination_access(workflo
     assert crm.customers(employee,country_code='SG')['total']==0
 
 
+def test_formal_pages_recheck_only_visible_rows_and_batch_name_search(workflow):
+    employee,entity,now,first,formal,review,*_=workflow
+    second_uen = '202600002B'
+    second_entity = stable_id('registered_entity','SG-ACRA',second_uen)
+    second = dict(first,enterprise_id=second_entity,uen=second_uen,name='Fixture Precast Pte Ltd')
+    observations = {entity:first,second_entity:second}
+    formal.source = observations.get
+    formal.review_destination(employee,key(),review.model_copy(update={'crm_fields':['name','registration_id']}))
+    first_lead = admit(formal,employee,entity)['id']
+    second_lead = admit(formal,employee,second_entity)['id']
+
+    source_reads, crm_reads = [], []
+
+    def load(entities):
+        source_reads.append(entities)
+        return observations
+
+    def linked(_, lead_id):
+        crm_reads.append(lead_id)
+        return None
+
+    formal.source_many, formal.crm_status = load, linked
+    first_page = formal.list(employee,limit=1)
+    assert first_page['total'] == 2 and first_page['next_offset'] == 1
+    assert first_page['items'][0]['id'] == second_lead
+    assert source_reads == [(second_entity,)] and crm_reads == [second_lead]
+    second_page = formal.list(employee,offset=1,limit=1)
+    assert second_page['next_offset'] is None and second_page['items'][0]['id'] == first_lead
+
+    results = formal.list(employee,text='CONCRETE')
+    assert results['total'] == 1 and results['items'][0]['id'] == first_lead
+    assert source_reads[-1] == (second_entity,entity)
+    assert crm_reads == [second_lead,first_lead,first_lead]
+
+    now[0] = review.expires_at
+    assert formal.list(employee,text='CONCRETE')['items'] == []
+    assert formal.list(employee,offset=1,limit=1)['items'][0]['name'] is None
+    assert crm_reads == [second_lead,first_lead,first_lead]
+
+
 def test_admission_and_conversion_rollback_before_commit(workflow):
     employee,entity,_,_,formal,review,crm,*_=workflow
     formal.review_destination(employee,key(),review.model_copy(update={'crm_fields':['name','registration_id']}))

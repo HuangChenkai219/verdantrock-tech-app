@@ -157,20 +157,59 @@ def test_host_keeps_legacy_identity_and_uses_one_key_per_utc_slot(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
     import dev_acra_automation as host
 
-    def connect():
-        return nullcontext(SimpleNamespace(execute=lambda *_: SimpleNamespace(fetchone=lambda: (1,))))
-
     old = AcraAutomationSchedule(enabled=True)
     current = AcraAutomationSchedule(enabled=True, local_times=['08:00', '13:30'])
+    original = stable_id('acra-standing-daily','workspace','daily:2026-11-29')
+
+    def connect():
+        return nullcontext(SimpleNamespace(execute=lambda *_: SimpleNamespace(fetchall=lambda: [(original,)])))
+
     registry = SimpleNamespace(binding={'workspace_id':'workspace'}, management=SimpleNamespace(connect=connect))
     monkeypatch.setattr(host, '_batch', lambda *_: ({'delegation':{'schedule_revision':'legacy'}},'owner'))
     monkeypatch.setattr(host, '_verified_decision', lambda *_: ({'settings':old.model_dump()},'owner'))
-    original = UUID(stable_id('acra-standing-daily','workspace','daily:2026-11-29'))
-    assert host._schedule_operation(registry,current,at(29)) == original
-    extra = host._schedule_operation(registry,current,at(29,5,30))
-    assert extra != original
+    first_due = evaluate_schedule(current, now=at(29), next_run_at=None).due_at
+    assert host._schedule_operation(registry, first_due) == UUID(original)
+    extra_due = evaluate_schedule(current, now=at(29,5,30), next_run_at=None).due_at
+    extra = host._schedule_operation(registry, extra_due)
+    assert extra != UUID(original)
     switched_timezone = AcraAutomationSchedule(enabled=True,timezone='UTC',local_time='05:30')
-    assert host._schedule_operation(registry,switched_timezone,at(29,5,30)) == extra
+    switched_due = evaluate_schedule(switched_timezone, now=at(29,5,30), next_run_at=None).due_at
+    assert host._schedule_operation(registry, switched_due) == extra
+
+
+@pytest.mark.parametrize(('old', 'new', 'due', 'legacy_day', 'reused'), [
+    (AcraAutomationSchedule(enabled=True, local_time='00:30'),
+     AcraAutomationSchedule(enabled=True, timezone='UTC', local_time='16:30'),
+     at(28, 16, 30), '2026-11-29', True),
+    (AcraAutomationSchedule(enabled=True, timezone='America/New_York', local_time='01:30'),
+     AcraAutomationSchedule(enabled=True, timezone='UTC', local_time='06:30'),
+     at(1, 6, 30), '2026-11-01', False),
+])
+def test_host_matches_legacy_occurrences_by_utc_instant(monkeypatch, old, new, due, legacy_day, reused):
+    from contextlib import closing, nullcontext
+    from pathlib import Path
+    import sqlite3
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    from verdantrock_leads.lead_collection.contracts import stable_id
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    legacy = stable_id('acra-standing-daily', 'workspace', f'daily:{legacy_day}')
+    utc_slot = stable_id('acra-standing-daily', 'workspace', f'utc:{due.isoformat()}')
+    monkeypatch.setattr(host, '_batch', lambda *_: ({'delegation': {'schedule_revision': 'legacy'}}, 'owner'))
+    monkeypatch.setattr(host, '_verified_decision', lambda *_: ({'settings': old.model_dump()}, 'owner'))
+
+    with closing(sqlite3.connect(':memory:')) as con:
+        con.execute('CREATE TABLE objects(kind TEXT, natural_key TEXT)')
+        con.execute('INSERT INTO objects VALUES (?,?)', (host.PLAN_KIND, legacy))
+        registry = SimpleNamespace(binding={'workspace_id': 'workspace'},
+                                   management=SimpleNamespace(connect=lambda: nullcontext(con)))
+        new_due = evaluate_schedule(new, now=due, next_run_at=None).due_at
+        assert new_due == due
+        assert host._schedule_operation(registry, new_due) == UUID(legacy if reused else utc_slot)
 
 
 def test_host_resumes_only_bound_unexpired_batch_after_dispatch_grace(monkeypatch):

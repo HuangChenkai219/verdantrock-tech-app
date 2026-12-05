@@ -223,7 +223,63 @@ class CandidateStore:
             candidate_count=len(rows), received_at=timestamp(now), committed=True, retention=retention)
         return self._commit_observations(context, record, rows, track_matches=True, stage_duplicates=False)
 
-    def _commit_observations(self, context, record, rows, *, track_matches, stage_duplicates=True):
+    def accept_wide(self, context, flow, rows, evidence):
+        """Write matching corporate observations with the directed wide execution's proof."""
+        from ...lead_collection.contracts import fingerprint
+        from ...worker.acra_wide_projection import MODE as WIDE_MODE, _rights, require_decision, verify_candidate_proof
+        from ...worker.contracts import WorkerError
+        from .wide_projection import LOCAL_LIVE_COMPANIES
+
+        def verify_authority():
+            decision, actor = require_decision(flow.registry, flow.scope, flow.operation)
+            if decision != flow.decision or actor != flow.approver or not decision['candidate_writes']:
+                raise WorkerError('authorization_scope')
+            return _rights(flow.registry, flow.scope, decision['rights_revision'])
+
+        revision = verify_authority()
+        verify_candidate_proof(context, evidence, rows)
+        snapshot, source = evidence['snapshot'], evidence['source_receipt']
+        dataset = flow.scope.schema_profile.dataset
+        binding = flow.registry.binding
+        matched = {(query.side, query.code) for query in flow.scope.queries}
+        permitted = all(set(row) == set(COLUMNS) and all(row[field] == value for field, value in LOCAL_LIVE_COMPANIES.items())
+            and any((side, row[f'{side}_ssic_code']) in matched for side in ('primary', 'secondary')) for row in rows)
+        unsigned = {key: item for key, item in snapshot.items() if key != 'binding_sha256'}
+        if (not permitted or len({row['uen'] for row in rows}) != len(rows)
+                or str(self.path) != binding['candidate'] or self.installed() != binding['candidate_authority']
+                or context.service.authority_id != binding['worker_authority']
+                or snapshot['execution_id'] != context.execution_id or snapshot['operation_id'] != flow.operation
+                or snapshot['dataset_id'] != dataset.dataset_id or snapshot['rights_grant_revision'] != revision.revision_id
+                or snapshot['owner_scope_sha256'] != flow.decision['scope_sha256']
+                or source['receipt_id'] != fingerprint({key: item for key, item in source.items() if key != 'receipt_id'})
+                or source['snapshot_id'] != snapshot['snapshot_id'] or source['binding_sha256'] != snapshot['binding_sha256']
+                or snapshot['binding_sha256'] != fingerprint(dict(mode=WIDE_MODE, snapshot=unsigned,
+                    usage=source['usage_ids'], decision=fingerprint(flow.decision)))):
+            raise CandidateError('candidate_evidence_mismatch')
+        self._check_revision(revision.revision_id)
+        original = self.receipt(context.execution_id)
+        if original:
+            self._matches(original, snapshot, source)
+            return original
+        now = context.service.clock()
+        deadlines = revision.deadlines(datetime.fromisoformat(snapshot['downloaded_at']))
+        ceiling = datetime.fromisoformat(flow.decision['candidate_scope']['content_until'])
+        retention = {key: timestamp(min(ceiling, value) if key != 'audit' else value) for key, value in deadlines.items()}
+        if retention['source_snapshot'] != timestamp(datetime.fromisoformat(snapshot['evidence_expiry_at'])):
+            raise CandidateError('candidate_retention_invalid')
+        if min(retention.values()) <= timestamp(now):
+            raise CandidateError('candidate_expired', 410)
+        record = {key: snapshot[key] for key in ('execution_id','operation_id','snapshot_id','binding_sha256',
+            'dataset_id','shard','batch_id','file_call_id','usage_id','rights_grant_revision','owner_scope_sha256',
+            'worker_scope_sha256','full_schema_sha256','csv_sha256','version_confidence')}
+        record.update(source_receipt_id=source['receipt_id'], candidate_count=len(rows), received_at=timestamp(now),
+            committed=True, retention=retention, industry_queries=flow.decision['candidate_scope']['queries'],
+            source_url=f'https://data.gov.sg/datasets/{dataset.dataset_id}/view',
+            licence_url=revision.rights.grant.license_url, raw_file_retained=False)
+        return self._commit_observations(context, record, rows, track_matches=True, stage_duplicates=False,
+                                         verify_scope=verify_authority)
+
+    def _commit_observations(self, context, record, rows, *, track_matches, stage_duplicates=True, verify_scope=None):
         """Commit a validated source projection with the existing worker-first lock order."""
         from ...worker.contracts import WorkerError
 
@@ -247,7 +303,8 @@ class CandidateStore:
                 if self.installed(target)!=authority:raise WorkerError('unsafe_resume')
                 matches={}
                 if track_matches:
-                    matches = {row['uen']: self._observe_match(target,row,record,same_rights=not stage_duplicates) for row in rows}
+                    matches = {row['uen']: self._observe_match(target,row,record,same_rights=not stage_duplicates)
+                               for row in rows}
                     record['quality'] = dict(new=sum(v=='new' for v in matches.values()),
                                              duplicate=sum(v=='duplicate' for v in matches.values()),
                                              conflict=sum(v=='conflict' for v in matches.values()),
@@ -260,6 +317,8 @@ class CandidateStore:
                     if stage_duplicates or match!='duplicate':
                         self._stage(target,record,row,match)
                 service._checked(worker,execution,context.token)
+                if verify_scope:
+                    verify_scope()
                 self._check_revision(record['rights_grant_revision'])
                 if timestamp(service.clock())>=min(record['retention'].values()):raise CandidateError('candidate_expired',410)
         return self.receipt(execution)
@@ -279,15 +338,21 @@ class CandidateStore:
             JOIN acra_c_candidate_receipts r ON r.execution_id=c.execution_id
             WHERE c.candidate_id=? AND c.content_expires_at>?
             ORDER BY c.received_at DESC,c.id""",(candidate[0],receipt['received_at']))
+        wide=bool(receipt.get('industry_queries'))
+        cross_source_conflict=False
         for row in prior:
-            if same_rights and row[1]!=receipt['rights_grant_revision']:
+            same_revision=row[1]==receipt['rights_grant_revision']
+            if same_rights and not same_revision and not wide:
                 continue
             try:
                 self._check_revision(row[1])
             except CandidateError:
                 continue
-            return 'duplicate' if json.loads(row[0])==fields else 'conflict'
-        return 'new_observation'
+            identical=json.loads(row[0])==fields
+            if same_revision or not same_rights:
+                return 'duplicate' if identical else 'conflict'
+            cross_source_conflict |= not identical
+        return 'conflict' if cross_source_conflict else 'new_observation'
 
     def _stage(self, con, receipt, fields, match=None):
         at=receipt['received_at']; uen=fields['uen']
@@ -367,7 +432,12 @@ class CandidateStore:
             where.append("coalesce(json_extract(r.body,'$.shard'),'C')=?");args.append(shard)
         if batch_id:where.append("json_extract(r.body,'$.batch_id')=?");args.append(batch_id)
         if code:
-            where.append("coalesce(json_extract(r.body,'$.code'),'23951')=?");args.append(code)
+            where.append("""(json_type(r.body,'$.industry_queries') IS NULL AND coalesce(json_extract(r.body,'$.code'),'23951')=?
+                OR EXISTS (SELECT 1 FROM json_each(r.body,'$.industry_queries') match
+                    WHERE json_extract(match.value,'$.code') = ? AND CASE json_extract(match.value,'$.side')
+                        WHEN 'primary' THEN json_extract(o.dto_json,'$.primary_ssic_code')
+                        WHEN 'secondary' THEN json_extract(o.dto_json,'$.secondary_ssic_code') END = ?))""")
+            args.extend([code, code, code])
         if uen:where.append("json_extract(o.dto_json,'$.uen')=?");args.append(uen)
         with self.connect() as con:
             rows=con.execute("""SELECT c.id,c.received_at,c.content_expires_at,q.status,o.dto_json,

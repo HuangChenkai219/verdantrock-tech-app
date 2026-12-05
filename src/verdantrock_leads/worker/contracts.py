@@ -92,6 +92,7 @@ class AcraWideProjectionLimits(PlanLimits):
     profile: Literal['acra_nine_column_measurement_v1'] = 'acra_nine_column_measurement_v1'
     max_requests: Literal[6] = 6
     max_bytes: int = Field(ge=1, le=64 * 1024**2 + 5 * 65_536)
+    max_records: int = Field(ge=1, le=5_000)
     max_cost_usd: Literal[0] = 0
 
 

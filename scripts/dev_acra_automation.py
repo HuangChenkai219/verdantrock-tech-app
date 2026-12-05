@@ -1,5 +1,5 @@
 """Unified DEV_LOCAL host for scoped collection automation."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from threading import Event, Thread
 from uuid import UUID
 
@@ -212,24 +212,26 @@ def native_action(directory,connection,args,dialog):
     return dict(state='revoked' if result['revoked'] else 'approved')
 
 
-def _schedule_operation(registry, settings, due_at):
-    daily,_ = occurrence_keys(settings, due_at)
+def _schedule_operation(registry, due_at):
+    utc_slot = due_at.astimezone(timezone.utc)
     workspace = registry.binding['workspace_id']
-    legacy = stable_id('acra-standing-daily',workspace,daily)
+    # An original schedule may have assigned this instant to a different local day.
+    utc_day = utc_slot.date()
+    legacy_keys = tuple(stable_id('acra-standing-daily', workspace,
+                                  f'daily:{utc_day + timedelta(days=offset)}') for offset in (-1, 0, 1))
     with registry.management.connect() as con:
-        row = con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',(PLAN_KIND,legacy)).fetchone()
-        if row:
+        rows = con.execute('SELECT natural_key FROM objects WHERE kind=? AND natural_key IN (?,?,?)',
+                           (PLAN_KIND, *legacy_keys)).fetchall()
+        for (legacy,) in rows:
             draft,_ = _batch(con,registry,legacy)
             previous, _ = _verified_decision(con,registry.management,CONFIG_KIND,
                 draft['delegation']['schedule_revision'],CONFIG_ACTION)
             old = AcraAutomationSchedule.model_validate(previous['settings'])
-            # A persisted legacy day key is already consumed at its original
-            # wall time, even when the current configuration adds other slots.
-            old_day, old_slot = occurrence_keys(old,due_at)
-            if old_day == daily and old_slot.rsplit('/',1)[-1] in old.schedule_times:
+            old_day, _ = occurrence_keys(old, utc_slot)
+            if (legacy == stable_id('acra-standing-daily', workspace, old_day)
+                    and evaluate_schedule(old, now=utc_slot, next_run_at=None).due_at == utc_slot):
                 return UUID(legacy)
-    utc_slot = due_at.astimezone(timezone.utc).isoformat()
-    return UUID(stable_id('acra-standing-daily',workspace,'utc:' + utc_slot))
+    return UUID(stable_id('acra-standing-daily', workspace, 'utc:' + utc_slot.isoformat()))
 
 
 def scheduled_tick(directory,connection,*,resume_manual=False,allow_dispatch=None):
@@ -271,7 +273,7 @@ def scheduled_tick(directory,connection,*,resume_manual=False,allow_dispatch=Non
             elif progress['state'] in {'waiting_budget','paused','pausing','stopping','needs_reconciliation'}:
                 return
     if operation is None and due.due_at:
-        operation=_schedule_operation(registry,settings,due.due_at)
+        operation=_schedule_operation(registry,due.due_at)
     if operation is not None:
         _start(directory,connection,operation,settings.shards,grant['scope']['max_records'],mode='schedule',
                settings_revision=config['revision'],queries=settings.industry_queries,allow_dispatch=allow_dispatch)
