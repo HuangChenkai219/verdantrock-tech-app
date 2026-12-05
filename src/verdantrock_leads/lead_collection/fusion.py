@@ -181,23 +181,36 @@ def _place_ref(place):
 
 class FusionService:
     def __init__(self, *, registry, maps, rules, relationships=lambda:(), website=lambda _:(),
-                 admission_available=lambda _:False, clock=lambda:datetime.now(timezone.utc)):
+                 admission_available=lambda _:False, clock=lambda:datetime.now(timezone.utc), registry_lookup=None):
         self.registry, self.maps, self.relationships = registry, maps, relationships
         self.rules, self.website, self.clock = rules, website, clock
         self.admission_available = admission_available
+        self.registry_lookup = registry_lookup
 
     def _read(self, *, map_detail=None, source_ids=None):
         now = self.clock()
-        registrations, registry_partial = self.registry()
         map_unavailable = False
         try:
             locations, map_partial = self.maps()
             links = tuple(self.relationships())
         except LeadError:
             locations, map_partial, links, map_unavailable = (), True, (), True
-        registrations = tuple(registrations)
+        if source_ids is not None and self.registry_lookup is not None:
+            registrations, registry_partial = self.registry_lookup(enterprise_ids=source_ids,
+                case_ids={link['candidate_id'] for link in links if link['status']=='confirmed'})
+        else:
+            page, registry_partial = self.registry()
+            page = tuple(page)
+            registry_partial = registry_partial or len(page)>OBSERVATION_CAP
+            registrations = page[:OBSERVATION_CAP]
+            if self.registry_lookup is not None:
+                case_ids = {link['candidate_id'] for link in links if link['status']=='confirmed'}
+                case_ids.difference_update(row.case_id for row in registrations)
+                if map_detail or case_ids:
+                    relevant, _ = self.registry_lookup(enterprise_ids={map_detail} if map_detail else (), case_ids=case_ids)
+                    registrations = (*registrations, *relevant)
         locations = tuple(locations)
-        regs = {r.case_id:r for r in registrations[:OBSERVATION_CAP]
+        regs = {r.case_id:r for r in registrations
                 if valid_uen(r.uen) and r.uen == r.uen.upper() and r.observed_at <= now < r.expires_at}
         maps = {p.id:p for raw in locations[:OBSERVATION_CAP] if (p:=permitted_place(raw)) is not None}
         by_enterprise = defaultdict(list)
@@ -362,5 +375,8 @@ class FusionService:
         return self.sources((enterprise_id,)).get(enterprise_id)
 
     def sources(self, enterprise_ids):
-        _,trusted,_,_=self._read(source_ids=frozenset(enterprise_ids))
+        identities = frozenset(enterprise_ids)
+        if not identities:
+            return {}
+        _,trusted,_,_=self._read(source_ids=identities)
         return trusted

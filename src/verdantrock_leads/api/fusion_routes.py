@@ -13,7 +13,7 @@ from ..b2b_sources.acra.isolated_candidates import CandidateError
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import LeadQuery
 from ..lead_collection.errors import LeadError, safe_boundary
-from ..lead_collection.fusion import FusionQuery, FusionService, LocationPrecision, MatchStatus, Mode, RegistryObservation
+from ..lead_collection.fusion import OBSERVATION_CAP, FusionQuery, FusionService, LocationPrecision, MatchStatus, Mode, RegistryObservation
 from ..lead_collection.fusion_scoring import load_rules
 from .auth import ApiError
 from .contracts import Envelope
@@ -37,36 +37,24 @@ class FusionRelationshipCommand(SafeModel):
         return self
 
 
-def candidate_observations(store, config_dir):
+def candidate_observations(store, config_dir, *, enterprise_ids=(), case_ids=()):
     if store is None:
         return (), False
     catalog = {row.shard:row.dataset_id for row in load_catalog(config_dir).datasets}
     result = []
-    offset = 0
-    for _ in range(2):
-        page = store.list(shard=None,offset=offset,limit=100)
-        for item in page['items']:
-            try:
-                detail = store.detail(item['id'],include_rights_revision=True)
-            except CandidateError as error:
-                if error.code in {'candidate_expired','candidate_not_found','acra_candidate_rights_unverified'}:
-                    continue
-                raise
-            evidence, receipt = detail['evidence'], detail['candidate_receipt']
-            fields = detail['fields']
-            dataset = catalog[item['shard']]
-            if (not evidence or not receipt or not receipt['committed'] or
-                evidence['source_url'] != f'https://data.gov.sg/datasets/{dataset}/view'):
-                continue
-            result.append(RegistryObservation(case_id=item['id'],uen=fields['uen'],name=fields['entity_name'],
-                industries=tuple(code for code in (fields['primary_ssic_code'],fields['secondary_ssic_code']) if code),
-                observed_at=datetime.fromisoformat(item['received_at']),expires_at=datetime.fromisoformat(detail['content_expires_at']),
-                revision=evidence['snapshot_id'],status=detail['status'],dataset_id=dataset,
-                rights_revision=detail['rights_revision'],review_revision=detail['revision']))
-        offset = page['next_offset']
-        if offset is None:
-            break
-    return result, offset is not None
+    rows, partial = store.fusion_observations(limit=None if enterprise_ids or case_ids else OBSERVATION_CAP,
+        enterprise_ids=enterprise_ids,case_ids=case_ids)
+    for item in rows:
+        fields = item['fields']
+        dataset = catalog[item['shard']]
+        if item['source_url'] != f'https://data.gov.sg/datasets/{dataset}/view':
+            continue
+        result.append(RegistryObservation(case_id=item['id'],uen=fields['uen'],name=fields['entity_name'],
+            industries=tuple(code for code in (fields['primary_ssic_code'],fields['secondary_ssic_code']) if code),
+            observed_at=datetime.fromisoformat(item['received_at']),expires_at=datetime.fromisoformat(item['content_expires_at']),
+            revision=item['snapshot_id'],status=item['status'],dataset_id=dataset,
+            rights_revision=item['rights_revision'],review_revision=item['revision']))
+    return result, partial
 
 
 @safe_boundary
@@ -97,9 +85,9 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
     def service(principal):
         if 'SG' not in principal.countries or principal.role == 'sales':
             raise ApiError('scope_forbidden',403)
-        def registry():
-            return candidate_observations(candidate_store(principal),config_dir)
-        return FusionService(registry=registry,maps=lambda:map_observations(leads),
+        def registry(**scope):
+            return candidate_observations(candidate_store(principal),config_dir,**scope)
+        return FusionService(registry=registry,registry_lookup=registry,maps=lambda:map_observations(leads),
             relationships=leads.relationships if leads else lambda:(),
             rules=scoring.current_rules() if scoring else load_rules(config_dir),website=website_evidence)
 
@@ -122,7 +110,7 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
         return RelationshipService(leads)
 
     def relationship_sources(principal,candidate_id,place_id):
-        registrations,_=candidate_observations(candidate_store(principal),config_dir)
+        registrations,_=candidate_observations(candidate_store(principal),config_dir,case_ids={candidate_id})
         observation=next((row for row in registrations if row.case_id==candidate_id),None)
         if observation is None:
             raise LeadError('not_found')

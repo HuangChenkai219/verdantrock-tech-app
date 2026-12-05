@@ -3737,9 +3737,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_wide_b_v3_retest/transport_category",
           "value": "read_timeout"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_wide_b_candidate_commit/candidate_receipt_committed",
+          "value": true
         }
       ],
-      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。",
+      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。 B 宽投影完成五次真实请求和前后版本核验，提交 574 条隔离候选并重启读回。源完整性未知。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -3901,9 +3906,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_product_delivery/scheduler_legacy_utc_occurrence_identity_verified",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_wide_b_candidate_commit/candidate_receipt_committed",
+          "value": true
         }
       ],
-      "issue": "A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。",
+      "issue": "A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。 B 的九字段宽投影实际候选事务已单独验证，行业真实覆盖仍为 4/27。",
       "priority": "P2",
       "task": "采集/规划/补全后续独立子任务"
     },
@@ -8407,9 +8417,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/business/confirmed_relationship_owner_receipt_persisted",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_wide_b_candidate_commit/persisted_readback/native_workbench_after_restart_and_refresh",
+          "value": true
         }
       ],
-      "issue": "从地图场所核实一项真实 Owner 企业关联，回执可查。官网字段只读投影开始核对独立的审计权利。真实官网采集及正式去向仍需适用权利。",
+      "issue": "从地图场所核实一项真实 Owner 企业关联，回执可查。官网字段只读投影开始核对独立的审计权利。真实官网采集及正式去向仍需适用权利。 批量导入后按企业身份读取来源及已确认关系，重启后原正式线索和客户仍可读。",
       "priority": "P1",
       "task": "OSS-01.5.5"
     },
@@ -8463,9 +8478,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_product_delivery/formal_lead_page_current_rights_verified",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_wide_b_candidate_commit/persisted_readback/native_workbench_after_restart_and_refresh",
+          "value": true
         }
       ],
-      "issue": "原 Owner P 去向及真实单条准入已提交，保留可重查回执。其他分片和自动准入独立验收。 正式线索分页只复核本页，搜索批量读取来源并再次校验展示权。",
+      "issue": "原 Owner P 去向及真实单条准入已提交，保留可重查回执。其他分片和自动准入独立验收。 正式线索分页只复核本页，搜索批量读取来源并再次校验展示权。 B 宽投影候选增量后，原正式线索和 CRM 转换继续可读。",
       "priority": "P1",
       "task": "OSS-01.5.5"
     }
@@ -28638,7 +28658,7 @@
         "ACRA-BATCH",
         "HOME-SUMMARY"
       ],
-      "signature": "031e2360c8a05fae60f11bb72becd0117a27acaba6bebe342c70f9b5e7f7137b",
+      "signature": "0d3efd79db3dc493ee25651f134d573f4cd9c29f8624c174442a23f11951e925",
       "note": "Exact duplicates with the same rights preserve the original candidate review and the new run receipt."
     },
     "scripts/dev_acra_c_review.py": {
@@ -28892,7 +28912,7 @@
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "53349ad3bbcddbc91e9d0e25d3857b25b3e5e52d0be13c82fc514ffe228bd091",
+      "signature": "58cad9ca653e417a1f1516781e95c309b554b893c04cc89b0a8d4f355c3d8a65",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/enrichment/fusion.py": {
@@ -28917,7 +28937,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "1ecc1ba46f3ac11c54080b8b5a2f896bd2e7b228f75354e16fd373103a881805",
+      "signature": "89644afca8edb5e7f2ae236cba00445a347731f04da4d24dbe4144635b5bba97",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -33217,14 +33237,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "ac201433006ff9487c921bd85c8fd323b925591b5ec25a3fa8df5ea956f4c9b8",
+      "signature": "57513f85ae018a3a266245a38b3a214f7486efa5e54dd175cc2f9fcff63d6fdc",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "c1e79f009a72bffaa42800b5b23f1dee8d55719ec0b03563571188c9abed1bd3",
+      "signature": "0abe16a6c459baacf86612b268c330b7ed0064b32a7e08679722ba3b06ef0fef",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

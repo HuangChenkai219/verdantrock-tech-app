@@ -115,7 +115,10 @@ class CandidateStore:
             with self.connect() as connection:return self.receipt(execution_id,con=connection)
         row=con.execute('SELECT body FROM acra_c_candidate_receipts WHERE execution_id=?',(execution_id,)).fetchone()
         if not row:return None
-        receipt=json.loads(row[0])
+        return self._decode_receipt(execution_id, row[0])
+
+    def _decode_receipt(self, execution_id, body):
+        receipt=json.loads(body)
         if receipt['execution_id']!=execution_id or self._receipt_id(receipt)!=receipt['receipt_id']:
             raise CandidateError('candidate_receipt_unknown')
         return receipt
@@ -458,6 +461,52 @@ class CandidateStore:
                          |dict(name=f['entity_name'],uen=f['uen'],ssic=f['primary_ssic_code']))
         self._recheck_visible_revisions(rights,legacy)
         return dict(items=items,next_offset=offset+limit if len(rows)>limit else None)
+
+    def fusion_observations(self, *, limit, enterprise_ids=(), case_ids=()):
+        """Read registration evidence with one rights snapshot and a final recheck."""
+        where, args, rights, legacy = self._visible_cases()
+        selections = []
+        if enterprise_ids:
+            selections.append("acra_enterprise_id(a.uen) IN (SELECT value FROM json_each(?))")
+            args.append(json_text(sorted(enterprise_ids)))
+        if case_ids:
+            selections.append("c.id IN (SELECT value FROM json_each(?))")
+            args.append(json_text(sorted(case_ids)))
+        if selections:
+            where.append('('+' OR '.join(selections)+')')
+        elif limit is None:
+            return [], False
+        with self.connect() as con:
+            if enterprise_ids:
+                con.create_function('acra_enterprise_id', 1,
+                    lambda uen:stable_id('registered_entity','SG-ACRA',uen), deterministic=True)
+            rows = con.execute("""SELECT c.id,c.execution_id,c.received_at,c.content_expires_at,c.revision,
+                   q.status,o.dto_json,r.body AS receipt_body
+                   FROM acra_c_candidate_cases c JOIN review_queue q ON q.id=c.id
+                   JOIN acra_candidates a ON a.id=c.candidate_id
+                   JOIN acra_observations o ON o.id=c.observation_id
+                   JOIN acra_c_candidate_receipts r ON r.execution_id=c.execution_id
+                   WHERE """+' AND '.join(where)+' ORDER BY c.received_at DESC,c.id LIMIT ?',
+                   (*args, -1 if limit is None else limit+1)).fetchall()
+        receipts, result = {}, []
+        now = timestamp(self.clock())
+        for row in rows[:limit]:
+            execution = row['execution_id']
+            if execution not in receipts:
+                receipt = self._decode_receipt(execution, row['receipt_body'])
+                if self.require_revision and self.admitted_revisions is None:
+                    self._check_revision(receipt['rights_grant_revision'])
+                receipts[execution] = receipt
+            receipt = receipts[execution]
+            if (not receipt['committed'] or min(row['content_expires_at'], receipt['retention']['source_snapshot'],
+                    receipt['retention']['candidate_receipt']) <= now):
+                continue
+            result.append(dict(id=row['id'], received_at=row['received_at'], content_expires_at=row['content_expires_at'],
+                revision=row['revision'], status=row['status'], fields=json.loads(row['dto_json']),
+                shard=receipt.get('shard','C'), source_url=receipt.get('source_url'), snapshot_id=receipt['snapshot_id'],
+                rights_revision=receipt['rights_grant_revision']))
+        self._recheck_visible_revisions(rights,legacy)
+        return result, limit is not None and len(rows)>limit
 
     def _case(self, con, identity):
         self._check_revision()

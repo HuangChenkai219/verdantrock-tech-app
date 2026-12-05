@@ -113,6 +113,29 @@ def received(observed):
     return e,store,store.list()['items'][0]['id']
 
 
+def test_fusion_targeted_read_keeps_old_review_and_rechecks_rights(received):
+    from pathlib import Path
+    from verdantrock_leads.api.fusion_routes import candidate_observations
+
+    e, store, case = received
+    config = Path(__file__).resolve().parents[1] / 'config'
+    receipt = store.receipt(e['run']['execution_id'])
+    revisions = {receipt['rights_grant_revision']}
+    store.admitted_revisions = lambda: set(revisions)
+    review = store.review(case, 'owner', str(uuid4()), '0', 'evidence_usable', 'fixture', authorized=True)
+    original, = candidate_observations(store, config)[0]
+    fields = store.detail(case)['fields']
+    later = dict(receipt, received_at=(e['now'][0] + timedelta(seconds=1)).isoformat(timespec='microseconds'))
+    with store.connect(write=True) as con:
+        for number in range(201):
+            store._stage(con, later, dict(fields, uen=f'2027{number:05d}A'))
+    assert case not in {row.case_id for row in candidate_observations(store, config)[0]}
+    rows, partial = candidate_observations(store, config, enterprise_ids={original.enterprise_id})
+    assert not partial and rows == [original] and rows[0].review_revision == review['revision']
+    revisions.clear()
+    assert not candidate_observations(store, config, enterprise_ids={original.enterprise_id})[0]
+
+
 def test_review_replay_conflict_reverse_and_no_promotion(received):
     e,store,case=received
     with pytest.raises(CandidateError,match='acra_review_forbidden'):

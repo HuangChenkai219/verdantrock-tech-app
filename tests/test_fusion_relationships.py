@@ -112,7 +112,11 @@ def test_http_requires_owner_cas_and_recoverable_operation(setup,monkeypatch):
     candidate,place_id=str(uuid4()),str(uuid4())
     observation=replace(observation,case_id=candidate)
     location=location.model_copy(update={'id':place_id})
-    monkeypatch.setattr(fusion_routes,'candidate_observations',lambda *_:((observation,),False))
+    def scoped_registration(_store, _config, *, case_ids):
+        assert case_ids == {candidate}
+        return (observation,), False
+
+    monkeypatch.setattr(fusion_routes,'candidate_observations',scoped_registration)
     rel.app.detail=lambda _:location
     app=FastAPI()
     app.state.settings=SimpleNamespace()
