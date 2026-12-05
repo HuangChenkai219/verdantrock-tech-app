@@ -17,6 +17,10 @@
 
 # 功能覆盖与持续同步约定
 
+## 产品介绍维护
+
+根目录 [README.md](README.md) 面向首次了解软件的读者，介绍绿磐科技内部使用场景、各模块的实际能力和当前可用范围。完成重要产品功能后同步更新受影响章节，以实际业务运行及验收证据区分已可用、部分可用和暂未开放。全球设计范围与已验证地区分别说明。历史阶段、开发与构建说明、工程诊断和验收记录维护在现有项目文档。使用截图前核对展示权限，去除客户、员工、内部业务数据、凭据和本机路径，仅引用现有文档素材目录内适合公开的版本。
+
 所有正式任务结束前，遵循 [统一验收报告规范](docs/acceptance/README.md)，自动按任务系列优先、业务模块其次选择已有分类，在 `docs/acceptance/<分类>/{TASK_ID}_ACCEPTANCE_REPORT.md` 保存唯一正式正文，并更新 [统一索引](docs/acceptance/INDEX.md)。用 `./.venv/Scripts/python.exe -B tools/doc_archive/archive.py path TASK_ID --module MODULE` 确认路径，维护catalog.json后运行同一工具的index命令。聊天不能替代报告；PASS、FAIL、BLOCKED、NOT RUN如实记录，保留首次失败及独立复测。Git 检查点按本文件的阶段版本管理规则执行。DOC-ARCHIVE-01负责人已精确批准136份历史报告单份迁移，旧路径／SHA通过 `docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json` 与 `tools/doc_archive/relocate.py verify` 只读核验；旧保护基线不改，不把文档迁移证明用于业务、数据库或身份授权。负责人追加要求所有项目MD验收报告（含完整历史MD快照）只能在docs/acceptance内，当前总迁移138份；覆盖检查已加check-location硬门禁，目录外正式报告即失败。负责人进一步要求任务报告及配套MD（TASK/M/D实施、测试、审计、计划等）也集中，已追加迁移174份，总计312份旧文件位置；49份README/指令/许可证/现用契约规范不是任务报告，原位保留，见归档计划。feature_coverage只把动态MD输出到acceptance/platform/generated，CSV/JSON源位置不变；共同门禁同时执行task_documents.py check。以后不创建永久重复正文；未获准迁移的受保护报告暂由索引指原件，不强行移动。
 
 遵循 [单人开发与 Windows 运行政策](docs/development/WINDOWS_DEVELOPMENT_POLICY.md)。双击统一启动器进入 `DEV_LOCAL_NORMAL`，`safe-start` 用于安全诊断，`worker-enabled` 用于隔离合成测试。使用同一个受绑定的本机 Owner，Mock 身份限合成环境。

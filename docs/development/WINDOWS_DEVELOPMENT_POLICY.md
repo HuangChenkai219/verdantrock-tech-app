@@ -15,6 +15,8 @@
 
 ## Windows 启动与构建
 
+桌面开发定位与环境说明见[桌面开发说明](../../desktop/README.md)。命令入口及在用参数见[命令行映射](../acceptance/platform/generated/CLI_MAP.md)，历史线索采集、来源试运行及操作手册由[正式验收索引](../acceptance/INDEX.md)导航。旧根 README 含历史 PowerShell 示例和旧入口说明，可在其产品化改版前的 Git 版本追溯。真实操作以当前本机策略、来源权利和已批准执行范围为准。
+
 日常只使用一个 DEV_LOCAL 主窗口。系统设置 → 线索采集提供来源权利与执行范围审阅，原生确认由 Windows 提供。历史 `launch-d*.ps1` 等脚本用于追溯或专项隔离验收。活动 EXE 由现有配置的路径与 SHA256 决定。新版通过安全启动验证后切换，上一版及其配置快照作为回退依据。
 
 双击 `desktop/scripts/launch-windows-dev.cmd`。启动器验证项目 Python、开发 EXE 的 SHA256、所属工作区和监听进程，再检查本机 API、lead/Worker 契约和 DEV_LOCAL Owner 管理会话。可见桌面窗口出现后结束启动检查。最后一次启动记录位于 `data/test_tmp/windows-dev-launch.json`，所属 API 和 Worker 日志继续由原工作区管理器保存。关闭窗口后后台可复用。仅调试后台时运行 `./.venv/Scripts/python.exe -I -X utf8 scripts/windows_dev.py --prepare-only`。
