@@ -3712,9 +3712,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/acra_b_real_wide_projection/owner_decision_persisted",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-05_batch_architecture/wide_counter_conservation_verified",
+          "value": true
         }
       ],
-      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。",
+      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -4090,9 +4095,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/overture_third_real_range_run/state_after_owner_closure",
           "value": "closed_unresolved"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-05_batch_architecture/overture_tests_passed",
+          "value": 46
         }
       ],
-      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程。首次真实接收已保守终结并保留 UNKNOWN。独立复测的 10 次请求已结算，完整页脚指纹已留存，Schema 验证后续仍待解决，真实地点未入库。 第三次真实接收在最后页脚分段收到 HTTP 前断连，保守终结并保留 UNKNOWN 原预留及原诊断。",
+      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程。首次真实接收已保守终结并保留 UNKNOWN。独立复测的 10 次请求已结算，完整页脚指纹已留存，Schema 验证后续仍待解决，真实地点未入库。 第三次真实接收在最后页脚分段收到 HTTP 前断连，保守终结并保留 UNKNOWN 原预留及原诊断。 已对获准相邻列按单次接收上限拆分并验证计量。真实地点仍待验收。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration"
     },
@@ -4188,8 +4198,14 @@
       "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
       "production": "not_authorized",
       "e2e": "not_verified",
-      "evidence": [],
-      "issue": "D5四来源配置卡不等于b2b供应商catalog评分/预检API；完整能力继续登记缺口。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-05_batch_architecture/bca_request_budget",
+          "value": 0
+        }
+      ],
+      "issue": "D5四来源配置卡不等于b2b供应商catalog评分/预检API；完整能力继续登记缺口。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 新加坡 BCA 承包商目录进入只读批准前审阅，零调用预算。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -7919,9 +7935,14 @@
           "path": "desktop/evidence/d24/e2e.json",
           "pointer": "/checks/synthetic_source_only",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-05_batch_architecture/scheduler_and_admission_tests_passed",
+          "value": 38
         }
       ],
-      "issue": "当前为明确synthetic的离线委托；生产员工/真实来源常设RightsGrant不在此发放。原生签发与拒绝已验证，撤销/过期/并发/预算由后端定向测试，未独立原生逐分支取证。单人开发政策记录真实来源常设授权设计，未变更执行权限。 D24：短期零额度fixture委托实际可执行，真实来源遭拒。真实采集、生产权限及D25故障复验不在本轮。 OWNER-DEV-BOOTSTRAP：日常入口自然到期后续发SG/MY零网络fixture委托，不覆盖撤销或历史任务绑定；Owner通过现有API创建和控制合成任务的隔离回归通过。 关窗前后派发校验已加权威窗口/后台检查；真实多来源联合执行及登录恢复仍待验收。",
+      "issue": "当前为明确synthetic的离线委托；生产员工/真实来源常设RightsGrant不在此发放。原生签发与拒绝已验证，撤销/过期/并发/预算由后端定向测试，未独立原生逐分支取证。单人开发政策记录真实来源常设授权设计，未变更执行权限。 D24：短期零额度fixture委托实际可执行，真实来源遭拒。真实采集、生产权限及D25故障复验不在本轮。 OWNER-DEV-BOOTSTRAP：日常入口自然到期后续发SG/MY零网络fixture委托，不覆盖撤销或历史任务绑定；Owner通过现有API创建和控制合成任务的隔离回归通过。 关窗前后派发校验已加权威窗口/后台检查；真实多来源联合执行及登录恢复仍待验收。 已验证窗口关闭或授权变化时，刚持久化的子任务保留在队列，后续沿用原执行 ID。",
       "priority": "P1",
       "task": "D18已实现离线范围；真实来源常设准入后续独立审阅"
     },
@@ -22384,7 +22405,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "ac66ade6954aaa115506a3ca15360e13ae6fe11fa47017e73c3e6711524cc2a1",
+      "signature": "fa87015e26aa982deecc76b0794711dbc1e809d36f28c487d27bebb5130fa373",
       "note": "Complete bounded pinned file capture; legacy early header checks and authorization unchanged."
     },
     "src/verdantrock_leads/b2b_sources/acra/metadata_diagnostic.py": {
@@ -22451,7 +22472,7 @@
         "ACRA-BATCH",
         "SOURCE-ACRA"
       ],
-      "signature": "2e6cc612378372b56d1ad9143d16f68073913f8ac7ff4d345dccb8b25a4b70d8",
+      "signature": "1711b962a2f84e1f7f0c4ac6f3d6ab7ae5ea25f1abb772363ace909544a1aa16",
       "note": "Explicit observed phase admission for the scoped ACRA C origin. Strict path unchanged."
     },
     "src/verdantrock_leads/b2b_sources/adapter.py": {
@@ -23057,9 +23078,10 @@
     },
     "src/verdantrock_leads/multi_source/overture_controlled/parquet.py": {
       "features": [
-        "OVERTURE-ADMISSION"
+        "OVERTURE-ADMISSION",
+        "SOURCE-OVERTURE"
       ],
-      "signature": "75188cf38f88dfafefa7480a84bf6dadd3d3f15704429ef6e25dc327e88388d9",
+      "signature": "7464b7da211b88b7b6e654634102d86e14d02a79038fd004695f173c700ded79",
       "note": "Fetch only selected physical intervals and prune groups only on bounds evidence."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/release_discovery.py": {
@@ -24750,9 +24772,10 @@
     },
     "scripts/task5_1_catalog.py": {
       "features": [
-        "COVERAGE-GOVERNANCE"
+        "COVERAGE-GOVERNANCE",
+        "SOURCE-CATALOG"
       ],
-      "signature": "39cd61189180aad61f16f05df06fbe650a167ae31a7409c365b15449d728f810",
+      "signature": "c337c93eb8c7b68361d89c92cdbbe489915b65c22739ecff3a0470e393df5fcd",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "scripts/task5_1_reports.py": {
@@ -24969,9 +24992,10 @@
     },
     "config/b2b_providers.yaml": {
       "features": [
-        "COVERAGE-GOVERNANCE"
+        "COVERAGE-GOVERNANCE",
+        "SOURCE-CATALOG"
       ],
-      "signature": "93be36c228c53baddb9b24d0edc7885fadbd08fd6631c2625e06b2b73df29cc3",
+      "signature": "d7b7e241af9eced6ae3966f4092d3b4fe36ec1a061834b88f07222887792a4d1",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "config/countries.yaml": {
@@ -28107,7 +28131,7 @@
         "SOURCE-CN",
         "SOURCE-COMMERCIAL"
       ],
-      "signature": "25d5c578678b2adc85cc1ef44fb0aa380276bd59512e6a05b626370bdbb4ea6f",
+      "signature": "52be7e78365256ea7c73e6e3209a48566778755b25065f2b051f04aaad2ab272",
       "note": "评审候选，应用额度为零，Router 未装配。"
     },
     "desktop/src/api/StandingGrantPanel.tsx": {
@@ -28600,7 +28624,7 @@
         "ACRA-BATCH"
       ],
       "note": "ACRA C RETEST records only source line, field shape and fixed screening classification.",
-      "signature": "72bba418e763ee1113dda71a2800e0ec166ad9fc154a98ce88e8c914cf3a5707"
+      "signature": "aa467286c6ee94155da1ed8b57ad6c5e7321eefe50306778d7bc0ff19ef9bc58"
     },
     "src/verdantrock_leads/b2b_sources/acra/rights_revisions.py": {
       "features": [
@@ -28687,9 +28711,10 @@
     },
     "scripts/dev_acra_collection.py": {
       "features": [
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "05a50acb161dd6edd305191ab859bee93766b189ef9831d87091a740324de37c",
+      "signature": "876e5137f1966187a33742c08baebafebd4b1026eee72fad42449331af9d82f5",
       "note": "Native Owner-bound A/Others pilot; fixed scope and canonical accounting."
     },
     "src/verdantrock_leads/worker/collection_live.py": {
@@ -28997,7 +29022,7 @@
       "features": [
         "SOURCE-ACRA"
       ],
-      "signature": "50f80dea7193efd62f118ae96a64bb85ae65c19c9b20930d21d9572b28ab97bb",
+      "signature": "e31534852a0d8dce9918009eaf6545d41f1f1d47251bd028ffffb6cc0a722c56",
       "note": "Fixed corporate wire scope preview and bounded streaming industry union with immutable body check."
     },
     "scripts/dev_sg_overture_review.py": {
@@ -29019,7 +29044,7 @@
         "SOURCE-ACRA"
       ],
       "note": "一次性测量，底层账本和已接收响应留证，无正式写入。",
-      "signature": "d4c21c7ffc39e9a3cfd2fb92c617ed04aead1557c776b053d310c59365444f6a"
+      "signature": "08667b19a96202791e5318763f3c0269c089dfb230509880c0ec93afe8109707"
     },
     "src/verdantrock_leads/worker/overture_range.py": {
       "features": [
@@ -29047,7 +29072,7 @@
         "SOURCE-ACRA"
       ],
       "note": "Conservatively reconcile only the original incomplete wide-file execution.",
-      "signature": "713ef89748c444d44217ea2fc7a6077268baf98395a0c69e15d2cbc6cafda745"
+      "signature": "40612f6aab755484773837f61dad01f58515308efbabead16ad5cf85fbf5ac85"
     }
   },
   "requirements": {
@@ -33151,14 +33176,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "e6c3da886b6c0c1ff447448140b83552f8b2e0c119e243b069357c22135a081c",
+      "signature": "92c9bcb0490bfed8f796fa7d3093745f07511be153e41d4480ab3b01e94befb1",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "b19a0ded241461c49550154e02c354bc88fe241abcb2a2c684402ff9b12c45c2",
+      "signature": "629a16ec8c53ad5aedaf878669b8427c805e02b7b516e2bebaa9c4f7e40f18a6",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

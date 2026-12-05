@@ -126,6 +126,42 @@ def test_worker_large_footer_is_partitioned_and_fingerprinted_as_one_body():
     assert fingerprints == [hashlib.sha256(footer).hexdigest()]
 
 
+def test_worker_splits_approved_adjacent_columns_that_exceed_response_cap():
+    from types import SimpleNamespace
+    from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile
+
+    body = parquet_bytes(contacts=True, statistics=False)
+    asset = {'url': 'https://fixture.invalid/asset.parquet', 'size': len(body), 'etag': '"fixture-etag"'}
+    group = pq.ParquetFile(io.BytesIO(body)).metadata.row_group(0)
+    columns = [group.column(index) for index in range(group.num_columns)]
+    selected = [column for column in columns if not column.path_in_schema.startswith('phones.')]
+    expected_bytes = set()
+    for column in selected:
+        start = min(column.data_page_offset, column.dictionary_page_offset)
+        expected_bytes.update(range(start, start + column.total_compressed_size))
+    cap = 512
+    requests = []
+
+    def receive(operation, url, *, byte_range, asset):
+        assert operation == 'range' and url == asset['url'] and asset['etag'] == '"fixture-etag"'
+        start, end = byte_range
+        assert end - start + 1 <= cap
+        requests.append(byte_range)
+        return body[start:end + 1]
+
+    campaign = SimpleNamespace(snapshot=lambda: {'state': {'footer_policy': 'checkpoint_before_decode'}},
+                               caps=SimpleNamespace(max_response_bytes=cap), checkpoint_footer=lambda _sha: None)
+    reader = RangeFile(SimpleNamespace(campaign=campaign, worker_bound=True, get=receive), asset)
+    request_count = len(requests)
+    reader.select_group(pq.ParquetFile(io.BytesIO(body)).metadata, 0, 1024**2, 1,
+                        physical_columns={column.path_in_schema for column in selected})
+    requests = requests[request_count:]
+    transferred = [index for start, end in requests for index in range(start, end + 1)]
+    assert len(expected_bytes) > cap and len(requests) > 1
+    assert len(set(transferred)) == len(transferred)
+    assert set(transferred) == expected_bytes
+
+
 def test_bad_etag_or_footer_hash_stops_and_does_not_fallback(tmp_path):
     from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile
     c,asset,h,sender=prepared(tmp_path,parquet_bytes())

@@ -193,3 +193,27 @@ Overture 第三次执行和 ACRA 原宽投影已分别由原 Owner 在统一主�
 R9 统一原生客户端通过现有入口启动并重开，沿用原 Owner，保留指纹已核对的 R8。正常模式补齐工作台及采集总览只读统计。分片权利扫描的重复 Management 连接合并为一次只读事务，继续核对授权版本及到期。重启后两次本机接口均返回 HTTP 200，耗时 1.030 和 1.099 秒。原生工作台及总览显示 5 条可见登记候选、2 项待复核观察、1 条正式线索、1 条已转客户线索，原 CRM 关联及回执独立读回成功。总览实时显示 ACRA 当日 UTC 已用 4/30，余 26，及采集历史和异常。跨候选明细、研发和个人通知仍有未装配接口，均按未知或接口不可用显示。
 
 R9 原生构建及 Rust 56 项验证通过。工作台定向 Python 9 项、Node 9 项及后续事务性能与撤权回归 4 项分别通过。较宽的历史试点验证中有 3 项 ACRA 精确夹具进入待对账，在未修改的 `aebde0a` 源码及隔离迁移下重现相同 3 项断言失败。联合多来源运行、登录启动、真实跨日与后台恢复、更多企业官网及合法导出仍待验收。本期状态为 **BLOCKED**。
+
+## 2026-12-05 批量异常隔离与来源续验
+
+从本地及远程 `61ce04a` 接管。在 2026-12-05 UTC 的只读账本检查中，ACRA 和 Overture 当日请求均为 0，没有在途外部请求，Windows 登录启动仍未登记。前一 UTC 日的 ACRA 12/30 和 Overture 24 次预留仅为历史快照。现有正式线索、CRM 客户、Owner 及权益继续沿用。
+
+### ACRA 批量处理与 SSIC
+
+第三次 B 测量的脱敏记录确认 `primary_ssic_description` 被 `activity_description_conflict` 拒绝。原宽投影授权只允许本机临时处理、脱敏指标及指纹，完整指纹未附原文，因此实际值、来源分类版本及冲突成因仍未知。使用 SingStat 官方 SSIC 2025 的 `56111 Restaurants` 构造隔离样例，复现非目标主行业的合法称谓被通用行业词表误判，导致只有次行业命中的记录终止整批。该样例仅证明此类误判可发生。[SingStat 分类与版本对应表](https://www.singstat.gov.sg/standard-classifications/national-classifications/singapore-standard-industrial-classification-ssic) · [SSIC 2025 正式分类表第 60 页](https://www.singstat.gov.sg/-/media/files/standards_and_classifications/industrial_classification/ssic2025report.pdf#page=66)
+
+正式文档化宽投影把字段权利筛查和目标行业描述语义核验分开。命中行的主次描述及企业名称仍检查联系方式、地址、身份和第三方内容；只有配置命中侧参与行业语义匹配。命中侧描述冲突与已核实的次行业缺码带描述均按原记录整体隔离，只留脱敏原因与计数。相同 UEN 的一致观察计为重复；相互矛盾的 UEN、未获准内容、错误投影、文件校验和发布漂移继续阻断。原精确 CSV 的筛查不变。回执记录所使用的 SSIC 参考版及规则版本，与来源描述、来源版本和独立经营证据分别解释。
+
+已验证扫描总数等于非目标行、隔离行、一致重复行及有效唯一命中之和。记录分主次唯一命中数、待复核数及隔离原因。完整指纹先于解析，版本证据通过后形成验收统计，宽投影测量没有业务写入权限。新审阅绑定宽投影解析器版本；旧捕获的内部离线回放需显式选择、先核对完整长度及指纹，再进入新版解析器。该入口只接收由授权调用方打开的流。本轮用合成文件验证一致指纹回放与篡改拒绝，真实 B 文件没有合法持久回放材料。本轮宽投影及授权 26 项，原精确内容筛查及权利验证相关 35 项分别通过。全分片候选入库及重启读回仍待实际授权，行业真实事务维持 4/27。
+
+### Overture 与行业目录
+
+Overture 在 Worker 内将超过单次响应上限的获准相邻列拆分并逐请求计量，仍由 PyArrow 解码，保留强 ETag、区间和未知请求保护。46 项隔离回归通过。官方 Python 客户端和 DuckDB HTTPFS 可作为工具对照，直连目前不具备项目的逐请求权限及账本钩子。现有授权只允许暂存原始分段于内存；历史摘要可核验账本，无法跨执行复用原字节。历史 Schema 失败的具体原因未证实，真实地点未入库。[Overture Python 客户端](https://docs.overturemaps.org/getting-data/overturemaps-py/) · [DuckDB HTTPFS](https://duckdb.org/docs/1.5/core_extensions/httpfs/https) · [PyArrow ParquetFile](https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html)
+
+BCA 注册承包商作为独立专业行业目录加入只读审阅，拟准入字段为 UEN、工作类别、等级和有效期，保持禁用及零调用。注册工作类别不等同于企业 SSIC、实际场所或官网。供应商和目录 27 项、禁用目录 1 项隔离验证通过。没有获得目标企业官网自动采集再留存的适用依据，应用内官网补全未执行。[BCA 官方目录](https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view) · [新加坡开放数据许可](https://data.gov.sg/open-data-licence) · [BCA 注册制度](https://www1.bca.gov.sg/growth-and-transformation/procurement/registration-of-built-environment-firms/contractors-registration-system-crs/)
+
+### 精确采集回归与调度保护
+
+在合成传输中重现历史三项精确试点失败。计划保存的 JSON 按键排序，读回后的字段映射仍相等，发送时的列顺序却漂移，触发受控传输拒绝并进入待对账。修复从已有版本契约按固定列顺序生成请求，同时使锁定计划保存同一请求顺序，原 Owner、字段映射、筛选和预算检查保持有效。精确试点 12 项通过，包含原三项断言。相邻版本绑定、执行器和计量回归 43 项通过。
+
+调度宿主完成子任务持久化后，在 Worker 领取前再检查窗口及获准调度边界。关窗或配置在该窗口改变时，保留原子任务的队列及执行 ID，由之后的合法派发继续。隔离测试覆盖这段竞态。本轮无新的联合外部执行、跨日续接、后台或 Windows 登录实测。跨候选明细、正式线索自动准入、历次评分快照、合法导出及更多真实融合仍待验证，继续 **BLOCKED**。

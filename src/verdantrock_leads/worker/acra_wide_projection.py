@@ -163,7 +163,10 @@ class WideProjectionWorker:
         self.permission_version = fingerprint(self.decision)
         self.start, self.end = (datetime.fromisoformat(self.decision[key]) for key in ('issued_at', 'valid_until'))
         self.quota = AcraCQuota(self.decision['daily_requests'])
-        self.ssic_rules = rules(load_batch_config(CONFIG))
+        classification = load_batch_config(CONFIG)
+        self.ssic_rules = rules(classification)
+        self.ssic_reference_version = classification.ssic_version
+        self.ssic_rule_version = classification.rule_version
         self.industry_ids = tuple(dict.fromkeys(
             self.ssic_rules[query.code].industry if query.code in self.ssic_rules else EXTRA_INDUSTRY_IDS[query.code]
             for query in self.scope.queries))
@@ -390,6 +393,14 @@ class WideProjectionWorker:
         facts = dict(execution_id=self.id, dataset_id=self.scope.schema_profile.dataset_id,
                      authorization_scope_sha256=self.decision['scope_sha256'], http_fingerprint=file_receipt.model_dump(mode='json'),
                      release_state=release_state, records_scanned=projection.scanned_rows,
+                     non_target_rows=projection.non_target_rows, duplicate_rows=projection.duplicate_rows,
+                     quarantined_rows=sum(projection.excluded_rows_by_reason.values()),
+                     review_required_rows=projection.review_required_rows,
+                     primary_matched_companies=sum(f"primary:{row['primary_ssic_code']}" in projection.matches_by_query
+                                                   for row in projection.rows),
+                     secondary_matched_companies=sum(f"secondary:{row['secondary_ssic_code']}" in projection.matches_by_query
+                                                     for row in projection.rows),
+                     ssic_reference_version=self.ssic_reference_version, ssic_rule_version=self.ssic_rule_version,
                      measurement_status=projection.measurement_status if stable_release else 'UNVERIFIED',
                      excluded_rows_by_reason=projection.excluded_rows_by_reason,
                      distinct_matching_uen_count=len(projection.rows), matching_by_query=projection.matches_by_query,

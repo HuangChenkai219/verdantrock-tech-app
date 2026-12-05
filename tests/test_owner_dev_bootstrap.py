@@ -527,6 +527,9 @@ def test_scoped_acra_pilot_consumes_owner_decisions_and_stages_candidate(scoped_
     assert service.budget()['requests'] == len(env['transport'].calls) == 5
     assert not worker.run_once(execution_id=run['execution_id'])
     assert len(env['transport'].calls) == 5 and count(env) == 1
+    with env['store'].connect() as con:
+        saved = con.execute('SELECT plan_json FROM version_batches WHERE execution_id=?', (run['execution_id'],)).fetchone()
+    assert json.loads(saved['plan_json'])['tasks'][0]['body'] == dict(columnNames=draft['columns'], filters=draft['filters'])
     with Session(env['engine']) as session:
         candidate = session.scalar(select(ACRACandidate))
         assert candidate.company_id is None

@@ -23,6 +23,34 @@ def build():
         [(2,'Activity classification useful; registration does not prove production',sg),(4,'Official UEN/name/status/address, no contacts',sg),
          (4,'Perpetual commercial reuse for licensed nonpersonal information only',sgl),(3,'SG strong; MY absent',sg),
          (5,'Official REST search/filter API',sga),(5,'Free open data',sgl)],True)
+    bca = 'https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view'
+    crs = ('https://www1.bca.gov.sg/growth-and-transformation/procurement/'
+           'registration-of-built-environment-firms/contractors-registration-system-crs/')
+    add('sg_bca_contractors', 'BCA Listing of Registered Contractors / data.gov.sg', bca, sga, 'SG only',
+        'Proposed projection: uen_no, workhead, grade, expiry_date; directory evidence keyed to independently verified legal entity',
+        ['Selected workheads indicate registration scope; verify current activities independently',
+         'Published address does not establish a factory, workplace, or currently operating site',
+         'BCA workhead and grade indicate contractor registration; separate from SSIC',
+         'No official company website field in this dataset',
+         'tel_no is outside the proposed projection',
+         'No email field in this dataset',
+         'Official Datastore Search supports field projection; prefer exact UEN and bounded pagination after admission'],
+        ['unknown', 'unknown', 'unknown'], 'permitted',
+        'Singapore Open Data Licence 1.0 applies to eligible nonpersonal data; attribution requires dataset, access date, source and licence link',
+        'Free open data; no local request budget approved', 'Research only; first real request requires a scoped Worker and Owner approval',
+        'Catalog lists July 2025 to January 2026; update published 12 January 2026',
+        ['Review exact UEN, workhead, grade and expiry fields, eligibility, purpose and retention before creating a grant',
+         'Exclude tel_no, additional_info, address components and company_name from the initial projection',
+         'Reconcile UEN by independent registry evidence; an expiry date alone does not prove current status',
+         'Keep BCA industry-directory evidence separate from company website evidence; CRM use and export require separate approval'],
+        [bca, crs, sgl, sga, 'https://data.gov.sg/privacy-and-terms'],
+        [(3, 'Official workheads are useful scoped construction signals', crs),
+         (4, 'Official directory provides UEN; independent identity check still required', bca),
+         (4, 'Commercial reuse permitted for licensed nonpersonal data with required attribution', sgl),
+         (3, 'Official Singapore directory; other countries outside scope', bca),
+         (5, 'Official REST search API documents field projection and filtering', sga),
+         (5, 'Source dataset is offered under the royalty-free Open Data Licence', bca)])
+    providers[-1]['checked_at'] = '2026-12-05'
     k='https://us.kompass.com/l/terms-of-use';kp='https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/';ka='https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/crms-apps/'
     add('kompass','Kompass EasyBusiness / contracted data API','https://www.kompass.com/',ka,'Global product; exact MY/SG subscribed coverage unknown','B2B companies, activities, products, professional contacts',
         ['Yes, manufacturing directory','Some industrial company data; facility granularity contract dependent','Detailed activity/product classification',

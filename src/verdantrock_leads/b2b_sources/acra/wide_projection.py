@@ -7,6 +7,7 @@ and the usual candidate intake and version checks.
 """
 
 import csv
+from collections import Counter
 from dataclasses import dataclass, field
 from hashlib import sha256
 from io import BytesIO
@@ -34,7 +35,8 @@ CORPORATE_FILTERS = {COLUMNS.index(field): value for field, value in LOCAL_LIVE_
 MAX_LINE_BYTES = 65_536
 DEFAULT_RECEIVE_SECONDS = 360
 CSV_MEDIA = frozenset({'text/csv', 'application/csv', 'application/octet-stream'})
-PARSER_VERSION = 'acra.wide_csv.v1'
+LEGACY_PARSER_VERSION = 'acra.wide_csv.v1'
+PARSER_VERSION = 'acra.wide_csv.v2'
 
 
 class WideDatasetSchema(SafeModel):
@@ -78,6 +80,7 @@ class WideProjectionScope(SafeModel):
         per_task = BatchLimits().per_task
         plan = {
             'dataset_id': self.schema_profile.dataset_id,
+            'parser_version': PARSER_VERSION,
             'schema_profile_sha256': fingerprint(self.schema_profile.model_dump(mode='json')),
             'request_body': {'columnNames': list(columns), 'filters': [
                 {'columnName': columns[position], 'type': 'EQ', 'value': value}
@@ -99,12 +102,18 @@ class WideProjectionScan:
     matches_by_query: dict[str, int]
     rows: tuple[dict[str, str], ...] = field(repr=False)
     excluded_rows_by_reason: dict[str, int] = field(default_factory=dict)
+    non_target_rows: int = 0
+    duplicate_rows: int = 0
     # End-of-file establishes the file scan, not the completeness of a source shard.
     source_completeness: str = 'UNKNOWN'
 
     @property
     def measurement_status(self):
         return 'PARTIAL' if self.excluded_rows_by_reason else 'MEASURED'
+
+    @property
+    def review_required_rows(self):
+        return sum(count for reason, count in self.excluded_rows_by_reason.items() if reason.endswith('_conflict'))
 
 
 def receive_wide_projection(response, scope: WideProjectionScope, *, execution_id, usage_id, checkpoint,
@@ -173,15 +182,31 @@ def receive_wide_projection(response, scope: WideProjectionScope, *, execution_i
 
 
 def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, received: ResponseFingerprint,
-                         ssic_rules=None) -> WideProjectionScan:
-    """Apply local industry union with bounded work and no unmatched row retention."""
+                         ssic_rules=None, replay_legacy_capture=False) -> WideProjectionScan:
+    """Measure a live buffer or replay bytes already opened by an authorized caller.
+
+    Replaying legacy capture evidence does not open a path or grant storage or write access.
+    """
+    parser = LEGACY_PARSER_VERSION if replay_legacy_capture else PARSER_VERSION
     if (received.format, received.parser_version, received.http_status, received.body_state) != (
-            'csv', PARSER_VERSION, 200, 'complete'):
+            'csv', parser, 200, 'complete'):
         raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint')
     if received.content_type not in CSV_MEDIA:
         raise CsvRejected('non_csv_response', 'wide_checkpoint')
     if received.body_bytes > scope.maximum_bytes:
         raise CsvRejected('file_size_limit', 'wide_checkpoint')
+    if replay_legacy_capture:
+        try:
+            start = stream.tell()
+            legacy_digest = sha256()
+            for chunk in receive_file_chunks(stream, maximum_bytes=received.body_bytes,
+                    declared_bytes=received.body_bytes, deadline=time.monotonic() + scope.receive_timeout_seconds):
+                legacy_digest.update(chunk)
+            stream.seek(start)
+        except (OSError, FileReceiveError):
+            raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint') from None
+        if legacy_digest.hexdigest() != received.body_sha256:
+            raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint')
     digest = sha256()
     bytes_read = 0
 
@@ -207,9 +232,10 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
     selected_keys = {f'{query.side}:{query.code}' for query in selected}
     per_query = dict.fromkeys(sorted(selected_keys), 0)
     matches = []
-    seen = set()
+    seen = {}
     scanned = 0
-    excluded = 0
+    non_target = duplicates = 0
+    excluded = Counter()
     documented = isinstance(scope.schema_profile, WideDatasetSchema)
     reader = csv.reader(lines(), strict=True)
     try:
@@ -236,17 +262,34 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
                 if not documented or (error.code, error.rejection['stage'], error.rejection['field']) != (
                         'invalid_ssic', 'secondary_pair', 'secondary_ssic_description'):
                     raise
-                excluded += 1
+                require_screened_rows([raw_row], line_numbers=[line], fixed_values=LOCAL_LIVE_COMPANIES,
+                                      measured_activity_fields=set())
+                excluded['secondary_description_without_code'] += 1
                 continue
             matched = {f'primary:{row["primary_ssic_code"]}', f'secondary:{row["secondary_ssic_code"]}'} & selected_keys
             if not matched:
+                non_target += 1
+                continue
+            if not documented and len(matches) >= scope.maximum_matching_rows:
+                raise CsvRejected('row_limit', 'wide_matches', line=line)
+            if row['uen'] in seen:
+                if documented and row == seen[row['uen']]:
+                    duplicates += 1
+                    continue
+                raise CsvRejected('duplicate_uen', 'wide_matches', line=line, field='uen')
+            measured = {f'{key.split(":", 1)[0]}_ssic_description' for key in matched} if documented else None
+            try:
+                require_screened_rows([row], ssic_rules=ssic_rules, line_numbers=[line], fixed_values=LOCAL_LIVE_COMPANIES,
+                                      measured_activity_fields=measured)
+            except CsvRejected as error:
+                if (not documented or error.code != 'content_review_required'
+                        or error.rejection.get('reason') != 'activity_description_conflict'):
+                    raise
+                excluded[f"{error.rejection['field']}_conflict"] += 1
                 continue
             if len(matches) >= scope.maximum_matching_rows:
                 raise CsvRejected('row_limit', 'wide_matches', line=line)
-            if row['uen'] in seen:
-                raise CsvRejected('duplicate_uen', 'wide_matches', line=line, field='uen')
-            require_screened_rows([row], ssic_rules=ssic_rules, line_numbers=[line], fixed_values=LOCAL_LIVE_COMPANIES)
-            seen.add(row['uen'])
+            seen[row['uen']] = row
             matches.append(row)
             for key in matched:
                 per_query[key] += 1
@@ -255,5 +298,5 @@ def scan_wide_projection(stream: BinaryIO, scope: WideProjectionScope, *, receiv
     body_digest = digest.hexdigest()
     if (bytes_read, body_digest) != (received.body_bytes, received.body_sha256):
         raise CsvRejected('csv_evidence_mismatch', 'wide_checkpoint')
-    reasons = {'secondary_description_without_code': excluded} if excluded else {}
-    return WideProjectionScan(bytes_read, body_digest, scanned, per_query, tuple(matches), excluded_rows_by_reason=reasons)
+    return WideProjectionScan(bytes_read, body_digest, scanned, per_query, tuple(matches),
+                              excluded_rows_by_reason=dict(excluded), non_target_rows=non_target, duplicate_rows=duplicates)

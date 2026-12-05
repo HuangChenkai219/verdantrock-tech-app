@@ -266,6 +266,54 @@ def test_host_shutdown_blocks_next_child_without_changing_batch(monkeypatch):
     assert decisions==[True,False]
 
 
+def test_dispatch_rechecks_window_after_durable_staging(monkeypatch, tmp_path):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_collection as host
+
+    execution = 'exact-child'
+    child = {'execution': execution}
+    draft = {'seal': {}, 'children': [child]}
+    registry = SimpleNamespace(binding={})
+    worker = SimpleNamespace()
+    candidate = tmp_path / 'candidate.sqlite3'
+    stores = {'protocol': tmp_path / 'protocol.sqlite3', 'candidate': candidate}
+    progress = {'state': 'running', 'children': [{'execution_id': execution, 'status': 'queued'}]}
+    window_open = True
+    close_during_staging = True
+    claims = []
+    stages = []
+
+    def stage(_worker, _draft, selected):
+        nonlocal window_open
+        assert selected is child
+        stages.append(selected['execution'])
+        if close_during_staging:
+            window_open = False
+        return selected['execution']
+
+    monkeypatch.setattr(host, 'ObservedStoreSeal', lambda *_: 'checked-seal')
+    monkeypatch.setattr(host, 'BatchStore', lambda _: None)
+    monkeypatch.setattr(host, 'make_engine', lambda _: SimpleNamespace(dispose=lambda: None))
+    monkeypatch.setattr(host, 'summary', lambda *_, **__: progress)
+    monkeypatch.setattr(host, 'CollectionLiveApproval', lambda *_: SimpleNamespace(stage=stage))
+    monkeypatch.setattr(host, 'load_acra', lambda _: None)
+    monkeypatch.setattr(host, 'load_batch_config', lambda _: None)
+    monkeypatch.setattr(host, 'ProviderRegistry', SimpleNamespace(for_acra_c_pilot=lambda *_: SimpleNamespace(adapter=SimpleNamespace())))
+    monkeypatch.setattr(host, 'Worker', lambda *_, **__: SimpleNamespace(run_once=lambda **kw: claims.append(kw['execution_id'])))
+
+    assert host._dispatch(worker, registry, stores, draft, 'owner', None, None,
+                          allow_next=lambda: window_open) == progress
+    assert stages == [execution]
+    assert claims == []
+    window_open, close_during_staging = True, False
+    host._dispatch(worker, registry, stores, draft, 'owner', None, None, allow_next=lambda: window_open)
+    assert stages == [execution, execution]
+    assert claims == [execution]
+
+
 def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatch):
     from pathlib import Path
 

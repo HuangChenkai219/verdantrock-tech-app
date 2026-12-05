@@ -74,8 +74,11 @@ def download_body(*,side: str='primary',code: str='23951',columns=None,live_comp
                   fixture_collection=False) -> dict:
     """Nine Column legend names, exact SSIC and corporate entity conditions."""
     columns=columns or CANDIDATE_COLUMNS
-    if live_company_only and not fixture_collection and (side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS):
-        raise FilteredDownloadError('request_scope')
+    if live_company_only and not fixture_collection:
+        if side!='primary' or code!='23951' or columns!=CANDIDATE_COLUMNS:
+            raise FilteredDownloadError('request_scope')
+        # The saved schema uses sorted JSON object keys. Use the reviewed wire order.
+        columns=CANDIDATE_COLUMNS
     return _download_body(side,code,columns,live_company_only)
 
 

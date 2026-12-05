@@ -161,6 +161,8 @@ def _dispatch(worker, registry, stores, draft, employee, verify_session, candida
                     load_acra(ROOT/'config'),load_batch_config(ROOT/'config'),approval)
                 worker.provider_registry.adapter.observed_store_seal=seal
                 execution=approval.stage(worker,draft,child)
+                if not allow_next():
+                    break
                 Worker(worker,lease_seconds=90).run_once(execution_id=execution)
             except (WorkerError,RightsError) as error:
                 progress=summary(registry,worker,candidates)

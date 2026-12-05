@@ -109,9 +109,13 @@ class RangeFile(io.RawIOBase):
         for start,end in sorted(intervals):
             if merged and start<=merged[-1][1]:merged[-1]=(merged[-1][0],max(end,merged[-1][1]))
             else:merged.append((start,end))
-        # Coalesce ONLY physically adjacent selected chunks, never gaps containing
-        # unselected fields. The controlled transport still accounts every range.
-        for start,end in merged:self._fetch(start,end)
+        # Coalesce only adjacent approved chunks. Keep each Worker range within
+        # the response ceiling even when their contiguous span is larger.
+        worker_bound = getattr(self.http, 'worker_bound', False)
+        for start, end in merged:
+            step = self.http.campaign.caps.max_response_bytes if worker_bound else end - start
+            for offset in range(start, end, step):
+                self._fetch(offset, min(offset + step, end))
         self.intervals=sorted(set(self.intervals+intervals))
         return upper
 

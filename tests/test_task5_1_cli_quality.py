@@ -86,3 +86,27 @@ def test_cli_new_commands_no_network_no_write(args,monkeypatch,capsys,tmp_path):
     result=json.loads(capsys.readouterr().out)
     assert result
     assert all(hashlib.sha256(p.read_bytes()).hexdigest()==h for p,h in before.items())
+
+
+def test_bca_directory_is_visible_for_review_without_network_or_destination_grants(monkeypatch, capsys):
+    import requests
+    from verdantrock_leads.cli import main
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError('No network permitted')
+
+    monkeypatch.setattr(requests.Session, 'request', forbidden)
+    assert main(['sources', 'vendor-check', '--vendor', 'sg_bca_contractors']) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result['actual_requests'] == 0
+    assert result['profile']['enabled'] is False
+    assert result['selection']['immediately_integrable'] is False
+    assert result['selection']['rights_gate'] is False
+    assert result['profile']['crm_storage'] == result['profile']['csv_export'] == 'unknown'
+    assert 'uen_no' in result['profile']['data_types']
+    assert 'https://data.gov.sg/open-data-licence' in result['profile']['evidence_urls']
+
+    register = json.loads(Path('config/source_admission.disabled.json').read_text(encoding='utf-8'))
+    entry, = [row for row in register['candidates'] if row['id'] == 'sg_bca_contractors']
+    assert entry['country'] == 'SG'
+    assert entry['enabled'] is False and entry['max_requests'] == entry['max_cost_microusd'] == 0

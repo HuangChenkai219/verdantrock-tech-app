@@ -208,6 +208,74 @@ def test_wide_scan_fails_closed_on_unknown_fields_and_unbound_or_over_budget_bod
             update={'maximum_matching_rows':1}),received=receive(raw + raw.splitlines(keepends=True)[1]))
 
 
+def test_explicit_replay_verifies_legacy_capture_before_parsing(scope):
+    from verdantrock_leads.b2b_sources.acra.wide_projection import LEGACY_PARSER_VERSION
+
+    raw = make_csv(scope, company())
+    previous = receive(raw).model_copy(update={'parser_version': LEGACY_PARSER_VERSION})
+    with pytest.raises(CsvRejected, match='csv_evidence_mismatch'):
+        scan_wide_projection(BytesIO(raw), scope, received=previous)
+
+    result = scan_wide_projection(BytesIO(raw), scope, received=previous, replay_legacy_capture=True)
+    assert result.scanned_rows == 1 and result.received_sha256 == previous.body_sha256
+
+    class CannotParse(BytesIO):
+        def readline(self, *_):
+            pytest.fail('modified evidence was handed to the CSV decoder')
+
+    with pytest.raises(CsvRejected, match='csv_evidence_mismatch'):
+        scan_wide_projection(CannotParse(raw.replace(b'SYNTHETIC', b'SIMULATED')), scope,
+                             received=previous, replay_legacy_capture=True)
+
+
+def test_documented_wide_scan_counts_independent_row_dispositions(scope):
+    from verdantrock_leads.b2b_sources.acra.wide_projection import WideDatasetSchema
+
+    documented = scope.model_copy(update={'schema_profile': WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    # A valid official companion code and title can miss the legacy lexical heuristics.
+    official_companion = company(1, '56111', '43904')
+    official_companion[6] = 'Restaurants'
+    ambiguous = company(2)
+    ambiguous[6] = 'Unverified company description'
+    secondary_pair = company(3, '23951', 'N.A.')
+    secondary_pair[8] = 'Unverified secondary description'
+    non_target = company(4, '41001', 'N.A.')
+    kept = company(5)
+    body = make_csv(documented, official_companion, ambiguous, secondary_pair, non_target, kept, kept)
+
+    result = scan_wide_projection(BytesIO(body), documented, received=receive(body))
+
+    assert result.scanned_rows == 6
+    assert result.non_target_rows == 1
+    assert result.duplicate_rows == 1
+    assert result.excluded_rows_by_reason == {'secondary_description_without_code': 1,
+                                           'primary_ssic_description_conflict': 1}
+    assert result.review_required_rows == 1
+    assert [row['uen'] for row in result.rows] == [official_companion[0], kept[0]]
+    assert result.matches_by_query == {'primary:23951': 1, 'secondary:43904': 2}
+    assert result.measurement_status == 'PARTIAL' and result.source_completeness == 'UNKNOWN'
+    assert result.scanned_rows == result.non_target_rows + result.duplicate_rows + len(result.rows) + sum(result.excluded_rows_by_reason.values())
+
+
+def test_documented_wide_scan_stops_on_sensitive_content_and_conflicting_duplicate(scope):
+    from verdantrock_leads.b2b_sources.acra.wide_projection import WideDatasetSchema
+
+    documented = scope.model_copy(update={'schema_profile': WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    sensitive = company(1)
+    sensitive[6] = 'Unverified company description'
+    sensitive[7] = '56111'
+    sensitive[8] = 'OFFICE ADDRESS: CONCEALED TEST CONTACT'
+    body = make_csv(documented, company(2), sensitive)
+    with pytest.raises(CsvRejected, match='content_out_of_scope'):
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+
+    changed = company(3)
+    changed[1] = 'ANOTHER SYNTHETIC PTE LTD'
+    body = make_csv(documented, company(3), changed)
+    with pytest.raises(CsvRejected, match='duplicate_uen'):
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+
+
 def test_matched_rows_keep_existing_content_and_company_checks(scope):
     row = company()
     row[1] = 'SYNTHETIC CONTACT +65 6123 4567'

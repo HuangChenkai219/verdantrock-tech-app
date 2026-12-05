@@ -266,7 +266,8 @@ def bind_versions(store, config, auth, *, pinned=False, successor_execution=None
         schema=schemas[s.dataset_id]
         if schema['columns']!=CANDIDATE_COLUMNS:raise FilteredDownloadError('metadata_column_name_conflict')
         if any(v=='boolean' for v in schema['data_types'].values()):raise FilteredDownloadError('metadata_type_incompatible')
-        task['columns']=schema['columns'];task['body']=download_body(side=s.side,code=s.code,columns=task['columns'])
+        task['columns']=schema['columns']
+        task['body']=download_body(side=s.side,code=s.code,columns=task['columns'],live_company_only=auth.live_company_only)
         if successor_execution:
             # The separately approved one-shot run gets a new protocol job even
             # when the official release timestamp matches the rejected trial.

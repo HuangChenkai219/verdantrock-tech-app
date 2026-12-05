@@ -67,6 +67,80 @@ providers:
   enabled: false
   recommend_investigation: true
   checked_at: '2026-10-12'
+- id: sg_bca_contractors
+  name: BCA Listing of Registered Contractors / data.gov.sg
+  website: https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view
+  api_docs: https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+  countries: SG only
+  data_types: 'Proposed projection: uen_no, workhead, grade, expiry_date; directory
+    evidence keyed to independently verified legal entity'
+  manufacturers: Selected workheads indicate registration scope; verify current activities
+    independently
+  facilities: Published address does not establish a factory, workplace, or currently
+    operating site
+  industry_filter: BCA workhead and grade indicate contractor registration; separate
+    from SSIC
+  websites: No official company website field in this dataset
+  public_business_phone: tel_no is outside the proposed projection
+  generic_business_email: No email field in this dataset
+  bulk_query: Official Datastore Search supports field projection; prefer exact UEN
+    and bounded pagination after admission
+  commercial_internal: permitted
+  b2b_prospecting: unknown
+  crm_storage: unknown
+  csv_export: unknown
+  retention: Singapore Open Data Licence 1.0 applies to eligible nonpersonal data;
+    attribution requires dataset, access date, source and licence link
+  pricing: Free open data; no local request budget approved
+  trial: Research only; first real request requires a scoped Worker and Owner approval
+  freshness: Catalog lists July 2025 to January 2026; update published 12 January
+    2026
+  license_status: research_only_disabled
+  questions:
+  - Review exact UEN, workhead, grade and expiry fields, eligibility, purpose and
+    retention before creating a grant
+  - Exclude tel_no, additional_info, address components and company_name from the
+    initial projection
+  - Reconcile UEN by independent registry evidence; an expiry date alone does not
+    prove current status
+  - Keep BCA industry-directory evidence separate from company website evidence; CRM
+    use and export require separate approval
+  evidence_urls:
+  - https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view
+  - https://www1.bca.gov.sg/growth-and-transformation/procurement/registration-of-built-environment-firms/contractors-registration-system-crs/
+  - https://data.gov.sg/open-data-licence
+  - https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+  - https://data.gov.sg/privacy-and-terms
+  scores:
+    industry:
+      value: 3
+      rationale: Official workheads are useful scoped construction signals
+      evidence_url: https://www1.bca.gov.sg/growth-and-transformation/procurement/registration-of-built-environment-firms/contractors-registration-system-crs/
+    identity:
+      value: 4
+      rationale: Official directory provides UEN; independent identity check still
+        required
+      evidence_url: https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view
+    rights:
+      value: 4
+      rationale: Commercial reuse permitted for licensed nonpersonal data with required
+        attribution
+      evidence_url: https://data.gov.sg/open-data-licence
+    countries:
+      value: 3
+      rationale: Official Singapore directory; other countries outside scope
+      evidence_url: https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view
+    api:
+      value: 5
+      rationale: Official REST search API documents field projection and filtering
+      evidence_url: https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset
+    cost:
+      value: 5
+      rationale: Source dataset is offered under the royalty-free Open Data Licence
+      evidence_url: https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view
+  enabled: false
+  recommend_investigation: false
+  checked_at: '2026-12-05'
 - id: kompass
   name: Kompass EasyBusiness / contracted data API
   website: https://www.kompass.com/

@@ -2,7 +2,7 @@
 
 import json
 
-from ..b2b_sources.acra.wide_projection import PARSER_VERSION, WideProjectionScope
+from ..b2b_sources.acra.wide_projection import LEGACY_PARSER_VERSION, PARSER_VERSION, WideProjectionScope
 from ..lead_collection.contracts import fingerprint, stable_id
 from ..response_diagnostics import ResponseFingerprint, ResponseRejection
 from . import acra_wide_projection as wide
@@ -67,8 +67,8 @@ def _proof(registry, worker, management, con, execution):
         received = ResponseFingerprint.model_validate_json(raw) if raw else None
         if (not received or (received.execution_id, received.usage_id, received.body_bytes, received.http_status)
                 != (execution, call['usage_id'], call['response_bytes'], status)
-                or (received.format, received.body_state, received.parser_version) != (
-                    ('csv', 'incomplete', PARSER_VERSION) if final else ('json', 'complete', wide.CONTROL_PARSER))
+                or (received.format, received.body_state) != (('csv', 'incomplete') if final else ('json', 'complete'))
+                or received.parser_version not in ((LEGACY_PARSER_VERSION, PARSER_VERSION) if final else (wide.CONTROL_PARSER,))
                 or (reservation['id'], reservation['provider'], reservation['operation'], reservation['status'],
                     reservation['cost_microusd']) != (call['usage_id'], 'sg_acra', 'acra_' + operation,
                                                      'UNKNOWN' if final else 'ok', 0)

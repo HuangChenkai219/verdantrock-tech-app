@@ -62,7 +62,7 @@ def _activity_compatible(description, code, ssic_rules):
     return bool(INDUSTRY_TEXT.search(description))
 
 
-def screen_value(field, value, *, ssic_code=None, ssic_rules=None, fixed_values=None):
+def screen_value(field, value, *, ssic_code=None, ssic_rules=None, fixed_values=None, check_activity=True):
     """Return a disposition and fixed diagnostic code for a validated value."""
     if field not in COLUMNS:
         return OUT_OF_SCOPE, 'unapproved_field'
@@ -94,12 +94,12 @@ def screen_value(field, value, *, ssic_code=None, ssic_rules=None, fixed_values=
     if field == 'entity_name':
         if PERSON_PREFIX.search(semantics) and not COMPANY_SUFFIX.search(semantics):
             return REVIEW_REQUIRED, 'ambiguous_registrant'
-    elif semantics not in ABSENT_TEXT and not _activity_compatible(semantics, ssic_code, ssic_rules):
+    elif check_activity and semantics not in ABSENT_TEXT and not _activity_compatible(semantics, ssic_code, ssic_rules):
         return REVIEW_REQUIRED, 'activity_description_conflict'
     return PASS, None
 
 
-def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None, fixed_values=None):
+def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None, fixed_values=None, measured_activity_fields=None):
     """Reject the whole projection if a value is unapproved or unresolved."""
     def reject(outcome, reason, field=None):
         code = 'content_out_of_scope' if outcome == OUT_OF_SCOPE else 'content_review_required'
@@ -114,9 +114,16 @@ def require_screened_rows(rows, *, ssic_rules=None, line_numbers=None, fixed_val
     for index, row in enumerate(rows):
         if row.keys() != set(COLUMNS):
             reject(OUT_OF_SCOPE, 'unapproved_projection')
+        activity_conflict = None
         for field in COLUMNS:
             code = row['primary_ssic_code'] if field.startswith('primary_') else row['secondary_ssic_code']
             outcome, reason = screen_value(field, row[field], ssic_code=code, ssic_rules=ssic_rules,
-                                           fixed_values=fixed_values)
+                                           fixed_values=fixed_values,
+                                           check_activity=measured_activity_fields is None or field in measured_activity_fields)
+            if measured_activity_fields is not None and reason == 'activity_description_conflict':
+                activity_conflict = activity_conflict or field
+                continue  # Complete the sensitive-content checks before allowing a row exclusion.
             if outcome != PASS:
                 reject(outcome, reason, field)
+        if activity_conflict is not None:
+            reject(REVIEW_REQUIRED, 'activity_description_conflict', activity_conflict)

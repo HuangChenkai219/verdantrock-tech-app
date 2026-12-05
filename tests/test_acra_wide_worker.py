@@ -193,6 +193,11 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert result['records_scanned'] == len(rows) and result['distinct_matching_uen_count'] == 1
         assert result['measurement_status'] == ('PARTIAL' if documented else 'MEASURED')
         assert result['excluded_rows_by_reason'] == ({'secondary_description_without_code': 1} if documented else {})
+        assert result['quarantined_rows'] == int(documented) and result['duplicate_rows'] == 0
+        assert result['records_scanned'] == (result['distinct_matching_uen_count'] + result['quarantined_rows']
+                                            + result['duplicate_rows'] + result['non_target_rows'])
+        assert result['primary_matched_companies'] == result['secondary_matched_companies'] == 1
+        assert result['ssic_reference_version'] == '2025'
         assert result['release_state'] == 'identical' and result['source_completeness'] == 'UNKNOWN'
         assert result['matching_by_industry_any_side'] == {'23951': 1, '43904': 1}
         assert result['full_schema_sha256_before'] == result['full_schema_sha256_after']
