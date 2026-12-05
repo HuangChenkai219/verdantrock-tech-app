@@ -47,6 +47,7 @@ MAX_CONTROL_BYTES = 65_536
 MAX_CONTROL_REQUESTS = 5
 MAX_REQUESTS = 6
 CONTROL_TIMEOUT_ALLOWANCE_SECONDS = 180
+CONTROL_READ_IDLE_SECONDS = 20
 CONFIG = Path(__file__).resolve().parents[3] / 'config'
 CONTROL_PARSER = 'acra.wide_control.v1'
 SOURCE_PROOF = 'wide-source-receipt.v1'
@@ -388,7 +389,7 @@ class WideProjectionWorker:
             contents = bytearray()
             try:
                 for chunk in receive_file_chunks(response.raw, maximum_bytes=MAX_CONTROL_BYTES,
-                        declared_bytes=None, deadline=time.monotonic() + 20):
+                        declared_bytes=None, deadline=time.monotonic() + CONTROL_READ_IDLE_SECONDS):
                     contents.extend(chunk)
             except FileReceiveError as exc:
                 count = exc.byte_count
@@ -437,12 +438,13 @@ class WideProjectionWorker:
             raise WorkerError('unsafe_resume' if outcome == 'UNKNOWN' else code) from None
 
         is_file = operation == 'download_file'
+        read_idle = self.scope.file_read_idle_seconds if is_file else CONTROL_READ_IDLE_SECONDS
         with requests.Session() as session:
             session.trust_env = False
             session.mount('https://', requests.adapters.HTTPAdapter(max_retries=0))
             headers = {'Accept':'text/csv' if is_file else 'application/json', 'Accept-Encoding':'identity'}
             try:
-                with session.request('GET', url, headers=headers, json=body, timeout=(10,20),
+                with session.request('GET', url, headers=headers, json=body, timeout=(10, read_idle),
                                      verify=True, allow_redirects=False, stream=True) as response:
                     retry_after = response.headers.get('Retry-After')
                     if response.status_code != expected:

@@ -34,6 +34,7 @@ LOCAL_LIVE_COMPANIES = {'entity_type_description': 'Local Company', 'entity_stat
 CORPORATE_FILTERS = {COLUMNS.index(field): value for field, value in LOCAL_LIVE_COMPANIES.items()}
 MAX_LINE_BYTES = 65_536
 DEFAULT_RECEIVE_SECONDS = 360
+MAX_FILE_READ_IDLE_SECONDS = 45
 CSV_MEDIA = frozenset({'text/csv', 'application/csv', 'application/octet-stream'})
 LEGACY_PARSER_VERSION = 'acra.wide_csv.v1'
 PRIOR_PARSER_VERSION = 'acra.wide_csv.v2'
@@ -84,11 +85,16 @@ class WideProjectionScope(SafeModel):
             raise ValueError('wide_matching_limit')
         return self
 
+    @property
+    def file_read_idle_seconds(self):
+        return min(MAX_FILE_READ_IDLE_SECONDS, self.receive_timeout_seconds)
+
     def review_preview(self):
         """Describe the wire and local scopes separately without issuing authority."""
         columns = self.schema_profile.columns
         volume = dict(maximum_bytes=self.maximum_bytes, maximum_scanned_rows=self.maximum_scanned_rows,
-                      maximum_matching_rows=self.maximum_matching_rows, receive_timeout_seconds=self.receive_timeout_seconds)
+                      maximum_matching_rows=self.maximum_matching_rows, receive_timeout_seconds=self.receive_timeout_seconds,
+                      file_read_idle_seconds=self.file_read_idle_seconds)
         per_task = BatchLimits().per_task
         plan = {
             'dataset_id': self.schema_profile.dataset_id,

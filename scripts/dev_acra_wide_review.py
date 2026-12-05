@@ -150,7 +150,8 @@ def native_wide_measurement(directory, connection, operation, shard, dialog):
         message = (
             f'批准一次 {shard} 分片宽范围候选采集。申请在中国本机临时接收该分片的活跃本地企业九字段，'
             '来源请求不按行业缩小行范围。最大 64 MiB，扫描至多 500,000 行，最多匹配 5,000 个唯一主体。\n\n'
-            f'文件响应体时间上限 {scope.receive_timeout_seconds} 秒，整次执行上限 {wide.execution_timeout(scope)} 秒。\n\n'
+            f'文件读取空闲上限 {scope.file_read_idle_seconds} 秒，响应体时间上限 {scope.receive_timeout_seconds} 秒，'
+            f'整次执行上限 {wide.execution_timeout(scope)} 秒。\n\n'
             f'{query_review}'
             '同时检查十个目标行业的主、次登记活动。通过权利、内容、文件与前后来源版本校验后，'
             f'有效的命中记录可提交隔离候选库，最长保留 {rights.terms.retention.candidate_days} 天'

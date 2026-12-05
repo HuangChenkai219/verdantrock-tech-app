@@ -185,6 +185,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     @contextmanager
     def exchange(session, method, url, **options):
         assert method == 'GET' and not session.trust_env and not options['allow_redirects'] and options['verify']
+        assert options['timeout'] == (10, 45 if url == private_url else 20)
         assert options['json'] == scope.review_preview()['request_body'] if url.endswith('-download') else options['json'] is None
         with service.store.connect() as con:
             assert con.execute("SELECT count(*) FROM worker_provider_calls WHERE status='sending'").fetchone()[0] == 1

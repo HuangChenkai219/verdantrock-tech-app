@@ -3732,9 +3732,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_wide_b_candidate_run/failure_code",
           "value": "invalid_ssic"
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_wide_b_v3_retest/transport_category",
+          "value": "read_timeout"
         }
       ],
-      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。",
+      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -29053,7 +29058,7 @@
       "features": [
         "SOURCE-ACRA"
       ],
-      "signature": "e01e2248846eac22472fb61897b8aba6da6c4e871e4f3d6edc09ed15d6be4425",
+      "signature": "0d2ce5339c68841a42f948a5f91d4641e2e66e2f4257da47d879b4fd16e16176",
       "note": "Fixed corporate wire scope preview and bounded streaming industry union with immutable body check."
     },
     "scripts/dev_sg_overture_review.py": {
@@ -29077,7 +29082,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "一次性测量，底层账本和已接收响应留证，无正式写入。",
-      "signature": "993800368744a7cca7f235425a54ffc3785511f5d41016713e17ade8b2502ea3"
+      "signature": "41b2c5106b2705d9c59bf05d4a447d02ea1b3492295ce79fa8d05d9c5e638721"
     },
     "src/verdantrock_leads/worker/overture_range.py": {
       "features": [
@@ -29093,7 +29098,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "Authoritative bounded B measurement and request-free directed close.",
-      "signature": "f0428520eba183e16f651be9b054c5bf4362aa877350b98eaa0ed38df00bc7ce"
+      "signature": "585c3597158751360bfda71cc289a3f2833d466db7332d0a26883c8b92507ad5"
     },
     "src/verdantrock_leads/api/owner_workbench.py": {
       "features": [
@@ -33212,14 +33217,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "7b6a819c16c4c6ba543ea0fa0c5d69cf534e0478f4238b00085080206306d24b",
+      "signature": "ac201433006ff9487c921bd85c8fd323b925591b5ec25a3fa8df5ea956f4c9b8",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "7c9c9d51a304192aa0b62dc0c248e726982757f94d49bb9ac2ccd6833832832b",
+      "signature": "c1e79f009a72bffaa42800b5b23f1dee8d55719ec0b03563571188c9abed1bd3",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

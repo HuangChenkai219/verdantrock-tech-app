@@ -142,6 +142,9 @@ def test_preview_separates_received_scope_from_local_union(scope):
         {'columnName':'entity_status_description','type':'EQ','value':'Live Company'},
     ]
     assert preview['worst_case_requests'] == {'wide':6, 'one_eq_per_industry_and_side':12}
+    assert preview['volume']['file_read_idle_seconds'] == 45
+    short = scope.model_copy(update={'receive_timeout_seconds': 30})
+    assert short.review_preview()['volume']['file_read_idle_seconds'] == 30
     assert preview['requires_separate_wide_receive_authority'] and not preview['can_execute']
     assert scope.model_copy(update={'queries':tuple(reversed(scope.queries))}).review_preview() == preview
 
