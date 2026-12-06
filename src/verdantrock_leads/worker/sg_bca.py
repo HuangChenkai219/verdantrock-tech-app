@@ -1,0 +1,232 @@
+"""One directed BCA lookup through the normal Worker and UsageLedger."""
+
+from datetime import datetime, timedelta
+from uuid import UUID
+
+import requests
+from pydantic import Field, model_validator
+
+from ..b2b_sources.models import SafeModel
+from ..lead_collection.contracts import fingerprint, stable_id
+from ..lead_collection.sg_bca import DATASET_ID, FIELDS, MAXIMUM_RECORDS, MAXIMUM_RESPONSE_BYTES, request_plan, validate_response
+from ..multi_source.types import ProviderError
+from ..response_diagnostics import ResponseFingerprint, ResponseRejection
+from .contracts import BcaLookupAuthorization, SG_BCA_PROVIDER, TaskSpec, WorkerError, task_hash
+from .runtime import ResultEnvelope
+from .service import stamp
+
+
+MODE = 'sg_bca_directory_lookup_v1'
+PREFIX = 'sg_bca_once_'
+OPERATION = 'bca_directory_lookup'
+DECISION_KIND = 'sg_bca_lookup_decision'
+DECISION_ACTION = 'sg_bca_lookup_review'
+LICENCE = 'https://data.gov.sg/open-data-licence'
+
+
+class BcaLookupDecision(SafeModel):
+    operation_id: UUID
+    owner_id: UUID = Field(repr=False)
+    worker_authority: str
+    uen: str = Field(repr=False)
+    issued_at: datetime
+    valid_until: datetime
+    synthetic: bool
+
+    @model_validator(mode='after')
+    def scoped_lookup(self):
+        request_plan(self.uen)
+        if (self.issued_at.utcoffset() is None or self.valid_until.utcoffset() is None
+                or not timedelta(seconds=1) <= self.valid_until - self.issued_at <= timedelta(minutes=15)):
+            raise ValueError('invalid_bca_lookup_validity')
+        return self
+
+    def review_payload(self):
+        return dict(decision=self.model_dump(mode='json'), usage=dict(provider=SG_BCA_PROVIDER,
+            dataset=DATASET_ID, licence=LICENCE, country='SG', fields=list(FIELDS),
+            purpose='contractor_directory_unretained_evidence', query=request_plan(self.uen),
+            maximum_cost_microusd=0, retains_directory_rows=False, crm_storage=False, csv_export=False))
+
+
+class NativeBcaApproval:
+    """Verify the existing Manager's persisted scoped Owner decision every time."""
+
+    def __init__(self, owner, connection):
+        from dev_local_owner import DevLocalOwner
+
+        if type(owner) is not DevLocalOwner:
+            raise WorkerError('authorization_scope')
+        self.owner, self.connection = owner, connection
+
+    def __call__(self, decision, service):
+        from .collection_live import _verified_decision
+
+        if decision.synthetic or service.path != self.owner.directory / 'worker.sqlite3':
+            raise WorkerError('authorization_scope')
+        with self.owner.service.connect() as con:
+            payload, actor = _verified_decision(con, self.owner.service, DECISION_KIND,
+                                               str(decision.operation_id), DECISION_ACTION)
+            employee = self.owner._current(con)
+            if (not employee or employee['id'] != actor or str(decision.owner_id) != actor
+                    or 'SG' not in employee['value']['countries'] or payload != decision.review_payload()
+                    or not self.owner._reusable(con, employee, self.connection, service.clock())):
+                raise WorkerError('authorization_scope')
+        return True
+
+
+class BcaLookupRegistry:
+    def __init__(self, adapter):
+        self.adapter = adapter
+
+    def validate(self, spec, path):
+        if type(self.adapter) is not BcaLookup or spec != self.adapter.spec or path != self.adapter.worker_path:
+            raise WorkerError('authorization_scope')
+
+
+class ResponseTooLarge(Exception):
+    def __init__(self, status, media):
+        self.status, self.media = status, media
+
+
+def _get(context, plan):
+    with requests.Session() as session:
+        session.trust_env = False
+        with session.get(plan['endpoint'], params=plan['parameters'], headers={'Accept':'application/json',
+                         'Accept-Encoding':'identity'}, allow_redirects=False, stream=True, timeout=(5, 8)) as response:
+            status, media = response.status_code, response.headers.get('Content-Type')
+            if status != 200:
+                return status, media, None
+            if response.headers.get('Content-Encoding', 'identity').strip().lower() != 'identity':
+                return status, media, None
+            body = bytearray()
+            for chunk in response.iter_content(16384):
+                context.check()
+                if len(body) + len(chunk) > MAXIMUM_RESPONSE_BYTES:
+                    raise ResponseTooLarge(status, media)
+                body.extend(chunk)
+            return status, media, bytes(body)
+
+
+class BcaLookup:
+    requires_directed_execution = True
+    operations = frozenset({OPERATION})
+
+    def __init__(self, service, decision, verify, fixture_transport):
+        self.decision = decision = BcaLookupDecision.model_validate(decision.model_dump())
+        if (service.collection_only or decision.worker_authority != service.authority_id
+                or decision.synthetic != (fixture_transport is not None)
+                or not decision.synthetic and type(verify) is not NativeBcaApproval):
+            raise WorkerError('authorization_scope')
+        self.worker_path, self.verify_approval, self.transport = service.path, verify, fixture_transport or _get
+        self.plan = stable_id(MODE, service.authority_id, str(decision.operation_id), 'plan')
+        self.execution = stable_id(MODE, service.authority_id, str(decision.operation_id), 'execution')
+        self.permission_version = fingerprint(decision.review_payload())
+        self.spec = TaskSpec.model_validate(dict(provider=SG_BCA_PROVIDER, handler='provider', timeout_seconds=30,
+            scope=dict(country_code='SG', region='Singapore', industries=['contractor_directory'],
+                       purposes=['registry_identity'], providers=[SG_BCA_PROVIDER]),
+            schedule=dict(anchor_date=decision.issued_at.date()), bca_scope_sha256=self.permission_version,
+            limits=dict(max_requests=1, max_records=MAXIMUM_RECORDS, max_bytes=MAXIMUM_RESPONSE_BYTES, max_cost_usd=0)))
+        self.grant = BcaLookupAuthorization(authorization_id=PREFIX + str(decision.operation_id),
+            authority_id=service.authority_id, scope_hash=task_hash(self.spec), actor=str(decision.owner_id),
+            valid_from=decision.issued_at, valid_until=decision.valid_until, minimum_interval_seconds=13,
+            version_policy='pinned', pinned_version=self.permission_version, synthetic=decision.synthetic,
+            license_version=self.permission_version, reference='Attended BCA directory observation')
+
+    def verify(self, service):
+        if not self.decision.issued_at <= service.clock() < self.decision.valid_until:
+            raise WorkerError('authorization_expired')
+        valid = (self.verify_approval(self.decision) if self.decision.synthetic else
+                 self.verify_approval(self.decision, service))
+        if valid is not True:
+            raise WorkerError('authorization_scope')
+
+    def verify_run(self, service, run, grant):
+        if (run['id'] != self.execution or run['plan_id'] != self.plan or run['trigger_kind'] != 'manual'
+                or run['occurrence_key'] != 'manual:' + str(self.decision.operation_id) or grant != self.grant):
+            raise WorkerError('authorization_scope')
+        self.verify(service)
+
+    def execute(self, context):
+        service, identity, token = context.service, context.execution_id, context.token
+        context.lock_version(self.permission_version)
+        with service.store.connect() as con:
+            if con.execute('SELECT 1 FROM provider_usage WHERE run_id=?', (identity,)).fetchone():
+                raise WorkerError('unsafe_resume')
+        ledger = service.ledger(identity, token)
+        limits = service.request_limits(identity).model_copy(update={'min_interval_seconds':13})
+        try:
+            usage = ledger.reserve(SG_BCA_PROVIDER, identity, OPERATION, 'public_datastore_get', 0, limits)
+        except ProviderError as error:
+            raise WorkerError('rate_limit_busy' if error.code == 'rate_limit_busy' else 'request_budget') from None
+        context.delay(ledger.wait_seconds(usage))
+        with service.store.queue_write('request') as con:
+            run = service._checked(con, identity, token)
+            if context.stop.is_set() or run['cancel_requested'] or run['pause_requested']:
+                raise WorkerError('unsafe_resume')
+            con.execute("INSERT INTO worker_steps VALUES (?,?,'{}',0)", (identity, f'bca-send:{usage}'))
+
+        count, partial, outcome, failure = 0, False, 'ok', None
+        try:
+            status, media, body = self.transport(context, request_plan(self.decision.uen))
+            state = 'complete' if body is not None else 'not_captured'
+            if status != 200:
+                outcome, failure = 'http_error', 'api_http_error'
+            elif media is None or media.partition(';')[0].strip().lower() != 'application/json' or body is None:
+                outcome, failure = 'format_error', 'response_format'
+        except ResponseTooLarge as error:
+            status, media, body, state = error.status, error.media, None, 'too_large'
+            outcome, failure = 'response_limit', 'response_limit'
+        except (requests.RequestException, TimeoutError, WorkerError):
+            self._record(context, usage, 'UNKNOWN', None, 'response_read')
+            raise WorkerError('unsafe_resume') from None
+        received = ResponseFingerprint.from_body(execution_id=identity, usage_id=usage, format='json',
+            parser_version=MODE, http_status=status, content_type=media, body=body, body_state=state)
+        with service.store.queue_write('request') as con:
+            service._leased_run(con, identity, token)
+            con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
+                        (identity, f'bca-response:{usage}', received.model_dump_json()))
+        if failure is None:
+            try:
+                page = validate_response(body, uen=self.decision.uen)
+                count, partial = len(page.records), page.possibly_truncated
+            except ValueError:
+                outcome, failure = 'format_error', 'response_format'
+        self._record(context, usage, outcome, count, failure)
+        if failure:
+            raise WorkerError(failure)
+        return ResultEnvelope('partial' if partial else 'completed', count, synthetic=self.decision.synthetic)
+
+    def _record(self, context, usage, outcome, count, failure):
+        service, identity, token = context.service, context.execution_id, context.token
+        with service.store.queue_write('request') as con:
+            service._leased_run(con, identity, token)
+            if failure:
+                rejection = ResponseRejection(stage='schema' if outcome == 'format_error' else 'transport', code=failure)
+                con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
+                            (identity, f'bca-rejection:{usage}', rejection.model_dump_json()))
+            con.execute('UPDATE provider_usage SET status=? WHERE id=? AND run_id=?', (outcome, usage, identity))
+        if outcome != 'UNKNOWN':
+            service.acknowledge_request(identity, token, usage, {'observed_count': count}, count, settled_status=outcome)
+
+
+def stage_lookup(service, decision, verify, *, fixture_transport=None):
+    """Stage a disabled one-use task, without creating or expanding source rights."""
+    adapter = BcaLookup(service, decision, verify, fixture_transport)
+    with service.store.queue_write('collection') as con:
+        adapter.verify(service)
+        if service._governed(con) or con.execute('''SELECT 1 FROM worker_runs
+                WHERE json_extract(spec_json,'$.provider')=? AND
+                (id=? OR status IN ('queued','running','needs_reconciliation') OR external_pending=1)''',
+                (SG_BCA_PROVIDER, adapter.execution)).fetchone():
+            raise WorkerError('unsafe_resume')
+        service._emergency_gate(con, SG_BCA_PROVIDER)
+        service._insert_plan(con, adapter.spec, False, identity=adapter.plan)
+        con.execute('INSERT INTO worker_authorizations (id,grant_json) VALUES (?,?)',
+                    (adapter.grant.authorization_id, adapter.grant.model_dump_json()))
+        con.execute('''INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,
+            authorization_id,status,created_at) VALUES (?,?,?,?,?,?,?,?,?)''',
+            (adapter.execution, adapter.plan, 'manual:' + str(decision.operation_id), 'manual', adapter.spec.model_dump_json(),
+             adapter.grant.scope_hash, adapter.grant.authorization_id, 'queued', stamp(service.clock())))
+        service._event(con, adapter.execution, 'queued')
+    service.provider_registry = BcaLookupRegistry(adapter)
+    return adapter.execution

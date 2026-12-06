@@ -32,6 +32,7 @@ pub enum WorkspaceRequest {
     SgOsmImport {operation_id:String},
     SgOvertureStatus {},
     SgOvertureReceive {operation_id:String},
+    SgWebsite {enterprise_id:String, action:WebsiteAction, operation_id:Option<String>},
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
     AcraIdentityLookup { operation_id: String, code: String, side: IndustrySide, uen: Option<String>, legal_name: Option<String> },
@@ -53,6 +54,10 @@ pub struct IndustryChoice {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CollectionControl { Pause, Resume, Stop }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WebsiteAction { Status, Collect, Receipt }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -380,6 +385,19 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
         WorkspaceRequest::SgOvertureStatus {}=>Ok(vec!["--sg-overture-review".into(),"status".into()]),
         WorkspaceRequest::SgOvertureReceive {operation_id}=>identifier(operation_id).map(|_|vec![
             "--sg-overture-review".into(),"receive".into(),"--automation-operation".into(),operation_id.clone()]),
+        WorkspaceRequest::SgWebsite{enterprise_id,action,operation_id}=>identifier(enterprise_id).and_then(|_| {
+            let name = match action { WebsiteAction::Status=>"status", WebsiteAction::Collect=>"collect", WebsiteAction::Receipt=>"receipt" };
+            let mut args=vec!["--sg-website-review".into(),name.into(),"--website-enterprise".into(),enterprise_id.clone()];
+            match (action, operation_id) {
+                (WebsiteAction::Status,None)=>{},
+                (WebsiteAction::Collect|WebsiteAction::Receipt,Some(id))=>{
+                    identifier(id)?;
+                    args.extend(["--automation-operation".into(),id.clone()]);
+                },
+                _=>return Err(fault("website_collection_scope",422)),
+            }
+            Ok(args)
+        }),
         WorkspaceRequest::FormalDestinationReview{operation_id,shards,scope}=>{
             if shards.is_empty(){return Some(Err(fault("destination_dataset_scope",422)));}
             automation_args("approve",operation_id,shards).map(|mut args| {
@@ -558,6 +576,10 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
             "worker_peak_rss_bytes":value["worker_peak_rss_bytes"],"cost_microusd":value["cost_microusd"],
             "committed_candidates":value["committed_candidates"],"candidate_receipt_id":value["candidate_receipt_id"]}));
     }
+    if args[0] == "--sg-website-review" {
+        return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"requests":value["requests"],
+            "fields":value["fields"],"error":value["error"]}));
+    }
     if matches!(args[0].as_str(),"--acra-automation"|"--acra-wide-campaign"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));
     }
@@ -609,6 +631,12 @@ mod tests {
         let execute = parse(json!({"operation":"sg_overture_receive","operation_id":ID}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--sg-overture-review","receive","--automation-operation",ID]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"sg_overture_receive","operation_id":ID,"url":"https://other.invalid","approved":true})).is_err());
+        let website = parse(json!({"operation":"sg_website","action":"collect","enterprise_id":ID,"operation_id":ID}));
+        assert_eq!(rights_arguments(&website).unwrap().unwrap(),vec!["--sg-website-review","collect","--website-enterprise",ID,"--automation-operation",ID]);
+        let missing = parse(json!({"operation":"sg_website","action":"receipt","enterprise_id":ID}));
+        assert!(rights_arguments(&missing).unwrap().is_err());
+        assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"sg_website","action":"collect",
+            "enterprise_id":ID,"operation_id":ID,"url":"https://other.invalid","approved":true})).is_err());
     }
     #[test]
     fn exact_lookup_passes_identity_only_on_private_stdin() {

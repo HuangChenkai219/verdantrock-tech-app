@@ -16,6 +16,8 @@ from ...providers import PLACE_DISCOVERY_COLUMNS
 from . import TrialError
 
 WORKER_FOOTER_RANGE_BYTES = 256 * 1024
+_COMPACT_ENCODINGS = frozenset({'PLAIN','PLAIN_DICTIONARY','RLE_DICTIONARY','RLE','BIT_PACKED','DELTA_LENGTH_BYTE_ARRAY'})
+_FIXED_WIDTH_TYPES = frozenset({'BOOLEAN','INT32','INT64','FLOAT','DOUBLE'})
 
 
 class RangeFile(io.RawIOBase):
@@ -84,9 +86,14 @@ class RangeFile(io.RawIOBase):
     def readinto(self,buffer):
         data=self.read(len(buffer));buffer[:len(data)]=data;return len(data)
 
-    def select_group(self,metadata,index,remaining_decoded,remaining_scan,*,physical_columns=None):
+    def select_group(self,metadata,index,remaining_decoded,remaining_scan,*,physical_columns=None,
+                     dictionary_columns=None):
         rowgroup=metadata.row_group(index)
-        if rowgroup.num_rows>remaining_scan:raise TrialError('scan_limit')
+        checkpoint = getattr(self.http.campaign, 'checkpoint_group_limit', None)
+        if rowgroup.num_rows>remaining_scan:
+            if checkpoint:
+                checkpoint(dict(group=index,rows=rowgroup.num_rows,remaining_rows=remaining_scan))
+            raise TrialError('scan_limit')
         intervals=[];upper=0
         for i in range(rowgroup.num_columns):
             column=rowgroup.column(i)
@@ -102,9 +109,21 @@ class RangeFile(io.RawIOBase):
             # Reject an unprovable group before decoding; never treat compressed
             # or uncompressed Parquet size alone as Arrow allocation size.
             if column.num_values<0 or column.total_uncompressed_size<0:raise TrialError('schema_incompatible')
-            upper+=(column.num_values+1)*(column.total_uncompressed_size+128)+4096
+            if dictionary_columns is not None and (
+                    column.physical_type in _FIXED_WIDTH_TYPES
+                    or (column.path_in_schema in dictionary_columns and set(column.encodings)<=_COMPACT_ENCODINGS)):
+                # Fixed-width values and retained Arrow dictionaries cannot expand
+                # by copying their bytes once per reference. Include the encoded
+                # buffer, a decoded copy, and per-value index/validity overhead.
+                upper+=2*column.total_uncompressed_size+(column.num_values+1)*128+4096
+            else:
+                upper+=(column.num_values+1)*(column.total_uncompressed_size+128)+4096
             intervals.append((start,start+length))
-        if upper>remaining_decoded:raise TrialError('row_group_too_large')
+        if upper>remaining_decoded:
+            if checkpoint:
+                checkpoint(dict(group=index,rows=rowgroup.num_rows,estimated_decode_bytes=upper,
+                                remaining_decode_bytes=remaining_decoded,selected_chunks=len(intervals)))
+            raise TrialError('row_group_too_large')
         merged=[]
         for start,end in sorted(intervals):
             if merged and start<=merged[-1][1]:merged[-1]=(merged[-1][0],max(end,merged[-1][1]))

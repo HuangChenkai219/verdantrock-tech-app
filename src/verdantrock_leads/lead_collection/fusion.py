@@ -188,7 +188,7 @@ class FusionService:
         self.admission_available = admission_available
         self.registry_lookup = registry_lookup
 
-    def _read(self, *, map_detail=None, source_ids=None):
+    def _read(self, *, detail_id=None, source_ids=None):
         now = self.clock()
         map_unavailable = False
         try:
@@ -196,6 +196,12 @@ class FusionService:
             links = tuple(self.relationships())
         except LeadError:
             locations, map_partial, links, map_unavailable = (), True, (), True
+        locations = tuple(locations)
+        maps = {p.id:p for raw in locations[:PLACE_OBSERVATION_CAP] if (p:=permitted_place(raw)) is not None}
+        map_detail = detail_id if detail_id in maps else None
+        render_registry = source_ids is None
+        if detail_id is not None and map_detail is None and self.registry_lookup is not None:
+            source_ids = {detail_id}
         if source_ids is not None and self.registry_lookup is not None:
             registrations, registry_partial = self.registry_lookup(enterprise_ids=source_ids,
                 case_ids={link['candidate_id'] for link in links if link['status']=='confirmed'})
@@ -207,13 +213,11 @@ class FusionService:
             if self.registry_lookup is not None:
                 case_ids = {link['candidate_id'] for link in links if link['status']=='confirmed'}
                 case_ids.difference_update(row.case_id for row in registrations)
-                if map_detail or case_ids:
-                    relevant, _ = self.registry_lookup(enterprise_ids={map_detail} if map_detail else (), case_ids=case_ids)
+                if case_ids:
+                    relevant, _ = self.registry_lookup(enterprise_ids=(), case_ids=case_ids)
                     registrations = (*registrations, *relevant)
-        locations = tuple(locations)
         regs = {r.case_id:r for r in registrations
                 if valid_uen(r.uen) and r.uen == r.uen.upper() and r.observed_at <= now < r.expires_at}
-        maps = {p.id:p for raw in locations[:PLACE_OBSERVATION_CAP] if (p:=permitted_place(raw)) is not None}
         by_enterprise = defaultdict(list)
         for reg in regs.values():
             by_enterprise[reg.enterprise_id].append(reg)
@@ -253,7 +257,7 @@ class FusionService:
             has_suggestion = any(x['level']!='conflict' for x in suggestions)
             status = ('conflict' if conflict or (suggestions and not has_suggestion) else 'consistent' if own_places
                       else 'pending_match' if has_suggestion else 'single_source')
-            if source_ids is None:
+            if render_registry:
                 rows.append(self._registry_row(reg,observations,own_places,suggestions[:20],status,now))
             business_places = [place.id for place in own_places if place.provider=='overture' or (
                 modern_relations[place.id] and 'map_api:business_evidence' in place.permitted_destinations)]
@@ -366,7 +370,7 @@ class FusionService:
             next_offset=end if end<len(rows) else None,providers=providers,ruleset=self.rules.revision)
 
     def detail(self, identity):
-        rows,_,_,_=self._read(map_detail=identity)
+        rows,_,_,_=self._read(detail_id=identity)
         result=next((row for row in rows if row['id']==identity),None)
         if result is None:
             raise LeadError('not_found')

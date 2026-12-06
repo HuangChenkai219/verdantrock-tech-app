@@ -14,6 +14,7 @@ from ..lead_collection.provider_protocol import ProviderQuery
 WEBSITE_FIXTURE_PROVIDER = 'website_enrichment_fixture'
 DEV_WEBSITE_PROVIDER = 'website_enrichment_dev'
 SG_WEBSITE_PROVIDER = 'sg_official_website'
+SG_BCA_PROVIDER = 'sg_bca'
 
 CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_scope_required','queue_guard_definition_conflict','not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
     'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
@@ -114,10 +115,19 @@ class TaskSpec(SafeModel):
     website_permission_id: str | None = Field(default=None, pattern=r'^[a-f0-9-]{36}$', exclude_if=lambda value: value is None)
     overture_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
     acra_wide_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
+    bca_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
 
     @model_validator(mode='after')
     def exact_provider(self):
         if self.scope.providers != [self.provider]:raise ValueError('explicit_single_provider_required')
+        if self.bca_scope_sha256 is not None or self.provider == SG_BCA_PROVIDER:
+            if (not self.bca_scope_sha256 or self.provider != SG_BCA_PROVIDER or self.handler != 'provider'
+                    or self.scope.country_code != 'SG' or self.scope.region != 'Singapore'
+                    or self.scope.purposes != ['registry_identity'] or self.scope.industries != ['contractor_directory']
+                    or self.source_database or self.osm_database or self.acra_selection
+                    or self.limits.max_requests != 1 or self.limits.max_records != 10
+                    or self.limits.max_bytes != 262144 or self.limits.max_cost_usd != 0):
+                raise ValueError('bca_directed_scope_required')
         if self.acra_wide_scope_sha256 is not None or isinstance(self.limits, AcraWideProjectionLimits):
             if (not self.acra_wide_scope_sha256 or type(self.limits) is not AcraWideProjectionLimits
                     or self.provider != 'sg_acra' or self.handler != 'provider'
@@ -191,6 +201,16 @@ class DevWebsiteAuthorization(StandingAuthorization):
 
 class SgWebsiteAuthorization(DevWebsiteAuthorization):
     authorization_id: str = Field(pattern=r'^sg_website_once_[a-f0-9-]{36}$')
+
+
+class BcaLookupAuthorization(StandingAuthorization):
+    authorization_id: str = Field(pattern=r'^sg_bca_once_[a-f0-9-]{36}$')
+    synthetic: bool
+    maximum_runs: Literal[1] = 1
+    maximum_requests: Literal[1] = 1
+    maximum_requests_per_run: Literal[1] = 1
+    maximum_requests_per_day: Literal[1] = 1
+    maximum_cost_microusd: Literal[0] = 0
 
 
 class AcraCDownloadAuthorization(StandingAuthorization):

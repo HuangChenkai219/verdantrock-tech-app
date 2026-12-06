@@ -53,10 +53,11 @@ class RangeDecision(SafeModel):
     valid_until: datetime
     excluded_footer_statistics: Literal['transient_structure_only'] | None = None
     unreviewed_footer_metadata: Literal['transient_ignore'] | None = None
+    compact_projection: Literal['arrow_dictionary'] | None = None
 
     def review_payload(self):
         # Earlier decisions retain their exact signed payload and scope hash.
-        exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata')
+        exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection')
                    if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
 
@@ -239,6 +240,7 @@ class WorkerRangeCampaign:
         self.fixture_transport = adapter.fixture_transport
         self.excluded_footer_statistics = adapter.decision.excluded_footer_statistics
         self.unreviewed_footer_metadata = adapter.decision.unreviewed_footer_metadata
+        self.compact_projection = adapter.decision.compact_projection
         # The transport and RangeFile only use this one per-response bound.
         self.caps = SimpleNamespace(max_response_bytes=adapter.decision.max_range_bytes)
         self.check()
@@ -382,6 +384,10 @@ class WorkerRangeCampaign:
     def checkpoint_structure(self, observed):
         self.check()
         self._checkpoint('places-structure',observed)
+
+    def checkpoint_group_limit(self, observed):
+        self.check()
+        self._checkpoint('places-group-limit',observed)
 
     def result(self, result):
         self._checkpoint('places-transfer-metrics',result)

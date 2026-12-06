@@ -262,6 +262,7 @@ def native_review(directory, connection, action, operation, dialog, binding):
             '新加坡目标行业场所。Parquet 页脚可能含禁用列统计值，仅允许解析器在内存中短暂接收结构页。'
             '只记录禁用列块的数量，不查询、使用或保存其统计值，不读取禁用列数据页。'
             '允许忽略额外的文件级元数据，仅记录条目数量，名称和值均不会保存或用于业务。'
+            '获准列采用 Arrow 紧凑分批解码，展开资源上限保持。'
             '交界行组在内存中按国界裁剪。'
             '保存的地点仅包含获准名称、经营地址、行业、坐标和署名。\n'
             f'仅允许已核验的 CDLA 来源。{rights}'
@@ -282,7 +283,8 @@ def native_review(directory, connection, action, operation, dialog, binding):
             places_limits=PlacesLimits(max_records=MAX_PLACES),source_daily_requests=MAX_REQUESTS,max_range_bytes=MAX_RANGE,
             allow_structural_footer_receive=True,issued_at=now,
             valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at),
-            excluded_footer_statistics='transient_structure_only',unreviewed_footer_metadata='transient_ignore')
+            excluded_footer_statistics='transient_structure_only',unreviewed_footer_metadata='transient_ignore',
+            compact_projection='arrow_dictionary')
         review = dict(execution=decision.review_payload(),permission=permission.model_dump(mode='json'))
 
         def save(con,_):

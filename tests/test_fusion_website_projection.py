@@ -296,3 +296,79 @@ def test_attended_website_worker_uses_exact_scoped_requests_and_content_free_led
             [product] = [row for row in facts if row.field_name == 'products']
             assert product.field_value == 'Synthetic Precast Panels'
             assert json.loads(product.notes)['locator'].endswith('/name')
+
+
+def test_native_website_reviews_current_scope_and_reads_back_without_resending(projection_review, tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from pathlib import Path
+    from shutil import copyfile
+    from types import SimpleNamespace
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_sg_website_review as native
+    from verdantrock_leads.enrichment.http import SafeWebsiteClient
+    from verdantrock_leads.lead_collection.bridges import session_at
+    from verdantrock_leads.models import BusinessLocation, SourceRecord
+    from verdantrock_leads.worker.service import WorkerService
+
+    management, original, actor, scope, clock = projection_review
+    database = tmp_path / 'leads.sqlite3'
+    copyfile(original.database, database)
+    with session_at(database, write=True) as session:
+        location = BusinessLocation(company_id=scope.enterprise_id, latitude=1.3, longitude=103.8)
+        session.add(location)
+        session.flush()
+        session.add(SourceRecord(company_id=scope.enterprise_id, location_id=location.id, source_provider='overture',
+            source_record_id='fixture', source_version='fixture', source_license='CDLA-Permissive-2.0', dedupe_reason='fixture'))
+
+    access = WebsiteEvidenceAccess(management, database, verify_owner=original.verify_owner, clock=original.clock)
+    owner = SimpleNamespace(service=management, require_existing=lambda _: original.verify_owner(None),
+        _current=original.verify_owner, _reusable=lambda *_: True)
+    worker = WorkerService.create(tmp_path / 'worker.sqlite3', clock=original.clock)
+    connection = {'port': 1}
+    monkeypatch.setattr(native, '_targets', lambda *_, **__: (owner, None, None, worker))
+    monkeypatch.setattr(native, 'idle_or_safe_start', lambda *_: nullcontext())
+    monkeypatch.setattr(native, 'validate_local', lambda _: connection)
+    monkeypatch.setattr(native, '_listener', lambda _: (1, 1.0, 'DEV_LOCAL_NORMAL'))
+    # A constant fixture clock does not grant more time or rights to a real request.
+    monkeypatch.setattr(native, 'WebsiteEvidenceAccess', lambda *_, **__: access)
+    monkeypatch.setattr('verdantrock_leads.enrichment.http.time.sleep', lambda _: None)
+
+    calls = []
+
+    def fake_socket(url, _config):
+        calls.append(url)
+        clock[0] += timedelta(seconds=2)
+        if url.endswith('/robots.txt'):
+            return 200, 'text/plain', b'User-agent: *\nAllow: /'
+        return 200, 'text/html', b'<title>Synthetic Company Pte Ltd</title><p>We manufacture ready mix concrete.</p>'
+
+    monkeypatch.setattr(SafeWebsiteClient, '_pinned_https', staticmethod(fake_socket))
+
+    def run(action, operation=None, dialog=lambda *_: pytest.fail('unexpected native review')):
+        return native.native_website(tmp_path, connection, action, scope.enterprise_id, dialog, operation=operation)
+
+    with pytest.raises(ApiError, match='website_collection_rights_required'):
+        run('collect', str(uuid4()))
+    assert calls == [] and worker.history() == []
+    access.review_projection(actor, str(uuid4()), scope)
+    assert run('status') == {'state': 'ready', 'requests': 3}
+    assert run('collect', str(uuid4()), lambda *_: 7) == {'state': 'cancelled'}
+
+    def revoke_after_prompt(_, prompt, title, flags):
+        assert set(scope.pages) <= set(prompt.splitlines()) and '3 次计量请求' in prompt
+        access.review_projection(actor, str(uuid4()), scope, revoke=True)
+        return 6
+
+    with pytest.raises(ApiError, match='website_collection_rights_required'):
+        run('collect', str(uuid4()), revoke_after_prompt)
+    assert calls == [] and worker.history() == []
+    permission = scope.permission.model_copy(update={'grant': scope.permission.grant.model_copy(update={'fields':['website']})})
+    scope = scope.model_copy(update={'permission':permission})
+    access.review_projection(actor, str(uuid4()), scope)
+    operation = str(uuid4())
+    receipt = run('collect', operation, lambda *_: 6)
+    assert receipt['state'] == 'completed' and receipt['fields'] > 0 and receipt['requests'] == 3
+    assert run('receipt', operation) == run('collect', operation) == receipt
+    assert calls == list(scope.request_urls)
+    assert run('receipt', str(uuid4())) == {'state': 'approval_missing'}

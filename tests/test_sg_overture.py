@@ -74,7 +74,7 @@ def service(stores):
 
 
 def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False,
-                  transient_footer_review=False, ignore_unreviewed_metadata=False):
+                  transient_footer_review=False, ignore_unreviewed_metadata=False, compact_projection=False):
     from verdantrock_leads.lead_collection.contracts import fingerprint
     from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
     from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
@@ -97,6 +97,7 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
         places_limits=PlacesLimits(max_records=20),source_daily_requests=24,max_range_bytes=128*1024,
         allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=30),
         **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}),
+        **({'compact_projection':'arrow_dictionary'} if compact_projection else {}),
         **({'unreviewed_footer_metadata':'transient_ignore'} if ignore_unreviewed_metadata else {}))
 
     def verify_fixture(value):
@@ -105,6 +106,33 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
 
     run=stage_range_review(worker,app,decision,verify or verify_fixture,fixture_transport=sender)
     return worker,run,app
+
+
+@pytest.mark.parametrize('compact',[False,True])
+def test_nested_dictionary_projection_can_decode_without_expanding_unselected_pages(stores, tmp_path, compact):
+    from verdantrock_leads.worker.runtime import Worker
+
+    accepted = place()
+    rows = [accepted, *[place(f'foreign-{i}',country='MY',name=f'SYNTHETIC foreign {i:04d} '+ 'x'*150)
+                        for i in range(4000)]]
+    for row in rows:
+        row['sources'][0]['dataset'] = 'Krick'
+    file, _ = artifact(tmp_path, rows)
+    body = file.read_bytes()
+    sender = RangeSender(body)
+    worker, run, app = formal_worker(stores,sender,len(body),regional=True,
+                                    transient_footer_review=True,compact_projection=compact)
+    assert Worker(worker).run_once(execution_id=run)
+    assert worker.run(run)['status'] == ('completed' if compact else 'failed')
+    items = app.query(LeadQuery(provider='overture')).items
+    if compact:
+        assert len(items) == 1 and items[0].geometry['coordinates']==[103.76,1.35]
+    else:
+        assert not items and worker.run(run)['error_code']=='resource_limit'
+    group=pq.ParquetFile(io.BytesIO(body)).metadata.row_group(0)
+    excluded=next(group.column(i) for i in range(group.num_columns) if group.column(i).path_in_schema.startswith('emails.'))
+    start=min(excluded.data_page_offset,excluded.dictionary_page_offset)
+    assert all(end<start or begin>=start+excluded.total_compressed_size for begin,end in sender.calls)
 
 
 def test_select_sg_industry_and_licensed_points_reuses_existing_transaction(stores, tmp_path):

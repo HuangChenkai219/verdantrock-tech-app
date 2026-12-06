@@ -11,6 +11,7 @@ from time import perf_counter
 
 import psutil
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from pydantic import Field, model_validator
 from shapely import from_wkb
@@ -258,7 +259,43 @@ def _project(row, boundary, permission):
     return row, None
 
 
-def _collect(reader, boundary, asset, limits, config, permission, *, columns=COLUMNS, remote=None):
+def _dictionary_paths(fields, prefix=''):
+    for field in fields:
+        path = prefix+field.name
+        kind = field.type
+        if pa.types.is_dictionary(kind) and (pa.types.is_string(kind.value_type) or pa.types.is_binary(kind.value_type)):
+            yield path
+        elif pa.types.is_struct(kind):
+            yield from _dictionary_paths(kind, path+'.')
+        elif pa.types.is_list(kind) or pa.types.is_large_list(kind):
+            yield from _dictionary_paths((kind.value_field,), path+'.list.')
+
+
+def _decode_sizes(array):
+    kind = array.type
+    overhead = 128*len(array)
+    if pa.types.is_dictionary(kind):
+        if not (pa.types.is_binary(kind.value_type) or pa.types.is_string(kind.value_type)):
+            raise TrialError('row_group_too_large')
+        sizes = pc.take(pc.binary_length(array.dictionary), array.indices)
+        payload = pc.sum(sizes).as_py() or 0
+        return payload+5*len(array), overhead+4*payload
+    if pa.types.is_struct(kind):
+        children = [_decode_sizes(array.field(i)) for i in range(kind.num_fields)]
+        return len(array)+sum(x[0] for x in children), overhead+sum(x[1] for x in children)
+    if pa.types.is_list(kind) or pa.types.is_large_list(kind):
+        begin, end = array.offsets[0].as_py(), array.offsets[-1].as_py()
+        decoded, materialized = _decode_sizes(array.values.slice(begin,end-begin))
+        return decoded+9*len(array)+8, overhead+materialized
+    if pa.types.is_integer(kind) or pa.types.is_floating(kind) or pa.types.is_boolean(kind):
+        return array.nbytes, overhead+array.nbytes
+    if pa.types.is_string(kind) or pa.types.is_binary(kind):
+        return array.nbytes, overhead+4*array.nbytes
+    raise TrialError('row_group_too_large')
+
+
+def _collect(reader, boundary, asset, limits, config, permission, *, columns=COLUMNS, remote=None,
+             dictionary_columns=None):
     rows = {}
     process=psutil.Process() if remote else None
     statistics = dict(row_groups=0, rows_examined=0, decoded_bytes=0, rejections={}, duplicate_places=0)
@@ -276,12 +313,19 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
         statistics['row_groups'] += 1
         if remote:
             remote.select_group(reader.metadata,index,limits.max_decoded_bytes-statistics['decoded_bytes'],
-                                limits.max_rows_examined-statistics['rows_examined'],physical_columns=columns)
+                                limits.max_rows_examined-statistics['rows_examined'],physical_columns=columns,
+                                dictionary_columns=dictionary_columns)
         for batch in reader.iter_batches(row_groups=[index], columns=columns, batch_size=128, use_threads=False):
             if process:
                 statistics['peak_sampled_rss_bytes']=max(statistics.get('peak_sampled_rss_bytes',0),process.memory_info().rss)
             statistics['rows_examined'] += batch.num_rows
-            statistics['decoded_bytes'] += batch.nbytes
+            if dictionary_columns is None:
+                statistics['decoded_bytes'] += batch.nbytes
+            else:
+                sizes = [_decode_sizes(array) for array in batch.columns]
+                if sum(size[1] for size in sizes) > limits.max_decoded_bytes:
+                    raise TrialError('row_group_too_large')
+                statistics['decoded_bytes'] += sum(size[0] for size in sizes)
             if statistics['decoded_bytes'] > limits.max_decoded_bytes:
                 raise LeadError('resource_limit')
             for raw in batch.to_pylist():
@@ -405,8 +449,20 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
                     receipt=campaign.checkpoint_structure if worker_bound else None,
                     excluded_statistics_policy=excluded_statistics_policy,
                     unreviewed_metadata_policy=unreviewed_metadata_policy)
-                records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),permission,
-                                            columns=columns,remote=stream)
+                if worker_bound and getattr(campaign, 'compact_projection', None) == 'arrow_dictionary':
+                    binary_columns = [field.path for field in (reader.schema.column(i)
+                                      for i in range(reader.metadata.num_columns))
+                                      if field.path in columns and field.physical_type == 'BYTE_ARRAY']
+                    # Reuse the fingerprinted footer and retain dictionaries in Arrow.
+                    # The sparse RangeFile still admits only the selected chunks.
+                    with pq.ParquetFile(stream,metadata=reader.metadata,read_dictionary=binary_columns,
+                                        pre_buffer=False,buffer_size=0) as compact:
+                        dictionaries = set(_dictionary_paths(compact.schema_arrow)) & set(binary_columns)
+                        records,statistics=_collect(compact,boundary,scope,limits,load_config(app.config_dir),permission,
+                                                    columns=columns,remote=stream,dictionary_columns=dictionaries)
+                else:
+                    records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),permission,
+                                                columns=columns,remote=stream)
     except TrialError as exc:
         if worker_bound:
             raise

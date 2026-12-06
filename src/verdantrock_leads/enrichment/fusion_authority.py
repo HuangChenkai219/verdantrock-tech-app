@@ -77,6 +77,53 @@ class WebsiteEvidenceAccess:
                 raise ValueError('website_collection_scope')
         return dict(authority_id=worker.authority_id, worker=str(worker.path), evidence_database=str(database))
 
+    def collection_preview(self, principal, enterprise_id, *, worker):
+        """Resolve one current audited site for native review without sending requests."""
+        try:
+            if str(UUID(enterprise_id)) != enterprise_id:
+                raise ValueError('website_collection_scope')
+            self._collection_binding(worker)
+        except (ValueError, OSError):
+            raise ApiError('website_collection_scope', 422) from None
+        with self.management.connect() as con:
+            self._owner(con, principal)
+            rows = con.execute('''SELECT DISTINCT json_extract(value,'$.scope.permission.grant.dataset_id') FROM objects
+                WHERE kind=? AND json_extract(value,'$.scope.enterprise_id')=?''', (RIGHTS, enterprise_id)).fetchall()
+            eligible = []
+            for (website_id,) in rows:
+                try:
+                    eligible.append(self._current_scope(con, enterprise_id, website_id, principal.employee_id))
+                except (ValueError, TypeError, LeadError):
+                    continue
+        if len(eligible) > 1:
+            raise ApiError('website_collection_multiple_sites', 409)
+        if not eligible:
+            raise ApiError('website_collection_rights_required', 403)
+        return eligible[0]
+
+    def collection_receipt(self, principal, enterprise_id, operation_id, *, worker):
+        """Authenticate a prior operation without treating readback as new send authority."""
+        try:
+            if str(UUID(enterprise_id)) != enterprise_id or str(UUID(operation_id)) != operation_id:
+                raise ValueError('website_collection_scope')
+            binding = self._collection_binding(worker)
+        except (ValueError, OSError):
+            raise ApiError('website_collection_scope', 422) from None
+        with self.management.connect() as con:
+            self._owner(con, principal)
+            row = con.execute('SELECT * FROM objects WHERE kind=? AND natural_key=?', (COLLECTION, operation_id)).fetchone()
+            if row is None:
+                return None
+            value = json.loads(row['value'])
+            request = {key: value.get(key) for key in ('operation_id', 'enterprise_id', 'website_id', 'scope_sha256', *binding)}
+            digest = fingerprint(dict(action=COLLECTION_REVIEW, target=None, revision=None, payload=request))
+            if (row['revision'] != 0 or row['owner'] != principal.employee_id or value.get('owner_id') != principal.employee_id
+                    or value.get('operation_id') != operation_id or value.get('enterprise_id') != enterprise_id
+                    or any(value.get(key) != binding[key] for key in binding)
+                    or not self._audited(con, row, COLLECTION_REVIEW, digest, value)):
+                raise ApiError('website_collection_scope', 403)
+            return dict(id=row['id'], **value)
+
     def review_collection(self, principal, operation_id, scope, *, worker):
         """Record the separate native Owner decision for one bounded website visit."""
         try:

@@ -106,6 +106,32 @@ def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_ev
     assert not app.source(reg.enterprise_id)['commercial_relevance']
 
 
+def test_enterprise_detail_uses_targeted_registry_and_preserves_place_conflicts():
+    selected = registration(synthetic=False)
+    other = registration('r2', UBL, synthetic=False)
+    site = place(synthetic=False)
+    app = application([selected, other], [site], [reviewed('r1', 'p1'), reviewed('r2', 'p1')])
+    requested = []
+
+    def registry_lookup(*, enterprise_ids, case_ids):
+        assert enterprise_ids == {selected.enterprise_id}
+        assert case_ids == {'r1', 'r2'}
+        return (selected, other), False
+
+    def unrelated_batch():
+        raise AssertionError('Single enterprise detail must not read the registry list')
+
+    app.registry = unrelated_batch
+    app.registry_lookup = registry_lookup
+    app.website = lambda identity: requested.append(identity) or ()
+
+    row = app.detail(selected.enterprise_id)
+    assert row['candidate_id'] == selected.case_id
+    assert row['status'] == 'conflict' and row['locations'] == []
+    assert not row['can_admit']
+    assert requested == [selected.enterprise_id]
+
+
 def test_place_detail_surfaces_authorized_registry_suggestions_without_confirming_them():
     regs = [registration(synthetic=False, rights_revision='active-rights'),
             registration('test-r', UBL), registration('expired-r', UBL, expires_at=NOW)]
