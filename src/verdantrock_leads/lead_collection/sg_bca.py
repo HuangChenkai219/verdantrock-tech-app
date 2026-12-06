@@ -126,13 +126,17 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
         # Zero rows under the published envelope cannot supply business fields.
         # Preserve that observation without guessing how unnamed descriptors map.
         return DirectoryPage((), False, descriptor_projection_verified=False)
-    if any(type(name) is not str for name in field_names):
+    # The official four-column Datastore projection can omit descriptor metadata
+    # even with rows. Only its four empty objects are compatible and every row
+    # below must still prove the authorized field names and content.
+    empty_descriptors = len(descriptors) == len(columns) and all(not item for item in descriptors)
+    if not empty_descriptors and any(type(name) is not str for name in field_names):
         raise DirectoryProjectionError('bca_descriptor_id_invalid', descriptors, records)
     returned = set(field_names)
-    if len(field_names) != len(returned):
+    if not empty_descriptors and len(field_names) != len(returned):
         raise DirectoryProjectionError('bca_descriptor_duplicate', descriptors, records)
     empty_projection = not records and total == 0 and returned <= {'_id'}
-    if returned - {'_id'} != columns and not empty_projection:
+    if not empty_descriptors and returned - {'_id'} != columns and not empty_projection:
         raise DirectoryProjectionError('bca_descriptor_scope', descriptors, records)
 
     projected = []
@@ -162,4 +166,4 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
         projected.append(observation)
     # A bounded directory page cannot attest live registration or full history.
     return DirectoryPage(tuple(projected), len(records) == limit or (total is not None and total > len(records)),
-                         descriptor_projection_verified=not empty_projection)
+                         descriptor_projection_verified=not (empty_projection or empty_descriptors))

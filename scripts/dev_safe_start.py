@@ -78,7 +78,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
                     '/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
-                    re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/admit|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}',
+                    re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}',
                                  request.url.path))
             if not allowed:
                 return response(None,'dev_local_route_write_unavailable' if operational else 'dev_local_safe_start_read_only',403)

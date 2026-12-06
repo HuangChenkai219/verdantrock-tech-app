@@ -76,7 +76,8 @@ def service(stores):
 def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False,
                   transient_footer_review=False, ignore_unreviewed_metadata=False, compact_projection=False,
                   budget_v2=False, max_requests=None, resume_execution_id=None, existing=None,
-                  commit_groups=False, full_asset=False, daily_requests=None):
+                  commit_groups=False, full_asset=False, daily_requests=None, transport_policy=None,
+                  sealed_plan=None):
     from verdantrock_leads.lead_collection.contracts import fingerprint
     from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
     from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
@@ -100,8 +101,9 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
                                   max_bytes=256*1024,max_records=20),
         places_limits=PlacesLimits(max_records=20),
         source_daily_requests=daily_requests or (256 if full_asset else 72 if budget_v2 else 24),max_range_bytes=128*1024,
-        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=55 if budget_v2 or full_asset else 30),
-        resume_execution_id=resume_execution_id,
+        allow_structural_footer_receive=True,issued_at=now,
+        valid_until=now+timedelta(seconds=180 if transport_policy else 55 if budget_v2 or full_asset else 30),
+        resume_execution_id=resume_execution_id,transport_policy=transport_policy,sealed_plan=sealed_plan,
         **({'commit_complete_groups':True} if commit_groups else {}),
         **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}),
         **({'compact_projection':'arrow_dictionary'} if compact_projection else {}),
@@ -136,6 +138,68 @@ def test_full_asset_requires_the_new_signed_profile_and_complete_group_commits(s
         formal_worker(stores, RangeSender(body), len(body), full_asset=True, **options)
     worker, run, _ = formal_worker(stores, RangeSender(body), len(body), full_asset=True, commit_groups=True, **options)
     assert worker.run(run)['status'] == 'queued'
+
+
+def test_signed_resume_transport_allows_slow_body_and_uses_explicit_idle_timeout(stores, monkeypatch):
+    from types import SimpleNamespace
+    from test_m1_3_1_transport import Response, Sender
+    from verdantrock_leads.multi_source.overture_controlled import http as transport
+    from verdantrock_leads.worker.runtime import Worker
+
+    size = 1_000_000
+    response = Response(b'PAR1',206,{'Content-Range':f'bytes 0-3/{size}','ETag':'"fixture-etag"'})
+    sender = Sender(response)
+    ticks = iter([0., 0., 48., 48.])
+    monkeypatch.setattr(transport,'time',SimpleNamespace(monotonic=lambda:next(ticks)))
+    worker, run, _ = formal_worker(stores,sender,size,regional=True,compact_projection=True,
+        commit_groups=True,full_asset=True,transport_policy='overture_resume_transport_v1')
+    assert Worker(worker).run_once(execution_id=run)
+    assert sender.calls[0][2]['timeout']==(5,20)
+    with worker.store.connect() as con:
+        call = json.loads(con.execute("SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE 'places-receive:%' ORDER BY rowid LIMIT 1",(run,)).fetchone()[0])
+    assert call['status']=='ok' and call['received']==4
+
+
+def test_sealed_resume_skips_committed_group_and_replaces_exact_unknown_range(stores,tmp_path,monkeypatch):
+    from verdantrock_leads.multi_source.overture_controlled import TrialError
+    from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile
+    from verdantrock_leads.worker.overture_range import OvertureSealedPlan
+    from verdantrock_leads.worker.runtime import Worker
+
+    rows=[place('first'),place('second',x=103.82,y=1.30,name='SYNTHETIC Concrete Products')]
+    for row in rows:
+        row['sources'][0]['dataset']='Krick'
+    file,_ = artifact(tmp_path,rows,row_group_size=1)
+    body=file.read_bytes()
+    original=RangeSender(body)
+    opts=dict(regional=True,transient_footer_review=True,compact_projection=True,full_asset=True,commit_groups=True)
+    worker,first,app=formal_worker(stores,original,len(body),**opts)
+    original_select=RangeFile.select_group
+    interrupted=[]
+    def defer_second(self,metadata,index,*args,**kwargs):
+        if index==1:
+            interrupted.extend(kwargs['plan'][3][0])
+            raise TrialError('range_invalid')
+        return original_select(self,metadata,index,*args,**kwargs)
+    with monkeypatch.context() as faults:
+        faults.setattr(RangeFile,'select_group',defer_second)
+        assert Worker(worker).run_once(execution_id=first)
+    assert worker.run(first)['status']=='failed' and len(app.query(LeadQuery(provider='overture')).items)==1
+    decision=worker.provider_registry.adapter.decision
+    with worker.store.connect() as con:
+        footer=json.loads(con.execute("SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key='places-footer'",(first,)).fetchone()[0])
+    start,end=interrupted
+    sealed=OvertureSealedPlan(scope_sha256=decision.scope.scope_hash,footer_sha256=footer['sha256'],
+                              row_groups=(0,1),blocked_ranges=((start,end-1),))
+    followup=RangeSender(body)
+    _,resumed,_=formal_worker(stores,followup,len(body),existing=(worker,app),sealed_plan=sealed,
+        transport_policy='overture_resume_transport_v1',**opts)
+    assert Worker(worker).run_once(execution_id=resumed)
+    assert worker.run(resumed)['status']=='completed' and len(app.query(LeadQuery(provider='overture')).items)==2
+    assert not set(original.calls[3:]) & set(followup.calls[3:])
+    assert (start,end-1) not in followup.calls
+    middle=start+(end-start)//2
+    assert (start,middle-1) in followup.calls and (middle,end-1) in followup.calls
 
 
 def test_all_group_plan_and_committed_prefix_survive_later_group_failure(stores, tmp_path, monkeypatch):
@@ -212,6 +276,27 @@ def test_budget_resume_reuses_completed_groups_without_retransmission(stores, tm
     assert first.calls[:3]==followup.calls[:3]
     assert first.calls[3:] and followup.calls[3:]
     assert not set(first.calls[3:]) & set(followup.calls[3:])
+
+
+def test_group_budget_distinguishes_deadline_from_request_limit():
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from verdantrock_leads.worker.overture_range import WorkerRangeCampaign
+
+    now = datetime.now(timezone.utc)
+    connection = SimpleNamespace(execute=lambda *args: SimpleNamespace(fetchone=lambda: (5,)))
+    service = SimpleNamespace(clock=lambda: now, store=SimpleNamespace(connect=lambda: nullcontext(connection)))
+    limits = SimpleNamespace(max_requests=10, max_bytes=100)
+    decision = SimpleNamespace(source_daily_requests=10, limits=limits, valid_until=now + timedelta(seconds=60))
+    campaign = SimpleNamespace(
+        check=lambda: None, context=SimpleNamespace(service=service), adapter=SimpleNamespace(decision=decision),
+        _calls=lambda _: [], transport_policy='overture_resume_transport_v1',
+    )
+    assert WorkerRangeCampaign.fits_group_budget(campaign, [(0, 10)]) == 'duration_limit'
+    decision.valid_until = now + timedelta(seconds=90)
+    assert WorkerRangeCampaign.fits_group_budget(campaign, [(0, 10)]) is None
+    decision.source_daily_requests = 5
+    assert WorkerRangeCampaign.fits_group_budget(campaign, [(0, 10)]) == 'request_limit'
 
 
 def test_reconciliation_accepts_incomplete_second_group_only_with_durable_first_receipt(stores, tmp_path, monkeypatch):

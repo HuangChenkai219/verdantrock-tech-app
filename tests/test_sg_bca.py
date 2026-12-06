@@ -92,6 +92,23 @@ def test_projected_descriptors_may_omit_system_row_number_but_rows_remain_strict
         validate_response(encode(response), uen=UEN)
 
 
+def test_actual_four_empty_projected_descriptors_require_exact_nonempty_rows():
+    row = record(workhead='SY01B', grade='L6')
+    row.pop('_id')
+    response = document(row, total=1)
+    response['result']['fields'] = [{}, {}, {}, {}]
+    page = validate_response(encode(response), uen=UEN)
+    assert [(value.uen_no, value.workhead, value.grade) for value in page.records] == [(UEN, 'SY01B', 'L6')]
+    assert page.descriptor_projection_verified is False
+    row['contact'] = 'unapproved'
+    with pytest.raises(DirectoryProjectionError, match='bca_row_scope'):
+        validate_response(encode(response), uen=UEN)
+    del row['contact']
+    row['uen_no'] = '203099999B'
+    with pytest.raises(ValueError, match='bca_response_scope'):
+        validate_response(encode(response), uen=UEN)
+
+
 @pytest.mark.parametrize('changed', [
     {'uen_no':'203099999B'}, {'additional_info':'UNAPPROVED_BCA_FIXTURE'},
     {'expiry_date':'31/02/2030'}, {'workhead':'\u0000extra'}, {'grade':None},

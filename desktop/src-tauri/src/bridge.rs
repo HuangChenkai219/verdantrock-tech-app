@@ -27,8 +27,10 @@ pub enum ReadRequest {
     LeadFusionDetail{id:String},
     FusionRelationship{candidate_id:String,place_id:String},
     FusionRelationshipOperation{candidate_id:String,place_id:String,id:String},
-    FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>},
+    FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>,
+        stage:Option<FollowUpStage>,priority:Option<FollowUpPriority>,sort:Option<FollowUpSort>},
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
+    FormalFollowups{id:String,offset:Option<u32>,limit:Option<u8>}, FormalFollowupOperation{id:String},
     FusionScoring{}, FusionScoringOperation{id:String}, FusionScoringRecomputeOperation{id:String},
     FusionScoreHistory{id:String}, FormalDestinations{},
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
@@ -78,12 +80,26 @@ pub enum AcraIndustrySide { Primary, Secondary, Either }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all="snake_case")]
 pub enum AcraDecision { EvidenceUsable, Rejected, NeedsSupplement, Undo }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum FollowUpStage { New, Contacted, Qualifying, Waiting, Closed }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum FollowUpPriority { Low, Normal, High }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum FollowUpOutcome { InternalReview, ContactMade, NoReply, Meeting, Qualified, Closed }
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum FollowUpSort { Newest, Priority }
 #[derive(Debug, Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:String, expected_revision:String,
     action:ReviewAction, dimension:ReviewDimension, reason:String, evidence_url:Option<String>,
     rights_status:RightsStatus, rights_basis:String },
     FormalLeadAdmit {id:String,operation_id:String,expected_revision:String,confirmed:bool},
+    FormalFollowupRecord {id:String,operation_id:String,expected_revision:String,stage:FollowUpStage,
+        priority:FollowUpPriority,outcome:FollowUpOutcome,next_followup_on:Option<String>},
     FusionRelationshipReview {candidate_id:String,place_id:String,operation_id:String,expected_revision:String,
         action:FusionRelationshipAction,evidence_url:Option<String>,attested:Option<bool>},
     FusionScoringSave {operation_id:String,expected_revision:String,rules:Value},
@@ -129,6 +145,16 @@ fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fau
         }
         return Ok((format!("/v1/formal-leads/{id}/admit"),operation_id.clone(),expected_revision.clone(),
             serde_json::json!({"confirmed":true})));
+    }
+    if let WriteRequest::FormalFollowupRecord{id,operation_id,expected_revision,stage,priority,outcome,next_followup_on}=request {
+        identifier(id)?;identifier(operation_id)?;
+        if expected_revision.len()!=64 || !expected_revision.bytes().all(|c|c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) ||
+            next_followup_on.as_ref().is_some_and(|value| chrono::NaiveDate::parse_from_str(value,"%Y-%m-%d")
+                .map_or(true,|date| date.format("%Y-%m-%d").to_string()!=*value)) {
+            return Err(fault("invalid_input",422));
+        }
+        return Ok((format!("/v1/formal-leads/{id}/followups"),operation_id.clone(),expected_revision.clone(),
+            serde_json::json!({"stage":stage,"priority":priority,"outcome":outcome,"next_followup_on":next_followup_on})));
     }
     let WriteRequest::RegistrationReview{candidate_id,operation_id,expected_revision,action,dimension,reason,evidence_url,rights_status,rights_basis}=request else {
         let WriteRequest::AcraCandidateReview{candidate_id,operation_id,expected_revision,decision,reason}=request else { unreachable!() };
@@ -189,18 +215,27 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::FusionRelationship{candidate_id,place_id}=>fusion_relationship_path(candidate_id,place_id)?,
         ReadRequest::FusionRelationshipOperation{candidate_id,place_id,id}=>
             format!("{}/operations/{}",fusion_relationship_path(candidate_id,place_id)?,identifier(id)?),
-        ReadRequest::FormalLeads{country_code,text,offset,limit}=>{
+        ReadRequest::FormalLeads{country_code,text,offset,limit,stage,priority,sort}=>{
             if country_code!="SG" {return Err(fault("invalid_country",422));}
             page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
             if let Some(text)=text {
                 if text.chars().count()>300 {return Err(fault("invalid_input",422));}
                 query.push(("text".into(),text.clone()));
             }
+            for (name,value) in [("stage",serde_json::to_value(stage).ok()),("priority",serde_json::to_value(priority).ok()),
+                                 ("sort",serde_json::to_value(sort).ok())] {
+                if let Some(Value::String(value))=value {query.push((name.into(),value));}
+            }
             "/v1/formal-leads".into()
         },
         ReadRequest::FormalLead{id}=>format!("/v1/formal-leads/{}",identifier(id)?),
         ReadRequest::FormalLeadAdmission{id}=>format!("/v1/formal-leads/{}/admission",identifier(id)?),
         ReadRequest::FormalLeadOperation{id}=>format!("/v1/formal-leads/operations/{}",identifier(id)?),
+        ReadRequest::FormalFollowups{id,offset,limit}=>{
+            page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
+            format!("/v1/formal-leads/{}/followups",identifier(id)?)
+        },
+        ReadRequest::FormalFollowupOperation{id}=>format!("/v1/formal-leads/followup-operations/{}",identifier(id)?),
         ReadRequest::FormalDestinations{}=>"/v1/formal-leads/destinations".into(),
         ReadRequest::FusionScoring{}=>"/v1/lead-fusion/scoring".into(),
         ReadRequest::FusionScoringOperation{id}=>format!("/v1/lead-fusion/scoring/operations/{}",identifier(id)?),
@@ -573,6 +608,28 @@ pub async fn api_review(request:WriteRequest,state:tauri::State<'_,Bridge>)->Res
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn formal_followups_use_fixed_routes_and_a_bounded_command() {
+        let id="12345678-1234-4234-8234-123456789abc";
+        let revision="d".repeat(64);
+        let body=json!({"operation":"formal_followup_record","id":id,"operation_id":id,"expected_revision":revision,
+            "stage":"waiting","priority":"high","outcome":"no_reply","next_followup_on":"2026-12-07"});
+        let command=serde_json::from_value::<WriteRequest>(body.clone()).unwrap();
+        let (path,key,etag,body_out)=write_payload(&command).unwrap();
+        assert_eq!(path,format!("/v1/formal-leads/{id}/followups"));
+        assert_eq!(key,id);assert_eq!(etag,revision);assert_eq!(body_out["outcome"],"no_reply");
+        let mut invalid=body.clone();invalid["next_followup_on"]=json!("2026-02-30");
+        assert!(write_payload(&serde_json::from_value::<WriteRequest>(invalid).unwrap()).is_err());
+        let mut extra=body;extra["website"]=json!("https://unauthorized.invalid");
+        assert!(serde_json::from_value::<WriteRequest>(extra).is_err());
+        let read=serde_json::from_value::<ReadRequest>(json!({"operation":"formal_leads","country_code":"SG",
+            "stage":"waiting","priority":"high","sort":"priority"})).unwrap();
+        assert!(endpoint(&read).unwrap().1.contains(&("stage".into(),"waiting".into())));
+        let history=serde_json::from_value::<ReadRequest>(json!({"operation":"formal_followups","id":id,"limit":10})).unwrap();
+        assert_eq!(endpoint(&history).unwrap().0,format!("/v1/formal-leads/{id}/followups"));
+        let receipt=serde_json::from_value::<ReadRequest>(json!({"operation":"formal_followup_operation","id":id})).unwrap();
+        assert_eq!(endpoint(&receipt).unwrap().0,format!("/v1/formal-leads/followup-operations/{id}"));
+    }
     #[test]
     fn scoring_batches_use_only_owner_loopback_paths() {
         let id="12345678-1234-4234-8234-123456789abc";

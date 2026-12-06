@@ -4,7 +4,7 @@ Source fields stay in their owning stores. Admission, public reads, and CRM
 receive separately checked projections of current evidence.
 """
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Literal
 
 from pydantic import AwareDatetime, Field
@@ -19,8 +19,24 @@ GRANT = 'formal_lead_destination_review'
 LEAD = 'formal_lead_admission'
 ADMIT = 'formal_lead_admitted'
 POLICY = 'formal_lead_destination_reviewed'
+FOLLOWUP = 'formal_lead_followup'
+FOLLOWUP_ACTION = 'formal_lead_followup_recorded'
 PUBLIC_FIELDS = frozenset({'name', 'registration_id'})
 SEARCH_SCAN_LIMIT = 1000
+FollowUpStage = Literal['new','contacted','qualifying','waiting','closed']
+FollowUpPriority = Literal['low','normal','high']
+FollowUpOutcome = Literal['internal_review','contact_made','no_reply','meeting','qualified','closed']
+FollowUpSort = Literal['newest','priority']
+PRIORITY_RANK = {'low':0,'normal':1,'high':2}
+
+
+class FollowUpCommand(SafeModel):
+    """User-entered workflow facts, without copied source fields or free-text contact data."""
+
+    stage: FollowUpStage
+    priority: FollowUpPriority
+    outcome: FollowUpOutcome
+    next_followup_on: date | None = None
 
 
 class DestinationReview(SafeModel):
@@ -216,6 +232,79 @@ class FormalLeadService:
                 raise ApiError('not_found',404)
             return receipt
 
+    def _followup_rows(self, con, lead_id, *, offset=0, limit=1):
+        return [self.management._row(row) for row in con.execute('''SELECT * FROM objects WHERE kind=?
+                AND json_extract(value,'$.lead_id')=? ORDER BY rowid DESC LIMIT ? OFFSET ?''',
+                (FOLLOWUP,lead_id,limit,offset))]
+
+    @staticmethod
+    def _followup_current(row):
+        if row is None:
+            return dict(stage='new',priority='normal',next_followup_on=None)
+        return {key:row['value'][key] for key in ('stage','priority','next_followup_on')}
+
+    def _followup_decision(self, con, lead_id):
+        row = self._find(con,lead_id)
+        if row is None:
+            raise ApiError('not_found',404)
+        enterprise_id = row['value']['enterprise_id']
+        decision = self._decision(con,enterprise_id,self._evidence(enterprise_id))
+        if not decision['eligible']:
+            raise ApiError(decision['blocked_reason'],403)
+        rows = self._followup_rows(con,lead_id)
+        latest = rows[0] if rows else None
+        revision = fingerprint(dict(lead_id=lead_id,destination=decision['revision'],event=latest['id'] if latest else None))
+        return latest,revision
+
+    def followups(self, principal, lead_id, *, offset=0, limit=30):
+        self._scope(principal)
+        with self.management.connect() as con:
+            self._owner(con,principal)
+            latest,revision = self._followup_decision(con,lead_id)
+            rows = self._followup_rows(con,lead_id,offset=offset,limit=limit+1)
+            items = [dict(id=row['id'],recorded_at=row['created_at'],**self._followup_current(row),
+                          outcome=row['value']['outcome']) for row in rows[:limit]]
+        return dict(lead_id=lead_id,revision=revision,items=items,
+                    next_offset=offset+limit if len(rows)>limit else None,**self._followup_current(latest))
+
+    def follow_up(self, principal, lead_id, key, revision, command):
+        self._scope(principal)
+        body = FollowUpCommand.model_validate(command).model_dump(mode='json')
+        payload = dict(lead_id=lead_id,**body)
+        with self.management.connect() as con:
+            self._owner(con,principal)
+
+        def work(con, _):
+            self._owner(con,principal)
+            _,current_revision = self._followup_decision(con,lead_id)
+            if revision!=current_revision:
+                raise ApiError('revision_conflict',409)
+            con.execute("""CREATE INDEX IF NOT EXISTS formal_followup_by_lead ON objects
+                (kind,json_extract(value,'$.lead_id'))""")
+            for event in ('UPDATE','DELETE'):
+                con.execute(f'''CREATE TRIGGER IF NOT EXISTS formal_followup_no_{event.lower()}
+                    BEFORE {event} ON objects WHEN OLD.kind='{FOLLOWUP}'
+                    BEGIN SELECT RAISE(ABORT,'formal lead follow-up is immutable'); END''')
+            row = self.management._insert(con,FOLLOWUP,principal.employee_id,payload,key)
+            return dict(id=row['id'],lead_id=lead_id,operation_id=key,status='committed',recorded_at=row['created_at'])
+
+        return self.management._command(principal,key,revision,FOLLOWUP_ACTION,None,payload,work,admin=True)
+
+    def followup_operation(self, principal, key):
+        self._scope(principal)
+        with self.management.connect() as con:
+            self._owner(con,principal)
+            row = con.execute('''SELECT f.id,f.created_at,json_extract(f.value,'$.lead_id') AS lead_id,c.result
+                FROM objects f JOIN commands c ON c.actor=f.owner AND c.operation_id=f.natural_key
+                JOIN audit a ON a.actor=f.owner AND a.target=f.id AND a.action=? AND a.result='success'
+                WHERE f.kind=? AND f.owner=? AND f.natural_key=?''',
+                (FOLLOWUP_ACTION,FOLLOWUP,principal.employee_id,key)).fetchone()
+            if row is not None:
+                receipt = dict(id=row['id'],lead_id=row['lead_id'],operation_id=key,status='committed',recorded_at=row['created_at'])
+                if json.loads(row['result'])==receipt:
+                    return receipt
+        raise ApiError('not_found',404)
+
     def projection(self, lead_id, principal, *, require_crm=True, purpose='crm'):
         """Source port consumed by CRM. None means the ID belongs to a legacy lead."""
         self._scope(principal)
@@ -236,7 +325,7 @@ class FormalLeadService:
                         prefills=dict(name=evidence.name,registration_id=evidence.uen),
                         provenance=dict(lead_id=lead_id,enterprise_id=enterprise_id,destination_reviews=selected))
 
-    def _view(self, con, principal, row, evidence, *, decision=None):
+    def _view(self, con, principal, row, evidence, *, decision=None, followup=None):
         lead_id = row['value']['lead_id']
         enterprise_id = row['value']['enterprise_id']
         if decision is None:
@@ -244,11 +333,16 @@ class FormalLeadService:
         eligible = decision['eligible']
         crm = eligible and bool(self._grants(con,evidence.dataset_ids,'crm'))
         linked = self.crm_status(principal, lead_id) if self.crm_status and crm else None
+        if eligible and followup is None:
+            events = self._followup_rows(con,lead_id)
+            followup = self._followup_current(events[0] if events else None)
         return dict(id=lead_id, enterprise_id=enterprise_id, country_code='SG',
                     admitted_at=row['created_at'], revision=decision['revision'],
                     name=evidence.name if eligible else None,
                     state='converted' if linked else 'prospect' if eligible else 'needs_recheck',
-                    blocked_reason=decision['blocked_reason'], crm_eligible=crm, customer_id=linked)
+                    blocked_reason=decision['blocked_reason'], crm_eligible=crm, customer_id=linked,
+                    follow_up_stage=followup['stage'] if eligible else None,
+                    follow_up_priority=followup['priority'] if eligible else None)
 
     def get(self, principal, lead_id):
         self._scope(principal)
@@ -274,12 +368,12 @@ class FormalLeadService:
                     converted_leads=states.count('converted') if self.crm_status else None,
                     formal_counts_partial=False)
 
-    def list(self, principal, *, text='', offset=0, limit=50):
+    def list(self, principal, *, text='', stage=None, priority=None, sort='newest', offset=0, limit=50):
         self._scope(principal)
         scope = " FROM objects WHERE kind=? AND json_extract(value,'$.synthetic')=?"
         args = (LEAD, int(self.synthetic))
         with self.management.connect() as con:
-            if not text:
+            if not text and stage is None and priority is None and sort=='newest':
                 total, = con.execute('SELECT count(*)' + scope, args).fetchone()
                 rows = [self.management._row(row) for row in con.execute(
                     'SELECT *' + scope + ' ORDER BY rowid DESC LIMIT ? OFFSET ?', (*args, limit, offset))]
@@ -297,11 +391,21 @@ class FormalLeadService:
             for row in rows:
                 identity = row['value']['enterprise_id']
                 source = evidence[identity]
-                if source and needle in source.name.casefold():
-                    decision = self._decision(con, identity, source)
-                    if decision['eligible']:
-                        matches.append((row, source, decision))
+                if text and (not source or needle not in source.name.casefold()):
+                    continue
+                decision = self._decision(con,identity,source)
+                if not decision['eligible']:
+                    if not (text or stage or priority):
+                        matches.append((row,source,decision,None))
+                    continue
+                events = self._followup_rows(con,row['value']['lead_id'])
+                followup = self._followup_current(events[0] if events else None)
+                if (stage is None or followup['stage']==stage) and (priority is None or followup['priority']==priority):
+                    matches.append((row,source,decision,followup))
+            if sort=='priority':
+                matches.sort(key=lambda item:PRIORITY_RANK[item[3]['priority']] if item[3] else -1,reverse=True)
             end = offset + limit
-            items = [self._view(con,principal,row,source,decision=decision) for row, source, decision in matches[offset:end]]
+            items = [self._view(con,principal,row,source,decision=decision,followup=followup)
+                     for row,source,decision,followup in matches[offset:end]]
         return dict(items=items,total=None if partial else len(matches),next_offset=end if end<len(matches) else None,
                     partial=partial)

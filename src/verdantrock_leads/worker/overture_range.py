@@ -43,6 +43,15 @@ class _OvertureFullAssetRequestLimits(Limits):
     max_requests_per_day: int = Field(ge=3, le=256)
 
 
+class OvertureSealedPlan(SafeModel):
+    """The earlier approved asset, verified footer and complete set of planned groups."""
+
+    scope_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
+    footer_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
+    row_groups: tuple[int, ...] = Field(min_length=1,max_length=4096)
+    blocked_ranges: tuple[tuple[int,int], ...] = Field(default=(),max_length=224)
+
+
 class RangeDecision(SafeModel):
     """Exact review payload. The host verifies its immutable Owner decision on use."""
 
@@ -66,11 +75,13 @@ class RangeDecision(SafeModel):
     compact_projection: Literal['arrow_dictionary'] | None = None
     resume_execution_id: UUID | None = None
     commit_complete_groups: Literal[True] | None = None
+    transport_policy: Literal['overture_resume_transport_v1'] | None = None
+    sealed_plan: OvertureSealedPlan | None = None
 
     def review_payload(self):
         # Earlier decisions retain their exact signed payload and scope hash.
         exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection',
-                                       'resume_execution_id', 'commit_complete_groups')
+                                       'resume_execution_id', 'commit_complete_groups','transport_policy','sealed_plan')
                    if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
 
@@ -141,6 +152,14 @@ class OvertureRangeProvider:
                 or expanded_budget and decision.compact_projection != 'arrow_dictionary'
                 or profile == 'sg_overture_range_v3' and not decision.commit_complete_groups
                 or (decision.resume_execution_id or decision.commit_complete_groups) and not expanded_budget
+                or (decision.transport_policy or decision.sealed_plan) and (profile != 'sg_overture_range_v3'
+                    or not decision.commit_complete_groups or decision.resume_execution_id is not None)
+                or decision.sealed_plan is not None and (
+                    decision.transport_policy is None
+                    or tuple(sorted(set(decision.sealed_plan.row_groups))) != decision.sealed_plan.row_groups
+                    or len(set(decision.sealed_plan.blocked_ranges)) != len(decision.sealed_plan.blocked_ranges)
+                    or any(not 4 <= start < end < self.scope.expected_size
+                           for start,end in decision.sealed_plan.blocked_ranges))
                 or not 1024 <= decision.max_range_bytes <= min(decision.limits.max_bytes, 8*1024**2)
                 or decision.places_limits.max_records != decision.limits.max_records
                 or self.scope.synthetic != (fixture_transport is not None)
@@ -201,11 +220,12 @@ class OvertureRangeProvider:
             result['network_requests'] += int(not self.scope.synthetic and self.scope.etag is None)
         except TrialError as error:
             code = {'needs_reconciliation':'unsafe_resume','byte_limit':'resource_limit','request_limit':'request_budget',
+                    'duration_limit':'run_budget',
                     'daily_quota':'request_budget','range_invalid':'overture_range_invalid','asset_changed':'overture_asset_changed',
                     'http_error':'overture_http_error','network_prohibited':'overture_network_prohibited',
                     'row_group_too_large':'resource_limit','scan_limit':'resource_limit','rights_denied':'source_rights'
                     }.get(error.code, 'response_format')
-            detail = error.code if error.code in {'row_group_too_large', 'scan_limit', 'byte_limit'} else code
+            detail = error.code if error.code in {'row_group_too_large', 'scan_limit', 'byte_limit', 'duration_limit'} else code
             campaign.rejection(detail, stage='transport')
             raise WorkerError(code) from None
         except PlacesSchemaError as error:
@@ -276,6 +296,8 @@ class WorkerRangeCampaign:
         self.compact_projection = adapter.decision.compact_projection
         self.group_budgeting = adapter.decision.limits.profile != 'sg_overture_range_v1'
         self.commit_complete_groups = adapter.decision.commit_complete_groups
+        self.transport_policy = adapter.decision.transport_policy
+        self.blocked_ranges = frozenset(adapter.decision.sealed_plan.blocked_ranges if adapter.decision.sealed_plan else ())
         self.completed_group_prefix = []
         self.expected_footer_sha256 = None
         self.observed_footer_sha256 = None
@@ -324,7 +346,8 @@ class WorkerRangeCampaign:
         decision = self.adapter.decision
         def recorder(con, usage):
             calls = self._calls(con)
-            if any(call['requested_range']==requested_range for call in calls):
+            if (requested_range is not None and tuple(requested_range) in self.blocked_ranges
+                    or any(call['requested_range']==requested_range for call in calls)):
                 raise WorkerError('unsafe_resume')
             if credit > self.caps.max_response_bytes or credit+sum(call['credit'] for call in calls)>decision.limits.max_bytes:
                 raise TrialError('byte_limit')
@@ -438,6 +461,9 @@ class WorkerRangeCampaign:
 
     def checkpoint_group_plan(self, observed):
         self.check()
+        sealed = self.adapter.decision.sealed_plan
+        if sealed is not None and tuple(group['index'] for group in observed['row_groups']) != sealed.row_groups:
+            raise TrialError('asset_changed')
         self._checkpoint('places-group-plan',observed)
 
     def checkpoint_committed_group(self, index, result):
@@ -448,6 +474,11 @@ class WorkerRangeCampaign:
 
     def load_group_checkpoint(self, scope_sha256):
         decision = self.adapter.decision
+        if decision.sealed_plan is not None:
+            if decision.sealed_plan.scope_sha256 != scope_sha256:
+                raise TrialError('asset_changed')
+            self.expected_footer_sha256 = decision.sealed_plan.footer_sha256
+            return
         if decision.resume_execution_id is None:
             return
         previous_id = str(decision.resume_execution_id)
@@ -499,9 +530,11 @@ class WorkerRangeCampaign:
             return 'request_limit'
         if sum(end-start for start,end in ranges)+sum(call['credit'] for call in calls)>decision.limits.max_bytes:
             return 'byte_limit'
-        # Preserve at least the metered interval and some time for the final commit.
-        if service.clock()+timedelta(seconds=2*len(ranges)+30)>=decision.valid_until:
-            return 'request_limit'
+        # Pause at a whole-group boundary when the remaining wall clock cannot
+        # cover expected transfer plus the signed maximum for one outstanding segment.
+        allowance = (5*len(ranges)+65 if self.transport_policy else 2*len(ranges)+30)
+        if service.clock()+timedelta(seconds=allowance)>=decision.valid_until:
+            return 'duration_limit'
         return None
 
     def result(self, result):

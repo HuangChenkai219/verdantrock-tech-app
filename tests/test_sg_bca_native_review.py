@@ -1,5 +1,5 @@
 from contextlib import nullcontext
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
 from uuid import uuid4
@@ -14,6 +14,30 @@ from verdantrock_leads.management.service import ManagementService
 from verdantrock_leads.worker.contracts import WorkerError
 from verdantrock_leads.worker.service import WorkerService
 from verdantrock_leads.worker.sg_bca import DECISION_KIND, LICENCE
+
+
+def test_candidate_preview_requires_current_review_and_receipts(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_sg_bca_review as native
+
+    candidate = str(uuid4())
+    body = dict(id=candidate, status='evidence_usable',
+        evidence={'source_receipt_id':'fixture-source', 'snapshot_id':'fixture-snapshot'},
+        candidate_receipt={'committed':True, 'receipt_id':'fixture-receipt'},
+        review_expires_at=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat(),
+        content_expires_at=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat(),
+        fields={'uen':UEN, 'entity_type_description':'Local Company', 'entity_status_description':'Live Company'})
+
+    def local_api(port, path, *, token):
+        assert (port, path, token) == (1, '/v1/acra-candidates/'+candidate, 'fixture')
+        return {'data':body}
+
+    monkeypatch.setattr(native, 'get_local_api', local_api)
+    connection = {'port':1, 'token':'fixture'}
+    assert native._candidate_local_uen(connection, candidate) == UEN
+    body['status'] = 'pending'
+    with pytest.raises(ApiError, match='bca_local_candidate_unavailable'):
+        native._candidate_local_uen(connection, candidate)
 
 
 @pytest.mark.parametrize('mode', ['matched', 'zero', 'timeout', 'rights_lost'])

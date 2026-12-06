@@ -209,6 +209,41 @@ def test_conflicting_identity_unapproved_dataset_and_owner_mismatch_are_rejected
     with pytest.raises(ApiError,match='owner_session_required'):admit(formal,employee,entity)
 
 
+def test_followup_history_is_idempotent_revision_checked_and_destination_filtered(workflow,tmp_path):
+    employee,entity,now,_,formal,review,_,create_formal,_=workflow
+    formal.review_destination(employee,key(),review)
+    lead=admit(formal,employee,entity)['id']
+    initial=formal.followups(employee,lead)
+    assert initial['stage']=='new' and initial['priority']=='normal' and initial['items']==[]
+    first=dict(stage='contacted',priority='high',outcome='contact_made',next_followup_on='2026-12-02')
+    op=key()
+    receipt=formal.follow_up(employee,lead,op,initial['revision'],first)
+    assert formal.follow_up(employee,lead,op,initial['revision'],first)==receipt
+    assert formal.followup_operation(employee,op)==receipt
+    with pytest.raises(ApiError,match='operation_conflict'):
+        formal.follow_up(employee,lead,op,initial['revision'],dict(first,priority='low'))
+    with pytest.raises(ApiError,match='revision_conflict'):
+        formal.follow_up(employee,lead,key(),initial['revision'],first)
+    current=formal.followups(employee,lead)
+    assert current['stage']=='contacted' and current['priority']=='high' and len(current['items'])==1
+    second=dict(stage='waiting',priority='normal',outcome='no_reply',next_followup_on=None)
+    formal.follow_up(employee,lead,key(),current['revision'],second)
+    assert formal.list(employee,stage='waiting',priority='normal',sort='priority')['items'][0]['id']==lead
+    assert formal.list(employee,stage='contacted')['items']==[]
+    reopened=create_formal(ManagementService(formal.management.path,isolated_root=tmp_path))
+    history=reopened.followups(employee,lead,limit=1)
+    assert history['items'][0]['outcome']=='no_reply' and history['next_offset']==1
+    assert reopened.followups(employee,lead,limit=1,offset=1)['items'][0]['outcome']=='contact_made'
+    assert reopened.get(employee,lead)['state']=='prospect'
+    now[0]=review.expires_at
+    assert reopened.get(employee,lead)['follow_up_stage'] is None
+    assert reopened.list(employee,stage='waiting')['items']==[]
+    with pytest.raises(ApiError,match='lead_destination_rights_required'):
+        reopened.followups(employee,lead)
+    with pytest.raises(ApiError,match='lead_destination_rights_required'):
+        reopened.follow_up(employee,lead,key(),history['revision'],second)
+
+
 @pytest.mark.parametrize('allow_admission',[True,False])
 def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,allow_admission):
     employee,entity,_,_,formal,review,*_=workflow
@@ -222,8 +257,10 @@ def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,all
                 raise ApiError('forbidden',403)
             return employee
         return principal
-    install(app,require=require,ok=lambda _,data:dict(api_version='lead-http.v1',request_id=key(),data=data),
-            service=formal,allow_admission=allow_admission)
+    def ok(request,data):
+        envelope = dict(api_version='lead-http.v1',request_id=key(),data=data)
+        return JSONResponse(envelope) if request.url.path.endswith('/followups') else envelope
+    install(app,require=require,ok=ok,service=formal,allow_admission=allow_admission)
     client=TestClient(app)
     path=f'/v1/formal-leads/{entity}'
     preview=client.get(path+'/admission')
@@ -236,3 +273,19 @@ def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,all
     assert response.status_code==(201 if allow_admission else 403)
     if allow_admission:
         assert client.get('/v1/formal-leads/operations/'+operation,headers=headers).json()['data']==response.json()['data']
+    else:
+        response_id=admit(formal,employee,entity)['id']
+    lead_id=response.json()['data']['id'] if allow_admission else response_id
+    followups=f'/v1/formal-leads/{lead_id}/followups'
+    page=client.get(followups,headers=headers)
+    assert page.status_code==200
+    payload=dict(stage='contacted',priority='high',outcome='contact_made',next_followup_on=None)
+    follow_key=key()
+    follow_headers={'If-Match':page.headers['ETag'],'Idempotency-Key':follow_key,'x-test-actor':'fixture-owner'}
+    assert client.post(followups,headers={'x-test-actor':'fixture-owner'},json=payload).status_code==(428 if allow_admission else 403)
+    assert client.post(followups,headers=follow_headers,json=dict(payload,note='private')).status_code==422
+    result=client.post(followups,headers=follow_headers,json=payload)
+    assert result.status_code==(201 if allow_admission else 403)
+    if allow_admission:
+        assert result.headers['X-Operation-Id']==follow_key
+        assert client.get('/v1/formal-leads/followup-operations/'+follow_key,headers=follow_headers).json()['data']==result.json()['data']

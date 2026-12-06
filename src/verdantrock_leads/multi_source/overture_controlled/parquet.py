@@ -120,11 +120,21 @@ class RangeFile(io.RawIOBase):
         # Coalesce only adjacent approved chunks. Keep each Worker range within
         # the response ceiling even when their contiguous span is larger.
         worker_bound = getattr(self.http, 'worker_bound', False)
+        blocked = getattr(self.http.campaign,'blocked_ranges',()) if worker_bound else ()
         ranges = []
+        def append_range(start,end):
+            if (start,end-1) not in blocked:
+                ranges.append((start,end))
+                return
+            midpoint = start+(end-start)//2
+            if midpoint <= start:
+                raise TrialError('request_limit')
+            append_range(start,midpoint)
+            append_range(midpoint,end)
         for start, end in merged:
             step = self.http.campaign.caps.max_response_bytes if worker_bound else end - start
             for offset in range(start, end, step):
-                ranges.append((offset,min(offset+step,end)))
+                append_range(offset,min(offset+step,end))
         return rowgroup.num_rows, upper, intervals, ranges
 
     def group_resource_limit(self,index,plan,remaining_decoded,remaining_scan):

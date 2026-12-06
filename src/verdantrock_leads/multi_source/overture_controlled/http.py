@@ -28,6 +28,8 @@ STAC='https://stac.overturemaps.org/catalog.json'
 ORIGIN='https://overturemaps-us-west-2.s3.amazonaws.com'
 ASSET_HOSTS=frozenset({urlsplit(ORIGIN).netloc,'overturemaps-us-west-2.s3.us-west-2.amazonaws.com'})
 BODY_DEADLINE_SECONDS = 30
+LEGACY_TIMEOUTS = (5, 10, BODY_DEADLINE_SECONDS)
+RESUME_TIMEOUTS = (5, 20, 65)
 
 
 class BodyDeadlineExceeded(requests.ReadTimeout):
@@ -113,6 +115,12 @@ class ControlledHTTP:
     def observe_response(self,response,request_id):
         """Optional fixed safe header evidence; no response body logging."""
 
+    def _timeouts(self):
+        if (getattr(self,'worker_bound',False)
+                and self.campaign.transport_policy=='overture_resume_transport_v1'):
+            return RESUME_TIMEOUTS
+        return LEGACY_TIMEOUTS
+
     def pinned_asset_etag(self,url,size):
         """Resolve one sanctioned strong version token before a regional Range run."""
         if not getattr(self,'worker_bound',False) or not self.campaign.allow_head(url,size):
@@ -122,9 +130,11 @@ class ControlledHTTP:
         request_id,ticket=self.campaign.reserve('head',url_key=hashlib.sha256(url.encode()).hexdigest(),requested_range=None)
         self.campaign.authorize_send(request_id,ticket)
         response=None;status=None
+        connect_timeout,idle_timeout,_ = self._timeouts()
         try:
             response=self.sender.request('HEAD',url,headers={'User-Agent':'VerdantRockLeads/controlled-trial',
-                'Accept-Encoding':'identity'},stream=True,allow_redirects=False,verify=True,timeout=(5,10),auth=NoAuth())
+                'Accept-Encoding':'identity'},stream=True,allow_redirects=False,verify=True,
+                timeout=(connect_timeout,idle_timeout),auth=NoAuth())
             status=int(response.status_code)
             self.campaign.record(request_id,http_status=status)
             fingerprint=ResponseFingerprint.from_body(execution_id=self.campaign.run_id,usage_id=ticket,
@@ -173,6 +183,7 @@ class ControlledHTTP:
         response=None;completed=False;status=None
         content_type=None;body=bytearray();body_state='not_captured'
         body_started=None;body_reader_time=0.0
+        connect_timeout,idle_timeout,body_timeout = self._timeouts()
         def fingerprint(state):
             if status is None or not 100<=status<=599:return None
             return ResponseFingerprint.from_body(execution_id=self.campaign.run_id,usage_id=ticket,
@@ -180,7 +191,7 @@ class ControlledHTTP:
                 http_status=status,content_type=content_type,body=body,body_state=state)
         try:
             response=self.sender.request('GET',url,headers=headers,stream=True,allow_redirects=False,
-                verify=True,timeout=(5,10),auth=NoAuth())
+                verify=True,timeout=(connect_timeout,idle_timeout),auth=NoAuth())
             status=int(response.status_code)
             content_type=response.headers.get('Content-Type')
             self.campaign.record(request_id,http_status=status)
@@ -201,7 +212,7 @@ class ControlledHTTP:
                 if (response.headers.get('Content-Range')!=expected
                     or length!=byte_range[1]-byte_range[0]+1):raise TrialError('range_invalid')
                 if response.headers.get('ETag')!=asset['etag']:raise TrialError('asset_changed')
-            body_state='incomplete';body_started=time.monotonic();deadline=body_started+BODY_DEADLINE_SECONDS
+            body_state='incomplete';body_started=time.monotonic();deadline=body_started+body_timeout
             response.raw.decode_content=False
             while length is None or len(body)<length:
                 if worker:self.campaign.check()

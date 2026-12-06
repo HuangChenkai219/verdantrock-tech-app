@@ -1,4 +1,4 @@
-import type {FormalLeadAdmission, FormalLeadDto, FusionPage, FusionRow, FusionScore} from './contracts.ts';
+import type {FormalFollowupPage, FormalLeadAdmission, FormalLeadDto, FusionPage, FusionRow, FusionScore} from './contracts.ts';
 import {point, type Coordinates} from './place-map.ts';
 
 export const fusionStatusLabels = {
@@ -67,7 +67,30 @@ export function isFusionPage(value: unknown): value is FusionPage {
 export function isFormalLead(value: unknown): value is FormalLeadDto {
   return record(value) && string(value.id) && string(value.enterprise_id) && string(value.country_code)
     && nullableString(value.name) && string(value.state) && typeof value.crm_eligible === 'boolean'
-    && (string(value.revision) || offset(value.revision)) && string(value.admitted_at);
+    && (string(value.revision) || offset(value.revision)) && string(value.admitted_at)
+    && (value.follow_up_stage==null || followupStage(value.follow_up_stage))
+    && (value.follow_up_priority==null || followupPriority(value.follow_up_priority));
+}
+
+function followupStage(value:unknown) {
+  return typeof value==='string' && ['new','contacted','qualifying','waiting','closed'].includes(value);
+}
+
+function followupPriority(value:unknown) {
+  return typeof value==='string' && ['low','normal','high'].includes(value);
+}
+
+function followupDate(value:unknown) {
+  return value===null || typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+export function isFormalFollowupPage(value:unknown):value is FormalFollowupPage {
+  return record(value) && string(value.lead_id) && typeof value.revision==='string' && /^[a-f0-9]{64}$/.test(value.revision)
+    && typeof value.writable==='boolean' && followupStage(value.stage) && followupPriority(value.priority)
+    && followupDate(value.next_followup_on) && (value.next_offset===null || offset(value.next_offset))
+    && Array.isArray(value.items) && value.items.every(item=>record(item) && string(item.id) && string(item.recorded_at)
+       && followupStage(item.stage) && followupPriority(item.priority) && followupDate(item.next_followup_on)
+       && typeof item.outcome==='string' && ['internal_review','contact_made','no_reply','meeting','qualified','closed'].includes(item.outcome));
 }
 
 export function isFormalLeadPage(value: unknown) {

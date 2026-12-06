@@ -4207,9 +4207,18 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r14_scoring_and_source_delivery/overture_v3_live/owner_scoped_readback_places",
           "value": 2
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r15_bca_and_overture_resume/overture/committed_groups_readback",
+          "value": [
+            161,
+            162,
+            163
+          ]
         }
       ],
-      "issue": "首个真实新加坡行组写入两处地点并从独立进程读回。后一行组超时，原执行已对账关闭并保留 UNKNOWN；余九组、真实续接及原生地图待验。",
+      "issue": "三个真实行组持久读回，其中两组零命中。余七组、跨来源匹配及新版原生地图待验。历史 UNKNOWN 保留。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration"
     },
@@ -4356,9 +4365,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r14_scoring_and_source_delivery/bca_followup/retained_business_observations",
           "value": 0
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r15_bca_and_overture_resume/bca/retained_historical_observations",
+          "value": 2
         }
       ],
-      "issue": "BCA 两次真实完整响应均为零行并出现描述符标识校验拒绝。历史身份业务证据真实落库仍未验证。",
+      "issue": "一次真实查询保存两条历史身份观察，独立进程读回。描述符投影和现行资质未验证，主窗口目录管理待验。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -8626,7 +8640,10 @@
         "GET /v1/formal-leads/{enterprise_id}/admission",
         "GET /v1/formal-leads/operations/{operation_id}",
         "POST /v1/formal-leads/{enterprise_id}/admit",
-        "GET /v1/formal-leads/destinations"
+        "GET /v1/formal-leads/destinations",
+        "GET /v1/formal-leads/followup-operations/{operation_id}",
+        "GET /v1/formal-leads/{id}/followups",
+        "POST /v1/formal-leads/{id}/followups"
       ],
       "backend_status": "partial",
       "page": "/leads/database?scope=formal",
@@ -8661,9 +8678,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_wide_b_candidate_commit/persisted_readback/native_workbench_after_restart_and_refresh",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r15_bca_and_overture_resume/formal_leads/followup_etag_present",
+          "value": true
         }
       ],
-      "issue": "原 Owner P 去向及真实单条准入已提交，保留可重查回执。其他分片和自动准入独立验收。 正式线索分页只复核本页，搜索批量读取来源并再次校验展示权。 B 宽投影候选增量后，原正式线索和 CRM 转换继续可读。",
+      "issue": "首条真实正式线索及 CRM 转换保留。R15 跟进、历史和筛选已接线，原生写入、自动准入、异常批审及获准导出待验。",
       "priority": "P1",
       "task": "OSS-01.5.5"
     }
@@ -20734,6 +20756,96 @@
       "status": "partial",
       "note": "Read a pending score operation receipt without resubmitting.",
       "signature": "6ec33ddfc9c59e03215574a8a5362800d0f79e095f71e906112a896b7d018cf4"
+    },
+    "desktop:3bf787e0afe87e428346:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "3bf787e0afe87e428346d48bf92f72bb2133cace23a238932b7bc83f3d94b2da",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:f87fd474506e7d1cd7e5:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "f87fd474506e7d1cd7e5025a0bd9af274252b12b85e46bb559b7349a0e7a0bab",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:e9b48cc91317e0c23182:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "e9b48cc91317e0c2318205911de3fb9b2c1c7f72c493571f5db80e672518a34a",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:16747e0951340090eb86:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "16747e0951340090eb869ac509a1c9c325d487496ae4c6a7adfd188d13f8128a",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:ad5bb1e78d8359a8d426:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "ad5bb1e78d8359a8d42600a8cd1846ff9565ad87f333978f24dd2221f718b115",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:370f9688d5cf7cda847e:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "370f9688d5cf7cda847e4964acf187faa2a2d5ab1b7d2c7236ee98981916e2fb",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:ab3f3d70b42ebdf18491:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "ab3f3d70b42ebdf184914a5b9bdb5a0cf1611b67ca86aac9ae7cdf0fe9ef9f50",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:bd99db30d887f2ed5ea0:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "bd99db30d887f2ed5ea0f0c9015dffdc0dd04ea9a82564f9ef87b62cdc22114d",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:e4c511c35cfd254f19ee:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "e4c511c35cfd254f19ee07076b32f0e0b5eb7147645a7f84d4a78e308fbb03e0",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:ac38067c7ea4d1f5e2bc:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "ac38067c7ea4d1f5e2bca56a0fa79e69a1a777d18499679b7beb1e612b789b41",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:dd3478a48859322459af:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "dd3478a48859322459af8053791cbcaecac782fbebc0524325e1d21030da5fd6",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:3112ef217bb014160e4e:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "3112ef217bb014160e4e3233b331d9c5c9ab6066e762ce10e49fbf544839d2d1",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:9e463a8f243775c3cf01:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "9e463a8f243775c3cf012719cf143f2293445834d8bee0c5662512df7afe8021",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:ae1dcea470d93287c2fc:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "ae1dcea470d93287c2fc4ff5066c76949b8410bec589186681c20d972a1b3217",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:be6704c116e129e26810:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "be6704c116e129e26810b77e3a11aef45b019f5782aa9ac24eb9564a4e9c128f",
+      "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     }
   },
   "apis": {
@@ -22414,7 +22526,7 @@
       "features": [
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "d8d3c4dc21baf099afadc1ee23f0b6736447213726706a7214065bc49e56fb71",
+      "signature": "b5f893423979b4cf67daa6f68a44fbe0d52209bd07ac918a2dd1b054d1f37b3c",
       "note": "Scoped local API; no ambient authority."
     },
     "GET /v1/formal-leads/operations/{operation_id}": {
@@ -22524,6 +22636,27 @@
       ],
       "signature": "2d239c4d0a7e8f3b7360a2b1f81e2479842c4d2af911722043947061c8c7acff",
       "note": "Existing Owner records rights-filtered score snapshots with revision and idempotency checks."
+    },
+    "GET /v1/formal-leads/followup-operations/{operation_id}": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "ac216b9b4e47012ef11e8edf10b3613b7296c7395c9da3887691a8aa7fc5dabd",
+      "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
+    },
+    "GET /v1/formal-leads/{id}/followups": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "1e6b3556e7fc3ed0b8352a90230b925d178929e1b10a1f9b9394e4908544d9d4",
+      "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
+    },
+    "POST /v1/formal-leads/{id}/followups": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "signature": "59d8aadffa6693115f8cb5064fed38dddb054c247c26a70dd869a5eaf7f72da2",
+      "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
     }
   },
   "sources": {
@@ -23392,7 +23525,7 @@
       "features": [
         "OVERTURE-ADMISSION"
       ],
-      "signature": "95f0a391dea2d25eb60f3e805d2702732ddcba612adf25b0421d15b11c335b7c",
+      "signature": "4fc64402b3abdb05cfb92b1a725e5a2b94bf67d704ee80cf0d7e5cea38036933",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/multi_source/overture_controlled/budget.py": {
@@ -23406,7 +23539,7 @@
       "features": [
         "OVERTURE-ADMISSION"
       ],
-      "signature": "aa78a76e239ef51bf494e3958ab329897e03bf79c65410a51bdbad23b55c1bb5",
+      "signature": "ee292b2d7aa64c2de8a76392e9964554a446cb09ca2e2b137b3a33da969fb500",
       "note": "Fingerprint bounded HTTP range bodies before returning bytes to the parser."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/metadata.py": {
@@ -23421,7 +23554,7 @@
         "OVERTURE-ADMISSION",
         "SOURCE-OVERTURE"
       ],
-      "signature": "2d72be9d9b3d4b0ad24fe9255f468ee09baa52fceba0d3bcc734de0a0d733b80",
+      "signature": "90ae9c262dbcf52f493c70bb82bb49d27996519a6363c48fc8fc578a71da1c59",
       "note": "Fetch only selected physical intervals and prune groups only on bounds evidence."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/release_discovery.py": {
@@ -23799,7 +23932,7 @@
         "MAP-QUERY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "4e1087d69ea11bcb78200a1a3113ae5fc4f4c13b433ad8500e396dabb155223c",
+      "signature": "ffea0c1ea36e97c0a33d5f4cf79b6d826dfc992e21c22547a09f7237547afb93",
       "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
     },
     "desktop/src/api/connection.tsx": {
@@ -23821,7 +23954,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "3d60c61aad17d31ce8d05b6aeca2b5a8ce3abf68b52ce26f606c9f4be6675534",
+      "signature": "f3b6fb2432207a114e8fd5f419f9fd2463eefec04e2cd8d2feed8c585ab5d181",
       "note": "Scoped registry suggestions omit UEN."
     },
     "desktop/src/api/review-flow.ts": {
@@ -24817,7 +24950,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "1605dfa4107dacee094888485d056017951be16180d8d026b720b0789fbea4c5",
+      "signature": "fab305754679534691cf3c3d7319d39fd053c0f88d53cb9361555a3a8f21358e",
       "note": "固定只读动作和预算维度，无 URL 参数入口。"
     },
     "desktop/src-tauri/src/main.rs": {
@@ -28790,7 +28923,7 @@
         "HOME-SUMMARY"
       ],
       "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "2f329a4677485cec8b815062e97283b08fa2beab4d2b59b634b726f68b4501a6"
+      "signature": "0a9574ee958645571c649ef720ba6dcf9ba120c34d58c58feaf20d16dce20f72"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -29003,7 +29136,7 @@
         "SOURCE-CATALOG"
       ],
       "note": "Existing Owner host for ACRA operations and a redacted exact BCA lookup.",
-      "signature": "a6bd9b7c3fd45585ff454800e7a1ce8ab6a0de9c5a0a3f55cb2beba1c1341913"
+      "signature": "41554d2cc66eb4f0897a1d5d57266f21bacc626b1d3166312621ce7e21532ef2"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -29093,7 +29226,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "26be1b0ae2713699584a4746e5d468a91e53f412b6ef1a2b85360de165e61bad",
+      "signature": "618748604f7292d6745c359b0103cd373bb93f54ae89e54a8604f625eb796918",
       "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
@@ -29158,7 +29291,7 @@
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK"
       ],
-      "signature": "564f6cd320f244a9a3a8a52d52102bf76f8d2eb915d910de586d23298f4bc2e5",
+      "signature": "64b690f57bf3fe867e0febef1199fc317533e3b6ef6cb3df9379d3af9e823f14",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "desktop/src/api/fusion-view.ts": {
@@ -29166,7 +29299,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "5950870c6760893978b8e97696bdaefebc2afec86733c0ea1fd33265226a339e",
+      "signature": "ab0e901807b603f2e38af0d6cad0f44d2a8d7bc12e2c32398f3fb73401663a20",
       "note": "Normalize rights-filtered map-to-registry suggestions."
     },
     "desktop/src/api/place-map.css": {
@@ -29196,7 +29329,7 @@
       "features": [
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "abc81db79c849796bfbac95dd6774695e1a007e126b296ebc13422bd7e060a18",
+      "signature": "39408867b4e2cc078ec7b6b7f62594791f258f5d90c40b4ed569ed150be54aec",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/api/fusion_routes.py": {
@@ -29220,7 +29353,7 @@
         "CRM-LEAD-LINK",
         "HOME-SUMMARY"
       ],
-      "signature": "7944eb393b9d053673e31d5b94430a609cc7958ae89840749806663a45aeb92e",
+      "signature": "140f15a63a8e8ff72f049f6093a74652a840acc91255d2b264aca6d7d52f3d84",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/lead_collection/fusion.py": {
@@ -29377,7 +29510,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "d7596dbf2d133b409b36d5b47079063ff4fb79f4e22170dbb374e240f2bc5133"
+      "signature": "d05d2cd5255d1539eb82e6b8e10be8f4c07890be88f1ece1ea99a29a6c49ac2c"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
@@ -29400,7 +29533,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "86d7c6934bd6aefc0f5e854875a65d69d2abc72a5b3d78a3d9cf70253d0f476a"
+      "signature": "22f2917178b507b87129f13e2de0d54f3ea4717f707266f518aecd62aaf3547e"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -29448,7 +29581,7 @@
       "features": [
         "SOURCE-CATALOG"
       ],
-      "signature": "1bc8038445e3a751cb963c1ded3194b1b6b3fad6e9b0f56318fa61cc264da99e",
+      "signature": "56b1c46f6116963f3808d1fb9d627263d76976ea9a1154a9c6648f8b154c7fd2",
       "note": "Bounded BCA UEN query and response projection, isolated only. Source admission remains disabled."
     },
     "src/verdantrock_leads/worker/acra_wide_background.py": {
@@ -29464,8 +29597,8 @@
         "SOURCE-CATALOG",
         "WORKER-RUNTIME"
       ],
-      "signature": "07d011cddc7a93ea8f95029fd92459bac7fd2f870e6da25cc0c339d95cba5f00",
-      "note": "BCA directed scope, native one-use approval, redacted diagnostics and original UsageLedger; no business data write."
+      "signature": "d878f32d764492e9b2ee2de1ca48c94738f802aaee07ed78a5af3b33a0f6a422",
+      "note": "Native one-use approval, original UsageLedger and rights-scoped historical observations; CRM is excluded."
     },
     "desktop/src/api/WebsiteEnrichmentPanel.tsx": {
       "features": [
@@ -29489,7 +29622,7 @@
         "WORKER-RUNTIME"
       ],
       "note": "R13 native one-use confirmation under the existing Owner, exact local lead and redacted BCA lookup receipt.",
-      "signature": "4299165bba90ded8697cd3c7adfb522fde08f03d50c14a2af8dcc63732679332"
+      "signature": "3a315b656e39a4be3fb23649cf94c99bb75d189663985e644879c53fe990dbff"
     }
   },
   "requirements": {
@@ -29738,7 +29871,7 @@
         "WORKSPACE-DEVELOPMENT",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "f742c43f7b5fd8cb65526afa6aa76688c8c02cfa2fffb9b2ecb940aac3a16b08",
+      "signature": "56ce1fe8525a78dee008db2341fcc21c11f5f28ad0f4b968890c2f4315280b23",
       "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
@@ -33593,14 +33726,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "7d1c6b91f998d0187a4f20072bf521eea1f01cf122821a24668bed0e168fd97f",
+      "signature": "ac3290b5c3600c19c33d83f199e35ddc45a278894e0630f3b6700a990778a196",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "cb42f1556e937f63c4957e51b02790060ff5b6d8a70f0ccdde9d294b0244e2fa",
+      "signature": "2f0f15a30d6dbc0250f9db271da39931c33c8a251ab6742c08095c02aa706302",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

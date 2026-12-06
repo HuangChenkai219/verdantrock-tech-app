@@ -22,7 +22,7 @@ from .service import stamp
 
 
 MODE = 'sg_bca_directory_lookup_v1'
-PARSER_VERSION = 'sg_bca_directory_projection.v4'
+PARSER_VERSION = 'sg_bca_directory_projection.v5'
 PREFIX = 'sg_bca_once_'
 OPERATION = 'bca_directory_lookup'
 DECISION_KIND = 'sg_bca_lookup_decision'
@@ -56,6 +56,7 @@ class BcaLookupDecision(SafeModel):
     worker_authority: str
     uen: str = Field(repr=False)
     evidence_enterprise: UUID | None = None
+    evidence_candidate_id: UUID | None = Field(default=None, repr=False)
     issued_at: datetime
     valid_until: datetime
     synthetic: bool
@@ -66,7 +67,8 @@ class BcaLookupDecision(SafeModel):
         if (self.issued_at.utcoffset() is None or self.valid_until.utcoffset() is None
                 or not timedelta(seconds=1) <= self.valid_until - self.issued_at <= timedelta(minutes=15)):
             raise ValueError('invalid_bca_lookup_validity')
-        if (self.evidence_enterprise is not None and (self.synthetic or str(self.evidence_enterprise)
+        if (self.evidence_candidate_id is not None and self.evidence_enterprise is None
+                or self.evidence_enterprise is not None and (self.synthetic or str(self.evidence_enterprise)
                 != stable_id('registered_entity', 'SG-ACRA', self.uen))):
             raise ValueError('bca_invalid_evidence_subject')
         return self
@@ -109,17 +111,25 @@ class NativeBcaApproval:
             self._verify_locked(con, decision, service)
         return True
 
+    def require_evidence_subject(self, decision):
+        from dev_sg_bca_review import _accepted_local_uen, _candidate_local_uen
+
+        try:
+            subject = (_candidate_local_uen(self.connection, decision.evidence_candidate_id)
+                       if decision.evidence_candidate_id is not None else _accepted_local_uen(self.connection))
+        except ApiError as error:
+            raise WorkerError('authorization_scope') from error
+        if subject != decision.uen:
+            raise WorkerError('authorization_scope')
+
     def retain(self, decision, context, response, page):
         """Record lawful projections with the original Owner and exact settled request."""
-        from dev_sg_bca_review import _accepted_local_uen
-
         service = context.service
         if (decision.evidence_enterprise is None or response.execution_id != context.execution_id
                 or response.body_state != 'complete' or response.parser_version != PARSER_VERSION
                 or any(record.uen_no != decision.uen for record in page.records)):
             raise WorkerError('authorization_scope')
-        if _accepted_local_uen(self.connection) != decision.uen:
-            raise WorkerError('authorization_scope')
+        self.require_evidence_subject(decision)
         context.check()
         identity = context.execution_id
         with service.store.connect() as con:
@@ -137,6 +147,8 @@ class NativeBcaApproval:
             possibly_truncated=page.possibly_truncated, descriptor_projection_verified=page.descriptor_projection_verified,
             current_eligibility_attested=False,
             business_activity_attested=False)
+        if decision.evidence_candidate_id is not None:
+            evidence['candidate_id'] = str(decision.evidence_candidate_id)
         with self.owner.service.connect() as con:
             employee = self._verify_locked(con, decision, service)
         principal = Principal(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
@@ -231,6 +243,8 @@ class BcaLookup:
         with service.store.connect() as con:
             if con.execute('SELECT 1 FROM provider_usage WHERE run_id=?', (identity,)).fetchone():
                 raise WorkerError('unsafe_resume')
+        if self.decision.evidence_candidate_id is not None:
+            self.verify_approval.require_evidence_subject(self.decision)
         ledger = service.ledger(identity, token)
         limits = service.request_limits(identity).model_copy(update={'min_interval_seconds':13})
         try:

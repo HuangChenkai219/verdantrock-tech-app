@@ -220,7 +220,8 @@ def main():
     parser.add_argument('--automation-operation',type=UUID)
     parser.add_argument('--automation-execution',type=UUID)
     parser.add_argument('--website-enterprise',type=UUID)
-    parser.add_argument('--bca-target',choices=('accepted-local-lead',))
+    parser.add_argument('--bca-target',choices=('accepted-local-lead','matched-local-candidate'))
+    parser.add_argument('--bca-candidate',type=UUID)
     parser.add_argument('--auto-enabled',action='store_true')
     parser.add_argument('--auto-background',action='store_true')
     parser.add_argument('--auto-time',action='append')
@@ -369,7 +370,8 @@ def main():
             from windows_dev import LaunchError
 
             try:
-                if not args.bca_target or (args.sg_bca_review!='status' and args.automation_operation is None):
+                if (not args.bca_target or (args.sg_bca_review!='status' and args.automation_operation is None)
+                        or (args.bca_candidate is not None) != (args.bca_target=='matched-local-candidate')):
                     raise WorkerError('authorization_scope')
                 verify_parent_window(directory,profile,args.desktop_parent)
 
@@ -380,7 +382,8 @@ def main():
                     return response
 
                 result=native_bca_lookup(directory,connection,args.sg_bca_review,None,reviewed_dialog,
-                    operation=args.automation_operation,accepted_local_lead=args.bca_target=='accepted-local-lead')
+                    operation=args.automation_operation,accepted_local_lead=args.bca_target=='accepted-local-lead',
+                    candidate_id=args.bca_candidate)
             except (WorkerError,ApiError) as error:
                 result=dict(state='blocked',error=error.code)
             except (ValueError,OSError,sqlite3.Error,workspaces.WorkspaceError,LaunchError):

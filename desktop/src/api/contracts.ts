@@ -77,6 +77,27 @@ export interface FormalLeadDto {
   crm_eligible: boolean;
   revision: string|number;
   admitted_at: string;
+  follow_up_stage?: FollowUpStage|null;
+  follow_up_priority?: FollowUpPriority|null;
+}
+export type FollowUpStage = 'new'|'contacted'|'qualifying'|'waiting'|'closed';
+export type FollowUpPriority = 'low'|'normal'|'high';
+export type FollowUpOutcome = 'internal_review'|'contact_made'|'no_reply'|'meeting'|'qualified'|'closed';
+export interface FormalFollowup {
+  stage:FollowUpStage;
+  priority:FollowUpPriority;
+  outcome:FollowUpOutcome;
+  next_followup_on:string|null;
+}
+export interface FormalFollowupPage {
+  lead_id:string;
+  revision:string;
+  writable:boolean;
+  stage:FollowUpStage;
+  priority:FollowUpPriority;
+  next_followup_on:string|null;
+  items:(FormalFollowup & {id:string;recorded_at:string})[];
+  next_offset:number|null;
 }
 export interface FormalLeadAdmission {
   eligible: boolean;
@@ -91,8 +112,11 @@ export type ReadRequest =
   | {operation:'lead_fusion_detail';id:string}
   | {operation:'fusion_relationship';candidate_id:string;place_id:string}
   | {operation:'fusion_relationship_operation';candidate_id:string;place_id:string;id:string}
-  | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string}
+  | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string;
+      stage?:FollowUpStage;priority?:FollowUpPriority;sort?:'newest'|'priority'}
   | {operation:'formal_lead'|'formal_lead_admission'|'formal_lead_operation';id:string}
+  | {operation:'formal_followups';id:string;offset?:number;limit?:number}
+  | {operation:'formal_followup_operation';id:string}
   | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string;
       name?:string;product?:string;side?:"primary"|"secondary"}
   | {operation:"acra_wide_status"}

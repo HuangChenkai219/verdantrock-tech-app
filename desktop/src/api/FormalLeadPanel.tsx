@@ -2,7 +2,8 @@ import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api, fault, normalizeFault} from './client';
 import {ErrorNotice, useConnection, useRead} from './connection';
-import type {ApiFault, Envelope, FormalLeadAdmission, FormalLeadDto} from './contracts';
+import type {ApiFault, Envelope, FormalFollowup, FormalFollowupPage, FormalLeadAdmission, FormalLeadDto,
+  FollowUpOutcome, FollowUpPriority, FollowUpStage} from './contracts';
 import {LeadCustomerPanel} from './LeadCustomerPanel';
 
 type Receipt = {id:string; enterprise_id:string; operation_id:string; status:'committed'; revision:string};
@@ -77,25 +78,141 @@ export function FormalAdmissionPanel({enterpriseId}:{enterpriseId:string}) {
   </section>;
 }
 
+const stages:Record<FollowUpStage,string>={new:'待跟进',contacted:'已联系',qualifying:'跟进核实',waiting:'等待回复',closed:'结束跟进'};
+const priorities:Record<FollowUpPriority,string>={low:'低',normal:'普通',high:'高'};
+const outcomes:Record<FollowUpOutcome,string>={internal_review:'内部复核',contact_made:'已取得联系',no_reply:'暂未回复',
+  meeting:'已安排会谈',qualified:'商业条件已核实',closed:'已结束跟进'};
+type FollowupReceipt={id:string;lead_id:string;operation_id:string;status:'committed';recorded_at:string};
+
+function FormalFollowupEditor({leadId,onChanged}:{leadId:string;onChanged:()=>void}) {
+  const {session}=useConnection();
+  const storageKey=`formal-followup:${session?.employee_id}:${leadId}`;
+  const [offset,setOffset]=useState(0);
+  const history=useRead<FormalFollowupPage>({operation:'formal_followups',id:leadId,offset,limit:10});
+  const [draft,setDraft]=useState<Partial<FormalFollowup>>({});
+  const [pending,setPending]=useState<string|null>(()=>localStorage.getItem(storageKey));
+  const [error,setError]=useState<ApiFault|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [saved,setSaved]=useState(false);
+  const stage=draft.stage??history.data?.stage??'new';
+  const priority=draft.priority??history.data?.priority??'normal';
+  const due=draft.next_followup_on===undefined?history.data?.next_followup_on??null:draft.next_followup_on;
+
+  function finish(result:unknown, operation:string) {
+    const envelope=result as Envelope<FollowupReceipt>;
+    const data=envelope?.data;
+    if(envelope?.api_version!=='lead-http.v1'||data?.lead_id!==leadId||data.operation_id!==operation
+      ||data.status!=='committed'||typeof data.id!=='string'||typeof data.recorded_at!=='string') {
+      throw fault('formal_followup_result_unknown');
+    }
+    localStorage.removeItem(storageKey);
+    setPending(null);setDraft({});setSaved(true);setOffset(0);history.refresh();onChanged();
+  }
+
+  async function submit() {
+    if(!window.__TAURI_INTERNALS__||busy||pending||!history.data?.writable||!draft.outcome) return;
+    const operation=crypto.randomUUID();
+    setBusy(true);setError(null);setSaved(false);
+    try {
+      localStorage.setItem(storageKey,operation);
+      setPending(operation);
+      const result=await window.__TAURI_INTERNALS__.invoke('api_review',{request:{operation:'formal_followup_record',
+        id:leadId,operation_id:operation,expected_revision:history.data.revision,stage,priority,
+        outcome:draft.outcome,next_followup_on:due}});
+      finish(result,operation);
+    } catch (problem) {
+      const failure=normalizeFault(problem);
+      if([401,403,409,422,428].includes(failure.status) && failure.code!=='operation_conflict') {
+        localStorage.removeItem(storageKey);setPending(null);history.refresh();
+      }
+      setError(failure);
+    } finally {setBusy(false);}
+  }
+
+  async function queryReceipt() {
+    if(!pending||busy) return;
+    setBusy(true);setError(null);
+    try {finish(await api.read<FollowupReceipt>({operation:'formal_followup_operation',id:pending}),pending);}
+    catch(problem){setError(normalizeFault(problem));}
+    finally {setBusy(false);}
+  }
+
+  return <section aria-label="正式线索跟进">
+    <ErrorNotice error={error||history.error}/>
+    {history.loading&&<p role="status">正在读取跟进记录…</p>}
+    {saved&&<p role="status">已保存跟进记录。</p>}
+    {pending&&<button className="btn" type="button" disabled={busy} onClick={()=>void queryReceipt()}>查询跟进回执</button>}
+    {history.data?.writable&&!pending&&<form onSubmit={event=>{event.preventDefault();void submit();}}>
+      <div className="toolbar">
+        <label>跟进状态<select value={stage} onChange={event=>setDraft({...draft,stage:event.target.value as FollowUpStage})}>
+          {Object.entries(stages).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        </select></label>
+        <label>优先级<select value={priority} onChange={event=>setDraft({...draft,priority:event.target.value as FollowUpPriority})}>
+          {Object.entries(priorities).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        </select></label>
+        <label>跟进结果<select required value={draft.outcome??''} onChange={event=>setDraft({...draft,outcome:(event.target.value||undefined) as FollowUpOutcome|undefined})}>
+          <option value="">选择结果</option>
+          {Object.entries(outcomes).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        </select></label>
+        <label>下次跟进<input type="date" className="input" value={due??''} onChange={event=>setDraft({...draft,next_followup_on:event.target.value||null})}/></label>
+        <button className="btn btn--primary" type="submit" disabled={busy||!draft.outcome}>保存跟进记录</button>
+      </div>
+    </form>}
+    {history.data&&<>{history.data.items.length===0?<p>暂无跟进记录。</p>:<ul>
+      {history.data.items.map(item=><li key={item.id}><time>{new Date(item.recorded_at).toLocaleString('zh-CN')}</time>
+        {' · '}{outcomes[item.outcome]}{' · '}{stages[item.stage]}{' · 优先级'}{priorities[item.priority]}
+        {item.next_followup_on&&` · 下次跟进 ${item.next_followup_on}`}</li>)}
+    </ul>}
+    {(offset>0||history.data.next_offset!==null)&&<div className="toolbar">
+      <button className="btn" type="button" disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-10))}>上一页跟进</button>
+      <button className="btn" type="button" disabled={history.data.next_offset===null} onClick={()=>setOffset(history.data!.next_offset!)}>下一页跟进</button>
+    </div>}</>}
+  </section>;
+}
+
+function FormalFollowupDetails({leadId,onChanged}:{leadId:string;onChanged:()=>void}) {
+  const [open,setOpen]=useState(false);
+  return <details onToggle={event=>setOpen(event.currentTarget.open)}>
+    <summary>跟进与历史</summary>
+    {open&&<FormalFollowupEditor leadId={leadId} onChanged={onChanged}/>}
+  </details>;
+}
+
 type Page={items:FormalLeadDto[];next_offset:number|null;total:number|null;partial:boolean};
 export function FormalLeadPanel() {
   const {session}=useConnection();
   const [text,setText]=useState('');
   const [query,setQuery]=useState('');
+  const [stage,setStage]=useState<FollowUpStage|''>('');
+  const [priority,setPriority]=useState<FollowUpPriority|''>('');
+  const [sort,setSort]=useState<'newest'|'priority'>('newest');
   const [offset,setOffset]=useState(0);
-  const page=useRead<Page>(session?.countries.includes('SG')?{operation:'formal_leads',country_code:'SG',offset,limit:30,text:query}:null,15000);
+  const page=useRead<Page>(session?.countries.includes('SG')?{operation:'formal_leads',country_code:'SG',offset,limit:30,
+    text:query,stage:stage||undefined,priority:priority||undefined,sort}:null,15000);
   return <section className="card" aria-label="正式线索">
     <h2>正式线索</h2>
     <form className="toolbar" onSubmit={e=>{e.preventDefault();setQuery(text.trim());setOffset(0);}}>
       <input className="input" aria-label="正式线索企业名称" value={text} maxLength={200} onChange={e=>setText(e.target.value)}/>
+      <label>跟进状态筛选<select value={stage} onChange={event=>{setStage(event.target.value as FollowUpStage|'');setOffset(0);}}>
+        <option value="">全部跟进状态</option>{Object.entries(stages).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      </select></label>
+      <label>优先级筛选<select value={priority} onChange={event=>{setPriority(event.target.value as FollowUpPriority|'');setOffset(0);}}>
+        <option value="">全部优先级</option>{Object.entries(priorities).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      </select></label>
+      <label>正式线索排序<select value={sort} onChange={event=>{setSort(event.target.value as 'newest'|'priority');setOffset(0);}}>
+        <option value="newest">最近准入</option><option value="priority">优先级</option>
+      </select></label>
       <button className="btn" type="submit">搜索正式线索</button><button className="btn" type="button" onClick={page.refresh}>刷新</button>
     </form>
     <ErrorNotice error={page.error}/>
     {page.loading && <p role="status">正在读取正式线索…</p>}
+    {page.data?.partial && <p role="status">搜索、筛选或排序仅覆盖最近 1,000 条正式线索。</p>}
     {page.data?.items.length===0 && <p>当前没有符合条件的正式线索。</p>}
     <ul className="fusion-detail__locations">{page.data?.items.map(row=><li key={row.id}>
       <strong>{row.name||'资料需要重新核验'}</strong><p>新加坡 · {row.state==='converted'?'已转为客户':row.state==='prospect'?'待开发':'待重新核验'}</p>
       <time>{new Date(row.admitted_at).toLocaleDateString('zh-CN')}</time>
+      {row.follow_up_stage&&row.follow_up_priority&&<p>{stages[row.follow_up_stage]} · 优先级{priorities[row.follow_up_priority]}</p>}
+      {row.state!=='needs_recheck'&&session?.role==='admin'&&<FormalFollowupDetails leadId={row.id} onChanged={page.refresh}/>}
       {row.crm_eligible?<LeadCustomerPanel leadId={row.id}/>:<p>当前资料没有适用的客户库写入权。</p>}
     </li>)}</ul>
     <div className="toolbar"><button className="btn" disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-30))}>上一页</button>

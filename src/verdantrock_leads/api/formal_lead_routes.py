@@ -3,10 +3,13 @@ import re
 from uuid import UUID
 
 from fastapi import Depends, Query, Request, Response
+from pydantic import ValidationError
 
 from ..b2b_sources.models import SafeModel
+from ..lead_collection.formal_leads import FollowUpCommand, FollowUpPriority, FollowUpSort, FollowUpStage
 from .auth import ApiError
 from .contracts import Envelope
+from .preconditions import operation_preconditions
 
 
 class FormalAdmissionCommand(SafeModel):
@@ -25,8 +28,10 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
 
     @app.get('/v1/formal-leads', response_model=Envelope[dict])
     def formal_leads(request: Request, text: str = Query('', max_length=300),
+                     stage: FollowUpStage | None = None, priority: FollowUpPriority | None = None,
+                     sort: FollowUpSort = 'newest',
                      offset: int = Query(0, ge=0, le=10000), limit: int = Query(50, ge=1, le=100), principal=read):
-        return ok(request,binding().list(principal,text=text,offset=offset,limit=limit))
+        return ok(request,binding().list(principal,text=text,stage=stage,priority=priority,sort=sort,offset=offset,limit=limit))
 
     @app.get('/v1/formal-leads/destinations', response_model=Envelope[dict])
     def destination_status(request: Request, principal=write):
@@ -37,6 +42,35 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
     @app.get('/v1/formal-leads/operations/{operation_id}', response_model=Envelope[dict])
     def formal_admission_operation(operation_id: UUID, request: Request, principal=write):
         return ok(request,binding().operation(principal,str(operation_id)))
+
+    @app.get('/v1/formal-leads/followup-operations/{operation_id}', response_model=Envelope[dict])
+    def formal_followup_operation(operation_id: UUID, request: Request, principal=write):
+        return ok(request,binding().followup_operation(principal,str(operation_id)))
+
+    @app.get('/v1/formal-leads/{id}/followups', response_model=Envelope[dict])
+    def formal_followups(id: UUID, request: Request, response: Response,
+                         offset: int = Query(0, ge=0, le=10000), limit: int = Query(30, ge=1, le=100), principal=write):
+        history = binding().followups(principal,str(id),offset=offset,limit=limit)
+        result = ok(request,dict(history,writable=allow_admission))
+        (result if isinstance(result,Response) else response).headers['ETag'] = '"' + history['revision'] + '"'
+        return result
+
+    @app.post('/v1/formal-leads/{id}/followups', status_code=201, response_model=Envelope[dict],
+              openapi_extra={'requestBody': {'content': {'application/json': {'schema': FollowUpCommand.model_json_schema()}}}})
+    def formal_follow_up(id: UUID, body: dict, request: Request, response: Response, principal=write):
+        try:
+            command = FollowUpCommand.model_validate(body)
+        except ValidationError as error:
+            raise ApiError('invalid_input',422) from error
+        if not allow_admission:
+            raise ApiError('formal_followup_write_disabled',403)
+        operation,revision = operation_preconditions(request,revision_pattern=r'[a-f0-9]{64}')
+        receipt = binding().follow_up(principal,str(id),operation,revision,command)
+        result = ok(request,receipt)
+        actual = result if isinstance(result,Response) else response
+        actual.headers['X-Operation-Id'] = operation
+        actual.status_code = 201
+        return result
 
     @app.get('/v1/formal-leads/{enterprise_id}/admission', response_model=Envelope[dict])
     def formal_admission_preview(enterprise_id: UUID, request: Request, response: Response, principal=read):

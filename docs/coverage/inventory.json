@@ -4766,7 +4766,7 @@
       "id": "desktop:500c8333db74813aa91f:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 71,
+      "line": 72,
       "owner": "FormalAdmissionPanel",
       "tag": "Link",
       "label": "查看正式线索",
@@ -4780,7 +4780,7 @@
       "id": "desktop:b633afd419dce95dfee4:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 72,
+      "line": 73,
       "owner": "FormalAdmissionPanel",
       "tag": "button",
       "label": "查询准入回执",
@@ -4796,7 +4796,7 @@
       "id": "desktop:163255988aa58ed86de0:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 74,
+      "line": 75,
       "owner": "FormalAdmissionPanel",
       "tag": "input",
       "label": "",
@@ -4812,7 +4812,7 @@
       "id": "desktop:2ce03a78a140297dd036:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 75,
+      "line": 76,
       "owner": "FormalAdmissionPanel",
       "tag": "button",
       "label": "纳入正式线索",
@@ -4825,13 +4825,179 @@
       "signature": "2ce03a78a140297dd0368f300dbe65964fe26289eee06ff2d7e674ed3bcedf48"
     },
     {
+      "id": "desktop:3bf787e0afe87e428346:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 144,
+      "owner": "FormalFollowupEditor",
+      "tag": "button",
+      "label": "查询跟进回执",
+      "handlers": {
+        "onClick": "{()=>void queryReceipt()}"
+      },
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{busy}"
+      },
+      "signature": "3bf787e0afe87e428346d48bf92f72bb2133cace23a238932b7bc83f3d94b2da"
+    },
+    {
+      "id": "desktop:f87fd474506e7d1cd7e5:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 145,
+      "owner": "FormalFollowupEditor",
+      "tag": "form",
+      "label": "<div className=\"toolbar\"> <label>跟进状态<select value={stage} onChange={event=>setDraft({...draft,stage:event.target.value as FollowUpStage})}> {Object.entries(stages).map(([key,label])=><option key={key} value={key}>{label}</option>)} </selec",
+      "handlers": {
+        "onSubmit": "{event=>{event.preventDefault();void submit();}}"
+      },
+      "attributes": {},
+      "signature": "f87fd474506e7d1cd7e5025a0bd9af274252b12b85e46bb559b7349a0e7a0bab"
+    },
+    {
+      "id": "desktop:e9b48cc91317e0c23182:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 147,
+      "owner": "FormalFollowupEditor",
+      "tag": "select",
+      "label": "{Object.entries(stages).map(([key,label])=><option key={key} value={key}>{label}</option>)}",
+      "handlers": {
+        "onChange": "{event=>setDraft({...draft,stage:event.target.value as FollowUpStage})}"
+      },
+      "attributes": {},
+      "signature": "e9b48cc91317e0c2318205911de3fb9b2c1c7f72c493571f5db80e672518a34a"
+    },
+    {
+      "id": "desktop:16747e0951340090eb86:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 150,
+      "owner": "FormalFollowupEditor",
+      "tag": "select",
+      "label": "{Object.entries(priorities).map(([key,label])=><option key={key} value={key}>{label}</option>)}",
+      "handlers": {
+        "onChange": "{event=>setDraft({...draft,priority:event.target.value as FollowUpPriority})}"
+      },
+      "attributes": {},
+      "signature": "16747e0951340090eb869ac509a1c9c325d487496ae4c6a7adfd188d13f8128a"
+    },
+    {
+      "id": "desktop:ad5bb1e78d8359a8d426:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 153,
+      "owner": "FormalFollowupEditor",
+      "tag": "select",
+      "label": "<option value=\"\">选择结果</option> {Object.entries(outcomes).map(([key,label])=><option key={key} value={key}>{label}</option>)}",
+      "handlers": {
+        "onChange": "{event=>setDraft({...draft,outcome:(event.target.value||undefined) as FollowUpOutcome|undefined})}"
+      },
+      "attributes": {},
+      "signature": "ad5bb1e78d8359a8d42600a8cd1846ff9565ad87f333978f24dd2221f718b115"
+    },
+    {
+      "id": "desktop:370f9688d5cf7cda847e:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 157,
+      "owner": "FormalFollowupEditor",
+      "tag": "input",
+      "label": "",
+      "handlers": {
+        "onChange": "{event=>setDraft({...draft,next_followup_on:event.target.value||null})}"
+      },
+      "attributes": {
+        "type": "\"date\""
+      },
+      "signature": "370f9688d5cf7cda847e4964acf187faa2a2d5ab1b7d2c7236ee98981916e2fb"
+    },
+    {
+      "id": "desktop:ab3f3d70b42ebdf18491:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 158,
+      "owner": "FormalFollowupEditor",
+      "tag": "button",
+      "label": "保存跟进记录",
+      "handlers": {},
+      "attributes": {
+        "type": "\"submit\"",
+        "disabled": "{busy||!draft.outcome}"
+      },
+      "signature": "ab3f3d70b42ebdf184914a5b9bdb5a0cf1611b67ca86aac9ae7cdf0fe9ef9f50"
+    },
+    {
+      "id": "desktop:bd99db30d887f2ed5ea0:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 167,
+      "owner": "FormalFollowupEditor",
+      "tag": "button",
+      "label": "上一页跟进",
+      "handlers": {
+        "onClick": "{()=>setOffset(Math.max(0,offset-10))}"
+      },
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{!offset}"
+      },
+      "signature": "bd99db30d887f2ed5ea0f0c9015dffdc0dd04ea9a82564f9ef87b62cdc22114d"
+    },
+    {
+      "id": "desktop:e4c511c35cfd254f19ee:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 168,
+      "owner": "FormalFollowupEditor",
+      "tag": "button",
+      "label": "下一页跟进",
+      "handlers": {
+        "onClick": "{()=>setOffset(history.data!.next_offset!)}"
+      },
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{history.data.next_offset===null}"
+      },
+      "signature": "e4c511c35cfd254f19ee07076b32f0e0b5eb7147645a7f84d4a78e308fbb03e0"
+    },
+    {
+      "id": "desktop:ac38067c7ea4d1f5e2bc:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 175,
+      "owner": "FormalFollowupDetails",
+      "tag": "details",
+      "label": "<summary>跟进与历史</summary> {open&&<FormalFollowupEditor leadId={leadId} onChanged={onChanged}/>}",
+      "handlers": {
+        "onToggle": "{event=>setOpen(event.currentTarget.open)}"
+      },
+      "attributes": {},
+      "signature": "ac38067c7ea4d1f5e2bca56a0fa79e69a1a777d18499679b7beb1e612b789b41"
+    },
+    {
+      "id": "desktop:dd3478a48859322459af:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 177,
+      "owner": "FormalFollowupDetails",
+      "tag": "FormalFollowupEditor",
+      "label": "",
+      "handlers": {
+        "onChanged": "{onChanged}"
+      },
+      "attributes": {},
+      "signature": "dd3478a48859322459af8053791cbcaecac782fbebc0524325e1d21030da5fd6"
+    },
+    {
       "id": "desktop:0401d91ca4c0fb35843a:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 89,
+      "line": 194,
       "owner": "FormalLeadPanel",
       "tag": "form",
-      "label": "<input className=\"input\" aria-label=\"正式线索企业名称\" value={text} maxLength={200} onChange={e=>setText(e.target.value)}/> <button className=\"btn\" type=\"submit\">搜索正式线索</button> <button className=\"btn\" type=\"button\" onClick={page.refresh}>刷新</butto",
+      "label": "<input className=\"input\" aria-label=\"正式线索企业名称\" value={text} maxLength={200} onChange={e=>setText(e.target.value)}/> <label>跟进状态筛选<select value={stage} onChange={event=>{setStage(event.target.value as FollowUpStage|'');setOffset(0);}}> <opti",
       "handlers": {
         "onSubmit": "{e=>{e.preventDefault();setQuery(text.trim());setOffset(0);}}"
       },
@@ -4842,7 +5008,7 @@
       "id": "desktop:3d3f4baf8e312fbd72f2:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 90,
+      "line": 195,
       "owner": "FormalLeadPanel",
       "tag": "input",
       "label": "\"正式线索企业名称\"",
@@ -4855,10 +5021,52 @@
       "signature": "3d3f4baf8e312fbd72f2dd67fbbc9d8be809b6b38909bafed6e3987789ad059d"
     },
     {
+      "id": "desktop:3112ef217bb014160e4e:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 196,
+      "owner": "FormalLeadPanel",
+      "tag": "select",
+      "label": "<option value=\"\">全部跟进状态</option> {Object.entries(stages).map(([key,label])=><option key={key} value={key}>{label}</option>)}",
+      "handlers": {
+        "onChange": "{event=>{setStage(event.target.value as FollowUpStage|'');setOffset(0);}}"
+      },
+      "attributes": {},
+      "signature": "3112ef217bb014160e4e3233b331d9c5c9ab6066e762ce10e49fbf544839d2d1"
+    },
+    {
+      "id": "desktop:9e463a8f243775c3cf01:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 199,
+      "owner": "FormalLeadPanel",
+      "tag": "select",
+      "label": "<option value=\"\">全部优先级</option> {Object.entries(priorities).map(([key,label])=><option key={key} value={key}>{label}</option>)}",
+      "handlers": {
+        "onChange": "{event=>{setPriority(event.target.value as FollowUpPriority|'');setOffset(0);}}"
+      },
+      "attributes": {},
+      "signature": "9e463a8f243775c3cf012719cf143f2293445834d8bee0c5662512df7afe8021"
+    },
+    {
+      "id": "desktop:ae1dcea470d93287c2fc:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 202,
+      "owner": "FormalLeadPanel",
+      "tag": "select",
+      "label": "<option value=\"newest\">最近准入</option> <option value=\"priority\">优先级</option>",
+      "handlers": {
+        "onChange": "{event=>{setSort(event.target.value as 'newest'|'priority');setOffset(0);}}"
+      },
+      "attributes": {},
+      "signature": "ae1dcea470d93287c2fc4ff5066c76949b8410bec589186681c20d972a1b3217"
+    },
+    {
       "id": "desktop:b98fdf53813804bcad52:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 91,
+      "line": 205,
       "owner": "FormalLeadPanel",
       "tag": "button",
       "label": "搜索正式线索",
@@ -4872,7 +5080,7 @@
       "id": "desktop:37ed6265f6ca36dae9b2:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 91,
+      "line": 205,
       "owner": "FormalLeadPanel",
       "tag": "button",
       "label": "刷新",
@@ -4885,10 +5093,24 @@
       "signature": "37ed6265f6ca36dae9b2cdbc4015d393d92630c08e2f9a4142cc5c15866aa71b"
     },
     {
+      "id": "desktop:be6704c116e129e26810:1",
+      "scope": "desktop",
+      "file": "src/api/FormalLeadPanel.tsx",
+      "line": 215,
+      "owner": "FormalLeadPanel",
+      "tag": "FormalFollowupDetails",
+      "label": "",
+      "handlers": {
+        "onChanged": "{page.refresh}"
+      },
+      "attributes": {},
+      "signature": "be6704c116e129e26810b77e3a11aef45b019f5782aa9ac24eb9564a4e9c128f"
+    },
+    {
       "id": "desktop:c6c7ed71f769621843e6:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 101,
+      "line": 218,
       "owner": "FormalLeadPanel",
       "tag": "button",
       "label": "上一页",
@@ -4904,7 +5126,7 @@
       "id": "desktop:215fd03d11e3ef6bd537:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 102,
+      "line": 219,
       "owner": "FormalLeadPanel",
       "tag": "button",
       "label": "下一页",
@@ -18687,7 +18909,7 @@
       "id": "desktop:7afbb936ffaaab87638e:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 66,
+      "line": 68,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18704,7 +18926,7 @@
       "id": "desktop:63eee1f84f6c14cefbee:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 70,
+      "line": 72,
       "owner": "AcraAutomationSettings",
       "tag": "select",
       "label": "{[1,2,3,4].map(value=><option key={value}>{value}</option>)}",
@@ -18718,7 +18940,7 @@
       "id": "desktop:4822a4c3254f015ba40e:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 73,
+      "line": 75,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18734,7 +18956,7 @@
       "id": "desktop:902bbee636d2df39173b:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 74,
+      "line": 76,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "审阅手动与自动采集授权",
@@ -18750,7 +18972,7 @@
       "id": "desktop:6fbf3f80fac4c4b1a9e2:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 76,
+      "line": 78,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "撤销常设授权",
@@ -18764,7 +18986,7 @@
       "id": "desktop:09bcb8102e890dbe5b60:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 82,
+      "line": 84,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18780,7 +19002,7 @@
       "id": "desktop:98233f61129662d56978:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 85,
+      "line": 87,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "集中审阅数据权利",
@@ -18796,7 +19018,7 @@
       "id": "desktop:4fd44825d055526fa8e1:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 88,
+      "line": 90,
       "owner": "AcraAutomationSettings",
       "tag": "AcraWideCandidateIntake",
       "label": "",
@@ -18810,7 +19032,7 @@
       "id": "desktop:5e044e20cc98192d9df8:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 98,
+      "line": 100,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18826,7 +19048,7 @@
       "id": "desktop:5009d66fe1a4269acb3e:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 100,
+      "line": 102,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "添加时段",
@@ -18843,7 +19065,7 @@
       "id": "desktop:ac2ee75d8c95d8d613d4:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 102,
+      "line": 104,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "移除最后时段",
@@ -18860,7 +19082,7 @@
       "id": "desktop:8c4e01bbcb6147ba29e9:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 104,
+      "line": 106,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18874,7 +19096,7 @@
       "id": "desktop:0e02a1195b85f1a5a23b:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 105,
+      "line": 107,
       "owner": "AcraAutomationSettings",
       "tag": "select",
       "label": "<option value=\"skip\">跳过</option> <option value=\"coalesce\">一小时内最多补跑最近一次</option>",
@@ -18888,7 +19110,7 @@
       "id": "desktop:f6e5bcd171306e67b8b4:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 110,
+      "line": 112,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18904,7 +19126,7 @@
       "id": "desktop:370040048cde99d85281:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 113,
+      "line": 115,
       "owner": "AcraAutomationSettings",
       "tag": "input",
       "label": "",
@@ -18920,7 +19142,7 @@
       "id": "desktop:4b9cc6ed99a635038d3f:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 116,
+      "line": 118,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "保存并启用自动采集",
@@ -18936,7 +19158,7 @@
       "id": "desktop:9f6015cc1468fd07e0eb:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 120,
+      "line": 122,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "关闭自动采集",
@@ -18952,7 +19174,7 @@
       "id": "desktop:86e929eaffef6135179f:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 128,
+      "line": 130,
       "owner": "AcraAutomationSettings",
       "tag": "button",
       "label": "{login===\"on\"?\"关闭登录启动\":\"启用登录启动\"}",
@@ -18969,7 +19191,7 @@
       "id": "desktop:071622f7b3387e87fa28:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 181,
+      "line": 183,
       "owner": "AcraWideCandidateIntake",
       "tag": "button",
       "label": "集中审阅并启用分片队列",
@@ -18983,7 +19205,7 @@
       "id": "desktop:34289403cb9ccab2a3ac:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 182,
+      "line": 184,
       "owner": "AcraWideCandidateIntake",
       "tag": "button",
       "label": "撤销队列执行授权",
@@ -18997,7 +19219,7 @@
       "id": "desktop:fd2f875b35831d227975:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 183,
+      "line": 185,
       "owner": "AcraWideCandidateIntake",
       "tag": "button",
       "label": "{current.background_enabled?\"关闭关窗续跑\":\"允许当前队列关窗续跑\"}",
@@ -19011,7 +19233,7 @@
       "id": "desktop:121dd432a9403d2d4b8c:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 185,
+      "line": 187,
       "owner": "AcraWideCandidateIntake",
       "tag": "button",
       "label": "刷新队列",
@@ -19025,7 +19247,7 @@
       "id": "desktop:f87e948ac8fdae49f230:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 200,
+      "line": 202,
       "owner": "AcraWideCandidateIntake",
       "tag": "button",
       "label": "审阅新执行",
@@ -19041,7 +19263,7 @@
       "id": "desktop:82a831dadba9f886495b:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 235,
+      "line": 237,
       "owner": "AcraIdentityLookup",
       "tag": "select",
       "label": "<option value=\"uen\">UEN</option> <option value=\"legal_name\">精确登记名称</option>",
@@ -19055,7 +19277,7 @@
       "id": "desktop:19c8598f65c6a24d623d:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 239,
+      "line": 241,
       "owner": "AcraIdentityLookup",
       "tag": "input",
       "label": "",
@@ -19069,7 +19291,7 @@
       "id": "desktop:6471e007223d85d10270:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 241,
+      "line": 243,
       "owner": "AcraIdentityLookup",
       "tag": "select",
       "label": "{industries.map(industry=><option key={industry.code} value={industry.code}>{industry.code} · {industry.category}</option>)}",
@@ -19083,7 +19305,7 @@
       "id": "desktop:bb38dde6fcd0ebb8858e:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 244,
+      "line": 246,
       "owner": "AcraIdentityLookup",
       "tag": "select",
       "label": "<option value=\"primary\">主要行业</option> <option value=\"secondary\">次要行业</option>",
@@ -19097,7 +19319,7 @@
       "id": "desktop:5df258d1bce0f1101e7f:1",
       "scope": "desktop",
       "file": "src/pages/settings/AcraAutomationSettings.tsx",
-      "line": 249,
+      "line": 251,
       "owner": "AcraIdentityLookup",
       "tag": "button",
       "label": "{result?\"读取本次核验状态\":\"审阅并核验\"}",
@@ -30325,9 +30547,12 @@
     "GET /v1/lead-fusion/scoring/recompute/{id}": "ddd91da2476c4af6b305e5b15c6d3fe70c0ab79469fdfa8054d662e7776a95c8",
     "GET /v1/lead-fusion/{id}/score-history": "15dfd09b2caaf102563ec88e3dd079ef94157cd06990b5ceec6c3d5c803cdc91",
     "GET /v1/lead-fusion/{id}": "acb22d92473f9e15c39b4c837d7f881d23cbd1345900bf32b344983a4e32c197",
-    "GET /v1/formal-leads": "d8d3c4dc21baf099afadc1ee23f0b6736447213726706a7214065bc49e56fb71",
+    "GET /v1/formal-leads": "b5f893423979b4cf67daa6f68a44fbe0d52209bd07ac918a2dd1b054d1f37b3c",
     "GET /v1/formal-leads/destinations": "57399d473577e823a9cddc90f1437ea8fff12b5e1c7d9c556ce2bcf9433aa8ae",
     "GET /v1/formal-leads/operations/{operation_id}": "28049479af1b97474c9ed247d1b6f43ac8e29036b6a4618dd334a5f34b178499",
+    "GET /v1/formal-leads/followup-operations/{operation_id}": "ac216b9b4e47012ef11e8edf10b3613b7296c7395c9da3887691a8aa7fc5dabd",
+    "GET /v1/formal-leads/{id}/followups": "1e6b3556e7fc3ed0b8352a90230b925d178929e1b10a1f9b9394e4908544d9d4",
+    "POST /v1/formal-leads/{id}/followups": "59d8aadffa6693115f8cb5064fed38dddb054c247c26a70dd869a5eaf7f72da2",
     "GET /v1/formal-leads/{enterprise_id}/admission": "73cffe23d0537aa7b07b4f162919091550ffa293884abf0e157bfe33cab2e480",
     "GET /v1/formal-leads/{id}": "0a571b8aecd15b18d591854efcfd1646c87995c0c29ba1cde1cd513ca77567d1",
     "POST /v1/formal-leads/{enterprise_id}/admit": "3456e125ac751de561fed49214fee52893843216a60271ae2a6f029f0e7fcd8e"
@@ -30351,7 +30576,7 @@
     "src/verdantrock_leads/api/eteams_routes.py": "5de67a889678a8c9108dc674c74e9238a158072ff7eecf0271c6abc422937b30",
     "src/verdantrock_leads/api/experience_routes.py": "6054e6176560fc99b7b9524a7c7e6ed1840899deab13b0c568068c9fadd71275",
     "src/verdantrock_leads/api/field_routes.py": "93ac93181250fc22a5ac831383014137e8678c3c519c44a16739340e156518d2",
-    "src/verdantrock_leads/api/formal_lead_routes.py": "abc81db79c849796bfbac95dd6774695e1a007e126b296ebc13422bd7e060a18",
+    "src/verdantrock_leads/api/formal_lead_routes.py": "39408867b4e2cc078ec7b6b7f62594791f258f5d90c40b4ed569ed150be54aec",
     "src/verdantrock_leads/api/fusion_routes.py": "6c9d9029fa0f95c45b95c85e46155d5fcf23a1515b6cb175169f57999533ccd7",
     "src/verdantrock_leads/api/management_routes.py": "d9a8f7c3aa69ee18c8a1848efdff57e8c7f41809b45f466bd187a44992e22c3a",
     "src/verdantrock_leads/api/material_routes.py": "9d749e093b8850b909b3e696730230029777560980ac341d858859726550995d",
@@ -30449,7 +30674,7 @@
     "src/verdantrock_leads/lead_collection/contracts.py": "9e779f3698ce5b2b32ecb88796645878ced19f8373c908f087e9e98ffb701bb8",
     "src/verdantrock_leads/lead_collection/cross_source.py": "7c043eed98ee35a6dbc5d1bef1301a5f7fb89556a3940bd1994d7d09b7f0182d",
     "src/verdantrock_leads/lead_collection/errors.py": "5312fb67e0383f9b1249fb4298863adfb2f2f4bf7d38783ddf7e270e94ab2e06",
-    "src/verdantrock_leads/lead_collection/formal_leads.py": "7944eb393b9d053673e31d5b94430a609cc7958ae89840749806663a45aeb92e",
+    "src/verdantrock_leads/lead_collection/formal_leads.py": "140f15a63a8e8ff72f049f6093a74652a840acc91255d2b264aca6d7d52f3d84",
     "src/verdantrock_leads/lead_collection/fusion.py": "3c7a53abfe7af6efa33ce714b74f68e333355f9e7c70c227d8c9fe9d578d1f8d",
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": "2c787e7d2fc2a62eceb6e8956364e7d716569d76cf07f298f8aca01138e75990",
     "src/verdantrock_leads/lead_collection/map_sample.py": "f1e70cdf715256605f397ad9eafef555d8107c87ff8f94e5894ed8e3bec7fd90",
@@ -30466,7 +30691,7 @@
     "src/verdantrock_leads/lead_collection/router.py": "5e58793c8d177b9bdbf67a7b2374439dc229d276e982e22d296a924d0f2a68e8",
     "src/verdantrock_leads/lead_collection/scoring_settings.py": "7d5d7d714a21333a0531c83d08480251719b329b0a85236cb151edc98ceb2fe2",
     "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
-    "src/verdantrock_leads/lead_collection/sg_bca.py": "1bc8038445e3a751cb963c1ded3194b1b6b3fad6e9b0f56318fa61cc264da99e",
+    "src/verdantrock_leads/lead_collection/sg_bca.py": "56b1c46f6116963f3808d1fb9d627263d76976ea9a1154a9c6648f8b154c7fd2",
     "src/verdantrock_leads/lead_collection/sg_osm_roads.py": "83a420624d7752e05b70c0fd5e35f00b3708ffaea68c45033aa4576690fbe2a7",
     "src/verdantrock_leads/lead_collection/sg_overture.py": "f74ecbe4c62030f0e9421c8a03315703f25578912984c616510c86adb4c04af1",
     "src/verdantrock_leads/lead_collection/simulation_export.py": "2e2acff1b727075b73eb492b00351287f40682d9bb46941deb4b5b7b44f8dcca",
@@ -30508,12 +30733,12 @@
     "src/verdantrock_leads/multi_source/osm.py": "eaf228e966d0d1c40bc3ee0cc99b10ff5a077e4dc3f93e2adf28231b5abe9f3a",
     "src/verdantrock_leads/multi_source/osm_local.py": "5aec15fb84ccb8617e51484921453624ae403b9ff838a74ea4ec8f92eb13b9d5",
     "src/verdantrock_leads/multi_source/overture.py": "721044ae7559bcd5316714aa4fc0369b351e8879caa3367aa4ca13f0f57d583c",
-    "src/verdantrock_leads/multi_source/overture_controlled/__init__.py": "95f0a391dea2d25eb60f3e805d2702732ddcba612adf25b0421d15b11c335b7c",
+    "src/verdantrock_leads/multi_source/overture_controlled/__init__.py": "4fc64402b3abdb05cfb92b1a725e5a2b94bf67d704ee80cf0d7e5cea38036933",
     "src/verdantrock_leads/multi_source/overture_controlled/budget.py": "fb87647871d3a8490306caf3747e5d2c5d59c999e88e363fc8d3a29174e32e59",
-    "src/verdantrock_leads/multi_source/overture_controlled/http.py": "aa78a76e239ef51bf494e3958ab329897e03bf79c65410a51bdbad23b55c1bb5",
+    "src/verdantrock_leads/multi_source/overture_controlled/http.py": "ee292b2d7aa64c2de8a76392e9964554a446cb09ca2e2b137b3a33da969fb500",
     "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py": "ae8bcf95ac0d488a08f4c9bcc5f8375c020baba3e5093bd03e290a5a65b4643f",
     "src/verdantrock_leads/multi_source/overture_controlled/metadata.py": "a365a60539bfbac7de29149b69bedc88dd5f859416bc5b0a333473d2fc0c3469",
-    "src/verdantrock_leads/multi_source/overture_controlled/parquet.py": "2d72be9d9b3d4b0ad24fe9255f468ee09baa52fceba0d3bcc734de0a0d733b80",
+    "src/verdantrock_leads/multi_source/overture_controlled/parquet.py": "90ae9c262dbcf52f493c70bb82bb49d27996519a6363c48fc8fc578a71da1c59",
     "src/verdantrock_leads/multi_source/overture_controlled/release_discovery.py": "8940be7e3f918b58bf33ac74dabd8e9c3815c46b2a87c3d674d4718059753a28",
     "src/verdantrock_leads/multi_source/overture_controlled/supplemental.py": "bfb9e92e8a706dc8ab8a3eda0a38ac43b1d7145d7533511317abd46b86696b30",
     "src/verdantrock_leads/multi_source/overture_controlled/trial.py": "2ef9af99e2233373655cdac051317c942e06c4387c7e875497a6399bc57b9bfc",
@@ -30573,7 +30798,7 @@
     "src/verdantrock_leads/worker/observed_acra.py": "6f7db65d0c08ec1ba902da815dea35fbce7781d123c68d93dc26e5b3d3191d92",
     "src/verdantrock_leads/worker/observed_live.py": "c72fcf2c03544d42890f8025cec7663b4f6c9318f58fcc2ab2368cb7e8fa8d17",
     "src/verdantrock_leads/worker/osm_package_provider.py": "6213ddfd4fa30c22a566f32e14c958830bc35401f9532a3957872bfd15b2358d",
-    "src/verdantrock_leads/worker/overture_range.py": "86d7c6934bd6aefc0f5e854875a65d69d2abc72a5b3d78a3d9cf70253d0f476a",
+    "src/verdantrock_leads/worker/overture_range.py": "22f2917178b507b87129f13e2de0d54f3ea4717f707266f518aecd62aaf3547e",
     "src/verdantrock_leads/worker/owner_csv_provider.py": "b880e25c71e60789cab44a5a2708fe0b2c4983f4c3a0125c65ec18b9cceb0e88",
     "src/verdantrock_leads/worker/process_ownership.py": "c0bd81cc2205a17bae54a60de304cb7c243bf972e00ec5c91e8dd569d657a725",
     "src/verdantrock_leads/worker/provider_accounting.py": "72befd4cbaba2163337f206a05e30dba1ef5a0d97c2a2ba877ce240a9a0ab5c9",
@@ -30583,7 +30808,7 @@
     "src/verdantrock_leads/worker/runtime.py": "a7e157218b901f6926f2d2dc17a2418859bbbc4763f197578a466696ec3f7b75",
     "src/verdantrock_leads/worker/schedule.py": "60c0bf1861c6a98425b51f52574427021fdc038c0df0c087abe3336aa55ce5ec",
     "src/verdantrock_leads/worker/service.py": "9a4e4b0c7cbff075c85f3fd98eb405d4fc36ba01dca81059c434813263a018e5",
-    "src/verdantrock_leads/worker/sg_bca.py": "07d011cddc7a93ea8f95029fd92459bac7fd2f870e6da25cc0c339d95cba5f00",
+    "src/verdantrock_leads/worker/sg_bca.py": "d878f32d764492e9b2ee2de1ca48c94738f802aaee07ed78a5af3b33a0f6a422",
     "src/verdantrock_leads/worker/sg_website.py": "849c642ac78ed9adea67c19903274bc59c82b59738101eeb6f0467f5ae7b8e60",
     "src/verdantrock_leads/worker/store.py": "55ac72581bcdfb8ab470e895832d0cf978bf9909681e4ee201844f05bc1c47a6",
     "src/verdantrock_leads/worker/usage_governance.py": "c84bf866b00d9468d1faa56cef4fd50d5c90136045a2a3a3b4ccb40ec2d310b2",
@@ -30609,7 +30834,7 @@
     "desktop/src/api/ExperiencePanels.tsx": "14f75773c3c44114bad03a2dd7312e8647c9c8da3257b1cf073a39e1f01e46ca",
     "desktop/src/api/ExportPanel.tsx": "c44d9cc6b72fe5583cec47a2bb3307c3be7cb434c7cebe63b4e66bfda540a805",
     "desktop/src/api/FieldReviewPanel.tsx": "e3612ab709cc898ebd472d0245538fbdf6a1b89387fc515a3b9a1e51f5e0e9f9",
-    "desktop/src/api/FormalLeadPanel.tsx": "564f6cd320f244a9a3a8a52d52102bf76f8d2eb915d910de586d23298f4bc2e5",
+    "desktop/src/api/FormalLeadPanel.tsx": "64b690f57bf3fe867e0febef1199fc317533e3b6ef6cb3df9379d3af9e823f14",
     "desktop/src/api/FusionRelationshipPanel.tsx": "ae1d5229f6c2b089ad6e287195825d937da01720e2d615f54cd27ae1ba44c9ff",
     "desktop/src/api/LeadCustomerPanel.tsx": "1092e398aee23ceb34964f6d9b4b8e764c3077eb1ba58a322c4c5092701a4d5d",
     "desktop/src/api/MultiSourcePanel.tsx": "9346ddf8b9c0731e4549cdffd78c079c0fd02eed1aa07ca9e7d993ff2be6fad6",
@@ -30625,19 +30850,19 @@
     "desktop/src/api/acra-capture-view.ts": "d102446028dda84d2a553591cf0c44cea09e15f9dd3ea0b70b10af7cdaab13e3",
     "desktop/src/api/acra-csv.ts": "4eaa80ede19411b6f535fa4a2b35269be12fdea8562ae15bb4c5019f27b6ca19",
     "desktop/src/api/acraAutomation.ts": "d429273ae1615bb56c83d90318951214161bf4f58ae01dc2f0019eca561cce60",
-    "desktop/src/api/client.ts": "4e1087d69ea11bcb78200a1a3113ae5fc4f4c13b433ad8500e396dabb155223c",
+    "desktop/src/api/client.ts": "ffea0c1ea36e97c0a33d5f4cf79b6d826dfc992e21c22547a09f7237547afb93",
     "desktop/src/api/collection-control.ts": "fcd65fdf243a8d261cbb1c657f740b5cb10536aaf84b36833928f781ef70874c",
     "desktop/src/api/config-client.ts": "be934b7cc187c7a4edd86b04450324e9b2d4122b72e67978b8d6b5e78942f38d",
     "desktop/src/api/config-flow.ts": "9093c41bdbd0dcc29658d6578d4fa9131322ba5c8cc4ae30d32199dfea6a2777",
     "desktop/src/api/config-form.ts": "1fbeb86d9d7fe929c212cc6d1e278622e695c51ca0d3157e0f2ee6fe10c049a6",
     "desktop/src/api/connection.tsx": "9515c971aa02511014e0d05f0b45034ab1b8b2a090a2980945e841f09879c416",
-    "desktop/src/api/contracts.ts": "3d60c61aad17d31ce8d05b6aeca2b5a8ce3abf68b52ce26f606c9f4be6675534",
+    "desktop/src/api/contracts.ts": "f3b6fb2432207a114e8fd5f419f9fd2463eefec04e2cd8d2feed8c585ab5d181",
     "desktop/src/api/control-client.ts": "3b20c8463ee00306ffc2bcf676e477e36f808e5fc5e4514193b1bd722be75f58",
     "desktop/src/api/control-flow.ts": "fd59cd857a3d67c39f1fcbba0a1f65e1bc0e8d868c645b2b136bda6c97d51443",
     "desktop/src/api/d5-planning.ts": "ece4a6a84d8bce8fcdfc52b773fcfb6490c58f441a5056a48924487f5cb7201a",
     "desktop/src/api/export-flow.ts": "4a0b5a18a39c0f64d50023dc83afc2e3991dd89bda03ea012d732d8d59a0fd0a",
     "desktop/src/api/field-flow.ts": "ed00d45718b7d3b8035742d82c2cc961f769a52142296a68c587f031fa954ed0",
-    "desktop/src/api/fusion-view.ts": "5950870c6760893978b8e97696bdaefebc2afec86733c0ea1fd33265226a339e",
+    "desktop/src/api/fusion-view.ts": "ab0e901807b603f2e38af0d6cad0f44d2a8d7bc12e2c32398f3fb73401663a20",
     "desktop/src/api/owner.ts": "bf950e1f3519f43f0ae04db609914e493aacf8276f29c5c2d207c1d8583baf58",
     "desktop/src/api/pending-storage.ts": "326024bc7e8ecf8a68387612a720aaf10a8fa7e758a2d66b35ccd819eb254d52",
     "desktop/src/api/place-map.ts": "9c94e56c23d3947410e7beaf88652da74ff225bdd1e5df8fcc5b7927a23e8464",
@@ -30709,7 +30934,7 @@
     "desktop/src/pages/material/MaterialLayout.tsx": "bf7e836f1f66e47e4e6e1a0f7b967b11c4d157475d0f9be1bd5c4cc76fe7b98c",
     "desktop/src/pages/material/parts.tsx": "a04585fbcec672495fc172c3feaab8a7113edb655cd36c16b663a16ffe02cf22",
     "desktop/src/pages/settings/AccountPage.tsx": "45cdc22c2937411fa7da01b905433667994cd866a25069fd2282ec886593039c",
-    "desktop/src/pages/settings/AcraAutomationSettings.tsx": "26be1b0ae2713699584a4746e5d468a91e53f412b6ef1a2b85360de165e61bad",
+    "desktop/src/pages/settings/AcraAutomationSettings.tsx": "618748604f7292d6745c359b0103cd373bb93f54ae89e54a8604f625eb796918",
     "desktop/src/pages/settings/AcraRightsPanel.tsx": "789a6b853d8fdf98a35605ade28deb246422e1f386acff81c825114f34f0f51b",
     "desktop/src/pages/settings/AppearancePage.tsx": "c2c59aa1d49a776adf916ed7036b1eaa82d39471aab741fb9808a93ae37e2cf6",
     "desktop/src/pages/settings/FusionSettings.tsx": "5b336fac8b6b8e7376c11d57040fb97f86a154bc36dcb3fa12547dd11a90d6fa",
@@ -30801,7 +31026,7 @@
     "template/src/pages/settings/settings.css": "3ce900c1556c1ad04460c4b9c4efc2ba26a49dc12c84616065ba09dc46eaea0d",
     "template/src/components/ui/ui.css": "6e8b59e985c1e119343f81a0231fa41d5aec6ac6f776b9bbfff795f7c4394d58",
     "desktop/src-tauri/src/acra_csv.rs": "a68f03ceaeb8135c300d40183a5f69f6d79627ce7ee5ab3e49767ebf3c16c804",
-    "desktop/src-tauri/src/bridge.rs": "1605dfa4107dacee094888485d056017951be16180d8d026b720b0789fbea4c5",
+    "desktop/src-tauri/src/bridge.rs": "fab305754679534691cf3c3d7319d39fd053c0f88d53cb9361555a3a8f21358e",
     "desktop/src-tauri/src/configurations.rs": "2c6a210519fc0e1f1bcce342cf4e6afcb2cdd644e9e18263e755bdd071421d5f",
     "desktop/src-tauri/src/controls.rs": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
     "desktop/src-tauri/src/crm.rs": "c410b71c966aab7f5725ae181ad2f06764d2d176a3e02252ab35996ff43cb300",
@@ -30878,16 +31103,16 @@
     "scripts/dev_acra_c_pilot.py": "45e3bbe2c337eb7745ce03070c377d6d3905d9c7a866bdb6a70165d4fb42367f",
     "scripts/dev_acra_c_readiness.py": "dca888b400fdc7fc21f1269622b2fbddc256e32bd6b168806636df63bc1ed1c8",
     "scripts/dev_acra_c_review.py": "62a7ab31bba4f1c126fffb239ba239d9bd03df1275c54e73264d556292904448",
-    "scripts/dev_acra_c_rights.py": "a6bd9b7c3fd45585ff454800e7a1ce8ab6a0de9c5a0a3f55cb2beba1c1341913",
+    "scripts/dev_acra_c_rights.py": "41554d2cc66eb4f0897a1d5d57266f21bacc626b1d3166312621ce7e21532ef2",
     "scripts/dev_acra_identity.py": "0c2d8d68fd65e4dc48a36f574ebef8854d033e8f0cb0360ce35a674398bbbb9d",
     "scripts/dev_acra_wide_review.py": "ebc611bc5d75b1b55b38b20daf007169946fbed9361eb4fee815decc7f08c76e",
     "scripts/dev_formal_lead_rights.py": "9131e3897107e214f239d2033188c58d5ec32003732ef4777cae920f9b12ec0a",
     "scripts/dev_local_owner.py": "2ac3c3cdb814b7491c9352214e0a6e53ab647992f0aa902b29cf36edda61a980",
     "scripts/dev_local_website_pilot.py": "d2c627567d41011d3fead1fce6b414c572c2077e6a24f0713ec4bc05d7e742c9",
-    "scripts/dev_safe_start.py": "2f329a4677485cec8b815062e97283b08fa2beab4d2b59b634b726f68b4501a6",
-    "scripts/dev_sg_bca_review.py": "4299165bba90ded8697cd3c7adfb522fde08f03d50c14a2af8dcc63732679332",
+    "scripts/dev_safe_start.py": "0a9574ee958645571c649ef720ba6dcf9ba120c34d58c58feaf20d16dce20f72",
+    "scripts/dev_sg_bca_review.py": "3a315b656e39a4be3fb23649cf94c99bb75d189663985e644879c53fe990dbff",
     "scripts/dev_sg_osm_review.py": "73cf33217f5152da0078d3f93ef3cfe4f300579db93669b76cb7aa3073aee4c3",
-    "scripts/dev_sg_overture_review.py": "d7596dbf2d133b409b36d5b47079063ff4fb79f4e22170dbb374e240f2bc5133",
+    "scripts/dev_sg_overture_review.py": "d05d2cd5255d1539eb82e6b8e10be8f4c07890be88f1ece1ea99a29a6c49ac2c",
     "scripts/dev_sg_website_review.py": "73917855cb93bdf84e6a476be13ed4217c49b533885f2fa2be9753bf2d3cb08b",
     "scripts/dev_windows_login_startup.py": "d5760e2b1ce465f3669b702df64fce877df3119f9af8314da83feafbe724fbde",
     "scripts/diagnose_google_task3_2.py": "3b44ac0a1a4138d3b1bafa01fa65cd3dd07400d054ab231481dab589cbf4311d",
@@ -31476,7 +31701,7 @@
     "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md": "82fc6eb89342fafb176b727660f1f0dbee173c2efc2a00335b881eb551c26e0b",
     "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md": "17e068026f81eb7775a0c3f3010dd6f8e3ec292bd7b0bebfa14e760e221e580b",
     "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md": "b02a5b2e38e1e50466ce0f3804dbe86cc0dd34d284a2c480fd2e24e59239da55",
-    "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md": "7d1c6b91f998d0187a4f20072bf521eea1f01cf122821a24668bed0e168fd97f",
+    "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md": "ac3290b5c3600c19c33d83f199e35ddc45a278894e0630f3b6700a990778a196",
     "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md": "adf5bb8e8644002288b80f88dae4f13f520d4eea2dd260c5b0600f3522b8c163",
     "docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md": "c21a9560cfbf3b56cafd21fa40e9961bc7f2b2a8c4d6c1223fe49e7cbd7c8cba",
     "docs/acceptance/oss/OSS-STRATEGY-01_ACCEPTANCE_REPORT.md": "d5080702e339a5727b38f77c1922c437e2eecb169b0a274b06f96adbe92c0091",
@@ -31559,7 +31784,7 @@
     "docs/d22/GOVERNANCE_POLICY.md": "448ee1d90fe78d5b884eaeeb5c9a8792fc98700766f75d1d48bd3a15daa61ac5",
     "docs/d22/IMPLEMENTATION_PLAN.md": "4d83bb5f5ccc2267c00708a707ebed838da17f7554a653c8e3028e675c7c464d",
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": "86aa1a8415c5cb72160163ad910b350b06e5b33f227e3ddb934d252f829355dd",
-    "docs/HANDOVER.md": "cb42f1556e937f63c4957e51b02790060ff5b6d8a70f0ccdde9d294b0244e2fa",
+    "docs/HANDOVER.md": "2f0f15a30d6dbc0250f9db271da39931c33c8a251ab6742c08095c02aa706302",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy/random/LICENSE.md": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy-2.5.3.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md": "a732977853530066790c42817087f4829b518dd98d340c916acbfd227e39d3cb",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy-2.5.3.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md": "8db000e158c162e7249787852d8c69764706502ccee725c06641b31c1e95c8af",
@@ -31581,7 +31806,7 @@
     "M3_2_CONFIG_PUBLICATION_SPEC.md": "fc744b5c958e706ea58446957c5cb90132cc687e2bfb62ba9bbb8fa29c3d76d4",
     "M3_API_CONTRACT.md": "d18e6a8fc1518b60775b2ec8e462e6eb0740118db904f58a1b79ae5689f946bc",
     "M4_LITE_DESKTOP_CONTRACT.md": "6ca37b185eb568f969da5a94a444259dad3955db7ee0c9a4af8cd03e2f6c087c",
-    "README.md": "f742c43f7b5fd8cb65526afa6aa76688c8c02cfa2fffb9b2ecb940aac3a16b08",
+    "README.md": "56ce1fe8525a78dee008db2341fcc21c11f5f28ad0f4b968890c2f4315280b23",
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": "abe9c0b2e43d15b10b96ccab92c82fde9c01664d0e7615be51546aa7cf3a870a"
   },
   "symbols": {
@@ -32792,47 +33017,62 @@
     "src/verdantrock_leads/api/formal_lead_routes.py": [
       {
         "name": "FormalAdmissionCommand",
-        "line": 12,
+        "line": 15,
         "kind": "ClassDef"
       },
       {
         "name": "install",
-        "line": 16,
+        "line": 19,
         "kind": "FunctionDef"
       },
       {
         "name": "binding",
-        "line": 21,
+        "line": 24,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_leads",
-        "line": 27,
+        "line": 30,
         "kind": "FunctionDef"
       },
       {
         "name": "destination_status",
-        "line": 32,
+        "line": 37,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admission_operation",
-        "line": 38,
+        "line": 43,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "formal_followup_operation",
+        "line": 47,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "formal_followups",
+        "line": 51,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "formal_follow_up",
+        "line": 60,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admission_preview",
-        "line": 42,
+        "line": 76,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_lead",
-        "line": 48,
+        "line": 82,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admit",
-        "line": 54,
+        "line": 88,
         "kind": "FunctionDef"
       }
     ],
@@ -36957,68 +37197,93 @@
     ],
     "src/verdantrock_leads/lead_collection/formal_leads.py": [
       {
+        "name": "FollowUpCommand",
+        "line": 33,
+        "kind": "ClassDef"
+      },
+      {
         "name": "DestinationReview",
-        "line": 26,
+        "line": 42,
         "kind": "ClassDef"
       },
       {
         "name": "AdmissionEvidence",
-        "line": 36,
+        "line": 52,
         "kind": "ClassDef"
       },
       {
         "name": "FormalLeadService",
-        "line": 49,
+        "line": 65,
         "kind": "ClassDef"
       },
       {
         "name": "review_destination",
-        "line": 72,
+        "line": 88,
         "kind": "FunctionDef"
       },
       {
         "name": "preview",
-        "line": 162,
+        "line": 178,
         "kind": "FunctionDef"
       },
       {
         "name": "admit",
-        "line": 168,
+        "line": 184,
         "kind": "FunctionDef"
       },
       {
         "name": "operation",
-        "line": 207,
+        "line": 223,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "followups",
+        "line": 259,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "follow_up",
+        "line": 270,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "followup_operation",
+        "line": 293,
         "kind": "FunctionDef"
       },
       {
         "name": "projection",
-        "line": 219,
+        "line": 308,
         "kind": "FunctionDef"
       },
       {
         "name": "get",
-        "line": 253,
+        "line": 347,
         "kind": "FunctionDef"
       },
       {
         "name": "workbench_counts",
-        "line": 261,
+        "line": 355,
         "kind": "FunctionDef"
       },
       {
         "name": "list",
+        "line": 371,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 98,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 193,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
         "line": 277,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "work",
-        "line": 82,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "work",
-        "line": 177,
         "kind": "FunctionDef"
       }
     ],
@@ -39658,67 +39923,67 @@
     "src/verdantrock_leads/multi_source/overture_controlled/http.py": [
       {
         "name": "BodyDeadlineExceeded",
-        "line": 33,
+        "line": 35,
         "kind": "ClassDef"
       },
       {
         "name": "NoAuth",
-        "line": 37,
+        "line": 39,
         "kind": "ClassDef"
       },
       {
         "name": "NoCookies",
-        "line": 41,
+        "line": 43,
         "kind": "ClassDef"
       },
       {
         "name": "live_session",
-        "line": 45,
+        "line": 47,
         "kind": "FunctionDef"
       },
       {
         "name": "list_url",
-        "line": 63,
+        "line": 65,
         "kind": "FunctionDef"
       },
       {
         "name": "asset_valid",
-        "line": 69,
+        "line": 71,
         "kind": "FunctionDef"
       },
       {
         "name": "ControlledHTTP",
-        "line": 78,
+        "line": 80,
         "kind": "ClassDef"
       },
       {
         "name": "set_ok",
-        "line": 42,
+        "line": 44,
         "kind": "FunctionDef"
       },
       {
         "name": "allowed_request",
-        "line": 99,
+        "line": 101,
         "kind": "FunctionDef"
       },
       {
         "name": "observe_response",
-        "line": 113,
+        "line": 115,
         "kind": "FunctionDef"
       },
       {
         "name": "pinned_asset_etag",
-        "line": 116,
+        "line": 124,
         "kind": "FunctionDef"
       },
       {
         "name": "get",
-        "line": 154,
+        "line": 164,
         "kind": "FunctionDef"
       },
       {
         "name": "fingerprint",
-        "line": 176,
+        "line": 187,
         "kind": "FunctionDef"
       }
     ],
@@ -39839,12 +40104,12 @@
       },
       {
         "name": "groups_in_bbox",
-        "line": 168,
+        "line": 178,
         "kind": "FunctionDef"
       },
       {
         "name": "batches",
-        "line": 187,
+        "line": 197,
         "kind": "FunctionDef"
       },
       {
@@ -39884,17 +40149,22 @@
       },
       {
         "name": "group_resource_limit",
-        "line": 130,
+        "line": 140,
         "kind": "FunctionDef"
       },
       {
         "name": "select_group",
-        "line": 144,
+        "line": 154,
         "kind": "FunctionDef"
       },
       {
         "name": "release_group",
-        "line": 157,
+        "line": 167,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "append_range",
+        "line": 125,
         "kind": "FunctionDef"
       }
     ],
@@ -42556,168 +42826,173 @@
     ],
     "src/verdantrock_leads/worker/overture_range.py": [
       {
-        "name": "RangeDecision",
+        "name": "OvertureSealedPlan",
         "line": 46,
         "kind": "ClassDef"
       },
       {
+        "name": "RangeDecision",
+        "line": 55,
+        "kind": "ClassDef"
+      },
+      {
         "name": "NativeRangeApproval",
-        "line": 78,
+        "line": 89,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeRegistry",
-        "line": 115,
+        "line": 126,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeProvider",
-        "line": 124,
+        "line": 135,
         "kind": "ClassDef"
       },
       {
         "name": "stage_range_review",
-        "line": 231,
+        "line": 251,
         "kind": "FunctionDef"
       },
       {
         "name": "WorkerRangeCampaign",
-        "line": 263,
+        "line": 283,
         "kind": "ClassDef"
       },
       {
         "name": "review_payload",
-        "line": 70,
+        "line": 81,
         "kind": "FunctionDef"
       },
       {
         "name": "previous_decision",
-        "line": 103,
+        "line": 114,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 119,
+        "line": 130,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 169,
+        "line": 188,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 183,
+        "line": 202,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 189,
+        "line": 208,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 286,
+        "line": 308,
         "kind": "FunctionDef"
       },
       {
         "name": "check_approval",
-        "line": 291,
+        "line": 313,
         "kind": "FunctionDef"
       },
       {
         "name": "snapshot",
-        "line": 303,
+        "line": 325,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 315,
+        "line": 337,
         "kind": "FunctionDef"
       },
       {
         "name": "allow_head",
-        "line": 350,
+        "line": 373,
         "kind": "FunctionDef"
       },
       {
         "name": "authorize_send",
-        "line": 366,
+        "line": 389,
         "kind": "FunctionDef"
       },
       {
         "name": "record",
-        "line": 379,
+        "line": 402,
         "kind": "FunctionDef"
       },
       {
         "name": "record_failure",
-        "line": 408,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_footer",
-        "line": 420,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_etag",
-        "line": 427,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_structure",
         "line": 431,
         "kind": "FunctionDef"
       },
       {
-        "name": "checkpoint_group_limit",
-        "line": 435,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_group_plan",
-        "line": 439,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_committed_group",
+        "name": "checkpoint_footer",
         "line": 443,
         "kind": "FunctionDef"
       },
       {
+        "name": "checkpoint_etag",
+        "line": 450,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_structure",
+        "line": 454,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_group_limit",
+        "line": 458,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_group_plan",
+        "line": 462,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_committed_group",
+        "line": 469,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "load_group_checkpoint",
-        "line": 449,
+        "line": 475,
         "kind": "FunctionDef"
       },
       {
         "name": "save_group_checkpoint",
-        "line": 484,
+        "line": 515,
         "kind": "FunctionDef"
       },
       {
         "name": "fits_group_budget",
-        "line": 489,
+        "line": 520,
         "kind": "FunctionDef"
       },
       {
         "name": "result",
-        "line": 507,
+        "line": 540,
         "kind": "FunctionDef"
       },
       {
         "name": "rejection",
-        "line": 510,
+        "line": 543,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_fence",
-        "line": 514,
+        "line": 547,
         "kind": "FunctionDef"
       },
       {
         "name": "recorder",
-        "line": 325,
+        "line": 347,
         "kind": "FunctionDef"
       }
     ],
@@ -43297,72 +43572,77 @@
       },
       {
         "name": "NativeBcaApproval",
-        "line": 83,
+        "line": 85,
         "kind": "ClassDef"
       },
       {
         "name": "BcaLookupRegistry",
-        "line": 156,
+        "line": 168,
         "kind": "ClassDef"
       },
       {
         "name": "ResponseTooLarge",
-        "line": 165,
+        "line": 177,
         "kind": "ClassDef"
       },
       {
         "name": "BcaLookup",
-        "line": 189,
+        "line": 201,
         "kind": "ClassDef"
       },
       {
         "name": "require_lookup_available",
-        "line": 305,
+        "line": 319,
         "kind": "FunctionDef"
       },
       {
         "name": "stage_lookup",
-        "line": 314,
+        "line": 328,
         "kind": "FunctionDef"
       },
       {
         "name": "scoped_lookup",
-        "line": 64,
+        "line": 65,
         "kind": "FunctionDef"
       },
       {
         "name": "review_payload",
-        "line": 74,
+        "line": 76,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "require_evidence_subject",
+        "line": 114,
         "kind": "FunctionDef"
       },
       {
         "name": "retain",
-        "line": 112,
+        "line": 125,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 160,
+        "line": 172,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 214,
+        "line": 226,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 222,
+        "line": 234,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 228,
+        "line": 240,
         "kind": "FunctionDef"
       },
       {
         "name": "save",
-        "line": 144,
+        "line": 156,
         "kind": "FunctionDef"
       }
     ],

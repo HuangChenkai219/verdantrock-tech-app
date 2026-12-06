@@ -16,6 +16,7 @@ from windows_dev import ROOT, get_local_api, validate_local
 from verdantrock_leads.api.auth import Principal
 from verdantrock_leads.b2b_sources.models import SafeModel
 from verdantrock_leads.lead_collection.contracts import fingerprint, stable_id
+from verdantrock_leads.lead_collection.map_sample import committed_region_groups
 from verdantrock_leads.lead_collection.overture_bridge import OvertureMapPermission, REGIONAL_PROFILE, REGIONAL_RELEASE
 from verdantrock_leads.lead_collection.service import LeadCollectionService
 from verdantrock_leads.lead_collection.sg_overture import PlacesLimits, RegionalPlacesRangeScope, singapore_boundary
@@ -23,7 +24,7 @@ from verdantrock_leads.response_diagnostics import ResponseRejection
 from verdantrock_leads.worker.collection_live import _verified_decision
 from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
 from verdantrock_leads.worker.overture_range import (
-    DECISION_ACTION, DECISION_KIND, PREFIX, NativeRangeApproval, RangeDecision, stage_range_review,
+    DECISION_ACTION, DECISION_KIND, PREFIX, NativeRangeApproval, OvertureSealedPlan, RangeDecision, stage_range_review,
 )
 from verdantrock_leads.worker.runtime import Worker
 from verdantrock_leads.worker.service import WorkerService
@@ -115,6 +116,7 @@ def _result(worker, execution):
             'SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE ?',
             (execution,'places-receive:%')))
     result = json.loads(checkpoints.get('places-transfer-metrics','{}'))
+    budget_stop = result.get('statistics', {}).get('budget_stop')
     group_counts = [json.loads(value) for key,value in checkpoints.items() if key.startswith('places-group-committed:')]
     plan = json.loads(checkpoints.get('places-group-plan','null'))
     # The plan consists only of calculated counts/sizes and approval bounds.
@@ -127,6 +129,7 @@ def _result(worker, execution):
     return dict(state=run['status'],error=run.get('error_code') if run['status']!='completed' else None,
         requests=requests,records=result.get('processed_records'),new=result.get('outcomes',{}).get('new'),
         entity_bytes=entity_bytes,elapsed_seconds=result.get('elapsed_seconds'),rejection=rejection,
+        budget_stop=budget_stop,
         committed_groups=len(group_counts), committed_group_records=sum(item['observed_count'] for item in group_counts),
         resource_plan=plan)
 
@@ -280,6 +283,49 @@ def _close_footer_review(owner, connection, worker, operation, prior, dialog):
     return _result(worker,execution)
 
 
+def _sealed_group_resume(worker, owner, connection, permission, asset):
+    if permission is None:
+        return None, None
+    with worker.store.connect() as con:
+        prior = con.execute('''SELECT r.id,r.authorization_id FROM worker_runs r
+            WHERE substr(r.authorization_id,1,?)=? AND r.status IN ('partial','closed_unresolved','failed')
+            AND r.external_pending=0 AND EXISTS(SELECT 1 FROM worker_steps s WHERE s.run_id=r.id AND s.step_key='places-group-plan')
+            ORDER BY r.created_at DESC LIMIT 1''',(len(PREFIX),PREFIX)).fetchone()
+        if prior is None:
+            return None, None
+        checkpoints = {row[0]:json.loads(row[1]) for row in con.execute('''SELECT step_key,checkpoint_json FROM worker_steps
+            WHERE run_id=? AND (step_key IN ('places-group-plan','places-etag','places-footer') OR step_key LIKE 'places-receive:%')''',
+            (prior['id'],))}
+    signed=NativeRangeApproval(owner,connection).previous_decision(prior['authorization_id'])
+    if signed.limits.profile!='sg_overture_range_v3' or not signed.commit_complete_groups:
+        return None, None
+    now=datetime.now(timezone.utc)
+    actual_scope=_scope(asset,now)
+    prior_scope=signed.scope.model_copy(update=checkpoints.get('places-etag',{}))
+    if (prior_scope.etag is None or signed.target != owner.directory/'leads.sqlite3'
+            or signed.worker_authority != worker.authority_id
+            or signed.permission_sha256 != fingerprint(permission.model_dump(mode='json'))
+            or prior_scope.model_copy(update={'etag':None}).scope_hash != actual_scope.scope_hash):
+        raise WorkerError('authorization_scope')
+    plan=checkpoints['places-group-plan']
+    rows=plan['row_groups']
+    footer=checkpoints['places-footer']['sha256']
+    blocked=set(signed.sealed_plan.blocked_ranges if signed.sealed_plan else ())
+    blocked.update(tuple(call['requested_range']) for key,call in checkpoints.items() if key.startswith('places-receive:')
+        and call['status']=='UNKNOWN' and call.get('requested_range'))
+    proof=OvertureSealedPlan(scope_sha256=prior_scope.scope_hash,footer_sha256=footer,
+                            row_groups=tuple(row['index'] for row in rows),blocked_ranges=tuple(sorted(blocked)))
+    app=LeadCollectionService(signed.target,owner.directory/'osm_leads.sqlite3',config_dir=ROOT/'config',
+                              allow_writes=False,overture_permission=permission)
+    committed=tuple(committed_region_groups(app,actual_scope.scope_hash,prior_scope.scope_hash,
+                                           signed.permission_sha256,footer))
+    remaining=[row for row in rows if row['index'] not in committed]
+    before=len(signed.sealed_plan.blocked_ranges) if signed.sealed_plan else 0
+    requests=plan['setup_requests']+sum(row['requests'] for row in remaining)+len(blocked)-before
+    return proof,dict(committed=committed,remaining=tuple(row['index'] for row in remaining),requests=requests,
+                      minimum_next=plan['setup_requests']+(remaining[0]['requests']+len(blocked)-before if remaining else 0))
+
+
 def native_review(directory, connection, action, operation, dialog, binding):
     require_local_target(binding)
     owner = DevLocalOwner(directory)
@@ -319,6 +365,17 @@ def native_review(directory, connection, action, operation, dialog, binding):
                 _verified_decision(con,owner.service,DECISION_KIND,operation_id,DECISION_ACTION)
                 return _result(worker,execution)
         existing_permission = current_permission(owner,connection)
+        sealed_plan, resume = _sealed_group_resume(worker,owner,connection,existing_permission,asset)
+        day=worker.clock().astimezone(timezone.utc).date().isoformat()
+        with worker.store.connect() as con:
+            used=con.execute("SELECT count(*) FROM provider_usage WHERE provider='overture' AND substr(created_at,1,10)=?",
+                             (day,)).fetchone()[0]
+        available=max(0,SOURCE_DAILY_REQUESTS-used)
+        if resume and not resume['remaining']:
+            return dict(state='groups_already_committed',requests=0,committed_groups=list(resume['committed']))
+        if resume and available < resume['minimum_next']:
+            return dict(state='waiting_quota',requests=0,utc_day=day,utc_used=used,utc_available=available,
+                        next_group=resume['remaining'][0],minimum_next=resume['minimum_next'])
         rights = ('沿用有效的中国本机隔离展示及人工关联权利。' if existing_permission else
                   '本次建立中国本机隔离展示及人工关联权利，候选内容最多保留 30 日。')
         checkpoint = previous_partial
@@ -326,7 +383,14 @@ def native_review(directory, connection, action, operation, dialog, binding):
             signed = NativeRangeApproval(owner,connection).previous_decision(prior['authorization_id'])
             if not signed.commit_complete_groups:
                 checkpoint = prior
-        resume_id = checkpoint['id'] if checkpoint and existing_permission else None
+        resume_id = checkpoint['id'] if checkpoint and existing_permission and not sealed_plan else None
+        transport_policy='overture_resume_transport_v1' if sealed_plan else None
+        planned = (f'已有回执的行组：{", ".join(map(str,resume["committed"])) or "无"}。'
+            f'剩余行组：{", ".join(map(str,resume["remaining"]))}。'
+            f'已占用 {used} 次、剩余 {available} 次，计划约 {resume["requests"]} 次。'
+            '当日额度只覆盖完整行组，其余保留到下一 UTC 日后按同一资产计划审阅。'
+            '原 UNKNOWN 区间改用较小分段，原账本不变。连接 5 秒、读取空闲 20 秒、单段响应体 65 秒。\n'
+            if resume else '')
         details = (f'版本 {asset.release}，发布文件全长 {asset.size:,} 字节。先用 1 次 HEAD 核验长度、Range 和 ETag，'
             '再根据官方页脚记录所有相交行组的资源计划。资产、强 ETag、页脚摘要和权利一致时跳过已提交的分组。\n'
             '新加坡目标行业场所。Parquet 页脚可能含禁用列统计值，仅允许解析器在内存中短暂接收结构页。'
@@ -340,13 +404,14 @@ def native_review(directory, connection, action, operation, dialog, binding):
             f'本机 Overture UTC 日额度最多 {SOURCE_DAILY_REQUESTS} 次，保留当天所有已占用次数。'
             f'本次最多 {MAX_REQUESTS} 次请求、{MAX_BYTES//MIB} MiB，最多 {MAX_PLACES} 个场所。'
             f'单个分组解码资源上限 {MAX_DECODED_BYTES//MIB} MiB，按实际计划校验。'
-            '完整分组独立生成入库回执，后续分组未完成时已入库成果可续接。'
+            f'完整分组独立生成入库回执，后续分组未完成时已入库成果可续接。{planned}'
             '请求间隔至少 2 秒，最多 14 分钟，零费用，无自动重试。')
         if dialog(None,details,'Overture · 新加坡 Places 分段采集',0x124)!=6:
             return dict(state='cancelled')
         current = validate_local(directory)
         if (current!=connection or owner.require_existing(current)['id']!=employee['id']
                 or safe_listener(current['port'])!=listener or current_permission(owner,current)!=existing_permission
+                or worker.clock().astimezone(timezone.utc).date().isoformat()!=day
                 or psutil.virtual_memory().available < 4*MAX_DECODED_BYTES):
             raise WorkerError('authorization_scope')
         now = datetime.now(timezone.utc)
@@ -362,7 +427,8 @@ def native_review(directory, connection, action, operation, dialog, binding):
             allow_structural_footer_receive=True,issued_at=now,
             valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at),
             excluded_footer_statistics='transient_structure_only',unreviewed_footer_metadata='transient_ignore',
-            compact_projection='arrow_dictionary',resume_execution_id=resume_id,commit_complete_groups=True)
+            compact_projection='arrow_dictionary',resume_execution_id=resume_id,commit_complete_groups=True,
+            sealed_plan=sealed_plan,transport_policy=transport_policy)
         review = dict(execution=decision.review_payload(),permission=permission.model_dump(mode='json'))
 
         def save(con,_):
