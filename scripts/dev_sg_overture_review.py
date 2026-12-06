@@ -1,7 +1,9 @@
 """Owner-attended Singapore Places ranges through the existing native host."""
 
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import json
+import sqlite3
 
 import psutil
 from pydantic import Field, ValidationError
@@ -129,8 +131,38 @@ def _result(worker, execution):
         resource_plan=plan)
 
 
-def _footer_closure_facts(worker_con, execution):
-    """Prove a settled execution stopped before decoding, with one incomplete Range."""
+def _committed_closure_proof(decision, steps, request_count):
+    """Match the closed prefix to committed business receipts and one interrupted later group."""
+    scope = decision.scope
+    if 'places-etag' in steps:
+        scope = RegionalPlacesRangeScope.model_validate({**scope.model_dump(), **steps['places-etag']})
+    if scope.etag is None:
+        raise WorkerError('unsafe_resume')
+    footer = steps['places-footer']['sha256']
+    plan = steps['places-group-plan']
+    groups = plan['row_groups']
+    previous = [row['index'] for row in groups if row['committed']]
+    planned = [row for row in groups if not row['committed']]
+    group_steps = {int(key.rsplit(':',1)[1]): value['observed_count'] for key,value in steps.items()
+                   if key.startswith('places-group-committed:')}
+    current = planned[:len(group_steps)]
+    following = planned[len(group_steps):]
+    prefix_requests = plan['setup_requests']+sum(row['requests'] for row in current)
+    if (not following or set(group_steps) != {row['index'] for row in current}
+            or not prefix_requests < request_count <= prefix_requests+following[0]['requests']):
+        raise WorkerError('unsafe_resume')
+    with closing(sqlite3.connect(decision.target.as_uri()+'?mode=ro',uri=True,timeout=4)) as con:
+        receipts = con.execute('''SELECT group_index,observed_records,projection_sha256,ranges_sha256
+            FROM overture_group_receipts WHERE scope_sha256=? AND permission_sha256=? AND footer_sha256=?
+            ORDER BY group_index''',(scope.scope_hash,decision.permission_sha256,footer)).fetchall()
+    records = {item[0]:item[1] for item in receipts}
+    if set(records) != set(previous)|set(group_steps) or any(records[index]!=count for index,count in group_steps.items()):
+        raise WorkerError('unsafe_resume')
+    return receipts,dict(committed_groups=len(group_steps),committed_records=sum(group_steps.values()))
+
+
+def _footer_closure_facts(worker_con, execution, *, grouped_decision=None):
+    """Prove an execution stopped with exactly one incomplete Range and no live lease."""
     run = worker_con.execute('SELECT * FROM worker_runs WHERE id=?', (execution,)).fetchone()
     if (not run or (run['status'], run['external_pending']) not in {
             ('needs_reconciliation', 1), ('closed_unresolved', 0)}
@@ -142,8 +174,13 @@ def _footer_closure_facts(worker_con, execution):
         'SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?', (execution,))}
     calls = [steps.get(f"places-receive:{item['id']}") for item in usage]
     non_requests = set(steps) - {f"places-receive:{item['id']}" for item in usage}
-    if (not 1 <= len(usage) <= LEGACY_FOOTER_REQUEST_LIMIT or any(call is None for call in calls)
-            or non_requests != {'places-etag', 'places-run-rejection'}
+    grouped = grouped_decision is not None and grouped_decision.commit_complete_groups and 'places-group-plan' in non_requests
+    structural = {'places-footer','places-group-plan','places-structure','places-run-rejection'}
+    expected=structural|({'places-etag'} if grouped and grouped_decision.scope.etag is None else set())
+    if (not 1 <= len(usage) <= (grouped_decision.limits.max_requests if grouped else LEGACY_FOOTER_REQUEST_LIMIT)
+            or any(call is None for call in calls)
+            or (non_requests != {'places-etag','places-run-rejection'} if not grouped else
+                {key for key in non_requests if not key.startswith('places-group-committed:')} != expected)
             or steps['places-run-rejection'].get('code') != 'unsafe_resume'
             or [item['status'] for item in usage] != ['ok'] * (len(usage) - 1) + ['UNKNOWN']
             or any(item['provider'] != 'overture' or item['cost_microusd'] != 0 or not item['scheduled_at']
@@ -163,9 +200,16 @@ def _footer_closure_facts(worker_con, execution):
     if (last['operation'] != 'overture_places_range' or not 0 <= last['received'] < last['credit']
             or not (incomplete_body or reset_before_response)):
         raise WorkerError('unsafe_resume')
-    revision = fingerprint(dict(usage=usage, steps=steps, receipt=run['receipt_json'], ended_at=run['ended_at']))
+    evidence = dict(usage=usage, steps=steps, receipt=run['receipt_json'], ended_at=run['ended_at'])
+    group_counts = {}
+    if grouped:
+        try:
+            evidence['group_receipts'],group_counts = _committed_closure_proof(grouped_decision,steps,len(usage))
+        except (KeyError,TypeError,ValueError,sqlite3.Error) as error:
+            raise WorkerError('unsafe_resume') from error
+    revision = fingerprint(evidence)
     return dict(state=run['status'], revision=revision, requests=len(usage),
-                entity_bytes=sum(call['received'] for call in calls))
+                entity_bytes=sum(call['received'] for call in calls),**group_counts)
 
 
 def _close_footer_review(owner, connection, worker, operation, prior, dialog):
@@ -187,10 +231,10 @@ def _close_footer_review(owner, connection, worker, operation, prior, dialog):
                 or stable_id(PREFIX, worker.authority_id, original, 'execution') != execution
                 or fingerprint(evidence['permission']) != decision.permission_sha256):
             raise WorkerError('authorization_scope')
+        return decision
 
     with management.connect() as con, worker.store.connect() as worker_con:
-        verify(con)
-        preview = _footer_closure_facts(worker_con, execution)
+        preview = _footer_closure_facts(worker_con, execution, grouped_decision=verify(con))
         pending = con.execute("SELECT natural_key FROM objects WHERE kind=? AND json_extract(value,'$.execution')=?",
                               (CLOSURE_KIND,execution)).fetchall()
         if len(pending) > 1:
@@ -210,18 +254,20 @@ def _close_footer_review(owner, connection, worker, operation, prior, dialog):
     if pending:
         operation = pending[0][0]
     else:
+        preserved = (f"保留已提交的 {preview['committed_groups']} 个行组及其中 {preview['committed_records']} 条地点观察。"
+                     if 'committed_groups' in preview else '页脚未完整，未解析或入库。')
         details = (f"原执行占用 {preview['requests']} 次请求，接收 {preview['entity_bytes']:,} 字节。"
-                   '页脚未完整，未解析或入库。保守结束原执行，最后一次请求仍为 UNKNOWN，保留原预留及历史证据。'
+                   f'{preserved}保守结束原执行，最后一次请求仍为 UNKNOWN，保留原预留及历史证据。'
                    '本操作仅处理本机账本，不发送请求。')
         if dialog(None,details,'Overture · 结束原待对账执行',0x124)!=6:
             return dict(state='cancelled')
         management._command(principal,str(operation),None,CLOSURE_ACTION,None,payload,save,admin=True)
     with management.connect(True) as con, worker.store.queue_write('control') as worker_con:
-        verify(con)
+        decision=verify(con)
         approved, actor = _verified_decision(con,management,CLOSURE_KIND,str(operation),CLOSURE_ACTION)
         if approved != payload or actor != principal.employee_id:
             raise WorkerError('authorization_scope')
-        actual = _footer_closure_facts(worker_con, execution)
+        actual = _footer_closure_facts(worker_con, execution, grouped_decision=decision)
         if actual != preview:
             raise WorkerError('revision_conflict')
         now = worker.clock().isoformat()
@@ -251,9 +297,11 @@ def native_review(directory, connection, action, operation, dialog, binding):
             AND r.status='partial' AND r.external_pending=0 AND EXISTS(SELECT 1 FROM worker_steps s
             WHERE s.run_id=r.id AND s.step_key='places-group-continuation') ORDER BY r.created_at DESC LIMIT 1''',
             (len(PREFIX),PREFIX)).fetchone()
-    if action=='receive' and prior and prior['status']=='needs_reconciliation':
+    if action in {'receive','reconcile'} and prior and prior['status']=='needs_reconciliation':
         with workspaces.file_lock(directory/'sg-overture-review.lock'):
             return _close_footer_review(owner,connection,worker,operation,prior,dialog)
+    if action=='reconcile':
+        return _result(worker,prior['id']) if prior else dict(state='authorized_not_started',requests=0)
     if prior and (prior['external_pending'] or prior['status'] in {'queued','running','needs_reconciliation','completed'}):
         return _result(worker,prior['id'])
     if action=='status':

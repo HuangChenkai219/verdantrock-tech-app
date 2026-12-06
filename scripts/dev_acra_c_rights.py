@@ -204,7 +204,7 @@ def main():
     action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
     action.add_argument('--sg-osm-review',choices=('status','import'))
-    action.add_argument('--sg-overture-review',choices=('status','receive'))
+    action.add_argument('--sg-overture-review',choices=('status','receive','reconcile'))
     action.add_argument('--sg-website-review',choices=('status','collect','receipt','batch-status','batch-collect'))
     action.add_argument('--sg-bca-review',choices=('status','lookup','receipt'))
     action.add_argument('--windows-login-startup',choices=('enable','disable'))
@@ -332,7 +332,7 @@ def main():
             from verdantrock_leads.worker.contracts import WorkerError
 
             try:
-                if args.sg_overture_review=='receive' and args.automation_operation is None:
+                if args.sg_overture_review!='status' and args.automation_operation is None:
                     raise WorkerError('authorization_scope')
                 result=native_review(directory,connection,args.sg_overture_review,args.automation_operation,dialog,registry.binding)
             except (WorkerError,ApiError) as error:

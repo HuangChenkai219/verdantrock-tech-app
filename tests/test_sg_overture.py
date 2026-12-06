@@ -214,6 +214,57 @@ def test_budget_resume_reuses_completed_groups_without_retransmission(stores, tm
     assert not set(first.calls[3:]) & set(followup.calls[3:])
 
 
+def test_reconciliation_accepts_incomplete_second_group_only_with_durable_first_receipt(stores, tmp_path, monkeypatch):
+    from pathlib import Path
+    from requests import ReadTimeout
+    from sqlalchemy import text
+    from verdantrock_leads.lead_collection.bridges import session_at
+    from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile
+    from verdantrock_leads.worker.contracts import WorkerError
+    from verdantrock_leads.worker.runtime import Worker
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from dev_sg_overture_review import _footer_closure_facts
+
+    rows = [place('site-one'), place('site-two', x=103.82, y=1.30)]
+    for row in rows:
+        row['sources'][0]['dataset'] = 'Krick'
+    file, _ = artifact(tmp_path, rows, row_group_size=1)
+    body = file.read_bytes()
+    sender = RangeSender(body)
+    request = sender.request
+    select_group = RangeFile.select_group
+
+    class InterruptedRange(io.BytesIO):
+        def read(self, size):
+            raise ReadTimeout()
+
+    def select(self, metadata, index, *args, **kwargs):
+        if index == 1:
+            def interrupt(*request_args, **options):
+                response = request(*request_args, **options)
+                response.raw = InterruptedRange()
+                return response
+            sender.request = interrupt
+        return select_group(self, metadata, index, *args, **kwargs)
+
+    monkeypatch.setattr(RangeFile, 'select_group', select)
+    worker, run, app = formal_worker(stores, sender, len(body), regional=True,
+        transient_footer_review=True, compact_projection=True, full_asset=True, commit_groups=True)
+    assert Worker(worker).run_once(execution_id=run)
+    assert worker.run(run)['status'] == 'needs_reconciliation'
+    decision = worker.provider_registry.adapter.decision
+    assert len(app.query(LeadQuery(provider='overture')).items) == 1
+    with worker.store.connect() as con:
+        facts = _footer_closure_facts(con, run, grouped_decision=decision)
+        assert (facts['committed_groups'], facts['committed_records']) == (1, 1)
+        assert facts['requests'] == len(sender.calls)
+        with session_at(app.database,write=True) as session:
+            session.execute(text('DELETE FROM overture_group_receipts'))
+        with pytest.raises(WorkerError,match='unsafe_resume'):
+            _footer_closure_facts(con, run, grouped_decision=decision)
+
+
 @pytest.mark.parametrize('compact',[False,True])
 def test_nested_dictionary_projection_can_decode_without_expanding_unselected_pages(stores, tmp_path, compact):
     from verdantrock_leads.worker.runtime import Worker
