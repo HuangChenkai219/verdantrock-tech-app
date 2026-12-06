@@ -513,6 +513,59 @@
       "converted_leads": 1
     }
   },
+  "r11_after_e_status": {
+    "utc_requests_used": 23,
+    "utc_request_limit": 30,
+    "queued_unstarted_shards": 18,
+    "queue_state": "needs_reconciliation",
+    "wide_candidate_transactions_with_receipt": 2,
+    "historical_industry_transaction_shards": 4,
+    "registered_shards": 27,
+    "source_completeness": "UNKNOWN",
+    "f_result": {
+      "requests": 4,
+      "state": "failed",
+      "error": "content_review_required",
+      "candidate_receipt_present": false
+    },
+    "g_result": {
+      "requests": 5,
+      "records_scanned": 19992,
+      "distinct_matches": 590,
+      "committed_candidates": 0,
+      "state": "blocked",
+      "error": "authorization_scope",
+      "candidate_receipt_present": false
+    },
+    "h_result": {
+      "requests": 5,
+      "records_scanned": 19772,
+      "distinct_matches": 810,
+      "committed_candidates": 0,
+      "state": "blocked",
+      "error": "authorization_scope",
+      "candidate_receipt_present": false
+    },
+    "i_result": {
+      "requests": 4,
+      "requests_settled": 3,
+      "unknown_requests": 1,
+      "bytes_received": 1245184,
+      "state": "needs_reconciliation",
+      "error": "file_receive_deadline",
+      "closure_preflight_passed": true,
+      "candidate_receipt_present": false
+    },
+    "candidate_transaction_regression": {
+      "journal_mode": "delete",
+      "sqlite_lock_reproduced_in_fixture": true,
+      "defers_cache_spill_before_begin": true,
+      "targeted_regression_passed": 58,
+      "r11_restarted_via_normal_entrypoint": true,
+      "r11_queue_readback_confirmed": true,
+      "native_post_fix_transaction_verified": false
+    }
+  },
   "r9_workbench_readback": {
     "startup_profile": "DEV_LOCAL_NORMAL",
     "same_owner": true,

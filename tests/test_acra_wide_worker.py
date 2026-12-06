@@ -220,6 +220,19 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         rows = rows[1:]
     if writes == 'partial':
         rows.append(company(4, primary='3951'))
+        rows.extend([company(number)[0], *match[1:]] for number in range(5, 29))
+
+        original_connect = CandidateStore.connect
+
+        @contextmanager
+        def small_write_cache(store, **options):
+            with original_connect(store, **options) as connection:
+                if options.get('write'):
+                    assert connection.execute('PRAGMA journal_mode').fetchone()[0] == 'delete'
+                    connection.execute('PRAGMA cache_size=6')
+                yield connection
+
+        monkeypatch.setattr(CandidateStore, 'connect', small_write_cache)
     raw = make_csv(scope, *rows)
     private_url = 'https://data.gov.sg/file.csv?temporary=sensitive-fixture'
     fixtures = iter([
@@ -294,8 +307,8 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
             assert receipt is None and not result['candidate_transaction_committed']
             assert acra_wide_projection.candidate_result_proof(service, rights, execution) is None
         else:
-            expected = int(writes in {'partial', 'campaign'})
-            assert run['status'] == ('partial' if expected else 'completed'), run
+            expected = 25 if writes == 'partial' else int(writes == 'campaign')
+            assert run['status'] == ('partial' if expected else 'completed'), (last_error, run)
             assert result['candidate_receipt_id'] == receipt['receipt_id']
             assert result['committed_candidates'] == receipt['candidate_count'] == expected
             if writes == 'partial':

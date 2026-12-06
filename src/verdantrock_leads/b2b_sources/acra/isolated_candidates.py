@@ -64,7 +64,7 @@ class CandidateStore:
             raise CandidateError('acra_candidate_rights_unverified',403)
 
     @contextmanager
-    def connect(self, *, write=False, expiry_cleanup=False):
+    def connect(self, *, write=False, expiry_cleanup=False, defer_cache_spill=False):
         sealed = write and self.path.is_relative_to(DATA_ROOT.resolve())
         if sealed:
             from .observed_stores import ObservedStoreSeal
@@ -82,6 +82,10 @@ class CandidateStore:
                 connection.execute('PRAGMA temp_store=MEMORY')
             if write:
                 connection.execute('PRAGMA secure_delete=ON')
+                if defer_cache_spill:
+                    # Scope checks reopen the database before commit. Keep the
+                    # rollback-journal lock shared with readers until then.
+                    connection.execute('PRAGMA cache_spill=OFF')
                 connection.execute('BEGIN IMMEDIATE')
                 if sealed:
                     self.observed_seal.check_candidate(connection,self.path)
@@ -306,7 +310,7 @@ class CandidateStore:
                            (execution,'candidate-intent:'+authority,'{"step":1}',0))
         with service.store.queue_write('checkpoint') as worker:
             service._checked(worker,execution,context.token)
-            with self.connect(write=True) as target:
+            with self.connect(write=True, defer_cache_spill=True) as target:
                 if self.installed(target)!=authority:raise WorkerError('unsafe_resume')
                 matches={}
                 if track_matches:
