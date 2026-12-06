@@ -13,6 +13,7 @@ from verdantrock_leads.worker.sg_bca import BcaLookupDecision, stage_lookup
 @pytest.mark.parametrize(('mode', 'state', 'ledger_status'), [
     ('success', 'completed', 'ok'),
     ('bad_scope', 'failed', 'format_error'),
+    ('bad_fields', 'failed', 'format_error'),
     ('timeout', 'needs_reconciliation', 'UNKNOWN'),
 ])
 def test_directed_bca_worker_matches_receives_and_accounts_once(tmp_path, mode, state, ledger_status):
@@ -26,7 +27,8 @@ def test_directed_bca_worker_matches_receives_and_accounts_once(tmp_path, mode, 
         outbound.append(plan)
         if mode == 'timeout':
             raise TimeoutError('DO_NOT_PERSIST_FIXTURE')
-        value = record() if mode == 'success' else record(uen_no='203099999B')
+        value = (record(uen_no='203099999B') if mode == 'bad_scope' else
+                 record(DO_NOT_PERSIST_FIXTURE='DO_NOT_PERSIST_FIXTURE') if mode == 'bad_fields' else record())
         return 200, 'application/json', encode(document(value))
 
     execution = stage_lookup(worker, decision, lambda approved: approved == decision, fixture_transport=send)
@@ -40,6 +42,10 @@ def test_directed_bca_worker_matches_receives_and_accounts_once(tmp_path, mode, 
     with worker.store.connect() as con:
         assert con.execute('SELECT status FROM provider_usage WHERE run_id=?', (execution,)).fetchone()[0] == ledger_status
         diagnostic = str([tuple(x) for x in con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=?', (execution,))])
+    if mode == 'bad_scope':
+        assert 'source_response_fingerprint.v1' in diagnostic and 'bca_response_scope' in diagnostic
+    if mode == 'bad_fields':
+        assert 'bca_row_scope' in diagnostic and 'unknown_field_count' in diagnostic
     assert 'DO_NOT_PERSIST_FIXTURE' not in diagnostic and UEN not in diagnostic
     assert not Worker(worker).run_once(execution_id=execution)
 

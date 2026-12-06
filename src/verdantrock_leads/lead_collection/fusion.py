@@ -13,7 +13,7 @@ from ..b2b_sources.models import SafeModel
 from .contracts import LeadQuery, LeadView, RelationshipPermission, fingerprint, stable_id
 from .cross_source import _name_parts, _text, pair
 from .errors import LeadError
-from .fusion_scoring import assess
+from .fusion_scoring import assess, supports_application
 
 Mode = Literal['map_first','registry_first']
 MatchStatus = Literal['single_source','pending_match','consistent','conflict','unconfirmed']
@@ -316,7 +316,7 @@ class FusionService:
             industry_observed=bool(industries),observed_at=reg.observed_at,now=now,
             location=next((p['precision'] for p in sites if p['longitude'] is not None),None),consistent=status=='consistent',
             conflict=status=='conflict',website=bool(website),products=any(item.field_name=='products' and
-                any(term.casefold() in item.field_value.casefold() for term in self.rules.application_terms) for item in web),
+                supports_application(item.field_value,self.rules) for item in web),
             operations=any(item.field_name=='factory_evidence' for item in web),
             commercial_location=not places or all(p.provider=='overture' or 'map_api:business_evidence' in p.permitted_destinations
                 for p in places))

@@ -330,7 +330,7 @@
       "features": [
         "QUALITY-DEDUPE"
       ],
-      "signature": "d41c527d3a89bf93dc8708aa2520fb922813e4097adfa92b937eece35666738b",
+      "signature": "957e80b6f2736125591a045d84e79e17086d5293319409ed84435c724fe8798d",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/cli.py": {
@@ -426,7 +426,7 @@
       "features": [
         "ENRICH-DISCOVER"
       ],
-      "signature": "d70daae398e8c775ab2709689da57dc75a0659509f666673f54d0e36bca9ebcf",
+      "signature": "4202d4cafe1a125a70485df1b6f456ea3210ac1767a15194c1adbd3102983ccd",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/enrichment/models.py": {
@@ -471,7 +471,7 @@
         "ENRICH-SALES-ROWS",
         "ENRICH-EXTRACT"
       ],
-      "signature": "da60762243c30d58deabff510c789656816819bb23cb6c7498a346241c34ddb6",
+      "signature": "04a7a5811450299bb7db162a6eddd73087f34607c70a6035e33c5a9f265e72d5",
       "note": "Limit website extraction to approved business fields."
     },
     "src/verdantrock_leads/environment.py": {
@@ -894,7 +894,7 @@
         "OVERTURE-ADMISSION",
         "SOURCE-OVERTURE"
       ],
-      "signature": "cfba9760c371334a1514782adec98ca247253f7c3e55da847c8a1cb00410c616",
+      "signature": "2d72be9d9b3d4b0ad24fe9255f468ee09baa52fceba0d3bcc734de0a0d733b80",
       "note": "Fetch only selected physical intervals and prune groups only on bounds evidence."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/release_discovery.py": {
@@ -1147,7 +1147,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "8621108424a6f1b5479d5d267c64bcccfc3bdf7d379b9426aaec0556a25303e9",
+      "signature": "f0102653d62ef771d7af4dcdf4211ed6dbde74f49331cc2a168cd3e2b78fddac",
       "note": "Add the narrow identity authority and bounded datastore outcomes."
     },
     "src/verdantrock_leads/worker/management.py": {
@@ -6205,7 +6205,7 @@
         "WORKER-BUDGET",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "ee42d3f1016ab39f210eca6705d86fdbe4687ce5edb6c0b25fd21e3d0009682a",
+      "signature": "5033b454fc7552b91ee125edfd78ba1b1f6eb52a6add8dd4fcc9ee1ae9498c87",
       "note": "Fixed-domain DEV_LOCAL one-time pilot and denial coverage; ordinary runtime and D22 remain closed."
     },
     "scripts/dev_local_website_pilot.py": {
@@ -6217,7 +6217,7 @@
         "WORKER-BUDGET",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "bc503204ddf3b9d3b515e5069a02a4ea1326678643fca9640d84df10d1cb98c3",
+      "signature": "d2c627567d41011d3fead1fce6b414c572c2077e6a24f0713ec4bc05d7e742c9",
       "note": "Fixed-domain DEV_LOCAL one-time pilot and denial coverage; ordinary runtime and D22 remain closed."
     },
     "tests/test_dev_website_admission.py": {
@@ -6229,7 +6229,7 @@
         "WORKER-BUDGET",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "84a3a6683b32d20d1772e71ddb042b1ba947d83ec0b85fb75d7afb3678fd9600",
+      "signature": "1c087f70650cef992ad8bb6ae8f7ccdd433a1d1014d00b159fa701bd9e0e1b10",
       "note": "Fixed-domain DEV_LOCAL one-time pilot and denial coverage; ordinary runtime and D22 remain closed."
     },
     "tests/test_d22_owner_original_csv.py": {
@@ -6472,10 +6472,11 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW",
         "GOVERNANCE-SINGLE-OWNER",
-        "SOURCE-ACRA"
+        "SOURCE-ACRA",
+        "SOURCE-CATALOG"
       ],
-      "note": "Pass a bounded exact selection into the existing parent-window Owner host.",
-      "signature": "173f9c82c87abb048747a0c8dd3ecde298263afb51543c05d8be5b76a0d13825"
+      "note": "Existing Owner host for ACRA operations and a redacted exact BCA lookup.",
+      "signature": "fc4d05cdaf707e4a0690c940271fd0b9f453cc84b72d85ce71814ab2e00c1af3"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -6700,14 +6701,14 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "13081161bb39c1a9202faec97f86fa23c245a7af56fddb9402f6d96e243fecc1",
+      "signature": "7b95b5c85e0091f086cb6a34a6e04a08b443789336bf1b5fc29102cc6ca57e3f",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "b6b883044fd0049ce49e5c474edaf79dd138ae9facb47b15fa51224a0388cd59",
+      "signature": "2c787e7d2fc2a62eceb6e8956364e7d716569d76cf07f298f8aca01138e75990",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "desktop/src/pages/settings/FusionSettings.tsx": {
@@ -6808,7 +6809,7 @@
         "MAP-DISPLAY",
         "OVERTURE-ADMISSION"
       ],
-      "signature": "64a4f2a47528b4a388b4ddd67fe9cc0e649de87bd196136fcde632717089d670",
+      "signature": "45b3a7dd0cc44ad017bb20dd6b28f7c266bc6811cf48ed25997093244d87ca3c",
       "note": "Regional controlled ranges, required nested leaves, exact regional geometry clip and separate byte metrics."
     },
     "scripts/dev_acra_identity.py": {
@@ -6849,7 +6850,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "68ae5a95a5eab030189d18703a34b9b802587c4e44148076b6215a75f72ad7ba"
+      "signature": "17324b5859e92e436ffefd211ca49a31e090ab2ce4c24a412c61d222536f6366"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
@@ -6872,7 +6873,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "14dd120dcf51d5f18d955ea6d499d3f9c300df774dc7bba79419b4ebe629e212"
+      "signature": "b98e37e526c69da5f93a989ae78c5f7202de9c8526449368019256001c328264"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -6920,7 +6921,7 @@
       "features": [
         "SOURCE-CATALOG"
       ],
-      "signature": "5cf305679782fd99131e92555f1f137a909efc196ade6f3a18e040abdc81bb2d",
+      "signature": "ff3b83104a09157ef020fd0aa483871a24d9cc62882da56d32e355d8c2725831",
       "note": "Bounded BCA UEN query and response projection, isolated only. Source admission remains disabled."
     },
     "src/verdantrock_leads/worker/acra_wide_background.py": {
@@ -6936,8 +6937,8 @@
         "SOURCE-CATALOG",
         "WORKER-RUNTIME"
       ],
-      "signature": "667b54109d5bf76424dafdd9cff4de3292994ce5f6957458689cd6466a22f90c",
-      "note": "BCA directed scope, one approved lookup, redacted receipt and original UsageLedger; no live source admission."
+      "signature": "7da1a735b6ae7518e386d26e53886bcdea15d203ffadfc6b6a64474a25879907",
+      "note": "BCA directed scope, native one-use approval, redacted diagnostics and original UsageLedger; no business data write."
     },
     "desktop/src/api/WebsiteEnrichmentPanel.tsx": {
       "features": [
@@ -6954,6 +6955,14 @@
       ],
       "signature": "ebf63cf5b334f631e72e8454424be2c0c182325991db37090cd6bc4e636237eb",
       "note": "Binds one existing audited Singapore website scope to native Owner confirmation and the existing Worker ledger."
+    },
+    "scripts/dev_sg_bca_review.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME"
+      ],
+      "note": "R13 native one-use confirmation under the existing Owner, exact local lead and redacted BCA lookup receipt.",
+      "signature": "1526d4313c8b5a0e5a56b45f6864a490471e03f9f316b748250a603633ffd80a"
     }
   },
   "requirements": {
@@ -11057,14 +11066,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "f05c0c77426c19af795db86c5771079cb43c91c74ddf57845c0760d2d95aad23",
+      "signature": "f771cccc8f9dbe3c3c0eac431b5d306f332c3a36c2ac34591618389040fe75a0",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "46cb20e57227322431596dda8f0748f1ceff130ed874e4adf3368640a8cbd05f",
+      "signature": "1d1a728afeb358a1b953e34280f3087c77fe5f319bfaa85dfeadd47f9415bdbd",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },
@@ -15094,22 +15103,27 @@
     "src/verdantrock_leads/cleaning.py": [
       {
         "name": "normalize_name",
-        "line": 10,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "website_domain",
         "line": 17,
         "kind": "FunctionDef"
       },
       {
+        "name": "website_domain",
+        "line": 24,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "normalize_match_text",
-        "line": 25,
+        "line": 32,
         "kind": "FunctionDef"
       },
       {
         "name": "contains_phrase",
-        "line": 33,
+        "line": 40,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "affirmed_claim_clauses",
+        "line": 50,
         "kind": "FunctionDef"
       }
     ],
@@ -15473,6 +15487,11 @@
         "name": "assess_business",
         "line": 8,
         "kind": "FunctionDef"
+      },
+      {
+        "name": "matches",
+        "line": 12,
+        "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/enrichment/models.py": [
@@ -15687,27 +15706,27 @@
       },
       {
         "name": "sales_rows",
-        "line": 371,
+        "line": 382,
         "kind": "FunctionDef"
       },
       {
         "name": "export",
-        "line": 393,
+        "line": 404,
         "kind": "FunctionDef"
       },
       {
         "name": "add",
-        "line": 289,
+        "line": 293,
         "kind": "FunctionDef"
       },
       {
         "name": "scoped_wire",
-        "line": 214,
+        "line": 218,
         "kind": "FunctionDef"
       },
       {
         "name": "add_business",
-        "line": 327,
+        "line": 338,
         "kind": "FunctionDef"
       }
     ],
@@ -16546,32 +16565,37 @@
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": [
       {
         "name": "ScoringRules",
-        "line": 18,
+        "line": 19,
         "kind": "ClassDef"
       },
       {
         "name": "load_rules",
-        "line": 52,
+        "line": 53,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "supports_application",
+        "line": 58,
         "kind": "FunctionDef"
       },
       {
         "name": "assess",
-        "line": 69,
+        "line": 77,
         "kind": "FunctionDef"
       },
       {
         "name": "bounded_terms",
-        "line": 31,
+        "line": 32,
         "kind": "FunctionDef"
       },
       {
         "name": "weights",
-        "line": 38,
+        "line": 39,
         "kind": "FunctionDef"
       },
       {
         "name": "revision",
-        "line": 48,
+        "line": 49,
         "kind": "FunctionDef"
       }
     ],
@@ -17156,22 +17180,27 @@
     "src/verdantrock_leads/lead_collection/sg_bca.py": [
       {
         "name": "ContractorRegistration",
-        "line": 20,
+        "line": 21,
         "kind": "ClassDef"
       },
       {
         "name": "DirectoryPage",
-        "line": 28,
+        "line": 29,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "DirectoryProjectionError",
+        "line": 34,
         "kind": "ClassDef"
       },
       {
         "name": "request_plan",
-        "line": 38,
+        "line": 73,
         "kind": "FunctionDef"
       },
       {
         "name": "validate_response",
-        "line": 59,
+        "line": 94,
         "kind": "FunctionDef"
       }
     ],
@@ -17215,12 +17244,12 @@
       },
       {
         "name": "import_sg_controlled_ranges",
-        "line": 411,
+        "line": 439,
         "kind": "FunctionDef"
       },
       {
         "name": "import_sg_parquet",
-        "line": 504,
+        "line": 533,
         "kind": "FunctionDef"
       },
       {
@@ -19233,12 +19262,12 @@
       },
       {
         "name": "groups_in_bbox",
-        "line": 152,
+        "line": 168,
         "kind": "FunctionDef"
       },
       {
         "name": "batches",
-        "line": 171,
+        "line": 187,
         "kind": "FunctionDef"
       },
       {
@@ -19272,13 +19301,23 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "select_group",
+        "name": "group_plan",
         "line": 89,
         "kind": "FunctionDef"
       },
       {
+        "name": "group_resource_limit",
+        "line": 130,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "select_group",
+        "line": 144,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "release_group",
-        "line": 141,
+        "line": 157,
         "kind": "FunctionDef"
       }
     ],
@@ -21363,67 +21402,67 @@
       },
       {
         "name": "AcraWideProjectionLimits",
-        "line": 93,
+        "line": 99,
         "kind": "ClassDef"
       },
       {
         "name": "TaskSpec",
-        "line": 101,
+        "line": 107,
         "kind": "ClassDef"
       },
       {
         "name": "StandingAuthorization",
-        "line": 166,
+        "line": 172,
         "kind": "ClassDef"
       },
       {
         "name": "DevWebsiteAuthorization",
-        "line": 192,
+        "line": 198,
         "kind": "ClassDef"
       },
       {
         "name": "SgWebsiteAuthorization",
-        "line": 202,
+        "line": 208,
         "kind": "ClassDef"
       },
       {
         "name": "BcaLookupAuthorization",
-        "line": 206,
+        "line": 212,
         "kind": "ClassDef"
       },
       {
         "name": "AcraCDownloadAuthorization",
-        "line": 216,
+        "line": 222,
         "kind": "ClassDef"
       },
       {
         "name": "AcraCObservedAuthorization",
-        "line": 227,
+        "line": 233,
         "kind": "ClassDef"
       },
       {
         "name": "AcraCollectionAuthorization",
-        "line": 232,
+        "line": 238,
         "kind": "ClassDef"
       },
       {
         "name": "AcraIdentityAuthorization",
-        "line": 237,
+        "line": 243,
         "kind": "ClassDef"
       },
       {
         "name": "AcraWideProjectionAuthorization",
-        "line": 248,
+        "line": 254,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeAuthorization",
-        "line": 253,
+        "line": 259,
         "kind": "ClassDef"
       },
       {
         "name": "task_hash",
-        "line": 266,
+        "line": 272,
         "kind": "FunctionDef"
       },
       {
@@ -21442,13 +21481,18 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "validate_profile_ceiling",
+        "line": 93,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "exact_provider",
-        "line": 121,
+        "line": 127,
         "kind": "FunctionDef"
       },
       {
         "name": "expiration",
-        "line": 186,
+        "line": 192,
         "kind": "FunctionDef"
       }
     ],
@@ -21489,42 +21533,47 @@
     "src/verdantrock_leads/worker/dev_website.py": [
       {
         "name": "exact_pilot_urls",
-        "line": 27,
+        "line": 34,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "require_native_approval",
+        "line": 44,
         "kind": "FunctionDef"
       },
       {
         "name": "DevWebsiteAdapter",
-        "line": 37,
+        "line": 56,
         "kind": "ClassDef"
       },
       {
         "name": "DevWebsiteRegistry",
-        "line": 166,
+        "line": 237,
         "kind": "ClassDef"
       },
       {
         "name": "bind_grant",
-        "line": 62,
+        "line": 83,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 71,
+        "line": 92,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 126,
+        "line": 192,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 172,
+        "line": 243,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_grant",
-        "line": 175,
+        "line": 246,
         "kind": "FunctionDef"
       }
     ],
@@ -21936,132 +21985,157 @@
       },
       {
         "name": "NativeRangeApproval",
-        "line": 65,
+        "line": 67,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeRegistry",
-        "line": 91,
+        "line": 104,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeProvider",
-        "line": 100,
+        "line": 113,
         "kind": "ClassDef"
       },
       {
         "name": "stage_range_review",
-        "line": 198,
+        "line": 218,
         "kind": "FunctionDef"
       },
       {
         "name": "WorkerRangeCampaign",
-        "line": 230,
+        "line": 250,
         "kind": "ClassDef"
       },
       {
         "name": "review_payload",
-        "line": 58,
+        "line": 59,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "previous_decision",
+        "line": 92,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 95,
+        "line": 108,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 139,
+        "line": 156,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 153,
+        "line": 170,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 159,
+        "line": 176,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 248,
+        "line": 272,
         "kind": "FunctionDef"
       },
       {
         "name": "check_approval",
-        "line": 253,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "snapshot",
-        "line": 265,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "reserve",
         "line": 277,
         "kind": "FunctionDef"
       },
       {
+        "name": "snapshot",
+        "line": 289,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "reserve",
+        "line": 301,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "allow_head",
-        "line": 306,
+        "line": 330,
         "kind": "FunctionDef"
       },
       {
         "name": "authorize_send",
-        "line": 322,
+        "line": 346,
         "kind": "FunctionDef"
       },
       {
         "name": "record",
-        "line": 335,
+        "line": 359,
         "kind": "FunctionDef"
       },
       {
         "name": "record_failure",
-        "line": 364,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_footer",
-        "line": 376,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_etag",
-        "line": 380,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_structure",
-        "line": 384,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_group_limit",
         "line": 388,
         "kind": "FunctionDef"
       },
       {
+        "name": "checkpoint_footer",
+        "line": 400,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_etag",
+        "line": 407,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_structure",
+        "line": 411,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_group_limit",
+        "line": 415,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checkpoint_group_plan",
+        "line": 419,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "load_group_checkpoint",
+        "line": 423,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "save_group_checkpoint",
+        "line": 458,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fits_group_budget",
+        "line": 463,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "result",
-        "line": 392,
+        "line": 481,
         "kind": "FunctionDef"
       },
       {
         "name": "rejection",
-        "line": 395,
+        "line": 484,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_fence",
-        "line": 399,
+        "line": 488,
         "kind": "FunctionDef"
       },
       {
         "name": "recorder",
-        "line": 287,
+        "line": 311,
         "kind": "FunctionDef"
       }
     ],
@@ -22630,63 +22704,73 @@
     ],
     "src/verdantrock_leads/worker/sg_bca.py": [
       {
-        "name": "BcaLookupDecision",
-        "line": 27,
-        "kind": "ClassDef"
-      },
-      {
-        "name": "NativeBcaApproval",
-        "line": 51,
-        "kind": "ClassDef"
-      },
-      {
-        "name": "BcaLookupRegistry",
-        "line": 77,
-        "kind": "ClassDef"
-      },
-      {
-        "name": "ResponseTooLarge",
-        "line": 86,
-        "kind": "ClassDef"
-      },
-      {
-        "name": "BcaLookup",
-        "line": 110,
-        "kind": "ClassDef"
-      },
-      {
-        "name": "stage_lookup",
-        "line": 212,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoped_lookup",
-        "line": 37,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "review_payload",
+        "name": "lookup_execution_id",
         "line": 44,
         "kind": "FunctionDef"
       },
       {
+        "name": "BcaLookupDecision",
+        "line": 48,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "NativeBcaApproval",
+        "line": 72,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "BcaLookupRegistry",
+        "line": 98,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "ResponseTooLarge",
+        "line": 107,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "BcaLookup",
+        "line": 131,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "require_lookup_available",
+        "line": 242,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage_lookup",
+        "line": 251,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoped_lookup",
+        "line": 58,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "review_payload",
+        "line": 65,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "validate",
-        "line": 81,
+        "line": 102,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 135,
+        "line": 156,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 143,
+        "line": 164,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 149,
+        "line": 170,
         "kind": "FunctionDef"
       }
     ],

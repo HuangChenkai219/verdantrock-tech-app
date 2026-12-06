@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from verdantrock_leads.lead_collection.contracts import LeadView, stable_id
 from verdantrock_leads.lead_collection.errors import LeadError
 from verdantrock_leads.lead_collection.fusion import FusionQuery, FusionService, RegistryObservation
@@ -86,7 +88,7 @@ def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_ev
     from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation
 
     reg = registration(synthetic=False)
-    expired = WebsiteFieldObservation(evidence_id='old', field_name='products', field_value='Old claim',
+    expired = WebsiteFieldObservation(evidence_id='old', field_name='products', field_value='Ready mix concrete',
         source_url='https://example.test/', observed_at=NOW-timedelta(days=2), expires_at=NOW,
         business_location_id=None, permission_id='permission')
     current = expired.model_copy(update=dict(evidence_id='approval', field_name='website',
@@ -103,6 +105,34 @@ def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_ev
     assert requested == [reg.enterprise_id]
     assert row['website'] == 'https://example.test/'
     assert [record['id'] for record in row['source_observations']] == [reg.case_id, 'approval']
+    assert next(dim for dim in row['value']['dimensions'] if dim['key']=='products')['points'] is None
+    assert not app.source(reg.enterprise_id)['commercial_relevance']
+
+
+@pytest.mark.parametrize(('claim', 'fit'), [
+    ('No ready mix concrete, precast concrete, or spun pile', False),
+    ('We don’t supply ready-mix concrete', False),
+    ('Ready-mix concrete is not available', False),
+    ('We sell bricks instead of ready-mix concrete', False),
+    ('We use unready mix concretes', False),
+    ('本公司不生产混凝土或管桩', False),
+    ('No ready mix concrete, but we sell spun piles', True),
+    ('Not only precast concrete', True),
+    ('We supply ready-mix concrete', True),
+    ('不生产混凝土，但是供应矿物掺合料', True),
+])
+def test_product_points_require_positive_in_scope_website_evidence(claim, fit):
+    from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation
+
+    reg = registration(synthetic=False)
+    app = application([reg], [])
+    evidence = WebsiteFieldObservation(evidence_id='product',field_name='products',field_value=claim,
+        source_url='https://example.test/products',observed_at=NOW-timedelta(days=1),expires_at=NOW+timedelta(days=1),
+        business_location_id=None,permission_id='synthetic-test-permission')
+    app.website = lambda identity: [evidence] if identity == reg.enterprise_id else []
+    row = app.detail(reg.enterprise_id)
+    product, = [part for part in row['value']['dimensions'] if part['key'] == 'products']
+    assert (product['state'],product['points']) == (('verified',25) if fit else ('unknown',None))
     assert not app.source(reg.enterprise_id)['commercial_relevance']
 
 

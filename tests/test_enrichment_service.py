@@ -246,10 +246,13 @@ def test_business_field_points_to_page_with_claim(db):
     def wire(u):
         if u.endswith('robots.txt'):return 200,'text/plain',b'User-agent: *\nDisallow:'
         if u.endswith('/products'):return 200,'text/html',b'<p>We manufacture precast concrete pipes.</p>'
-        return 200,'text/html',b'<h1>Alpha</h1><a href="/products">Products</a>'
+        return 200,'text/html',(b'<h1>Alpha</h1><p>We do not produce ready-mix concrete. We work with concrete.</p>'
+                                b'<a href="/products">Products</a>')
     svc.run(c.internal_id,wire=wire)
     facts=s.scalars(select(FieldEvidence).where(FieldEvidence.field_name=='business_role')).all()
     assert len(facts)==1 and facts[0].source_url=='https://alpha.test/products'
+    product, = s.scalars(select(FieldEvidence).where(FieldEvidence.field_name=='products')).all()
+    assert product.field_value=='precast_concrete' and product.source_url=='https://alpha.test/products'
 
 
 def test_rejected_website_blocks_old_proposal_approval(db):

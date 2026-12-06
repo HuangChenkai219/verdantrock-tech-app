@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta, timezone
 import json
 
+import psutil
 from pydantic import Field, ValidationError
 
 import d4_workspaces as workspaces
@@ -26,9 +27,12 @@ from verdantrock_leads.worker.runtime import Worker
 from verdantrock_leads.worker.service import WorkerService
 
 
-MAX_REQUESTS = 24
+MAX_REQUESTS = 48
+LEGACY_FOOTER_REQUEST_LIMIT = 24
+SOURCE_DAILY_REQUESTS = 72
 MIB = 1024**2
 MAX_BYTES = 32*MIB
+MAX_DECODED_BYTES = 128*MIB
 MAX_RANGE = 8*MIB
 MAX_PLACES = 100
 CLOSURE_KIND = 'sg_overture_footer_unresolved_closure'
@@ -132,7 +136,7 @@ def _footer_closure_facts(worker_con, execution):
         'SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?', (execution,))}
     calls = [steps.get(f"places-receive:{item['id']}") for item in usage]
     non_requests = set(steps) - {f"places-receive:{item['id']}" for item in usage}
-    if (not 1 <= len(usage) <= MAX_REQUESTS or any(call is None for call in calls)
+    if (not 1 <= len(usage) <= LEGACY_FOOTER_REQUEST_LIMIT or any(call is None for call in calls)
             or non_requests != {'places-etag', 'places-run-rejection'}
             or steps['places-run-rejection'].get('code') != 'unsafe_resume'
             or [item['status'] for item in usage] != ['ok'] * (len(usage) - 1) + ['UNKNOWN']
@@ -237,6 +241,10 @@ def native_review(directory, connection, action, operation, dialog, binding):
     with worker.store.connect() as con:
         prior = con.execute('''SELECT id,status,external_pending,authorization_id FROM worker_runs
             WHERE substr(authorization_id,1,?)=? ORDER BY created_at DESC LIMIT 1''',(len(PREFIX),PREFIX)).fetchone()
+        previous_partial = con.execute('''SELECT r.id FROM worker_runs r WHERE substr(r.authorization_id,1,?)=?
+            AND r.status='partial' AND r.external_pending=0 AND EXISTS(SELECT 1 FROM worker_steps s
+            WHERE s.run_id=r.id AND s.step_key='places-group-continuation') ORDER BY r.created_at DESC LIMIT 1''',
+            (len(PREFIX),PREFIX)).fetchone()
     if action=='receive' and prior and prior['status']=='needs_reconciliation':
         with workspaces.file_lock(directory/'sg-overture-review.lock'):
             return _close_footer_review(owner,connection,worker,operation,prior,dialog)
@@ -246,6 +254,8 @@ def native_review(directory, connection, action, operation, dialog, binding):
         _permission(_scope(asset, datetime.now(timezone.utc)), employee['id'])
         return dict(state='ready',release=asset.release,published_bytes=asset.size,**{
             'last':_result(worker,prior['id']) if prior else None})
+    if psutil.virtual_memory().available < 4*MAX_DECODED_BYTES:
+        return dict(state='resource_limit')
     operation_id = str(operation)
     execution = stable_id(PREFIX,worker.authority_id,operation_id,'execution')
     principal = Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
@@ -257,8 +267,12 @@ def native_review(directory, connection, action, operation, dialog, binding):
         existing_permission = current_permission(owner,connection)
         rights = ('沿用有效的中国本机隔离展示及人工关联权利。' if existing_permission else
                   '本次建立中国本机隔离展示及人工关联权利，候选内容最多保留 30 日。')
+        checkpoint = prior if prior and prior['status']=='partial' else previous_partial
+        resume_id = checkpoint['id'] if checkpoint and existing_permission else None
+        resume_text = ('上次已入库的数据分组只在资产和权利完全一致时跳过，本次仍核验官方页脚。\n' if resume_id else '')
         details = (f'版本 {asset.release}，发布文件全长 {asset.size:,} 字节。先用 1 次 HEAD 核验长度、Range 和 ETag，'
             '再读取受控分段。\n'
+            f'{resume_text}'
             '新加坡目标行业场所。Parquet 页脚可能含禁用列统计值，仅允许解析器在内存中短暂接收结构页。'
             '只记录禁用列块的数量，不查询、使用或保存其统计值，不读取禁用列数据页。'
             '允许忽略额外的文件级元数据，仅记录条目数量，名称和值均不会保存或用于业务。'
@@ -267,24 +281,31 @@ def native_review(directory, connection, action, operation, dialog, binding):
             '保存的地点仅包含获准名称、经营地址、行业、坐标和署名。\n'
             f'仅允许已核验的 CDLA 来源。{rights}'
             '本次不批准正式线索字段复制、CRM 写入或导出。\n'
-            f'单次最多 {MAX_REQUESTS} 次请求、{MAX_BYTES//MIB} MiB，最多 {MAX_PLACES} 个场所，零费用，无自动重试。')
+            f'本机 Overture UTC 日额度最多 {SOURCE_DAILY_REQUESTS} 次，保留当天所有已占用次数。'
+            f'本次最多 {MAX_REQUESTS} 次请求、{MAX_BYTES//MIB} MiB，最多 {MAX_PLACES} 个场所。'
+            f'解码资源上限 {MAX_DECODED_BYTES//MIB} MiB，完整分组才可以提交。'
+            '请求间隔至少 2 秒，最多 14 分钟，零费用，无自动重试。')
         if dialog(None,details,'Overture · 新加坡 Places 分段采集',0x124)!=6:
             return dict(state='cancelled')
         current = validate_local(directory)
         if (current!=connection or owner.require_existing(current)['id']!=employee['id']
-                or safe_listener(current['port'])!=listener or current_permission(owner,current)!=existing_permission):
+                or safe_listener(current['port'])!=listener or current_permission(owner,current)!=existing_permission
+                or psutil.virtual_memory().available < 4*MAX_DECODED_BYTES):
             raise WorkerError('authorization_scope')
         now = datetime.now(timezone.utc)
         scope = _scope(asset,now)
         permission = existing_permission or _permission(scope,employee['id'])
         decision = RangeDecision(operation_id=operation,owner_id=employee['id'],worker_authority=worker.authority_id,
             target=directory/'leads.sqlite3',scope=scope,permission_sha256=fingerprint(permission.model_dump(mode='json')),
-            limits=OvertureRangeLimits(max_requests=MAX_REQUESTS,max_bytes=MAX_BYTES,max_records=MAX_PLACES),
-            places_limits=PlacesLimits(max_records=MAX_PLACES),source_daily_requests=MAX_REQUESTS,max_range_bytes=MAX_RANGE,
+            limits=OvertureRangeLimits(profile='sg_overture_range_v2',max_requests=MAX_REQUESTS,
+                                       max_bytes=MAX_BYTES,max_records=MAX_PLACES),
+            places_limits=PlacesLimits(max_records=MAX_PLACES,max_decoded_bytes=MAX_DECODED_BYTES),
+            source_daily_requests=SOURCE_DAILY_REQUESTS,
+            max_range_bytes=MAX_RANGE,
             allow_structural_footer_receive=True,issued_at=now,
             valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at),
             excluded_footer_statistics='transient_structure_only',unreviewed_footer_metadata='transient_ignore',
-            compact_projection='arrow_dictionary')
+            compact_projection='arrow_dictionary',resume_execution_id=resume_id)
         review = dict(execution=decision.review_payload(),permission=permission.model_dump(mode='json'))
 
         def save(con,_):

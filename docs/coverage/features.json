@@ -4097,7 +4097,8 @@
         "docs/acceptance/oss/OSS-01.2-R1_IMPLEMENTATION_REPORT.md",
         "docs/acceptance/oss/OSS-01.2-R1_SECURITY_AUDIT_REPORT.md",
         "docs/acceptance/oss/OSS-01.2-R1_TEST_REPORT.md",
-        "user:OSS-01.2-R1"
+        "user:OSS-01.2-R1",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/overture_controlled/trial.py",
@@ -4110,12 +4111,12 @@
       "apis": [],
       "backend_status": "implemented",
       "page": "/leads/sources",
-      "entry": "/settings/module/leads",
+      "entry": "现有主窗口原生单次审阅，经 Worker 分组读取与隔离地图验证",
       "ui_status": "partial",
       "wiring": "partial",
-      "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
+      "permission": "现有 Owner、适用 CDLA 范围及签名预算；仅写入本机获准地点投影。",
       "production": "not_authorized",
-      "e2e": "backend_tests_only",
+      "e2e": "partial_historical_native",
       "evidence": [
         {
           "path": "docs/oss/evidence/oss_01_2/comparison-results.json",
@@ -4181,9 +4182,19 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r13_readback/overture_compact_live/place_data_range_requests_settled",
           "value": 4
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/overture/requests_settled",
+          "value": 29
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/overture/new_places",
+          "value": 0
         }
       ],
-      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程。首次真实接收已保守终结并保留 UNKNOWN。独立复测的 10 次请求已结算，完整页脚指纹已留存，Schema 验证后续仍待解决，真实地点未入库。 第三次真实接收在最后页脚分段收到 HTTP 前断连，保守终结并保留 UNKNOWN 原预留及原诊断。 已对获准相邻列按单次接收上限拆分并验证计量。真实地点仍待验收。 原生新决策允许内存接收页脚结构，真实运行随后被未经审阅的元数据门禁阻断。本轮新增地点为零。",
+      "issue": "已实测资产、源字段和地点数据 Range。真实行组超过当次解码上限，地点事务为零；完整分组续接为隔离验证。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration"
     },
@@ -4195,7 +4206,8 @@
       "requirements": [
         "docs/acceptance/lead-collection/LEAD_MVP_DELIVERY_PLAN.md",
         "docs/architecture/ARCHITECTURE_BASELINE.md",
-        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/overture_controlled/metadata.py"
@@ -4213,6 +4225,11 @@
         {
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_product_delivery/overture_excluded_statistics_diagnosis_verified",
+          "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/overture/group_resume_isolated_without_duplicate_data_ranges",
           "value": true
         }
       ],
@@ -4271,22 +4288,24 @@
         "docs/acceptance/d-series/D5_ACCEPTANCE.md",
         "user:D26.5",
         "docs/acceptance/d-series/D26.5_SOURCE_ADMISSION_REGISTER.md",
-        "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md"
+        "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/catalog.py",
         "src/verdantrock_leads/lead_collection/sg_bca.py",
-        "src/verdantrock_leads/worker/sg_bca.py"
+        "src/verdantrock_leads/worker/sg_bca.py",
+        "scripts/dev_sg_bca_review.py"
       ],
       "apis": [],
       "backend_status": "implemented",
       "page": "/leads/sources",
-      "entry": "真实运行/legacy配置能力见SOURCE-DIAGNOSTICS；供应商目录完整评分未接",
-      "ui_status": "missing",
-      "wiring": "not_wired",
-      "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
+      "entry": "既有主窗口附属 BCA 原生单次审阅；常规页面接线待补",
+      "ui_status": "partial",
+      "wiring": "partial",
+      "permission": "原 Owner 单次授权，只允许确切已验收企业的 UEN 查询及脱敏回执。",
       "production": "not_authorized",
-      "e2e": "not_verified",
+      "e2e": "partial_historical_native",
       "evidence": [
         {
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
@@ -4302,9 +4321,19 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r13_readback/bca_real_requests",
           "value": 0
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/bca/requests_settled",
+          "value": 1
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/bca/projected_records_admitted",
+          "value": 0
         }
       ],
-      "issue": "D5四来源配置卡不等于b2b供应商catalog评分/预检API；完整能力继续登记缺口。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 新加坡 BCA 承包商目录进入只读批准前审阅，零调用预算。",
+      "issue": "D5四来源配置卡不等于b2b供应商catalog评分/预检API；完整能力继续登记缺口。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 新加坡 BCA 承包商目录进入只读批准前审阅，零调用预算。 BCA 已真实查询一次，字段投影检查拒绝；目录行、关联证据及正式库均未写入。 BCA 已真实查询一次，字段投影检查拒绝；目录行、关联证据及正式库均未写入。 BCA 已真实查询一次，字段投影检查拒绝；目录行、关联证据及正式库均未写入。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -4866,7 +4895,8 @@
         "docs/architecture/ARCHITECTURE_BASELINE.md",
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "user:GLOBAL-LEADS-ACCELERATION-04",
-        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/service.py",
@@ -4876,14 +4906,20 @@
       "apis": [],
       "backend_status": "implemented",
       "page": "/leads/database",
-      "entry": "建议许可Drawer与独立运行确认",
-      "ui_status": "missing",
+      "entry": "现有主窗口附属自有官网技术审阅",
+      "ui_status": "local_only",
       "wiring": "not_wired",
-      "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
+      "permission": "原 Owner 白名单、机器人协议、限额及本机隔离字段指纹；不得写业务库。",
       "production": "not_authorized",
-      "e2e": "not_verified",
-      "evidence": [],
-      "issue": "受反SSRF/robots/许可/预算约束，当前不启动；当前无有效桌面业务接线。",
+      "e2e": "local_only",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/owned_website/retest/technical_field_observations",
+          "value": 10
+        }
+      ],
+      "issue": "自有官网已通过限定 Worker 技术复测及独立进程读回；第三方企业、常规页面和整机重启待验。",
       "priority": "P2",
       "task": "采集/规划/补全后续独立子任务"
     },
@@ -4907,7 +4943,8 @@
         "user:GLOBAL-LEADS-ACCELERATION-03",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
         "user:GLOBAL-LEADS-ACCELERATION-04",
-        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/contacts.py",
@@ -4928,8 +4965,14 @@
       "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
       "production": "not_authorized",
       "e2e": "not_verified",
-      "evidence": [],
-      "issue": "Owner-authorized live website pilot completed in dedicated DEV_LOCAL stores. Production and general source authorization are out of scope. JSON-LD and independently labelled accuracy were not evaluated on the live sample. 已验证新加坡定向官网 Worker 隔离路径。真实来源许可、原生审阅与可用主体均未完成验收。",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/owned_website/retest/reopened_in_new_process",
+          "value": true
+        }
+      ],
+      "issue": "自有官网已实测业务描述、产品及主体字段的隔离指纹。第三方目标企业的自动补全、独立标签准确率及正式字段落库待验。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -8503,6 +8546,11 @@
         {
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r13_readback/targeted_fusion_detail_readback_verified",
+          "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r13_range_budget_and_owned_website/product_evidence/negation_and_generic_term_isolated_regression_passed",
           "value": true
         }
       ],
@@ -22722,7 +22770,7 @@
       "features": [
         "QUALITY-DEDUPE"
       ],
-      "signature": "d41c527d3a89bf93dc8708aa2520fb922813e4097adfa92b937eece35666738b",
+      "signature": "957e80b6f2736125591a045d84e79e17086d5293319409ed84435c724fe8798d",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/cli.py": {
@@ -22818,7 +22866,7 @@
       "features": [
         "ENRICH-DISCOVER"
       ],
-      "signature": "d70daae398e8c775ab2709689da57dc75a0659509f666673f54d0e36bca9ebcf",
+      "signature": "4202d4cafe1a125a70485df1b6f456ea3210ac1767a15194c1adbd3102983ccd",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/enrichment/models.py": {
@@ -22863,7 +22911,7 @@
         "ENRICH-SALES-ROWS",
         "ENRICH-EXTRACT"
       ],
-      "signature": "da60762243c30d58deabff510c789656816819bb23cb6c7498a346241c34ddb6",
+      "signature": "04a7a5811450299bb7db162a6eddd73087f34607c70a6035e33c5a9f265e72d5",
       "note": "Limit website extraction to approved business fields."
     },
     "src/verdantrock_leads/environment.py": {
@@ -23286,7 +23334,7 @@
         "OVERTURE-ADMISSION",
         "SOURCE-OVERTURE"
       ],
-      "signature": "cfba9760c371334a1514782adec98ca247253f7c3e55da847c8a1cb00410c616",
+      "signature": "2d72be9d9b3d4b0ad24fe9255f468ee09baa52fceba0d3bcc734de0a0d733b80",
       "note": "Fetch only selected physical intervals and prune groups only on bounds evidence."
     },
     "src/verdantrock_leads/multi_source/overture_controlled/release_discovery.py": {
@@ -23539,7 +23587,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "8621108424a6f1b5479d5d267c64bcccfc3bdf7d379b9426aaec0556a25303e9",
+      "signature": "f0102653d62ef771d7af4dcdf4211ed6dbde74f49331cc2a168cd3e2b78fddac",
       "note": "Add the narrow identity authority and bounded datastore outcomes."
     },
     "src/verdantrock_leads/worker/management.py": {
@@ -28597,7 +28645,7 @@
         "WORKER-BUDGET",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "ee42d3f1016ab39f210eca6705d86fdbe4687ce5edb6c0b25fd21e3d0009682a",
+      "signature": "5033b454fc7552b91ee125edfd78ba1b1f6eb52a6add8dd4fcc9ee1ae9498c87",
       "note": "Fixed-domain DEV_LOCAL one-time pilot and denial coverage; ordinary runtime and D22 remain closed."
     },
     "scripts/dev_local_website_pilot.py": {
@@ -28609,7 +28657,7 @@
         "WORKER-BUDGET",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "bc503204ddf3b9d3b515e5069a02a4ea1326678643fca9640d84df10d1cb98c3",
+      "signature": "d2c627567d41011d3fead1fce6b414c572c2077e6a24f0713ec4bc05d7e742c9",
       "note": "Fixed-domain DEV_LOCAL one-time pilot and denial coverage; ordinary runtime and D22 remain closed."
     },
     "tests/test_dev_website_admission.py": {
@@ -28621,7 +28669,7 @@
         "WORKER-BUDGET",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "84a3a6683b32d20d1772e71ddb042b1ba947d83ec0b85fb75d7afb3678fd9600",
+      "signature": "1c087f70650cef992ad8bb6ae8f7ccdd433a1d1014d00b159fa701bd9e0e1b10",
       "note": "Fixed-domain DEV_LOCAL one-time pilot and denial coverage; ordinary runtime and D22 remain closed."
     },
     "tests/test_d22_owner_original_csv.py": {
@@ -28864,10 +28912,11 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW",
         "GOVERNANCE-SINGLE-OWNER",
-        "SOURCE-ACRA"
+        "SOURCE-ACRA",
+        "SOURCE-CATALOG"
       ],
-      "note": "Pass a bounded exact selection into the existing parent-window Owner host.",
-      "signature": "173f9c82c87abb048747a0c8dd3ecde298263afb51543c05d8be5b76a0d13825"
+      "note": "Existing Owner host for ACRA operations and a redacted exact BCA lookup.",
+      "signature": "fc4d05cdaf707e4a0690c940271fd0b9f453cc84b72d85ce71814ab2e00c1af3"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -29092,14 +29141,14 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "13081161bb39c1a9202faec97f86fa23c245a7af56fddb9402f6d96e243fecc1",
+      "signature": "7b95b5c85e0091f086cb6a34a6e04a08b443789336bf1b5fc29102cc6ca57e3f",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "b6b883044fd0049ce49e5c474edaf79dd138ae9facb47b15fa51224a0388cd59",
+      "signature": "2c787e7d2fc2a62eceb6e8956364e7d716569d76cf07f298f8aca01138e75990",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "desktop/src/pages/settings/FusionSettings.tsx": {
@@ -29200,7 +29249,7 @@
         "MAP-DISPLAY",
         "OVERTURE-ADMISSION"
       ],
-      "signature": "64a4f2a47528b4a388b4ddd67fe9cc0e649de87bd196136fcde632717089d670",
+      "signature": "45b3a7dd0cc44ad017bb20dd6b28f7c266bc6811cf48ed25997093244d87ca3c",
       "note": "Regional controlled ranges, required nested leaves, exact regional geometry clip and separate byte metrics."
     },
     "scripts/dev_acra_identity.py": {
@@ -29241,7 +29290,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "68ae5a95a5eab030189d18703a34b9b802587c4e44148076b6215a75f72ad7ba"
+      "signature": "17324b5859e92e436ffefd211ca49a31e090ab2ce4c24a412c61d222536f6366"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
@@ -29264,7 +29313,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "14dd120dcf51d5f18d955ea6d499d3f9c300df774dc7bba79419b4ebe629e212"
+      "signature": "b98e37e526c69da5f93a989ae78c5f7202de9c8526449368019256001c328264"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -29312,7 +29361,7 @@
       "features": [
         "SOURCE-CATALOG"
       ],
-      "signature": "5cf305679782fd99131e92555f1f137a909efc196ade6f3a18e040abdc81bb2d",
+      "signature": "ff3b83104a09157ef020fd0aa483871a24d9cc62882da56d32e355d8c2725831",
       "note": "Bounded BCA UEN query and response projection, isolated only. Source admission remains disabled."
     },
     "src/verdantrock_leads/worker/acra_wide_background.py": {
@@ -29328,8 +29377,8 @@
         "SOURCE-CATALOG",
         "WORKER-RUNTIME"
       ],
-      "signature": "667b54109d5bf76424dafdd9cff4de3292994ce5f6957458689cd6466a22f90c",
-      "note": "BCA directed scope, one approved lookup, redacted receipt and original UsageLedger; no live source admission."
+      "signature": "7da1a735b6ae7518e386d26e53886bcdea15d203ffadfc6b6a64474a25879907",
+      "note": "BCA directed scope, native one-use approval, redacted diagnostics and original UsageLedger; no business data write."
     },
     "desktop/src/api/WebsiteEnrichmentPanel.tsx": {
       "features": [
@@ -29346,6 +29395,14 @@
       ],
       "signature": "ebf63cf5b334f631e72e8454424be2c0c182325991db37090cd6bc4e636237eb",
       "note": "Binds one existing audited Singapore website scope to native Owner confirmation and the existing Worker ledger."
+    },
+    "scripts/dev_sg_bca_review.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME"
+      ],
+      "note": "R13 native one-use confirmation under the existing Owner, exact local lead and redacted BCA lookup receipt.",
+      "signature": "1526d4313c8b5a0e5a56b45f6864a490471e03f9f316b748250a603633ffd80a"
     }
   },
   "requirements": {
@@ -33449,14 +33506,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "f05c0c77426c19af795db86c5771079cb43c91c74ddf57845c0760d2d95aad23",
+      "signature": "f771cccc8f9dbe3c3c0eac431b5d306f332c3a36c2ac34591618389040fe75a0",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "46cb20e57227322431596dda8f0748f1ceff130ed874e4adf3368640a8cbd05f",
+      "signature": "1d1a728afeb358a1b953e34280f3087c77fe5f319bfaa85dfeadd47f9415bdbd",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

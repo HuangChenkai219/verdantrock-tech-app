@@ -83,11 +83,17 @@ class DailySchedule(SafeModel):
 class OvertureRangeLimits(PlanLimits):
     """Resource ceilings for one approved Singapore source asset."""
 
-    profile: Literal['sg_overture_range_v1'] = 'sg_overture_range_v1'
-    max_requests: int = Field(ge=3, le=24)
+    profile: Literal['sg_overture_range_v1', 'sg_overture_range_v2'] = 'sg_overture_range_v1'
+    max_requests: int = Field(ge=3, le=48)
     max_bytes: int = Field(ge=1024, le=32 * 1024**2)
     max_records: int = Field(ge=1, le=100)
     max_cost_usd: Literal[0] = 0
+
+    @model_validator(mode='after')
+    def validate_profile_ceiling(self):
+        if self.profile == 'sg_overture_range_v1' and self.max_requests > 24:
+            raise ValueError('overture_v1_request_ceiling')
+        return self
 
 
 class AcraWideProjectionLimits(PlanLimits):
@@ -256,9 +262,9 @@ class OvertureRangeAuthorization(StandingAuthorization):
     authorization_id: str = Field(pattern=r'^sg_overture_range_[a-f0-9-]{36}$')
     synthetic: bool
     maximum_runs: Literal[1] = 1
-    maximum_requests: int = Field(ge=3, le=24)
-    maximum_requests_per_run: int = Field(ge=3, le=24)
-    maximum_requests_per_day: int = Field(ge=3, le=24)
+    maximum_requests: int = Field(ge=3, le=48)
+    maximum_requests_per_run: int = Field(ge=3, le=48)
+    maximum_requests_per_day: int = Field(ge=3, le=72)
     maximum_cost_microusd: Literal[0] = 0
     version_policy: Literal['pinned'] = 'pinned'
 

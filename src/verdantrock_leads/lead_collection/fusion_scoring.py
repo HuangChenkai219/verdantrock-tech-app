@@ -7,6 +7,7 @@ import yaml
 from pydantic import Field, field_validator, model_validator
 
 from ..b2b_sources.models import SafeModel
+from ..cleaning import affirmed_claim_clauses, contains_phrase
 from .contracts import fingerprint
 
 VALUE = dict(industry=30, products=25, operations=15, information=15, location=10, recency=5)
@@ -52,6 +53,13 @@ class ScoringRules(SafeModel):
 def load_rules(config_dir: Path) -> ScoringRules:
     path = config_dir / 'lead_fusion_scoring.yaml'
     return ScoringRules.model_validate(yaml.safe_load(path.read_text(encoding='utf-8'))) if path.is_file() else ScoringRules()
+
+
+def supports_application(value: str, rules: ScoringRules) -> bool:
+    terms = rules.application_terms
+    if 'spun pile' in terms:
+        terms += ('spun piles',)
+    return any(contains_phrase(clause, term) for clause in affirmed_claim_clauses(value) for term in terms)
 
 
 def _score(weights, signals, rules):

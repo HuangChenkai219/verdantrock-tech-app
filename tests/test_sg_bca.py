@@ -3,7 +3,9 @@ import json
 
 import pytest
 
-from verdantrock_leads.lead_collection.sg_bca import DATASET_ID, FIELDS, request_plan, validate_response
+from verdantrock_leads.lead_collection.sg_bca import (
+    DATASET_ID, FIELDS, DirectoryProjectionError, request_plan, validate_response,
+)
 
 
 UEN = '203099999A'
@@ -57,6 +59,41 @@ def test_unapproved_or_malformed_business_response_is_rejected(changed):
     with pytest.raises(ValueError) as error:
         validate_response(encode(document(record(**changed))), uen=UEN)
     assert 'UNAPPROVED_BCA_FIXTURE' not in str(error.value)
+
+
+@pytest.mark.parametrize(('change', 'error'), [
+    ('descriptor_id', 'bca_descriptor_id_invalid'),
+    ('descriptor_duplicate', 'bca_descriptor_duplicate'),
+    ('descriptor_scope', 'bca_descriptor_scope'),
+    ('row_scope', 'bca_row_scope'),
+    ('row_system_id', 'bca_row_system_id'),
+])
+def test_projection_diagnostics_distinguish_shapes_without_retaining_provider_names_or_values(change, error):
+    payload = document(record())
+    fields = payload['result']['fields']
+    fields[0]['type'] = 'private_faked_type'
+    row = payload['result']['records'][0]
+    if change == 'descriptor_id':
+        fields[-1]['id'] = None
+    elif change == 'descriptor_duplicate':
+        fields.append({'id': fields[0]['id']})
+    elif change == 'descriptor_scope':
+        fields[-2]['id'] = 'private_faked_column'
+    elif change == 'row_scope':
+        row['private_faked_column'] = 'private_faked_value'
+    else:
+        row['_id'] = 'private_faked_id'
+
+    with pytest.raises(DirectoryProjectionError, match=error) as failure:
+        validate_response(encode(payload), uen=UEN)
+    structure = failure.value.structure
+    assert structure['descriptor_count'] == len(fields) and structure['record_count'] == 1
+    assert 'private_faked_' not in str(structure) and UEN not in str(structure)
+    if change == 'row_scope':
+        assert structure['rejected_row']['unknown_field_count'] == 1
+    if change == 'descriptor_scope':
+        assert structure['unknown_descriptor_count'] == 1
+        assert structure['missing_required_descriptors'] == ['expiry_date']
 
 
 def test_fails_closed_on_invalid_envelope_and_duplicate_rows():

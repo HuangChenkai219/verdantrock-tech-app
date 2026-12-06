@@ -86,14 +86,8 @@ class RangeFile(io.RawIOBase):
     def readinto(self,buffer):
         data=self.read(len(buffer));buffer[:len(data)]=data;return len(data)
 
-    def select_group(self,metadata,index,remaining_decoded,remaining_scan,*,physical_columns=None,
-                     dictionary_columns=None):
+    def group_plan(self,metadata,index,*,physical_columns=None,dictionary_columns=None):
         rowgroup=metadata.row_group(index)
-        checkpoint = getattr(self.http.campaign, 'checkpoint_group_limit', None)
-        if rowgroup.num_rows>remaining_scan:
-            if checkpoint:
-                checkpoint(dict(group=index,rows=rowgroup.num_rows,remaining_rows=remaining_scan))
-            raise TrialError('scan_limit')
         intervals=[];upper=0
         for i in range(rowgroup.num_columns):
             column=rowgroup.column(i)
@@ -119,11 +113,6 @@ class RangeFile(io.RawIOBase):
             else:
                 upper+=(column.num_values+1)*(column.total_uncompressed_size+128)+4096
             intervals.append((start,start+length))
-        if upper>remaining_decoded:
-            if checkpoint:
-                checkpoint(dict(group=index,rows=rowgroup.num_rows,estimated_decode_bytes=upper,
-                                remaining_decode_bytes=remaining_decoded,selected_chunks=len(intervals)))
-            raise TrialError('row_group_too_large')
         merged=[]
         for start,end in sorted(intervals):
             if merged and start<=merged[-1][1]:merged[-1]=(merged[-1][0],max(end,merged[-1][1]))
@@ -131,10 +120,37 @@ class RangeFile(io.RawIOBase):
         # Coalesce only adjacent approved chunks. Keep each Worker range within
         # the response ceiling even when their contiguous span is larger.
         worker_bound = getattr(self.http, 'worker_bound', False)
+        ranges = []
         for start, end in merged:
             step = self.http.campaign.caps.max_response_bytes if worker_bound else end - start
             for offset in range(start, end, step):
-                self._fetch(offset, min(offset + step, end))
+                ranges.append((offset,min(offset+step,end)))
+        return rowgroup.num_rows, upper, intervals, ranges
+
+    def group_resource_limit(self,index,plan,remaining_decoded,remaining_scan):
+        rows,upper,intervals,_ = plan
+        checkpoint = getattr(self.http.campaign, 'checkpoint_group_limit', None)
+        if rows>remaining_scan:
+            if checkpoint:
+                checkpoint(dict(group=index,rows=rows,remaining_rows=remaining_scan))
+            return 'scan_limit'
+        if upper>remaining_decoded:
+            if checkpoint:
+                checkpoint(dict(group=index,rows=rows,estimated_decode_bytes=upper,
+                                remaining_decode_bytes=remaining_decoded,selected_chunks=len(intervals)))
+            return 'row_group_too_large'
+        return None
+
+    def select_group(self,metadata,index,remaining_decoded,remaining_scan,*,physical_columns=None,
+                     dictionary_columns=None,plan=None):
+        if plan is None:
+            plan = self.group_plan(metadata,index,physical_columns=physical_columns,dictionary_columns=dictionary_columns)
+        _,upper,intervals,ranges = plan
+        guard = self.group_resource_limit(index,plan,remaining_decoded,remaining_scan)
+        if guard:
+            raise TrialError(guard)
+        for start,end in ranges:
+            self._fetch(start,end)
         self.intervals=sorted(set(self.intervals+intervals))
         return upper
 

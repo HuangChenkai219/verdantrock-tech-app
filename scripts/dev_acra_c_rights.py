@@ -206,6 +206,7 @@ def main():
     action.add_argument('--sg-osm-review',choices=('status','import'))
     action.add_argument('--sg-overture-review',choices=('status','receive'))
     action.add_argument('--sg-website-review',choices=('status','collect','receipt'))
+    action.add_argument('--sg-bca-review',choices=('status','lookup','receipt'))
     action.add_argument('--windows-login-startup',choices=('enable','disable'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
     parser.add_argument('--collection-shard',choices=(*ascii_uppercase,'Others'),action='append')
@@ -219,6 +220,7 @@ def main():
     parser.add_argument('--automation-operation',type=UUID)
     parser.add_argument('--automation-execution',type=UUID)
     parser.add_argument('--website-enterprise',type=UUID)
+    parser.add_argument('--bca-target',choices=('accepted-local-lead',))
     parser.add_argument('--auto-enabled',action='store_true')
     parser.add_argument('--auto-background',action='store_true')
     parser.add_argument('--auto-time',action='append')
@@ -234,7 +236,7 @@ def main():
     if args.approve and not (args.country and args.attest_local_only):
         parser.error('approval requires actual --country and --attest-local-only')
     try:
-        check_artifact()
+        profile=check_artifact()
         directory=local_workspace(create=False)
         if args.desktop_parent is not None and (args.desktop_parent<=0 or
                 Path(os.environ.get('VERDANTROCK_D13_CONFIG','')) != directory/'desktop-connection.json'):
@@ -252,7 +254,8 @@ def main():
             return 0
         if not (args.approve or args.revoke or args.execute_observed or args.identity_lookup or args.collection_batch or args.acra_automation
                 or args.wide_measurement or args.acra_wide_campaign or args.formal_destination
-                or args.windows_login_startup or args.sg_osm_review or args.sg_overture_review or args.sg_website_review):
+                or args.windows_login_startup or args.sg_osm_review or args.sg_overture_review or args.sg_website_review
+                or args.sg_bca_review):
             print(json.dumps(preview,ensure_ascii=False,indent=2))
             return 0
         from ctypes import c_void_p, windll
@@ -262,7 +265,7 @@ def main():
 
         if (args.execute_observed or args.identity_lookup or args.collection_batch or args.acra_automation or args.formal_destination
                 or args.wide_measurement or args.acra_wide_campaign or args.windows_login_startup
-                or args.sg_osm_review or args.sg_overture_review or args.sg_website_review):
+                or args.sg_osm_review or args.sg_overture_review or args.sg_website_review or args.sg_bca_review):
             if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
                 raise RightsError('acra_rights_desktop_workspace_mismatch')
         if args.identity_lookup:
@@ -351,6 +354,30 @@ def main():
                 result=dict(state='blocked',error=error.code)
             except (ValueError,OSError,sqlite3.Error,workspaces.WorkspaceError):
                 result=dict(state='blocked',error='sg_website_review_unavailable')
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
+        if args.sg_bca_review:
+            from dev_sg_bca_review import native_bca_lookup,verify_parent_window
+            from verdantrock_leads.worker.contracts import WorkerError
+            from windows_dev import LaunchError
+
+            try:
+                if not args.bca_target or (args.sg_bca_review!='status' and args.automation_operation is None):
+                    raise WorkerError('authorization_scope')
+                verify_parent_window(directory,profile,args.desktop_parent)
+
+                def reviewed_dialog(window,message,title,flags):
+                    verify_parent_window(directory,profile,args.desktop_parent)
+                    response=dialog(window,message,title,flags)
+                    verify_parent_window(directory,profile,args.desktop_parent)
+                    return response
+
+                result=native_bca_lookup(directory,connection,args.sg_bca_review,None,reviewed_dialog,
+                    operation=args.automation_operation,accepted_local_lead=args.bca_target=='accepted-local-lead')
+            except (WorkerError,ApiError) as error:
+                result=dict(state='blocked',error=error.code)
+            except (ValueError,OSError,sqlite3.Error,workspaces.WorkspaceError,LaunchError):
+                result=dict(state='blocked',error='sg_bca_review_unavailable')
             print(json.dumps(result,ensure_ascii=False))
             return 0
         if args.windows_login_startup:

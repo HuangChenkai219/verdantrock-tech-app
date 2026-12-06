@@ -6,12 +6,13 @@ import json
 import re
 
 from ..b2b_sources.acra.adapter import valid_uen
-from .acra_datastore_schema import official_base_schema
+from .acra_datastore_schema import KNOWN_TYPES, json_type, official_base_schema
 
 
 DATASET_ID = 'd_dcda79be4aded5f9e769b8e23ff69b47'
 ENDPOINT = 'https://data.gov.sg/api/action/datastore_search'
 FIELDS = ('uen_no', 'workhead', 'grade', 'expiry_date')
+DESCRIPTOR_FIELDS = frozenset((*FIELDS, '_id'))
 MAXIMUM_RECORDS = 10
 MAXIMUM_RESPONSE_BYTES = 262144
 
@@ -28,6 +29,40 @@ class ContractorRegistration:
 class DirectoryPage:
     records: tuple[ContractorRegistration, ...]
     possibly_truncated: bool
+
+
+class DirectoryProjectionError(ValueError):
+    """Finite rejection reason with field shapes and counts, without received values."""
+
+    def __init__(self, code, descriptors, records, *, row=None, row_index=None):
+        super().__init__(code)
+        observed = {
+            field['id']: field for field in descriptors
+            if type(field.get('id')) is str and field['id'] in DESCRIPTOR_FIELDS
+        }
+        self.structure = {
+            'descriptor_count': len(descriptors),
+            'record_count': len(records),
+            'known_descriptors': {
+                name: {
+                    'declared_type': field['type'] if type(field.get('type')) is str
+                    and field['type'] in KNOWN_TYPES else 'absent_or_unrecognized',
+                    'type_shape': json_type(field.get('type')),
+                }
+                for name, field in sorted(observed.items())
+            },
+            'missing_required_descriptors': sorted(set(FIELDS) - observed.keys()),
+            'unknown_descriptor_count': sum(
+                type(field.get('id')) is str and field['id'] not in DESCRIPTOR_FIELDS for field in descriptors),
+            'invalid_descriptor_id_count': sum(type(field.get('id')) is not str for field in descriptors),
+        }
+        if row is not None:
+            self.structure['rejected_row'] = {
+                'index': row_index,
+                'known_field_types': {field: json_type(row[field]) for field in sorted(row.keys() & DESCRIPTOR_FIELDS)},
+                'missing_required_fields': sorted(set(FIELDS) - row.keys()),
+                'unknown_field_count': len(row.keys() - DESCRIPTOR_FIELDS),
+            }
 
 
 def _require_uen(uen):
@@ -71,13 +106,16 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
     records = result['records']
     if result['resource_id'] != DATASET_ID or len(records) > MAXIMUM_RECORDS:
         raise ValueError('bca_response_scope')
-    field_names = [descriptor.get('id') for descriptor in result['fields']]
+    descriptors = result['fields']
+    field_names = [descriptor.get('id') for descriptor in descriptors]
     columns = set(FIELDS)
     if any(type(name) is not str for name in field_names):
-        raise ValueError('bca_response_fields')
+        raise DirectoryProjectionError('bca_descriptor_id_invalid', descriptors, records)
     returned = set(field_names)
-    if len(field_names) != len(returned) or returned - {'_id'} != columns:
-        raise ValueError('bca_response_fields')
+    if len(field_names) != len(returned):
+        raise DirectoryProjectionError('bca_descriptor_duplicate', descriptors, records)
+    if returned - {'_id'} != columns:
+        raise DirectoryProjectionError('bca_descriptor_scope', descriptors, records)
     limit = result.get('limit', MAXIMUM_RECORDS)
     total = result.get('total')
     if (not len(records) <= limit <= MAXIMUM_RECORDS or ('offset' in result and
@@ -87,9 +125,11 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
 
     projected = []
     seen = set()
-    for row in records:
-        if set(row) - {'_id'} != columns or ('_id' in row and ('_id' not in returned or type(row['_id']) is not int)):
-            raise ValueError('bca_response_fields')
+    for index, row in enumerate(records):
+        if set(row) - {'_id'} != columns:
+            raise DirectoryProjectionError('bca_row_scope', descriptors, records, row=row, row_index=index)
+        if '_id' in row and ('_id' not in returned or type(row['_id']) is not int):
+            raise DirectoryProjectionError('bca_row_system_id', descriptors, records, row=row, row_index=index)
         if row['uen_no'] != uen:
             raise ValueError('bca_response_scope')
         workhead, grade, expiry = (row[key] for key in ('workhead', 'grade', 'expiry_date'))

@@ -51,11 +51,11 @@ def place(key='test-place', *, x=103.76, y=1.35, country='SG', license_name='CDL
         emails=['synthetic-private@example.invalid'])
 
 
-def artifact(tmp_path, rows, **overrides):
+def artifact(tmp_path, rows, *, row_group_size=None, **overrides):
     table = pa.Table.from_pylist(rows)
     geo = dict(version='1.1.0',primary_column='geometry',columns={'geometry':{'encoding':'WKB'}})
     file = tmp_path/'sg-places.parquet'
-    pq.write_table(table.replace_schema_metadata({b'geo':json.dumps(geo).encode()}),file)
+    pq.write_table(table.replace_schema_metadata({b'geo':json.dumps(geo).encode()}),file,row_group_size=row_group_size)
     values = dict(asset_id='synthetic',release=RELEASE,country_code='SG',region_bbox=(103.6,1.15,104.1,1.5),
         official_url=f'https://overturemaps-us-west-2.s3.amazonaws.com/release/{RELEASE}/theme=places/type=place/part-0000.snappy.parquet',
         byte_size=file.stat().st_size,sha256=sha256(file.read_bytes()).hexdigest(),synthetic=True,
@@ -74,18 +74,19 @@ def service(stores):
 
 
 def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False,
-                  transient_footer_review=False, ignore_unreviewed_metadata=False, compact_projection=False):
+                  transient_footer_review=False, ignore_unreviewed_metadata=False, compact_projection=False,
+                  budget_v2=False, max_requests=None, resume_execution_id=None, existing=None):
     from verdantrock_leads.lead_collection.contracts import fingerprint
     from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
     from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
     from verdantrock_leads.worker.service import WorkerService
 
-    app=service(stores)
+    worker, app = existing if existing else (None, service(stores))
     if regional:
         permission=app.overture.permission
         permission.regional_profile='sg_places_2026_11_cdla'
         permission.grant.crm_storage=permission.grant.csv_export='denied'
-    worker=WorkerService.create(app.database.parent/'worker.sqlite3')
+    worker=worker or WorkerService.create(app.database.parent/'worker.sqlite3')
     now=datetime.now(timezone.utc)
     scope=RegionalPlacesRangeScope(release=RELEASE,expected_size=size,etag=etag,
         official_url=f'https://overturemaps-us-west-2.s3.amazonaws.com/release/{RELEASE}/theme=places/type=place/part-test.parquet',
@@ -93,9 +94,11 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
         received_at=now,synthetic=True)
     decision=RangeDecision(operation_id=uuid4(),owner_id=uuid4(),worker_authority=worker.authority_id,
         target=app.database,scope=scope,permission_sha256=fingerprint(app.overture.permission.model_dump(mode='json')),
-        limits=OvertureRangeLimits(max_requests=24,max_bytes=256*1024,max_records=20),
-        places_limits=PlacesLimits(max_records=20),source_daily_requests=24,max_range_bytes=128*1024,
-        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=30),
+        limits=OvertureRangeLimits(profile='sg_overture_range_v2' if budget_v2 else 'sg_overture_range_v1',
+                                  max_requests=max_requests or (48 if budget_v2 else 24),max_bytes=256*1024,max_records=20),
+        places_limits=PlacesLimits(max_records=20),source_daily_requests=72 if budget_v2 else 24,max_range_bytes=128*1024,
+        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=55 if budget_v2 else 30),
+        resume_execution_id=resume_execution_id,
         **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}),
         **({'compact_projection':'arrow_dictionary'} if compact_projection else {}),
         **({'unreviewed_footer_metadata':'transient_ignore'} if ignore_unreviewed_metadata else {}))
@@ -106,6 +109,30 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
 
     run=stage_range_review(worker,app,decision,verify or verify_fixture,fixture_transport=sender)
     return worker,run,app
+
+
+def test_budget_resume_reuses_completed_groups_without_retransmission(stores, tmp_path):
+    from verdantrock_leads.worker.runtime import Worker
+
+    rows = [place('site-one'), place('site-two',x=103.82,y=1.30,name='SYNTHETIC Concrete Products')]
+    for row in rows:
+        row['sources'][0]['dataset'] = 'Krick'
+    file, _ = artifact(tmp_path,rows,row_group_size=1)
+    body = file.read_bytes()
+    first = RangeSender(body)
+    options = dict(regional=True,transient_footer_review=True,compact_projection=True,budget_v2=True)
+    worker, run, app = formal_worker(stores,first,len(body),max_requests=4,**options)
+    assert Worker(worker).run_once(execution_id=run)
+    assert worker.run(run)['status']=='partial'
+    assert len(app.query(LeadQuery(provider='overture')).items)==1
+    followup = RangeSender(body)
+    _, next_run, _ = formal_worker(stores,followup,len(body),resume_execution_id=run,existing=(worker,app),**options)
+    assert Worker(worker).run_once(execution_id=next_run)
+    assert worker.run(next_run)['status']=='completed'
+    assert len(app.query(LeadQuery(provider='overture')).items)==2
+    assert first.calls[:3]==followup.calls[:3]
+    assert first.calls[3:] and followup.calls[3:]
+    assert not set(first.calls[3:]) & set(followup.calls[3:])
 
 
 @pytest.mark.parametrize('compact',[False,True])
@@ -121,12 +148,17 @@ def test_nested_dictionary_projection_can_decode_without_expanding_unselected_pa
     body = file.read_bytes()
     sender = RangeSender(body)
     worker, run, app = formal_worker(stores,sender,len(body),regional=True,
-                                    transient_footer_review=True,compact_projection=compact)
+                                    transient_footer_review=True,compact_projection=compact,budget_v2=compact)
     assert Worker(worker).run_once(execution_id=run)
     assert worker.run(run)['status'] == ('completed' if compact else 'failed')
     items = app.query(LeadQuery(provider='overture')).items
     if compact:
         assert len(items) == 1 and items[0].geometry['coordinates']==[103.76,1.35]
+        with worker.store.connect() as con:
+            plan = json.loads(con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
+                                          (run,'places-group-plan')).fetchone()[0])
+        assert plan['groups']==1 and plan['rows']==4001
+        assert plan['ranges']==len(sender.calls)-3
     else:
         assert not items and worker.run(run)['error_code']=='resource_limit'
     group=pq.ParquetFile(io.BytesIO(body)).metadata.row_group(0)

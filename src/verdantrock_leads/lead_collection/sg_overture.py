@@ -299,8 +299,34 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
     rows = {}
     process=psutil.Process() if remote else None
     statistics = dict(row_groups=0, rows_examined=0, decoded_bytes=0, rejections={}, duplicate_places=0)
-    for index in groups_in_bbox(reader.metadata, boundary.bounds):
+    indexes = list(groups_in_bbox(reader.metadata,boundary.bounds))
+    plans = None
+    if remote and getattr(remote.http.campaign,'group_budgeting',False):
+        campaign = remote.http.campaign
+        completed = campaign.completed_group_prefix
+        if indexes[:len(completed)] != completed:
+            raise TrialError('asset_changed')
+        indexes = indexes[len(completed):]
+        plans = {index:remote.group_plan(reader.metadata,index,physical_columns=columns,
+                                         dictionary_columns=dictionary_columns) for index in indexes}
+        campaign.checkpoint_group_plan(dict(groups=len(plans),skipped_groups=len(completed),
+                rows=sum(plan[0] for plan in plans.values()),
+                ranges=sum(len(plan[3]) for plan in plans.values()),
+                bytes=sum(end-start for plan in plans.values() for start,end in plan[3])))
+        statistics['completed_groups'] = []
+    for index in indexes:
         group = reader.metadata.row_group(index)
+        plan = plans[index] if plans is not None else None
+        if plan is not None:
+            guard = campaign.fits_group_budget(plan[3])
+            if guard is None:
+                guard = remote.group_resource_limit(index,plan,limits.max_decoded_bytes-statistics['decoded_bytes'],
+                                                   limits.max_rows_examined-statistics['rows_examined'])
+            if guard:
+                if not statistics['completed_groups']:
+                    raise TrialError(guard)
+                statistics['budget_stop'] = guard
+                break
         if statistics['rows_examined'] + group.num_rows > limits.max_rows_examined:
             raise LeadError('resource_limit')
         projected_bytes = sum(
@@ -314,7 +340,7 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
         if remote:
             remote.select_group(reader.metadata,index,limits.max_decoded_bytes-statistics['decoded_bytes'],
                                 limits.max_rows_examined-statistics['rows_examined'],physical_columns=columns,
-                                dictionary_columns=dictionary_columns)
+                                dictionary_columns=dictionary_columns,plan=plan)
         for batch in reader.iter_batches(row_groups=[index], columns=columns, batch_size=128, use_threads=False):
             if process:
                 statistics['peak_sampled_rss_bytes']=max(statistics.get('peak_sampled_rss_bytes',0),process.memory_info().rss)
@@ -350,6 +376,8 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
                 rows[key] = row
         if remote:
             remote.release_group()
+        if plan is not None:
+            statistics['completed_groups'].append(index)
     return rows, statistics
 
 
@@ -494,6 +522,7 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
     else:
         result=import_projection(app,batch,manifest)
     return dict(result,network_requests=0 if scope.synthetic else len(calls),controlled_range_requests=len(calls),
+        partial='budget_stop' in statistics,
         observed_entity_bytes=received,actual_network_entity_bytes=0 if scope.synthetic else received,
         published_asset_bytes=scope.expected_size,projection_bytes=len(batch),regional_ranges_sha256=receipt,
         elapsed_seconds=perf_counter()-started,initial_rss_bytes=initial_rss,

@@ -45,6 +45,20 @@ def test_product_mention_does_not_confirm_producer_or_factory():
     assert r['role']!='manufacturer'
 
 
+def test_negative_product_text_does_not_become_positive_industry_evidence():
+    from verdantrock_leads.enrichment.industry import assess_business
+
+    rejected = assess_business('We do not produce ready-mix concrete or precast concrete pipes.')
+    assert 'ready_mix_concrete' not in rejected['industry_candidates']
+    assert 'precast_concrete' not in rejected['industry_candidates']
+    accepted = assess_business('We do not produce ready-mix concrete, but we manufacture precast concrete pipes.')
+    assert 'ready_mix_concrete' not in accepted['industry_candidates']
+    assert accepted['product_candidates'] == ['precast_concrete']
+    generic = assess_business('We work with concrete.')
+    assert 'ready_mix_concrete' in generic['industry_candidates']
+    assert not generic['product_candidates'] and generic['industry_status']=='needs_review'
+
+
 def test_production_and_plant_require_explicit_assertions():
     from verdantrock_leads.enrichment.industry import assess_business
     r=assess_business('We manufacture precast concrete pipes. We operate our concrete factory at Lot 1.')

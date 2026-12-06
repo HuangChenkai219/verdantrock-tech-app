@@ -197,9 +197,13 @@ class EnrichmentService:
 
     def run(self,company_id: str,*,wire=None,probe_only: bool=False,website_id: str | None=None,
             execution_id: str | None=None, approved_pages: tuple[str, ...] | None=None,
-            collection_scope: WebsiteCollectionScope | None=None) -> dict:
+            collection_scope: WebsiteCollectionScope | None=None,
+            technical_fields: frozenset[str] | None=None) -> dict:
         c=self.company(company_id)
         if approved_pages is not None and not (self.owner_website_source and execution_id and website_id):
+            raise ValueError('worker_website_scope_required')
+        if technical_fields is not None and (not technical_fields or approved_pages is None or collection_scope is not None
+                or not technical_fields <= {'website', 'company_name', 'products', 'description', 'business_role'}):
             raise ValueError('worker_website_scope_required')
         if collection_scope is not None:
             if (not execution_id or not website_id or wire is None or probe_only or approved_pages is not None
@@ -273,7 +277,7 @@ class EnrichmentService:
                             collection_scope.check(c, w, utcnow())
                         metrics['status']='extracted_pending_review';metrics['profile_extracted']=True
                         field_scope = (frozenset(collection_scope.permission.grant.fields)
-                                       if collection_scope is not None else None)
+                                       if collection_scope is not None else technical_fields)
                         self._extract(c,w,pages,content,metrics,fields=field_scope)
                 except WebError as e:metrics['status']=str(e)
                 except KeyboardInterrupt:metrics['status']='cancelled'
@@ -288,15 +292,16 @@ class EnrichmentService:
         proposals=[]
         def add(field,value,url,confidence=0.85,*,observation=None):
             if (fields is not None and field not in fields) or not isinstance(value,str) or not value.strip():return
-            p=Proposal(company_id=c.internal_id,field_name=field,field_value=value[:1000],source_provider='official_website',
-                source_url=url,license_status='permitted',rights_basis=w.rights_basis,permission_id=w.id,
-                confidence=confidence,notes=observation.proposal_notes() if observation else
-                'Published website claim; not proof of contact delivery, legal registration or facility ownership')
-            try:proposals.append(self.evidence.propose(p))
+            try:
+                p=Proposal(company_id=c.internal_id,field_name=field,field_value=value[:1000],source_provider='official_website',
+                    source_url=url,license_status='permitted',rights_basis=w.rights_basis,permission_id=w.id,
+                    confidence=confidence,notes=observation.proposal_notes() if observation else
+                    'Published website claim; not proof of contact delivery, legal registration or facility ownership')
+                proposals.append(self.evidence.propose(p))
             except ValueError:
                 # One malformed structured field cannot discard the other page evidence.
                 metrics.setdefault('invalid_fields',[]).append(field)
-        if not self.owner_website_source or fields is not None:
+        if not self.owner_website_source:
             add('website',w.website_url,w.website_url,0.95 if w.identity_status=='human_confirmed' else 0.9)
         for index, (page, (body, encoding)) in enumerate(zip(pages, content, strict=True), 1):
             page_id = f'page-{index}'
@@ -312,6 +317,7 @@ class EnrichmentService:
                 page_summary['observed_methods'] = sorted({item.method for item in parsed.observations})
                 page_summary['public_descriptions'] = [dict(value=item.value, evidence=json.loads(item.proposal_notes()))
                                                        for item in parsed.observations if item.field == 'description']
+            if self.owner_website_source:
                 if page.url == w.website_url:
                     observation = Observation('website', page.url, page.url, page_id, page_summary['content_sha256'],
                                               'authorized_response_url', 'GET response URL')
@@ -320,6 +326,11 @@ class EnrichmentService:
                     if (item.field == 'company_name' and item.method == 'html_meta'
                             and normalize_match_text(item.value) == normalize_match_text(c.company_name)):
                         add('company_name', item.value, page.url, observation=item)
+                if fields is not None and 'description' in fields:
+                    metrics.setdefault('technical_observations', []).extend(
+                        dict(field='description', source=page.url, value_sha256=sha256(item.value.encode()).hexdigest(),
+                             method=item.method, content_sha256=item.content_sha256)
+                        for item in parsed.observations if item.field == 'description' and item.value.strip())
             structured = {(item.field, item.value): item for item in parsed.observations if item.method == 'jsonld'}
             for observation in _corroborated_names(parsed, c):
                 add('company_name', observation.value, page.url, observation=observation)
@@ -334,8 +345,8 @@ class EnrichmentService:
                 add('products', claim.value, page.url, observation=claim)
             if page_business['role']!='unknown':add_business('business_role',page_business['role'])
             if page_business['industry_candidates']:
-                if not product_claims:
-                    add_business('products', ', '.join(page_business['industry_candidates']))
+                if not product_claims and page_business['product_candidates']:
+                    add_business('products', ', '.join(page_business['product_candidates']))
                 if page_business['industry_status']=='machine_supported' and len(page_business['industry_candidates'])==1:
                     add_business('industry_category', page_business['industry_candidates'][0])
             if page_business['factory_status']=='published_claim':

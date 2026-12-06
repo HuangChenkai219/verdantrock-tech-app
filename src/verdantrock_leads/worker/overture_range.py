@@ -54,10 +54,12 @@ class RangeDecision(SafeModel):
     excluded_footer_statistics: Literal['transient_structure_only'] | None = None
     unreviewed_footer_metadata: Literal['transient_ignore'] | None = None
     compact_projection: Literal['arrow_dictionary'] | None = None
+    resume_execution_id: UUID | None = None
 
     def review_payload(self):
         # Earlier decisions retain their exact signed payload and scope hash.
-        exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection')
+        exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection',
+                                       'resume_execution_id')
                    if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
 
@@ -87,6 +89,17 @@ class NativeRangeApproval:
                     or not self.owner._reusable(con,employee,self.connection,datetime.now(timezone.utc))):
                 raise WorkerError('authorization_scope')
 
+    def previous_decision(self, authorization_id):
+        from .collection_live import _verified_decision
+
+        with self.owner.service.connect() as con:
+            value, actor = _verified_decision(con,self.owner.service,DECISION_KIND,
+                                            authorization_id.removeprefix(PREFIX),DECISION_ACTION)
+        decision = RangeDecision.model_validate(value['execution'])
+        if decision.scope.synthetic or str(decision.owner_id) != actor:
+            raise WorkerError('authorization_scope')
+        return decision
+
 
 class OvertureRangeRegistry:
     def __init__(self, adapter):
@@ -107,10 +120,14 @@ class OvertureRangeProvider:
         self.verify_decision = verify_decision
         self.fixture_transport = fixture_transport
         self.scope = decision.scope
+        expanded_budget = decision.limits.profile == 'sg_overture_range_v2'
+        daily_ceiling = 72 if expanded_budget else 24
         if (decision.issued_at.utcoffset() is None or decision.valid_until.utcoffset() is None
                 or not timedelta(seconds=1) <= decision.valid_until-decision.issued_at <= timedelta(minutes=15)
                 or decision.worker_authority != service.authority_id or decision.target != app.database
-                or not decision.limits.max_requests <= decision.source_daily_requests <= 24
+                or not decision.limits.max_requests <= decision.source_daily_requests <= daily_ceiling
+                or expanded_budget and decision.compact_projection != 'arrow_dictionary'
+                or decision.resume_execution_id and not expanded_budget
                 or not 1024 <= decision.max_range_bytes <= min(decision.limits.max_bytes, 8*1024**2)
                 or decision.places_limits.max_records != decision.limits.max_records
                 or self.scope.synthetic != (fixture_transport is not None)
@@ -165,6 +182,7 @@ class OvertureRangeProvider:
             if scope.etag is None:
                 etag = transport.pinned_asset_etag(scope.official_url,scope.expected_size)
                 scope = scope.model_copy(update={'etag':etag})
+            campaign.load_group_checkpoint(scope.scope_hash)
             result = import_sg_controlled_ranges(self.app, transport, scope, limits=self.decision.places_limits)
             result['head_requests'] = int(self.scope.etag is None)
             result['network_requests'] += int(not self.scope.synthetic and self.scope.etag is None)
@@ -192,7 +210,9 @@ class OvertureRangeProvider:
         count = result['processed_records']
         campaign.result(result)
         context.service.commit_step(context.execution_id, context.token, 'places-result', {'observed_count':count}, count)
-        return ResultEnvelope('completed',count,synthetic=self.scope.synthetic)
+        if result.get('partial'):
+            campaign.save_group_checkpoint(scope.scope_hash, result['statistics']['completed_groups'])
+        return ResultEnvelope('partial' if result.get('partial') else 'completed',count,synthetic=self.scope.synthetic)
 
 
 def stage_range_review(service, app, decision, verify_decision, *, fixture_transport=None):
@@ -241,6 +261,10 @@ class WorkerRangeCampaign:
         self.excluded_footer_statistics = adapter.decision.excluded_footer_statistics
         self.unreviewed_footer_metadata = adapter.decision.unreviewed_footer_metadata
         self.compact_projection = adapter.decision.compact_projection
+        self.group_budgeting = adapter.decision.limits.profile == 'sg_overture_range_v2'
+        self.completed_group_prefix = []
+        self.expected_footer_sha256 = None
+        self.observed_footer_sha256 = None
         # The transport and RangeFile only use this one per-response bound.
         self.caps = SimpleNamespace(max_response_bytes=adapter.decision.max_range_bytes)
         self.check()
@@ -375,6 +399,9 @@ class WorkerRangeCampaign:
 
     def checkpoint_footer(self, observed):
         self.check()
+        if self.expected_footer_sha256 and observed != self.expected_footer_sha256:
+            raise TrialError('asset_changed')
+        self.observed_footer_sha256 = observed
         self._checkpoint('places-footer',{'sha256':observed})
 
     def checkpoint_etag(self, observed):
@@ -388,6 +415,68 @@ class WorkerRangeCampaign:
     def checkpoint_group_limit(self, observed):
         self.check()
         self._checkpoint('places-group-limit',observed)
+
+    def checkpoint_group_plan(self, observed):
+        self.check()
+        self._checkpoint('places-group-plan',observed)
+
+    def load_group_checkpoint(self, scope_sha256):
+        decision = self.adapter.decision
+        if decision.resume_execution_id is None:
+            return
+        previous_id = str(decision.resume_execution_id)
+        with self.context.service.store.connect() as con:
+            previous = con.execute('''SELECT authorization_id FROM worker_runs
+                WHERE id=? AND status='partial' AND external_pending=0 AND substr(authorization_id,1,?)=?''',
+                (previous_id,len(PREFIX),PREFIX)).fetchone()
+            steps = dict(con.execute('''SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=? AND step_key IN
+                ('places-group-continuation','places-transfer-metrics','places-result','places-etag','places-footer')''',
+                (previous_id,)))
+        if previous is None:
+            raise TrialError('needs_reconciliation')
+        if 'places-group-continuation' in steps:
+            checkpoint = json.loads(steps['places-group-continuation'])
+        else:
+            # The first V2 run can finish on the earlier Worker while this revision is installed.
+            required = {'places-transfer-metrics','places-result','places-etag','places-footer'}
+            if not required.issubset(steps) or not isinstance(self.adapter.verify_decision,NativeRangeApproval):
+                raise TrialError('needs_reconciliation')
+            signed = self.adapter.verify_decision.previous_decision(previous[0])
+            result = json.loads(steps['places-transfer-metrics'])
+            if signed.limits.profile != 'sg_overture_range_v2' or not result.get('partial'):
+                raise TrialError('needs_reconciliation')
+            scope = signed.scope.model_copy(update=json.loads(steps['places-etag']))
+            checkpoint = dict(scope_sha256=scope.scope_hash,permission_sha256=signed.permission_sha256,
+                              footer_sha256=json.loads(steps['places-footer'])['sha256'],
+                              groups=result['statistics']['completed_groups'])
+        if (checkpoint['scope_sha256'] != scope_sha256
+                or checkpoint['permission_sha256'] != decision.permission_sha256):
+            raise TrialError('asset_changed')
+        self.expected_footer_sha256 = checkpoint['footer_sha256']
+        self.completed_group_prefix = checkpoint['groups']
+
+    def save_group_checkpoint(self, scope_sha256, groups):
+        self._checkpoint('places-group-continuation',dict(scope_sha256=scope_sha256,
+            permission_sha256=self.adapter.decision.permission_sha256,footer_sha256=self.observed_footer_sha256,
+            groups=self.completed_group_prefix+groups))
+
+    def fits_group_budget(self, ranges):
+        self.check()
+        service = self.context.service
+        decision = self.adapter.decision
+        day = service.clock().astimezone(timezone.utc).date().isoformat()
+        with service.store.connect() as con:
+            used = con.execute("SELECT count(*) FROM provider_usage WHERE provider='overture' AND substr(created_at,1,10)=?",
+                               (day,)).fetchone()[0]
+            calls = self._calls(con)
+        if len(ranges)+used > decision.source_daily_requests or len(ranges)+len(calls) > decision.limits.max_requests:
+            return 'request_limit'
+        if sum(end-start for start,end in ranges)+sum(call['credit'] for call in calls)>decision.limits.max_bytes:
+            return 'byte_limit'
+        # Preserve at least the metered interval and some time for the final commit.
+        if service.clock()+timedelta(seconds=2*len(ranges)+30)>=decision.valid_until:
+            return 'request_limit'
+        return None
 
     def result(self, result):
         self._checkpoint('places-transfer-metrics',result)

@@ -690,6 +690,46 @@
       "needs_reconciliation": false
     }
   },
+  "r13_range_budget_and_owned_website": {
+    "singapore_closeout": "BLOCKED",
+    "acra_queue_readback": {"state": "waiting_budget", "utc_day": "2026-12-06", "used_requests": 28, "daily_requests": 30, "pending_shards": 17, "next_shard": "K", "background_enabled": true, "daily_schedule_enabled": false, "windows_login_startup_enabled": false, "cross_utc_actual_restart_observed": false, "shards_by_state": {"failed": 4, "previously_committed": 1, "partial": 2, "blocked": 2, "closed_unresolved": 1, "queued": 17}},
+    "bca": {"owner_approved": true, "requests_settled": 1, "http_status": 200, "entity_bytes": 570, "response_fingerprint_recorded": true, "run_status": "failed", "usage_status": "format_error", "rejection_stage": "projection", "rejection_code": "bca_response_fields", "exact_projection_cause": "UNKNOWN", "external_pending": false, "cost_microusd": 0, "projected_records_admitted": 0, "business_rows_written": 0, "diagnostics_isolated_regression_passed": 20},
+    "product_evidence": {"negation_and_generic_term_isolated_regression_passed": true, "affected_suite_passed": 93, "live_candidate_rescore_verified": false},
+    "overture": {
+      "owner_approved": true,
+      "run_request_cap": 48,
+      "utc_daily_request_cap": 72,
+      "historical_utc_requests_retained": 24,
+      "requests_settled": 29,
+      "utc_requests_occupied_at_snapshot": 53,
+      "entity_bytes_received": 3023650,
+      "decoded_resource_cap_mib": 64,
+      "regional_row_groups_planned": 10,
+      "preclip_source_rows_planned": 221838,
+      "planned_data_ranges_without_metadata": 190,
+      "planned_data_entity_bytes_without_metadata": 17322680,
+      "failed_row_group": 162,
+      "failed_group_rows": 26835,
+      "failed_group_projected_chunks": 19,
+      "failed_group_estimated_decode_bytes": 90762708,
+      "remaining_decode_bytes": 59690893,
+      "outcome": "row_group_too_large",
+      "new_places": 0,
+      "external_pending": false,
+      "raw_ranges_retained": false,
+      "isolated_regression_passed": 56,
+      "group_resume_isolated_without_duplicate_data_ranges": true,
+      "group_resume_live_verified": false
+    },
+    "owned_website": {
+      "initial_execution": {"owner_approved": true, "settled_requests": 3, "outcome": "handler_failed", "response_raw_retained": false},
+      "retest": {"owner_approved": true, "settled_requests": 3, "outcome": "completed", "technical_field_observations": 10, "field_types": ["business_role", "company_name", "description", "products", "website"], "reopened_in_new_process": true},
+      "cost_microusd": 0,
+      "business_fact_rows_written": 0,
+      "third_party_website_verified": false,
+      "native_windows_restart_verified": false
+    }
+  },
   "r9_workbench_readback": {
     "startup_profile": "DEV_LOCAL_NORMAL",
     "same_owner": true,
