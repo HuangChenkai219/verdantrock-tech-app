@@ -358,6 +358,7 @@ def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatc
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
     import dev_acra_automation as host
+    import dev_acra_wide_review as native
 
     class TickOnce:
         def __init__(self):
@@ -403,7 +404,58 @@ def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatc
     monkeypatch.setattr(host, 'existing_dev_window', lambda *_: open_window)
     monkeypatch.setattr(host, 'validate_local', lambda _: 'connection')
     monkeypatch.setattr(host, 'background_enabled', lambda *_: background)
+    monkeypatch.setattr(host, 'wide_background_enabled', lambda *_: False)
+    monkeypatch.setattr(native, 'wide_campaign_tick', lambda *_, **__: None)
     monkeypatch.setattr(host, 'scheduled_tick', tick)
 
     assert host.window_scheduler('directory', 'connection', lambda: 42) == 42
     assert decisions == [True, False, True]
+
+
+def test_wide_background_does_not_enable_daily_dispatch(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+    import dev_acra_wide_review as native
+
+    class DesktopClose:
+        ticks = iter([False, True])
+        stopped = False
+
+        def wait(self, interval):
+            return next(self.ticks) if interval == 5 else False
+
+        def is_set(self):
+            return self.stopped
+
+        def set(self):
+            self.stopped = True
+
+    calls = []
+    background = [True]
+
+    def wide_tick(*args, allow_dispatch, **kwargs):
+        calls.append(('wide', allow_dispatch()))
+        background[0] = False
+        calls.append(('wide_after_disable', allow_dispatch()))
+
+    class InlineThread:
+        def __init__(self, *, target, name):
+            self.start = target
+
+        def join(self):
+            pass
+
+    monkeypatch.setattr(host, 'Event', DesktopClose)
+    monkeypatch.setattr(host, 'Thread', InlineThread)
+    monkeypatch.setattr(host, 'check_artifact', lambda: 'artifact')
+    monkeypatch.setattr(host, 'artifact_path', lambda artifact: artifact)
+    monkeypatch.setattr(host, 'existing_dev_window', lambda *_: False)
+    monkeypatch.setattr(host, 'validate_local', lambda _: 'connection')
+    monkeypatch.setattr(host, 'background_enabled', lambda *_: False)
+    monkeypatch.setattr(host, 'wide_background_enabled', lambda *_: background[0])
+    monkeypatch.setattr(native, 'wide_campaign_tick', wide_tick)
+    monkeypatch.setattr(host, 'scheduled_tick', lambda *_, allow_dispatch, **__: calls.append(('daily', allow_dispatch())))
+
+    assert host.window_scheduler('directory', 'connection', lambda: 42) == 42
+    assert calls == [('wide', True), ('wide_after_disable', False), ('daily', False)]

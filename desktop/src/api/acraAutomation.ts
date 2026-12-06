@@ -25,7 +25,7 @@ type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:numb
   | ({operation:"acra_standing_manual"; shards:string[]; records:number}&QuerySelection)
   | ({operation:"acra_identity_lookup"; uen?:string; legal_name?:string}&IndustryQuery)
   | {operation:"acra_wide_measurement"; shard:string}
-  | {operation:"acra_wide_campaign"; action:"review"|"revoke"}
+  | {operation:"acra_wide_campaign"; action:"review"|"revoke"|"background_enable"|"background_disable"}
   | ({operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; times:string[]; timezone:string;
       missed:"skip"|"coalesce"; background?:boolean}&QuerySelection)
   | {operation:"windows_login_startup"; enabled:boolean}

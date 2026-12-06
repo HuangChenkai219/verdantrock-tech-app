@@ -113,10 +113,12 @@ def received(observed):
     return e,store,store.list()['items'][0]['id']
 
 
-def test_fusion_targeted_read_keeps_old_review_and_rechecks_rights(received):
+def test_fusion_targeted_read_keeps_old_review_and_rechecks_rights(received, monkeypatch):
     from pathlib import Path
-    from verdantrock_leads.api.fusion_routes import candidate_observations
+    from verdantrock_leads.api import fusion_routes
 
+    monkeypatch.setattr(fusion_routes, 'REGISTRY_OBSERVATION_CAP', 5)
+    candidate_observations = fusion_routes.candidate_observations
     e, store, case = received
     config = Path(__file__).resolve().parents[1] / 'config'
     receipt = store.receipt(e['run']['execution_id'])
@@ -127,13 +129,43 @@ def test_fusion_targeted_read_keeps_old_review_and_rechecks_rights(received):
     fields = store.detail(case)['fields']
     later = dict(receipt, received_at=(e['now'][0] + timedelta(seconds=1)).isoformat(timespec='microseconds'))
     with store.connect(write=True) as con:
-        for number in range(201):
+        for number in range(6):
             store._stage(con, later, dict(fields, uen=f'2027{number:05d}A'))
     assert case not in {row.case_id for row in candidate_observations(store, config)[0]}
     rows, partial = candidate_observations(store, config, enterprise_ids={original.enterprise_id})
     assert not partial and rows == [original] and rows[0].review_revision == review['revision']
     revisions.clear()
     assert not candidate_observations(store, config, enterprise_ids={original.enterprise_id})[0]
+
+
+def test_fusion_search_pages_the_current_registration_batch_without_admitting_candidates(received):
+    from pathlib import Path
+    from verdantrock_leads.api.fusion_routes import candidate_observations
+    from verdantrock_leads.lead_collection.fusion import FusionQuery, FusionService
+    from verdantrock_leads.lead_collection.fusion_scoring import ScoringRules
+
+    e, store, case = received
+    config = Path(__file__).resolve().parents[1] / 'config'
+    receipt = store.receipt(e['run']['execution_id'])
+    rights = {receipt['rights_grant_revision']}
+    store.admitted_revisions = lambda: set(rights)
+    fields = store.detail(case)['fields']
+    later = dict(receipt, received_at=(e['now'][0] + timedelta(seconds=1)).isoformat(timespec='microseconds'))
+    with store.connect(write=True) as connection:
+        for index in range(1695):
+            store._stage(connection, later, dict(fields, uen=f'2027{index:05d}A', entity_name=f'Fixture {index:04d}'))
+    service = FusionService(registry=lambda: candidate_observations(store, config),
+        maps=lambda: ((), False), rules=ScoringRules(), clock=lambda: e['now'][0] + timedelta(seconds=1))
+    tail = service.query(FusionQuery(offset=1600, limit=100))
+    assert tail['total'] == 1696 and not tail['partial'] and tail['next_offset'] is None
+    assert len(tail['items']) == 96
+    found = service.query(FusionQuery(text=fields['entity_name'], industry='23951'))
+    [original] = found['items']
+    assert original['candidate_id'] == case
+    assert original['status'] == 'single_source' and not original['can_admit']
+    assert not service.source(original['enterprise_id'])['commercial_relevance']
+    rights.clear()
+    assert service.query(FusionQuery())['items'] == []
 
 
 def test_candidate_triage_searches_before_paging_and_uses_authorized_industry_sides(received):

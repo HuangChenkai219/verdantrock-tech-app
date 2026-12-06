@@ -1,5 +1,7 @@
 """Open the persistent, synthetic-only Windows development workspace."""
 import argparse
+import ctypes
+from ctypes import wintypes
 from functools import partial
 import hashlib
 import http.client
@@ -9,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -146,6 +149,30 @@ def verify_api(directory, profile):
     return run['run_id']
 
 
+def main_window_open(pid):
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user32.EnumWindows.argtypes = [callback, wintypes.LPARAM]
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    found = False
+
+    @callback
+    def inspect(hwnd, _):
+        nonlocal found
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(hwnd):
+            title = ctypes.create_unicode_buffer(256)
+            user32.GetWindowTextW(hwnd, title, len(title))
+            found = title.value == MAIN_WINDOW
+        return not found
+
+    user32.EnumWindows(inspect, 0)
+    return found
+
+
 def existing_dev_window(directory, executable=EXE):
     import psutil
 
@@ -154,7 +181,8 @@ def existing_dev_window(directory, executable=EXE):
     for process in psutil.process_iter(['exe']):
         try:
             exe = process.info['exe']
-            if exe and Path(exe) == executable and process.environ().get('VERDANTROCK_D13_CONFIG') == config:
+            if (exe and Path(exe) == executable and process.environ().get('VERDANTROCK_D13_CONFIG') == config
+                    and main_window_open(process.pid)):
                 existing.append(process)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
@@ -163,7 +191,7 @@ def existing_dev_window(directory, executable=EXE):
     return existing[0] if existing else None
 
 
-def show_window(directory, executable=EXE, *, safe_start=False, rights_enabled=True):
+def show_window(directory, executable=EXE, *, safe_start=False, rights_enabled=True, follow_window=False):
     process = existing_dev_window(directory, executable)
     if process:
         if safe_start:
@@ -186,7 +214,12 @@ def show_window(directory, executable=EXE, *, safe_start=False, rights_enabled=T
     child = subprocess.Popen([str(executable)], cwd=ROOT / 'desktop', env=environment,
                              creationflags=subprocess.CREATE_NO_WINDOW)
     wait_for_window(child, expected_title=MAIN_WINDOW)
-    if safe_start and child.wait() != 0:
+    if follow_window:
+        while child.poll() is None and main_window_open(child.pid):
+            time.sleep(.25)
+        if child.returncode not in (None, 0):
+            raise LaunchError('dev_local_desktop_failed')
+    elif safe_start and child.wait() != 0:
         raise LaunchError('dev_local_safe_start_desktop_failed')
     return child.pid
 
@@ -208,20 +241,22 @@ def start_owner_workspace(directory, owner):
 
 
 def reopen_acra_background(executable):
-    from dev_acra_automation import background_enabled
+    from dev_acra_automation import background_enabled, wide_background_enabled
     from dev_acra_c_readiness import safe_listener
 
     directory=local_workspace(create=False)
-    if existing_dev_window(directory,executable):
-        raise LaunchError('dev_local_safe_start_window_already_open')
-    connection=validate_local(directory)
-    listener=safe_listener(connection['port'])
-    health=get_local_api(connection['port'],'/v1/health')['data']
-    if (listener[2]!='DEV_LOCAL_NORMAL' or health['startup_profile']!=listener[2]
-            or health['worker_state']!='WORKER_DISABLED' or health.get('acra_scheduler_host') is not True
-            or not background_enabled(directory,connection) or listener!=safe_listener(connection['port'])):
-        raise LaunchError('acra_background_host_unverified')
-    show_window(directory,executable,safe_start=True)
+    with workspaces.file_lock(directory/'windows-dev-reopen.lock'):
+        if existing_dev_window(directory,executable):
+            raise LaunchError('dev_local_safe_start_window_already_open')
+        connection=validate_local(directory)
+        listener=safe_listener(connection['port'])
+        health=get_local_api(connection['port'],'/v1/health')['data']
+        if (listener[2]!='DEV_LOCAL_NORMAL' or health['startup_profile']!=listener[2]
+                or health['worker_state']!='WORKER_DISABLED' or health.get('acra_scheduler_host') is not True
+                or not (wide_background_enabled(directory,connection) or background_enabled(directory,connection))
+                or listener!=safe_listener(connection['port'])):
+            raise LaunchError('acra_background_host_unverified')
+        show_window(directory,executable,safe_start=True,follow_window=True)
 
 
 def main():
@@ -246,7 +281,8 @@ def main():
                 directory = local_workspace(create=False)
                 if existing_dev_window(directory, executable):
                     raise LaunchError('dev_local_safe_start_window_already_open')
-                launch = None if args.prepare_only else partial(show_window, directory, executable, safe_start=True)
+                launch = None if args.prepare_only else partial(show_window, directory, executable,
+                                                                 safe_start=True, follow_window=args.normal)
                 if launch and args.acra_review_ui_fixture:
                     launch = partial(launch, rights_enabled=False)
                 connection = validate_local(directory)

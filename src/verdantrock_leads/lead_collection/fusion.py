@@ -18,7 +18,8 @@ from .fusion_scoring import assess
 Mode = Literal['map_first','registry_first']
 MatchStatus = Literal['single_source','pending_match','consistent','conflict','unconfirmed']
 LocationPrecision = Literal['verified_location','source_coordinates','estimated','registered_address','unknown']
-OBSERVATION_CAP = 200
+REGISTRY_OBSERVATION_CAP = 5_000
+PLACE_OBSERVATION_CAP = 200
 REGISTRY_ATTRIBUTION = 'Accounting and Corporate Regulatory Authority (ACRA) via data.gov.sg'
 
 
@@ -156,7 +157,7 @@ def _relationship_support(record, reg, place, now):
 
 
 def _visible_match(registration, place):
-    item = pair(registration.view(),place)
+    item = pair(registration,place)
     if item is None:
         return None
     conflict = bool(item['conflict_fields'])
@@ -201,8 +202,8 @@ class FusionService:
         else:
             page, registry_partial = self.registry()
             page = tuple(page)
-            registry_partial = registry_partial or len(page)>OBSERVATION_CAP
-            registrations = page[:OBSERVATION_CAP]
+            registry_partial = registry_partial or len(page)>REGISTRY_OBSERVATION_CAP
+            registrations = page[:REGISTRY_OBSERVATION_CAP]
             if self.registry_lookup is not None:
                 case_ids = {link['candidate_id'] for link in links if link['status']=='confirmed'}
                 case_ids.difference_update(row.case_id for row in registrations)
@@ -212,7 +213,7 @@ class FusionService:
         locations = tuple(locations)
         regs = {r.case_id:r for r in registrations
                 if valid_uen(r.uen) and r.uen == r.uen.upper() and r.observed_at <= now < r.expires_at}
-        maps = {p.id:p for raw in locations[:OBSERVATION_CAP] if (p:=permitted_place(raw)) is not None}
+        maps = {p.id:p for raw in locations[:PLACE_OBSERVATION_CAP] if (p:=permitted_place(raw)) is not None}
         by_enterprise = defaultdict(list)
         for reg in regs.values():
             by_enterprise[reg.enterprise_id].append(reg)
@@ -231,7 +232,8 @@ class FusionService:
                 continue
             observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
             reg = observations[0]
-            suggestions = [x for place in maps.values() if (x:=_visible_match(reg,place)) is not None]
+            registry_view = reg.view() if maps else None
+            suggestions = [x for place in maps.values() if (x:=_visible_match(registry_view,place)) is not None]
             suggestions.sort(key=lambda x:(x['level']=='conflict',-x['scores']['candidate'],x['place_id']))
             if (place := maps.get(map_detail)) is not None and place.synthetic==reg.synthetic:
                 if suggestion := next((x for x in suggestions if x['place_id']==map_detail),None):
@@ -280,7 +282,7 @@ class FusionService:
             detail=next(row for row in rows if row['id']==map_detail)
             registry_suggestions.sort(key=lambda entry:(entry[1]['level']=='conflict',-entry[0],entry[1]['candidate_id']))
             detail['registry_suggestions']=[value for _,value in registry_suggestions[:20]]
-        partial = registry_partial or map_partial or max(len(registrations),len(locations)) > OBSERVATION_CAP
+        partial = registry_partial or map_partial or len(locations) > PLACE_OBSERVATION_CAP
         providers = dict(registry='available' if regs else 'no_current_observations',
                          map='unavailable' if map_unavailable else 'available' if maps else 'no_current_authorized_places',
                          website='available' if any(row['website'] for row in rows) else 'no_current_verified_site')

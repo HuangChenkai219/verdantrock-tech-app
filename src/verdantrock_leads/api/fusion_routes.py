@@ -13,7 +13,7 @@ from ..b2b_sources.acra.isolated_candidates import CandidateError
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import LeadQuery
 from ..lead_collection.errors import LeadError, safe_boundary
-from ..lead_collection.fusion import OBSERVATION_CAP, FusionQuery, FusionService, LocationPrecision, MatchStatus, Mode, RegistryObservation
+from ..lead_collection.fusion import REGISTRY_OBSERVATION_CAP, FusionQuery, FusionService, LocationPrecision, MatchStatus, Mode, RegistryObservation
 from ..lead_collection.fusion_scoring import load_rules
 from .auth import ApiError
 from .contracts import Envelope
@@ -42,7 +42,7 @@ def candidate_observations(store, config_dir, *, enterprise_ids=(), case_ids=())
         return (), False
     catalog = {row.shard:row.dataset_id for row in load_catalog(config_dir).datasets}
     result = []
-    rows, partial = store.fusion_observations(limit=None if enterprise_ids or case_ids else OBSERVATION_CAP,
+    rows, partial = store.fusion_observations(limit=None if enterprise_ids or case_ids else REGISTRY_OBSERVATION_CAP,
         enterprise_ids=enterprise_ids,case_ids=case_ids)
     for item in rows:
         fields = item['fields']

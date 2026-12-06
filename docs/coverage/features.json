@@ -1953,7 +1953,8 @@
         "desktop/src/pages/settings/AcraAutomationSettings.tsx",
         "src/verdantrock_leads/worker/acra_automation_schedule.py",
         "src/verdantrock_leads/worker/acra_identity_lookup.py",
-        "src/verdantrock_leads/response_diagnostics.py"
+        "src/verdantrock_leads/response_diagnostics.py",
+        "src/verdantrock_leads/worker/acra_wide_background.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -1986,6 +1987,11 @@
         {
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_product_delivery/scheduler_legacy_utc_occurrence_identity_verified",
+          "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r12_continuity/same_host_after_window_reopened",
           "value": true
         }
       ],
@@ -3847,7 +3853,8 @@
         "src/verdantrock_leads/worker/acra_automation_schedule.py",
         "src/verdantrock_leads/worker/acra_reconciliation.py",
         "src/verdantrock_leads/worker/acra_standing.py",
-        "src/verdantrock_leads/worker/acra_wide_campaign.py"
+        "src/verdantrock_leads/worker/acra_wide_campaign.py",
+        "src/verdantrock_leads/worker/acra_wide_background.py"
       ],
       "apis": [
         "GET /v1/acra-batches/catalog",
@@ -3922,6 +3929,11 @@
         {
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_r11_resume/existing_campaign_reused",
+          "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r12_continuity/same_campaign_and_ledger_through_window_restart",
           "value": true
         }
       ],
@@ -4152,6 +4164,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_overture_footer_structure_review/owner_decision_recorded",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r12_continuity/overture_live/schema_validation_passed",
+          "value": true
         }
       ],
       "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程。首次真实接收已保守终结并保留 UNKNOWN。独立复测的 10 次请求已结算，完整页脚指纹已留存，Schema 验证后续仍待解决，真实地点未入库。 第三次真实接收在最后页脚分段收到 HTTP 前断连，保守终结并保留 UNKNOWN 原预留及原诊断。 已对获准相邻列按单次接收上限拆分并验证计量。真实地点仍待验收。 原生新决策允许内存接收页脚结构，真实运行随后被未经审阅的元数据门禁阻断。本轮新增地点为零。",
@@ -4245,7 +4262,8 @@
         "docs/acceptance/oss/OSS-01.5-01_OFFICIAL_REGISTRY_SOURCE_AUDIT.md"
       ],
       "backend": [
-        "src/verdantrock_leads/b2b_sources/catalog.py"
+        "src/verdantrock_leads/b2b_sources/catalog.py",
+        "src/verdantrock_leads/lead_collection/sg_bca.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -4261,6 +4279,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_batch_architecture/bca_request_budget",
           "value": 0
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r12_continuity/bca_query_contract_isolated_regression_passed",
+          "value": 8
         }
       ],
       "issue": "D5四来源配置卡不等于b2b供应商catalog评分/预检API；完整能力继续登记缺口。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 新加坡 BCA 承包商目录进入只读批准前审阅，零调用预算。",
@@ -8445,6 +8468,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_wide_b_candidate_commit/persisted_readback/native_workbench_after_restart_and_refresh",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r12_continuity/fusion_visible_items",
+          "value": 1698
         }
       ],
       "issue": "从地图场所核实一项真实 Owner 企业关联，回执可查。官网字段只读投影开始核对独立的审计权利。真实官网采集及正式去向仍需适用权利。 批量导入后按企业身份读取来源及已确认关系，重启后原正式线索和客户仍可读。",
@@ -20508,23 +20536,35 @@
       "signature": "4fd44825d055526fa8e1f1c21966eb1a3fdc0bd5af6917508afa42da868e22d0",
       "note": "统一采集设置装配批次面板。"
     },
-    "desktop:173fc559c8ae7997fc23:1": {
-      "feature": "ACRA-BATCH",
-      "status": "wired",
-      "signature": "173fc559c8ae7997fc2336fd863b8bd5c576b70b2d920e4d4864d696548dca44",
-      "note": "原生审阅入口，必须取得实际签发决策。"
-    },
-    "desktop:16ead8df4aa96648e02c:1": {
-      "feature": "ACRA-BATCH",
-      "status": "wired",
-      "signature": "16ead8df4aa96648e02c76a41ec4fc2c3a5e492d8a082ed59a7846f7a0b52481",
-      "note": "单独撤销队列执行权，保留历史回执。"
-    },
     "desktop:121dd432a9403d2d4b8c:1": {
       "feature": "ACRA-BATCH",
       "status": "wired",
       "signature": "121dd432a9403d2d4b8c81b84073c6803bf6c7ce6b133edd7bfc771b9fb09e9b",
       "note": "刷新合同、实际预算和分片执行状态。"
+    },
+    "desktop:071622f7b3387e87fa28:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "071622f7b3387e87fa2882bc3e824ae5da03d2edebe1a9ba597ac01245d2efa1",
+      "note": "Existing campaign owner review."
+    },
+    "desktop:34289403cb9ccab2a3ac:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "34289403cb9ccab2a3ac06412aa77198b2e78779a891312184c4096d9436b3e3",
+      "note": "Existing revocation preserves queue and request history."
+    },
+    "desktop:fd2f875b35831d227975:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "fd2f875b35831d227975822bb8c617527fdd700b34412367ac8aefc833593ce8",
+      "note": "Native Owner confirmation for background continuation of this campaign only."
+    },
+    "desktop:f87e948ac8fdae49f230:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "f87e948ac8fdae49f2308e8a213dd0d58fb4767db23415fc53d6e221ae09856a",
+      "note": "Native per-shard review of a new execution within the existing budget."
     }
   },
   "apis": {
@@ -24604,7 +24644,7 @@
         "SOURCE-ACRA-CSV",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "f809c6d4ca8002dd64835fd7a8e2e39521d261c7cc38982cfbd1e482ddabf783",
+      "signature": "0519dc6ebd3acd2e5721baf2eb9ae6ad1f2c64b0721a31bf0992970d89877a07",
       "note": "D22逐文件复核：register one closed Owner command"
     },
     "desktop/src-tauri/capabilities/main.json": {
@@ -26468,7 +26508,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "af7b3c81dc10bf0c7454007cb655bdfe187242c4dea161c05d0549b8279c9028",
+      "signature": "55a8ac8e46be46219d156892e6c290c58eda4f4c43302e0941ea622ba278db7b",
       "note": "Closed identity IPC with bounded private stdin and limited response."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
@@ -28074,7 +28114,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "c145064e87d632a05e36daaf52226e04a1ad57917c30effd81c9e78e174654d8",
+      "signature": "435014eb271e54cf4fe30af4bbb9a32707ce46488d67fd038e7b75eab4adbe51",
       "note": "Unflagged startup is SAFE_START; normal development Worker requires explicit opt-in."
     },
     "config/windows_dev.json": {
@@ -28082,7 +28122,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "36ce8d234a4dd96608a0b6a2a761394af0ad77f887ac5f695701b21a63f5e100",
+      "signature": "3e19e058914d999be071af01a01ca39c0f574225d9130d09c026c4e98072b5e7",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -28695,7 +28735,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "d410689ba3e9ffd76382ae9e2ab611e229389b64611f38bd5a32a12c3e7debc3",
+      "signature": "2e7241755c8271038185208302f6034552ac19fc685d2de4336e4c0f336f314f",
       "note": "Owner-only candidate surface resolves the audited sidecar seal."
     },
     "src/verdantrock_leads/b2b_sources/acra/candidate_preflight.py": {
@@ -28772,7 +28812,7 @@
         "SOURCE-ACRA"
       ],
       "note": "Pass a bounded exact selection into the existing parent-window Owner host.",
-      "signature": "4e71e3223aef42575a0a3a5b14778aa065a8e9a58c8c98eacd144e82818c8829"
+      "signature": "0f8995049b8e8f544c727f2582fc23a958512347b190c00d3ce56a7337509b3c"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -28852,7 +28892,7 @@
         "WORKER-AUTHORITY",
         "SOURCE-ACRA"
       ],
-      "signature": "943fdac281fe12fa7594668169311eabfb04011589c535328370bfc680804100",
+      "signature": "d429273ae1615bb56c83d90318951214161bf4f58ae01dc2f0019eca561cce60",
       "note": "Add the typed local exact lookup operation."
     },
     "desktop/src/pages/settings/AcraAutomationSettings.tsx": {
@@ -28862,7 +28902,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "ca7f58b100e5face921c32080455124db765f129a231b5e887c94c89215129e7",
+      "signature": "26be1b0ae2713699584a4746e5d468a91e53f412b6ef1a2b85360de165e61bad",
       "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
@@ -28872,7 +28912,7 @@
         "COLLECT-STANDING-DELEGATION",
         "WORKER-RUNTIME"
       ],
-      "signature": "c05794e4b78cd6847801c04b892b3eba01a752ac2365e730035bd8a1d4518d3e",
+      "signature": "de062e910681dd009dcdc2f6ffa32508af94b8086fb8b6d1290a7355d10800f2",
       "note": "Append approved exact query combinations and preserve scheduler consent."
     },
     "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": {
@@ -28972,7 +29012,7 @@
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "58cad9ca653e417a1f1516781e95c309b554b893c04cc89b0a8d4f355c3d8a65",
+      "signature": "5fcb93d64c5ce140dc58b06104adc390a640e6b465309c5f11b338ff9963a095",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/enrichment/fusion.py": {
@@ -28997,7 +29037,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "89644afca8edb5e7f2ae236cba00445a347731f04da4d24dbe4144635b5bba97",
+      "signature": "b8b20d3e6705b0afef6f72e994c57090590fe457155ce2d58d201d8b27480910",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -29105,7 +29145,7 @@
         "MAP-DISPLAY",
         "OVERTURE-ADMISSION"
       ],
-      "signature": "a8595f91c6802b465bce064b86ba04da0ea29995247b7b75c7eef206cbc7c4c7",
+      "signature": "78e2d3c8c9e9a20bf10b85849dde3284c5e638f53e421f3eab77118fe9727a1f",
       "note": "Regional controlled ranges, required nested leaves, exact regional geometry clip and separate byte metrics."
     },
     "scripts/dev_acra_identity.py": {
@@ -29146,7 +29186,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "5f78f2411186ab78d62ce9b9a7aaa6bd42795091c9fa7dcee526786e575ecc06"
+      "signature": "f3206ad337e014c0b9b8e54dafe3ae17219c95d18191bcae178d5c185908210a"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
@@ -29169,7 +29209,7 @@
         "SOURCE-OVERTURE"
       ],
       "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "96a53aeb362cc961676354ad0d12718d39e09f6c51d41923478188fcc88fbf88"
+      "signature": "670b629d06cabb6b7d8e90756c0d954c32e2f6d97ad3a9f19bf9b237635aed17"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -29178,7 +29218,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "Authoritative bounded B measurement and request-free directed close.",
-      "signature": "0c12fa0078c51cbf0d734da32a8c55c237a1994e07037e42317c256b61b90b78"
+      "signature": "ebc611bc5d75b1b55b38b20daf007169946fbed9361eb4fee815decc7f08c76e"
     },
     "src/verdantrock_leads/api/owner_workbench.py": {
       "features": [
@@ -29201,7 +29241,7 @@
         "SOURCE-ACRA",
         "WORKER-AUTHORITY"
       ],
-      "signature": "eb75fe58415f09ffd43327873bf0558e86be5fa4e3244156c30cc8578eabba8a",
+      "signature": "cef73e3e4e88081f6b0aa77f7895156ea56b2204760735faabfde364b41f034f",
       "note": "已核对来源授权、Worker与实际装配边界。"
     },
     "src/verdantrock_leads/worker/sg_website.py": {
@@ -29212,6 +29252,21 @@
       ],
       "signature": "849c642ac78ed9adea67c19903274bc59c82b59738101eeb6f0467f5ae7b8e60",
       "note": "已核对来源授权、Worker与实际装配边界。"
+    },
+    "src/verdantrock_leads/lead_collection/sg_bca.py": {
+      "features": [
+        "SOURCE-CATALOG"
+      ],
+      "signature": "5cf305679782fd99131e92555f1f137a909efc196ade6f3a18e040abdc81bb2d",
+      "note": "Bounded BCA UEN query and response projection, isolated only. Source admission remains disabled."
+    },
+    "src/verdantrock_leads/worker/acra_wide_background.py": {
+      "features": [
+        "ACRA-BATCH",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "b12ad4a18d2dfe7a19ea3e821b2a61edb25f73ad9ac409c75145b7c3d27b4aa1",
+      "note": "Signed Owner decision enables windowless continuation only for the current campaign."
     }
   },
   "requirements": {
@@ -29460,7 +29515,7 @@
         "WORKSPACE-DEVELOPMENT",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "de3ad07f986a6f84e58dd09764146fa83d9a049b5e2f79759f5e08be21c328c8",
+      "signature": "c6cd29c736bfe53e8b81027616c8d754550462351fa68a0dbf6271ac6323cedf",
       "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
@@ -33315,14 +33370,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "c0706286c7da944557a6262789f8928de79131236823b91f526330193b2124e9",
+      "signature": "410fa0e3758ea5a9deaf8166f2160d3326aef43933ffa15acbc3a3944db0f237",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "53aace7d781c20859b538ba62980c8961639191bf79ba59b786eb9d98a5a13ad",
+      "signature": "65d2516f09b9ea4197ba0646fd3aa381027d6011bde9e9583c056a4e6843d354",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

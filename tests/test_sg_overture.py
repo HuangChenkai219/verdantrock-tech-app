@@ -74,7 +74,7 @@ def service(stores):
 
 
 def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False,
-                  transient_footer_review=False):
+                  transient_footer_review=False, ignore_unreviewed_metadata=False):
     from verdantrock_leads.lead_collection.contracts import fingerprint
     from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
     from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
@@ -96,7 +96,8 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
         limits=OvertureRangeLimits(max_requests=24,max_bytes=256*1024,max_records=20),
         places_limits=PlacesLimits(max_records=20),source_daily_requests=24,max_range_bytes=128*1024,
         allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=30),
-        **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}))
+        **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}),
+        **({'unreviewed_footer_metadata':'transient_ignore'} if ignore_unreviewed_metadata else {}))
 
     def verify_fixture(value):
         if value != decision:
@@ -263,7 +264,8 @@ def test_formal_worker_records_actual_range_before_persisting_isolated_projectio
     assert Worker(worker).run_once(execution_id=execution) is False
 
 
-def test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_values(stores):
+@pytest.mark.parametrize('ignore_unreviewed_metadata', [False, True])
+def test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_values(stores, ignore_unreviewed_metadata):
     from verdantrock_leads.worker.runtime import Worker
 
     row = place()
@@ -271,12 +273,16 @@ def test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_value
     row['addresses'][0]['unapproved'] = 'EXCLUDED_NESTED_VALUE'
     row['sources'][0].update(dataset='Krick', record_id='EXCLUDED_SOURCE_RECORD_ID')
     geo = {'primary_column': 'geometry', 'columns': {'geometry': {'encoding': 'WKB'}}}
-    table = pa.Table.from_pylist([row]).replace_schema_metadata({b'geo':json.dumps(geo).encode()})
+    metadata = {b'geo':json.dumps(geo).encode()}
+    if ignore_unreviewed_metadata:
+        metadata[b'EXCLUDED_METADATA_KEY'] = b'EXCLUDED_METADATA_VALUE'
+    table = pa.Table.from_pylist([row]).replace_schema_metadata(metadata)
     sink = pa.BufferOutputStream()
     pq.write_table(table, sink, write_statistics=True, compression='NONE')
     body = sink.getvalue().to_pybytes()
     sender = RangeSender(body)
-    worker, execution, app = formal_worker(stores, sender, len(body), regional=True, transient_footer_review=True)
+    worker, execution, app = formal_worker(stores, sender, len(body), regional=True, transient_footer_review=True,
+        ignore_unreviewed_metadata=ignore_unreviewed_metadata)
 
     assert Worker(worker).run_once(execution_id=execution)
     assert worker.run(execution)['status'] == 'completed'
@@ -288,6 +294,7 @@ def test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_value
     assert 'excluded_statistics' not in structure
     assert structure['excluded_column_chunks'] == 3
     assert structure['excluded_statistics_policy'] == 'transient_structure_only'
+    assert structure.get('unreviewed_metadata_entries', 0) == int(ignore_unreviewed_metadata)
     assert all('EXCLUDED_' not in persisted for persisted in (str(steps), record.model_dump_json()))
     metadata = pq.ParquetFile(io.BytesIO(body)).metadata.row_group(0)
     excluded_paths = {'emails.list.element', 'addresses.list.element.unapproved', 'sources.list.element.record_id'}
@@ -321,7 +328,7 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
     if failure == 'invalid_geo':
         metadata[b'geo'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
     if failure == 'unreviewed_metadata':
-        metadata[b'unreviewed'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
+        metadata[b'RESTRICTED_METADATA_KEY'] = b'RESTRICTED_DIAGNOSTIC_FIXTURE'
     if failure == 'excluded_statistics':
         row['emails'] = ['RESTRICTED_DIAGNOSTIC_FIXTURE']
     table = pa.Table.from_pylist([row]).replace_schema_metadata(metadata)
@@ -334,7 +341,8 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
         footer_size = struct.unpack('<I', body[-8:-4])[0]
         body = body[:-8-footer_size] + b'\xff' * footer_size + body[-8:]
     sender = RangeSender(body)
-    worker, execution, app = formal_worker(stores, sender, len(body), regional=True)
+    worker, execution, app = formal_worker(stores, sender, len(body), regional=True,
+        transient_footer_review=failure == 'unreviewed_metadata')
 
     assert Worker(worker).run_once(execution_id=execution)
     assert worker.run(execution)['status'] == status
@@ -349,6 +357,9 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
         assert structure['excluded_statistics'] == 1
         assert structure['missing_permitted_columns'] == []
         assert 'emails' not in str(structure)
+    elif failure == 'unreviewed_metadata':
+        assert json.loads(steps['places-structure']) == {'unreviewed_metadata_entries': 1}
+        assert 'RESTRICTED_METADATA_KEY' not in str(steps)
     else:
         assert 'places-structure' not in steps
     assert json.loads(steps['places-run-rejection']) == {
@@ -359,6 +370,34 @@ def test_formal_worker_distinguishes_schema_rejections_without_reading_rows(stor
     assert native_result['rejection'] == json.loads(steps['places-run-rejection'])
     assert native_result['error'] == ('source_rights' if status == 'blocked' else 'response_format')
     assert 'RESTRICTED_DIAGNOSTIC_FIXTURE' not in str(native_result)
+
+
+@pytest.mark.parametrize(('internal_code', 'public_code', 'receipt_code'), [
+    ('row_group_too_large', 'resource_limit', 'row_group_too_large'),
+    ('scan_limit', 'resource_limit', 'scan_limit'),
+    ('byte_limit', 'resource_limit', 'byte_limit'),
+    ('only_for_fixture', 'response_format', 'response_format'),
+])
+def test_formal_worker_keeps_only_allowlisted_transport_limit_details(stores, monkeypatch,
+                                                                      internal_code, public_code, receipt_code):
+    from verdantrock_leads.multi_source.overture_controlled import TrialError
+    from verdantrock_leads.worker import overture_range
+    from verdantrock_leads.worker.runtime import Worker
+
+    worker, execution, app = formal_worker(stores, RangeSender(b'fixture'), 100, regional=True)
+
+    def rejected_import(*args, **kwargs):
+        raise TrialError(internal_code)
+
+    monkeypatch.setattr(overture_range, 'import_sg_controlled_ranges', rejected_import)
+    assert Worker(worker).run_once(execution_id=execution)
+    run = worker.run(execution)
+    assert run['status'] == 'failed' and run['error_code'] == public_code
+    with worker.store.connect() as con:
+        receipt = con.execute("SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key='places-run-rejection'",
+                              (execution,)).fetchone()[0]
+    assert json.loads(receipt) == {'contract_version': 'source_response_rejection.v1', 'stage': 'transport', 'code': receipt_code}
+    assert not app.query(LeadQuery(provider='overture')).items
 
 
 def test_formal_worker_rejects_ignored_range_before_body_read(stores):

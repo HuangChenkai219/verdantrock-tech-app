@@ -91,6 +91,7 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
 
     @app.get('/v1/acra-batches/wide')
     def acra_wide_status(request:Request, principal=read):
+        from ..worker.acra_wide_background import CONTINUABLE_STATES, enabled
         from ..worker.acra_wide_campaign import status
 
         planning_config(principal)
@@ -102,7 +103,9 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
         if worker.parent!=workspace or not worker.is_file():
             raise ApiError('candidate_store_unavailable',503)
         try:
-            return ok(request,status(WorkerService(worker),registry))
+            queue=status(WorkerService(worker),registry)
+            background=queue['state'] in CONTINUABLE_STATES and enabled(registry,queue.get('campaign_id'))
+            return ok(request,dict(queue,background_enabled=background))
         except (WorkerError,RightsError,OSError,ValueError,sqlite3.Error):
             raise ApiError('acra_wide_campaign_unavailable',503) from None
 

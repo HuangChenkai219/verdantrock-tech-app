@@ -1,5 +1,6 @@
 """Unified DEV_LOCAL host for scoped collection automation."""
 from datetime import datetime, timedelta, timezone
+import sqlite3
 from threading import Event, Thread
 from uuid import UUID
 
@@ -16,6 +17,7 @@ from verdantrock_leads.b2b_sources.acra.observed_stores import ObservedStoreSeal
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry, RightsError
 from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.worker.acra_automation_schedule import AcraAutomationSchedule, evaluate_schedule, occurrence_keys
+from verdantrock_leads.worker import acra_wide_background, acra_wide_campaign
 from verdantrock_leads.worker.acra_quota import AcraCQuota, require_source_available, source_cooldown
 from verdantrock_leads.worker.acra_standing import (
     CONFIG_ACTION, CONFIG_KIND, StandingScope, configuration, configure, derive_batch, review, standing,
@@ -288,6 +290,45 @@ def background_enabled(directory, connection):
     return grant['revision']==config['grant_revision'] and grant['scope']['automatic']
 
 
+def wide_background_enabled(directory, connection):
+    _, _, registry, worker = _targets(directory, connection, background=True, check_region=False)
+    grant, _ = acra_wide_campaign.current(registry)
+    if not grant or not acra_wide_background.enabled(registry, grant['campaign_id']):
+        return False
+    status = acra_wide_campaign.status(worker, registry)
+    return status.get('campaign_id') == grant['campaign_id'] and status['state'] in acra_wide_background.CONTINUABLE_STATES
+
+
+def native_wide_background(directory, connection, operation, enable, dialog):
+    from dev_acra_c_readiness import safe_listener
+    from windows_dev import get_local_api
+
+    owner, _, registry, worker = _targets(directory, connection)
+    employee = owner.require_existing(connection)
+    actor = Principal(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
+    listener = safe_listener(connection['port'])
+    health = get_local_api(connection['port'], '/v1/health')['data']
+    queue = acra_wide_campaign.status(worker, registry)
+    if (listener[2] != 'DEV_LOCAL_NORMAL' or health.get('startup_profile') != listener[2]
+            or health.get('acra_scheduler_host') is not True
+            or queue['state'] not in acra_wide_background.CONTINUABLE_STATES):
+        raise WorkerError('authorization_scope')
+    message = ('允许关窗后继续当前已批准的 ACRA 分片队列？原分片、额度及有效期保持。'
+               'Windows 登录启动和每日定时采集各自由现有设置控制。'
+               if enable else '关闭当前队列的关窗续跑？主窗口关闭后停止领取新分片，正在运行的任务安全收尾。')
+    if dialog(None, message, 'ACRA · 分片队列后台运行', 0x124) != 6:
+        return dict(state='cancelled')
+    if listener != safe_listener(connection['port']):
+        raise WorkerError('authorization_scope')
+
+    def verify(con):
+        current = owner._current(con)
+        return current if owner._reusable(con, current, connection, registry.clock()) else None
+
+    acra_wide_background.configure(registry, actor, operation, queue['campaign_id'], enable, verify_owner=verify)
+    return dict(state='background_enabled' if enable else 'background_disabled')
+
+
 def window_scheduler(directory, connection, launch_window, *, ready=None):
     """Use the existing launcher lifetime and exact-ID Worker, leaving SAFE_START opt-out intact."""
     from dev_acra_wide_review import wide_campaign_tick
@@ -303,6 +344,9 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
             return False
         return bool(existing_dev_window(directory,executable)) or background_enabled(directory,validate_local(directory))
 
+    def can_dispatch_wide():
+        return window_open() or (not stop.is_set() and wide_background_enabled(directory, validate_local(directory)))
+
     def run():
         if ready is not None:
             ready.set()
@@ -310,12 +354,12 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
             while not stop.wait(5):
                 try:
                     active=validate_local(directory)
-                    wide=wide_campaign_tick(directory,active,allow_dispatch=window_open,stop_event=stop)
+                    wide=wide_campaign_tick(directory,active,allow_dispatch=can_dispatch_wide,stop_event=stop)
                     if not wide or wide['state'] in {
                             'authorization_missing','authorization_expired','revoked','completed',
                             'completed_with_errors','blocked_by_pending_execution'}:
                         scheduled_tick(directory,active,resume_manual=True,allow_dispatch=can_dispatch)
-                except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError):
+                except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError,sqlite3.Error):
                     # Durable execution and access status are displayed by the existing API.
                     continue
         finally:
@@ -330,9 +374,10 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
             if existing_dev_window(directory,executable):
                 continue
             try:
-                if not background_enabled(directory,validate_local(directory)):
+                active = validate_local(directory)
+                if not wide_background_enabled(directory, active) and not background_enabled(directory, active):
                     break
-            except (WorkerError,RightsError,workspaces.WorkspaceError,ValueError,OSError):
+            except (WorkerError,RightsError,workspaces.WorkspaceError,ValueError,OSError,sqlite3.Error):
                 break
         return result
     finally:

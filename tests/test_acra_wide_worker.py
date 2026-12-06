@@ -51,6 +51,7 @@ def test_native_measurement_scope_uses_reviewed_shard_and_all_target_industries(
 
 
 def test_wide_campaign_signs_one_durable_child_per_remaining_admitted_shard(registry, monkeypatch):
+    from verdantrock_leads.worker import acra_wide_background as background
     from verdantrock_leads.worker import acra_wide_campaign as campaign
     from verdantrock_leads.worker import acra_wide_projection as wide
     from verdantrock_leads.worker.collection_live import append_policy
@@ -81,8 +82,19 @@ def test_wide_campaign_signs_one_durable_child_per_remaining_admitted_shard(regi
     assert decision['candidate_writes'] is True and decision['daily_requests'] == 30
     with pytest.raises(WorkerError, match='authorization_scope'):
         wide.require_decision(original, campaign.measurement_scope('A'), child['decision']['operation_id'])
+    assert not background.enabled(original, operation)
+    with pytest.raises(WorkerError, match='authorization_scope'):
+        background.configure(original, actor, uuid4(), str(uuid4()), True, verify_owner=verify)
+    background.configure(original, actor, uuid4(), operation, True, verify_owner=verify)
+    assert background.enabled(original, operation) and not background.enabled(original, str(uuid4()))
+    background.configure(original, actor, uuid4(), operation, False, verify_owner=verify)
+    assert not background.enabled(original, operation)
+    background.configure(original, actor, uuid4(), operation, True, verify_owner=verify)
+    assert campaign.current(original)[0] == grant
+    assert campaign.status(reopened, original)['used_requests'] == 0
     campaign.revoke(original, actor, str(uuid4()), verify_owner=verify)
     assert campaign.status(reopened, original)['state'] == 'revoked'
+    assert not background.enabled(original, operation)
     with pytest.raises(WorkerError, match='authorization_revoked'):
         wide.require_decision(original, scope, child['decision']['operation_id'])
 
@@ -129,10 +141,11 @@ def test_native_cancel_keeps_wide_decision_and_ledger_empty(registry, monkeypatc
     (False, False, None), (True, False, None), (False, True, None),
     (False, True, 'partial'), (False, True, 'zero'), (False, True, 'unstable'), (True, True, 'interrupted'),
     (False, True, 'campaign'),
+    (False, True, 'blocked_retry'), (True, True, 'closed_retry'),
 ])
 def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(registry, scope, monkeypatch, request,
                                                                            interrupt, documented, writes):
-    from contextlib import contextmanager
+    from contextlib import contextmanager, nullcontext
     from datetime import timedelta
     from io import BytesIO
     import json
@@ -142,6 +155,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
 
     from test_acra_collection import shard_fixture
     from test_acra_wide_projection import company, make_csv
+    import dev_acra_wide_review as native
     from dev_acra_wide_review import measurement_scope
     from verdantrock_leads.api.auth import Principal
     from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateStore
@@ -152,6 +166,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     from verdantrock_leads.worker.runtime import ExecutionContext, Worker
     from verdantrock_leads.worker.service import WorkerService
 
+    campaign_run = writes in {'campaign', 'blocked_retry', 'closed_retry'}
     original, _, owner, _, actor, clock = registry
     clock[0] = clock[0].replace(hour=12, minute=0, second=0, microsecond=0)
     service = WorkerService.create(original.management.path.parent / 'worker.sqlite3', clock=lambda: clock[0])
@@ -160,7 +175,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     if writes:
         service, _, target, rights, _, existing, *_ = request.getfixturevalue('bridge')
         clock = [service.clock().replace(hour=12, minute=0, second=0, microsecond=0)]
-        if writes == 'campaign':
+        if campaign_run:
             clock[0] += timedelta(days=1)
         service.clock = rights.clock = lambda: clock[0]
         actor = Principal(employee_id=existing.employee, role='admin', countries=['SG'])
@@ -175,7 +190,7 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
     approve_collection_rights(rights, actor, str(uuid4()), collection_terms(), datasets,
                               standing_scope=documented, verify_owner=verify)
     operation = str(uuid4())
-    if writes == 'campaign':
+    if campaign_run:
         append_policy(rights, actor, str(uuid4()), verify_owner=verify, maximum=30)
         monkeypatch.setattr(acra_wide_campaign, '_accepted_b', lambda *_: {
             'execution_id': str(uuid4()), 'candidate_receipt_id': 'original-b-receipt'})
@@ -235,13 +250,14 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         monkeypatch.setattr(CandidateStore, 'connect', small_write_cache)
     raw = make_csv(scope, *rows)
     private_url = 'https://data.gov.sg/file.csv?temporary=sensitive-fixture'
-    fixtures = iter([
+    responses = [
         (200, 'application/json', document),
         (201, 'application/json', b'{"code":0,"data":{"message":"started"}}'),
         (201, 'application/json', json.dumps({'code':0,'data':{'status':'SUCCESS','url':private_url}}).encode()),
         (200, 'text/csv', raw),
         (200, 'application/json', after_document),
-    ])
+    ]
+    fixtures = iter(responses)
     sent = []
 
     class Interrupted:
@@ -267,6 +283,12 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
 
     monkeypatch.setattr(requests.Session, 'request', exchange)
     monkeypatch.setattr(ExecutionContext, 'delay', advance)
+    original_accept = CandidateStore.accept_wide
+    if writes == 'blocked_retry':
+        def refuse_candidate_write(*_args):
+            raise WorkerError('authorization_scope')
+
+        monkeypatch.setattr(CandidateStore, 'accept_wide', refuse_candidate_write)
     execution = acra_wide_projection.stage_wide_projection(service, rights, scope, operation)
     with pytest.raises(WorkerError, match='real_network_disabled'):
         Worker(service).run_once()
@@ -276,6 +298,10 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         status = acra_wide_campaign.dispatch_once(service, rights)
         assert status['state'] == 'waiting_budget' and not sent
         clock[0] = (clock[0] + timedelta(days=1)).replace(hour=12, minute=0)
+        permits = iter((True, False))
+        staged = acra_wide_campaign.dispatch_once(service, rights, allow_dispatch=lambda: next(permits))
+        assert staged['shards'][0]['execution_id'] == execution
+        assert staged['shards'][0]['state'] == 'queued' and not sent and staged['used_requests'] == 0
         status = acra_wide_campaign.dispatch_once(service, rights)
         assert status['state'] == 'queued' and status['pending_shards'] == 25
         assert status['used_requests'] == 5 and status['daily_requests'] == 30
@@ -306,6 +332,9 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
             assert result['release_state'] != 'identical'
             assert receipt is None and not result['candidate_transaction_committed']
             assert acra_wide_projection.candidate_result_proof(service, rights, execution) is None
+        elif writes == 'blocked_retry':
+            assert run['status'] == 'blocked' and run['error_code'] == 'authorization_scope'
+            assert result['distinct_matching_uen_count'] == 1 and receipt is None
         else:
             expected = 25 if writes == 'partial' else int(writes == 'campaign')
             assert run['status'] == ('partial' if expected else 'completed'), (last_error, run)
@@ -326,6 +355,8 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
                 assert prior['execution_id'] == execution and prior['candidate_receipt_id'] == receipt['receipt_id']
                 assert prior['original_status'] == 'partial' and prior['requests'] == 5
             if writes == 'campaign':
+                with pytest.raises(WorkerError, match='authorization_scope'):
+                    native._campaign_retry(service, rights, actor, scope)
                 child = next(item for item in grant['children'] if item['shard'] == 'C')
                 second = acra_wide_projection.stage_wide_projection(service, rights, measurement_scope('C'),
                                                                   child['decision']['operation_id'])
@@ -383,3 +414,43 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
                                 (execution,)).fetchall()
         assert list(map(tuple, saved)) == [('ok', 1)] * 3 + [('UNKNOWN', 0)]
         assert len(sent) == 4
+    if writes in {'blocked_retry', 'closed_retry'}:
+        directory = rights.management.path.parent
+        employee = rights.management.get(actor.employee_id)
+        owner = SimpleNamespace(require_existing=lambda _: employee, _current=verify,
+            _reusable=lambda *_: True, _backup=lambda: None)
+        monkeypatch.setattr(native, '_targets', lambda *_: (owner, {}, rights, service))
+        monkeypatch.setattr(native, 'idle_or_safe_start', lambda *_: nullcontext())
+        monkeypatch.setattr(native.psutil, 'virtual_memory', lambda: SimpleNamespace(available=10**9))
+        monkeypatch.setattr(CandidateStore, 'accept_wide', original_accept)
+        original_requests = list(map(tuple, calls))
+        original_status = service.run(execution)['status']
+        original_count = len(sent)
+
+        retry_shard = scope.schema_profile.dataset.shard
+        native_run = lambda dialog: native.native_wide_measurement(directory, {}, str(uuid4()), retry_shard, dialog)
+        retry_time = clock[0]
+        clock[0] = retry_time.replace(hour=23, minute=58)
+        with pytest.raises(WorkerError, match='request_budget'):
+            native_run(lambda *_: pytest.fail('review at UTC boundary'))
+        clock[0] = retry_time
+        assert native_run(lambda *_: 7) == {'state': 'cancelled'}
+        with rights.management.connect() as con:
+            assert not con.execute('SELECT 1 FROM objects WHERE kind=?', (native.wide.KIND,)).fetchone()
+        with pytest.raises(WorkerError, match='authorization_scope'):
+            native._campaign_retry(service, rights, actor, measurement_scope('D'))
+
+        interrupt = False
+        fixtures = iter(responses)
+        followup = native_run(lambda *_: 6)
+        assert followup['state'] == 'partial' and followup['committed_candidates'] == 1
+        assert followup['execution_id'] != execution and followup['candidate_receipt_id']
+        assert native_run(lambda *_: pytest.fail('repeat review')) == followup
+        assert len(sent) == original_count + 5
+        assert service.run(execution)['status'] == original_status
+        assert next(item for item in acra_wide_campaign.status(service, rights)['shards']
+                    if item['shard'] == retry_shard)['execution_id'] == execution
+        with service.store.connect() as con:
+            saved = con.execute('SELECT u.status,c.acknowledged FROM provider_usage u JOIN worker_provider_calls c ON c.usage_id=u.id WHERE u.run_id=? ORDER BY u.id',
+                                (execution,)).fetchall()
+        assert list(map(tuple, saved)) == original_requests

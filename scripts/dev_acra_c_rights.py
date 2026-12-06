@@ -199,7 +199,7 @@ def main():
     action.add_argument('--execute-observed',action='store_true')
     action.add_argument('--identity-lookup',action='store_true')
     action.add_argument('--wide-measurement',choices=(*ascii_uppercase,'Others'))
-    action.add_argument('--acra-wide-campaign',choices=('review','revoke'))
+    action.add_argument('--acra-wide-campaign',choices=('review','revoke','background-enable','background-disable'))
     action.add_argument('--collection-batch',choices=('start','pause','resume','stop'))
     action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
@@ -294,8 +294,14 @@ def main():
             try:
                 if args.automation_operation is None:
                     raise WorkerError('authorization_scope')
-                command=native_wide_campaign_review if args.acra_wide_campaign=='review' else native_wide_campaign_revoke
-                result=command(directory,connection,args.automation_operation,dialog)
+                if args.acra_wide_campaign.startswith('background-'):
+                    from dev_acra_automation import native_wide_background
+
+                    result=native_wide_background(directory,connection,args.automation_operation,
+                                                  args.acra_wide_campaign=='background-enable',dialog)
+                else:
+                    command=native_wide_campaign_review if args.acra_wide_campaign=='review' else native_wide_campaign_revoke
+                    result=command(directory,connection,args.automation_operation,dialog)
             except (WorkerError,ApiError) as error:
                 result=dict(state='blocked',error=error.code)
             except (ValueError,OSError,sqlite3.Error):

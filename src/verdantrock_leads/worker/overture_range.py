@@ -52,11 +52,12 @@ class RangeDecision(SafeModel):
     issued_at: datetime
     valid_until: datetime
     excluded_footer_statistics: Literal['transient_structure_only'] | None = None
+    unreviewed_footer_metadata: Literal['transient_ignore'] | None = None
 
     def review_payload(self):
-        # Earlier decisions were signed without this field and still reject
-        # excluded statistics. Preserve their exact payload and scope hash.
-        exclude = {'excluded_footer_statistics'} if self.excluded_footer_statistics is None else None
+        # Earlier decisions retain their exact signed payload and scope hash.
+        exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata')
+                   if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
 
 
@@ -144,7 +145,8 @@ class OvertureRangeProvider:
             raise WorkerError('source_rights') from None
         if fingerprint(self.app.overture.permission.model_dump(mode='json')) != self.decision.permission_sha256:
             raise WorkerError('source_rights')
-        if self.decision.excluded_footer_statistics and not self.app.overture.permission.regional_profile:
+        if ((self.decision.excluded_footer_statistics or self.decision.unreviewed_footer_metadata)
+                and not self.app.overture.permission.regional_profile):
             raise WorkerError('source_rights')
 
     def verify_run(self, service, run, grant):
@@ -169,9 +171,11 @@ class OvertureRangeProvider:
             code = {'needs_reconciliation':'unsafe_resume','byte_limit':'resource_limit','request_limit':'request_budget',
                     'daily_quota':'request_budget','range_invalid':'overture_range_invalid','asset_changed':'overture_asset_changed',
                     'http_error':'overture_http_error','network_prohibited':'overture_network_prohibited',
-                    'row_group_too_large':'resource_limit','scan_limit':'resource_limit','rights_denied':'source_rights'}
-            campaign.rejection(code.get(error.code, 'response_format'),stage='transport')
-            raise WorkerError(code.get(error.code, 'response_format')) from None
+                    'row_group_too_large':'resource_limit','scan_limit':'resource_limit','rights_denied':'source_rights'
+                    }.get(error.code, 'response_format')
+            detail = error.code if error.code in {'row_group_too_large', 'scan_limit', 'byte_limit'} else code
+            campaign.rejection(detail, stage='transport')
+            raise WorkerError(code) from None
         except PlacesSchemaError as error:
             campaign.rejection(error.reason, stage='schema')
             raise WorkerError('source_rights' if error.code == 'rights_denied' else 'response_format') from None
@@ -234,6 +238,7 @@ class WorkerRangeCampaign:
         self.approval = adapter.grant
         self.fixture_transport = adapter.fixture_transport
         self.excluded_footer_statistics = adapter.decision.excluded_footer_statistics
+        self.unreviewed_footer_metadata = adapter.decision.unreviewed_footer_metadata
         # The transport and RangeFile only use this one per-response bound.
         self.caps = SimpleNamespace(max_response_bytes=adapter.decision.max_range_bytes)
         self.check()

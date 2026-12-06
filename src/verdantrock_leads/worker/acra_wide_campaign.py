@@ -329,11 +329,12 @@ def _recover_expired_lease(service, registry, grant):
                               verified_real=True)
 
 
-def dispatch_once(service, registry, *, stop_event=None):
+def dispatch_once(service, registry, *, stop_event=None, allow_dispatch=None):
     """Restore a queued child after restart or stage the next child under the same ledger."""
     _target(service, registry)
     grant, _ = current(registry)
-    if not grant or stop_event is not None and stop_event.is_set():
+    if (not grant or stop_event is not None and stop_event.is_set()
+            or allow_dispatch is not None and not allow_dispatch()):
         return status(service, registry)
     _recover_expired_lease(service, registry, grant)
     progress = status(service, registry)
@@ -347,7 +348,8 @@ def dispatch_once(service, registry, *, stop_event=None):
         return {**progress, 'state': 'resource_limit'}
     runner = copy(service)
     execution = wide.stage_wide_projection(runner, registry, scope, decision['operation_id'], restore_queued=True)
-    if stop_event is None or not stop_event.is_set():
+    if ((stop_event is None or not stop_event.is_set())
+            and (allow_dispatch is None or allow_dispatch())):
         # The scheduler may stop between children. A leased request sequence settles its own ledger.
         Worker(runner, lease_seconds=90).run_once(execution_id=execution)
     return status(service, registry)

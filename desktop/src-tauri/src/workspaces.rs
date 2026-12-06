@@ -64,7 +64,7 @@ pub enum IndustrySide { Primary, Secondary }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum WideCampaignAction { Review, Revoke }
+pub enum WideCampaignAction { Review, Revoke, BackgroundEnable, BackgroundDisable }
 
 static COMMAND_LOCK: Mutex<()> = Mutex::new(());
 #[derive(Clone)]
@@ -369,7 +369,8 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
             "--wide-measurement".into(),format!("{shard:?}"),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::AcraWideCampaign { operation_id, action } => identifier(operation_id).map(|_|vec![
             "--acra-wide-campaign".into(),match action{
-                WideCampaignAction::Review=>"review",WideCampaignAction::Revoke=>"revoke"
+                WideCampaignAction::Review=>"review",WideCampaignAction::Revoke=>"revoke",
+                WideCampaignAction::BackgroundEnable=>"background-enable",WideCampaignAction::BackgroundDisable=>"background-disable"
             }.into(),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::WindowsLoginStartup {operation_id,enabled} => identifier(operation_id).map(|_| vec![
             "--windows-login-startup".into(),if *enabled {"enable"} else {"disable"}.into()]),
@@ -557,7 +558,7 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
             "worker_peak_rss_bytes":value["worker_peak_rss_bytes"],"cost_microusd":value["cost_microusd"],
             "committed_candidates":value["committed_candidates"],"candidate_receipt_id":value["candidate_receipt_id"]}));
     }
-    if matches!(args[0].as_str(),"--acra-automation"|"--formal-destination") {
+    if matches!(args[0].as_str(),"--acra-automation"|"--acra-wide-campaign"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));
     }
     Ok(json!({"state":value["state"],"revision_id":value["revision_id"]}))
@@ -602,6 +603,8 @@ mod tests {
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_observed_execute","approved":true})).is_err());
         let measure = parse(json!({"operation":"acra_wide_measurement","shard":"B","operation_id":ID}));
         assert_eq!(rights_arguments(&measure).unwrap().unwrap(),vec!["--wide-measurement","B","--automation-operation",ID]);
+        let background = parse(json!({"operation":"acra_wide_campaign","action":"background_enable","operation_id":ID}));
+        assert_eq!(rights_arguments(&background).unwrap().unwrap(),vec!["--acra-wide-campaign","background-enable","--automation-operation",ID]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"acra_wide_measurement","shard":"B","operation_id":ID,"approved":true})).is_err());
         let execute = parse(json!({"operation":"sg_overture_receive","operation_id":ID}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--sg-overture-review","receive","--automation-operation",ID]);

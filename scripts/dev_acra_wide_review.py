@@ -1,6 +1,6 @@
 """Directed DEV_LOCAL wide candidate intake through the existing native Owner boundary."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 
 import psutil
@@ -9,7 +9,7 @@ import d4_workspaces as workspaces
 from dev_acra_automation import _targets
 from dev_acra_c_readiness import idle_or_safe_start
 from verdantrock_leads.api.auth import Principal
-from verdantrock_leads.lead_collection.contracts import stable_id
+from verdantrock_leads.lead_collection.contracts import fingerprint, stable_id
 from verdantrock_leads.worker import acra_wide_campaign as campaign
 from verdantrock_leads.worker import acra_wide_projection as wide
 from verdantrock_leads.worker import acra_wide_reconciliation as reconciliation
@@ -53,6 +53,54 @@ def candidate_rights_expansion(rights, scope):
     if not missing:
         return (), ()
     return missing, (*rights.approved_queries, *missing)
+
+
+def _campaign_retry(service, registry, actor, scope):
+    """Authorize review of a separate execution from a proved original terminal state."""
+    shard = scope.schema_profile.dataset.shard
+    progress = campaign.status(service, registry)
+    original = next((item for item in progress['shards'] if item['shard'] == shard), None)
+    if not original or original['state'] not in {'blocked', 'closed_unresolved'} or original['candidate_receipt_id']:
+        raise WorkerError('authorization_scope')
+    execution = original['execution_id']
+    grant, _ = campaign.current(registry)
+    item = next(item for item in grant['children'] if item['shard'] == shard)
+    decision, approver = wide.require_decision(registry, scope, item['decision']['operation_id'])
+    if approver != actor.employee_id or not decision['candidate_writes']:
+        raise WorkerError('authorization_scope')
+    if original['state'] == 'closed_unresolved':
+        proof, closer = reconciliation.preview_closure(registry, service, execution)
+        if (closer != approver or proof['shard'] != shard or proof['outcome'] != 'UNKNOWN'
+                or proof['state'] != 'closed_unresolved'):
+            raise WorkerError('unsafe_resume')
+        with registry.management.connect() as con:
+            rows = con.execute("SELECT natural_key FROM objects WHERE kind=? AND json_extract(value,'$.execution_id')=?",
+                               (reconciliation.KIND, execution)).fetchall()
+            if len(rows) != 1:
+                raise WorkerError('unsafe_resume')
+            operation = rows[0][0]
+            closure, approved_by = _verified_decision(con, registry.management, reconciliation.KIND,
+                                                       operation, reconciliation.ACTION)
+        if approved_by != approver or closure != dict(execution_id=execution, revision=proof['revision']):
+            raise WorkerError('unsafe_resume')
+        with service.store.connect() as con:
+            command = con.execute('SELECT actor,command,target_id,payload_hash FROM worker_commands WHERE operation_id=?',
+                                  (operation,)).fetchone()
+        if not command or tuple(command) != (approver, reconciliation.ACTION, execution, fingerprint(closure)):
+            raise WorkerError('unsafe_resume')
+    else:
+        if (original['error'] != 'authorization_scope' or original['committed_candidates'] != 0
+                or not original['matches'] or original['requests'] not in {5, 6}):
+            raise WorkerError('authorization_scope')
+        with service.store.connect() as con:
+            evidence = con.execute('SELECT 1 FROM worker_steps WHERE run_id=? AND step_key=?',
+                                   (execution, wide.SOURCE_PROOF)).fetchone()
+            usages = con.execute('SELECT status FROM provider_usage WHERE run_id=?', (execution,)).fetchall()
+        if not evidence or [row[0] for row in usages] != ['ok'] * original['requests']:
+            raise WorkerError('unsafe_resume')
+    if wide.candidate_result_proof(service, registry, execution):
+        raise WorkerError('unsafe_resume')
+    return execution, datetime.fromisoformat(decision['candidate_scope']['content_until'])
 
 
 def native_wide_measurement(directory, connection, operation, shard, dialog):
@@ -112,14 +160,30 @@ def native_wide_measurement(directory, connection, operation, shard, dialog):
             return reconciliation.close_unresolved(registry, service, actor, operation, proof['execution_id'],
                                                    proof['revision'], verify_owner=verify)
 
-        rights = wide._rights(registry, scope)
+        source = None
         if shard != 'B':
-            raise WorkerError('authorization_scope')
+            source = _campaign_retry(service, registry, actor, scope)
+            operation = stable_id('acra_wide_campaign_retry.v1', source[0])
+            execution = wide.execution_id(service.authority_id, operation)
+            with registry.management.connect() as con:
+                prior = con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?', (wide.KIND, operation)).fetchone()
+                if prior:
+                    saved, approver = _verified_decision(con, registry.management, wide.KIND, operation, wide.ACTION)
+                    registry._verified(con, actor, verify)
+                    if (approver != actor.employee_id or saved['binding'] != registry.binding
+                            or saved['scope'] != scope.model_dump(mode='json') or not saved['candidate_writes']):
+                        raise WorkerError('authorization_scope')
+                    return _result(service, execution, registry)
+        rights = wide._rights(registry, scope)
         wide.candidate_target(registry)
         missing, revised_queries = candidate_rights_expansion(rights, scope)
+        if source and missing:
+            raise WorkerError('source_rights')
         now = registry.clock()
         latest_end = now + timedelta(seconds=wide.execution_timeout(scope))
         content_deadline = min(rights.review_expires_at, rights.terms.source_content_until or rights.review_expires_at)
+        if source:
+            content_deadline = min(content_deadline, source[1])
         if latest_end >= content_deadline:
             raise WorkerError('authorization_expired')
         if psutil.virtual_memory().available < 4 * scope.maximum_bytes:
@@ -138,8 +202,9 @@ def native_wide_measurement(directory, connection, operation, shard, dialog):
         if missing:
             keys = '、'.join(f"{query.code}（{'主' if query.side == 'primary' else '次'}）" for query in missing)
             query_review = f'本次同时为 {shard} 分片追加以下候选使用权，沿用现有处理地点和留存规则。\n{keys}。\n\n'
+        retry_note = '本次使用新的采集执行。保留原执行、请求历史和结果未知记录。\n\n' if source else ''
         message = (
-            f'批准一次 {shard} 分片宽范围候选采集。申请在中国本机临时接收该分片的活跃本地企业九字段，'
+            f'{retry_note}批准一次 {shard} 分片宽范围候选采集。申请在中国本机临时接收该分片的活跃本地企业九字段，'
             '来源请求不按行业缩小行范围。最大 64 MiB，扫描至多 500,000 行，最多匹配 5,000 个唯一主体。\n\n'
             f'文件读取空闲上限 {scope.file_read_idle_seconds} 秒，响应体时间上限 {scope.receive_timeout_seconds} 秒，'
             f'整次执行上限 {wide.execution_timeout(scope)} 秒。\n\n'
@@ -150,9 +215,11 @@ def native_wide_measurement(directory, connection, operation, shard, dialog):
             '正式线索及 CRM 权利、常设授权和自动运行设置维持原状。\n\n'
             f'本次最多 {wide.MAX_REQUESTS} 次已计量请求，UTC 日额度当前已用 {used}/{daily}，费用为零。'
         )
-        if dialog(None, message, 'ACRA · B 分片宽投影候选采集', 0x124) != 6:
+        if dialog(None, message, f'ACRA · {shard} 分片宽投影候选采集', 0x124) != 6:
             return dict(state='cancelled')
 
+        if source and _campaign_retry(service, registry, actor, scope) != source:
+            raise WorkerError('revision_conflict')
         if wide._rights(registry, scope).revision_id != rights.revision_id:
             raise WorkerError('authorization_scope')
         wide.candidate_target(registry)
@@ -237,4 +304,4 @@ def wide_campaign_tick(directory, connection, *, allow_dispatch=None, stop_event
         if allow_dispatch is not None and not allow_dispatch():
             return None
         _, _, registry, service = _targets(directory, connection, background=True)
-        return campaign.dispatch_once(service, registry, stop_event=stop_event)
+        return campaign.dispatch_once(service, registry, stop_event=stop_event, allow_dispatch=allow_dispatch)

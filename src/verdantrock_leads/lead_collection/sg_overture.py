@@ -309,12 +309,16 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
     return rows, statistics
 
 
-def _regional_columns(reader, permission, *, receipt=None, excluded_statistics_policy=None):
+def _regional_columns(reader, permission, *, receipt=None, excluded_statistics_policy=None,
+                      unreviewed_metadata_policy=None):
     if not reader.metadata.num_row_groups or reader.metadata.num_columns > 512 or reader.metadata.num_row_groups > 4096:
         raise PlacesSchemaError('parquet_structure_bounds')
     if any('.' in name for name in reader.schema_arrow.names):
         raise PlacesSchemaError('parquet_ambiguous_fields', code='rights_denied')
-    if set(reader.schema_arrow.metadata or ()) - {b'geo', b'ARROW:schema'}:
+    unreviewed_entries = len(set(reader.schema_arrow.metadata or ()) - {b'geo', b'ARROW:schema'})
+    if unreviewed_entries and unreviewed_metadata_policy != 'transient_ignore':
+        if receipt is not None:
+            receipt({'unreviewed_metadata_entries': unreviewed_entries})
         raise PlacesSchemaError('parquet_unreviewed_metadata', code='rights_denied')
     wanted=REQUIRED_LEAVES|OPTIONAL_LEAVES
     if permission.regional_profile is not None:
@@ -348,6 +352,8 @@ def _regional_columns(reader, permission, *, receipt=None, excluded_statistics_p
                             excluded_column_chunks=excluded_column_chunks)
         else:
             observed['excluded_statistics'] = excluded_statistics
+        if unreviewed_entries:
+            observed['unreviewed_metadata_entries'] = unreviewed_entries
         receipt(observed)
     if excluded_statistics:
         raise PlacesSchemaError('parquet_excluded_statistics', code='rights_denied')
@@ -368,6 +374,7 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
     campaign.check_approval(campaign.approval)
     worker_bound = getattr(http, 'worker_bound', False)
     excluded_statistics_policy = campaign.excluded_footer_statistics if worker_bound else None
+    unreviewed_metadata_policy = campaign.unreviewed_footer_metadata if worker_bound else None
     before=campaign.snapshot()['state']
     if (campaign.approval.synthetic!=scope.synthetic or before.get('regional_scope_sha256')!=scope.scope_hash
         or before.get('assets')!=[scope.transport_asset] or before.get('release')!=scope.release):
@@ -396,7 +403,8 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
                 permission=app.overture.permission
                 columns=_regional_columns(reader,permission,
                     receipt=campaign.checkpoint_structure if worker_bound else None,
-                    excluded_statistics_policy=excluded_statistics_policy)
+                    excluded_statistics_policy=excluded_statistics_policy,
+                    unreviewed_metadata_policy=unreviewed_metadata_policy)
                 records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),permission,
                                             columns=columns,remote=stream)
     except TrialError as exc:

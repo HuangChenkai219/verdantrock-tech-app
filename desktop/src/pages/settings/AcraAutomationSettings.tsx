@@ -135,7 +135,7 @@ export function AcraAutomationSettings() {
 
 type WideCampaignStatus={
   state:string;campaign_id?:string;total_shards:number;pending_shards:number|null;
-  daily_requests:number;used_requests:number;reset_at:string;valid_until?:string;
+  daily_requests:number;used_requests:number;reset_at:string;valid_until?:string;background_enabled?:boolean;
   shards:{shard:string;state:string;error?:string;records?:number|null;committed_candidates?:number|null;
     candidate_receipt_id?:string|null;completeness?:string|null}[];
 };
@@ -146,6 +146,7 @@ const wideLabels:Record<string,string>={
   waiting_budget:"等待 UTC 日额度",request_budget:"额度配置待核对",needs_reconciliation:"原执行待对账",
   revoked:"执行授权已撤销",authorization_expired:"执行授权已到期",completed_with_errors:"已结束，有分片需核对",
   blocked_by_pending_execution:"等待当前采集收尾",source_rights:"数据使用权需核对",
+  background_enabled:"已允许当前队列关窗后续跑",background_disabled:"当前队列已关闭关窗续跑",
 };
 
 function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
@@ -156,10 +157,11 @@ function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
   const current=status.data;
   const canReview=current?.state==="authorization_missing";
   const canRevoke=!!current?.campaign_id&&!["revoked","completed","completed_with_errors","authorization_expired"].includes(current.state);
-  const run=async(action:"review"|"revoke")=>{
+  const canConfigureBackground=!!current?.campaign_id&&["queued","running","waiting_budget","needs_reconciliation"].includes(current.state);
+  const run=async(command:Extract<Command,{operation:"acra_wide_campaign"|"acra_wide_measurement"}>)=>{
     setBusy(true);setError(null);setResult("");
     try {
-      const receipt=await automationCommand({operation:"acra_wide_campaign",action});
+      const receipt=await automationCommand(command);
       setResult((wideLabels[receipt.state]??(receipt.state==="cancelled"?"已取消":receipt.state))+
         (receipt.error?" · "+receipt.error:""));
     } catch (fault) {
@@ -168,12 +170,18 @@ function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
       setBusy(false);status.refresh();onComplete();
     }
   };
+  const campaignAction=(action:Extract<Command,{operation:"acra_wide_campaign"}>["action"])=>
+    void run({operation:"acra_wide_campaign",action});
+  const canRetry=!!current&&current.daily_requests-current.used_requests>=6&&
+    !["running","needs_reconciliation","revoked","authorization_expired"].includes(current.state);
   return <fieldset disabled={busy}>
     <legend>ACRA 分片批量候选采集</legend>
-    <p>集中审阅十个行业的主、次登记活动。B 分片沿用已验收回执。其余分片按现有日额度串行处理，关闭主窗口后暂停派发。</p>
+    <p>集中审阅十个行业的主、次登记活动。B 分片沿用已验收回执。其余分片按日额度串行处理。</p>
     <div className="toolbar">
-      {canReview&&<button className="btn btn--primary" onClick={()=>void run("review")}>集中审阅并启用分片队列</button>}
-      {canRevoke&&<button className="btn btn--danger" onClick={()=>void run("revoke")}>撤销队列执行授权</button>}
+      {canReview&&<button className="btn btn--primary" onClick={()=>campaignAction("review")}>集中审阅并启用分片队列</button>}
+      {canRevoke&&<button className="btn btn--danger" onClick={()=>campaignAction("revoke")}>撤销队列执行授权</button>}
+      {canConfigureBackground&&<button className="btn" onClick={()=>campaignAction(current.background_enabled?"background_disable":"background_enable")}>
+        {current.background_enabled?"关闭关窗续跑":"允许当前队列关窗续跑"}</button>}
       <button className="btn" onClick={status.refresh}>刷新队列</button>
     </div>
     <ErrorNotice error={error??status.error}/>
@@ -181,12 +189,16 @@ function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
     {current&&<p>{wideLabels[current.state]??current.state} · 登记 {current.total_shards} 个分片
       {current.pending_shards!=null&&` · 待执行 ${current.pending_shards}`}
       {current.daily_requests!=null&&` · UTC 日额度 ${current.used_requests}/${current.daily_requests}`}
+      {current.campaign_id&&(current.background_enabled?" · 已允许关窗续跑":" · 主窗口打开时领取任务")}
       {current.state==="waiting_budget"&&` · 恢复时间 ${new Date(current.reset_at).toLocaleString("zh-CN")}`}
     </p>}
     {!!current?.shards.length&&<details><summary>分片执行与候选回执</summary>
       <table><thead><tr><th>分片</th><th>状态</th><th>扫描行数</th><th>候选观察</th><th>来源完整性</th></tr></thead>
         <tbody>{current.shards.map(row=><tr key={row.shard}><td>{row.shard}</td>
-          <td>{wideLabels[row.state]??row.state}{row.error&&row.error!=="completed"&&` · ${row.error}`}</td>
+          <td>{wideLabels[row.state]??row.state}{row.error&&row.error!=="completed"&&` · ${row.error}`}
+            {(row.state==="closed_unresolved"||(row.state==="blocked"&&row.error==="authorization_scope"))&&
+              <button className="btn" disabled={!canRetry} onClick={()=>void run({operation:"acra_wide_measurement",shard:row.shard})}>审阅新执行</button>}
+          </td>
           <td>{row.records??"—"}</td><td>{row.candidate_receipt_id?(row.committed_candidates??"已提交"):"—"}</td>
           <td>{row.completeness==="UNKNOWN"?"未知":row.completeness??"—"}</td></tr>)}</tbody>
       </table>
