@@ -27,12 +27,12 @@ from verdantrock_leads.worker.runtime import Worker
 from verdantrock_leads.worker.service import WorkerService
 
 
-MAX_REQUESTS = 48
+MAX_REQUESTS = 224
 LEGACY_FOOTER_REQUEST_LIMIT = 24
-SOURCE_DAILY_REQUESTS = 72
+SOURCE_DAILY_REQUESTS = 256
 MIB = 1024**2
 MAX_BYTES = 32*MIB
-MAX_DECODED_BYTES = 128*MIB
+MAX_DECODED_BYTES = 256*MIB
 MAX_RANGE = 8*MIB
 MAX_PLACES = 100
 CLOSURE_KIND = 'sg_overture_footer_unresolved_closure'
@@ -106,12 +106,16 @@ def _result(worker, execution):
         return {'state':'authorized_not_started','requests':0}
     with worker.store.connect() as con:
         checkpoints = dict(con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=? '
-            'AND step_key IN (?,?)', (execution,'places-transfer-metrics','places-run-rejection')))
+            'AND (step_key IN (?,?,?) OR step_key LIKE ?)',
+            (execution,'places-transfer-metrics','places-run-rejection','places-group-plan','places-group-committed:%')))
         requests = con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(execution,)).fetchone()[0]
         entity_bytes = sum(json.loads(value[0])['received'] for value in con.execute(
             'SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE ?',
             (execution,'places-receive:%')))
     result = json.loads(checkpoints.get('places-transfer-metrics','{}'))
+    group_counts = [json.loads(value) for key,value in checkpoints.items() if key.startswith('places-group-committed:')]
+    plan = json.loads(checkpoints.get('places-group-plan','null'))
+    # The plan consists only of calculated counts/sizes and approval bounds.
     rejection = None
     if 'places-run-rejection' in checkpoints:
         try:
@@ -120,7 +124,9 @@ def _result(worker, execution):
             pass  # Never return arbitrary checkpoint content to the native caller.
     return dict(state=run['status'],error=run.get('error_code') if run['status']!='completed' else None,
         requests=requests,records=result.get('processed_records'),new=result.get('outcomes',{}).get('new'),
-        entity_bytes=entity_bytes,elapsed_seconds=result.get('elapsed_seconds'),rejection=rejection)
+        entity_bytes=entity_bytes,elapsed_seconds=result.get('elapsed_seconds'),rejection=rejection,
+        committed_groups=len(group_counts), committed_group_records=sum(item['observed_count'] for item in group_counts),
+        resource_plan=plan)
 
 
 def _footer_closure_facts(worker_con, execution):
@@ -267,12 +273,14 @@ def native_review(directory, connection, action, operation, dialog, binding):
         existing_permission = current_permission(owner,connection)
         rights = ('沿用有效的中国本机隔离展示及人工关联权利。' if existing_permission else
                   '本次建立中国本机隔离展示及人工关联权利，候选内容最多保留 30 日。')
-        checkpoint = prior if prior and prior['status']=='partial' else previous_partial
+        checkpoint = previous_partial
+        if prior and prior['status']=='partial':
+            signed = NativeRangeApproval(owner,connection).previous_decision(prior['authorization_id'])
+            if not signed.commit_complete_groups:
+                checkpoint = prior
         resume_id = checkpoint['id'] if checkpoint and existing_permission else None
-        resume_text = ('上次已入库的数据分组只在资产和权利完全一致时跳过，本次仍核验官方页脚。\n' if resume_id else '')
         details = (f'版本 {asset.release}，发布文件全长 {asset.size:,} 字节。先用 1 次 HEAD 核验长度、Range 和 ETag，'
-            '再读取受控分段。\n'
-            f'{resume_text}'
+            '再根据官方页脚记录所有相交行组的资源计划。资产、强 ETag、页脚摘要和权利一致时跳过已提交的分组。\n'
             '新加坡目标行业场所。Parquet 页脚可能含禁用列统计值，仅允许解析器在内存中短暂接收结构页。'
             '只记录禁用列块的数量，不查询、使用或保存其统计值，不读取禁用列数据页。'
             '允许忽略额外的文件级元数据，仅记录条目数量，名称和值均不会保存或用于业务。'
@@ -283,7 +291,8 @@ def native_review(directory, connection, action, operation, dialog, binding):
             '本次不批准正式线索字段复制、CRM 写入或导出。\n'
             f'本机 Overture UTC 日额度最多 {SOURCE_DAILY_REQUESTS} 次，保留当天所有已占用次数。'
             f'本次最多 {MAX_REQUESTS} 次请求、{MAX_BYTES//MIB} MiB，最多 {MAX_PLACES} 个场所。'
-            f'解码资源上限 {MAX_DECODED_BYTES//MIB} MiB，完整分组才可以提交。'
+            f'单个分组解码资源上限 {MAX_DECODED_BYTES//MIB} MiB，按实际计划校验。'
+            '完整分组独立生成入库回执，后续分组未完成时已入库成果可续接。'
             '请求间隔至少 2 秒，最多 14 分钟，零费用，无自动重试。')
         if dialog(None,details,'Overture · 新加坡 Places 分段采集',0x124)!=6:
             return dict(state='cancelled')
@@ -297,7 +306,7 @@ def native_review(directory, connection, action, operation, dialog, binding):
         permission = existing_permission or _permission(scope,employee['id'])
         decision = RangeDecision(operation_id=operation,owner_id=employee['id'],worker_authority=worker.authority_id,
             target=directory/'leads.sqlite3',scope=scope,permission_sha256=fingerprint(permission.model_dump(mode='json')),
-            limits=OvertureRangeLimits(profile='sg_overture_range_v2',max_requests=MAX_REQUESTS,
+            limits=OvertureRangeLimits(profile='sg_overture_range_v3',max_requests=MAX_REQUESTS,
                                        max_bytes=MAX_BYTES,max_records=MAX_PLACES),
             places_limits=PlacesLimits(max_records=MAX_PLACES,max_decoded_bytes=MAX_DECODED_BYTES),
             source_daily_requests=SOURCE_DAILY_REQUESTS,
@@ -305,7 +314,7 @@ def native_review(directory, connection, action, operation, dialog, binding):
             allow_structural_footer_receive=True,issued_at=now,
             valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at),
             excluded_footer_statistics='transient_structure_only',unreviewed_footer_metadata='transient_ignore',
-            compact_projection='arrow_dictionary',resume_execution_id=resume_id)
+            compact_projection='arrow_dictionary',resume_execution_id=resume_id,commit_complete_groups=True)
         review = dict(execution=decision.review_payload(),permission=permission.model_dump(mode='json'))
 
         def save(con,_):

@@ -86,7 +86,7 @@ export interface FormalLeadAdmission {
 }
 export type ReadRequest =
   | {operation:'fusion_scoring'|'formal_destinations'}
-  | {operation:'fusion_scoring_operation';id:string}
+  | {operation:'fusion_scoring_operation'|'fusion_scoring_recompute_operation'|'fusion_score_history';id:string}
   | ({operation:'lead_fusion'} & FusionFilters)
   | {operation:'lead_fusion_detail';id:string}
   | {operation:'fusion_relationship';candidate_id:string;place_id:string}

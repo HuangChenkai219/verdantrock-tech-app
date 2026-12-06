@@ -16,8 +16,8 @@ from verdantrock_leads.worker.service import WorkerService
 from verdantrock_leads.worker.sg_bca import DECISION_KIND, LICENCE
 
 
-@pytest.mark.parametrize('timeout', [False, True])
-def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_path, monkeypatch, timeout):
+@pytest.mark.parametrize('mode', ['matched', 'zero', 'timeout', 'rights_lost'])
+def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_path, monkeypatch, mode):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
     import dev_sg_bca_review as native
 
@@ -42,7 +42,8 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
         '/v1/lead-fusion/' + enterprise: dict(enterprise_id=enterprise, candidate_id=candidate,
             country_code='SG', synthetic=False, status='consistent', review_status='evidence_usable'),
         '/v1/acra-candidates/' + candidate: dict(id=candidate, status='evidence_usable',
-            evidence={'source_url': 'fixture'}, candidate_receipt={'committed':True}, fields={'uen':UEN}),
+            evidence={'source_url': 'fixture'}, candidate_receipt={'committed':True},
+            fields={'uen':UEN, 'entity_type_description':'Local Company'}),
     }
 
     def local_api(port, path, *, token):
@@ -65,9 +66,14 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
 
     def transport(_, plan):
         requests.append(plan)
-        if timeout:
+        if mode == 'timeout':
             raise TimeoutError
-        return 200, 'application/json', encode(document(record()))
+        if mode == 'rights_lost':
+            response['/v1/formal-leads?limit=2']['items'][0]['state'] = 'needs_recheck'
+        payload = document(total=0) if mode == 'zero' else document(record())
+        if mode == 'zero':
+            payload['result']['fields'] = [{'type':'text'} for _ in range(4)]
+        return 200, 'application/json', encode(payload)
 
     monkeypatch.setattr('verdantrock_leads.worker.sg_bca._get', transport)
 
@@ -76,6 +82,11 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
                                         accepted_local_lead=uen is None)
 
     assert run('status') == {'state': 'ready', 'requests': 1}
+    candidate_fields = response['/v1/acra-candidates/' + candidate]['fields']
+    candidate_fields['entity_type_description'] = 'Sole Proprietorship'
+    with pytest.raises(ApiError, match='bca_accepted_lead_unavailable'):
+        run('status')
+    candidate_fields['entity_type_description'] = 'Local Company'
     assert run('lookup', uuid4(), lambda *_: 7) == {'state': 'cancelled'}
     assert run('receipt', uuid4()) == {'state': 'approval_missing'}
     assert requests == [] and worker.history() == []
@@ -102,10 +113,15 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
     reusable = True
     operation = uuid4()
     result = run('lookup', operation, lambda *_: 6)
-    assert result['state'] == ('needs_reconciliation' if timeout else 'completed')
+    retained = {'matched':1, 'zero':0, 'timeout':None, 'rights_lost':None}[mode]
+    assert result['state'] == {'timeout':'needs_reconciliation','rights_lost':'blocked'}.get(mode, 'completed')
     assert result['requests'] == len(requests) == 1
-    assert result['records'] == (None if timeout else 1)
+    assert result['records'] == (1 if mode == 'rights_lost' else retained)
     assert result['attribution']['licence'] == LICENCE and result['attribution']['date'] == '2026-12-06'
+    assert result['attribution']['catalogue_through'] == '2026-01-12'
+    assert result['retained_observations'] == retained
+    assert result['descriptor_projection_verified'] is {'matched': True, 'zero': False}.get(mode)
+    assert result['current_eligibility_attested'] is False
     assert UEN not in repr(result)
     assert run('lookup', operation) == run('receipt', operation) == result
     response['/v1/formal-leads?limit=2']['total'] = 2
@@ -113,12 +129,24 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
     response['/v1/formal-leads?limit=2']['total'] = 1
     with pytest.raises(WorkerError, match='authorization_scope'):
         run('receipt', operation, uen='203099999B')
-    if timeout:
+    if mode == 'timeout':
         with pytest.raises(WorkerError, match='unsafe_resume'):
             run('lookup', uuid4())
     assert len(requests) == 1 and len(worker.history()) == 1
     with management.connect() as con:
         assert con.execute('SELECT count(*) FROM objects WHERE kind=?', (DECISION_KIND,)).fetchone()[0] == 1
+        evidence = management.list('sg_bca_directory_evidence', limit=10)['items']
+        assert len(evidence) == int(retained is not None)
+        if retained is not None:
+            value = evidence[0]['value']
+            assert value['enterprise_id'] == enterprise
+            assert value['source']['catalogue_through'] == '2026-01-12'
+            assert value['rows'] == ([dict(uen_no=UEN, workhead='CR06', grade='Single Grade',
+                                           expiry_date='2030-07-01')] if retained else [])
+            assert value['fingerprint']['usage_id'] and value['fingerprint']['body_sha256']
     with management.connect(True) as con:
         with pytest.raises(sqlite3.IntegrityError, match='immutable BCA decision'):
             con.execute('DELETE FROM objects WHERE kind=?', (DECISION_KIND,))
+        if retained is not None:
+            with pytest.raises(sqlite3.IntegrityError, match='immutable BCA evidence'):
+                con.execute("UPDATE objects SET value='{}' WHERE kind='sg_bca_directory_evidence'")

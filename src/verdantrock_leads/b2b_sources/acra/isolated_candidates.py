@@ -529,10 +529,11 @@ class CandidateStore:
                     self._check_revision(receipt['rights_grant_revision'])
                 receipts[execution] = receipt
             receipt = receipts[execution]
-            if (not receipt['committed'] or min(row['content_expires_at'], receipt['retention']['source_snapshot'],
-                    receipt['retention']['candidate_receipt']) <= now):
+            deadline=min(row['content_expires_at'],receipt['retention']['source_snapshot'],
+                         receipt['retention']['candidate_receipt'])
+            if not receipt['committed'] or deadline<=now:
                 continue
-            result.append(dict(id=row['id'], received_at=row['received_at'], content_expires_at=row['content_expires_at'],
+            result.append(dict(id=row['id'], received_at=row['received_at'], content_expires_at=deadline,
                 revision=row['revision'], status=row['status'], fields=json.loads(row['dto_json']),
                 shard=receipt.get('shard','C'), source_url=receipt.get('source_url'), snapshot_id=receipt['snapshot_id'],
                 rights_revision=receipt['rights_grant_revision']))

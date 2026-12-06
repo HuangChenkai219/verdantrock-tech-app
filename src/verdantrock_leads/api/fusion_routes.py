@@ -82,14 +82,15 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
     read = Depends(require('read'))
     config_dir = Path(getattr(app.state.settings,'config_dir',Path(__file__).resolve().parents[3]/'config'))
 
-    def service(principal):
+    def service(principal, rules=None):
         if 'SG' not in principal.countries or principal.role == 'sales':
             raise ApiError('scope_forbidden',403)
         def registry(**scope):
             return candidate_observations(candidate_store(principal),config_dir,**scope)
         return FusionService(registry=registry,registry_lookup=registry,maps=lambda:map_observations(leads),
             relationships=leads.relationships if leads else lambda:(),
-            rules=scoring.current_rules() if scoring else load_rules(config_dir),website=website_evidence)
+            rules=rules if rules is not None else scoring.current_rules() if scoring else load_rules(config_dir),
+            website=website_evidence)
 
     def perform(request, fn):
         try:
@@ -181,6 +182,23 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
     @app.get('/v1/lead-fusion/scoring/operations/{id}', response_model=Envelope[dict])
     def scoring_operation(id:UUID,request:Request,principal=read):
         return ok(request,require_scoring().operation(principal,str(id)))
+
+    @app.post('/v1/lead-fusion/scoring/recompute', response_model=Envelope[dict])
+    def scoring_recompute(body:dict,request:Request,principal=read):
+        if not allow_scoring_save:
+            raise ApiError('dev_local_safe_start_read_only',403)
+        if body:
+            raise ApiError('invalid_input',422)
+        key,revision=operation_preconditions(request,revision_pattern=r'[a-z0-9][a-z0-9.-]{0,63}\+[a-f0-9]{12}')
+        return perform(request,lambda:require_scoring().recompute(principal,key,revision,lambda rules:service(principal,rules)))
+
+    @app.get('/v1/lead-fusion/scoring/recompute/{id}', response_model=Envelope[dict])
+    def scoring_recompute_operation(id:UUID,request:Request,principal=read):
+        return perform(request,lambda:require_scoring().recompute_operation(principal,str(id)))
+
+    @app.get('/v1/lead-fusion/{id}/score-history', response_model=Envelope[dict])
+    def scoring_history(id:UUID,request:Request,principal=read):
+        return perform(request,lambda:require_scoring().history(principal,str(id),service(principal)))
 
     @app.get('/v1/lead-fusion/{id}', response_model=Envelope[dict])
     def fusion_detail(id:UUID,request:Request,principal=read):

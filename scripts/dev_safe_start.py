@@ -76,7 +76,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             allowed=request.method=='POST' and (re.fullmatch(r'/v1/acra-candidates/[a-f0-9-]{36}/review',request.url.path)
                                                or request.url.path=='/v1/acra-candidates/retention/cleanup')
             if operational and request.method=='POST':
-                allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
+                allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
+                    '/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
                     re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/admit|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}',
                                  request.url.path))
             if not allowed:

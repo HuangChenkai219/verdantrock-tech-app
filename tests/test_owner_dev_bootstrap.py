@@ -240,6 +240,24 @@ def test_owner_login_startup_registry_writes_exact_value_and_protects_conflict()
     assert values[_VALUE][0]=='preexisting command'
 
 
+def test_login_startup_checks_registry_access_before_owner_prompt(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import winreg
+    import dev_windows_login_startup as startup
+
+    monkeypatch.setattr(startup, 'DevLocalOwner', lambda *_a, **_k: SimpleNamespace(require_existing=lambda _: True))
+    monkeypatch.setattr(startup, 'safe_listener', lambda _: (996,1.0,'DEV_LOCAL_NORMAL'))
+    monkeypatch.setattr(startup, 'get_local_api', lambda *_: {'data':{'startup_profile':'DEV_LOCAL_NORMAL'}})
+    monkeypatch.setattr(startup, 'login_startup_status', lambda: 'off')
+
+    def denied(*_):
+        raise PermissionError(13,'denied')
+
+    monkeypatch.setattr(winreg, 'OpenKey', denied)
+    with pytest.raises(ValueError,match='windows_login_startup_registry_access_denied'):
+        startup.review_login_startup(tmp_path,{'port':51000},True,lambda *_: pytest.fail('unexpected Owner prompt'))
+
+
 def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspace,monkeypatch):
     import socket
     import dev_acra_automation as automation

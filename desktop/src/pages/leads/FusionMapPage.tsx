@@ -46,10 +46,27 @@ function ScoreCard({label, value}: {label:string; value:FusionScore}) {
   </section>;
 }
 
+type ScoreHistoryPage = {items:{recorded_at:string;scores:{value:FusionScore;confidence:FusionScore}}[];partial:boolean};
+
+function ScoreHistory({id}: {id:string}) {
+  const history=useRead<ScoreHistoryPage>({operation:'fusion_score_history',id},10000);
+  return <>
+    <ErrorNotice error={history.error?.status===404?null:history.error}/>
+    {history.loading&&<p role="status">正在读取评分记录…</p>}
+    {(history.error?.status===404||history.data?.items.length===0)&&<p>当前没有可显示的历史评分。</p>}
+    {history.data?.items.length ? <ul>{history.data.items.map((entry,index)=><li key={`${entry.recorded_at}:${index}`}>
+      <time dateTime={entry.recorded_at}>{new Date(entry.recorded_at).toLocaleString('zh-CN')}</time>
+      {' · '}商业价值 {entry.scores.value.score} · 数据可信度 {entry.scores.confidence.score} · {entry.scores.value.ruleset}
+    </li>)}</ul>:null}
+    {history.data?.partial&&<p>当前显示最近 20 份评分记录。</p>}
+  </>;
+}
+
 function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;onChanged:()=>void}) {
   const detail = useRead<FusionRow>({operation:'lead_fusion_detail', id}, 10000);
   const row = detail.data;
   const [commit,setCommit]=useState(0);
+  const [showScoreHistory,setShowScoreHistory]=useState(false);
   return <Drawer open title={row?.name || '企业详情'} onClose={onClose} width={620}>
     <ErrorNotice error={detail.error}/>
     {detail.loading && <p role="status">正在读取企业证据…</p>}
@@ -69,6 +86,10 @@ function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;
         <ScoreCard label="商业价值" value={row.value}/>
         <ScoreCard label="数据可信度" value={row.confidence}/>
       </div>
+      {row.enterprise_id&&!row.synthetic&&<details onToggle={event=>setShowScoreHistory(event.currentTarget.open)}>
+        <summary>历史评分</summary>
+        {showScoreHistory&&<ScoreHistory id={row.enterprise_id}/>}
+      </details>}
       <section><h3>经营场所</h3>
         {row.locations.length ? <ul className="fusion-detail__locations">{row.locations.map(location => <li key={location.id}>
           <strong>{location.name}</strong>

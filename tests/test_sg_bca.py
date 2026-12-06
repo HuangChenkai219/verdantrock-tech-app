@@ -51,6 +51,47 @@ def test_retains_multiple_workheads_and_open_ended_scope_as_directory_evidence()
     assert validate_response(encode(document(total=0)), uen=UEN).records == ()
 
 
+def test_zero_records_accepts_openapi_empty_descriptors_without_inventing_records():
+    response = document(total=0)
+    response['result']['fields'] = []
+    page = validate_response(encode(response), uen=UEN)
+    assert page.records == () and not page.possibly_truncated
+    response['result']['total'] = 1
+    with pytest.raises(ValueError, match='bca_descriptor_scope'):
+        validate_response(encode(response), uen=UEN)
+    response['result']['total'] = 0
+    response['result']['records'] = [record()]
+    with pytest.raises(ValueError):
+        validate_response(encode(response), uen=UEN)
+
+
+@pytest.mark.parametrize('total', [None, 0])
+def test_empty_page_with_four_opaque_descriptors_does_not_claim_projected_columns(total):
+    # The real response diagnostic records four invalid descriptor IDs and no rows;
+    # raw descriptor contents were not retained.
+    response = document(total=total)
+    response['result']['fields'] = [{'type':'text'} for _ in FIELDS]
+    page = validate_response(encode(response), uen=UEN)
+    assert page.records == () and not page.possibly_truncated
+    assert page.descriptor_projection_verified is False
+    response['result']['total'] = 1
+    with pytest.raises(ValueError, match='bca_descriptor_id_invalid'):
+        validate_response(encode(response), uen=UEN)
+    response['result'].update(total=1, records=[record()])
+    with pytest.raises(ValueError, match='bca_descriptor_id_invalid'):
+        validate_response(encode(response), uen=UEN)
+
+
+def test_projected_descriptors_may_omit_system_row_number_but_rows_remain_strict():
+    response = document(record())
+    response['result']['fields'].pop()
+    page = validate_response(encode(response), uen=UEN)
+    assert len(page.records) == 1 and not hasattr(page.records[0], '_id')
+    response['result']['records'][0]['_id'] = True
+    with pytest.raises(DirectoryProjectionError, match='bca_row_system_id'):
+        validate_response(encode(response), uen=UEN)
+
+
 @pytest.mark.parametrize('changed', [
     {'uen_no':'203099999B'}, {'additional_info':'UNAPPROVED_BCA_FIXTURE'},
     {'expiry_date':'31/02/2030'}, {'workhead':'\u0000extra'}, {'grade':None},

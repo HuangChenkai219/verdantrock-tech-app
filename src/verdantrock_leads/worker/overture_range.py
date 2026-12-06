@@ -8,6 +8,8 @@ from types import SimpleNamespace
 from typing import Literal
 from uuid import UUID
 
+from pydantic import Field
+
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import CollectionScope, fingerprint, stable_id
 from ..lead_collection.errors import LeadError
@@ -16,6 +18,7 @@ from ..lead_collection.sg_overture import (
 )
 from ..multi_source.overture_controlled import TrialError
 from ..multi_source.overture_controlled.http import ControlledHTTP
+from ..multi_source.config import Limits
 from ..multi_source.types import ProviderError
 from ..response_diagnostics import ResponseRejection
 from .contracts import DailySchedule, OvertureRangeAuthorization, OvertureRangeLimits, TaskSpec, WorkerError, task_hash
@@ -31,6 +34,13 @@ STEP_PREFIX = 'places-receive:'
 INDUSTRIES = ['ready_mix_concrete', 'precast_concrete', 'concrete_products', 'cement']
 DECISION_KIND = 'sg_overture_range_decision'
 DECISION_ACTION = 'sg_overture_range_review'
+
+
+class _OvertureFullAssetRequestLimits(Limits):
+    """Ledger limits for a single, verified V3 Overture asset approval only."""
+
+    max_requests_per_run: int = Field(ge=3, le=224)
+    max_requests_per_day: int = Field(ge=3, le=256)
 
 
 class RangeDecision(SafeModel):
@@ -55,11 +65,12 @@ class RangeDecision(SafeModel):
     unreviewed_footer_metadata: Literal['transient_ignore'] | None = None
     compact_projection: Literal['arrow_dictionary'] | None = None
     resume_execution_id: UUID | None = None
+    commit_complete_groups: Literal[True] | None = None
 
     def review_payload(self):
         # Earlier decisions retain their exact signed payload and scope hash.
         exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection',
-                                       'resume_execution_id')
+                                       'resume_execution_id', 'commit_complete_groups')
                    if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
 
@@ -120,14 +131,16 @@ class OvertureRangeProvider:
         self.verify_decision = verify_decision
         self.fixture_transport = fixture_transport
         self.scope = decision.scope
-        expanded_budget = decision.limits.profile == 'sg_overture_range_v2'
-        daily_ceiling = 72 if expanded_budget else 24
+        profile = decision.limits.profile
+        expanded_budget = profile != 'sg_overture_range_v1'
+        daily_ceiling = {'sg_overture_range_v1':24, 'sg_overture_range_v2':72, 'sg_overture_range_v3':256}[profile]
         if (decision.issued_at.utcoffset() is None or decision.valid_until.utcoffset() is None
                 or not timedelta(seconds=1) <= decision.valid_until-decision.issued_at <= timedelta(minutes=15)
                 or decision.worker_authority != service.authority_id or decision.target != app.database
                 or not decision.limits.max_requests <= decision.source_daily_requests <= daily_ceiling
                 or expanded_budget and decision.compact_projection != 'arrow_dictionary'
-                or decision.resume_execution_id and not expanded_budget
+                or profile == 'sg_overture_range_v3' and not decision.commit_complete_groups
+                or (decision.resume_execution_id or decision.commit_complete_groups) and not expanded_budget
                 or not 1024 <= decision.max_range_bytes <= min(decision.limits.max_bytes, 8*1024**2)
                 or decision.places_limits.max_records != decision.limits.max_records
                 or self.scope.synthetic != (fixture_transport is not None)
@@ -210,7 +223,7 @@ class OvertureRangeProvider:
         count = result['processed_records']
         campaign.result(result)
         context.service.commit_step(context.execution_id, context.token, 'places-result', {'observed_count':count}, count)
-        if result.get('partial'):
+        if result.get('partial') and not self.decision.commit_complete_groups:
             campaign.save_group_checkpoint(scope.scope_hash, result['statistics']['completed_groups'])
         return ResultEnvelope('partial' if result.get('partial') else 'completed',count,synthetic=self.scope.synthetic)
 
@@ -261,7 +274,8 @@ class WorkerRangeCampaign:
         self.excluded_footer_statistics = adapter.decision.excluded_footer_statistics
         self.unreviewed_footer_metadata = adapter.decision.unreviewed_footer_metadata
         self.compact_projection = adapter.decision.compact_projection
-        self.group_budgeting = adapter.decision.limits.profile == 'sg_overture_range_v2'
+        self.group_budgeting = adapter.decision.limits.profile != 'sg_overture_range_v1'
+        self.commit_complete_groups = adapter.decision.commit_complete_groups
         self.completed_group_prefix = []
         self.expected_footer_sha256 = None
         self.observed_footer_sha256 = None
@@ -318,9 +332,15 @@ class WorkerRangeCampaign:
                          credit=credit,received=0,status='reserved',http_status=None)
             con.execute('INSERT INTO worker_steps VALUES(?,?,?,0)', (self.run_id,STEP_PREFIX+str(usage),json.dumps(claim)))
         ledger.reservation_recorder = recorder
-        limits = service.request_limits(self.run_id).model_copy(update={
-            'max_requests_per_day':decision.source_daily_requests,'min_interval_seconds':0 if decision.scope.synthetic else 2,
-        })
+        minimum_interval = 0 if decision.scope.synthetic else 2
+        if decision.limits.profile == 'sg_overture_range_v3':
+            limits = _OvertureFullAssetRequestLimits(max_requests_per_run=decision.limits.max_requests,
+                max_requests_per_day=decision.source_daily_requests, monthly_budget_usd=decision.limits.max_cost_usd,
+                timeout_seconds=min(60,self.adapter.spec.timeout_seconds), min_interval_seconds=minimum_interval)
+        else:
+            limits = service.request_limits(self.run_id).model_copy(update={
+                'max_requests_per_day':decision.source_daily_requests,'min_interval_seconds':minimum_interval,
+            })
         try:
             usage = ledger.reserve('overture',self.run_id,ledger_operation,'regional_entity_bytes',0,limits)
         except ProviderError as error:
@@ -419,6 +439,12 @@ class WorkerRangeCampaign:
     def checkpoint_group_plan(self, observed):
         self.check()
         self._checkpoint('places-group-plan',observed)
+
+    def checkpoint_committed_group(self, index, result):
+        self._checkpoint(f'places-group-committed:{index}', {
+            'observed_count':result['processed_records'], 'projection_bytes':result['received_bytes'],
+            'outcomes':result['outcomes'],
+        })
 
     def load_group_checkpoint(self, scope_sha256):
         decision = self.adapter.decision

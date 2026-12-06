@@ -1,11 +1,16 @@
 """Revision history for the SG scoring policy in the existing Owner journal."""
+from datetime import datetime, timezone
 import json
 
 from ..api.auth import ApiError
+from .contracts import fingerprint
 from .fusion_scoring import ScoringRules
 
 KIND = 'lead_fusion_scoring_revision'
 ACTION = 'lead_fusion_scoring_saved'
+SNAPSHOT_KIND = 'lead_fusion_score_snapshot'
+BATCH_KIND = 'lead_fusion_score_batch'
+BATCH_ACTION = 'lead_fusion_scores_recomputed'
 
 
 class ScoringSettings:
@@ -89,3 +94,63 @@ class ScoringSettings:
                 raise ApiError('not_found',404)
             self._view(con,record)
             return result
+
+    def recompute(self, actor, operation, expected_revision, fusion):
+        with self.management.connect() as con:
+            self._owner(con,actor)
+
+        def work(con, _):
+            self._owner(con,actor)
+            current = self._current(con)
+            if current['revision'] != expected_revision:
+                raise ApiError('revision_conflict',409)
+            service = fusion(ScoringRules.model_validate(current['rules']))
+            snapshots, excluded, partial = service.scoring_batch()
+            if partial:
+                raise ApiError('fusion_scoring_sources_incomplete',409)
+            now = service.clock().astimezone(timezone.utc).isoformat()
+            con.execute("DELETE FROM objects WHERE kind=? AND json_extract(value,'$.expires_at')<=?",
+                        (SNAPSHOT_KIND,now))
+            recorded = 0
+            for snapshot in snapshots:
+                key = snapshot['enterprise_id']+':'+fingerprint(snapshot)
+                if not con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',(SNAPSHOT_KIND,key)).fetchone():
+                    self.management._insert(con,SNAPSHOT_KIND,actor.employee_id,snapshot,key)
+                    recorded += 1
+            counts=dict(scored=len(snapshots),recorded=recorded,unchanged=len(snapshots)-recorded,excluded=excluded,
+                        review_required=sum(row['needs_review'] for row in snapshots))
+            row = self.management._insert(con,BATCH_KIND,actor.employee_id,
+                dict(revision=expected_revision,operation_id=operation,computed_at=now,**counts),operation)
+            return dict(id=row['id'],**row['value'])
+
+        return self.management._command(actor,operation,expected_revision,BATCH_ACTION,None,{},work,admin=True)
+
+    def recompute_operation(self, actor, operation):
+        with self.management.connect() as con:
+            self._owner(con,actor)
+            row = con.execute('SELECT id,value FROM objects WHERE kind=? AND owner=? AND natural_key=?',
+                              (BATCH_KIND,actor.employee_id,operation)).fetchone()
+            if not row or not con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action=? AND result='success'",
+                                          (actor.employee_id,row['id'],BATCH_ACTION)).fetchone():
+                raise ApiError('not_found',404)
+            return dict(id=row['id'],**json.loads(row['value']))
+
+    def history(self, actor, identity, fusion):
+        with self.management.connect() as con:
+            self._owner(con,actor)
+            current = fusion.scoring_source(identity)
+            if current is None:
+                raise ApiError('not_found',404)
+            now = fusion.clock().astimezone(timezone.utc).isoformat()
+            prefix = identity+':'
+            rows = con.execute('''SELECT natural_key,value,created_at FROM objects WHERE kind=? AND owner=?
+                AND natural_key>=? AND natural_key<? AND json_extract(value,'$.source_scope')=?
+                AND json_extract(value,'$.expires_at')>? ORDER BY rowid DESC LIMIT 21''',
+                (SNAPSHOT_KIND,actor.employee_id,prefix,prefix+'g',current['source_scope'],now)).fetchall()
+            items = []
+            for row in rows[:20]:
+                snapshot = json.loads(row['value'])
+                if row['natural_key'] != prefix+fingerprint(snapshot):
+                    raise ApiError('fusion_scoring_history_unverified',503)
+                items.append(dict(recorded_at=row['created_at'],scores=snapshot['scores']))
+            return dict(items=items,partial=len(rows)>20)

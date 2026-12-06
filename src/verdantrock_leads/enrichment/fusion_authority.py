@@ -101,6 +101,23 @@ class WebsiteEvidenceAccess:
             raise ApiError('website_collection_rights_required', 403)
         return eligible[0]
 
+    def collection_cohort(self, principal, *, worker):
+        """List current, unambiguous audited sites for a native batch review."""
+        self._collection_binding(worker)
+        with self.management.connect() as con:
+            self._owner(con, principal)
+            rows = con.execute('''SELECT DISTINCT json_extract(value,'$.scope.enterprise_id'),
+                json_extract(value,'$.scope.permission.grant.dataset_id') FROM objects WHERE kind=? ORDER BY 1,2''',
+                (RIGHTS,)).fetchall()
+            choices = {}
+            for enterprise_id, website_id in rows:
+                try:
+                    scope = self._current_scope(con, enterprise_id, website_id, principal.employee_id)
+                except (ValueError, TypeError, LeadError):
+                    continue
+                choices.setdefault(enterprise_id, []).append(scope)
+        return tuple(items[0] for items in choices.values() if len(items) == 1)
+
     def collection_receipt(self, principal, enterprise_id, operation_id, *, worker):
         """Authenticate a prior operation without treating readback as new send authority."""
         try:

@@ -75,7 +75,8 @@ def service(stores):
 
 def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False,
                   transient_footer_review=False, ignore_unreviewed_metadata=False, compact_projection=False,
-                  budget_v2=False, max_requests=None, resume_execution_id=None, existing=None):
+                  budget_v2=False, max_requests=None, resume_execution_id=None, existing=None,
+                  commit_groups=False, full_asset=False, daily_requests=None):
     from verdantrock_leads.lead_collection.contracts import fingerprint
     from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
     from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
@@ -92,13 +93,16 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
         official_url=f'https://overturemaps-us-west-2.s3.amazonaws.com/release/{RELEASE}/theme=places/type=place/part-test.parquet',
         region_bbox=singapore_boundary(app.config_dir).bounds,source_authorization_reference=REFERENCE,
         received_at=now,synthetic=True)
+    profile = 'sg_overture_range_v3' if full_asset else 'sg_overture_range_v2' if budget_v2 else 'sg_overture_range_v1'
     decision=RangeDecision(operation_id=uuid4(),owner_id=uuid4(),worker_authority=worker.authority_id,
         target=app.database,scope=scope,permission_sha256=fingerprint(app.overture.permission.model_dump(mode='json')),
-        limits=OvertureRangeLimits(profile='sg_overture_range_v2' if budget_v2 else 'sg_overture_range_v1',
-                                  max_requests=max_requests or (48 if budget_v2 else 24),max_bytes=256*1024,max_records=20),
-        places_limits=PlacesLimits(max_records=20),source_daily_requests=72 if budget_v2 else 24,max_range_bytes=128*1024,
-        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=55 if budget_v2 else 30),
+        limits=OvertureRangeLimits(profile=profile,max_requests=max_requests or (224 if full_asset else 48 if budget_v2 else 24),
+                                  max_bytes=256*1024,max_records=20),
+        places_limits=PlacesLimits(max_records=20),
+        source_daily_requests=daily_requests or (256 if full_asset else 72 if budget_v2 else 24),max_range_bytes=128*1024,
+        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=55 if budget_v2 or full_asset else 30),
         resume_execution_id=resume_execution_id,
+        **({'commit_complete_groups':True} if commit_groups else {}),
         **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}),
         **({'compact_projection':'arrow_dictionary'} if compact_projection else {}),
         **({'unreviewed_footer_metadata':'transient_ignore'} if ignore_unreviewed_metadata else {}))
@@ -109,6 +113,81 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
 
     run=stage_range_review(worker,app,decision,verify or verify_fixture,fixture_transport=sender)
     return worker,run,app
+
+
+def test_full_asset_requires_the_new_signed_profile_and_complete_group_commits(stores, tmp_path):
+    from pydantic import ValidationError
+    from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
+    from verdantrock_leads.worker.service import WorkerService
+
+    for profile, ceiling in [('sg_overture_range_v1', 24), ('sg_overture_range_v2', 48), ('sg_overture_range_v3', 224)]:
+        assert OvertureRangeLimits(profile=profile, max_requests=ceiling, max_bytes=1024, max_records=100).max_requests == ceiling
+        with pytest.raises(ValidationError):
+            OvertureRangeLimits(profile=profile, max_requests=ceiling+1, max_bytes=1024, max_records=100)
+
+    file, _ = artifact(tmp_path, [place()])
+    body = file.read_bytes()
+    app = service(stores)
+    worker = WorkerService.create(app.database.parent/'worker.sqlite3')
+    options = dict(regional=True, transient_footer_review=True, compact_projection=True, existing=(worker, app))
+    with pytest.raises(WorkerError, match='authorization_scope'):
+        formal_worker(stores, RangeSender(body), len(body), budget_v2=True, daily_requests=256, **options)
+    with pytest.raises(WorkerError, match='authorization_scope'):
+        formal_worker(stores, RangeSender(body), len(body), full_asset=True, **options)
+    worker, run, _ = formal_worker(stores, RangeSender(body), len(body), full_asset=True, commit_groups=True, **options)
+    assert worker.run(run)['status'] == 'queued'
+
+
+def test_all_group_plan_and_committed_prefix_survive_later_group_failure(stores, tmp_path, monkeypatch):
+    from verdantrock_leads.worker.runtime import Worker
+    from verdantrock_leads.multi_source.overture_controlled import TrialError
+    from verdantrock_leads.multi_source.overture_controlled.parquet import RangeFile
+
+    rows = [place('site-one'), place('site-two', x=103.82, y=1.30, name='SYNTHETIC Concrete Products')]
+    for row in rows:
+        row['sources'][0]['dataset'] = 'Krick'
+    file, _ = artifact(tmp_path, rows, row_group_size=1)
+    body = file.read_bytes()
+    first = RangeSender(body)
+    options = dict(regional=True, transient_footer_review=True, compact_projection=True,
+                   budget_v2=True, commit_groups=True)
+    worker, run, app = formal_worker(stores, first, len(body), **options)
+    original = RangeFile.select_group
+
+    def fail_second(self, metadata, index, *args, **kwargs):
+        if index == 1:
+            raise TrialError('range_invalid')
+        return original(self, metadata, index, *args, **kwargs)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(RangeFile, 'select_group', fail_second)
+        assert Worker(worker).run_once(execution_id=run)
+    assert worker.run(run)['status'] == 'failed'
+    assert len(app.query(LeadQuery(provider='overture')).items) == 1
+    with worker.store.connect() as con:
+        plan = json.loads(con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key=?',
+                                      (run, 'places-group-plan')).fetchone()[0])
+    assert [row['index'] for row in plan['row_groups']] == [0, 1]
+    assert sum(row['requests'] for row in plan['row_groups']) == plan['ranges']
+    assert sum(row['bytes'] for row in plan['row_groups']) == plan['bytes']
+    assert max(row['decode_bytes_upper'] for row in plan['row_groups']) == plan['peak_group_decode_bytes_upper']
+    assert all(row['rows'] == 1 and row['commit_disk_bytes_actual'] is None for row in plan['row_groups'])
+
+    drifted = RangeSender(body, '"drifted-etag"')
+    _, changed_run, _ = formal_worker(stores, drifted, len(body), etag='"drifted-etag"', existing=(worker, app), **options)
+    assert Worker(worker).run_once(execution_id=changed_run)
+    assert worker.run(changed_run)['error_code'] == 'source_version_changed'
+    assert len(drifted.calls) == 3  # Read structural proof only, before any new place range.
+    assert len(app.query(LeadQuery(provider='overture')).items) == 1
+
+    followup = RangeSender(body)
+    _, next_run, _ = formal_worker(stores, followup, len(body), existing=(worker, app), **options)
+    assert Worker(worker).run_once(execution_id=next_run)
+    assert worker.run(next_run)['status'] == 'completed'
+    assert len(app.query(LeadQuery(provider='overture')).items) == 2
+    assert first.calls[:3] == followup.calls[:3]
+    assert first.calls[3:] and followup.calls[3:]
+    assert not set(first.calls[3:]) & set(followup.calls[3:])
 
 
 def test_budget_resume_reuses_completed_groups_without_retransmission(stores, tmp_path):
@@ -276,7 +355,8 @@ def test_nested_ranges_prune_foreign_group_and_never_fetch_contact_pages(stores,
     assert 'UNAPPROVED_NESTED_FIELD' not in str(audit)
 
 
-def test_formal_worker_records_actual_range_before_persisting_isolated_projection(stores, tmp_path):
+@pytest.mark.parametrize('full_asset', [False, True])
+def test_formal_worker_records_actual_range_before_persisting_isolated_projection(stores, tmp_path, full_asset):
     from test_m1_3_1_transport import Response
     from verdantrock_leads.worker.runtime import Worker
 
@@ -299,7 +379,8 @@ def test_formal_worker_records_actual_range_before_persisting_isolated_projectio
             return super().request(method,url,**kw)
 
     sender=HeadAndRanges(body)
-    worker,execution,app=formal_worker(stores,sender,len(body),etag=None,regional=True)
+    worker,execution,app=formal_worker(stores,sender,len(body),etag=None,regional=True,full_asset=full_asset,
+                                        compact_projection=full_asset,commit_groups=full_asset)
     assert Worker(worker).run_once(execution_id=execution)
     run=worker.run(execution)
     assert run['status']=='completed' and run['receipt']['synthetic']

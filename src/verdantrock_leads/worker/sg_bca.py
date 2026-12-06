@@ -1,5 +1,6 @@
 """One directed BCA lookup through the normal Worker and UsageLedger."""
 
+from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
 from uuid import UUID
@@ -7,6 +8,7 @@ from uuid import UUID
 import requests
 from pydantic import Field, model_validator
 
+from ..api.auth import ApiError, Principal
 from ..b2b_sources.models import SafeModel
 from ..lead_collection.contracts import fingerprint, stable_id
 from ..lead_collection.sg_bca import (
@@ -20,13 +22,16 @@ from .service import stamp
 
 
 MODE = 'sg_bca_directory_lookup_v1'
-PARSER_VERSION = 'sg_bca_directory_projection.v2'
+PARSER_VERSION = 'sg_bca_directory_projection.v4'
 PREFIX = 'sg_bca_once_'
 OPERATION = 'bca_directory_lookup'
 DECISION_KIND = 'sg_bca_lookup_decision'
 DECISION_ACTION = 'sg_bca_lookup_review'
 LICENCE = 'https://data.gov.sg/open-data-licence'
 SOURCE = f'https://data.gov.sg/datasets/{DATASET_ID}/view'
+CATALOGUE_THROUGH = '2026-01-12'
+EVIDENCE_KIND = 'sg_bca_directory_evidence'
+EVIDENCE_ACTION = 'sg_bca_retain_evidence'
 REJECTION_STAGES = {
     'bca_response_limit': 'transport',
     'bca_invalid_response': 'schema',
@@ -50,6 +55,7 @@ class BcaLookupDecision(SafeModel):
     owner_id: UUID = Field(repr=False)
     worker_authority: str
     uen: str = Field(repr=False)
+    evidence_enterprise: UUID | None = None
     issued_at: datetime
     valid_until: datetime
     synthetic: bool
@@ -60,13 +66,18 @@ class BcaLookupDecision(SafeModel):
         if (self.issued_at.utcoffset() is None or self.valid_until.utcoffset() is None
                 or not timedelta(seconds=1) <= self.valid_until - self.issued_at <= timedelta(minutes=15)):
             raise ValueError('invalid_bca_lookup_validity')
+        if (self.evidence_enterprise is not None and (self.synthetic or str(self.evidence_enterprise)
+                != stable_id('registered_entity', 'SG-ACRA', self.uen))):
+            raise ValueError('bca_invalid_evidence_subject')
         return self
 
     def review_payload(self):
-        return dict(decision=self.model_dump(mode='json'), usage=dict(provider=SG_BCA_PROVIDER,
+        retains = self.evidence_enterprise is not None
+        return dict(decision=self.model_dump(mode='json', exclude_none=True), usage=dict(provider=SG_BCA_PROVIDER,
             dataset=DATASET_ID, licence=LICENCE, country='SG', fields=list(FIELDS),
-            purpose='contractor_directory_unretained_evidence', query=request_plan(self.uen),
-            maximum_cost_microusd=0, retains_directory_rows=False, crm_storage=False, csv_export=False))
+            purpose='contractor_directory_local_history' if retains else 'contractor_directory_unretained_evidence',
+            query=request_plan(self.uen), maximum_cost_microusd=0, retains_directory_rows=retains,
+            crm_storage=False, csv_export=False))
 
 
 class NativeBcaApproval:
@@ -79,20 +90,67 @@ class NativeBcaApproval:
             raise WorkerError('authorization_scope')
         self.owner, self.connection = owner, connection
 
-    def __call__(self, decision, service):
+    def _verify_locked(self, con, decision, service):
         from .collection_live import _verified_decision
 
         if decision.synthetic or service.path != self.owner.directory / 'worker.sqlite3':
             raise WorkerError('authorization_scope')
+        payload, actor = _verified_decision(con, self.owner.service, DECISION_KIND,
+                                           str(decision.operation_id), DECISION_ACTION)
+        employee = self.owner._current(con)
+        if (not employee or employee['id'] != actor or str(decision.owner_id) != actor
+                or 'SG' not in employee['value']['countries'] or payload != decision.review_payload()
+                or not self.owner._reusable(con, employee, self.connection, service.clock())):
+            raise WorkerError('authorization_scope')
+        return employee
+
+    def __call__(self, decision, service):
         with self.owner.service.connect() as con:
-            payload, actor = _verified_decision(con, self.owner.service, DECISION_KIND,
-                                               str(decision.operation_id), DECISION_ACTION)
-            employee = self.owner._current(con)
-            if (not employee or employee['id'] != actor or str(decision.owner_id) != actor
-                    or 'SG' not in employee['value']['countries'] or payload != decision.review_payload()
-                    or not self.owner._reusable(con, employee, self.connection, service.clock())):
-                raise WorkerError('authorization_scope')
+            self._verify_locked(con, decision, service)
         return True
+
+    def retain(self, decision, context, response, page):
+        """Record lawful projections with the original Owner and exact settled request."""
+        from dev_sg_bca_review import _accepted_local_uen
+
+        service = context.service
+        if (decision.evidence_enterprise is None or response.execution_id != context.execution_id
+                or response.body_state != 'complete' or response.parser_version != PARSER_VERSION
+                or any(record.uen_no != decision.uen for record in page.records)):
+            raise WorkerError('authorization_scope')
+        if _accepted_local_uen(self.connection) != decision.uen:
+            raise WorkerError('authorization_scope')
+        context.check()
+        identity = context.execution_id
+        with service.store.connect() as con:
+            ticket = con.execute("""SELECT u.created_at FROM provider_usage u JOIN worker_steps s
+                ON s.run_id=u.run_id AND s.step_key='request:' || u.id WHERE u.id=? AND u.run_id=?
+                AND u.status='ok' AND u.provider=? AND s.result_count=?""",
+                (response.usage_id, identity, SG_BCA_PROVIDER, len(page.records))).fetchone()
+            if ticket is None:
+                raise WorkerError('unsafe_resume')
+        evidence = dict(version=1, enterprise_id=str(decision.evidence_enterprise), execution_id=identity,
+            authorization_operation_id=str(decision.operation_id), fingerprint=response.model_dump(mode='json'),
+            source=dict(dataset_id=DATASET_ID, url=SOURCE, licence=LICENCE, catalogue_through=CATALOGUE_THROUGH,
+                        version_binding='catalogue_date_unpinned', accessed_at=ticket['created_at']),
+            rows=[dict(asdict(record), expiry_date=record.expiry_date.isoformat()) for record in page.records],
+            possibly_truncated=page.possibly_truncated, descriptor_projection_verified=page.descriptor_projection_verified,
+            current_eligibility_attested=False,
+            business_activity_attested=False)
+        with self.owner.service.connect() as con:
+            employee = self._verify_locked(con, decision, service)
+        principal = Principal(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
+
+        def save(con, _):
+            self._verify_locked(con, decision, service)
+            for event in ('UPDATE', 'DELETE'):
+                con.execute(f"""CREATE TRIGGER IF NOT EXISTS sg_bca_evidence_no_{event.lower()} BEFORE {event} ON objects
+                    WHEN OLD.kind='{EVIDENCE_KIND}' BEGIN SELECT RAISE(ABORT,'immutable BCA evidence'); END""")
+            row = self.owner.service._insert(con, EVIDENCE_KIND, employee['id'], evidence, identity)
+            return dict(id=row['id'], observations=len(page.records), execution_id=identity,
+                        evidence_sha256=fingerprint(evidence))
+
+        self.owner.service._command(principal, identity, None, EVIDENCE_ACTION, None, evidence, save, admin=True)
 
 
 class BcaLookupRegistry:
@@ -222,6 +280,11 @@ class BcaLookup:
         self._record(context, usage, outcome, count, rejection, structure=structure)
         if failure:
             raise WorkerError(failure)
+        if self.decision.evidence_enterprise is not None:
+            try:
+                self.verify_approval.retain(self.decision, context, received, page)
+            except ApiError as error:
+                raise WorkerError('authorization_scope' if error.status in {401, 403, 409} else 'handler_failed') from None
         return ResultEnvelope('partial' if partial else 'completed', count, synthetic=self.decision.synthetic)
 
     def _record(self, context, usage, outcome, count, rejection, *, structure=None):

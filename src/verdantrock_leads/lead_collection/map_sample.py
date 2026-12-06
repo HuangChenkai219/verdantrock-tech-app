@@ -11,7 +11,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from ..b2b_sources.models import SafeModel
 from ..models import SourceRecord, Company, BusinessLocation, MatchResult
@@ -27,6 +27,14 @@ MAX_RECORDS = 100
 FIELDS = {'id','version','names','basic_category','taxonomy','sources','bbox','addresses','operating_status'}
 
 
+class RegionalGroupReceipt(SafeModel):
+    asset_scope_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    scope_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    permission_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    footer_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    index: int = Field(ge=0)
+
+
 class MapSampleManifest(SafeModel):
     provider: Literal['overture'] = 'overture'
     country_code: Literal['SG'] = 'SG'
@@ -37,6 +45,7 @@ class MapSampleManifest(SafeModel):
     source_authorization_reference: str = Field(min_length=10,max_length=200,pattern=r'^[A-Za-z0-9:_ -]+$')
     regional_artifact_sha256: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
     regional_ranges_sha256: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
+    regional_group: RegionalGroupReceipt | None = None
     received_at: datetime
     synthetic: bool
 
@@ -82,6 +91,29 @@ def verified_manifest(app, manifest: MapSampleManifest):
     return manifest
 
 
+def committed_region_groups(app, asset_scope_sha256, scope_sha256, permission_sha256, footer_sha256):
+    key = dict(asset_scope_sha256=asset_scope_sha256, scope_sha256=scope_sha256,
+               permission_sha256=permission_sha256, footer_sha256=footer_sha256)
+    with session_at(app.database) as session:
+        tables = set(session.scalars(text("SELECT name FROM sqlite_master WHERE type='table' AND name IN "
+                                         "('overture_group_assets','overture_group_receipts')")))
+        if 'overture_group_assets' in tables:
+            previous = session.execute(text('''SELECT scope_sha256,footer_sha256 FROM overture_group_assets
+                WHERE asset_scope_sha256=:asset_scope_sha256 AND permission_sha256=:permission_sha256'''), key).first()
+            if previous is not None and tuple(previous) != (scope_sha256, footer_sha256):
+                raise LeadError('source_version_changed')
+        if 'overture_group_receipts' not in tables:
+            return []
+        groups = session.execute(text('''SELECT group_index,footer_sha256 FROM overture_group_receipts
+            WHERE scope_sha256=:scope_sha256 AND permission_sha256=:permission_sha256 ORDER BY group_index'''), key)
+        completed = []
+        for index, previous_footer in groups:
+            if previous_footer != footer_sha256:
+                raise LeadError('source_version_changed')
+            completed.append(index)
+        return completed
+
+
 def import_projection(app, raw: bytes, manifest: MapSampleManifest):
     """Validate the bounded place projection and reuse the isolated import transaction."""
     app.require_write()
@@ -95,6 +127,9 @@ def import_projection(app, raw: bytes, manifest: MapSampleManifest):
         raise LeadError('resource_limit')
     receipts = sum(value is not None for value in (manifest.regional_artifact_sha256,manifest.regional_ranges_sha256))
     if receipts != int(manifest.region == 'Singapore'):
+        raise LeadError('invalid_input')
+    group = manifest.regional_group
+    if group and (manifest.region != 'Singapore' or not manifest.regional_ranges_sha256):
         raise LeadError('invalid_input')
     records=[];seen=set()
     boundary = singapore_boundary(app.config_dir) if manifest.region == 'Singapore' else None
@@ -135,6 +170,34 @@ def import_projection(app, raw: bytes, manifest: MapSampleManifest):
             if not set(required)<=set(projected.permitted_destinations):
                 raise LeadError('rights_denied')
             records.append(record)
+        if group:
+            # The no-content receipt and all admitted places share one write transaction.
+            session.execute(text('''CREATE TABLE IF NOT EXISTS overture_group_assets (
+                asset_scope_sha256 TEXT NOT NULL, permission_sha256 TEXT NOT NULL,
+                scope_sha256 TEXT NOT NULL, footer_sha256 TEXT NOT NULL,
+                PRIMARY KEY (asset_scope_sha256, permission_sha256))'''))
+            session.execute(text('''CREATE TABLE IF NOT EXISTS overture_group_receipts (
+                scope_sha256 TEXT NOT NULL, permission_sha256 TEXT NOT NULL, footer_sha256 TEXT NOT NULL,
+                group_index INTEGER NOT NULL, projection_sha256 TEXT NOT NULL, ranges_sha256 TEXT NOT NULL,
+                observed_records INTEGER NOT NULL, committed_at TEXT NOT NULL,
+                PRIMARY KEY (scope_sha256, permission_sha256, footer_sha256, group_index))'''))
+            key = group.model_dump()
+            session.execute(text('''INSERT OR IGNORE INTO overture_group_assets VALUES
+                (:asset_scope_sha256, :permission_sha256, :scope_sha256, :footer_sha256)'''), key)
+            previous = session.execute(text('''SELECT scope_sha256,footer_sha256 FROM overture_group_assets
+                WHERE asset_scope_sha256=:asset_scope_sha256 AND permission_sha256=:permission_sha256'''), key).one()
+            if tuple(previous) != (group.scope_sha256, group.footer_sha256):
+                raise LeadError('source_version_changed')
+            existing = session.scalar(text('''SELECT projection_sha256 FROM overture_group_receipts
+                WHERE scope_sha256=:scope_sha256 AND permission_sha256=:permission_sha256
+                  AND footer_sha256=:footer_sha256 AND group_index=:index'''), key)
+            if existing is not None and existing != manifest.sha256:
+                raise LeadError('source_version_changed')
+            session.execute(text('''INSERT OR IGNORE INTO overture_group_receipts VALUES
+                (:scope_sha256, :permission_sha256, :footer_sha256, :index, :projection_sha256,
+                 :ranges_sha256, :observed_records, :committed_at)'''),
+                dict(key, projection_sha256=manifest.sha256, ranges_sha256=manifest.regional_ranges_sha256,
+                     observed_records=len(records), committed_at=datetime.now(timezone.utc).isoformat()))
         outcomes={'new':0,'duplicate':0,'updated':0,'review':0}
         for record in records:
             old=session.scalar(select(SourceRecord).where(SourceRecord.source_provider=='overture',

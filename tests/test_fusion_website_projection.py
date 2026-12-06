@@ -351,7 +351,13 @@ def test_native_website_reviews_current_scope_and_reads_back_without_resending(p
     with pytest.raises(ApiError, match='website_collection_rights_required'):
         run('collect', str(uuid4()))
     assert calls == [] and worker.history() == []
+    assert native.native_website_batch(tmp_path, connection, 'status', None) == {
+        'state':'website_collection_rights_required','eligible_sites':0,'requests':0}
     access.review_projection(actor, str(uuid4()), scope)
+    assert native.native_website_batch(tmp_path, connection, 'status', None) == {
+        'state':'ready','eligible_sites':1,'requests':3}
+    assert native.native_website_batch(tmp_path, connection, 'collect', lambda *_: 7,
+                                       operation=str(uuid4())) == {'state':'cancelled'}
     assert run('status') == {'state': 'ready', 'requests': 3}
     assert run('collect', str(uuid4()), lambda *_: 7) == {'state': 'cancelled'}
 
@@ -372,3 +378,8 @@ def test_native_website_reviews_current_scope_and_reads_back_without_resending(p
     assert run('receipt', operation) == run('collect', operation) == receipt
     assert calls == list(scope.request_urls)
     assert run('receipt', str(uuid4())) == {'state': 'approval_missing'}
+    batch = str(uuid4())
+    batch_result = native.native_website_batch(tmp_path, connection, 'collect', lambda *_: 6, operation=batch)
+    assert batch_result['state'] == 'completed' and batch_result['completed_sites'] == 1
+    assert native.native_website_batch(tmp_path, connection, 'collect', None, operation=batch) == batch_result
+    assert calls == list(scope.request_urls)*2

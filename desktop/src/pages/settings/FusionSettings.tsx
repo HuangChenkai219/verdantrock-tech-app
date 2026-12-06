@@ -10,6 +10,7 @@ type Rules={version:string;value_weights:Record<string,number>;confidence_weight
 type Revision={revision:string;rules:Rules;saved_at:string|null};
 type Settings={current:Revision;history:Revision[];history_partial:boolean;writable:boolean};
 type SaveReceipt={revision:string;operation_id:string;prior_revision:string};
+type BatchReceipt={revision:string;operation_id:string;scored:number;recorded:number;unchanged:number;excluded:number;review_required:number};
 type Destination={shard:string;dataset_id:string;source_scope_current:boolean;lead:boolean;crm:boolean;source_until:string|null};
 type Destinations={items:Destination[];licence_url:string;fields:string[]};
 
@@ -24,11 +25,13 @@ function ScoreEditor({employee}:{employee:string}) {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const pendingKey=`sg-scoring-pending:${employee}`;
+  const batchKey=`sg-scoring-batch-pending:${employee}`;
   const [pending,setPending]=useState<string|null>(()=>{try{return localStorage.getItem(pendingKey);}catch{return null;}});
+  const [batchPending,setBatchPending]=useState<string|null>(()=>{try{return localStorage.getItem(batchKey);}catch{return null;}});
   const current=settings.data?.current;
   const rules=draft?.rules??current?.rules;
   const revision=draft?.revision??current?.revision;
-  const editable=!!settings.data?.writable&&!pending&&!busy;
+  const editable=!!settings.data?.writable&&!pending&&!batchPending&&!busy;
   const change=<K extends keyof Rules,>(key:K,value:Rules[K])=>{
     if(rules&&revision)setDraft({revision,rules:{...rules,[key]:value}});
   };
@@ -57,6 +60,34 @@ function ScoreEditor({employee}:{employee:string}) {
       const known=normalizeFault(problem);
       if(!queryReceipt&&[401,403,409,422,428].includes(known.status)) {
         localStorage.removeItem(pendingKey);setPending(null);settings.refresh();
+      }
+      setError(known);
+    } finally {setBusy(false);}
+  }
+  async function recompute(queryReceipt:boolean) {
+    const operation=queryReceipt?batchPending:crypto.randomUUID();
+    if(!operation||busy||!queryReceipt&&(!editable||draft||!current||!window.__TAURI_INTERNALS__))return;
+    setError(null);setBusy(true);setMessage('');
+    try {
+      let receipt:Envelope<BatchReceipt>;
+      if(queryReceipt) {
+        receipt=await api.read<BatchReceipt>({operation:'fusion_scoring_recompute_operation',id:operation});
+      } else {
+        localStorage.setItem(batchKey,operation);setBatchPending(operation);
+        receipt=await window.__TAURI_INTERNALS__!.invoke('api_review',{request:{operation:'fusion_scoring_recompute',
+          operation_id:operation,expected_revision:current!.revision}}) as Envelope<BatchReceipt>;
+      }
+      const batch=receipt?.data;
+      if(receipt?.api_version!=='lead-http.v1'||batch?.operation_id!==operation||
+        ![batch.scored,batch.recorded,batch.unchanged,batch.excluded,batch.review_required].every(Number.isSafeInteger)){
+        throw fault('review_result_unknown');
+      }
+      localStorage.removeItem(batchKey);setBatchPending(null);
+      setMessage(`已重算 ${batch.scored} 家企业，新增 ${batch.recorded} 份评分记录，${batch.unchanged} 家评分与依据未变化，${batch.review_required} 家待复核。`);
+    } catch(problem) {
+      const known=normalizeFault(problem);
+      if(!queryReceipt&&[401,403,409,422,428].includes(known.status)) {
+        localStorage.removeItem(batchKey);setBatchPending(null);settings.refresh();
       }
       setError(known);
     } finally {setBusy(false);}
@@ -94,6 +125,8 @@ function ScoreEditor({employee}:{employee:string}) {
         onClick={()=>void run(false)}>保存评分规则</button>
     </fieldset>}
     {pending&&<button className="btn" disabled={busy} onClick={()=>void run(true)}>查询原评分保存回执</button>}
+    <button className="btn" disabled={!editable||!!draft||!current} onClick={()=>void recompute(false)}>重算获准的新加坡企业评分</button>
+    {batchPending&&<button className="btn" disabled={busy} onClick={()=>void recompute(true)}>查询评分重算回执</button>}
     {current&&<details><summary>当前版本与历史</summary><p>{current.revision}</p><ul>{settings.data?.history.map(row=>
       <li key={`${row.revision}-${row.saved_at}`}>{row.revision} · {row.saved_at&&new Date(row.saved_at).toLocaleString('zh-CN')}</li>)}</ul>
       {settings.data?.history_partial&&<p>当前显示最近 20 个修订。</p>}</details>}

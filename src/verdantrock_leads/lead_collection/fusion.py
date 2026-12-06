@@ -188,7 +188,7 @@ class FusionService:
         self.admission_available = admission_available
         self.registry_lookup = registry_lookup
 
-    def _read(self, *, detail_id=None, source_ids=None):
+    def _read(self, *, detail_id=None, source_ids=None, scoring_history=False):
         now = self.clock()
         map_unavailable = False
         try:
@@ -231,6 +231,7 @@ class FusionService:
                     modern_relations[place.id].append(record.get('revision',''))
         rows, trusted, claimed = [], {}, set()
         registry_suggestions = []
+        map_incomplete = map_unavailable or map_partial or len(locations)>PLACE_OBSERVATION_CAP
         for identity, observations in by_enterprise.items():
             if source_ids is not None and identity not in source_ids:
                 continue
@@ -258,7 +259,14 @@ class FusionService:
             status = ('conflict' if conflict or (suggestions and not has_suggestion) else 'consistent' if own_places
                       else 'pending_match' if has_suggestion else 'single_source')
             if render_registry:
-                rows.append(self._registry_row(reg,observations,own_places,suggestions[:20],status,now))
+                map_scope = None
+                if scoring_history and not map_incomplete:
+                    # Visible suggestions can affect the score before an association is confirmed.
+                    relevant = {item['place_id'] for item in suggestions} | {p.id for p in own_places}
+                    map_scope = [(key,maps[key].source_version,(maps[key].persistence or {}).get('policy_hash'),
+                                  sorted(maps[key].permitted_destinations)) for key in sorted(relevant)]
+                rows.append(self._registry_row(reg,observations,own_places,suggestions[:20],status,now,
+                                              map_scope=map_scope))
             business_places = [place.id for place in own_places if place.provider=='overture' or (
                 modern_relations[place.id] and 'map_api:business_evidence' in place.permitted_destinations)]
             trusted[identity] = dict(enterprise_id=identity,country_code='SG',uen=reg.uen,name=reg.name,
@@ -286,13 +294,13 @@ class FusionService:
             detail=next(row for row in rows if row['id']==map_detail)
             registry_suggestions.sort(key=lambda entry:(entry[1]['level']=='conflict',-entry[0],entry[1]['candidate_id']))
             detail['registry_suggestions']=[value for _,value in registry_suggestions[:20]]
-        partial = registry_partial or map_partial or len(locations) > PLACE_OBSERVATION_CAP
+        partial = registry_partial or (map_incomplete if scoring_history else map_partial or map_incomplete)
         providers = dict(registry='available' if regs else 'no_current_observations',
                          map='unavailable' if map_unavailable else 'available' if maps else 'no_current_authorized_places',
                          website='available' if any(row['website'] for row in rows) else 'no_current_verified_site')
         return rows,trusted,partial,providers
 
-    def _registry_row(self, reg, observations, places, suggestions, status, now):
+    def _registry_row(self, reg, observations, places, suggestions, status, now, *, map_scope=None):
         sites = [_location(p,reviewed=True) for p in places]
         obs = [dict(provider='sg_acra',id=r.case_id,version=r.revision,attribution=REGISTRY_ATTRIBUTION,
                     dataset_id=r.dataset_id,observed_at=r.observed_at.isoformat(),expires_at=r.expires_at.isoformat(),status=r.status)
@@ -320,12 +328,22 @@ class FusionService:
             operations=any(item.field_name=='factory_evidence' for item in web),
             commercial_location=not places or all(p.provider=='overture' or 'map_api:business_evidence' in p.permitted_destinations
                 for p in places))
-        return dict(id=reg.enterprise_id,enterprise_id=reg.enterprise_id,candidate_id=reg.case_id,lead_id=reg.legacy_lead_id,
+        result = dict(id=reg.enterprise_id,enterprise_id=reg.enterprise_id,candidate_id=reg.case_id,lead_id=reg.legacy_lead_id,
             name=reg.name,country_code='SG',region=next((p['region'] for p in sites if p['region']),None),
             industries=industries,products=products,status=status,review_status=reg.status,locations=sites,value=value,
             confidence=confidence,source_observations=obs+[_place_ref(p) for p in places],matches=suggestions,
             website=website,needs_review=status!='consistent' or confidence['score']<self.rules.review_threshold,
             synthetic=reg.synthetic,can_admit=self.admission_available(reg.enterprise_id))
+        if map_scope is not None and all(r.rights_revision and not r.synthetic for r in observations) and not any(p.synthetic for p in places):
+            registry = [(r.case_id,r.revision,r.rights_revision,r.review_revision,r.expires_at.isoformat()) for r in observations]
+            site_evidence = sorted((item.evidence_id,item.permission_id,item.expires_at.isoformat()) for item in web)
+            source_scope = fingerprint(dict(registry=registry,map=map_scope,site=site_evidence,
+                                            places=sorted(p.id for p in places),status=status))
+            expires_at = min(item.expires_at for item in (*observations,*web))
+            result['_score_snapshot'] = dict(enterprise_id=reg.enterprise_id,source_scope=source_scope,
+                expires_at=expires_at.astimezone(timezone.utc).isoformat(),scores=dict(value=value,confidence=confidence),
+                needs_review=result['needs_review'])
+        return result
 
     def _map_row(self, place, now):
         site = _location(place)
@@ -375,6 +393,15 @@ class FusionService:
         if result is None:
             raise LeadError('not_found')
         return result
+
+    def scoring_batch(self):
+        rows,_,partial,_ = self._read(scoring_history=True)
+        snapshots = [row['_score_snapshot'] for row in rows if '_score_snapshot' in row]
+        return snapshots,len(rows)-len(snapshots),partial
+
+    def scoring_source(self, identity):
+        rows,_,_,_ = self._read(detail_id=identity,scoring_history=True)
+        return next((row.get('_score_snapshot') for row in rows if row['id']==identity),None)
 
     def source(self, enterprise_id):
         """Trusted server projection for formal admission; never a public query."""

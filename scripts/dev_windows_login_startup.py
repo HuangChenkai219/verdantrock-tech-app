@@ -56,6 +56,18 @@ def _write(enabled, expected, api, command):
             raise ValueError('windows_login_startup_result_unconfirmed')
 
 
+def _require_registry_access(api):
+    try:
+        try:
+            with api.OpenKey(api.HKEY_CURRENT_USER,_RUN_KEY,0,api.KEY_QUERY_VALUE|api.KEY_SET_VALUE):
+                return
+        except FileNotFoundError:
+            with api.OpenKey(api.HKEY_CURRENT_USER,_RUN_KEY.rsplit('\\',1)[0],0,api.KEY_CREATE_SUB_KEY):
+                return
+    except PermissionError as error:
+        raise ValueError('windows_login_startup_registry_access_denied') from error
+
+
 def review_login_startup(directory,connection,enabled,dialog):
     import winreg
 
@@ -70,6 +82,7 @@ def review_login_startup(directory,connection,enabled,dialog):
         raise ValueError('windows_login_startup_unavailable')
     if (initial=='on')==enabled:
         return dict(state='startup_configured')
+    _require_registry_access(winreg)
     summary=('在当前 Windows 用户登录后打开现有主窗口并使用本机正常模式？自动采集仍以原常设授权、计划及额度为准。'
              if enabled else '取消当前 Windows 用户登录时的自动打开？当前窗口和采集计划保持。')
     if dialog(None,summary,'绿磐科技 · Windows 登录启动',0x124)!=6:
@@ -80,5 +93,8 @@ def review_login_startup(directory,connection,enabled,dialog):
         owner.require_existing(current)
         if listener!=safe_listener(current['port']):
             raise ValueError('windows_login_startup_changed')
-        _write(enabled,initial,winreg,_command())
+        try:
+            _write(enabled,initial,winreg,_command())
+        except PermissionError as error:
+            raise ValueError('windows_login_startup_registry_access_denied') from error
     return dict(state='startup_configured')

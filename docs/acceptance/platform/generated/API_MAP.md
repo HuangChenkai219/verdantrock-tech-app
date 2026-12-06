@@ -235,6 +235,9 @@
 | GET /v1/lead-fusion/scoring | LEAD-FUSION |
 | POST /v1/lead-fusion/scoring | LEAD-FUSION |
 | GET /v1/lead-fusion/scoring/operations/{id} | LEAD-FUSION |
+| POST /v1/lead-fusion/scoring/recompute | LEAD-FUSION |
+| GET /v1/lead-fusion/scoring/recompute/{id} | LEAD-FUSION |
+| GET /v1/lead-fusion/{id}/score-history | LEAD-FUSION |
 | GET /v1/lead-fusion/{id} | LEAD-FUSION |
 | GET /v1/formal-leads | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/destinations | LEAD-FORMAL-ADMISSION |

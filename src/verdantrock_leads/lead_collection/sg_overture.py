@@ -28,7 +28,8 @@ from ..multi_source.overture_controlled.parquet import RangeFile, groups_in_bbox
 from ..providers import PLACE_DISCOVERY_COLUMNS, adapt_overture
 from .contracts import fingerprint
 from .errors import LeadError
-from .map_sample import MAX_BYTES, MAX_RECORDS, MapSampleManifest, import_projection, singapore_boundary
+from .map_sample import (MAX_BYTES, MAX_RECORDS, MapSampleManifest, RegionalGroupReceipt,
+                         committed_region_groups, import_projection, singapore_boundary)
 from .overture_bridge import admitted_places_source
 
 
@@ -295,7 +296,7 @@ def _decode_sizes(array):
 
 
 def _collect(reader, boundary, asset, limits, config, permission, *, columns=COLUMNS, remote=None,
-             dictionary_columns=None):
+             dictionary_columns=None, commit_group=None, committed_groups=()):
     rows = {}
     process=psutil.Process() if remote else None
     statistics = dict(row_groups=0, rows_examined=0, decoded_bytes=0, rejections={}, duplicate_places=0)
@@ -306,21 +307,43 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
         completed = campaign.completed_group_prefix
         if indexes[:len(completed)] != completed:
             raise TrialError('asset_changed')
-        indexes = indexes[len(completed):]
-        plans = {index:remote.group_plan(reader.metadata,index,physical_columns=columns,
-                                         dictionary_columns=dictionary_columns) for index in indexes}
+        if not set(committed_groups).issubset(indexes):
+            raise TrialError('asset_changed')
+        completed = set(completed) | set(committed_groups)
+        all_plans = {index:remote.group_plan(reader.metadata,index,physical_columns=columns,
+                                             dictionary_columns=dictionary_columns) for index in indexes}
+        plans = {index: plan for index, plan in all_plans.items() if index not in completed}
+        indexes = list(plans)
+        preparation = campaign.snapshot()['state']
+        facts = []
+        for index,(count,upper,_,ranges) in all_plans.items():
+            group_bytes = sum(end-start for start,end in ranges)
+            facts.append(dict(index=index, rows=count, requests=len(ranges), bytes=group_bytes,
+                decode_bytes_upper=upper, working_buffers_estimate_bytes=upper+2*(group_bytes+preparation['bytes_received']),
+                interval_seconds=campaign.approval.minimum_interval_seconds*len(ranges),
+                committed=index in completed, commit_disk_bytes_actual=None))
         campaign.checkpoint_group_plan(dict(groups=len(plans),skipped_groups=len(completed),
                 rows=sum(plan[0] for plan in plans.values()),
                 ranges=sum(len(plan[3]) for plan in plans.values()),
-                bytes=sum(end-start for plan in plans.values() for start,end in plan[3])))
+                bytes=sum(end-start for plan in plans.values() for start,end in plan[3]),
+                row_groups=facts, peak_group_decode_bytes_upper=max((row['decode_bytes_upper'] for row in facts),default=0),
+                peak_working_buffers_estimate_bytes=max((row['working_buffers_estimate_bytes'] for row in facts),default=0),
+                setup_requests=len(preparation['calls']), setup_bytes=preparation['bytes_received'],
+                retained_raw_disk_bytes=0, projection_transaction_bytes_limit=MAX_BYTES,
+                run_requests_limit=campaign.approval.maximum_requests_per_run,
+                daily_requests_limit=campaign.approval.maximum_requests_per_day,
+                run_duration_limit_seconds=int((campaign.approval.valid_until-campaign.approval.valid_from).total_seconds()),
+                run_output_limit=limits.max_records, run_decode_bytes_limit=limits.max_decoded_bytes))
         statistics['completed_groups'] = []
     for index in indexes:
         group = reader.metadata.row_group(index)
         plan = plans[index] if plans is not None else None
+        decoded_base = statistics['decoded_bytes'] if commit_group is not None else 0
+        decoded_remaining = limits.max_decoded_bytes - (statistics['decoded_bytes'] - decoded_base)
         if plan is not None:
             guard = campaign.fits_group_budget(plan[3])
             if guard is None:
-                guard = remote.group_resource_limit(index,plan,limits.max_decoded_bytes-statistics['decoded_bytes'],
+                guard = remote.group_resource_limit(index,plan,decoded_remaining,
                                                    limits.max_rows_examined-statistics['rows_examined'])
             if guard:
                 if not statistics['completed_groups']:
@@ -334,11 +357,14 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
                 group.column(column_index) for column_index in range(group.num_columns)
             ) if (column.path_in_schema in columns if remote else column.path_in_schema.split('.', 1)[0] in columns)
         )
-        if statistics['decoded_bytes'] + projected_bytes > limits.max_decoded_bytes:
+        if projected_bytes > decoded_remaining:
             raise LeadError('resource_limit')
         statistics['row_groups'] += 1
+        if commit_group is not None:
+            call_start = len(campaign.snapshot()['state']['calls'])
+        output_full = False
         if remote:
-            remote.select_group(reader.metadata,index,limits.max_decoded_bytes-statistics['decoded_bytes'],
+            remote.select_group(reader.metadata,index,decoded_remaining,
                                 limits.max_rows_examined-statistics['rows_examined'],physical_columns=columns,
                                 dictionary_columns=dictionary_columns,plan=plan)
         for batch in reader.iter_batches(row_groups=[index], columns=columns, batch_size=128, use_threads=False):
@@ -352,7 +378,7 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
                 if sum(size[1] for size in sizes) > limits.max_decoded_bytes:
                     raise TrialError('row_group_too_large')
                 statistics['decoded_bytes'] += sum(size[0] for size in sizes)
-            if statistics['decoded_bytes'] > limits.max_decoded_bytes:
+            if statistics['decoded_bytes'] - decoded_base > limits.max_decoded_bytes:
                 raise LeadError('resource_limit')
             for raw in batch.to_pylist():
                 row, reason = _project(raw, boundary, permission)
@@ -371,11 +397,29 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
                         raise LeadError('source_version_changed')
                     statistics['duplicate_places'] += 1
                     continue
-                if len(rows) >= limits.max_records:
-                    raise LeadError('resource_limit')
+                if len(rows) + statistics.get('committed_records', 0) >= limits.max_records:
+                    if commit_group is None:
+                        raise LeadError('resource_limit')
+                    output_full = True
+                    break
                 rows[key] = row
+            if output_full:
+                break
         if remote:
             remote.release_group()
+        if output_full:
+            statistics['budget_stop'] = 'output_limit'
+            if not statistics['completed_groups']:
+                raise LeadError('resource_limit')
+            break
+        if commit_group is not None:
+            result = commit_group(index, rows, call_start)
+            statistics['committed_records'] = statistics.get('committed_records', 0) + result['processed_records']
+            statistics['committed_projection_bytes'] = statistics.get('committed_projection_bytes', 0) + result['received_bytes']
+            outcomes = statistics.setdefault('outcomes', {'new':0, 'duplicate':0, 'updated':0, 'review':0})
+            for status,value in result['outcomes'].items():
+                outcomes[status] += value
+            rows.clear()
         if plan is not None:
             statistics['completed_groups'].append(index)
     return rows, statistics
@@ -445,6 +489,7 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
     campaign=http.campaign
     campaign.check_approval(campaign.approval)
     worker_bound = getattr(http, 'worker_bound', False)
+    commit_complete_groups = worker_bound and campaign.commit_complete_groups
     excluded_statistics_policy = campaign.excluded_footer_statistics if worker_bound else None
     unreviewed_metadata_policy = campaign.unreviewed_footer_metadata if worker_bound else None
     before=campaign.snapshot()['state']
@@ -463,6 +508,29 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
     started=perf_counter()
     process=psutil.Process()
     initial_rss=process.memory_info().rss
+
+    def import_records(records, calls, group=None):
+        receipt = fingerprint(dict(scope=scope.scope_hash, ranges=_complete_ranges(calls)))
+        payload = json.dumps(list(records.values()), ensure_ascii=False, separators=(',',':')).encode('utf-8')
+        manifest = MapSampleManifest(region='Singapore',source_version=scope.release,source_url=scope.official_url,
+            sha256=sha256(payload).hexdigest(),source_authorization_reference=scope.source_authorization_reference,
+            regional_ranges_sha256=receipt,received_at=scope.received_at,synthetic=scope.synthetic,regional_group=group)
+        _require_permission(app, scope)
+        if worker_bound:
+            with campaign.commit_fence():
+                result = import_projection(app, payload, manifest)
+        else:
+            result = import_projection(app, payload, manifest)
+        return result
+
+    def commit_group(index, records, call_start):
+        group = RegionalGroupReceipt(index=index, scope_sha256=scope.scope_hash,
+            asset_scope_sha256=scope.model_copy(update={'etag':None}).scope_hash,
+            permission_sha256=campaign.adapter.decision.permission_sha256, footer_sha256=campaign.observed_footer_sha256)
+        result = import_records(records, campaign.snapshot()['state']['calls'][call_start:], group)
+        campaign.checkpoint_committed_group(index, result)
+        return result
+
     try:
         with RangeFile(http,scope.transport_asset) as stream:
             try:
@@ -486,8 +554,13 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
                     with pq.ParquetFile(stream,metadata=reader.metadata,read_dictionary=binary_columns,
                                         pre_buffer=False,buffer_size=0) as compact:
                         dictionaries = set(_dictionary_paths(compact.schema_arrow)) & set(binary_columns)
+                        completed = committed_region_groups(app, scope.model_copy(update={'etag':None}).scope_hash, scope.scope_hash,
+                            campaign.adapter.decision.permission_sha256, campaign.observed_footer_sha256
+                        ) if commit_complete_groups else ()
                         records,statistics=_collect(compact,boundary,scope,limits,load_config(app.config_dir),permission,
-                                                    columns=columns,remote=stream,dictionary_columns=dictionaries)
+                                                    columns=columns,remote=stream,dictionary_columns=dictionaries,
+                                                    commit_group=commit_group if commit_complete_groups else None,
+                                                    committed_groups=completed)
                 else:
                     records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),permission,
                                                 columns=columns,remote=stream)
@@ -502,32 +575,31 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
         raise LeadError('invalid_input') from None
     after=campaign.snapshot()['state']
     calls=after['calls'][len(before['calls']):]
-    # The digest represents the observed requests and their complete individual
-    # response fingerprints, not a whole-file or regional artifact digest.
-    ranges=[{'range':call['requested_range'],'response':call.get('response_fingerprint')} for call in calls]
-    if not ranges or any(not item['response'] or item['response']['body_state']!='complete' for item in ranges):
-        raise LeadError('invalid_input')
+    ranges=_complete_ranges(calls)
     received=after['bytes_received']-before['bytes_received']
-    batch=json.dumps(list(records.values()),ensure_ascii=False,separators=(',',':')).encode('utf-8')
-    if len(batch)>MAX_BYTES:
-        raise LeadError('resource_limit')
     receipt=fingerprint(dict(scope=scope.scope_hash,ranges=ranges))
-    manifest=MapSampleManifest(region='Singapore',source_version=scope.release,source_url=scope.official_url,
-        sha256=sha256(batch).hexdigest(),source_authorization_reference=scope.source_authorization_reference,
-        regional_ranges_sha256=receipt,received_at=scope.received_at,synthetic=scope.synthetic)
-    _require_permission(app,scope)
-    if worker_bound:
-        with campaign.commit_fence():
-            result=import_projection(app,batch,manifest)
+    if commit_complete_groups:
+        result=dict(schema_version='lead-collection.v1',synthetic=scope.synthetic,regional_coverage='unknown',
+            sales_eligibility_confirmed=False,received_bytes=statistics.get('committed_projection_bytes',0),
+            processed_records=statistics.get('committed_records',0),
+            outcomes=statistics.get('outcomes',{'new':0,'duplicate':0,'updated':0,'review':0}))
     else:
-        result=import_projection(app,batch,manifest)
+        result=import_records(records,calls)
     return dict(result,network_requests=0 if scope.synthetic else len(calls),controlled_range_requests=len(calls),
         partial='budget_stop' in statistics,
         observed_entity_bytes=received,actual_network_entity_bytes=0 if scope.synthetic else received,
-        published_asset_bytes=scope.expected_size,projection_bytes=len(batch),regional_ranges_sha256=receipt,
+        published_asset_bytes=scope.expected_size,projection_bytes=result['received_bytes'],regional_ranges_sha256=receipt,
         elapsed_seconds=perf_counter()-started,initial_rss_bytes=initial_rss,
         peak_sampled_rss_bytes=max(initial_rss,statistics.pop('peak_sampled_rss_bytes',0),process.memory_info().rss),
         statistics=statistics)
+
+
+def _complete_ranges(calls):
+    # These fingerprints attest only to the metered byte ranges actually received.
+    ranges=[{'range':call['requested_range'],'response':call.get('response_fingerprint')} for call in calls]
+    if not ranges or any(not item['response'] or item['response']['body_state']!='complete' for item in ranges):
+        raise LeadError('invalid_input')
+    return ranges
 
 
 def import_sg_parquet(app, file: Path, asset: RegionalPlacesAsset, *, limits: PlacesLimits | None = None):

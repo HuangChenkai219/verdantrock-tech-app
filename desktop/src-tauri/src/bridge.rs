@@ -29,7 +29,8 @@ pub enum ReadRequest {
     FusionRelationshipOperation{candidate_id:String,place_id:String,id:String},
     FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>},
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
-    FusionScoring{}, FusionScoringOperation{id:String}, FormalDestinations{},
+    FusionScoring{}, FusionScoringOperation{id:String}, FusionScoringRecomputeOperation{id:String},
+    FusionScoreHistory{id:String}, FormalDestinations{},
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
         batch_id:Option<String>,code:Option<String>,uen:Option<String>,name:Option<String>,product:Option<String>,
         side:Option<AcraIndustrySide>},
@@ -86,7 +87,15 @@ pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:S
     FusionRelationshipReview {candidate_id:String,place_id:String,operation_id:String,expected_revision:String,
         action:FusionRelationshipAction,evidence_url:Option<String>,attested:Option<bool>},
     FusionScoringSave {operation_id:String,expected_revision:String,rules:Value},
+    FusionScoringRecompute {operation_id:String,expected_revision:String},
     AcraCandidateReview { candidate_id:String,operation_id:String,expected_revision:String,decision:AcraDecision,reason:String } }
+
+fn scoring_revision(revision:&str)->bool {
+    revision.split_once('+').is_some_and(|(name,hash)|
+        !name.is_empty() && name.len()<=64 && name.as_bytes()[0].is_ascii_alphanumeric()
+        && name.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||b".-".contains(&c))
+        && hash.len()==12 && hash.bytes().all(|c|c.is_ascii_digit()||(b'a'..=b'f').contains(&c)))
+}
 
 fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fault> {
     if let WriteRequest::FusionRelationshipReview{candidate_id,place_id,operation_id,expected_revision,action,evidence_url,attested}=request {
@@ -105,11 +114,13 @@ fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fau
     }
     if let WriteRequest::FusionScoringSave{operation_id,expected_revision,rules}=request {
         identifier(operation_id)?;
-        let revision_ok=expected_revision.split_once('+').is_some_and(|(name,hash)|
-            !name.is_empty() && name.len()<=64 && name.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||b".-".contains(&c))
-            && hash.len()==12 && hash.bytes().all(|c|c.is_ascii_digit()||(b'a'..=b'f').contains(&c)));
-        if !revision_ok || !rules.is_object() || rules.to_string().len()>6000 {return Err(fault("invalid_input",422));}
+        if !scoring_revision(expected_revision) || !rules.is_object() || rules.to_string().len()>6000 {return Err(fault("invalid_input",422));}
         return Ok(("/v1/lead-fusion/scoring".into(),operation_id.clone(),expected_revision.clone(),rules.clone()));
+    }
+    if let WriteRequest::FusionScoringRecompute{operation_id,expected_revision}=request {
+        identifier(operation_id)?;
+        if !scoring_revision(expected_revision) {return Err(fault("invalid_input",422));}
+        return Ok(("/v1/lead-fusion/scoring/recompute".into(),operation_id.clone(),expected_revision.clone(),serde_json::json!({})));
     }
     if let WriteRequest::FormalLeadAdmit{id,operation_id,expected_revision,confirmed}=request {
         identifier(id)?;identifier(operation_id)?;
@@ -193,6 +204,8 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::FormalDestinations{}=>"/v1/formal-leads/destinations".into(),
         ReadRequest::FusionScoring{}=>"/v1/lead-fusion/scoring".into(),
         ReadRequest::FusionScoringOperation{id}=>format!("/v1/lead-fusion/scoring/operations/{}",identifier(id)?),
+        ReadRequest::FusionScoringRecomputeOperation{id}=>format!("/v1/lead-fusion/scoring/recompute/{}",identifier(id)?),
+        ReadRequest::FusionScoreHistory{id}=>format!("/v1/lead-fusion/{}/score-history",identifier(id)?),
         ReadRequest::AcraCandidates{status,since,shard,offset,batch_id,code,uen,name,product,side}=>{
             page_offset(&mut query,*offset)?;
             if let Some(status)=status {query.push(("status".into(),serde_json::to_value(status).unwrap().as_str().unwrap().into()));}
@@ -560,6 +573,21 @@ pub async fn api_review(request:WriteRequest,state:tauri::State<'_,Bridge>)->Res
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn scoring_batches_use_only_owner_loopback_paths() {
+        let id="12345678-1234-4234-8234-123456789abc";
+        let revision="sg-lead-score.v1+a0123456789b";
+        let command=serde_json::from_value::<WriteRequest>(json!({"operation":"fusion_scoring_recompute",
+            "operation_id":id,"expected_revision":revision})).unwrap();
+        assert_eq!(write_payload(&command).unwrap(),("/v1/lead-fusion/scoring/recompute".into(),id.into(),revision.into(),json!({})));
+        for (operation,path) in [("fusion_scoring_recompute_operation",format!("/v1/lead-fusion/scoring/recompute/{id}")),
+                                 ("fusion_score_history",format!("/v1/lead-fusion/{id}/score-history"))] {
+            let read=serde_json::from_value::<ReadRequest>(json!({"operation":operation,"id":id})).unwrap();
+            assert_eq!(endpoint(&read).unwrap().0,path);
+        }
+        assert!(serde_json::from_value::<WriteRequest>(json!({"operation":"fusion_scoring_recompute",
+            "operation_id":id,"expected_revision":revision,"actor":"untrusted"})).is_err());
+    }
     #[test]
     fn acra_batch_and_candidate_filters_remain_bounded_to_loopback_paths() {
         let request=serde_json::from_value::<ReadRequest>(json!({

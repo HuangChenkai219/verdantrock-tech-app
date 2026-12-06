@@ -205,7 +205,7 @@ def main():
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
     action.add_argument('--sg-osm-review',choices=('status','import'))
     action.add_argument('--sg-overture-review',choices=('status','receive'))
-    action.add_argument('--sg-website-review',choices=('status','collect','receipt'))
+    action.add_argument('--sg-website-review',choices=('status','collect','receipt','batch-status','batch-collect'))
     action.add_argument('--sg-bca-review',choices=('status','lookup','receipt'))
     action.add_argument('--windows-login-startup',choices=('enable','disable'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
@@ -342,14 +342,21 @@ def main():
             print(json.dumps(result,ensure_ascii=False))
             return 0
         if args.sg_website_review:
-            from dev_sg_website_review import native_website
+            from dev_sg_website_review import native_website, native_website_batch
             from verdantrock_leads.worker.contracts import WorkerError
 
             try:
-                if not args.website_enterprise or (args.sg_website_review != 'status' and not args.automation_operation):
-                    raise WorkerError('authorization_scope')
-                result=native_website(directory,connection,args.sg_website_review,str(args.website_enterprise),dialog,
-                    operation=str(args.automation_operation) if args.automation_operation else None)
+                operation=str(args.automation_operation) if args.automation_operation else None
+                if args.sg_website_review.startswith('batch-'):
+                    if args.website_enterprise:
+                        raise WorkerError('authorization_scope')
+                    result=native_website_batch(directory,connection,args.sg_website_review.removeprefix('batch-'),
+                                                dialog,operation=operation)
+                else:
+                    if not args.website_enterprise or (args.sg_website_review != 'status' and not operation):
+                        raise WorkerError('authorization_scope')
+                    result=native_website(directory,connection,args.sg_website_review,str(args.website_enterprise),
+                                          dialog,operation=operation)
             except (WorkerError,ApiError) as error:
                 result=dict(state='blocked',error=error.code)
             except (ValueError,OSError,sqlite3.Error,workspaces.WorkspaceError):

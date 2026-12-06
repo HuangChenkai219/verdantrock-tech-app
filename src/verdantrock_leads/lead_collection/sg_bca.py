@@ -1,5 +1,6 @@
-"""Bounded BCA directory query and evidence projection for a future authorized Worker."""
+"""Bounded BCA directory query and evidence projection."""
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime
 import json
@@ -29,6 +30,7 @@ class ContractorRegistration:
 class DirectoryPage:
     records: tuple[ContractorRegistration, ...]
     possibly_truncated: bool
+    descriptor_projection_verified: bool = True
 
 
 class DirectoryProjectionError(ValueError):
@@ -55,6 +57,10 @@ class DirectoryProjectionError(ValueError):
             'unknown_descriptor_count': sum(
                 type(field.get('id')) is str and field['id'] not in DESCRIPTOR_FIELDS for field in descriptors),
             'invalid_descriptor_id_count': sum(type(field.get('id')) is not str for field in descriptors),
+            'descriptor_key_shapes': {
+                key: dict(Counter(json_type(field[key]) if key in field else 'absent' for field in descriptors))
+                for key in ('id', 'name', 'type')
+            },
         }
         if row is not None:
             self.structure['rejected_row'] = {
@@ -109,26 +115,34 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
     descriptors = result['fields']
     field_names = [descriptor.get('id') for descriptor in descriptors]
     columns = set(FIELDS)
+    limit = result.get('limit', MAXIMUM_RECORDS)
+    total = result.get('total')
+    if (not max(len(records), 1) <= limit <= MAXIMUM_RECORDS or ('offset' in result and
+            (type(result['offset']) is not int or result['offset'] != 0)) or
+            (total is not None and total < len(records))):
+        raise ValueError('bca_response_scope')
+    if (not records and total in (None, 0) and len(descriptors) == len(columns)
+            and all(type(name) is not str for name in field_names)):
+        # Zero rows under the published envelope cannot supply business fields.
+        # Preserve that observation without guessing how unnamed descriptors map.
+        return DirectoryPage((), False, descriptor_projection_verified=False)
     if any(type(name) is not str for name in field_names):
         raise DirectoryProjectionError('bca_descriptor_id_invalid', descriptors, records)
     returned = set(field_names)
     if len(field_names) != len(returned):
         raise DirectoryProjectionError('bca_descriptor_duplicate', descriptors, records)
-    if returned - {'_id'} != columns:
+    empty_projection = not records and total == 0 and returned <= {'_id'}
+    if returned - {'_id'} != columns and not empty_projection:
         raise DirectoryProjectionError('bca_descriptor_scope', descriptors, records)
-    limit = result.get('limit', MAXIMUM_RECORDS)
-    total = result.get('total')
-    if (not len(records) <= limit <= MAXIMUM_RECORDS or ('offset' in result and
-            (type(result['offset']) is not int or result['offset'] != 0)) or
-            (total is not None and total < len(records))):
-        raise ValueError('bca_response_scope')
 
     projected = []
     seen = set()
     for index, row in enumerate(records):
         if set(row) - {'_id'} != columns:
             raise DirectoryProjectionError('bca_row_scope', descriptors, records, row=row, row_index=index)
-        if '_id' in row and ('_id' not in returned or type(row['_id']) is not int):
+        # CKAN may emit the system row number outside the projected descriptors.
+        # It is discarded and never substitutes for an approved business key.
+        if '_id' in row and (type(row['_id']) is not int or row['_id'] < 1):
             raise DirectoryProjectionError('bca_row_system_id', descriptors, records, row=row, row_index=index)
         if row['uen_no'] != uen:
             raise ValueError('bca_response_scope')
@@ -147,4 +161,5 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
         seen.add(observation)
         projected.append(observation)
     # A bounded directory page cannot attest live registration or full history.
-    return DirectoryPage(tuple(projected), len(records) == limit or (total is not None and total > len(records)))
+    return DirectoryPage(tuple(projected), len(records) == limit or (total is not None and total > len(records)),
+                         descriptor_projection_verified=not empty_projection)
