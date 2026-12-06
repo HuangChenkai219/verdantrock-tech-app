@@ -22,7 +22,7 @@ def _proof(registry, worker, management, con, execution):
             or worker.path != registry.management.path.parent / 'worker.sqlite3'):
         raise WorkerError('authorization_scope')
     original = run['authorization_id'].removeprefix(wide.PREFIX)
-    decision, owner = _verified_decision(management, registry.management, wide.KIND, original, wide.ACTION)
+    decision, owner, _ = wide.stored_decision(registry, management, original)
     scope = WideProjectionScope.model_validate(decision['scope'])
     spec = TaskSpec.model_validate_json(run['spec_json'])
     provider = con.execute('SELECT * FROM worker_provider_runs WHERE run_id=?', (execution,)).fetchone()

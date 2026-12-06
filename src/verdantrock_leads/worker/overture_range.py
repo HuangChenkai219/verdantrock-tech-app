@@ -51,6 +51,13 @@ class RangeDecision(SafeModel):
     allow_structural_footer_receive: Literal[True]
     issued_at: datetime
     valid_until: datetime
+    excluded_footer_statistics: Literal['transient_structure_only'] | None = None
+
+    def review_payload(self):
+        # Earlier decisions were signed without this field and still reject
+        # excluded statistics. Preserve their exact payload and scope hash.
+        exclude = {'excluded_footer_statistics'} if self.excluded_footer_statistics is None else None
+        return self.model_dump(mode='json', exclude=exclude)
 
 
 class NativeRangeApproval:
@@ -73,7 +80,7 @@ class NativeRangeApproval:
             value, actor = _verified_decision(con, self.owner.service, DECISION_KIND, str(decision.operation_id), DECISION_ACTION)
             employee = self.owner._current(con)
             if (not employee or employee['id'] != actor or actor != str(decision.owner_id)
-                    or value.get('execution') != decision.model_dump(mode='json')
+                    or value.get('execution') != decision.review_payload()
                     or fingerprint(value.get('permission')) != decision.permission_sha256
                     or not self.owner._reusable(con,employee,self.connection,datetime.now(timezone.utc))):
                 raise WorkerError('authorization_scope')
@@ -111,7 +118,7 @@ class OvertureRangeProvider:
         if (self.worker_path.parent != app.database.parent or not app.database.is_file()
                 or app.database.stat().st_nlink != 1 or self.worker_path.stat().st_nlink != 1):
             raise WorkerError('protected_database')
-        self.permission_version = fingerprint(decision.model_dump(mode='json'))
+        self.permission_version = fingerprint(decision.review_payload())
         self.plan = stable_id(PREFIX, service.authority_id, str(decision.operation_id), 'plan')
         self.execution = stable_id(PREFIX, service.authority_id, str(decision.operation_id), 'execution')
         self.spec = TaskSpec(provider='overture', handler='provider', limits=decision.limits,
@@ -136,6 +143,8 @@ class OvertureRangeProvider:
         except LeadError:
             raise WorkerError('source_rights') from None
         if fingerprint(self.app.overture.permission.model_dump(mode='json')) != self.decision.permission_sha256:
+            raise WorkerError('source_rights')
+        if self.decision.excluded_footer_statistics and not self.app.overture.permission.regional_profile:
             raise WorkerError('source_rights')
 
     def verify_run(self, service, run, grant):
@@ -224,6 +233,7 @@ class WorkerRangeCampaign:
         self.adapter = adapter
         self.approval = adapter.grant
         self.fixture_transport = adapter.fixture_transport
+        self.excluded_footer_statistics = adapter.decision.excluded_footer_statistics
         # The transport and RangeFile only use this one per-response bound.
         self.caps = SimpleNamespace(max_response_bytes=adapter.decision.max_range_bytes)
         self.check()

@@ -85,7 +85,7 @@ export function AcraAutomationSettings() {
         <button className="btn" disabled={!queries.length||!newSources.length} onClick={()=>void run({operation:"acra_standing_approve_sources",shards:newSources,queries})}>集中审阅数据权利</button>
       </fieldset>
       {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraIdentityLookup industries={industries}/>}
-      {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraWideCandidateIntake rights={current.rights} onComplete={status.refresh}/>}
+      {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraWideCandidateIntake onComplete={status.refresh}/>}
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
         <p>{current.scheduler.settings.enabled?"自动采集已配置启用":"自动采集关闭"} · {current.scheduler.host?"调度宿主运行中":"调度宿主未启动"}</p>
@@ -133,38 +133,64 @@ export function AcraAutomationSettings() {
   </section>;
 }
 
-function AcraWideCandidateIntake({rights,onComplete}:{rights:AcraStandingStatus["rights"];onComplete:()=>void}) {
-  const [operation]=useState(()=>crypto.randomUUID());
+type WideCampaignStatus={
+  state:string;campaign_id?:string;total_shards:number;pending_shards:number|null;
+  daily_requests:number;used_requests:number;reset_at:string;valid_until?:string;
+  shards:{shard:string;state:string;error?:string;records?:number|null;committed_candidates?:number|null;
+    candidate_receipt_id?:string|null;completeness?:string|null}[];
+};
+
+const wideLabels:Record<string,string>={
+  authorization_missing:"待集中审阅",queued:"待执行",running:"采集中",completed:"采集完成",
+  previously_committed:"沿用已验收结果",partial:"已处理，部分记录隔离",failed:"失败",
+  waiting_budget:"等待 UTC 日额度",request_budget:"额度配置待核对",needs_reconciliation:"原执行待对账",
+  revoked:"执行授权已撤销",authorization_expired:"执行授权已到期",completed_with_errors:"已结束，有分片需核对",
+  blocked_by_pending_execution:"等待当前采集收尾",source_rights:"数据使用权需核对",
+};
+
+function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
+  const status=useRead<WideCampaignStatus>({operation:"acra_wide_status"},5000);
   const [busy,setBusy]=useState(false);
-  const [receipt,setReceipt]=useState<Awaited<ReturnType<typeof automationCommand>>|null>(null);
+  const [result,setResult]=useState("");
   const [error,setError]=useState<ApiFault|null>(null);
-  const collect=async()=>{
-    setBusy(true);setError(null);
-    try {setReceipt(await automationCommand({operation:"acra_wide_measurement",shard:"B"},operation));}
-    catch(fault) {setError(normalizeFault(fault));}
-    finally {setBusy(false);onComplete();}
+  const current=status.data;
+  const canReview=current?.state==="authorization_missing";
+  const canRevoke=!!current?.campaign_id&&!["revoked","completed","completed_with_errors","authorization_expired"].includes(current.state);
+  const run=async(action:"review"|"revoke")=>{
+    setBusy(true);setError(null);setResult("");
+    try {
+      const receipt=await automationCommand({operation:"acra_wide_campaign",action});
+      setResult((wideLabels[receipt.state]??(receipt.state==="cancelled"?"已取消":receipt.state))+
+        (receipt.error?" · "+receipt.error:""));
+    } catch (fault) {
+      setError(normalizeFault(fault));
+    } finally {
+      setBusy(false);status.refresh();onComplete();
+    }
   };
-  const states:Record<string,string>={completed:"采集完成",partial:"已接收可提交候选，部分记录已隔离",failed:"采集未通过",blocked:"采集受阻",cancelled:"已取消",
-    waiting:"来源未生成文件",needs_reconciliation:"待对账",authorized_not_started:"已审阅，尚未发送"};
-  const hasReceipt=receipt&&receipt.state!=="blocked"&&receipt.state!=="cancelled";
   return <fieldset disabled={busy}>
-    <legend>ACRA B 分片宽投影候选采集</legend>
-    <p>集中审阅后，在本机检查十个目标行业的主、次登记活动。完成文件、来源版本及权利核验后，有效命中可进入隔离候选库。</p>
-    {rights.B!=="active"&&<p>B 分片需要有效的数据使用权。</p>}
-    <button className="btn" disabled={!hasReceipt&&rights.B!=="active"} onClick={()=>void collect()}>
-      {hasReceipt?"读取本次采集结果":"审阅并开始 B 分片采集"}
-    </button>
-    <ErrorNotice error={error}/>
-    {receipt&&<p role="status">{[states[receipt.state]??receipt.state,receipt.error,
-      receipt.requests==null?null:`${receipt.requests} 次请求预留`,
-      receipt.entity_bytes==null?null:`接收 ${receipt.entity_bytes.toLocaleString("zh-CN")} 字节`,
-      receipt.records==null?null:`扫描 ${receipt.records.toLocaleString("zh-CN")} 行`,
-      receipt.matches==null?null:`匹配 ${receipt.matches.toLocaleString("zh-CN")} 个主体`,
-      receipt.candidate_receipt_id==null||receipt.committed_candidates==null?null:`新增或更新 ${receipt.committed_candidates} 条候选观察`,
-      receipt.elapsed_seconds==null?null:`运行 ${receipt.elapsed_seconds} 秒`,
-      receipt.worker_peak_rss_bytes==null?null:`进程峰值 ${(receipt.worker_peak_rss_bytes/1048576).toFixed(1)} MiB`,
-      receipt.completeness==="UNKNOWN"?"分片完整性未知":receipt.completeness,
-      receipt.cost_microusd===0?"费用为零":null].filter(value=>value!=null).join(" · ")}</p>}
+    <legend>ACRA 分片批量候选采集</legend>
+    <p>集中审阅十个行业的主、次登记活动。B 分片沿用已验收回执。其余分片按现有日额度串行处理，关闭主窗口后暂停派发。</p>
+    <div className="toolbar">
+      {canReview&&<button className="btn btn--primary" onClick={()=>void run("review")}>集中审阅并启用分片队列</button>}
+      {canRevoke&&<button className="btn btn--danger" onClick={()=>void run("revoke")}>撤销队列执行授权</button>}
+      <button className="btn" onClick={status.refresh}>刷新队列</button>
+    </div>
+    <ErrorNotice error={error??status.error}/>
+    {result&&<p role="status">{result}</p>}
+    {current&&<p>{wideLabels[current.state]??current.state} · 登记 {current.total_shards} 个分片
+      {current.pending_shards!=null&&` · 待执行 ${current.pending_shards}`}
+      {current.daily_requests!=null&&` · UTC 日额度 ${current.used_requests}/${current.daily_requests}`}
+      {current.state==="waiting_budget"&&` · 恢复时间 ${new Date(current.reset_at).toLocaleString("zh-CN")}`}
+    </p>}
+    {!!current?.shards.length&&<details><summary>分片执行与候选回执</summary>
+      <table><thead><tr><th>分片</th><th>状态</th><th>扫描行数</th><th>候选观察</th><th>来源完整性</th></tr></thead>
+        <tbody>{current.shards.map(row=><tr key={row.shard}><td>{row.shard}</td>
+          <td>{wideLabels[row.state]??row.state}{row.error&&row.error!=="completed"&&` · ${row.error}`}</td>
+          <td>{row.records??"—"}</td><td>{row.candidate_receipt_id?(row.committed_candidates??"已提交"):"—"}</td>
+          <td>{row.completeness==="UNKNOWN"?"未知":row.completeness??"—"}</td></tr>)}</tbody>
+      </table>
+    </details>}
   </fieldset>;
 }
 

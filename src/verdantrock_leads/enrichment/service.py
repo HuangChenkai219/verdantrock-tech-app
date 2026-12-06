@@ -324,13 +324,22 @@ class EnrichmentService:
             for observation in _corroborated_names(parsed, c):
                 add('company_name', observation.value, page.url, observation=observation)
             page_business=assess_business(page.text,self.industry_config)
-            if page_business['role']!='unknown':add('business_role',page_business['role'],page.url)
+            def add_business(field, value):
+                observation = Observation(field, value, page.url, page_id, page_summary['content_sha256'],
+                                          'industry_rules', 'visible page text') if fields is not None else None
+                add(field, value, page.url, observation=observation)
+
+            product_claims = [item for item in parsed.observations if item.field == 'products'] if fields is not None else []
+            for claim in product_claims:
+                add('products', claim.value, page.url, observation=claim)
+            if page_business['role']!='unknown':add_business('business_role',page_business['role'])
             if page_business['industry_candidates']:
-                add('products',', '.join(page_business['industry_candidates']),page.url)
+                if not product_claims:
+                    add_business('products', ', '.join(page_business['industry_candidates']))
                 if page_business['industry_status']=='machine_supported' and len(page_business['industry_candidates'])==1:
-                    add('industry_category',page_business['industry_candidates'][0],page.url)
+                    add_business('industry_category', page_business['industry_candidates'][0])
             if page_business['factory_status']=='published_claim':
-                add('factory_evidence','Published first-party facility operation claim; precise facility identity/location unknown',page.url)
+                add_business('factory_evidence', 'Published first-party facility operation claim; precise facility identity/location unknown')
             if fields is None:
                 for field,values in extract_contacts(page,website_domain(w.website_url),c.country_code).items():
                     if field not in contacts:continue

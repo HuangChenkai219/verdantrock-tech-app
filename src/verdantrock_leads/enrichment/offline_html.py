@@ -15,13 +15,13 @@ from .http import validate_url
 
 MAX_HTML_BYTES = 1_048_576
 MAX_JSONLD_CHARS = 50_000
-RULESET = 'offline-enrichment-html.v1'
+RULESET = 'offline-enrichment-html.v2'
 COMPONENT_VERSION = f'{platform.python_implementation()} {platform.python_version()} html.parser'
 _ENCODINGS = {'utf-8', 'utf-8-sig', 'utf-16', 'utf-16-le', 'utf-16-be', 'cp1252',
               'iso8859-1', 'gb18030', 'big5', 'shift_jis', 'euc_kr'}
 _HIDDEN = {'style', 'noscript', 'iframe', 'svg', 'form', 'template', 'textarea', 'object'}
 _TYPES = {'Organization', 'LocalBusiness', 'Corporation'}
-_DESCEND = ('@graph', 'mainEntity', 'publisher', 'itemListElement', 'item')
+_DESCEND = ('@graph', 'mainEntity', 'publisher', 'itemListElement', 'item', 'itemOffered')
 _CONTACT_ROLES = {'office', 'switchboard', 'sales', 'support', 'customer service', 'general inquiries'}
 _META = {'description': 'description', 'og:description': 'description', 'og:site_name': 'company_name',
          'og:url': 'website', 'og:title': 'page_title'}
@@ -220,6 +220,8 @@ class _OfflineParser(_Parser):
                         self.issues.add('jsonld_limit')
                         return
                     self._organization(node, self.jsonld_root + ' $' + path)
+                if kinds & {'Product', 'Service'}:
+                    self._record('products', node.get('name'), 'jsonld', f'{self.jsonld_root} ${path}/name')
                 pending.extend((node[key], f'{path}/{key}', depth + 1) for key in reversed(_DESCEND) if key in node)
 
     def _organization(self, node, path):

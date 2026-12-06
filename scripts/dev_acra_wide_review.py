@@ -9,25 +9,16 @@ import d4_workspaces as workspaces
 from dev_acra_automation import _targets
 from dev_acra_c_readiness import idle_or_safe_start
 from verdantrock_leads.api.auth import Principal
-from verdantrock_leads.b2b_sources.acra.collection_plan import INDUSTRIES, IndustryQuery
-from verdantrock_leads.b2b_sources.acra.wide_projection import WideDatasetSchema, WideProjectionScope
 from verdantrock_leads.lead_collection.contracts import stable_id
+from verdantrock_leads.worker import acra_wide_campaign as campaign
 from verdantrock_leads.worker import acra_wide_projection as wide
 from verdantrock_leads.worker import acra_wide_reconciliation as reconciliation
+from verdantrock_leads.worker.acra_wide_campaign import measurement_scope
 from verdantrock_leads.worker.acra_quota import AcraCQuota, require_source_available
-from verdantrock_leads.worker.collection_live import _verified_decision, approve_collection_rights, policy, standing_datasets
+from verdantrock_leads.worker.collection_live import _verified_decision, approve_collection_rights, policy
 from verdantrock_leads.worker.contracts import WorkerError
 from verdantrock_leads.worker.observed_live import unfinished_execution
 from verdantrock_leads.worker.runtime import Worker
-
-
-def measurement_scope(shard):
-    dataset = next((row for row in standing_datasets() if row.shard == shard), None)
-    if dataset is None:
-        raise WorkerError('authorization_scope')
-    queries = tuple(IndustryQuery(code=code, side=side) for code in INDUSTRIES for side in ('primary', 'secondary'))
-    return WideProjectionScope(schema_profile=WideDatasetSchema(dataset=dataset), queries=queries,
-        maximum_bytes=64 * 1024 * 1024, maximum_scanned_rows=500_000, maximum_matching_rows=5_000)
 
 
 def _result(service, execution, registry):
@@ -176,3 +167,74 @@ def native_wide_measurement(directory, connection, operation, shard, dialog):
             raise WorkerError('authorization_scope')
         Worker(service, lease_seconds=90).run_once(execution_id=execution)
         return _result(service, execution, registry)
+
+
+def native_wide_campaign_status(directory, connection):
+    _, _, registry, service = _targets(directory, connection, background=True, check_region=False)
+    return campaign.status(service, registry)
+
+
+def native_wide_campaign_review(directory, connection, operation, dialog):
+    operation = wide._canonical_operation(str(operation))
+    with workspaces.file_lock(directory / 'acra-c-pilot-readiness.lock'), idle_or_safe_start(directory, connection):
+        owner, _, registry, service = _targets(directory, connection)
+        employee = owner.require_existing(connection)
+        actor = Principal(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
+
+        def verify(con):
+            current = owner._current(con)
+            return current if owner._reusable(con, current, connection, registry.clock()) else None
+
+        prior, _ = campaign.current(registry)
+        if prior:
+            return campaign.review(service, registry, actor, operation, verify_owner=verify)
+        progress = campaign.status(service, registry)
+        if progress['daily_requests'] != campaign.DAILY_REQUESTS:
+            raise WorkerError('request_budget')
+        intent = campaign.review_intent(service, registry)
+        message = (
+            '批准 ACRA 27 分片九字段宽投影队列。B 已有核验回执，保留原结果且不重采。其余 26 个分片按顺序分别执行一次。\n\n'
+            '在中国本机临时接收每个分片的活跃本地企业九字段，源端不按行业缩小行范围。'
+            '每分片最多 64 MiB、扫描 500,000 行、匹配 5,000 个唯一主体。检查十个目标行业的主、次登记活动。'
+            '本次同时补齐缺失的分片候选使用权，沿用已有处理与留存条款。通过检查的记录仅提交隔离候选库，'
+            '原 CSV、未命中行和隔离行不留存。\n\n'
+            f'授权最长 {campaign.LIFETIME.days} 天，受各分片权利截止时间约束。只在正常开发模式由统一启动器调度。'
+            '每日 UTC 共享上限 30 次计量请求，每个新分片须预留最多 6 次，余额不足自动等待下一 UTC 日。'
+            '费用为零。已发送且结果未知的请求暂停队列等待对账。'
+            '本批准覆盖隔离候选，不授予正式线索或 CRM 写入权。\n\n'
+            f"当前 UTC 日已用 {progress['used_requests']}/{progress['daily_requests']} 次。"
+        )
+        if dialog(None, message, 'ACRA · 27 分片宽投影常设授权', 0x124) != 6:
+            return dict(state='cancelled')
+        owner._backup()
+        return campaign.review(service, registry, actor, operation, verify_owner=verify, expected_intent=intent)
+
+
+def native_wide_campaign_revoke(directory, connection, operation, dialog):
+    owner, _, registry, service = _targets(directory, connection)
+    employee = owner.require_existing(connection)
+    actor = Principal(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
+
+    def verify(con):
+        current = owner._current(con)
+        return current if owner._reusable(con, current, connection, registry.clock()) else None
+
+    if dialog(None, '停止宽投影队列后续发送。已留存的执行、请求和候选回执继续保留。',
+              'ACRA · 撤销宽投影常设授权', 0x124) != 6:
+        return dict(state='cancelled')
+    campaign.revoke(registry, actor, str(operation), verify_owner=verify)
+    return campaign.status(service, registry)
+
+
+def wide_campaign_tick(directory, connection, *, allow_dispatch=None, stop_event=None):
+    """Called by the existing DEV_LOCAL launcher under its normal-mode lifetime."""
+    if (stop_event is not None and stop_event.is_set()) or (allow_dispatch is not None and not allow_dispatch()):
+        return None
+    current = native_wide_campaign_status(directory, connection)
+    if current['state'] not in {'queued', 'running', 'needs_reconciliation'}:
+        return current
+    with workspaces.file_lock(directory / 'acra-c-pilot-readiness.lock'), idle_or_safe_start(directory, connection, background=True):
+        if allow_dispatch is not None and not allow_dispatch():
+            return None
+        _, _, registry, service = _targets(directory, connection, background=True)
+        return campaign.dispatch_once(service, registry, stop_event=stop_event)

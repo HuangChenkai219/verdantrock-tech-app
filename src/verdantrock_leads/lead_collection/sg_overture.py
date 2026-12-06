@@ -309,7 +309,7 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
     return rows, statistics
 
 
-def _regional_columns(reader, permission, *, receipt=None):
+def _regional_columns(reader, permission, *, receipt=None, excluded_statistics_policy=None):
     if not reader.metadata.num_row_groups or reader.metadata.num_columns > 512 or reader.metadata.num_row_groups > 4096:
         raise PlacesSchemaError('parquet_structure_bounds')
     if any('.' in name for name in reader.schema_arrow.names):
@@ -320,6 +320,8 @@ def _regional_columns(reader, permission, *, receipt=None):
     if permission.regional_profile is not None:
         wanted=wanted-{'sources.list.element.record_id','sources.list.element.update_time'}
     selected={}
+    transient_footer = excluded_statistics_policy == 'transient_structure_only'
+    excluded_column_chunks=0
     excluded_statistics=0
     external_columns=0
     for index in range(reader.metadata.num_row_groups):
@@ -330,13 +332,23 @@ def _regional_columns(reader, permission, *, receipt=None):
                 external_columns+=1
             if column.path_in_schema in wanted:
                 selected[column.path_in_schema]=column.physical_type
-            elif column.is_stats_set:
-                excluded_statistics+=1
+            else:
+                excluded_column_chunks+=1
+                # Arrow's is_stats_set checks encoded values in native memory.
+                # The transient policy skips even that check on excluded columns.
+                if not transient_footer and column.is_stats_set:
+                    excluded_statistics+=1
     missing=sorted(REQUIRED_LEAVES-set(selected))
     if receipt is not None:
-        receipt(dict(column_count=reader.metadata.num_columns,row_group_count=reader.metadata.num_row_groups,
-                     permitted_physical_types=selected,missing_permitted_columns=missing,
-                     excluded_statistics=excluded_statistics,external_columns=external_columns))
+        observed = dict(column_count=reader.metadata.num_columns,row_group_count=reader.metadata.num_row_groups,
+                        permitted_physical_types=selected,missing_permitted_columns=missing,
+                        external_columns=external_columns)
+        if transient_footer:
+            observed.update(excluded_statistics_policy=excluded_statistics_policy,
+                            excluded_column_chunks=excluded_column_chunks)
+        else:
+            observed['excluded_statistics'] = excluded_statistics
+        receipt(observed)
     if excluded_statistics:
         raise PlacesSchemaError('parquet_excluded_statistics', code='rights_denied')
     if missing:
@@ -354,6 +366,8 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
     _require_permission(app,scope)
     campaign=http.campaign
     campaign.check_approval(campaign.approval)
+    worker_bound = getattr(http, 'worker_bound', False)
+    excluded_statistics_policy = campaign.excluded_footer_statistics if worker_bound else None
     before=campaign.snapshot()['state']
     if (campaign.approval.synthetic!=scope.synthetic or before.get('regional_scope_sha256')!=scope.scope_hash
         or before.get('assets')!=[scope.transport_asset] or before.get('release')!=scope.release):
@@ -381,11 +395,12 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
                 _verify_schema(reader)
                 permission=app.overture.permission
                 columns=_regional_columns(reader,permission,
-                    receipt=campaign.checkpoint_structure if getattr(http,'worker_bound',False) else None)
+                    receipt=campaign.checkpoint_structure if worker_bound else None,
+                    excluded_statistics_policy=excluded_statistics_policy)
                 records,statistics=_collect(reader,boundary,scope,limits,load_config(app.config_dir),permission,
                                             columns=columns,remote=stream)
     except TrialError as exc:
-        if getattr(http,'worker_bound',False):
+        if worker_bound:
             raise
         raise LeadError('resource_limit' if exc.code in {'request_limit','row_group_too_large','scan_limit','byte_limit'}
                         else 'invalid_input') from None
@@ -409,7 +424,7 @@ def import_sg_controlled_ranges(app, http:ControlledHTTP, scope:RegionalPlacesRa
         sha256=sha256(batch).hexdigest(),source_authorization_reference=scope.source_authorization_reference,
         regional_ranges_sha256=receipt,received_at=scope.received_at,synthetic=scope.synthetic)
     _require_permission(app,scope)
-    if getattr(http,'worker_bound',False):
+    if worker_bound:
         with campaign.commit_fence():
             result=import_projection(app,batch,manifest)
     else:

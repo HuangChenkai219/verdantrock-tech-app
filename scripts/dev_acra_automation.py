@@ -290,8 +290,13 @@ def background_enabled(directory, connection):
 
 def window_scheduler(directory, connection, launch_window, *, ready=None):
     """Use the existing launcher lifetime and exact-ID Worker, leaving SAFE_START opt-out intact."""
+    from dev_acra_wide_review import wide_campaign_tick
+
     stop=Event()
     executable=artifact_path(check_artifact())
+
+    def window_open():
+        return not stop.is_set() and bool(existing_dev_window(directory,executable))
 
     def can_dispatch():
         if stop.is_set():
@@ -304,7 +309,12 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
         try:
             while not stop.wait(5):
                 try:
-                    scheduled_tick(directory,validate_local(directory),resume_manual=True,allow_dispatch=can_dispatch)
+                    active=validate_local(directory)
+                    wide=wide_campaign_tick(directory,active,allow_dispatch=window_open,stop_event=stop)
+                    if not wide or wide['state'] in {
+                            'authorization_missing','authorization_expired','revoked','completed',
+                            'completed_with_errors','blocked_by_pending_execution'}:
+                        scheduled_tick(directory,active,resume_manual=True,allow_dispatch=can_dispatch)
                 except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError):
                     # Durable execution and access status are displayed by the existing API.
                     continue

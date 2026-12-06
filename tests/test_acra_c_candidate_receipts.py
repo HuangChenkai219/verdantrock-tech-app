@@ -136,6 +136,41 @@ def test_fusion_targeted_read_keeps_old_review_and_rechecks_rights(received):
     assert not candidate_observations(store, config, enterprise_ids={original.enterprise_id})[0]
 
 
+def test_candidate_triage_searches_before_paging_and_uses_authorized_industry_sides(received):
+    e, store, case = received
+    fields = store.detail(case)['fields']
+    receipt = store.receipt(e['run']['execution_id'])
+    receipt['execution_id'] = str(uuid4())
+    receipt['industry_queries'] = [{'side':'primary','code':'23951'}, {'side':'secondary','code':'43904'}]
+    receipt['receipt_id'] = store._receipt_id(receipt)
+    with store.connect(write=True) as con:
+        con.execute('INSERT INTO acra_c_candidate_receipts VALUES(?,?,?,?)',
+                    (receipt['execution_id'], receipt['receipt_id'], receipt['binding_sha256'], json.dumps(receipt)))
+        store._stage(con, dict(receipt, received_at=(e['now'][0]-timedelta(seconds=1)).isoformat(timespec='microseconds')),
+            dict(fields, uen='202712345A', entity_name='Straße 50% Precast',
+                 secondary_ssic_code='43904', secondary_ssic_description='Fixture secondary industry'))
+        for index in range(3):
+            store._stage(con, receipt, dict(fields, uen=f'2027{index:05d}A', entity_name=f'Fixture {index}'))
+    assert store.list(limit=1)['next_offset']==1
+    item, = store.list(name='STRASSE 50%', limit=1)['items']
+    assert item['uen']=='202712345A'
+    product = '管桩免压蒸掺合料'
+    assert product in item['product_matches']
+    assert item['industry_matches']==[{'side':'primary','code':'23951'},{'side':'secondary','code':'43904'}]
+    assert not store.list(name='STRASSE 50_')['items']
+    assert [row['uen'] for row in store.list(product=product, side='secondary')['items']]==['202712345A']
+    assert not store.list(product=product, side='primary')['items']
+    assert not store.list(product=product, code='23951')['items']
+    store.admitted_revisions=lambda:()
+    assert not store.list(name='STRASSE 50%')['items']
+
+
+def test_candidate_read_sorts_use_local_memory(received):
+    _,store,_=received
+    with store.connect() as con:
+        assert con.execute('PRAGMA temp_store').fetchone()[0]==2
+
+
 def test_review_replay_conflict_reverse_and_no_promotion(received):
     e,store,case=received
     with pytest.raises(CandidateError,match='acra_review_forbidden'):

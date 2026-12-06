@@ -259,8 +259,9 @@ def native_review(directory, connection, action, operation, dialog, binding):
                   '本次建立中国本机隔离展示及人工关联权利，候选内容最多保留 30 日。')
         details = (f'版本 {asset.release}，发布文件全长 {asset.size:,} 字节。先用 1 次 HEAD 核验长度、Range 和 ETag，'
             '再读取受控分段。\n'
-            '新加坡目标行业场所。必要的 Parquet 结构页和交界行组可能含境外记录或结构统计，'
-            '只允许流经进程内存。按国界裁剪，发现未授权字段统计即停止。'
+            '新加坡目标行业场所。Parquet 页脚可能含禁用列统计值，仅允许解析器在内存中短暂接收结构页。'
+            '只记录禁用列块的数量，不查询、使用或保存其统计值，不读取禁用列数据页。'
+            '交界行组在内存中按国界裁剪。'
             '保存的地点仅包含获准名称、经营地址、行业、坐标和署名。\n'
             f'仅允许已核验的 CDLA 来源。{rights}'
             '本次不批准正式线索字段复制、CRM 写入或导出。\n'
@@ -279,8 +280,9 @@ def native_review(directory, connection, action, operation, dialog, binding):
             limits=OvertureRangeLimits(max_requests=MAX_REQUESTS,max_bytes=MAX_BYTES,max_records=MAX_PLACES),
             places_limits=PlacesLimits(max_records=MAX_PLACES),source_daily_requests=MAX_REQUESTS,max_range_bytes=MAX_RANGE,
             allow_structural_footer_receive=True,issued_at=now,
-            valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at))
-        review = dict(execution=decision.model_dump(mode='json'),permission=permission.model_dump(mode='json'))
+            valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at),
+            excluded_footer_statistics='transient_structure_only')
+        review = dict(execution=decision.review_payload(),permission=permission.model_dump(mode='json'))
 
         def save(con,_):
             active=owner._current(con)

@@ -98,7 +98,7 @@ def candidate_target(registry):
         raise WorkerError('authorization_scope') from None
 
 
-def candidate_scope(registry, scope, rights, content_deadline):
+def candidate_scope(registry, scope, rights, content_deadline, *, target=None):
     if (any(not rights.permits(query) for query in scope.queries)
             or tuple(rights.rights.source_fields) != scope.schema_profile.columns):
         raise WorkerError('source_rights')
@@ -111,7 +111,19 @@ def candidate_scope(registry, scope, rights, content_deadline):
         queries=scope.review_preview()['local_matches'], fields=list(scope.schema_profile.columns),
         purposes=list(rights.rights.purposes), retention=rights.terms.retention.model_dump(mode='json'),
         content_until=content_deadline.isoformat(),
-        target=candidate_target(registry).value)
+        target=candidate_target(registry).value if target is None else target)
+
+
+def decision_payload(registry, operation, scope, rights, now, end, daily, *, candidate_writes, candidate_bound=None):
+    result = dict(operation_id=operation, binding=registry.binding, scope=scope.model_dump(mode='json'),
+                  scope_sha256=scope.review_preview()['scope_sha256'], rights_revision=rights.revision_id,
+                  issued_at=now.isoformat(), valid_until=end.isoformat(), daily_requests=daily,
+                  transport='filtered_download_nine_columns', maximum_requests=MAX_REQUESTS,
+                  local_transient_processing=True, retain_nonmatching_rows=False,
+                  candidate_writes=candidate_writes, cost_microusd=0)
+    if candidate_bound is not None:
+        result.update(candidate_scope=candidate_bound, retain_raw_response=False)
+    return result
 
 
 def review(registry, actor, operation, scope, *, verify_owner, candidate_writes=False, candidate_content_deadline=None):
@@ -122,18 +134,14 @@ def review(registry, actor, operation, scope, *, verify_owner, candidate_writes=
     now = registry.clock()
     valid_until = min(now + REVIEW_LIFETIME, rights.review_expires_at,
                       rights.terms.source_content_until or rights.review_expires_at)
-    payload = dict(operation_id=operation, binding=registry.binding, scope=scope.model_dump(mode='json'),
-                   scope_sha256=scope.review_preview()['scope_sha256'], rights_revision=rights.revision_id,
-                   issued_at=now.isoformat(), valid_until=valid_until.isoformat(), daily_requests=policy(registry),
-                   transport='filtered_download_nine_columns', maximum_requests=MAX_REQUESTS,
-                   local_transient_processing=True, retain_nonmatching_rows=False, candidate_writes=candidate_writes,
-                   cost_microusd=0)
+    bound = None
     if candidate_writes is True:
         bound = candidate_scope(registry, scope, rights, candidate_content_deadline)
-        payload.update(candidate_scope=bound, retain_raw_response=False,
-            valid_until=min(valid_until, datetime.fromisoformat(bound['content_until'])).isoformat())
+        valid_until = min(valid_until, datetime.fromisoformat(bound['content_until']))
     elif candidate_writes is not False or candidate_content_deadline is not None:
         raise WorkerError('authorization_scope')
+    payload = decision_payload(registry, operation, scope, rights, now, valid_until, policy(registry),
+                               candidate_writes=candidate_writes, candidate_bound=bound)
 
     def persist(con, _):
         registry._verified(con, actor, verify_owner)
@@ -147,10 +155,21 @@ def review(registry, actor, operation, scope, *, verify_owner, candidate_writes=
     return {key: value for key, value in result.items() if key != 'id'}
 
 
+def stored_decision(registry, con, operation, *, active=False):
+    """Resolve the original native decision or its immutable campaign delegation."""
+    operation = _canonical_operation(operation)
+    if con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?', (KIND, operation)).fetchone():
+        decision, approver = _verified_decision(con, registry.management, KIND, operation, ACTION)
+        return decision, approver, REVIEW_LIFETIME
+    from .acra_wide_campaign import child_decision
+
+    return child_decision(registry, con, operation, active=active)
+
+
 def require_decision(registry, scope, operation):
     scope = reviewed_scope(scope)
     with registry.management.connect() as con:
-        value, approver = _verified_decision(con, registry.management, KIND, _canonical_operation(operation), ACTION)
+        value, approver, lifetime = stored_decision(registry, con, operation, active=True)
         try:
             employee = registry.management.get(approver, con=con)
         except ApiError:
@@ -166,7 +185,7 @@ def require_decision(registry, scope, operation):
             or value['operation_id'] != operation or value['maximum_requests'] != MAX_REQUESTS):
         raise WorkerError('authorization_scope')
     start, end = (datetime.fromisoformat(value[key]) for key in ('issued_at', 'valid_until'))
-    if not start <= registry.clock() < end or end - start > REVIEW_LIFETIME:
+    if not start <= registry.clock() < end or end - start > lifetime:
         raise WorkerError('authorization_expired')
     if value['daily_requests'] != policy(registry):
         raise WorkerError('request_budget')
@@ -240,7 +259,7 @@ def candidate_result_proof(service, registry, execution):
         raise WorkerError('authorization_scope')
     operation = authorization.removeprefix(PREFIX)
     with registry.management.connect() as con:
-        decision, _ = _verified_decision(con, registry.management, KIND, operation, ACTION)
+        decision, _, _ = stored_decision(registry, con, operation)
     if (decision['candidate_writes'] is not True or decision['binding'] != registry.binding
             or row['binding_hash'] != fingerprint(decision) or execution_id(service.authority_id, operation) != execution):
         raise WorkerError('authorization_scope')
@@ -621,7 +640,7 @@ class WideProjectionWorker:
         return ResultEnvelope(status, facts['committed_candidates'], synthetic=False)
 
 
-def stage_wide_projection(service, registry, scope, operation):
+def stage_wide_projection(service, registry, scope, operation, *, restore_queued=False):
     """Stage a single directed measurement. The existing Worker owns lease and send fencing."""
     from .observed_live import unfinished_execution
 
@@ -635,8 +654,14 @@ def stage_wide_projection(service, registry, scope, operation):
             if adapter.decision['candidate_writes'] else 'Native Owner ACRA wide transient processing measurement'))
     with service.store.queue_write('collection') as con:
         now = service.clock()
-        if (service._governed(con) or unfinished_execution(con)
-                or con.execute('SELECT 1 FROM worker_runs WHERE id=? OR plan_id=?', (adapter.id, adapter.plan)).fetchone()):
+        pending = unfinished_execution(con)
+        prior = con.execute('SELECT * FROM worker_runs WHERE id=? OR plan_id=?', (adapter.id, adapter.plan)).fetchone()
+        if (service._governed(con) or pending and pending[0] != adapter.id
+                or prior and (not restore_queued or prior['id'] != adapter.id or prior['plan_id'] != adapter.plan
+                              or prior['status'] != 'queued' or prior['started_at'] is not None
+                              or prior['external_pending'] or prior['scope_hash'] != scope_hash
+                              or prior['authorization_id'] != adapter.grant_id)
+                or pending and not prior):
             raise WorkerError('unsafe_resume')
         service._emergency_gate(con, 'sg_acra')
         require_source_available(con, now)
@@ -645,14 +670,18 @@ def stage_wide_projection(service, registry, scope, operation):
             raise WorkerError('request_budget')
         if not adapter.start <= now or now + timedelta(seconds=spec.timeout_seconds) >= adapter.end:
             raise WorkerError('authorization_expired')
-        service._insert_plan(con, spec, False, identity=adapter.plan)
-        con.execute('INSERT INTO worker_authorizations(id,grant_json) VALUES(?,?)', (adapter.grant_id, grant.model_dump_json()))
-        con.execute('''INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,authorization_id,status,created_at)
-            VALUES(?,?,?,?,?,?,?,?,?)''', (adapter.id, adapter.plan, 'manual:' + adapter.operation, 'manual',
-                                           spec.model_dump_json(), scope_hash, adapter.grant_id, 'queued', stamp(now)))
-        with service.store.queue_scope(con, 'request'):
-            con.execute('INSERT INTO worker_provider_runs(run_id,child_authorization_id,binding_hash) VALUES(?,?,?)',
-                        (adapter.id, adapter.grant_id, adapter.permission_version))
-        service._event(con, adapter.id, 'queued')
+        if prior:
+            if con.execute('SELECT 1 FROM provider_usage WHERE run_id=?', (adapter.id,)).fetchone():
+                raise WorkerError('unsafe_resume')
+        else:
+            service._insert_plan(con, spec, False, identity=adapter.plan)
+            con.execute('INSERT INTO worker_authorizations(id,grant_json) VALUES(?,?)', (adapter.grant_id, grant.model_dump_json()))
+            con.execute('''INSERT INTO worker_runs(id,plan_id,occurrence_key,trigger_kind,spec_json,scope_hash,authorization_id,status,created_at)
+                VALUES(?,?,?,?,?,?,?,?,?)''', (adapter.id, adapter.plan, 'manual:' + adapter.operation, 'manual',
+                                               spec.model_dump_json(), scope_hash, adapter.grant_id, 'queued', stamp(now)))
+            with service.store.queue_scope(con, 'request'):
+                con.execute('INSERT INTO worker_provider_runs(run_id,child_authorization_id,binding_hash) VALUES(?,?,?)',
+                            (adapter.id, adapter.grant_id, adapter.permission_version))
+            service._event(con, adapter.id, 'queued')
     service.provider_registry = WideProjectionRegistry(adapter)
     return adapter.id

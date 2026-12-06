@@ -13,6 +13,7 @@ from ..lead_collection.provider_protocol import ProviderQuery
 
 WEBSITE_FIXTURE_PROVIDER = 'website_enrichment_fixture'
 DEV_WEBSITE_PROVIDER = 'website_enrichment_dev'
+SG_WEBSITE_PROVIDER = 'sg_official_website'
 
 CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_scope_required','queue_guard_definition_conflict','not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
     'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
@@ -131,10 +132,12 @@ class TaskSpec(SafeModel):
                     or self.scope.purposes != ['place_discovery']
                     or self.source_database or self.osm_database or self.acra_selection):
                 raise ValueError('overture_regional_scope_required')
-        if self.provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER}:
+        if self.provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER}:
             if (self.handler != 'provider' or not self.website_permission_id or self.scope.purposes != ['contact_evidence']
                     or self.source_database or self.osm_database or self.acra_selection or self.limits.max_cost_usd != 0):
                 raise ValueError('website_fixture_scope_required')
+            if self.provider == SG_WEBSITE_PROVIDER and (self.scope.country_code != 'SG' or self.scope.region != 'Singapore'):
+                raise ValueError('website_singapore_scope_required')
         elif self.website_permission_id is not None:
             raise ValueError('website_fixture_provider_required')
         if self.handler=='offline_fixture' and self.provider not in {'fixture','fixture_b'}:raise ValueError('fixture_provider_required')
@@ -184,6 +187,10 @@ class DevWebsiteAuthorization(StandingAuthorization):
     synthetic: Literal[False] = False
     maximum_runs: Literal[1] = 1
     maximum_cost_microusd: Literal[0] = 0
+
+
+class SgWebsiteAuthorization(DevWebsiteAuthorization):
+    authorization_id: str = Field(pattern=r'^sg_website_once_[a-f0-9-]{36}$')
 
 
 class AcraCDownloadAuthorization(StandingAuthorization):

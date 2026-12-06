@@ -3742,9 +3742,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_wide_b_candidate_commit/candidate_receipt_committed",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_acra_wide_campaign/owner_campaign_attested",
+          "value": true
         }
       ],
-      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。 B 宽投影完成五次真实请求和前后版本核验，提交 574 条隔离候选并重启读回。源完整性未知。",
+      "issue": "D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。 B 宽投影完成五次真实请求和前后版本核验，提交 574 条隔离候选并重启读回。源完整性未知。 27 个分片已登记，授权队列与已通过真实候选事务分开计量。A、C、D 原失败及账本保留。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -3841,12 +3846,14 @@
         "src/verdantrock_leads/b2b_sources/acra/automation_admission.py",
         "src/verdantrock_leads/worker/acra_automation_schedule.py",
         "src/verdantrock_leads/worker/acra_reconciliation.py",
-        "src/verdantrock_leads/worker/acra_standing.py"
+        "src/verdantrock_leads/worker/acra_standing.py",
+        "src/verdantrock_leads/worker/acra_wide_campaign.py"
       ],
       "apis": [
         "GET /v1/acra-batches/catalog",
         "GET /v1/acra-batches/preview",
-        "GET /v1/acra-batches/status"
+        "GET /v1/acra-batches/status",
+        "GET /v1/acra-batches/wide"
       ],
       "backend_status": "implemented",
       "page": "/leads/tasks",
@@ -3911,9 +3918,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-06_wide_b_candidate_commit/candidate_receipt_committed",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_r11_resume/existing_campaign_reused",
+          "value": true
         }
       ],
-      "issue": "A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。 B 的九字段宽投影实际候选事务已单独验证，行业真实覆盖仍为 4/27。",
+      "issue": "A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。 B 的九字段宽投影实际候选事务已单独验证，行业真实覆盖仍为 4/27。 已接入 Owner 签发的持久宽投影队列。首批 A、C、D 实际拒绝及 UTC 等待已核对，跨日从 E 继续；B 沿用原回执。",
       "priority": "P2",
       "task": "采集/规划/补全后续独立子任务"
     },
@@ -4135,9 +4147,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_batch_architecture/overture_tests_passed",
           "value": 46
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_overture_footer_structure_review/owner_decision_recorded",
+          "value": true
         }
       ],
-      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程。首次真实接收已保守终结并保留 UNKNOWN。独立复测的 10 次请求已结算，完整页脚指纹已留存，Schema 验证后续仍待解决，真实地点未入库。 第三次真实接收在最后页脚分段收到 HTTP 前断连，保守终结并保留 UNKNOWN 原预留及原诊断。 已对获准相邻列按单次接收上限拆分并验证计量。真实地点仍待验收。",
+      "issue": "D5已有配置与历史子集见SOURCE-DIAGNOSTICS；文件抽样/导入许可、SG真实样本及执行未验收。 D9：5条真实MY历史DTO适配；字段晚于观察、许可补充及真实Worker提交未解决，执行仍未接线。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 OSS-01.2：Arrow/DuckDB本地合成读取一致性通过，官方Overture工具和完整依赖终审尚未执行；不替换生产入口、不新增数据许可或原生证据。 OSS-01.2-R1：真实公开division行组与同cp314的18个离线运行ID通过；默认SDK边界不兼容，PyArrow23命中CVE-2026-92287（CISA8.1HIGH），完整原生闭包BLOCKED。无生产接管或来源授权提升。 已实测新加坡相交资产索引和区域导入隔离流程。首次真实接收已保守终结并保留 UNKNOWN。独立复测的 10 次请求已结算，完整页脚指纹已留存，Schema 验证后续仍待解决，真实地点未入库。 第三次真实接收在最后页脚分段收到 HTTP 前断连，保守终结并保留 UNKNOWN 原预留及原诊断。 已对获准相邻列按单次接收上限拆分并验证计量。真实地点仍待验收。 原生新决策允许内存接收页脚结构，真实运行随后被未经审阅的元数据门禁阻断。本轮新增地点为零。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration"
     },
@@ -4858,7 +4875,8 @@
         "src/verdantrock_leads/enrichment/service.py",
         "src/verdantrock_leads/worker/website_provider.py",
         "src/verdantrock_leads/worker/dev_website.py",
-        "scripts/dev_local_website_pilot.py"
+        "scripts/dev_local_website_pilot.py",
+        "src/verdantrock_leads/worker/sg_website.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -4870,7 +4888,7 @@
       "production": "not_authorized",
       "e2e": "not_verified",
       "evidence": [],
-      "issue": "Owner-authorized live website pilot completed in dedicated DEV_LOCAL stores. Production and general source authorization are out of scope. JSON-LD and independently labelled accuracy were not evaluated on the live sample.",
+      "issue": "Owner-authorized live website pilot completed in dedicated DEV_LOCAL stores. Production and general source authorization are out of scope. JSON-LD and independently labelled accuracy were not evaluated on the live sample. 已验证新加坡定向官网 Worker 隔离路径。真实来源许可、原生审阅与可用主体均未完成验收。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准"
     },
@@ -4933,7 +4951,7 @@
           "value": 28
         }
       ],
-      "issue": "D7补强业务字段入口拒绝测试命名空间来源ID碰撞；D6原生字段证据沿用，本轮碰撞用例为后端验证。 已支持获准范围内的企业稳定 ID 及有限网站字段，真实第三方官网 Worker 尚待接线。",
+      "issue": "D7补强业务字段入口拒绝测试命名空间来源ID碰撞；D6原生字段证据沿用，本轮碰撞用例为后端验证。 已支持获准范围内的企业稳定 ID 及有限网站字段，真实第三方官网 Worker 尚待接线。 官网字段继续待复核。隔离测试验证来源指纹、现有权利及未知请求保护，未计入真实补全。",
       "priority": "P2",
       "task": "D7 / preserve historical evidence"
     },
@@ -8356,9 +8374,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/owner-review.json",
           "pointer": "/original_p_candidate/owner_action_persisted",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/2026-12-06_r11_resume/candidate_filtered_last_page_verified",
+          "value": true
         }
       ],
-      "issue": "OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。",
+      "issue": "OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。 登记名称、获准产品提示与行业侧在分页前筛选。R11 真实候选筛选首段和尾页接口读回。",
       "priority": "P1",
       "task": "PROJECT-CONSOLIDATION-01"
     },
@@ -19789,12 +19812,6 @@
       "status": "local_only",
       "note": "Existing isolated candidate list with exact filter parameters."
     },
-    "desktop:52a6600623a278b94758:1": {
-      "signature": "52a6600623a278b947587d8d107d69153e97db882c400a658d095e48b641ddb7",
-      "feature": "ACRA-C-ISOLATED-REVIEW",
-      "status": "wired",
-      "note": "Existing isolated candidate list with exact filter parameters."
-    },
     "desktop:591d242a18bcd3238471:1": {
       "signature": "591d242a18bcd323847137c87e5c703eaf47d4af460161301580254338671590",
       "feature": "ACRA-BATCH",
@@ -20461,17 +20478,53 @@
       "signature": "878c3d9b28c742d7dbbc74991ad0112bf8c68b36977d46f68fcf5ce8dbab5fa5",
       "note": "D1.5逐控件核对真实handler→固定原生枚举→服务端；输入/容器仅本地，动态复核含未独立原生测的reject；来源旧卡Mock、未渲染DemoOverview为legacy。"
     },
-    "desktop:f16a4075f616565db99a:1": {
-      "feature": "SOURCE-ACRA",
-      "status": "partial",
-      "signature": "f16a4075f616565db99a27092e3a2830818f6f333b24ce7ba1fb6d5346062d62",
-      "note": "B 分片宽投影通过现有 Owner 原生入口审阅；真实候选及分片完整性分别验收。"
+    "desktop:2018bd9f5dcf7b83e495:1": {
+      "feature": "ACRA-C-ISOLATED-REVIEW",
+      "status": "wired",
+      "signature": "2018bd9f5dcf7b83e4950d883b60fe11d05541b6149e2d4a78489e4fab4abc3a",
+      "note": "登记名称输入，服务端分页前匹配。"
     },
-    "desktop:81477c2c63b96e55cb42:1": {
-      "feature": "SOURCE-ACRA",
-      "status": "partial",
-      "signature": "81477c2c63b96e55cb4294d71536af29d5582666aa47b22a4f917727d24baca5",
-      "note": "B 分片宽投影通过现有 Owner 原生入口审阅；真实候选及分片完整性分别验收。"
+    "desktop:42e68e44b8a8f94e9132:1": {
+      "feature": "ACRA-C-ISOLATED-REVIEW",
+      "status": "wired",
+      "signature": "42e68e44b8a8f94e91320bd1650760234f3d79b8fb51dba524f9b6cc21645034",
+      "note": "按已获准登记行业提示产品，不推断生产和采购。"
+    },
+    "desktop:510453893ec9d96c7868:1": {
+      "feature": "ACRA-C-ISOLATED-REVIEW",
+      "status": "wired",
+      "signature": "510453893ec9d96c786806087423854e6c00e93dfabc03a1aa7567486a9b4c7f",
+      "note": "限定主要或次要登记行业侧。"
+    },
+    "desktop:5af2df9755eac4b4783c:1": {
+      "feature": "ACRA-C-ISOLATED-REVIEW",
+      "status": "wired",
+      "signature": "5af2df9755eac4b4783cc7455aa045267c2d445ba9ac36036bdeb59bd30e2406",
+      "note": "清空筛选，重新读取现行权利范围的第一页。"
+    },
+    "desktop:4fd44825d055526fa8e1:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "4fd44825d055526fa8e1f1c21966eb1a3fdc0bd5af6917508afa42da868e22d0",
+      "note": "统一采集设置装配批次面板。"
+    },
+    "desktop:173fc559c8ae7997fc23:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "173fc559c8ae7997fc2336fd863b8bd5c576b70b2d920e4d4864d696548dca44",
+      "note": "原生审阅入口，必须取得实际签发决策。"
+    },
+    "desktop:16ead8df4aa96648e02c:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "16ead8df4aa96648e02c76a41ec4fc2c3a5e492d8a082ed59a7846f7a0b52481",
+      "note": "单独撤销队列执行权，保留历史回执。"
+    },
+    "desktop:121dd432a9403d2d4b8c:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "121dd432a9403d2d4b8c81b84073c6803bf6c7ce6b133edd7bfc771b9fb09e9b",
+      "note": "刷新合同、实际预算和分片执行状态。"
     }
   },
   "apis": {
@@ -22076,7 +22129,7 @@
       "note": "D26.5 已核对当前接线及隔离验收边界。 D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。"
     },
     "GET /v1/acra-candidates": {
-      "signature": "2a999b304768c6560e7cc56943c9998d091ea0c9d40a897875de0c02f649813e",
+      "signature": "e75dc204163da1ad30f190ead305adc2391895ae1f418bfa70cf32f0e950f70c",
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
@@ -22234,6 +22287,13 @@
       ],
       "signature": "0307e9d39b4b00ed5e07c77e8875bffc7132333c3c6cfffe7b4c95f999a67117",
       "note": "SG-only, approved ODbL and registry references, trusted Owner writes."
+    },
+    "GET /v1/acra-batches/wide": {
+      "features": [
+        "ACRA-BATCH"
+      ],
+      "signature": "384682d0f11cc61e13a6bdc667440344a5dfc63e64f9f986e3bc2095f9645743",
+      "note": "原 Owner 读取已签发批次、分片状态、UTC 额度及候选回执。"
     }
   },
   "sources": {
@@ -22708,7 +22768,7 @@
         "ENRICH-SALES-ROWS",
         "ENRICH-EXTRACT"
       ],
-      "signature": "a82594d70468177ea9919b55f42aef96c6114a59070c22ef90d5a49c78ba32a5",
+      "signature": "da60762243c30d58deabff510c789656816819bb23cb6c7498a346241c34ddb6",
       "note": "Limit website extraction to approved business fields."
     },
     "src/verdantrock_leads/environment.py": {
@@ -23384,7 +23444,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "143fa4a0454aa161dec029cd89ae5ba4f3e4dfb2cf24581492f44b5985f34393",
+      "signature": "d982a83aedd23d0493e446aca2d2a3dbbab535a18f04386366fe25c0146472aa",
       "note": "Add the narrow identity authority and bounded datastore outcomes."
     },
     "src/verdantrock_leads/worker/management.py": {
@@ -23447,7 +23507,7 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "9da952ac84c063c830456395e9c70b87614c668d43ca7bd97b10e48ba187c1c5",
+      "signature": "bcf475eb3b3e27dd328cd2aeed923a0524cef892bcd9de818104f9fedabe38f8",
       "note": "Verify identity execution fences, settlement and terminal status."
     },
     "src/verdantrock_leads/worker/store.py": {
@@ -23531,7 +23591,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "f2ec989716dc7ded29c80f6b0455b53c6fcdf354a90983352d894aef9cd8183a",
+      "signature": "280b4edac58cdd7422d9b7f724b28bd59c21c17ef84e4b39149fc642eaaafdba",
       "note": "Scoped registry suggestions omit UEN."
     },
     "desktop/src/api/review-flow.ts": {
@@ -24527,7 +24587,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "d0b8a1677370b6aa66cff2151190c79e0b1dcf91bb5bcfe200ae9a99158251f2",
+      "signature": "6c68d5b2fc5afeb4cf3b51536b7ca999f34754a26f581bcee6d7d9b9739b7fc9",
       "note": "固定只读动作和预算维度，无 URL 参数入口。"
     },
     "desktop/src-tauri/src/main.rs": {
@@ -26408,7 +26468,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "ac6ca80bf764ae8fc43f0dc61521cb39e2f835622c3c1a07c23b8bd037d1a779",
+      "signature": "af7b3c81dc10bf0c7454007cb655bdfe187242c4dea161c05d0549b8279c9028",
       "note": "Closed identity IPC with bounded private stdin and limited response."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
@@ -28022,7 +28082,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "8baa8d94759d6b9de09749c598280eec4ffc9257a13d42ba3b70ae3c458442e8",
+      "signature": "36ce8d234a4dd96608a0b6a2a761394af0ad77f887ac5f695701b21a63f5e100",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -28411,7 +28471,7 @@
       "features": [
         "ENRICH-EXTRACT"
       ],
-      "signature": "dc7c16ade9c691b8226c3b26304fdd0bf60303f36b60e510ba939aef5e0b101c",
+      "signature": "3ecbb213d3d73a88118f1c5cf1bf1cc2b066de60521f21fe51e665f48c771481",
       "note": "OSS-01.4纯离线本地调用适配。现有生产链、桌面接线及权限未升级。"
     },
     "scripts/dev_local_owner.py": {
@@ -28620,7 +28680,7 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "4949943628223c1bdaa51e78fd63767552a6b44c1c08f2ab41ce23c838290de4",
+      "signature": "271fa7b253a5748ea8f3c00fe25555c4f2d61194bb63a99e8a9cb9b0e9c6e4eb",
       "note": "Show Datastore evidence distinctly from CSV evidence."
     },
     "desktop/tests/acra-candidate-client.test.mjs": {
@@ -28635,7 +28695,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "01369c5e024b19d61b72f45e8f615313e960d33e5d7bba847ef4d398e68e2051",
+      "signature": "d410689ba3e9ffd76382ae9e2ab611e229389b64611f38bd5a32a12c3e7debc3",
       "note": "Owner-only candidate surface resolves the audited sidecar seal."
     },
     "src/verdantrock_leads/b2b_sources/acra/candidate_preflight.py": {
@@ -28658,7 +28718,7 @@
         "ACRA-BATCH",
         "HOME-SUMMARY"
       ],
-      "signature": "0d3efd79db3dc493ee25651f134d573f4cd9c29f8624c174442a23f11951e925",
+      "signature": "df6ecb216dd0c4dc61a571552d2cbaaa35bbe5e7d50e59668ca5a609fe80b6f5",
       "note": "Exact duplicates with the same rights preserve the original candidate review and the new run receipt."
     },
     "scripts/dev_acra_c_review.py": {
@@ -28712,7 +28772,7 @@
         "SOURCE-ACRA"
       ],
       "note": "Pass a bounded exact selection into the existing parent-window Owner host.",
-      "signature": "1d8f814ea5bfc802935c9e1194b62a51ef1dd869245b9d904b1feb622ea2e867"
+      "signature": "4e71e3223aef42575a0a3a5b14778aa065a8e9a58c8c98eacd144e82818c8829"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -28792,7 +28852,7 @@
         "WORKER-AUTHORITY",
         "SOURCE-ACRA"
       ],
-      "signature": "deecfe3f35b75d23a7106c926f1e05b5d9e118b82734c4f09f81fc12481709a1",
+      "signature": "943fdac281fe12fa7594668169311eabfb04011589c535328370bfc680804100",
       "note": "Add the typed local exact lookup operation."
     },
     "desktop/src/pages/settings/AcraAutomationSettings.tsx": {
@@ -28802,7 +28862,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "d84182ffcbcafb2740a38bbccc34ec877c8dc4cf60b2d9a77c97c96e71b0d4a6",
+      "signature": "ca7f58b100e5face921c32080455124db765f129a231b5e887c94c89215129e7",
       "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
@@ -28812,7 +28872,7 @@
         "COLLECT-STANDING-DELEGATION",
         "WORKER-RUNTIME"
       ],
-      "signature": "eaa558bd6952708f8c794b3b0fab4444153bb56605c635bcc4c2340f75034a25",
+      "signature": "c05794e4b78cd6847801c04b892b3eba01a752ac2365e730035bd8a1d4518d3e",
       "note": "Append approved exact query combinations and preserve scheduler consent."
     },
     "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": {
@@ -29045,7 +29105,7 @@
         "MAP-DISPLAY",
         "OVERTURE-ADMISSION"
       ],
-      "signature": "8aebbd95c89d8339cbcb7f6d62121948bf1437d93fc5e540b7f0b355f73daf49",
+      "signature": "a8595f91c6802b465bce064b86ba04da0ea29995247b7b75c7eef206cbc7c4c7",
       "note": "Regional controlled ranges, required nested leaves, exact regional geometry clip and separate byte metrics."
     },
     "scripts/dev_acra_identity.py": {
@@ -29086,14 +29146,14 @@
         "SOURCE-OVERTURE"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "4e1b3cf3ad82957600e026041a2d034aff502fbe76130403d2bf296baf5717d6"
+      "signature": "5f78f2411186ab78d62ce9b9a7aaa6bd42795091c9fa7dcee526786e575ecc06"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
         "LEAD-FUSION"
       ],
       "note": "仅投影授权仍有效且有审计回执的网站字段。",
-      "signature": "06761aaa1053f14bfde959ec05acfdb79db6c8f8971f69e7c3a58b98329d306f"
+      "signature": "19cfb4dcdbb9e8d297d1b2656992da9da3207c9487cbdde5bfe2e66408b63b25"
     },
     "src/verdantrock_leads/worker/acra_wide_projection.py": {
       "features": [
@@ -29102,14 +29162,14 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "一次性测量，底层账本和已接收响应留证，无正式写入。",
-      "signature": "41b2c5106b2705d9c59bf05d4a447d02ea1b3492295ce79fa8d05d9c5e638721"
+      "signature": "5e62771b6add48dde7a498aca10c49f54a598358bac9ca10e3db2baa2227ed90"
     },
     "src/verdantrock_leads/worker/overture_range.py": {
       "features": [
         "SOURCE-OVERTURE"
       ],
       "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "e8e67275b403df0bf2069ea7613fbe9c0afbf5a973df7e687f56c8b55ab94d09"
+      "signature": "96a53aeb362cc961676354ad0d12718d39e09f6c51d41923478188fcc88fbf88"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -29118,7 +29178,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "Authoritative bounded B measurement and request-free directed close.",
-      "signature": "585c3597158751360bfda71cc289a3f2833d466db7332d0a26883c8b92507ad5"
+      "signature": "0c12fa0078c51cbf0d734da32a8c55c237a1994e07037e42317c256b61b90b78"
     },
     "src/verdantrock_leads/api/owner_workbench.py": {
       "features": [
@@ -29133,7 +29193,25 @@
         "ACRA-BATCH"
       ],
       "note": "Conservatively reconcile only the original incomplete wide-file execution.",
-      "signature": "0db7b836de029e93c3961184a1be83e9eee47facd93f4c5eecd75df15346ee07"
+      "signature": "ed1be9eac159cdb22320aae463287d716598094cbccc9b5f8ec2aabb663a18e2"
+    },
+    "src/verdantrock_leads/worker/acra_wide_campaign.py": {
+      "features": [
+        "ACRA-BATCH",
+        "SOURCE-ACRA",
+        "WORKER-AUTHORITY"
+      ],
+      "signature": "eb75fe58415f09ffd43327873bf0558e86be5fa4e3244156c30cc8578eabba8a",
+      "note": "已核对来源授权、Worker与实际装配边界。"
+    },
+    "src/verdantrock_leads/worker/sg_website.py": {
+      "features": [
+        "ENRICH-EXTRACT",
+        "ENRICH-FIELD-REVIEW",
+        "LEAD-FUSION"
+      ],
+      "signature": "849c642ac78ed9adea67c19903274bc59c82b59738101eeb6f0467f5ae7b8e60",
+      "note": "已核对来源授权、Worker与实际装配边界。"
     }
   },
   "requirements": {
@@ -33237,14 +33315,14 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-OSM-PACKAGE"
       ],
-      "signature": "57513f85ae018a3a266245a38b3a214f7486efa5e54dd175cc2f9fcff63d6fdc",
+      "signature": "ae3c903a79dfdaadf1930842b6fa1bb13061bdaf210008c8b3cc2ca2be03bdab",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "0abe16a6c459baacf86612b268c330b7ed0064b32a7e08679722ba3b06ef0fef",
+      "signature": "f87d8b28f4a72d93efd6a8422681f5c711fb2d66cef9a8923b1b08625a815f0f",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

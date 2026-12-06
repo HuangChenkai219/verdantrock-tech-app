@@ -89,6 +89,23 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             'remaining_internal_daily_requests':max(0, limits.requests_per_day-used) if used is not None else None,
             'rights_review':review})
 
+    @app.get('/v1/acra-batches/wide')
+    def acra_wide_status(request:Request, principal=read):
+        from ..worker.acra_wide_campaign import status
+
+        planning_config(principal)
+        registry=candidate_stores.get('rights_registry') if candidate_stores else None
+        if not verified_owner_session or not registry or principal.role!='admin':
+            raise ApiError('acra_candidate_review_forbidden',403)
+        workspace=app.state.settings.isolated_root.resolve()
+        worker=(workspace/'worker.sqlite3').resolve()
+        if worker.parent!=workspace or not worker.is_file():
+            raise ApiError('candidate_store_unavailable',503)
+        try:
+            return ok(request,status(WorkerService(worker),registry))
+        except (WorkerError,RightsError,OSError,ValueError,sqlite3.Error):
+            raise ApiError('acra_wide_campaign_unavailable',503) from None
+
     @app.get('/v1/acra-batches/status')
     def acra_batch_status(request:Request, principal=read):
         from ..worker.acra_automation_schedule import AcraAutomationSchedule, evaluate_schedule
@@ -220,13 +237,16 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             since:date|None=None, shard:Annotated[str|None,Query(pattern=r'^(?:[A-Z]|Others)$')]=None,
             batch_id:UUID|None=None, code:Annotated[str|None,Query(pattern=r'^[0-9]{5}$')]=None,
             uen:Annotated[str|None,Query(pattern=r'^[0-9A-Z]{9,10}$')]=None,
+            name:Annotated[str|None,Query(max_length=120)]=None,
+            product:Annotated[str|None,Query(max_length=20)]=None, side:Literal['primary','secondary']|None=None,
             offset:Annotated[int,Query(ge=0,le=10000)]=0):
         since_at=datetime.combine(since,datetime.min.time(),tzinfo=timezone.utc) if since else None
         def list_visible():
             store=store_for(principal,content=False)
             if store is None:return dict(items=[],next_offset=None)
             return store.list(status=status,since=since_at,shard=shard,offset=offset,
-                              batch_id=str(batch_id) if batch_id else None,code=code,uen=uen)
+                              batch_id=str(batch_id) if batch_id else None,code=code,uen=uen,
+                              name=name,product=product,side=side)
         return perform(request,list_visible)
 
     @app.get('/v1/acra-candidates/{id}')

@@ -1,7 +1,8 @@
 """Read current, audited Owner projection decisions for Singapore website facts."""
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from uuid import UUID
 
 from ..api.auth import ApiError
@@ -15,6 +16,8 @@ from .models import WebsitePermission
 
 RIGHTS = 'fusion_website_projection_review'
 REVIEW = 'fusion_website_projection_reviewed'
+COLLECTION = 'fusion_website_collection_decision'
+COLLECTION_REVIEW = 'fusion_website_collection_reviewed'
 
 
 class WebsiteEvidenceAccess:
@@ -31,6 +34,116 @@ class WebsiteEvidenceAccess:
         owner = self.verify_owner(con)
         if not owner or owner['id'] != principal.employee_id or 'SG' not in principal.countries:
             raise ApiError('owner_session_required', 401)
+
+    def _current_scope(self, con, enterprise_id, website_id, owner_id):
+        row = con.execute('''SELECT * FROM objects WHERE kind=?
+            AND json_extract(value,'$.scope.enterprise_id')=?
+            AND json_extract(value,'$.scope.permission.grant.dataset_id')=? ORDER BY rowid DESC LIMIT 1''',
+            (RIGHTS, enterprise_id, website_id)).fetchone()
+        if row is None or row['revision'] != 0 or row['owner'] != owner_id:
+            raise ValueError('website_collection_rights_required')
+        value = json.loads(row['value'])
+        scope = WebsiteCollectionScope.model_validate(value['scope'])
+        digest = fingerprint(dict(action=REVIEW, target=None, revision=None, payload=value))
+        if value['revoked'] is not False or not self._audited(con, row, REVIEW, digest, value):
+            raise ValueError('website_collection_rights_required')
+        from .service import EnrichmentService
+
+        with session_at(self.database) as session:
+            company = EnrichmentService(session).company(enterprise_id)
+            scope.check(company, session.get(WebsitePermission, website_id), self.clock())
+        return scope, row['id']
+
+    @staticmethod
+    def _audited(con, row, action, digest, value):
+        command = con.execute('SELECT digest,result FROM commands WHERE actor=? AND operation_id=?',
+            (row['owner'], row['natural_key'])).fetchone()
+        audit = con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action=? AND result='success'",
+            (row['owner'], row['id'], action)).fetchone()
+        return (command is not None and audit is not None and command['digest'] == digest
+                and json.loads(command['result']) == dict(id=row['id'], **value))
+
+    def _collection_binding(self, worker):
+        from ..worker.store import protect
+
+        root = self.management.path.parent
+        database = Path(self.database).absolute()
+        if (worker.path != root / 'worker.sqlite3' or database.parent != root or database == worker.path
+                or database == self.management.path):
+            raise ValueError('website_collection_scope')
+        for path in (worker.path, database, self.management.path):
+            protect(path)
+            if path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1:
+                raise ValueError('website_collection_scope')
+        return dict(authority_id=worker.authority_id, worker=str(worker.path), evidence_database=str(database))
+
+    def review_collection(self, principal, operation_id, scope, *, worker):
+        """Record the separate native Owner decision for one bounded website visit."""
+        try:
+            if str(UUID(operation_id)) != operation_id:
+                raise ValueError('website_collection_scope')
+            scope = WebsiteCollectionScope.model_validate(scope.model_dump())
+            request = dict(operation_id=operation_id, enterprise_id=scope.enterprise_id,
+                website_id=scope.permission.grant.dataset_id, scope_sha256=fingerprint(scope.model_dump(mode='json')),
+                **self._collection_binding(worker))
+        except (ValueError, OSError) as error:
+            raise ApiError('website_collection_scope', 422) from error
+        with self.management.connect() as con:
+            self._owner(con, principal)
+
+        def work(con, _):
+            self._owner(con, principal)
+            try:
+                current, revision = self._current_scope(con, request['enterprise_id'], request['website_id'],
+                                                        principal.employee_id)
+                if current != scope:
+                    raise ValueError('website_collection_rights_required')
+            except (ValueError, LeadError):
+                raise ApiError('website_collection_rights_required', 403) from None
+            now = self.clock()
+            expires = min(now + timedelta(minutes=15), current.permission.grant.expires_at)
+            value = dict(**request, source_revision=revision, owner_id=principal.employee_id,
+                         issued_at=now.isoformat(), valid_until=expires.isoformat())
+            for event in ('UPDATE', 'DELETE'):
+                con.execute(f'''CREATE TRIGGER IF NOT EXISTS fusion_website_collection_no_{event.lower()}
+                    BEFORE {event} ON objects WHEN OLD.kind='{COLLECTION}'
+                    BEGIN SELECT RAISE(ABORT,'website collection review is immutable'); END''')
+            row = self.management._insert(con, COLLECTION, principal.employee_id, value, operation_id)
+            return dict(id=row['id'], **value)
+
+        return self.management._command(principal, operation_id, None, COLLECTION_REVIEW, None, request, work, admin=True)
+
+    def verify_collection(self, approval, *, worker, con=None):
+        """Re-read both immutable decisions and the current site permission at every dispatch."""
+        from ..worker.contracts import WorkerError
+        from contextlib import nullcontext
+
+        try:
+            binding = self._collection_binding(worker)
+            with self.management.connect() if con is None else nullcontext(con) as connection:
+                row = connection.execute('SELECT * FROM objects WHERE kind=? AND id=?',
+                    (COLLECTION, approval['id'])).fetchone()
+                if row is None or row['revision'] != 0:
+                    raise WorkerError('authorization_missing')
+                value = json.loads(row['value'])
+                if approval != dict(id=row['id'], **value) or any(value[key] != binding[key] for key in binding):
+                    raise WorkerError('authorization_scope')
+                expected = {key: value[key] for key in ('operation_id', 'enterprise_id', 'website_id', 'scope_sha256', *binding)}
+                digest = fingerprint(dict(action=COLLECTION_REVIEW, target=None, revision=None, payload=expected))
+                if row['natural_key'] != value['operation_id'] or not self._audited(connection, row, COLLECTION_REVIEW, digest, value):
+                    raise WorkerError('authorization_scope')
+                owner = self.verify_owner(connection)
+                if not owner or row['owner'] != value['owner_id'] or owner['id'] != value['owner_id']:
+                    raise WorkerError('authorization_revoked')
+                now = self.clock()
+                if not datetime.fromisoformat(value['issued_at']) <= now < datetime.fromisoformat(value['valid_until']):
+                    raise WorkerError('authorization_expired')
+                scope, revision = self._current_scope(connection, value['enterprise_id'], value['website_id'], value['owner_id'])
+                if revision != value['source_revision'] or fingerprint(scope.model_dump(mode='json')) != value['scope_sha256']:
+                    raise WorkerError('source_rights')
+                return scope
+        except (ValueError, KeyError, TypeError, LeadError, OSError):
+            raise WorkerError('source_rights') from None
 
     def review_projection(self, principal, key, scope: WebsiteCollectionScope, *, revoke=False):
         """Record an external rights decision through a trusted native command only."""

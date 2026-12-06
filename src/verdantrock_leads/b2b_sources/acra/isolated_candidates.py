@@ -9,6 +9,7 @@ import sqlite3
 
 from ...lead_collection.contracts import stable_id
 from .candidate_schema import REVISION, SCHEMA
+from .collection_plan import INDUSTRIES, PRODUCTS
 from .observed_binding import COLUMNS, DATASET_ID, MODE, VersionConfidence, digest
 from .pinned_csv_evidence import CleanupRejected, prune_expired
 from .rights_revisions import RightsError
@@ -76,6 +77,9 @@ class CandidateStore:
         connection.row_factory=sqlite3.Row
         connection.execute('PRAGMA foreign_keys=ON')
         try:
+            if not write:
+                # Candidate projections must not spill into the system temp directory.
+                connection.execute('PRAGMA temp_store=MEMORY')
             if write:
                 connection.execute('PRAGMA secure_delete=ON')
                 connection.execute('BEGIN IMMEDIATE')
@@ -423,7 +427,10 @@ class CandidateStore:
         self._recheck_visible_revisions(rights, legacy)
         return count, pending
 
-    def list(self, *, status=None, since=None, shard='C', batch_id=None, code=None, uen=None, limit=30, offset=0):
+    def list(self, *, status=None, since=None, shard='C', batch_id=None, code=None, uen=None,
+             name=None, product=None, side=None, limit=30, offset=0):
+        if (product and product not in PRODUCTS) or (side and side not in ('primary','secondary')):
+            raise CandidateError('candidate_scope_invalid',422)
         where, args, rights, legacy = self._visible_cases()
         if rights == ():
             return dict(items=[],next_offset=None)
@@ -434,21 +441,36 @@ class CandidateStore:
                 raise CandidateError('candidate_scope_invalid',422)
             where.append("coalesce(json_extract(r.body,'$.shard'),'C')=?");args.append(shard)
         if batch_id:where.append("json_extract(r.body,'$.batch_id')=?");args.append(batch_id)
-        if code:
-            where.append("""(json_type(r.body,'$.industry_queries') IS NULL AND coalesce(json_extract(r.body,'$.code'),'23951')=?
-                OR EXISTS (SELECT 1 FROM json_each(r.body,'$.industry_queries') match
-                    WHERE json_extract(match.value,'$.code') = ? AND CASE json_extract(match.value,'$.side')
-                        WHEN 'primary' THEN json_extract(o.dto_json,'$.primary_ssic_code')
-                        WHEN 'secondary' THEN json_extract(o.dto_json,'$.secondary_ssic_code') END = ?))""")
-            args.extend([code, code, code])
-        if uen:where.append("json_extract(o.dto_json,'$.uen')=?");args.append(uen)
+        scope = """coalesce(json_extract(r.body,'$.industry_queries'),json_array(json_object(
+             'code',coalesce(json_extract(r.body,'$.code'),'23951'),
+             'side',coalesce(json_extract(r.body,'$.side'),'primary'))))"""
+        codes = [code] if code else list(INDUSTRIES)
+        if product:
+            codes = [key for key in codes if key in INDUSTRIES and product in INDUSTRIES[key][2]]
+        if code or product or side:
+            where.append(f"""EXISTS (SELECT 1 FROM json_each({scope}) match
+                WHERE json_extract(match.value,'$.code') IN (SELECT value FROM json_each(?))
+                AND (? IS NULL OR json_extract(match.value,'$.side')=?)
+                AND json_extract(match.value,'$.code')=CASE json_extract(match.value,'$.side')
+                    WHEN 'primary' THEN json_extract(o.dto_json,'$.primary_ssic_code')
+                    WHEN 'secondary' THEN json_extract(o.dto_json,'$.secondary_ssic_code') END)""")
+            args.extend([json_text(codes),side,side])
+        if uen:
+            where.append("a.uen=?");args.append(uen)
+        if name and name.strip():
+            where.append("instr(acra_casefold(json_extract(o.dto_json,'$.entity_name')),?)>0")
+            args.append(name.strip().casefold())
         with self.connect() as con:
-            rows=con.execute("""SELECT c.id,c.received_at,c.content_expires_at,q.status,o.dto_json,
+            con.create_function('acra_casefold', 1, lambda value: value.casefold() if value else '',
+                                deterministic=True)
+            rows=con.execute(f"""SELECT c.id,c.received_at,c.content_expires_at,q.status,o.dto_json,
                        coalesce(json_extract(r.body,'$.shard'),'C') AS shard,
                        json_extract(r.body,'$.batch_id') AS batch_id,
                        json_extract(q.evidence_json,'$.registration_match') AS registration_match,
-                       json_extract(r.body,'$.version_confidence') AS version_confidence
+                       json_extract(r.body,'$.version_confidence') AS version_confidence,
+                       {scope} AS industry_queries
                      FROM acra_c_candidate_cases c JOIN review_queue q ON q.id=c.id
+                     JOIN acra_candidates a ON a.id=c.candidate_id
                      JOIN acra_observations o ON o.id=c.observation_id
                      JOIN acra_c_candidate_receipts r ON r.execution_id=c.execution_id
                      WHERE """+' AND '.join(where)+' ORDER BY c.received_at DESC,c.id LIMIT ? OFFSET ?',
@@ -456,9 +478,14 @@ class CandidateStore:
         items=[]
         for row in rows[:limit]:
             f=json.loads(row['dto_json'])
+            matches = [query for query in json.loads(row['industry_queries'])
+                       if query['side'] in ('primary','secondary') and f[f"{query['side']}_ssic_code"] == query['code']]
+            products = [product for product in PRODUCTS if any(
+                match['code'] in INDUSTRIES and product in INDUSTRIES[match['code']][2] for match in matches)]
             items.append({k:row[k] for k in ('id','received_at','content_expires_at','status','version_confidence',
                                              'shard','batch_id','registration_match')}
-                         |dict(name=f['entity_name'],uen=f['uen'],ssic=f['primary_ssic_code']))
+                         |dict(name=f['entity_name'],uen=f['uen'],ssic=f['primary_ssic_code'],
+                               industry_matches=matches,product_matches=products))
         self._recheck_visible_revisions(rights,legacy)
         return dict(items=items,next_offset=offset+limit if len(rows)>limit else None)
 

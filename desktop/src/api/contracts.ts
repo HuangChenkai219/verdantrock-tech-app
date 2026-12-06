@@ -93,7 +93,9 @@ export type ReadRequest =
   | {operation:'fusion_relationship_operation';candidate_id:string;place_id:string;id:string}
   | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string}
   | {operation:'formal_lead'|'formal_lead_admission'|'formal_lead_operation';id:string}
-  | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string}
+  | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string;
+      name?:string;product?:string;side?:"primary"|"secondary"}
+  | {operation:"acra_wide_status"}
   | {operation:"acra_batch_catalog"}
   | {operation:"acra_batch_status"}
   | {operation:"acra_batch_preview";shards:string[];codes:string[];selection:"primary"|"secondary"|"either";records:number}

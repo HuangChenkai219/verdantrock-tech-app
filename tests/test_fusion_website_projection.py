@@ -210,3 +210,89 @@ def test_fusion_website_authority_checks_exact_evidence_page_and_receipt(project
         'grant': scope.permission.grant.model_copy(update={'reviewer': 'unbound'})})})
     with pytest.raises(ApiError, match='website_projection_scope'):
         access.review_projection(principal, str(uuid4()), unbound_reviewer)
+
+
+@pytest.mark.parametrize(('response_mode', 'expected_status'), [
+    ('allowed', 'completed'), ('robots_denied', 'failed'),
+    ('revoked_in_flight', 'needs_reconciliation'), ('network_unknown', 'needs_reconciliation'),
+])
+def test_attended_website_worker_uses_exact_scoped_requests_and_content_free_ledger(
+        projection_review, tmp_path, monkeypatch, response_mode, expected_status):
+    import json
+    from hashlib import sha256
+
+    from verdantrock_leads.enrichment.http import SafeWebsiteClient
+    from verdantrock_leads.lead_collection.bridges import session_at
+    from verdantrock_leads.models import BusinessLocation, SourceRecord
+    from verdantrock_leads.worker.contracts import WorkerError
+    from verdantrock_leads.worker.runtime import Worker
+    from verdantrock_leads.worker.service import WorkerService
+    from verdantrock_leads.worker.sg_website import stage_website
+
+    _, access, owner, scope, clock = projection_review
+    with session_at(access.database, write=True) as session:
+        location = BusinessLocation(company_id=scope.enterprise_id, latitude=1.3, longitude=103.8)
+        session.add(location)
+        session.flush()
+        session.add(SourceRecord(company_id=scope.enterprise_id, location_id=location.id, source_provider='overture',
+            source_record_id='fixture', source_version='fixture', source_license='CDLA-Permissive-2.0', dedupe_reason='fixture'))
+    permission = scope.permission.model_copy(update={'grant': scope.permission.grant.model_copy(update={
+        'fields': ['website', 'products']})})
+    scope = scope.model_copy(update={'permission': permission})
+    worker = WorkerService.create(tmp_path / 'worker.sqlite3', clock=access.clock)
+    operation = str(uuid4())
+    with pytest.raises(ApiError, match='website_collection_rights_required'):
+        access.review_collection(owner, operation, scope, worker=worker)
+    access.review_projection(owner, str(uuid4()), scope)
+    approved = access.review_collection(owner, operation, scope, worker=worker)
+    assert access.review_collection(owner, operation, scope, worker=worker) == approved
+    with pytest.raises(WorkerError, match='authorization_scope'):
+        stage_website(worker, access, dict(approved, scope_sha256='0'*64))
+
+    home = b'<title>Synthetic Company Pte Ltd</title><a href="/unapproved">Other page</a>'
+    details = b'''<p>We manufacture ready mix concrete. Unlicensed contact sales@synthetic.test</p>
+        <script type="application/ld+json">{"@type":"Product","name":"Synthetic Precast Panels"}</script>'''
+    robots = b'User-agent: *\nDisallow: ' + (b'/' if response_mode == 'robots_denied' else b'')
+    replies = dict(zip(scope.request_urls, [(200, 'text/plain', robots),
+        (200, 'text/html', home), (200, 'text/html; charset=utf-8', details)], strict=True))
+    calls = []
+
+    def fake_socket(url, _config):
+        calls.append(url)
+        clock[0] += timedelta(seconds=2)
+        if response_mode == 'revoked_in_flight':
+            access.review_projection(owner, str(uuid4()), scope, revoke=True)
+        if response_mode == 'network_unknown':
+            raise TimeoutError('sensitive raw exception')
+        return replies[url]
+
+    monkeypatch.setattr(SafeWebsiteClient, '_pinned_https', staticmethod(fake_socket))
+    monkeypatch.setattr('verdantrock_leads.enrichment.http.time.sleep', lambda _: None)
+    identity = stage_website(worker, access, approved)
+    with pytest.raises(WorkerError, match='real_network_disabled'):
+        Worker(worker).run_once()
+    assert Worker(worker).run_once(execution_id=identity)
+    assert worker.run(identity)['status'] == expected_status
+    assert calls == list(scope.request_urls if response_mode == 'allowed' else scope.request_urls[:1])
+    assert not Worker(worker).run_once(execution_id=identity)
+    with worker.store.connect() as con:
+        usage = con.execute('SELECT * FROM provider_usage WHERE run_id=? ORDER BY id', (identity,)).fetchall()
+        observations = con.execute("SELECT checkpoint_json FROM worker_steps WHERE run_id=? "
+            "AND step_key LIKE 'website-response:%' ORDER BY rowid", (identity,)).fetchall()
+    assert len(usage) == len(calls)
+    assert {row['status'] for row in usage} == ({'UNKNOWN'} if response_mode == 'network_unknown' else {'ok'})
+    receipts = [json.loads(row[0]) for row in observations]
+    observed_urls = calls if response_mode != 'network_unknown' else []
+    assert [item['usage_id'] for item in receipts] == [row['id'] for row in usage[:len(observed_urls)]]
+    for receipt, url in zip(receipts, observed_urls, strict=True):
+        assert receipt['body_sha256'] == sha256(replies[url][2]).hexdigest()
+        assert url not in str(receipt)
+    with session_at(access.database) as session:
+        facts = session.scalars(select(FieldEvidence).where(FieldEvidence.field_name.in_(['website', 'products']))).all()
+        assert {row.field_name for row in facts} == ({'website', 'products'} if response_mode == 'allowed' else set())
+        assert all(row.verification_status in {'pending', 'conflict'} for row in facts)
+        assert all('sales@' not in row.field_value for row in facts)
+        if response_mode == 'allowed':
+            [product] = [row for row in facts if row.field_name == 'products']
+            assert product.field_value == 'Synthetic Precast Panels'
+            assert json.loads(product.notes)['locator'].endswith('/name')

@@ -31,9 +31,10 @@ pub enum ReadRequest {
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
     FusionScoring{}, FusionScoringOperation{id:String}, FormalDestinations{},
     AcraCandidates {status:Option<AcraReviewStatus>,since:Option<String>,shard:Option<AcraShard>,offset:Option<u32>,
-        batch_id:Option<String>,code:Option<String>,uen:Option<String>},
+        batch_id:Option<String>,code:Option<String>,uen:Option<String>,name:Option<String>,product:Option<String>,
+        side:Option<AcraIndustrySide>},
     AcraCandidate{id:String}, AcraCandidateReviewReceipt{id:String,operation_id:String},
-    AcraBatchCatalog {}, AcraBatchStatus {}, AcraBatchPreview {shards:Vec<AcraShard>,codes:Vec<String>,selection:AcraIndustrySide,records:u8},
+    AcraBatchCatalog {}, AcraBatchStatus {}, AcraWideStatus {}, AcraBatchPreview {shards:Vec<AcraShard>,codes:Vec<String>,selection:AcraIndustrySide,records:u8},
     Health {}, Session {}, Leads {provider:Option<LeadProvider>,country_code:Option<String>,text:Option<String>,offset:Option<u32>,region:Option<String>,industry:Option<String>,review_status:Option<String>,sort_by:Option<String>,sort_order:Option<String>},
     Lead{id:String}, Evidence{id:String}, Suggestions{id:String}, Places{id:String,offset:Option<u32>}, MapPlaces{provider:MapProvider,country_code:Option<String>,offset:Option<u32>},
     RegistrationHistory{id:String,offset:Option<u32>}, ReviewCapabilities{id:String}, ReviewOperation{id:String,operation_id:String}, Reviews {offset:Option<u32>}, Relationships {offset:Option<u32>}, Plans {offset:Option<u32>}, Plan{id:String},
@@ -192,7 +193,7 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::FormalDestinations{}=>"/v1/formal-leads/destinations".into(),
         ReadRequest::FusionScoring{}=>"/v1/lead-fusion/scoring".into(),
         ReadRequest::FusionScoringOperation{id}=>format!("/v1/lead-fusion/scoring/operations/{}",identifier(id)?),
-        ReadRequest::AcraCandidates{status,since,shard,offset,batch_id,code,uen}=>{
+        ReadRequest::AcraCandidates{status,since,shard,offset,batch_id,code,uen,name,product,side}=>{
             page_offset(&mut query,*offset)?;
             if let Some(status)=status {query.push(("status".into(),serde_json::to_value(status).unwrap().as_str().unwrap().into()));}
             if let Some(since)=since {
@@ -208,10 +209,31 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
                 }
                 query.push(("uen".into(),uen.clone()));
             }
+            if let Some(name)=name{
+                if name.chars().count()>120 || name.chars().any(char::is_control){
+                    return Err(fault("invalid_input",422));
+                }
+                query.push(("name".into(),name.clone()));
+            }
+            if let Some(product)=product{
+                if !matches!(product.as_str(),"超级粉煤灰"|"超级掺合料"|"管桩免压蒸掺合料"){
+                    return Err(fault("invalid_input",422));
+                }
+                query.push(("product".into(),product.clone()));
+            }
+            if let Some(side)=side{
+                let side=match side{
+                    AcraIndustrySide::Primary=>"primary",
+                    AcraIndustrySide::Secondary=>"secondary",
+                    AcraIndustrySide::Either=>return Err(fault("invalid_input",422)),
+                };
+                query.push(("side".into(),side.into()));
+            }
             "/v1/acra-candidates".into()
         },
         ReadRequest::AcraBatchCatalog{}=>"/v1/acra-batches/catalog".into(),
         ReadRequest::AcraBatchStatus{}=>"/v1/acra-batches/status".into(),
+        ReadRequest::AcraWideStatus{}=>"/v1/acra-batches/wide".into(),
         ReadRequest::AcraBatchPreview{shards,codes,selection,records}=>{
             if !(1..=27).contains(&shards.len()) || !(1..=10).contains(&codes.len()) || !(1..=20).contains(records) {
                 return Err(fault("invalid_input",422));
@@ -553,6 +575,15 @@ mod tests {
             "operation":"acra_candidates","shard":"B","uen":"abc&offset=1"
         })).unwrap();
         assert!(endpoint(&bad).is_err());
+        let search=serde_json::from_value::<ReadRequest>(json!({
+            "operation":"acra_candidates","name":"Precast 50% & Supplies",
+            "product":"管桩免压蒸掺合料","side":"secondary","offset":570
+        })).unwrap();
+        let (path,query)=endpoint(&search).unwrap();
+        assert_eq!(path,"/v1/acra-candidates");
+        assert!(query.contains(&("name".into(),"Precast 50% & Supplies".into())));
+        assert!(query.contains(&("product".into(),"管桩免压蒸掺合料".into())));
+        assert!(query.contains(&("side".into(),"secondary".into())));
     }
     #[test] fn d5_reads_use_fixed_paths_bounded_pages_and_optional_filters(){
         let id="12345678-1234-4234-8234-123456789abc";

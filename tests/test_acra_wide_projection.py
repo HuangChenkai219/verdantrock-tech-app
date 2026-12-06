@@ -228,6 +228,46 @@ def test_wide_scope_quarantines_bounded_malformed_ssic_without_coercion(scope):
         scan_wide_projection(BytesIO(strict_body), scope, received=receive(strict_body))
 
 
+def test_current_wide_revision_reports_description_layout_rejection_without_content(scope):
+    documented = scope.model_copy(update={'schema_profile': wide_projection.WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    wrapped = company(1)
+    wrapped[6] = 'MANUFACTURE OF READY-MIX\r\nCONCRETE'
+    kept = company(2)
+    body = make_csv(documented, wrapped, kept)
+    with pytest.raises(CsvRejected, match='invalid_registry_row') as caught:
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+    assert caught.value.rejection['field']=='primary_ssic_description'
+    assert caught.value.rejection['value_shape']['anomalous_whitespace']
+    assert 'MANUFACTURE OF READY-MIX' not in repr(caught.value.rejection)
+
+    wrapped[6] = 'MANUFACTURE\001OF READY-MIX CONCRETE'
+    body = make_csv(documented, wrapped, kept)
+    with pytest.raises(CsvRejected, match='invalid_registry_row'):
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+    wrapped[6] = 'CONTROLLED\r\nmail@example.invalid'
+    body = make_csv(documented, wrapped, kept)
+    with pytest.raises(CsvRejected, match='invalid_registry_row'):
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+
+
+def test_current_wide_revision_reports_possible_address_without_content(scope):
+    documented = scope.model_copy(update={'schema_profile': wide_projection.WideDatasetSchema(dataset=scope.schema_profile.dataset)})
+    ambiguous = company(1)
+    ambiguous[6] = 'MANUFACTURING IN SINGAPORE 123456'
+    kept = company(2)
+    body = make_csv(documented, ambiguous, kept)
+    with pytest.raises(CsvRejected, match='content_review_required') as caught:
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+    assert caught.value.rejection['field']=='primary_ssic_description'
+    assert caught.value.rejection['reason']=='possible_address'
+    assert '123456' not in repr(caught.value.rejection)
+
+    kept[6] = 'address: RESTRICTED'
+    body = make_csv(documented, kept)
+    with pytest.raises(CsvRejected, match='content_out_of_scope'):
+        scan_wide_projection(BytesIO(body), documented, received=receive(body))
+
+
 @pytest.mark.parametrize(('index','value','code'), [
     (1, 'SYNTHETIC CONTACT +65 6123 4567', 'content_out_of_scope'),
     (2, 'Sole Proprietorship', 'filter_unverified'),

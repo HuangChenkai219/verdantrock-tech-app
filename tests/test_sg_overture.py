@@ -73,7 +73,8 @@ def service(stores):
                                  allow_writes=True, overture_permission=permission)
 
 
-def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False):
+def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', regional=False,
+                  transient_footer_review=False):
     from verdantrock_leads.lead_collection.contracts import fingerprint
     from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
     from verdantrock_leads.worker.overture_range import RangeDecision, stage_range_review
@@ -94,7 +95,8 @@ def formal_worker(stores, sender, size, *, verify=None, etag='"fixture-etag"', r
         target=app.database,scope=scope,permission_sha256=fingerprint(app.overture.permission.model_dump(mode='json')),
         limits=OvertureRangeLimits(max_requests=24,max_bytes=256*1024,max_records=20),
         places_limits=PlacesLimits(max_records=20),source_daily_requests=24,max_range_bytes=128*1024,
-        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=30))
+        allow_structural_footer_receive=True,issued_at=now,valid_until=now+timedelta(seconds=30),
+        **({'excluded_footer_statistics':'transient_structure_only'} if transient_footer_review else {}))
 
     def verify_fixture(value):
         if value != decision:
@@ -259,6 +261,42 @@ def test_formal_worker_records_actual_range_before_persisting_isolated_projectio
     assert stats['row_groups']==2 and stats['rejections']=={'license_not_admitted':1}
     assert 'places-footer' in checkpoint and 'synthetic-private@example.invalid' not in str(checkpoint)
     assert Worker(worker).run_once(execution_id=execution) is False
+
+
+def test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_values(stores):
+    from verdantrock_leads.worker.runtime import Worker
+
+    row = place()
+    row['emails'] = ['EXCLUDED_FOOTER_VALUE@example.invalid']
+    row['addresses'][0]['unapproved'] = 'EXCLUDED_NESTED_VALUE'
+    row['sources'][0].update(dataset='Krick', record_id='EXCLUDED_SOURCE_RECORD_ID')
+    geo = {'primary_column': 'geometry', 'columns': {'geometry': {'encoding': 'WKB'}}}
+    table = pa.Table.from_pylist([row]).replace_schema_metadata({b'geo':json.dumps(geo).encode()})
+    sink = pa.BufferOutputStream()
+    pq.write_table(table, sink, write_statistics=True, compression='NONE')
+    body = sink.getvalue().to_pybytes()
+    sender = RangeSender(body)
+    worker, execution, app = formal_worker(stores, sender, len(body), regional=True, transient_footer_review=True)
+
+    assert Worker(worker).run_once(execution_id=execution)
+    assert worker.run(execution)['status'] == 'completed'
+    record, = app.query(LeadQuery(provider='overture')).items
+    assert record.source_record_id == 'test-place'
+    with worker.store.connect() as con:
+        steps = dict(con.execute('SELECT step_key,checkpoint_json FROM worker_steps WHERE run_id=?',(execution,)))
+    structure = json.loads(steps['places-structure'])
+    assert 'excluded_statistics' not in structure
+    assert structure['excluded_column_chunks'] == 3
+    assert structure['excluded_statistics_policy'] == 'transient_structure_only'
+    assert all('EXCLUDED_' not in persisted for persisted in (str(steps), record.model_dump_json()))
+    metadata = pq.ParquetFile(io.BytesIO(body)).metadata.row_group(0)
+    excluded_paths = {'emails.list.element', 'addresses.list.element.unapproved', 'sources.list.element.record_id'}
+    assert excluded_paths.isdisjoint(structure['permitted_physical_types'])
+    for index in range(metadata.num_columns):
+        column = metadata.column(index)
+        if column.path_in_schema in excluded_paths:
+            start = column.dictionary_page_offset or column.data_page_offset
+            assert all(last < start or first >= start + column.total_compressed_size for first, last in sender.calls)
 
 
 @pytest.mark.parametrize(('failure', 'code', 'status'), [

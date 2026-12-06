@@ -36,6 +36,7 @@ pub enum WorkspaceRequest {
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
     AcraIdentityLookup { operation_id: String, code: String, side: IndustrySide, uen: Option<String>, legal_name: Option<String> },
     AcraWideMeasurement { operation_id: String, shard: crate::bridge::AcraShard },
+    AcraWideCampaign { operation_id:String, action:WideCampaignAction },
     AcraStandingSchedule { operation_id: String, shards: Vec<crate::bridge::AcraShard>, enabled: bool,
         time: Option<String>, times: Option<Vec<String>>, timezone: String, missed: MissedSchedule,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, #[serde(default)] background:bool },
@@ -60,6 +61,10 @@ pub enum MissedSchedule { Skip, Coalesce }
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IndustrySide { Primary, Secondary }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WideCampaignAction { Review, Revoke }
 
 static COMMAND_LOCK: Mutex<()> = Mutex::new(());
 #[derive(Clone)]
@@ -362,6 +367,10 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
             "--identity-lookup".into(),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::AcraWideMeasurement { operation_id, shard } => identifier(operation_id).map(|_|vec![
             "--wide-measurement".into(),format!("{shard:?}"),"--automation-operation".into(),operation_id.clone()]),
+        WorkspaceRequest::AcraWideCampaign { operation_id, action } => identifier(operation_id).map(|_|vec![
+            "--acra-wide-campaign".into(),match action{
+                WideCampaignAction::Review=>"review",WideCampaignAction::Revoke=>"revoke"
+            }.into(),"--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::WindowsLoginStartup {operation_id,enabled} => identifier(operation_id).map(|_| vec![
             "--windows-login-startup".into(),if *enabled {"enable"} else {"disable"}.into()]),
         WorkspaceRequest::SgOsmStatus {}=>Ok(vec!["--sg-osm-review".into(),"status".into()]),

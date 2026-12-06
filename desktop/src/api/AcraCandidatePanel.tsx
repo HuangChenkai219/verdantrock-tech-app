@@ -6,7 +6,8 @@ import { ErrorNotice, useRead } from "./connection";
 import type { AcraDecision, ApiFault, ReviewReceipt } from "./contracts";
 
 type Row={id:string;name:string;uen:string;ssic:string;shard:string;received_at:string;status:string;content_expires_at:string;
-  version_confidence:string;batch_id:string|null;registration_match:string|null};
+  version_confidence:string;batch_id:string|null;registration_match:string|null;
+  industry_matches?:{code:string;side:"primary"|"secondary"}[];product_matches?:string[]};
 type Detail={id:string;revision:string;status:string;fields:Record<string,string>;evidence:Record<string,string>|null;
   candidate_receipt:Record<string,unknown>|null;can_review:boolean;content_expires_at:string;review_expires_at:string;
   history:{id:string;actor:string;action:string;reason:string;prior_status:string;new_status:string;created_at:string}[]};
@@ -20,7 +21,9 @@ const evidenceLabels:Record<string,string>={snapshot_id:"Snapshot ID",source_rec
   projection_schema_sha256:"投影 Schema SHA256",version_confidence:"来源观测",
   binding_sha256:"绑定 SHA256",source_url:"官方来源",licence_url:"来源许可"};
 const columns:Column<Row>[]=[
-  {key:"name",title:"登记名称"},{key:"id",title:"候选编号"},{key:"uen",title:"UEN"},{key:"ssic",title:"SSIC"},
+  {key:"name",title:"登记名称"},{key:"uen",title:"UEN"},
+  {key:"industry_matches",title:"登记行业命中",render:r=>r.industry_matches?.map(x=>`${x.side==="primary"?"主要":"次要"} ${x.code}`).join("、")||r.ssic},
+  {key:"product_matches",title:"待核实的产品关联",render:r=>r.product_matches?.join("、")||"—"},
   {key:"shard",title:"分片"},{key:"version_confidence",title:"Snapshot"},
   {key:"registration_match",title:"匹配状态",render:r=>r.registration_match?matches[r.registration_match]??"待核对":"—"},
   {key:"received_at",title:"接收时间",render:r=>new Date(r.received_at).toLocaleString()},
@@ -28,20 +31,24 @@ const columns:Column<Row>[]=[
   {key:"content_expires_at",title:"候选到期",render:r=>new Date(r.content_expires_at).toLocaleString()},
 ];
 const REVALIDATE_MS=5000;
+const products=["超级粉煤灰","超级掺合料","管桩免压蒸掺合料"];
+type Search={batch_id:string;code:string;uen:string;name:string;product:string;side:""|"primary"|"secondary"};
+const emptySearch:Search={batch_id:"",code:"",uen:"",name:"",product:"",side:""};
 
 export function AcraCandidatePanel(){
   const [status,setStatus]=useState("");
   const [since,setSince]=useState("");
   const [offset,setOffset]=useState(0);
   const [source,setSource]=useState("");
-  const [search,setSearch]=useState({batch_id:"",code:"",uen:""});
+  const [search,setSearch]=useState(emptySearch);
   const [filters,setFilters]=useState(search);
   const [selected,setSelected]=useState<string|null>(null);
   const [clock,setClock]=useState(Date.now());
   useEffect(()=>{const t=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(t);},[]);
   const list=useRead<{items:Row[];next_offset:number|null}>({operation:"acra_candidates",status:status||undefined,
     since:since||undefined,shard:source||undefined,offset,batch_id:filters.batch_id||undefined,
-    code:filters.code||undefined,uen:filters.uen||undefined},REVALIDATE_MS);
+    code:filters.code||undefined,uen:filters.uen||undefined,name:filters.name.trim()||undefined,
+    product:filters.product||undefined,side:filters.side||undefined},REVALIDATE_MS);
   const detail=useRead<Detail>(selected?{operation:"acra_candidate",id:selected}:null,REVALIDATE_MS);
   const fresh=(validatedAt?:number)=>validatedAt!==undefined&&clock-validatedAt<=REVALIDATE_MS*2;
   const viewed=fresh(detail.validatedAt)&&detail.data?.id===selected?detail.data:null;
@@ -68,6 +75,14 @@ export function AcraCandidatePanel(){
     <form className="toolbar" onSubmit={event=>{
       event.preventDefault();setFilters(search);setOffset(0);setSelected(null);
     }}>
+      <label>登记名称 <input className="input" maxLength={120} value={search.name}
+        onChange={e=>setSearch({...search,name:e.target.value})}/></label>
+      <label>潜在适用产品 <select className="select" value={search.product} onChange={e=>setSearch({...search,product:e.target.value})}>
+        <option value="">全部</option>{products.map(product=><option key={product}>{product}</option>)}
+      </select></label>
+      <label>登记行业侧 <select className="select" value={search.side} onChange={e=>setSearch({...search,side:e.target.value as Search["side"]})}>
+        <option value="">主要或次要</option><option value="primary">主要</option><option value="secondary">次要</option>
+      </select></label>
       <label>批次 ID <input className="input" maxLength={36} pattern="[0-9a-f-]{36}" value={search.batch_id}
         onChange={e=>setSearch({...search,batch_id:e.target.value.trim().toLowerCase()})}/></label>
       <label>命中 SSIC <input className="input" maxLength={5} inputMode="numeric" pattern="[0-9]{5}" value={search.code}
@@ -76,9 +91,10 @@ export function AcraCandidatePanel(){
         onChange={e=>setSearch({...search,uen:e.target.value.trim().toUpperCase()})}/></label>
       <button type="submit" className="btn">筛选候选</button>
       <button type="button" className="btn" onClick={()=>{
-        const cleared={batch_id:"",code:"",uen:""};setSearch(cleared);setFilters(cleared);setOffset(0);
+        setSearch(emptySearch);setFilters(emptySearch);setOffset(0);setSelected(null);
       }}>清空筛选</button>
     </form>
+    <p>产品提示依据本次命中的登记行业，实际经营活动与采购需求需结合独立证据核实。</p>
     <ErrorNotice error={list.error}/>
     <Table columns={candidateColumns} data={(fresh(list.validatedAt)?list.data?.items??[]:[]).filter(row=>Date.parse(row.content_expires_at)>clock)}
       rowKey={row=>row.id} onRowClick={row=>setSelected(row.id)} emptyTitle={list.loading?"正在读取":"暂无可见隔离候选"}/>

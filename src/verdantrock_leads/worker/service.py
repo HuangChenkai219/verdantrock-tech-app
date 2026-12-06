@@ -10,7 +10,8 @@ from ..lead_collection.contracts import ExecutionReceipt,stable_id,fingerprint
 from ..multi_source.usage import UsageLedger
 from ..multi_source.config import Limits
 from .contracts import (TaskSpec, StandingAuthorization, DevWebsiteAuthorization, WorkerError, task_hash,
-                        AcraCDownloadAuthorization, CODES, WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER)
+                        AcraCDownloadAuthorization, CODES, WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER,
+                        SG_WEBSITE_PROVIDER, SgWebsiteAuthorization)
 from .schedule import next_occurrence,dispatch_due,DEV_LOCAL_CATCH_UP_SECONDS
 from .store import Store
 
@@ -52,6 +53,12 @@ class WorkerService:
             return
         if spec.provider == DEV_WEBSITE_PROVIDER:
             self._live_website_registry().validate(spec, self.path)
+            return
+        if spec.provider == SG_WEBSITE_PROVIDER:
+            from .sg_website import SgWebsiteRegistry
+            if self.collection_only or type(self.provider_registry) is not SgWebsiteRegistry:
+                raise WorkerError('real_network_disabled')
+            self.provider_registry.validate(spec, self.path)
             return
         if spec.provider == WEBSITE_FIXTURE_PROVIDER:
             from .website_provider import WebsiteEnrichmentRegistry
@@ -448,6 +455,7 @@ class WorkerService:
         grant_type = (AcraWideProjectionAuthorization if wide else OvertureRangeAuthorization if overture
                       else AcraIdentityAuthorization if identity else AcraCollectionAuthorization if collection else AcraCObservedAuthorization if observed
                       else AcraCDownloadAuthorization if pinned
+                      else SgWebsiteAuthorization if spec.provider == SG_WEBSITE_PROVIDER
                       else DevWebsiteAuthorization if spec.provider == DEV_WEBSITE_PROVIDER else StandingAuthorization)
         grant=grant_type.model_validate_json(g['grant_json']);now=self.clock()
         if grant_type is DevWebsiteAuthorization:
@@ -482,6 +490,10 @@ class WorkerService:
             self.provider_registry.adapter.verify_run(self, row, grant)
         elif wide:
             if type(self.provider_registry) is not WideProjectionRegistry or p['enabled'] or p['authorization_id'] is not None:
+                raise WorkerError('authorization_scope')
+            self.provider_registry.adapter.verify_run(self, row, grant)
+        elif spec.provider == SG_WEBSITE_PROVIDER:
+            if p['enabled'] or p['authorization_id'] is not None:
                 raise WorkerError('authorization_scope')
             self.provider_registry.adapter.verify_run(self, row, grant)
         elif not source or not source['approved'] or source['license_version']!=grant.license_version:raise WorkerError('source_rights')
@@ -583,14 +595,14 @@ class WorkerService:
             raise WorkerError('real_network_disabled')
         if (observed and execution_id!=observed.execution_id) or (resume_observed and not observed):
             raise WorkerError('authorization_scope')
-        predicate='';params=('queued',)
+        predicate=" AND json_extract(r.spec_json,'$.provider') != ?";params=('queued', SG_WEBSITE_PROVIDER)
         if execution_id is not None:
             try:
                 if str(UUID(execution_id)) != execution_id:raise ValueError()
             except (ValueError,TypeError,AttributeError):
                 raise WorkerError('invalid_input') from None
             predicate=' AND r.id=? AND r.started_at IS NULL AND r.external_pending=0'
-            params+=(execution_id,)
+            params=('queued', execution_id)
         if transport is not None:
             from types import SimpleNamespace
             run=self.run(execution_id)
@@ -683,7 +695,7 @@ class WorkerService:
                 if spec.overture_scope_sha256 is not None:
                     if cost != 0 or operation not in {'overture_places_head','overture_places_range'}:
                         raise WorkerError('invalid_input')
-                elif provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER} or type(g) is AcraIdentityAuthorization:
+                elif provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER} or type(g) is AcraIdentityAuthorization:
                     if cost != 0 or operation not in self.provider_registry.adapter.operations:
                         raise WorkerError('invalid_input')
                 elif operation not in {'acra_metadata','acra_initiate_download','acra_poll_download','acra_download_file'}:
@@ -726,7 +738,7 @@ class WorkerService:
             from .acra_wide_projection import PREFIX as WIDE_PREFIX
             acra_known_failure = str(run['authorization_id']).startswith((IDENTITY_PREFIX,WIDE_PREFIX)) and settled_status in {'http_error','format_error','response_limit'}
             if (not call or call['status']!=settled_status or settled_status!='ok' and not acra_known_failure and
-                    (call['provider'] not in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER}
+                    (call['provider'] not in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER}
                      or settled_status not in {'http_error','network_error','response_limit'})):
                 raise WorkerError('unsafe_resume')
             raw=encoded(checkpoint)
@@ -740,7 +752,7 @@ class WorkerService:
             con.execute('UPDATE worker_runs SET external_pending=0,checkpoint_json=? WHERE id=?',(raw,identity))
             self._event(con,identity,'checkpoint')
 
-    def _terminal(self,con,r,status,code):
+    def _terminal(self,con,r,status,code,*,verified_real=False):
         from .retained_provider import RetainedRegistry
         from .osm_package_provider import OsmPackageRegistry
         from .received_acra_provider import ReceivedAcraRegistry
@@ -774,7 +786,7 @@ class WorkerService:
         receipt=ExecutionReceipt(execution_id=r['id'],task_id=r['plan_id'],plan_id=r['plan_id'],scope_hash=r['scope_hash'],
             authorization_id=r['authorization_id'] or 'missing',status=status if status in {'completed','waiting','partial','skip_unchanged','failed','cancelled'} else 'blocked',
             actual_requests=used,processed_records=count,known_total_records=None,acra_pinned=pinned_detail,
-            synthetic=spec.handler!='local_query' and spec.provider!=DEV_WEBSITE_PROVIDER and not (
+            synthetic=not verified_real and spec.handler!='local_query' and spec.provider not in {DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER} and not (
                 spec.handler=='provider' and (spec.provider=='sg_acra' and type(self.provider_registry) is RetainedRegistry
                 or acra_live or osm_real or overture_real or type(self.provider_registry) in {IdentityLookupRegistry,WideProjectionRegistry}
                 or type(self.provider_registry) in {ReceivedAcraRegistry,CsvAcraRegistry,OwnerCsvRegistry} and not self.provider_registry.adapter.source.synthetic)))
