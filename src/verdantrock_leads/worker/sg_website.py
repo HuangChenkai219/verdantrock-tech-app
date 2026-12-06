@@ -132,10 +132,12 @@ class SgWebsiteVisit:
     def execute(self, context):
         service, identity, token = context.service, context.execution_id, context.token
         context.lock_version(self.permission_version)
-        with session_at(self.access.database, write=True) as session:
+        database = self.access.database_for(self.scope)
+        source = self.scope.permission.grant.contract_reference if database == self.access.formal_database else None
+        with session_at(database, write=True) as session:
             if session.get(EnrichmentRun, identity) is not None:
                 raise WorkerError('unsafe_resume')
-            report = EnrichmentService(session, self.config).run(self.scope.enterprise_id,
+            report = EnrichmentService(session, self.config, owner_website_source=source).run(self.scope.enterprise_id,
                 website_id=self.approval['website_id'], execution_id=identity, collection_scope=self.scope,
                 wire=lambda url: self._request(context, url))
             count = report['field_count']

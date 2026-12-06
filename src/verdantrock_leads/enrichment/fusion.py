@@ -40,6 +40,7 @@ class WebsiteAdmissionProposal(SafeModel):
     enterprise_id: str
     pages: tuple[str, ...] = Field(min_length=1, max_length=6, repr=False)
     identity_evidence_url: str = Field(max_length=920, repr=False)
+    public_company_name: str | None = Field(default=None, min_length=2, max_length=300, repr=False)
     terms_url: str = Field(max_length=1000, repr=False)
     rights_summary: str = Field(min_length=8, max_length=440, repr=False)
     fields: tuple[str, ...] = Field(min_length=1, max_length=len(WEBSITE_COLLECTION_FIELDS))
@@ -54,6 +55,9 @@ class WebsiteAdmissionProposal(SafeModel):
                 or evidence.hostname.removeprefix('www.') == urlsplit(self.pages[0]).hostname.removeprefix('www.')
                 or validate_url(self.terms_url) != self.terms_url
                 or not self.rights_summary.isprintable() or self.rights_summary != self.rights_summary.strip()
+                or (self.public_company_name is not None and
+                    (not self.public_company_name.isprintable()
+                     or self.public_company_name != self.public_company_name.strip()))
                 or not set(self.fields) <= WEBSITE_COLLECTION_FIELDS or len(set(self.fields)) != len(self.fields)):
             raise ValueError('website_projection_scope')
         return self
@@ -61,7 +65,8 @@ class WebsiteAdmissionProposal(SafeModel):
     @property
     def review_basis(self):
         from ..lead_collection.contracts import fingerprint
-        return 'third_party_official_website:' + fingerprint(self.model_dump(mode='json'))
+        prefix = 'third_party_formal_website:' if self.public_company_name else 'third_party_official_website:'
+        return prefix + fingerprint(self.model_dump(mode='json', exclude_none=True))
 
 
 class WebsiteProjectionPermission(SafeModel):

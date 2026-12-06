@@ -12,6 +12,7 @@ OUT=run.OUT
 CURRENT_PROJECT_DOCUMENTS = {
     'VERDANTROCK_PROJECT_MASTER_PLAN.md': 'active project governance baseline',
     'docs/HANDOVER.md': 'active cross-account development handover',
+    'docs/coverage/FEATURE_REGISTER.md': 'active generated product feature register',
     'docs/architecture/adr/0007-acra-c-observed-content-binding.md': 'active Accepted ACRA C-only ADR in the architecture register',
     'docs/architecture/adr/0008-acra-collection-observed-binding.md': 'Accepted ACRA collection ADR in the architecture register',
     'docs/architecture/adr/0009-acra-standing-execution.md': 'Accepted ACRA standing execution ADR in the architecture register',

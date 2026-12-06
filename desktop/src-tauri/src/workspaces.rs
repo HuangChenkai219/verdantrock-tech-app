@@ -32,6 +32,9 @@ pub enum WorkspaceRequest {
     SgOsmImport {operation_id:String},
     SgOvertureStatus {},
     SgOvertureReceive {operation_id:String},
+    SgOvertureBatchStatus {},
+    SgOvertureBatchReview {operation_id:String},
+    SgOvertureBatchRevoke {operation_id:String},
     SgWebsite {enterprise_id:String, action:WebsiteAction, operation_id:Option<String>},
     AcraStandingManual { operation_id: String, shards: Vec<crate::bridge::AcraShard>, records: u8,
         code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>> },
@@ -385,6 +388,10 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
         WorkspaceRequest::SgOvertureStatus {}=>Ok(vec!["--sg-overture-review".into(),"status".into()]),
         WorkspaceRequest::SgOvertureReceive {operation_id}=>identifier(operation_id).map(|_|vec![
             "--sg-overture-review".into(),"receive".into(),"--automation-operation".into(),operation_id.clone()]),
+        WorkspaceRequest::SgOvertureBatchStatus {}=>Ok(vec!["--sg-overture-review".into(),"batch-status".into()]),
+        WorkspaceRequest::SgOvertureBatchReview {operation_id}|WorkspaceRequest::SgOvertureBatchRevoke {operation_id}=>identifier(operation_id).map(|_|vec![
+            "--sg-overture-review".into(),if matches!(request,WorkspaceRequest::SgOvertureBatchReview {..}) {"batch-review"} else {"batch-revoke"}.into(),
+            "--automation-operation".into(),operation_id.clone()]),
         WorkspaceRequest::SgWebsite{enterprise_id,action,operation_id}=>identifier(enterprise_id).and_then(|_| {
             let name = match action { WebsiteAction::Status=>"status", WebsiteAction::Collect=>"collect", WebsiteAction::Receipt=>"receipt" };
             let mut args=vec!["--sg-website-review".into(),name.into(),"--website-enterprise".into(),enterprise_id.clone()];
@@ -563,6 +570,12 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
         public["release"] = value["release"].clone();
         public["published_bytes"] = value["published_bytes"].clone();
         public["last"] = if last.is_object() { outcome(last) } else { Value::Null };
+        if args[1].starts_with("batch-") {
+            public["committed_groups"] = value["committed_groups"].clone();
+            public["remaining_groups"] = value["remaining_groups"].clone();
+            public["max_requests"] = value["max_requests"].clone();
+            public["expires_at"] = value["expires_at"].clone();
+        }
         return Ok(public);
     }
     if args[0] == "--identity-lookup" {
@@ -631,6 +644,11 @@ mod tests {
         let execute = parse(json!({"operation":"sg_overture_receive","operation_id":ID}));
         assert_eq!(rights_arguments(&execute).unwrap().unwrap(),vec!["--sg-overture-review","receive","--automation-operation",ID]);
         assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":"sg_overture_receive","operation_id":ID,"url":"https://other.invalid","approved":true})).is_err());
+        for (operation,action) in [("sg_overture_batch_review","batch-review"),("sg_overture_batch_revoke","batch-revoke")] {
+            let batch = parse(json!({"operation":operation,"operation_id":ID}));
+            assert_eq!(rights_arguments(&batch).unwrap().unwrap(),vec!["--sg-overture-review",action,"--automation-operation",ID]);
+            assert!(serde_json::from_value::<WorkspaceRequest>(json!({"operation":operation,"operation_id":ID,"groups":[999]})).is_err());
+        }
         let website = parse(json!({"operation":"sg_website","action":"collect","enterprise_id":ID,"operation_id":ID}));
         assert_eq!(rights_arguments(&website).unwrap().unwrap(),vec!["--sg-website-review","collect","--website-enterprise",ID,"--automation-operation",ID]);
         let missing = parse(json!({"operation":"sg_website","action":"receipt","enterprise_id":ID}));

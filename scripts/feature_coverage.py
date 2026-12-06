@@ -11,9 +11,12 @@ import hashlib
 import io
 import json
 import os
+from collections import Counter
+from datetime import date
 from pathlib import Path
 import subprocess
 import sys
+from urllib.parse import quote
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'docs/coverage'
@@ -27,6 +30,8 @@ def digest(value):
 def load(path): return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
 def report_path(name):
+    if name == 'FEATURE_REGISTER.md':
+        return OUT/name
     return (GENERATED_MD if name.endswith('.md') else OUT)/name
 
 def pointer(value,path):
@@ -162,6 +167,8 @@ def validate(catalog,live,exists=None,read_json=None):
                 if 'pointer' in evidence and pointer(read_json(evidence['path']),evidence['pointer'])!=evidence['value']:raise ValueError('assertion differs')
                 if f['e2e'] in {'historical_native','partial_historical_native'} and 'pointer' not in evidence:raise ValueError('native claim needs JSON assertion')
             except (KeyError,ValueError,TypeError,IndexError,OSError,json.JSONDecodeError) as e:errors.append(f'{fid}: invalid evidence {evidence}: {e}')
+    if 'product_register' in catalog:
+        errors.extend(validate_register(catalog))
     controls={c['id']:c['signature'] for c in live['controls']}
     surfaces=[('controls',controls),('apis',live['apis']),('sources',live['sources']),('requirements',live['requirements'])]
     if 'cli' in live:surfaces.append(('cli',{item['id']:item['signature'] for item in live['cli']}))
@@ -198,6 +205,177 @@ def table(headers,rows):
     clean=lambda v:str(v).replace('|','\\|').replace('\n','<br>')
     return '| '+' | '.join(headers)+' |\n| '+' | '.join(['---']*len(headers))+' |\n'+''.join('| '+' | '.join(clean(v) for v in row)+' |\n' for row in rows)
 
+PRODUCT_GROUPS = {
+    '工作台': ('工作台',),
+    '全球线索采集': ('线索查询','人工复核','地图','数据源','采集规划','线索质量','信息补全',
+                  '线索采集','采集任务','采集执行','真实来源接入','真实来源接收','真实来源获取','lead-collection'),
+    '客户管理': ('客户管理',),
+    '材料研发': ('材料研发',),
+    '系统设置': ('配置管理','系统设置','通知审计'),
+    '桌面客户端': ('本地外壳','隔离开发工作区'),
+    '后端与公共基础能力': ('Worker','任务与审批','主数据','外部集成','后续模块'),
+    '数据治理与系统安全': ('数据管理','身份与权限','合规导出','授权与发布','治理与权限','覆盖治理'),
+}
+PRODUCT_MODULES = {module:group for group, modules in PRODUCT_GROUPS.items() for module in modules}
+PRODUCT_STATES = {
+    'COMPLETED':'已完成','IMPLEMENTED':'已实现待验收','PARTIAL':'部分实现',
+    'BLOCKED':'阻塞','PLANNED':'已规划未实现','UNKNOWN':'待核实',
+}
+ENABLEMENT = {'enabled':'当前启用','disabled':'当前停用','conditional':'依权限或条件启用','unknown':'UNKNOWN'}
+
+
+def full_implementation(feature):
+    backend, ui, wiring = (feature[key] for key in ('backend_status','ui_status','wiring'))
+    return (backend == 'implemented' and wiring in {'wired','not_applicable'} or
+            backend == 'not_applicable' and ui == 'local_only' and wiring == 'not_applicable')
+
+
+def product_state(feature):
+    meta = feature.get('product', {})
+    if meta.get('blocker') or feature['wiring']=='blocked' or feature['ui_status']=='blocked':
+        return 'BLOCKED'
+    if meta.get('verification_gap'):
+        return 'UNKNOWN'
+    if meta.get('remaining_scope'):
+        return 'PARTIAL'
+    if full_implementation(feature):
+        return 'COMPLETED' if meta.get('acceptance') else 'IMPLEMENTED'
+    if (feature['backend_status'] in {'implemented','partial','in_progress'}
+            or feature['ui_status'] in {'partial','wired','local_only'}):
+        return 'PARTIAL'
+    if feature['backend_status']=='missing' and feature['ui_status'] in {'missing','mock'}:
+        return 'PLANNED'
+    return 'UNKNOWN'
+
+
+def validate_register(catalog):
+    errors = []
+    register = catalog['product_register']
+    if not isinstance(register,dict) or register.get('schema_version')!=1:
+        return ['product register: schema version 1 required']
+    try:
+        reviewed_on = date.fromisoformat(register['reviewed_on'])
+    except (KeyError,TypeError,ValueError):
+        return ['product register: invalid inventory review date']
+    for feature in catalog['features']:
+        fid = feature['id']
+        if feature.get('module') not in PRODUCT_MODULES:
+            errors.append(f'{fid}: product module has no primary group')
+        meta = feature.get('product',{})
+        allowed = {'updated','platforms','countries','enablement','deployment','blocker','verification_gap',
+                   'acceptance','reference_reason','remaining_scope'}
+        if not isinstance(meta,dict) or set(meta)-allowed:
+            errors.append(f'{fid}: unrecognized product metadata')
+            continue
+        enablement = meta.get('enablement','unknown')
+        if not isinstance(enablement,str) or enablement not in ENABLEMENT:
+            errors.append(f'{fid}: invalid product enablement')
+        try:
+            if date.fromisoformat(meta.get('updated',register['reviewed_on']))>reviewed_on:
+                raise ValueError
+        except (TypeError,ValueError):
+            errors.append(f'{fid}: invalid product update date')
+        for name in ('platforms','countries'):
+            items=meta.get(name,[])
+            if not isinstance(items,list) or any(not isinstance(item,str) or not item.strip() for item in items):
+                errors.append(f'{fid}: invalid product {name}')
+        for name in ('deployment','blocker','verification_gap','reference_reason','remaining_scope'):
+            if name in meta and (not isinstance(meta[name],str) or not meta[name].strip()):
+                errors.append(f'{fid}: product {name} requires a nonempty reason')
+        if 'acceptance' in meta:
+            acceptance=meta['acceptance']
+            if (not isinstance(acceptance,dict) or set(acceptance)!={'scope','path','pointer','report'}
+                    or any(not isinstance(value,str) or not value.strip() for value in acceptance.values())
+                    or not acceptance['report'].startswith('docs/acceptance/')
+                    or acceptance['report'] not in feature.get('requirements',())
+                    or not any((e.get('path'),e.get('pointer'))==(acceptance['path'],acceptance['pointer'])
+                               for e in feature.get('evidence',()))
+                    or feature.get('e2e')!='historical_native'
+                    or REQUIRED-set(feature) or product_state(feature)!='COMPLETED' or meta.get('reference_reason')):
+                errors.append(f'{fid}: completed scope needs a matching native assertion and acceptance report')
+    return errors
+
+
+def register_link(path, label=None):
+    relative = os.path.relpath(ROOT/path,OUT).replace('\\','/')
+    return f'[{label or Path(path).name}](<{quote(relative, safe="/")}>)'
+
+
+def render_register(catalog):
+    features = catalog['features']
+    included = [f for f in features if not f.get('product',{}).get('reference_reason')]
+    states = {f['id']:product_state(f) for f in included}
+    items = {group:[f for f in included if PRODUCT_MODULES[f['module']]==group] for group in PRODUCT_GROUPS}
+    totals = Counter(states.values())
+    completed = totals['COMPLETED']
+    rate = f'{completed/len(included):.1%}' if included else '—'
+    reviewed = catalog['product_register']['reviewed_on']
+    content = [f'# 绿磐科技软件功能总台账\n\n盘点日期 {reviewed}（北京时间）。由 [唯一登记源 features.json](features.json) 生成。\n\n',
+        f'计划功能 **{len(included)} 项**，已完成 **{completed} 项**，待完成 **{len(included)-completed} 项**，整体完成率 **{rate}**。\n\n',
+        '分母按现有稳定功能 ID 去重。一级、二级分类仅用于归组。归档参考项保留在文末并排除在分母外。'
+        '完成率只计算在登记的适用场景内取得明确验收的功能。跨平台发行、真实来源范围和数据覆盖率分别记录。\n\n',
+        table(['状态','数量'],[[f'`{key}` {label}',totals[key]] for key,label in PRODUCT_STATES.items()]),
+        '\n## 一级模块进度\n\n']
+    progress = []
+    for group, rows in items.items():
+        counts = Counter(states[f['id']] for f in rows)
+        completion = f'{counts["COMPLETED"]/len(rows):.1%}' if rows else '—'
+        progress.append([group,len(rows),*(counts[key] for key in PRODUCT_STATES),completion])
+    content.append(table(['模块','计划',*PRODUCT_STATES.values(),'完成率'],progress))
+    content.append('\n## 已验收功能\n\n')
+    approved = [f for f in included if states[f['id']]=='COMPLETED']
+    content.append(table(['功能 ID','功能','验收范围','证据'],[
+        [f'`{f["id"]}`',f['name'],f['product']['acceptance']['scope'],
+         register_link(f['product']['acceptance']['report'],'验收报告')] for f in approved]))
+    content.append('\n## 重大阻塞与下一阶段优先事项\n\n')
+    urgent = sorted((f for f in included if states[f['id']]!='COMPLETED'
+                     and (states[f['id']]=='BLOCKED' or f['priority'] in {'P0','P1'})),
+                    key=lambda f:(f['priority'],f['id']))
+    content.append(table(['功能 ID','状态','优先级','阻塞或下一步'],[
+        [f'`{f["id"]}`',states[f['id']],f['priority'],
+         f.get('product',{}).get('blocker') or f.get('product',{}).get('remaining_scope')
+         or f['issue'] or '补齐该能力的适用场景及验收。'] for f in urgent]))
+    content.append('\n## 全量功能明细\n\n')
+    for group, rows in items.items():
+        content.append(f'### {group}\n\n')
+        for module in PRODUCT_GROUPS[group]:
+            subgroup = [f for f in rows if f['module']==module]
+            if not subgroup:
+                continue
+            content.append(f'#### {module}\n\n')
+            summary, details = [], []
+            for f in subgroup:
+                m=f.get('product',{})
+                acceptance=m.get('acceptance')
+                scope = ' / '.join(('、'.join(m.get('platforms',[])) or 'UNKNOWN','、'.join(m.get('countries',[])) or 'UNKNOWN'))
+                sources = [register_link(p) for p in f['backend']]
+                reports = [p for p in f['requirements'] if p.startswith('docs/acceptance/') and 'ACCEPTANCE' in Path(p).name.upper()]
+                report = acceptance['report'] if acceptance else reports[-1] if reports else None
+                evidence = [register_link(report,'验收报告')] if report else []
+                if f['evidence']:
+                    evidence_path = acceptance['path'] if acceptance else f['evidence'][-1]['path']
+                    evidence.append(register_link(evidence_path,'证据'))
+                refs = '、'.join(sources + [f'`{api}`' for api in f['apis']]) or '—'
+                identifier = f'`{f["id"]}`'
+                summary.append([identifier,f['name'],states[f['id']],f['priority'],
+                    ' / '.join(f[k] for k in ('backend_status','ui_status','wiring')),
+                    m.get('blocker') or m.get('verification_gap') or m.get('remaining_scope') or f['issue'] or '—'])
+                details.append([identifier,f['description'],f['page'] or '—',scope,
+                    f"{ENABLEMENT[m.get('enablement','unknown')]} / {m.get('deployment','UNKNOWN')}",
+                    f['permission'],acceptance['scope'] if acceptance else f['e2e'],
+                    refs,'、'.join(evidence) or '—',m.get('updated',f'{reviewed}（盘点）')])
+            content.append(table(['功能 ID','功能','产品状态','优先级','后端 / 界面 / API 接线','待办或限制'],summary))
+            content.append('\n<details>\n<summary>查看范围、权限、源码及证据</summary>\n\n')
+            content.append(table(['功能 ID','需求范围','页面','平台 / 国家','启用与部署',
+                '权限','验收范围','源码与 API','验收依据','最近更新或盘点'],details))
+            content.append('\n</details>\n\n')
+    reference = [f for f in features if f.get('product',{}).get('reference_reason')]
+    content.append('## 归档与参考功能 ID\n\n')
+    content.append(table(['功能 ID','登记名称','排除依据'],[
+        [f'`{f["id"]}`',f['name'],f['product']['reference_reason']] for f in reference]))
+    return ''.join(content)
+
+
 def render(catalog,live):
     features=catalog['features']; lookup={f['id']:f for f in features}
     operations={fid:list(f['apis']) for fid,f in lookup.items()}
@@ -211,6 +389,8 @@ def render(catalog,live):
         rows.append([json.dumps(f[k],ensure_ascii=False) if k=='evidence' else operations[f['id']] if k=='apis' else f[k] for k in fields])
     intro='# 全量业务功能覆盖矩阵\n\n生成自 `features.json`，不得直接编辑本文件。审计通过表示分类与变化检查完整，不表示所有功能已实现。\n\n状态分别记录；`historical_native` 为已保存的 Windows 隔离证据，具体阶段和本轮重测范围以功能行JSON及验收报告为准；`backend_tests_only` 不等于桌面接通；所有业务生产身份仍未开放。\n\n本表按业务能力分行，具体每一个源码控件（含动态菜单、表单、Modal/Drawer回调及未渲染旧代码）见 `CONTROL_MATRIX.csv`。动态集合按渲染定义登记，不能当作每个运行实例已实测。\n\n'
     outputs={'FEATURE_MATRIX.md':intro+table(headers,[[('; '.join(map(str,v)) if isinstance(v,list) else v) for v in row] for row in rows]),'FEATURE_MATRIX.csv':csv_text(headers,rows)}
+    if 'product_register' in catalog:
+        outputs['FEATURE_REGISTER.md']=render_register(catalog)
     controlrows=[]
     for c in live['controls']:
         binding=catalog['controls'][c['id']];f=lookup[binding['feature']]

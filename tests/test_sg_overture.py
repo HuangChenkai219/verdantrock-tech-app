@@ -4,7 +4,7 @@ from hashlib import sha256
 import io
 import json
 import struct
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -164,6 +164,116 @@ def test_full_asset_requires_the_new_signed_profile_and_complete_group_commits(s
         formal_worker(stores, RangeSender(body), len(body), full_asset=True, **options)
     worker, run, _ = formal_worker(stores, RangeSender(body), len(body), full_asset=True, commit_groups=True, **options)
     assert worker.run(run)['status'] == 'queued'
+
+
+def test_finite_group_plan_binds_scope_quota_expiry_and_runs_exact_group(stores,tmp_path,monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from test_m1_3_1_transport import Response
+    from verdantrock_leads.api.auth import Principal
+    from verdantrock_leads.lead_collection.contracts import fingerprint
+    from verdantrock_leads.lead_collection.map_sample import committed_region_groups
+    from verdantrock_leads.management.contracts import EmployeeWrite
+    from verdantrock_leads.management.service import ManagementService
+    from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
+    from verdantrock_leads.worker import overture_batch
+    from verdantrock_leads.worker.overture_batch import BatchAuthorization
+    from verdantrock_leads.worker.overture_range import OvertureSealedPlan, RangeDecision, stage_range_review
+    from verdantrock_leads.worker.runtime import Worker
+    from verdantrock_leads.worker.service import WorkerService
+
+    rows=[place('one'),place('two',x=103.82,y=1.30,name='SYNTHETIC Precast Concrete')]
+    for row in rows:
+        row['sources'][0]['dataset']='Krick'
+    file,_=artifact(tmp_path,rows,row_group_size=1)
+    body=file.read_bytes()
+
+    class HeadAndRanges(RangeSender):
+        def request(self,method,url,**kw):
+            if method=='HEAD':
+                self.calls.append(None)
+                return Response(b'',200,{'Accept-Ranges':'bytes','Content-Length':str(len(body)),'ETag':self.etag})
+            return super().request(method,url,**kw)
+
+    app=service(stores)
+    permission=app.overture.permission
+    permission.regional_profile='sg_places_2026_11_cdla'
+    permission.grant.crm_storage=permission.grant.csv_export='denied'
+    worker=WorkerService.create(app.database.parent/'worker.sqlite3')
+    clock=worker.clock()
+    first=(clock-timedelta(days=1)).replace(hour=12,minute=0,second=0,microsecond=0)
+    start=first-timedelta(hours=1)
+    permission.grant.reviewed_at=min(permission.grant.reviewed_at,start)
+    scope=RegionalPlacesRangeScope(release=RELEASE,expected_size=len(body),etag=None,
+        official_url=f'https://overturemaps-us-west-2.s3.amazonaws.com/release/{RELEASE}/theme=places/type=place/part-test.parquet',
+        region_bbox=singapore_boundary(app.config_dir).bounds,source_authorization_reference=REFERENCE,
+        received_at=clock,synthetic=True)
+    footer_length=int.from_bytes(body[-8:-4],'little')
+    footer=sha256(body[-8-footer_length:-8]).hexdigest()
+    seal=OvertureSealedPlan(scope_sha256=scope.model_copy(update={'etag':'"fixture-etag"'}).scope_hash,
+                            footer_sha256=footer,row_groups=(0,1))
+    template=RangeDecision(operation_id=uuid4(),owner_id=uuid4(),worker_authority=worker.authority_id,target=app.database,
+        scope=scope,permission_sha256=fingerprint(permission.model_dump(mode='json')),
+        limits=OvertureRangeLimits(profile='sg_overture_range_v3',max_requests=224,max_bytes=256*1024,max_records=20),
+        places_limits=PlacesLimits(max_records=20),source_daily_requests=256,max_range_bytes=128*1024,
+        allow_structural_footer_receive=True,issued_at=start,valid_until=start+timedelta(minutes=14),
+        excluded_footer_statistics='transient_structure_only',compact_projection='arrow_dictionary',
+        commit_complete_groups=True,sealed_plan=seal,transport_policy='overture_resume_transport_v1')
+    plan=BatchAuthorization(template=template,committed_groups=(),requests_by_group=(30,30),expires_at=clock+timedelta(days=1))
+    loaded=BatchAuthorization.model_validate_json(plan.model_dump_json())
+    assert loaded.children()==plan.children() and len(set(plan.children()))==2 and plan.total_requests==60
+    with pytest.raises(WorkerError,match='authorization_scope'):
+        plan.next_state((1,),utc_used=0,campaign_used=0,now=first)
+    assert plan.next_state((),utc_used=227,campaign_used=0,now=first)=='waiting_quota'
+    assert plan.next_state((),utc_used=0,campaign_used=0,now=first.replace(hour=23,minute=55))=='waiting_quota'
+    assert plan.next_state((),utc_used=0,campaign_used=0,now=plan.expires_at)=='expired'
+    assert plan.next_state((0,),utc_used=0,campaign_used=31,now=first)=='request_budget'
+    sender=HeadAndRanges(body)
+    worker.clock=lambda:first+timedelta(seconds=1)
+    child=plan.decision(0,first)
+    assert plan.verify_child(child) and not plan.verify_child(child.model_copy(update={'batch_group_index':1}))
+    run=stage_range_review(worker,app,child,lambda candidate:plan.verify_child(candidate),fixture_transport=sender)
+    assert stage_range_review(worker,app,child,lambda candidate:plan.verify_child(candidate),fixture_transport=sender)==run
+    assert Worker(worker).run_once(execution_id=run)
+    assert worker.run(run)['status']=='completed' and worker.run(run)['receipt']['processed_records']==1
+    assert committed_region_groups(app,scope.scope_hash,seal.scope_sha256,child.permission_sha256,footer)==[0]
+    assert plan.next_state((0,),utc_used=0,campaign_used=len(sender.calls),now=first)=='ready'
+    assert len(app.query(LeadQuery(provider='overture')).items)==1
+
+    # Separate local Management fixture proves the exact native audit chain.
+    # No non-synthetic collection adapter is constructed or staged here.
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts'))
+    from dev_sg_overture_batch import _append_decision
+
+    management=ManagementService.create(tmp_path/'management.sqlite3',isolated_root=tmp_path)
+    employee=management.bootstrap_employee(EmployeeWrite(issuer='https://fixture.invalid',subject='overture-owner',
+        display_name='Fixture Owner',role='admin',countries=['SG']))
+    actor=Principal(employee_id=employee['id'],role='admin',countries=['SG'])
+    owner=SimpleNamespace(service=management,_current=lambda _:employee,_reusable=lambda *_:True)
+    local_scope=scope.model_copy(update={'synthetic':False})
+    local_proof=seal.model_copy(update={'scope_sha256':local_scope.model_copy(update={'etag':'"fixture-etag"'}).scope_hash})
+    native_template=template.model_copy(update={'owner_id':UUID(actor.employee_id),'scope':local_scope,'sealed_plan':local_proof})
+    native=BatchAuthorization(template=native_template,committed_groups=(),requests_by_group=(30,30),expires_at=plan.expires_at)
+    payload_permission=permission.model_dump(mode='json')
+    batch_id=str(native.template.operation_id)
+    signed_child=native.decision(0,first)
+    connection={}
+    with management.connect() as con, pytest.raises(WorkerError,match='authorization_missing'):
+        overture_batch.verify_dispatch(owner,connection,con,signed_child)
+    _append_decision(owner,actor,connection,batch_id,overture_batch.BATCH_KIND,overture_batch.BATCH_ACTION,
+                     dict(batch=native.model_dump(mode='json'),permission=payload_permission))
+    _append_decision(owner,actor,connection,str(signed_child.operation_id),overture_batch.DISPATCH_KIND,overture_batch.DISPATCH_ACTION,
+                     dict(batch_id=batch_id,execution=signed_child.review_payload()))
+    frozen=SimpleNamespace(now=lambda _:first+timedelta(seconds=1))
+    monkeypatch.setattr(overture_batch,'datetime',frozen)
+    with management.connect() as con:
+        overture_batch.verify_dispatch(owner,connection,con,signed_child)
+        tampered=signed_child.model_copy(update={'batch_group_index':1})
+        with pytest.raises(WorkerError,match='authorization_scope'):
+            overture_batch.verify_dispatch(owner,connection,con,tampered)
+    _append_decision(owner,actor,connection,str(uuid4()),overture_batch.REVOKE_KIND,overture_batch.REVOKE_ACTION,{'batch_id':batch_id})
+    with management.connect() as con, pytest.raises(WorkerError,match='authorization_revoked'):
+        overture_batch.verify_dispatch(owner,connection,con,signed_child)
 
 
 def test_signed_resume_transport_allows_slow_body_and_uses_explicit_idle_timeout(stores, monkeypatch):

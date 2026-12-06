@@ -200,9 +200,11 @@ function OsmReview() {
 
 type OvertureOutcome={state:string;records?:number|null;requests?:number|null;entity_bytes?:number|null;error?:string};
 type OvertureReviewResult=OvertureOutcome&{release?:string;published_bytes?:number;last?:OvertureOutcome|null};
+type OvertureBatchResult=OvertureOutcome&{committed_groups?:number[];remaining_groups?:number[];max_requests?:number;expires_at?:string};
 
 function OvertureReview() {
   const [proof,setProof]=useState<OvertureReviewResult|null>(null);
+  const [batch,setBatch]=useState<OvertureBatchResult|null>(null);
   const [error,setError]=useState<ApiFault|null>(null);
   const [busy,setBusy]=useState(false);
   async function run(receive=false) {
@@ -217,11 +219,34 @@ function OvertureReview() {
     }catch(problem){setError(normalizeFault(problem));}
     finally{setBusy(false);}
   }
+  async function runBatch(action:'status'|'review'|'revoke') {
+    if(!window.__TAURI_INTERNALS__||busy)return;
+    setBusy(true);setError(null);
+    try {
+      const request=action==='status'?{operation:'sg_overture_batch_status'}:
+        {operation:action==='review'?'sg_overture_batch_review':'sg_overture_batch_revoke',operation_id:crypto.randomUUID()};
+      const response=await window.__TAURI_INTERNALS__.invoke('api_workspace',{request}) as Envelope<OvertureBatchResult>;
+      if(response?.api_version!=='lead-http.v1'||!response.data?.state)throw fault('sg_overture_review_unavailable',503);
+      setBatch(response.data);
+      if(response.data.error&&response.data.state==='blocked')setError(fault(response.data.error,409));
+    }catch(problem){setError(normalizeFault(problem));}
+    finally{setBusy(false);}
+  }
   const outcome=proof?.last||proof;
   const statusLabels:Record<string,string>={ready:'发布资产已就绪',normal_mode_required:'请使用正常运行模式',
     completed:'分段采集已完成',cancelled:'本次采集已取消',failed:'分段采集失败',blocked:'本次采集暂不可用',
     needs_reconciliation:'请求结果待对账',closed_unresolved:'原执行已结束，请求结果仍未知',
-    running:'正在分段采集',queued:'任务等待领取',authorized_not_started:'已审阅，任务尚未开始'};
+    running:'正在分段采集',queued:'任务等待领取',authorized_not_started:'已审阅，任务尚未开始',
+    batch_active:'有限期批量队列已启用'};
+  const batchLabels:Record<string,string>={no_batch:'未开启批量执行',ready:'等待领取下一行组',waiting_quota:'等待下一个 UTC 额度周期',
+    running:'正在处理下一行组',completed:'已完成获准行组',source_busy:'等待现有来源任务结束',
+    needs_reconciliation:'已停止，未知请求待对账',interrupted:'已停止，未取得完整行组回执',
+    dispatch_expired:'行组执行窗口已结束，需重新审阅',expired:'批量授权已到期',revoked:'批量授权已撤销',
+    source_rights:'现行来源权利待核对',request_budget:'累计授权额度不足',cancelled:'已取消',
+    batch_requires_existing_rights_and_receipts:'需先有适用权利及已核验的版本和分组回执',
+    normal_mode_required:'请使用正常运行模式'};
+  const activeBatch=['ready','waiting_quota','running','source_busy','needs_reconciliation'].includes(batch?.state||'');
+  const revocableBatch=activeBatch||['interrupted','dispatch_expired','source_rights','request_budget'].includes(batch?.state||'');
   const reasons:Record<string,string>={request_budget:'请求额度不足',resource_limit:'达到获准的资源上限',source_rights:'来源或字段超出适用权利',
     overture_http_error:'发布服务返回未预期的 HTTP 状态',overture_range_invalid:'发布服务返回的分段或版本边界不符',
     overture_asset_changed:'发布资产版本已变化',response_format:'发布资产格式需核实',overture_network_prohibited:'当前运行环境禁止来源请求'};
@@ -238,6 +263,16 @@ function OvertureReview() {
       <button className="btn" disabled={busy} onClick={()=>void run()}>检查分段采集状态</button>
       <button className="btn" disabled={busy||!['ready','needs_reconciliation'].includes(proof?.state||'')} onClick={()=>void run(true)}>
         {proof?.state==='needs_reconciliation'?'审阅并结束待对账执行':'审阅并开始分段采集'}</button>
+    </div>
+    <p>有限期队列在正常模式主窗口打开时领取新行组。已提交行组跨日及重开后继续保留。</p>
+    {batch&&<p role="status">{batchLabels[batch.state]||'批量执行状态待核验'}
+      {Array.isArray(batch.remaining_groups)&&` · 剩余 ${batch.remaining_groups.length} 组`}
+      {batch.requests!=null&&batch.max_requests!=null&&` · 请求 ${batch.requests}/${batch.max_requests}`}
+      {batch.expires_at&&` · 到期 ${new Date(batch.expires_at).toLocaleString('zh-CN')}`}</p>}
+    <div className="toolbar">
+      <button className="btn" disabled={busy} onClick={()=>void runBatch('status')}>检查批量队列</button>
+      <button className="btn" disabled={busy||activeBatch} onClick={()=>void runBatch('review')}>审阅剩余行组</button>
+      <button className="btn" disabled={busy||!revocableBatch} onClick={()=>void runBatch('revoke')}>撤销批量授权</button>
     </div>
   </section>;
 }

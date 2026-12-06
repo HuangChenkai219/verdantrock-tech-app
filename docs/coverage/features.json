@@ -84,7 +84,8 @@
     "user:OSS-01.5.2.6": "Preserve the exact bounded C-pilot file response before parsing, distinguish CSV refusals, and reconcile authorization and usage offline without a new live run.",
     "user:OSS-01.5.2.7": "Connect bound ACRA C expiry maintenance and preview a fresh independently budgeted single-Owner execution offline.",
     "user:OSS-01.5.2.8": "Verify the ACRA C single-run configuration, bind field retention to Owner review, and enforce the authorized metadata quota window.",
-    "user:OSS-01.5.2.9": "Review fresh ACRA C quota and Owner decisions, send a single approved Metadata GET, and stop on ambiguous official version before CSV authorization."
+    "user:OSS-01.5.2.9": "Review fresh ACRA C quota and Owner decisions, send a single approved Metadata GET, and stop on ambiguous official version before CSV authorization.",
+    "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER": "建立全软件产品总台账。继续完成 Overture 有限期队列、官网补全、正式线索、Windows 登录恢复和多来源自动化。"
   },
   "features": [
     {
@@ -553,7 +554,18 @@
       ],
       "issue": "统一客户端重启后读回 3 个真实 OSM 场所。保留已有道路展示和署名。完整道路及真实企业关联仍未验收。",
       "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账"
+      "task": "D6统一整合 / 遗留按台账",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R16 本机地图来源投影"
+      }
     },
     {
       "id": "RELATION-DETAIL",
@@ -709,7 +721,24 @@
       ],
       "issue": "",
       "priority": "P1",
-      "task": "D1.4-A维护"
+      "task": "D1.4-A维护",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "历史 Windows 隔离验收装配",
+        "acceptance": {
+          "path": "desktop/evidence/d1_4a/e2e.json",
+          "pointer": "/checks/confirm_undo_audit/history_count",
+          "report": "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
+          "scope": "Windows 隔离副本的行业维度确认、持久回读及审计"
+        }
+      }
     },
     {
       "id": "REVIEW-REJECT",
@@ -719,7 +748,8 @@
       "requirements": [
         "docs/acceptance/d-series/D1_4A_IMPLEMENTATION.md",
         "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
-        "user:D1.4-A"
+        "user:D1.4-A",
+        "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/registration_review.py"
@@ -755,7 +785,24 @@
       ],
       "issue": "本轮原生UI独立执行并撤销，隔离持久化/审计已核验；正式判断与销售资格未改变。",
       "priority": "P1",
-      "task": "D1.4-B相邻原生回归已完成"
+      "task": "D1.4-B相邻原生回归已完成",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "历史 Windows 隔离验收装配",
+        "acceptance": {
+          "path": "desktop/evidence/d1_4b/integrity.json",
+          "pointer": "/undo_links_valid",
+          "report": "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md",
+          "scope": "Windows 隔离副本标记不符、持久回读及撤销"
+        }
+      }
     },
     {
       "id": "REVIEW-DEFER",
@@ -765,7 +812,8 @@
       "requirements": [
         "docs/acceptance/d-series/D1_4A_IMPLEMENTATION.md",
         "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
-        "user:D1.4-A"
+        "user:D1.4-A",
+        "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/registration_review.py"
@@ -806,7 +854,24 @@
       ],
       "issue": "本轮原生UI独立执行并撤销，隔离持久化/审计已核验；正式判断与销售资格未改变。",
       "priority": "P1",
-      "task": "D1.4-B相邻原生回归已完成"
+      "task": "D1.4-B相邻原生回归已完成",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "历史 Windows 隔离验收装配",
+        "acceptance": {
+          "path": "desktop/evidence/d1_4b/integrity.json",
+          "pointer": "/undo_links_valid",
+          "report": "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md",
+          "scope": "Windows 隔离副本保留待核实、持久回读及撤销"
+        }
+      }
     },
     {
       "id": "REVIEW-UNDO",
@@ -842,7 +907,24 @@
       ],
       "issue": "",
       "priority": "P1",
-      "task": "D1.4-A维护"
+      "task": "D1.4-A维护",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "历史 Windows 隔离验收装配",
+        "acceptance": {
+          "path": "desktop/evidence/d1_4a/e2e.json",
+          "pointer": "/checks/confirm_undo_audit/history_count",
+          "report": "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
+          "scope": "Windows 隔离副本撤销最近可撤销决定及审计引用回读"
+        }
+      }
     },
     {
       "id": "REVIEW-RECEIPT",
@@ -850,7 +932,8 @@
       "name": "幂等回执、并发冲突与中断恢复",
       "description": "幂等回执、并发冲突与中断恢复",
       "requirements": [
-        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
+        "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/registration_review.py"
@@ -891,7 +974,24 @@
       ],
       "issue": "",
       "priority": "P1",
-      "task": "D1.4-A维护"
+      "task": "D1.4-A维护",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "历史 Windows 隔离验收装配",
+        "acceptance": {
+          "path": "desktop/evidence/d1_4a/e2e.json",
+          "pointer": "/checks/timeout_reconciled_without_repost",
+          "report": "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
+          "scope": "Windows 隔离副本版本冲突、重复提交及提交后超时的原回执查询"
+        }
+      }
     },
     {
       "id": "REVIEW-SALES",
@@ -1505,7 +1605,11 @@
       ],
       "issue": "仅单项，批量启用未接线；Worker执行仍检查权威授权。 长期要求：计划启用不等于新来源获准；关闭自动仅停新定时派发，不禁止合法手动或默认停止已在途请求。 D18统一面板开启自动、按IANA时区多时隙，原生开关及自动到点已取证；开启仍须当前委托与许可。 D26.5.1 原生启用独立合成计划并取得持久回执。",
       "priority": "P1",
-      "task": "D1.4-C2/C3；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.4-C2/C3；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "已有单项启用。批量启用与适用真实多来源运行仍需交付。"
+      }
     },
     {
       "id": "WORKER-PAUSE",
@@ -1548,7 +1652,11 @@
       ],
       "issue": "仅单项，批量暂停未接线；已发请求不能撤回。 长期需求澄清：此动作只暂停计划调度，不能代表运行中任务暂停；后者另记WORKER-RUN-PAUSE。 D18关闭自动只阻止未来tick；已派发排队运行不抛弃，合法手动仍可执行。暂停运行另有WORKER-RUN-PAUSE。 D26.5.1 原生停用独立合成计划并取得持久回执。",
       "priority": "P1",
-      "task": "D1.4-C2/C3；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.4-C2/C3；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "已支持计划级单项暂停。批量暂停与适用真实运行尚待交付。"
+      }
     },
     {
       "id": "WORKER-TRIGGER",
@@ -2474,7 +2582,11 @@
       ],
       "issue": "原生实测两项和单项batch；批量修改/启停尚未接线，明确禁用。",
       "priority": "P2",
-      "task": "D1.4-C1隔离验收完成"
+      "task": "D1.4-C1隔离验收完成",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "原生隔离批量创建已有证据。批量修改和启停入口未接线。"
+      }
     },
     {
       "id": "CONFIG-REVISION",
@@ -2510,7 +2622,11 @@
       ],
       "issue": "审计为版本元信息，无完整历史值回滚；当前effective=false/快照0，发布激活未开放。",
       "priority": "P2",
-      "task": "D1.4-C1隔离验收完成"
+      "task": "D1.4-C1隔离验收完成",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "可读取版本元信息。历史全值回滚及发布激活尚未交付。"
+      }
     },
     {
       "id": "CONFIG-DELETE",
@@ -2871,7 +2987,11 @@
       ],
       "issue": "真实sales角色已实测failed/sales_not_eligible；7候选无独立销售资格，保持关闭；未取得合格Sales正向原生文件。",
       "priority": "P0",
-      "task": "D1.4-B隔离闭环已交付；生产未授权"
+      "task": "D1.4-B隔离闭环已交付；生产未授权",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "已验证销售许可不足时拒绝。合资格正式销售数据的正向实际导出待交付。"
+      }
     },
     {
       "id": "EXPORT-HISTORY",
@@ -3495,7 +3615,11 @@
       ],
       "issue": "本人通知列表与已读回执/持久化已原生实测；样本由现有内部notify钩子在隔离库产生，不代表真实推送或各域事件自动覆盖。大样本分页/所有事件类型未独立原生取证。 长期要求：采集异常到自动暂停/持久通知尚待业务接线；已有列表/已读不等于自动异常通知已完成。",
       "priority": "P2",
-      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）"
+      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "消息接入与全量通知操作的当前运行证据尚未齐备。仅保留已验证范围。"
+      }
     },
     {
       "id": "AUDIT-GLOBAL",
@@ -3844,7 +3968,8 @@
         "docs/architecture/adr/0008-acra-collection-observed-binding.md",
         "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
-        "docs/architecture/adr/0009-acra-standing-execution.md"
+        "docs/architecture/adr/0009-acra-standing-execution.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
@@ -3946,7 +4071,18 @@
       ],
       "issue": "A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。 B 的九字段宽投影实际候选事务已单独验证，行业真实覆盖仍为 4/27。 已接入 Owner 签发的持久宽投影队列。首批 A、C、D 实际拒绝及 UTC 等待已核对，跨日从 E 继续；B 沿用原回执。",
       "priority": "P2",
-      "task": "采集/规划/补全后续独立子任务"
+      "task": "采集/规划/补全后续独立子任务",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R16 原宽投影持久队列和后台许可"
+      }
     },
     {
       "id": "ACRA-VERSION",
@@ -4223,9 +4359,20 @@
           "value": 29
         }
       ],
-      "issue": "三个行组真实读回。按实测估算下一完整组批次。余七组、有限期授权、自动续接及跨来源去重待处理。",
+      "issue": "累计七组真实回执，地图投影可读取三个地点。余三组、真实跨日及跨来源匹配待完成。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration"
+      "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R16 读回已提交行组与地点"
+      }
     },
     {
       "id": "OVERTURE-ADMISSION",
@@ -4385,7 +4532,18 @@
       ],
       "issue": "R16 企业详情服务依据同主体当前权限读回两条历史观察。现行资质、原生明细操作及自动采集待核实。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准"
+      "task": "D5隔离整合；剩余项待后续批准",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R16 读回 BCA 历史登记"
+      }
     },
     {
       "id": "SOURCE-COMPARE",
@@ -4441,7 +4599,11 @@
       "evidence": [],
       "issue": "D1.5显示静态许可阻断与Worker异常，不是实时端点诊断/恢复执行。 建议切源不自动执行；不同来源与策略不可混用；当前无有效桌面业务接线。",
       "priority": "P2",
-      "task": "D1.5；剩余项待下阶段批准"
+      "task": "D1.5；剩余项待下阶段批准",
+      "product": {
+        "updated": "2026-12-07",
+        "verification_gap": "来源稳定性尚缺当前有界真实运行样本。保留原静态和历史证据口径。"
+      }
     },
     {
       "id": "SOURCE-USAGE",
@@ -4933,7 +5095,18 @@
       "evidence": [],
       "issue": "无公开M3补全写API/原生桥；不得前端直接探测网站；当前无有效桌面业务接线。",
       "priority": "P2",
-      "task": "采集/规划/补全后续独立子任务"
+      "task": "采集/规划/补全后续独立子任务",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "blocker": "已只读核对正式线索和独立目录身份。样本站点的自动访问和字段留存依据仍未核实。"
+      }
     },
     {
       "id": "ENRICH-PERMIT",
@@ -4976,7 +5149,19 @@
       ],
       "issue": "自有官网真实字段指纹验收通过。第三方合批审阅已验证隔离路径，实际获准第三方站点为零。",
       "priority": "P2",
-      "task": "采集/规划/补全后续独立子任务"
+      "task": "采集/规划/补全后续独立子任务",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R17 只读正式主体核对可用",
+        "blocker": "新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。"
+      }
     },
     {
       "id": "ENRICH-EXTRACT",
@@ -5391,7 +5576,11 @@
       ],
       "issue": "批量导入/分配、主要联系人标记、产品需求登记、外部地图未接线；仅独立手动客户原生正向，不授予来源或Sales许可。 当前筛选选项来自已返回批次；服务端检索为名称/注册标识，不能声称UUID搜索已接。负责人转移/所有子记录原子级联为backend fixture证据，本轮原生没有独立转移断言。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发"
+      "task": "D2 CRM隔离开发",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "已验收隔离客户主档。批量导入分配、主要联系标记和产品需求未完整接线。"
+      }
     },
     {
       "id": "CRM-FOLLOW",
@@ -5487,7 +5676,11 @@
       ],
       "issue": "报价明细、样品试验、附件和外部同步未接线；预计金额不等于收入；看板数量只代表当前批次。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发"
+      "task": "D2 CRM隔离开发",
+      "product": {
+        "updated": "2026-12-07",
+        "remaining_scope": "已验收隔离商机创建及关闭。报价明细、样品试验、附件及外部同步尚缺。"
+      }
     },
     {
       "id": "CRM-ANALYSIS",
@@ -6054,7 +6247,17 @@
       "evidence": [],
       "issue": "Deferred / Pending Owner Approval；当前只Windows本地开发；macOS未经实测",
       "priority": "P3",
-      "task": "Release（Deferred / Pending Owner Approval）"
+      "task": "Release（Deferred / Pending Owner Approval）",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows",
+          "macOS"
+        ],
+        "enablement": "disabled",
+        "deployment": "正式发行待批准",
+        "blocker": "签名、发布批准、自动更新及 macOS 实机证据均未齐备。"
+      }
     },
     {
       "id": "SHELL-NAV",
@@ -6210,7 +6413,11 @@
       "evidence": [],
       "issue": "原模板旧操作需保留基准记录；不可计为当前桌面可操作入口",
       "priority": "P3",
-      "task": "保持历史基准"
+      "task": "保持历史基准",
+      "product": {
+        "updated": "2026-12-07",
+        "reference_reason": "仅为未渲染旧模板及 Mock 定义的保留基准。现行导航和实际业务入口独立计入。"
+      }
     },
     {
       "id": "COVERAGE-GOVERNANCE",
@@ -6254,7 +6461,11 @@
       ],
       "issue": " 长期要求已纳入产品/架构/路线；日常操作按真实事件、Rust、API、权限、Worker及回执双向核对，来源稳定后集中实施统一验收，新增能力未验证。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 D18人工逐控件/源文件/操作对象复核；迁移与M2回归文件纳入扫描，原生主流程和最终EXE补验分开引用，生产状态不升级。 DOC-ARCHIVE-01仅完成现存报告归档与长期目录规范，不重验历史业务；4项独立验收源待定位，所有业务／原生／生产状态不提升。 唯一正文范围已按负责人批准迁移；旧逻辑路径由只读文档证明核验，不作为业务或数据库安全旁路。",
       "priority": "P2",
-      "task": "本轮覆盖审计；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D17权限内准备完成，真实执行待独立批准；D18受影响离线控制整合，真实范围另审"
+      "task": "本轮覆盖审计；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D17权限内准备完成，真实执行待独立批准；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "reference_reason": "内部功能登记与审计工具，保留追溯记录，归入工程交付而非产品功能完成率。"
+      }
     },
     {
       "id": "LEGACY-COLLECT",
@@ -6789,7 +7000,19 @@
       "backend_status": "implemented",
       "ui_status": "wired",
       "wiring": "wired",
-      "issue": "原历史7条ACRA仍不具CRM/Sales资格；原生仅预览与拒绝/独立手动建档。正向转化/关联既有客户/多来源/解除/撤权闭环仅backend fixture，未取得合资格真实来源原生正向证据。 重复预览可靠标识/名称候选各限50条，partial尚未单独展示提示；不能把预览当全集（DI-039）。 最终identity_conflict补强已针对后端复验，未以之前原生16项结果声称此正向分支获得原生证据。"
+      "issue": "原历史7条ACRA仍不具CRM/Sales资格；原生仅预览与拒绝/独立手动建档。正向转化/关联既有客户/多来源/解除/撤权闭环仅backend fixture，未取得合资格真实来源原生正向证据。 重复预览可靠标识/名称候选各限50条，partial尚未单独展示提示；不能把预览当全集（DI-039）。 最终identity_conflict补强已针对后端复验，未以之前原生16项结果声称此正向分支获得原生证据。",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R17 正常模式接通范围化解除",
+        "remaining_scope": "原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。"
+      }
     },
     {
       "id": "CRM-HISTORY",
@@ -8629,7 +8852,18 @@
       ],
       "issue": "已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。",
       "priority": "P1",
-      "task": "OSS-01.5.5"
+      "task": "OSS-01.5.5",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R16 读回 SG 企业关系及历史评分"
+      }
     },
     {
       "id": "LEAD-FORMAL-ADMISSION",
@@ -8651,10 +8885,7 @@
         "GET /v1/formal-leads/{enterprise_id}/admission",
         "GET /v1/formal-leads/operations/{operation_id}",
         "POST /v1/formal-leads/{enterprise_id}/admit",
-        "GET /v1/formal-leads/destinations",
-        "GET /v1/formal-leads/followup-operations/{operation_id}",
-        "GET /v1/formal-leads/{id}/followups",
-        "POST /v1/formal-leads/{id}/followups"
+        "GET /v1/formal-leads/destinations"
       ],
       "backend_status": "partial",
       "page": "/leads/database?scope=formal",
@@ -8701,9 +8932,189 @@
           "value": true
         }
       ],
-      "issue": "R16 真实线索筛选、排序、跟进版本和原生表单已核对。非空跟进历史、原生写入、自动准入及获准导出待验。",
+      "issue": "已验收一个真实主体的人工准入与原 CRM 关联。自动准入和合法业务字段导出待完成。跟进另见 LEAD-FOLLOWUP。",
       "priority": "P1",
-      "task": "OSS-01.5.5"
+      "task": "OSS-01.5.5",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R16 读回正式线索，已验收原样本的人工准入"
+      }
+    },
+    {
+      "id": "DESKTOP-LOGIN-STARTUP",
+      "module": "本地外壳",
+      "name": "Windows 登录启动与整机恢复",
+      "description": "普通用户登录恢复统一宿主及原队列，支持受控启用和关闭。",
+      "requirements": [
+        "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/development/WINDOWS_DEVELOPMENT_POLICY.md"
+      ],
+      "backend": [
+        "scripts/dev_windows_login_startup.py",
+        "scripts/windows_dev.py"
+      ],
+      "apis": [],
+      "backend_status": "implemented",
+      "page": "",
+      "entry": "",
+      "ui_status": "partial",
+      "wiring": "not_applicable",
+      "permission": "原 Owner、有效来源及用途授权。保持生产与开发边界。",
+      "production": "not_authorized",
+      "e2e": "not_verified",
+      "evidence": [],
+      "issue": "正常用户 Run 项写入、整机重启恢复及防重复宿主待实机确认。",
+      "priority": "P1",
+      "task": "OSS-01.5.5-LIVE",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "enablement": "disabled",
+        "deployment": "R16 客户端内已有原生入口",
+        "blocker": "当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。"
+      }
+    },
+    {
+      "id": "LEAD-FOLLOWUP",
+      "module": "lead-collection",
+      "name": "正式线索结构化跟进",
+      "description": "独立跟进历史、阶段、优先级、结果、日期和操作回执。",
+      "requirements": [
+        "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+      ],
+      "backend": [
+        "src/verdantrock_leads/api/formal_lead_routes.py",
+        "src/verdantrock_leads/lead_collection/formal_leads.py"
+      ],
+      "apis": [
+        "GET /v1/formal-leads/followup-operations/{operation_id}",
+        "GET /v1/formal-leads/{id}/followups",
+        "POST /v1/formal-leads/{id}/followups"
+      ],
+      "backend_status": "implemented",
+      "page": "/leads/database?scope=formal",
+      "entry": "跟进与历史",
+      "ui_status": "wired",
+      "wiring": "wired",
+      "permission": "原 Owner、有效来源及用途授权。保持生产与开发边界。",
+      "production": "not_authorized",
+      "e2e": "partial_historical_native",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r16_operator_handover/local_readback/native_formal_followup_opened",
+          "value": true
+        }
+      ],
+      "issue": "原生表单已取得真实读取。隔离应用验证了跟进写入、非空分页及操作回执；真实原生写入与导出待验。",
+      "priority": "P1",
+      "task": "OSS-01.5.5-LIVE",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "conditional",
+        "deployment": "R17 已部署。跟进写入仅隔离验收。"
+      }
+    },
+    {
+      "id": "COLLECT-JOINT-SCHEDULE",
+      "module": "采集任务",
+      "name": "多来源联合定时采集",
+      "description": "在同一宿主按多时段驱动具备权利的多个来源，保留每来源预算、故障和重启回执。",
+      "requirements": [
+        "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+      ],
+      "backend": [],
+      "apis": [],
+      "backend_status": "missing",
+      "page": "",
+      "entry": "",
+      "ui_status": "missing",
+      "wiring": "not_wired",
+      "permission": "原 Owner、有效来源及用途授权。保持生产与开发边界。",
+      "production": "not_authorized",
+      "e2e": "not_verified",
+      "evidence": [],
+      "issue": "先合并各来源的有限期执行、停启和跨日恢复，再验收联合实跑。",
+      "priority": "P1",
+      "task": "OSS-01.5.5-LIVE",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "disabled"
+      }
+    },
+    {
+      "id": "OVERTURE-FINITE-CAMPAIGN",
+      "module": "采集执行",
+      "name": "Overture 有限期行组批量运行",
+      "description": "同一资产按有限期授权处理剩余行组，复用 Worker 和 UTC 账本，支持等待额度、撤销及未知请求隔离。",
+      "requirements": [
+        "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+      ],
+      "backend": [
+        "scripts/dev_sg_overture_batch.py",
+        "src/verdantrock_leads/worker/overture_batch.py",
+        "src/verdantrock_leads/worker/overture_range.py"
+      ],
+      "apis": [],
+      "backend_status": "implemented",
+      "page": "/settings/leads",
+      "entry": "新加坡 Overture Places · 有限期批量授权",
+      "ui_status": "partial",
+      "wiring": "partial",
+      "permission": "原 Owner 集中原生批准。授权绑定资产、页脚、行组、额度、目的及到期。原 UNKNOWN 不重放。",
+      "production": "not_authorized",
+      "e2e": "partial_historical_native",
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r17_register_and_finite_queue/overture/initial_dispatch_automated",
+          "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r17_register_and_finite_queue/overture/observed_quota_wait/unsettled_requests",
+          "value": 0
+        }
+      ],
+      "issue": "R17 原生集中签发后自动完成四组并触发真实等待额度。余三组、下一 UTC 日续接及整机恢复仍待实测。",
+      "priority": "P1",
+      "task": "OSS-01.5.5-LIVE",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "enablement": "enabled",
+        "deployment": "R17 正常模式，有限期 Owner 签发"
+      }
     }
   ],
   "controls": {
@@ -20774,67 +21185,67 @@
       "signature": "6ec33ddfc9c59e03215574a8a5362800d0f79e095f71e906112a896b7d018cf4"
     },
     "desktop:3bf787e0afe87e428346:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "3bf787e0afe87e428346d48bf92f72bb2133cace23a238932b7bc83f3d94b2da",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:f87fd474506e7d1cd7e5:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "f87fd474506e7d1cd7e5025a0bd9af274252b12b85e46bb559b7349a0e7a0bab",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:e9b48cc91317e0c23182:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "e9b48cc91317e0c2318205911de3fb9b2c1c7f72c493571f5db80e672518a34a",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:16747e0951340090eb86:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "16747e0951340090eb869ac509a1c9c325d487496ae4c6a7adfd188d13f8128a",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:ad5bb1e78d8359a8d426:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "ad5bb1e78d8359a8d42600a8cd1846ff9565ad87f333978f24dd2221f718b115",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:370f9688d5cf7cda847e:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "370f9688d5cf7cda847e4964acf187faa2a2d5ab1b7d2c7236ee98981916e2fb",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:ab3f3d70b42ebdf18491:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "ab3f3d70b42ebdf184914a5b9bdb5a0cf1611b67ca86aac9ae7cdf0fe9ef9f50",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:bd99db30d887f2ed5ea0:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "bd99db30d887f2ed5ea0f0c9015dffdc0dd04ea9a82564f9ef87b62cdc22114d",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:e4c511c35cfd254f19ee:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "e4c511c35cfd254f19ee07076b32f0e0b5eb7147645a7f84d4a78e308fbb03e0",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:ac38067c7ea4d1f5e2bc:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "ac38067c7ea4d1f5e2bca56a0fa79e69a1a777d18499679b7beb1e612b789b41",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
     },
     "desktop:dd3478a48859322459af:1": {
-      "feature": "LEAD-FORMAL-ADMISSION",
+      "feature": "LEAD-FOLLOWUP",
       "status": "partial",
       "signature": "dd3478a48859322459af8053791cbcaecac782fbebc0524325e1d21030da5fd6",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
@@ -20862,6 +21273,24 @@
       "status": "partial",
       "signature": "be6704c116e129e26810b77e3a11aef45b019f5782aa9ac24eb9564a4e9c128f",
       "note": "R15 follow-up, filtering or paging; no native follow-up write claimed."
+    },
+    "desktop:22ac3a3196b733096028:1": {
+      "feature": "OVERTURE-FINITE-CAMPAIGN",
+      "status": "partial",
+      "signature": "22ac3a3196b733096028ba5e34e63068a28b061218a6791b65cdb0411c44a7ff",
+      "note": "Finite Overture queue, native consent and revocation. Production remains unapproved."
+    },
+    "desktop:a76d3471ea7558b8b3bd:1": {
+      "feature": "OVERTURE-FINITE-CAMPAIGN",
+      "status": "partial",
+      "signature": "a76d3471ea7558b8b3bde02af0fcb7ded2338d797b093fc1f55c1d92abfd3a81",
+      "note": "Finite Overture queue, native consent and revocation. Production remains unapproved."
+    },
+    "desktop:37dbd1fbc675474a7bdb:1": {
+      "feature": "OVERTURE-FINITE-CAMPAIGN",
+      "status": "partial",
+      "signature": "37dbd1fbc675474a7bdbcf116d8507af794962a039d5fba43831ec7149eeb5af",
+      "note": "Finite Overture queue, native consent and revocation. Production remains unapproved."
     }
   },
   "apis": {
@@ -22655,21 +23084,21 @@
     },
     "GET /v1/formal-leads/followup-operations/{operation_id}": {
       "features": [
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FOLLOWUP"
       ],
       "signature": "ac216b9b4e47012ef11e8edf10b3613b7296c7395c9da3887691a8aa7fc5dabd",
       "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
     },
     "GET /v1/formal-leads/{id}/followups": {
       "features": [
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FOLLOWUP"
       ],
       "signature": "1e6b3556e7fc3ed0b8352a90230b925d178929e1b10a1f9b9394e4908544d9d4",
       "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
     },
     "POST /v1/formal-leads/{id}/followups": {
       "features": [
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FOLLOWUP"
       ],
       "signature": "59d8aadffa6693115f8cb5064fed38dddb054c247c26a70dd869a5eaf7f72da2",
       "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
@@ -25059,7 +25488,7 @@
         "COVERAGE-GOVERNANCE",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "a96ee0c00084c3615bc474438a8b2dab76cbe73d4aa37f344b4c7c83fda0460d",
+      "signature": "ad7a4aea2447359b00fe77c6d3a410323504e4fb63d383d5e52a3b3e6b1e0724",
       "note": "DOC-ARCHIVE-01：任务资料归档与原MD生成位置、只读文档门禁；无业务权限或数据结构变化。"
     },
     "scripts/m1_1_trial.py": {
@@ -25875,7 +26304,7 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "169d75fc62ce3632487e8d8d54fe6ae5d55a4e92863c12506e0bcb2daddc0e7b",
+      "signature": "daa79a9f6a98ae87dbd3955511613b0c75f456bd0dd36d5d5b4580c18e51f3de",
       "note": "DOC-ARCHIVE-01：任务资料归档与原MD生成位置、只读文档门禁；无业务权限或数据结构变化。"
     },
     "desktop/package-lock.json": {
@@ -26845,9 +27274,10 @@
         "ACRA-C-ISOLATED-REVIEW",
         "LEAD-FORMAL-ADMISSION",
         "SOURCE-ACRA",
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "860dc538c49b943cb3e508c520ce628081e24a5deefb68571a5ae89f3ba166a4",
+      "signature": "ed38fc273e6d2a6eb6f47d77f9b7f33ad953d8e93bc9733eebbfae1a0ed432c8",
       "note": "Closed identity IPC with bounded private stdin and limited response."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
@@ -28451,7 +28881,8 @@
       "features": [
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW",
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "DESKTOP-LOGIN-STARTUP"
       ],
       "signature": "435014eb271e54cf4fe30af4bbb9a32707ce46488d67fd038e7b75eab4adbe51",
       "note": "Unflagged startup is SAFE_START; normal development Worker requires explicit opt-in."
@@ -28461,7 +28892,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "016c636b0e457b82143a05ed303e98607fd5f661efb613e51e04edb20647bb23",
+      "signature": "ab943633ce82375bfaf2c9b8138113641b0f28f1bd67ae701bda2cdf3f726ba4",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -28936,10 +29367,12 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "LEAD-FOLLOWUP",
+        "ENRICH-PERMIT"
       ],
       "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "b2535b7959823c92c0ee7c987ead8912cd3ae8fc485153e22111904629c599d5"
+      "signature": "e7a78a52e2bf9bc32d9ddf12bec25ed18b3278bb2584cf54cce05d416a5b0859"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -29149,10 +29582,11 @@
         "ACRA-C-ISOLATED-REVIEW",
         "GOVERNANCE-SINGLE-OWNER",
         "SOURCE-ACRA",
-        "SOURCE-CATALOG"
+        "SOURCE-CATALOG",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
       "note": "Existing Owner host for ACRA operations and a redacted exact BCA lookup.",
-      "signature": "fe1b009f3a96d564f72cafd232dce0de09ddd5d9475cab130bc8e1718a4f66ab"
+      "signature": "b34d9cb73b5d79ede0a320b7ec86735577c56390855d35a199675ba42611c08f"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -29250,9 +29684,10 @@
         "WORKER-AUTHORITY",
         "ACRA-BATCH",
         "COLLECT-STANDING-DELEGATION",
-        "WORKER-RUNTIME"
+        "WORKER-RUNTIME",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "de062e910681dd009dcdc2f6ffa32508af94b8086fb8b6d1290a7355d10800f2",
+      "signature": "93f451cbee9309abb6252ee95eda2f4d3b72bc8705a05d1d597f234679df5a60",
       "note": "Append approved exact query combinations and preserve scheduler consent."
     },
     "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": {
@@ -29305,9 +29740,10 @@
     "desktop/src/api/FormalLeadPanel.tsx": {
       "features": [
         "LEAD-FORMAL-ADMISSION",
-        "CRM-LEAD-LINK"
+        "CRM-LEAD-LINK",
+        "LEAD-FOLLOWUP"
       ],
-      "signature": "64b690f57bf3fe867e0febef1199fc317533e3b6ef6cb3df9379d3af9e823f14",
+      "signature": "0ad8908364030dfed29c94ae964a34ec4c0f40262470ca789991f977d2e21273",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "desktop/src/api/fusion-view.ts": {
@@ -29343,9 +29779,10 @@
     },
     "src/verdantrock_leads/api/formal_lead_routes.py": {
       "features": [
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FORMAL-ADMISSION",
+        "LEAD-FOLLOWUP"
       ],
-      "signature": "39408867b4e2cc078ec7b6b7f62594791f258f5d90c40b4ed569ed150be54aec",
+      "signature": "f17078ae8c1637326239510e0aa3e8175e36a3e7929ec2f373d30b7e47e0dde3",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/api/fusion_routes.py": {
@@ -29360,16 +29797,17 @@
         "LEAD-FUSION",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "d4098720e9645b2818206b1ca140471bc20ec145e0996be630d17440fccb0806",
+      "signature": "1f3c9198d0475ffd9758b0f94b7030448c59ec8818172225e574af6c02646e34",
       "note": "Validate scoped website URLs and resolve permitted stable Enterprise ID evidence."
     },
     "src/verdantrock_leads/lead_collection/formal_leads.py": {
       "features": [
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "LEAD-FOLLOWUP"
       ],
-      "signature": "140f15a63a8e8ff72f049f6093a74652a840acc91255d2b264aca6d7d52f3d84",
+      "signature": "eb093a4211a4a85d67d5cc87032a04523122e7c490921a21b3ca68bd7e2c09b4",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/lead_collection/fusion.py": {
@@ -29390,9 +29828,10 @@
     "desktop/src/pages/settings/FusionSettings.tsx": {
       "features": [
         "LEAD-FUSION",
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FORMAL-ADMISSION",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "5b336fac8b6b8e7376c11d57040fb97f86a154bc36dcb3fa12547dd11a90d6fa",
+      "signature": "420c64cd9026475c19ae785b7613e58b0f44dad40ea0f978816c06e168ce2a0d",
       "note": "Reviewed Singapore operations or evidence."
     },
     "desktop/tests/sg-basemap.test.mjs": {
@@ -29451,7 +29890,8 @@
     },
     "scripts/dev_windows_login_startup.py": {
       "features": [
-        "WORKER-RUNTIME"
+        "WORKER-RUNTIME",
+        "DESKTOP-LOGIN-STARTUP"
       ],
       "signature": "d5760e2b1ce465f3669b702df64fce877df3119f9af8314da83feafbe724fbde",
       "note": "Reviewed OSS-01.5.5-LIVE continuation."
@@ -29483,9 +29923,10 @@
       "features": [
         "SOURCE-OVERTURE",
         "MAP-DISPLAY",
-        "OVERTURE-ADMISSION"
+        "OVERTURE-ADMISSION",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "f74ecbe4c62030f0e9421c8a03315703f25578912984c616510c86adb4c04af1",
+      "signature": "91b524583547f962ccbc18bdc2404551589f9232ee39f9677fbbfc0b0da12215",
       "note": "Regional controlled ranges, required nested leaves, exact regional geometry clip and separate byte metrics."
     },
     "scripts/dev_acra_identity.py": {
@@ -29523,17 +29964,18 @@
     },
     "scripts/dev_sg_overture_review.py": {
       "features": [
-        "SOURCE-OVERTURE"
+        "SOURCE-OVERTURE",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
       "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "92dc74975dd9482159ae061c31d09789ad74a1b68d9c39c73d8a05a074a58ce2"
+      "signature": "b0c5a5c4549e921f2a13698f86092a84cee8ea745da99b586e5c535de0b145e4"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
         "LEAD-FUSION"
       ],
       "note": "仅投影授权仍有效且有审计回执的网站字段。",
-      "signature": "bd4bec6eafbe3833cbb08abacbd88f0845de60a590971211e08916a5d44469f7"
+      "signature": "d4d80f7832c919e384dc8ef8272f0814657e6e2ecb81dd892c0f6dd3c7117cc1"
     },
     "src/verdantrock_leads/worker/acra_wide_projection.py": {
       "features": [
@@ -29546,10 +29988,11 @@
     },
     "src/verdantrock_leads/worker/overture_range.py": {
       "features": [
-        "SOURCE-OVERTURE"
+        "SOURCE-OVERTURE",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
       "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "22f2917178b507b87129f13e2de0d54f3ea4717f707266f518aecd62aaf3547e"
+      "signature": "a0327114e85c3c4dc54332f1524104bf566638f8b13ba3caef9e277b50706ff1"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -29590,7 +30033,7 @@
         "ENRICH-FIELD-REVIEW",
         "LEAD-FUSION"
       ],
-      "signature": "804a2b429bc25b094ea3af528f13eeeb6b18ea279956a6566196a97e0d88fd42",
+      "signature": "a83b94680be8f1f489b7405b7dc470f31e07d3e5912c200dca29752f67d8a8da",
       "note": "已核对来源授权、Worker与实际装配边界。"
     },
     "src/verdantrock_leads/lead_collection/sg_bca.py": {
@@ -29629,7 +30072,7 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-RUNTIME"
       ],
-      "signature": "6e3d9dd214867f3cc2b55ed7b8f5f5d2eaef593e0de0b045f7ab02fabe3de4a3",
+      "signature": "bc6cb323f6910218c146b6db28bfe0c5cc827f2c4c4a62a1bc5a1f40a4efc82d",
       "note": "Binds one existing audited Singapore website scope to native Owner confirmation and the existing Worker ledger."
     },
     "scripts/dev_sg_bca_review.py": {
@@ -29646,6 +30089,22 @@
       ],
       "signature": "f3ce553ee21900d3d67dd66abb99772354fb25bf2571b906dfca5fb055a6191e",
       "note": "Owner-scoped historical BCA directory projection on the same valid registration; review only."
+    },
+    "scripts/dev_sg_overture_batch.py": {
+      "features": [
+        "OVERTURE-FINITE-CAMPAIGN",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "ade5bf8114d30f5613cada2577ce3ab209e73a1985f7e1808f85eb84dd44cae6",
+      "note": "Finite owner-reviewed Overture queue using the existing scheduler host, scoped Worker and UsageLedger."
+    },
+    "src/verdantrock_leads/worker/overture_batch.py": {
+      "features": [
+        "OVERTURE-FINITE-CAMPAIGN",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "9c1855e5d0bf696b8547b68c1cf23c04f3fdbf824e7265c92ec5d271bcefca68",
+      "note": "Finite owner-reviewed Overture queue using the existing scheduler host, scoped Worker and UsageLedger."
     }
   },
   "requirements": {
@@ -29894,7 +30353,7 @@
         "WORKSPACE-DEVELOPMENT",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "cc4fb600dca87b63ba8d110ef095b8810c5449fb6da72f5e28cd11e7cfebd91a",
+      "signature": "59780edcaad8d99fd8ea76179020a4cf8f7da4916aa6c4ba45ca7f4b8b96032f",
       "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
@@ -29903,7 +30362,8 @@
         "GOVERNANCE-SINGLE-OWNER",
         "COLLECT-STANDING-DELEGATION",
         "COVERAGE-GOVERNANCE",
-        "COLLECT-MANUAL-TARGET"
+        "COLLECT-MANUAL-TARGET",
+        "DESKTOP-LOGIN-STARTUP"
       ],
       "signature": "86aa1a8415c5cb72160163ad910b350b06e5b33f227e3ddb934d252f829355dd",
       "note": "D24日常合成Worker和历史隔离条款"
@@ -30418,7 +30878,8 @@
         "REVIEW-CONFIRM",
         "REVIEW-REJECT",
         "REVIEW-DEFER",
-        "REVIEW-UNDO"
+        "REVIEW-UNDO",
+        "REVIEW-RECEIPT"
       ],
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：desktop/D1_4A_ACCEPTANCE.md"
     },
@@ -33747,16 +34208,23 @@
         "SOURCE-ACRA",
         "LEAD-RELATION-READ",
         "ENRICH-FIELD-REVIEW",
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-OVERTURE",
+        "SOURCE-CATALOG",
+        "ACRA-BATCH",
+        "DESKTOP-LOGIN-STARTUP",
+        "LEAD-FOLLOWUP",
+        "COLLECT-JOINT-SCHEDULE",
+        "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "a77322bb852c8e5a766b7be835e47d98d3bee48c97f23f39dd4802279b1891a4",
+      "signature": "68fedb9c14776d35aee7dd7bac7ed4be336443d8dfa32418b49a1504c239b430",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "eb99e7c4253d4fb1193a9a55a3d582de1e23c43247e5775c48f3c4d9e172b0dc",
+      "signature": "31abe2c182a8b78981338eef421ae235cb869acda3b1a1d338b8ba9f2f6ded10",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },
@@ -44351,5 +44819,9 @@
   },
   "approved_desktop_route_extensions": {
     "/leads/map": "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md"
+  },
+  "product_register": {
+    "schema_version": 1,
+    "reviewed_on": "2026-12-07"
   }
 }

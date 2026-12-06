@@ -19,7 +19,8 @@ from verdantrock_leads.api.fusion_routes import install as install_fusion
 from verdantrock_leads.api.formal_lead_routes import install as install_formal_leads
 from verdantrock_leads.api.preconditions import operation_preconditions
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
-from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess
+from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess, current_formal_website_name
+from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.lead_collection.bca_history import project_directory_history
 from verdantrock_leads.lead_collection.formal_leads import FormalLeadService
 from verdantrock_leads.lead_collection.fusion_scoring import load_rules
@@ -79,7 +80,9 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
                     '/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
-                    re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}',
+                    re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)'
+                                 r'|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}'
+                                 r'|/v1/crm/lead-links/[a-f0-9-]{36}/unlink',
                                  request.url.path))
             if not allowed:
                 return response(None,'dev_local_route_write_unavailable' if operational else 'dev_local_safe_start_read_only',403)
@@ -124,7 +127,16 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
     from dev_sg_overture_review import current_permission as overture_permission
     leads.overture.permission_source=lambda:overture_permission(owner,connection)
     scoring = ScoringSettings(owner.service,lambda:load_rules(config_dir),verify_owner)
-    website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner)
+    def formal_website_subject(identity):
+        lead_id = stable_id('formal_sales_lead', identity)
+        try:
+            row = formal.get(trusted_principal, lead_id)
+        except ApiError:
+            return None
+        return current_formal_website_name(row, identity)
+
+    website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner,
+                                    formal_subject=formal_website_subject)
     fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
         scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational,

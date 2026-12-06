@@ -1,14 +1,17 @@
 """Read current, audited Owner projection decisions for Singapore website facts."""
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from uuid import UUID
 
 from ..api.auth import ApiError
 from ..b2b_sources.models import RightsGrant
+from ..cleaning import normalize_match_text
 from ..lead_collection.bridges import session_at
-from ..lead_collection.contracts import fingerprint
+from ..lead_collection.contracts import fingerprint, stable_id
 from ..lead_collection.errors import LeadError
 from ..models import Company
 from .fusion import WebsiteAdmissionProposal, WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
@@ -19,16 +22,79 @@ RIGHTS = 'fusion_website_projection_review'
 REVIEW = 'fusion_website_projection_reviewed'
 COLLECTION = 'fusion_website_collection_decision'
 COLLECTION_REVIEW = 'fusion_website_collection_reviewed'
+FORMAL_REFERENCE = 'third_party_formal_website:'
+FORMAL_EVIDENCE_DB = 'sg-formal-website-evidence.sqlite3'
+
+
+def current_formal_website_name(row, enterprise_id):
+    if (row.get('id') == stable_id('formal_sales_lead', enterprise_id)
+            and row.get('enterprise_id') == enterprise_id and row.get('country_code') == 'SG'
+            and row.get('state') in {'prospect', 'converted'} and row.get('blocked_reason') is None):
+        return row.get('name')
+    return None
 
 
 class WebsiteEvidenceAccess:
     """A projection decision can never authorize transport or a CRM write."""
 
-    def __init__(self, management, database, *, verify_owner, clock=None):
+    def __init__(self, management, database, *, verify_owner, clock=None, formal_subject=None):
         self.management = management
         self.database = database
         self.verify_owner = verify_owner
         self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.formal_subject = formal_subject
+
+    @property
+    def formal_database(self):
+        return self.management.path.parent / FORMAL_EVIDENCE_DB
+
+    @staticmethod
+    def _formal_scope(scope):
+        return scope.permission.grant.contract_reference.startswith(FORMAL_REFERENCE)
+
+    def database_for(self, scope):
+        return self.formal_database if self._formal_scope(scope) else self.database
+
+    def _formal_name(self, enterprise_id, expected):
+        name = self.formal_subject(enterprise_id) if self.formal_subject is not None else None
+        if not name or not normalize_match_text(expected) or normalize_match_text(name) != normalize_match_text(expected):
+            raise ValueError('website_formal_identity_unavailable')
+        return expected
+
+    def _require_formal_database(self):
+        from ..worker.store import protect
+
+        path = self.formal_database
+        protect(path)
+        if path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1:
+            raise ValueError('website_projection_scope')
+
+    def _prepare_formal_database(self):
+        from sqlalchemy import create_engine
+        from ..models import Base
+        from ..worker.store import protect
+
+        path = self.formal_database
+        protect(path)
+        if not path.exists():
+            # Publish the database only after the schema closes. A stopped initializer
+            # cannot leave a partial database at the name used by admission.
+            with NamedTemporaryFile(prefix='.sg-formal-website-', suffix='.sqlite3',
+                                    dir=path.parent, delete=False) as handle:
+                pending = Path(handle.name)
+            try:
+                engine = create_engine('sqlite:///' + pending.as_posix(), hide_parameters=True)
+                try:
+                    Base.metadata.create_all(engine)
+                finally:
+                    engine.dispose()
+                try:
+                    os.link(pending, path)
+                except FileExistsError:
+                    pass
+            finally:
+                pending.unlink(missing_ok=True)
+        self._require_formal_database()
 
     def _owner(self, con, principal):
         self.management._actor(con, principal, admin=True)
@@ -46,6 +112,8 @@ class WebsiteEvidenceAccess:
                 raise ValueError('website_projection_scope')
             with self.management.connect() as con:
                 self._owner(con, principal)
+            if proposal.public_company_name is not None:
+                return self._formal_name(proposal.enterprise_id, proposal.public_company_name)
             with session_at(self.database) as session:
                 company = EnrichmentService(session).company(proposal.enterprise_id)
                 if company.country_code != 'SG':
@@ -77,25 +145,48 @@ class WebsiteEvidenceAccess:
                         or not self._audited(con, previous, REVIEW, digest, value)):
                     raise ApiError('website_projection_scope', 409)
                 return dict(id=previous['id'], **value)
-        self.admission_subject(principal, proposal)
+        name = self.admission_subject(principal, proposal)
         actor = principal.employee_id
         # Keep access, storage and field projection distinct. A local site prepared here
         # has no SG Worker collection or business projection authority until the audit commits.
         try:
-            with session_at(self.database, write=True) as session:
-                service = EnrichmentService(session)
-                site = service.add_website(proposal.enterprise_id, proposal.pages[0], 'manual', actor,
-                    'Identity evidence: ' + proposal.identity_evidence_url)
+            isolated = proposal.public_company_name is not None
+            if isolated:
+                self._prepare_formal_database()
+            database = self.formal_database if isolated else self.database
+            with session_at(database, write=True) as session:
+                reason = 'Identity evidence: ' + proposal.identity_evidence_url
+                if isolated:
+                    from sqlalchemy import select
+                    company = session.get(Company, proposal.enterprise_id)
+                    if company is None:
+                        company = Company(internal_id=proposal.enterprise_id, company_name=name,
+                                          normalized_name=normalize_match_text(name), country_code='SG')
+                        session.add(company)
+                        session.flush()
+                    self._formal_name(proposal.enterprise_id, company.company_name)
+                    site = session.scalar(select(WebsitePermission).where(
+                        WebsitePermission.company_id == company.internal_id, WebsitePermission.website_url == proposal.pages[0]))
+                    if site is None:
+                        site = WebsitePermission(company_id=company.internal_id, website_url=proposal.pages[0],
+                            discovery_provider='manual', identity_status='pending', actor=actor,
+                            rights_basis=proposal.review_basis)
+                        session.add(site)
+                        session.flush()
+                    service = EnrichmentService(session, owner_website_source=proposal.review_basis)
+                else:
+                    service = EnrichmentService(session)
+                    site = service.add_website(proposal.enterprise_id, proposal.pages[0], 'manual', actor, reason)
                 if ('denied' in (site.access_status, site.storage_status) or site.identity_status == 'rejected'
                         or (site.access_status == 'permitted' and site.storage_status == 'permitted'
                             and site.rights_basis != proposal.review_basis)):
                     raise ApiError('website_site_review_conflict', 409)
                 if site.identity_status != 'human_confirmed':
-                    service.verify_website(site.id, actor, 'Identity evidence: ' + proposal.identity_evidence_url)
+                    service.verify_website(site.id, actor, reason)
                 if site.rights_basis != proposal.review_basis or (site.access_status, site.storage_status) != ('permitted', 'permitted'):
                     service.permit(site.id, actor, proposal.review_basis, proposal.terms_url)
                 site_id = site.id
-        except (ValueError, LeadError):
+        except (OSError, ValueError, LeadError):
             raise ApiError('website_projection_scope', 422) from None
         grant = RightsGrant(provider_id='official_website', product_id='company_public_profile', dataset_id=site_id,
             contract_reference=proposal.review_basis, license_url=proposal.terms_url, countries=['SG'],
@@ -121,8 +212,16 @@ class WebsiteEvidenceAccess:
             raise ValueError('website_collection_rights_required')
         from .service import EnrichmentService
 
-        with session_at(self.database) as session:
-            company = EnrichmentService(session).company(enterprise_id)
+        if self._formal_scope(scope):
+            self._require_formal_database()
+        with session_at(self.database_for(scope)) as session:
+            if self._formal_scope(scope):
+                company = session.get(Company, enterprise_id)
+                if company is None:
+                    raise ValueError('website_formal_identity_unavailable')
+                self._formal_name(enterprise_id, company.company_name)
+            else:
+                company = EnrichmentService(session).company(enterprise_id)
             scope.check(company, session.get(WebsitePermission, website_id), self.clock())
         return scope, row['id']
 
@@ -135,13 +234,14 @@ class WebsiteEvidenceAccess:
         return (command is not None and audit is not None and command['digest'] == digest
                 and json.loads(command['result']) == dict(id=row['id'], **value))
 
-    def _collection_binding(self, worker):
+    def _collection_binding(self, worker, *, database=None):
         from ..worker.store import protect
 
         root = self.management.path.parent
-        database = Path(self.database).absolute()
+        database = Path(database or self.database).absolute()
         if (worker.path != root / 'worker.sqlite3' or database.parent != root or database == worker.path
-                or database == self.management.path):
+                or database == self.management.path
+                or database not in {self.database, self.formal_database}):
             raise ValueError('website_collection_scope')
         for path in (worker.path, database, self.management.path):
             protect(path)
@@ -195,7 +295,7 @@ class WebsiteEvidenceAccess:
         try:
             if str(UUID(enterprise_id)) != enterprise_id or str(UUID(operation_id)) != operation_id:
                 raise ValueError('website_collection_scope')
-            binding = self._collection_binding(worker)
+            self._collection_binding(worker)
         except (ValueError, OSError):
             raise ApiError('website_collection_scope', 422) from None
         with self.management.connect() as con:
@@ -204,6 +304,10 @@ class WebsiteEvidenceAccess:
             if row is None:
                 return None
             value = json.loads(row['value'])
+            try:
+                binding = self._collection_binding(worker, database=value['evidence_database'])
+            except (KeyError, TypeError, ValueError, OSError):
+                raise ApiError('website_collection_scope', 403) from None
             request = {key: value.get(key) for key in ('operation_id', 'enterprise_id', 'website_id', 'scope_sha256', *binding)}
             digest = fingerprint(dict(action=COLLECTION_REVIEW, target=None, revision=None, payload=request))
             if (row['revision'] != 0 or row['owner'] != principal.employee_id or value.get('owner_id') != principal.employee_id
@@ -221,7 +325,7 @@ class WebsiteEvidenceAccess:
             scope = WebsiteCollectionScope.model_validate(scope.model_dump())
             request = dict(operation_id=operation_id, enterprise_id=scope.enterprise_id,
                 website_id=scope.permission.grant.dataset_id, scope_sha256=fingerprint(scope.model_dump(mode='json')),
-                **self._collection_binding(worker))
+                **self._collection_binding(worker, database=self.database_for(scope)))
         except (ValueError, OSError) as error:
             raise ApiError('website_collection_scope', 422) from error
         with self.management.connect() as con:
@@ -255,7 +359,7 @@ class WebsiteEvidenceAccess:
         from contextlib import nullcontext
 
         try:
-            binding = self._collection_binding(worker)
+            binding = self._collection_binding(worker, database=approval['evidence_database'])
             with self.management.connect() if con is None else nullcontext(con) as connection:
                 row = connection.execute('SELECT * FROM objects WHERE kind=? AND id=?',
                     (COLLECTION, approval['id'])).fetchone()
@@ -275,7 +379,8 @@ class WebsiteEvidenceAccess:
                 if not datetime.fromisoformat(value['issued_at']) <= now < datetime.fromisoformat(value['valid_until']):
                     raise WorkerError('authorization_expired')
                 scope, revision = self._current_scope(connection, value['enterprise_id'], value['website_id'], value['owner_id'])
-                if revision != value['source_revision'] or fingerprint(scope.model_dump(mode='json')) != value['scope_sha256']:
+                if (str(self.database_for(scope)) != value['evidence_database'] or revision != value['source_revision']
+                        or fingerprint(scope.model_dump(mode='json')) != value['scope_sha256']):
                     raise WorkerError('source_rights')
                 return scope
         except (ValueError, KeyError, TypeError, LeadError, OSError):
@@ -302,12 +407,16 @@ class WebsiteEvidenceAccess:
             self._owner(con, principal)
             if not revoke:
                 try:
-                    with session_at(self.database) as session:
+                    if self._formal_scope(scope):
+                        self._require_formal_database()
+                    with session_at(self.database_for(scope)) as session:
                         company = session.get(Company, scope.enterprise_id)
                         site = session.get(WebsitePermission, grant.dataset_id)
                         if (company is None or grant.reviewed_at.tzinfo is None
                                 or grant.expires_at is None or grant.expires_at.tzinfo is None):
                             raise ValueError('website_projection_scope')
+                        if self._formal_scope(scope):
+                            self._formal_name(scope.enterprise_id, company.company_name)
                         scope.check(company, site, self.clock())
                 except (ValueError, LeadError):
                     raise ApiError('website_projection_scope', 422) from None
@@ -354,10 +463,20 @@ class WebsiteEvidenceAccess:
                     return []
             if not scopes:
                 return []
-            try:
-                with session_at(self.database) as session:
-                    observations = project_website_evidence(session, enterprise_id,
-                        {site_id: scope.permission for site_id, scope in scopes.items()}, now=now)
-            except LeadError:
-                return []
+            observations = []
+            for database in {self.database_for(scope) for scope in scopes.values()}:
+                try:
+                    if database == self.formal_database:
+                        self._require_formal_database()
+                    with session_at(database) as session:
+                        if database == self.formal_database:
+                            company = session.get(Company, enterprise_id)
+                            if company is None:
+                                continue
+                            self._formal_name(enterprise_id, company.company_name)
+                        observations.extend(project_website_evidence(session, enterprise_id,
+                            {site_id: scope.permission for site_id, scope in scopes.items()
+                             if self.database_for(scope) == database}, now=now))
+                except (ValueError, LeadError):
+                    continue
             return [fact for fact in observations if fact.source_url in scopes[fact.permission_id].pages]

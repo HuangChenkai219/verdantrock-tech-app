@@ -226,7 +226,14 @@ def _close_footer_review(owner, connection, worker, operation, prior, dialog):
     principal = Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
 
     def verify(con):
-        evidence, actor = _verified_decision(con, management, DECISION_KIND, original, DECISION_ACTION)
+        try:
+            evidence, actor = _verified_decision(con, management, DECISION_KIND, original, DECISION_ACTION)
+        except WorkerError as error:
+            if error.code != 'authorization_missing':
+                raise
+            from verdantrock_leads.worker.overture_batch import previous_dispatch
+
+            evidence, actor = previous_dispatch(con,management,original)
         decision = RangeDecision.model_validate(evidence['execution'])
         current = owner._current(con)
         if (not current or actor != current['id'] or actor != principal.employee_id or 'SG' not in principal.countries
@@ -382,6 +389,10 @@ def native_review(directory, connection, action, operation, dialog, binding):
     if (listener[2]!='DEV_LOCAL_NORMAL' or
             get_local_api(connection['port'],'/v1/health')['data'].get('startup_profile')!=listener[2]):
         return dict(state='normal_mode_required')
+    if action.startswith('batch-'):
+        from dev_sg_overture_batch import review_batch
+
+        return review_batch(directory,connection,operation,action,dialog,worker,owner,employee,listener)
     with worker.store.connect() as con:
         prior = con.execute('''SELECT id,status,external_pending,authorization_id FROM worker_runs
             WHERE substr(authorization_id,1,?)=? ORDER BY created_at DESC LIMIT 1''',(len(PREFIX),PREFIX)).fetchone()
@@ -409,6 +420,10 @@ def native_review(directory, connection, action, operation, dialog, binding):
     execution = stable_id(PREFIX,worker.authority_id,operation_id,'execution')
     principal = Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
     with workspaces.file_lock(directory/'sg-overture-review.lock'):
+        from dev_sg_overture_batch import batch_is_active
+
+        if batch_is_active(owner,connection,worker):
+            return dict(state='batch_active')
         with owner.service.connect() as con:
             if con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',(DECISION_KIND,operation_id)).fetchone():
                 _verified_decision(con,owner.service,DECISION_KIND,operation_id,DECISION_ACTION)

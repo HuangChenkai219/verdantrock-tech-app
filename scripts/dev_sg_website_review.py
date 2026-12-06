@@ -8,10 +8,11 @@ from uuid import UUID, uuid5
 import d4_workspaces as workspaces
 from dev_acra_automation import _targets
 from dev_acra_c_readiness import idle_or_safe_start, safe_listener
-from windows_dev import get_local_api, validate_local
+from windows_dev import LaunchError, get_local_api, validate_local
 from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
-from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess
+from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess, current_formal_website_name
+from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.worker.contracts import SG_WEBSITE_PROVIDER, WorkerError
 from verdantrock_leads.worker.observed_live import unfinished_execution
 from verdantrock_leads.worker.runtime import Worker
@@ -23,6 +24,16 @@ FIELD_LABELS = {'website':'企业官网', 'company_name':'企业名称', 'indust
                 'phone':'公开公司固定电话', 'email':'同域公司职能邮箱'}
 MAX_COHORT_SITES = 8
 MAX_ADMISSION_INPUT_BYTES = 64 * 1024
+
+
+def _formal_name(connection, enterprise_id):
+    lead_id = stable_id('formal_sales_lead', enterprise_id)
+    try:
+        row = get_local_api(connection['port'], '/v1/formal-leads/' + lead_id,
+                            token=connection['token'])['data']
+    except (LaunchError, KeyError, OSError, ValueError):
+        return None
+    return current_formal_website_name(row, enterprise_id)
 
 
 def load_website_admission(path: Path):
@@ -52,7 +63,8 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
         current = owner._current(con)
         return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
 
-    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify)
+    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
+                                   formal_subject=lambda identity: _formal_name(connection, identity))
     listener = _listener(connection)
     subjects = []
     outcomes = []
@@ -64,6 +76,11 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
                 raise
             outcomes.append(error.code)
         else:
+            # The isolated formal site can be evaluated without creating its
+            # database. Do not issue rights until its retention cleanup is hosted.
+            if item.public_company_name is not None:
+                outcomes.append('website_formal_retention_cleanup_required')
+                continue
             subjects.append((item, ' '.join(subject.split())))
     if not subjects:
         return dict(state='blocked', eligible_subjects=0, rejected_sites=len(outcomes),
@@ -72,11 +89,14 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
         return dict(state='review_required', eligible_subjects=len(subjects), rejected_sites=len(outcomes),
                     reasons=sorted(set(outcomes)), requests=0)
     namespace = UUID(operation)
-    details = '\n\n'.join(f'{name}\n身份交叉证据：{item.identity_evidence_url}\n'
-        f'明确访问及字段处理依据：{item.terms_url}\n{item.rights_summary}\n'
-        f'页面：{"、".join(item.pages)}\n字段：{"、".join(FIELD_LABELS[field] for field in item.fields)}\n'
-        f'本机最多留存 {item.retain_days} 天，授权截止 {item.expires_at.isoformat()}。'
-        for item, name in subjects)
+    def review_text(item, name):
+        fields = '、'.join(FIELD_LABELS[field] for field in item.fields)
+        return (f'{name}\n身份交叉证据：{item.identity_evidence_url}\n'
+                f'明确访问及字段处理依据：{item.terms_url}\n{item.rights_summary}\n'
+                f'页面：{"、".join(item.pages)}\n字段：{fields}\n'
+                f'本机最多留存 {item.retain_days} 天，授权截止 {item.expires_at.isoformat()}。')
+
+    details = '\n\n'.join(review_text(item, name) for item, name in subjects)
     if dialog(None, f'请确认以下主体、访问规则、字段用途及留存的适用依据。此次不发送请求。'
               f'后续 Worker 正式访问仍需执行审阅，字段进入复核，不开放 CRM 及导出。\n\n{details}',
               '第三方企业官网 · 集中权利审阅', 0x124) != 6:
@@ -141,7 +161,8 @@ def native_website(directory, connection, action, enterprise_id, dialog, *, oper
         current = owner._current(con)
         return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
 
-    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify)
+    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
+                                   formal_subject=lambda identity: _formal_name(connection, identity))
     if action == 'status':
         scope, _ = access.collection_preview(principal, enterprise_id, worker=worker)
         _listener(connection)
@@ -192,7 +213,8 @@ def native_website_batch(directory, connection, action, dialog, *, operation=Non
         current = owner._current(con)
         return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
 
-    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify)
+    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
+                                   formal_subject=lambda identity: _formal_name(connection, identity))
     listener = _listener(connection)
     eligible = access.collection_cohort(principal, worker=worker)
     if not eligible:

@@ -21,6 +21,7 @@ ADMIT = 'formal_lead_admitted'
 POLICY = 'formal_lead_destination_reviewed'
 FOLLOWUP = 'formal_lead_followup'
 FOLLOWUP_ACTION = 'formal_lead_followup_recorded'
+EXPORT_BLOCKED_REASON = 'export_denied'
 PUBLIC_FIELDS = frozenset({'name', 'registration_id'})
 SEARCH_SCAN_LIMIT = 1000
 FollowUpStage = Literal['new','contacted','qualifying','waiting','closed']
@@ -318,7 +319,7 @@ class FormalLeadService:
             selected = self._grants(con, evidence.dataset_ids, 'crm') if evidence else []
             reason = decision['blocked_reason'] or ('crm_destination_rights_required' if not selected else None)
             if purpose != 'crm':
-                reason = 'export_denied'
+                reason = EXPORT_BLOCKED_REASON
             if reason:
                 return dict(eligible=False,country_code='SG',prefills={},blocked_reason=reason)
             return dict(eligible=True,country_code='SG',enterprise_id=enterprise_id,

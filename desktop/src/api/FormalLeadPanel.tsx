@@ -178,7 +178,7 @@ function FormalFollowupDetails({leadId,onChanged}:{leadId:string;onChanged:()=>v
   </details>;
 }
 
-type Page={items:FormalLeadDto[];next_offset:number|null;total:number|null;partial:boolean};
+type Page={items:FormalLeadDto[];next_offset:number|null;total:number|null;partial:boolean;export_blocked_reason?:'export_denied'};
 export function FormalLeadPanel() {
   const {session}=useConnection();
   const [text,setText]=useState('');
@@ -205,6 +205,7 @@ export function FormalLeadPanel() {
       <button className="btn" type="submit">搜索正式线索</button><button className="btn" type="button" onClick={page.refresh}>刷新</button>
     </form>
     <ErrorNotice error={page.error}/>
+    {page.data?.export_blocked_reason==='export_denied' && <p>正式线索的 CSV 导出尚未获准。</p>}
     {page.loading && <p role="status">正在读取正式线索…</p>}
     {page.data?.partial && <p role="status">搜索、筛选或排序仅覆盖最近 1,000 条正式线索。</p>}
     {page.data?.items.length===0 && <p>当前没有符合条件的正式线索。</p>}

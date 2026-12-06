@@ -259,7 +259,7 @@ def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,all
         return principal
     def ok(request,data):
         envelope = dict(api_version='lead-http.v1',request_id=key(),data=data)
-        return JSONResponse(envelope) if request.url.path.endswith('/followups') else envelope
+        return JSONResponse(envelope,headers={'Cache-Control':'no-store'})
     install(app,require=require,ok=ok,service=formal,allow_admission=allow_admission)
     client=TestClient(app)
     path=f'/v1/formal-leads/{entity}'
@@ -272,14 +272,21 @@ def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,all
     response=client.post(path+'/admit',headers=headers,json={'confirmed':True})
     assert response.status_code==(201 if allow_admission else 403)
     if allow_admission:
+        assert response.headers['X-Operation-Id']==operation
         assert client.get('/v1/formal-leads/operations/'+operation,headers=headers).json()['data']==response.json()['data']
     else:
         response_id=admit(formal,employee,entity)['id']
     lead_id=response.json()['data']['id'] if allow_admission else response_id
+    detail=client.get(f'/v1/formal-leads/{lead_id}',headers=headers)
+    assert detail.headers['ETag']=='"'+detail.json()['data']['revision']+'"'
+    assert detail.headers['Cache-Control']=='no-store'
+    summary=client.get('/v1/formal-leads',headers=headers).json()['data']
+    assert summary['export_blocked_reason']=='export_denied'
+    assert formal.projection(lead_id,employee,purpose='csv')['prefills']=={}
     followups=f'/v1/formal-leads/{lead_id}/followups'
     page=client.get(followups,headers=headers)
     assert page.status_code==200
-    payload=dict(stage='contacted',priority='high',outcome='contact_made',next_followup_on=None)
+    payload=dict(stage='qualifying',priority='high',outcome='internal_review',next_followup_on='2026-12-02')
     follow_key=key()
     follow_headers={'If-Match':page.headers['ETag'],'Idempotency-Key':follow_key,'x-test-actor':'fixture-owner'}
     assert client.post(followups,headers={'x-test-actor':'fixture-owner'},json=payload).status_code==(428 if allow_admission else 403)
@@ -288,4 +295,20 @@ def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,all
     assert result.status_code==(201 if allow_admission else 403)
     if allow_admission:
         assert result.headers['X-Operation-Id']==follow_key
-        assert client.get('/v1/formal-leads/followup-operations/'+follow_key,headers=follow_headers).json()['data']==result.json()['data']
+        receipt=result.json()['data']
+        assert client.get('/v1/formal-leads/followup-operations/'+follow_key,headers=follow_headers).json()['data']==receipt
+        assert client.post(followups,headers=follow_headers,json=payload).json()['data']==receipt
+        assert client.post(followups,headers=follow_headers,json=dict(payload,priority='low')).json()['error']=='operation_conflict'
+        next_headers=follow_headers | {'Idempotency-Key':key()}
+        assert client.post(followups,headers=next_headers,json=payload).json()['error']=='revision_conflict'
+        interim=client.get(followups,headers=headers)
+        assert interim.headers['ETag']!=page.headers['ETag']
+        assert len(interim.json()['data']['items'])==1
+        next_headers['If-Match']=interim.headers['ETag']
+        second=dict(payload,stage='new',priority='normal',next_followup_on=None)
+        assert client.post(followups,headers=next_headers,json=second).status_code==201
+        latest=client.get(followups,headers=headers,params={'limit':1}).json()['data']
+        previous=client.get(followups,headers=headers,params={'limit':1,'offset':latest['next_offset']}).json()['data']
+        assert latest['next_offset']==1 and latest['items'][0]['stage']=='new'
+        assert previous['next_offset'] is None and previous['items'][0]['next_followup_on']=='2026-12-02'
+        assert previous['items'][0]['priority']=='high' and previous['items'][0]['outcome']=='internal_review'

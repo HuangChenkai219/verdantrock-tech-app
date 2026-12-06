@@ -5,11 +5,11 @@
 2. [项目总基线](VERDANTROCK_PROJECT_MASTER_PLAN.md)；
 3. [架构基线](docs/architecture/ARCHITECTURE_BASELINE.md)及相关 Accepted ADR；
 4. [正式验收索引](docs/acceptance/INDEX.md)（必要时核对 catalog.json）；
-5. `docs/coverage/features.json`及当前生成的[功能矩阵](docs/acceptance/platform/generated/FEATURE_MATRIX.md)；
+5. [全软件功能总台账](docs/coverage/FEATURE_REGISTER.md)、唯一功能登记源 `docs/coverage/features.json`及当前生成的[功能矩阵](docs/acceptance/platform/generated/FEATURE_MATRIX.md)；
 6. 当前任务/模块对应的原始验收报告、限制和证据；
 7. 相关源码、API、数据库契约及测试。
 
-跨账号接管时，先依照[开发交接](docs/HANDOVER.md)核对当前任务、Git、实际运行状态和最新验收，再按本读取顺序进入对应模块。
+跨账号接管时，先依照[开发交接](docs/HANDOVER.md)核对当前任务、Git、实际运行状态和最新验收。读取全软件功能总台账，选定受影响的现有功能 ID，再按本读取顺序进入对应模块。
 
 总基线是项目导航及状态摘要，不能覆盖原始验收证据或 Accepted ADR；与最新正式验收冲突时，以原始证据及其适用范围为准，并注明依据更新总基线。证据缺失时保持 UNKNOWN/待核实，不推断通过。先核对已有能力，禁止重复实现。仅凭总基线不得执行真实网络请求、Owner/DPAPI/Host 操作或生产写入，仍须对应有效授权。
 
@@ -17,11 +17,13 @@
 
 # 功能覆盖与持续同步约定
 
+开发开始前从[全软件功能总台账](docs/coverage/FEATURE_REGISTER.md)核对范围、现有功能 ID 和验收缺口。正式任务结束及阶段检查点时，只更新唯一登记源中受影响的功能状态、证据、阻塞及适用范围，确有独立需求时新增 ID。通过现有功能覆盖命令重生成总台账、统计和审计矩阵，核对链接及状态一致性。历史功能取消或替换须保留依据。适用场景的验收才计入完成率，隔离证据只支持其原始范围。
+
 ## 产品介绍维护
 
 根目录 [README.md](README.md) 面向首次了解软件的读者，介绍绿磐科技内部使用场景、各模块的实际能力和当前可用范围。完成重要产品功能后同步更新受影响章节，以实际业务运行及验收证据区分已可用、部分可用和暂未开放。全球设计范围与已验证地区分别说明。历史阶段、开发与构建说明、工程诊断和验收记录维护在现有项目文档。使用截图前核对展示权限，去除客户、员工、内部业务数据、凭据和本机路径，仅引用现有文档素材目录内适合公开的版本。
 
-所有正式任务结束前，遵循 [统一验收报告规范](docs/acceptance/README.md)，自动按任务系列优先、业务模块其次选择已有分类，在 `docs/acceptance/<分类>/{TASK_ID}_ACCEPTANCE_REPORT.md` 保存唯一正式正文，并更新 [统一索引](docs/acceptance/INDEX.md)。用 `./.venv/Scripts/python.exe -B tools/doc_archive/archive.py path TASK_ID --module MODULE` 确认路径，维护catalog.json后运行同一工具的index命令。聊天不能替代报告；PASS、FAIL、BLOCKED、NOT RUN如实记录，保留首次失败及独立复测。Git 检查点按本文件的阶段版本管理规则执行。DOC-ARCHIVE-01负责人已精确批准136份历史报告单份迁移，旧路径／SHA通过 `docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json` 与 `tools/doc_archive/relocate.py verify` 只读核验；旧保护基线不改，不把文档迁移证明用于业务、数据库或身份授权。负责人追加要求所有项目MD验收报告（含完整历史MD快照）只能在docs/acceptance内，当前总迁移138份；覆盖检查已加check-location硬门禁，目录外正式报告即失败。负责人进一步要求任务报告及配套MD（TASK/M/D实施、测试、审计、计划等）也集中，已追加迁移174份，总计312份旧文件位置；49份README/指令/许可证/现用契约规范不是任务报告，原位保留，见归档计划。feature_coverage只把动态MD输出到acceptance/platform/generated，CSV/JSON源位置不变；共同门禁同时执行task_documents.py check。以后不创建永久重复正文；未获准迁移的受保护报告暂由索引指原件，不强行移动。
+所有正式任务结束前，遵循 [统一验收报告规范](docs/acceptance/README.md)，自动按任务系列优先、业务模块其次选择已有分类，在 `docs/acceptance/<分类>/{TASK_ID}_ACCEPTANCE_REPORT.md` 保存唯一正式正文，并更新 [统一索引](docs/acceptance/INDEX.md)。用 `./.venv/Scripts/python.exe -B tools/doc_archive/archive.py path TASK_ID --module MODULE` 确认路径，维护catalog.json后运行同一工具的index命令。聊天不能替代报告；PASS、FAIL、BLOCKED、NOT RUN如实记录，保留首次失败及独立复测。Git 检查点按本文件的阶段版本管理规则执行。DOC-ARCHIVE-01负责人已精确批准136份历史报告单份迁移，旧路径／SHA通过 `docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json` 与 `tools/doc_archive/relocate.py verify` 只读核验；旧保护基线不改，不把文档迁移证明用于业务、数据库或身份授权。负责人追加要求所有项目MD验收报告（含完整历史MD快照）只能在docs/acceptance内，当前总迁移138份；覆盖检查已加check-location硬门禁，目录外正式报告即失败。负责人进一步要求任务报告及配套MD（TASK/M/D实施、测试、审计、计划等）也集中，已追加迁移174份，总计312份旧文件位置；49份README/指令/许可证/现用契约规范不是任务报告，原位保留，见归档计划。审计矩阵的动态MD仍输出到acceptance/platform/generated，产品总台账生成到docs/coverage，CSV/JSON位置不变；共同门禁同时执行task_documents.py check。以后不创建永久重复正文；未获准迁移的受保护报告暂由索引指原件，不强行移动。
 
 遵循 [单人开发与 Windows 运行政策](docs/development/WINDOWS_DEVELOPMENT_POLICY.md)。双击统一启动器进入 `DEV_LOCAL_NORMAL`，`safe-start` 用于安全诊断，`worker-enabled` 用于隔离合成测试。使用同一个受绑定的本机 Owner，Mock 身份限合成环境。
 

@@ -34,4 +34,5 @@
 | DATA-EVOLUTION 共享存储演进、最小缓存与跨模块数据接口 | PostgreSQL迁移/独立模块接口与事件演进尚未实施；并非当前Windows开发前置；物理部署仍Undecided，不授权迁移或部署。 | 系统设置未来维护入口 架构能力无需为每个内部函数加按钮 | P3 / 架构演进按需独立批准 |
 | EXPORT-CLEANUP 孤立临时导出文件受限清理 | 现有导出会删除正常临时文件；Windows崩溃遗留文件没有后台清扫机制，不能通过清理授权/账本替代。 | 无员工业务页面 受控管理员维护/开发运维，无通用文件权限 | P2 / 开发运维加固；正式发行前评估 |
 | LEAD-FUSION 地图、登记及官网融合 | 已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。 | /leads/map /leads/map | P1 / OSS-01.5.5 |
-| LEAD-FORMAL-ADMISSION 正式销售线索准入 | R16 真实线索筛选、排序、跟进版本和原生表单已核对。非空跟进历史、原生写入、自动准入及获准导出待验。 | /leads/database?scope=formal /leads/database?scope=formal | P1 / OSS-01.5.5 |
+| LEAD-FORMAL-ADMISSION 正式销售线索准入 | 已验收一个真实主体的人工准入与原 CRM 关联。自动准入和合法业务字段导出待完成。跟进另见 LEAD-FOLLOWUP。 | /leads/database?scope=formal /leads/database?scope=formal | P1 / OSS-01.5.5 |
+| COLLECT-JOINT-SCHEDULE 多来源联合定时采集 | 先合并各来源的有限期执行、停启和跨日恢复，再验收联合实跑。 |   | P1 / OSS-01.5.5-LIVE |

@@ -260,6 +260,93 @@ def test_reviewed_admission_is_audited_and_does_not_create_execution_authority(p
         assert con.execute('SELECT count(*) FROM objects WHERE kind=?', (RIGHTS,)).fetchone()[0] == 1
 
 
+def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity(projection_review, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
+    from verdantrock_leads.enrichment.http import SafeWebsiteClient
+    from verdantrock_leads.lead_collection.bridges import session_at
+    from verdantrock_leads.worker.contracts import WorkerError
+    from verdantrock_leads.worker.runtime import Worker
+    from verdantrock_leads.worker.service import WorkerService
+    from verdantrock_leads.worker.sg_website import stage_website
+
+    management, access, principal, _, clock = projection_review
+    enterprise_id = str(uuid4())
+    public_name = 'Independent Synthetic Company Pte Ltd'
+    formal_names = {enterprise_id: public_name}
+    access.formal_subject = formal_names.get
+    proposal = WebsiteAdmissionProposal(enterprise_id=enterprise_id, pages=('https://permitted.test/',),
+        identity_evidence_url='https://directory.test/registrant', public_company_name=public_name,
+        terms_url='https://permitted.test/terms', rights_summary='Explicit permission for a bounded local website review.',
+        fields=('website',), retain_days=15, expires_at=clock[0] + timedelta(days=20))
+    worker = WorkerService.create(management.path.parent / 'worker.sqlite3', clock=access.clock)
+    assert access.admission_subject(principal, proposal) == public_name
+    assert not access.formal_database.exists()
+    with pytest.raises(ApiError, match='website_projection_scope'):
+        access.admission_subject(principal, proposal.model_copy(update={'public_company_name': 'Different Company Pte Ltd'}))
+    with monkeypatch.context() as workspace:
+        workspace.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+        import dev_sg_website_review as native
+
+        owner = SimpleNamespace(service=management, require_existing=access.verify_owner)
+        workspace.setattr(native, '_targets', lambda *_, **__: (owner, None, None, worker))
+        workspace.setattr(native, 'WebsiteEvidenceAccess', lambda *_, **__: access)
+        workspace.setattr(native, '_listener', lambda _: (1, 1.0, 'DEV_LOCAL_NORMAL'))
+        result = native.native_website_admission(management.path.parent, {'port': 1}, 'review', (proposal,),
+            lambda *_: pytest.fail('physical retention unavailable'), operation=str(uuid4()))
+    assert result == dict(state='blocked', eligible_subjects=0, rejected_sites=1,
+                          reasons=['website_formal_retention_cleanup_required'], requests=0)
+    assert not access.formal_database.exists()
+    with monkeypatch.context() as unavailable:
+        def interrupt_schema(*_):
+            raise OSError('isolated init interruption')
+
+        unavailable.setattr(Base.metadata, 'create_all', interrupt_schema)
+        with pytest.raises(ApiError, match='website_projection_scope'):
+            access.admit_reviewed_site(principal, str(uuid4()), proposal, worker=worker)
+    assert not access.formal_database.exists()
+    access.admit_reviewed_site(principal, str(uuid4()), proposal, worker=worker)
+    with session_at(access.database) as session:
+        assert session.get(Company, enterprise_id) is None
+    with session_at(access.formal_database) as session:
+        assert session.get(Company, enterprise_id).company_name == public_name
+    assert worker.history() == []
+
+    scope, _ = access.collection_preview(principal, enterprise_id, worker=worker)
+    operation = str(uuid4())
+    decision = access.review_collection(principal, operation, scope, worker=worker)
+    assert decision['evidence_database'] == str(access.formal_database)
+    assert access.collection_receipt(principal, enterprise_id, operation, worker=worker) == decision
+    calls = []
+
+    def fake_socket(url, _config):
+        calls.append(url)
+        clock[0] += timedelta(seconds=2)
+        if url.endswith('/robots.txt'):
+            return 200, 'text/plain', b'User-agent: *\nAllow: /'
+        return 200, 'text/html', f'<title>{public_name}</title>'.encode()
+
+    monkeypatch.setattr(SafeWebsiteClient, '_pinned_https', staticmethod(fake_socket))
+    monkeypatch.setattr('verdantrock_leads.enrichment.http.time.sleep', lambda _: None)
+    executor = Worker(worker)
+    assert executor.run_once(execution_id=stage_website(worker, access, decision))
+    assert calls == list(scope.request_urls)
+    monkeypatch.setattr('verdantrock_leads.enrichment.evidence.utcnow', access.clock)
+    with session_at(access.formal_database, write=True) as session:
+        [field] = session.scalars(select(FieldEvidence).where(FieldEvidence.company_id == enterprise_id)).all()
+        assert field.verification_status == 'pending'
+        EvidenceManager(session).decide(field.evidence_id, 'accept', 'isolated-reviewer', 'Corroborated scoped website')
+    assert [fact.field_value for fact in access.project(enterprise_id)] == ['https://permitted.test/']
+    formal_names.clear()
+    assert access.project(enterprise_id) == []
+    with pytest.raises(ApiError, match='website_collection_rights_required'):
+        access.collection_preview(principal, enterprise_id, worker=worker)
+    with pytest.raises(WorkerError, match='source_rights'):
+        access.verify_collection(decision, worker=worker)
+
+
 def test_fusion_website_authority_checks_exact_evidence_page_and_receipt(projection_review):
     management, access, principal, scope, _ = projection_review
     unapproved_page = scope.model_copy(update={'pages': scope.pages[:1]})

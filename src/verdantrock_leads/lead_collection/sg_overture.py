@@ -334,6 +334,11 @@ def _collect(reader, boundary, asset, limits, config, permission, *, columns=COL
                 daily_requests_limit=campaign.approval.maximum_requests_per_day,
                 run_duration_limit_seconds=int((campaign.approval.valid_until-campaign.approval.valid_from).total_seconds()),
                 run_output_limit=limits.max_records, run_decode_bytes_limit=limits.max_decoded_bytes))
+        batch_group = getattr(campaign, 'batch_group_index', None)
+        if batch_group is not None:
+            if not indexes or indexes[0] != batch_group:
+                raise TrialError('asset_changed')
+            indexes = [batch_group]
         statistics['completed_groups'] = []
     for index in indexes:
         group = reader.metadata.row_group(index)

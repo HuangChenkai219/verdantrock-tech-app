@@ -6,7 +6,7 @@ from fastapi import Depends, Query, Request, Response
 from pydantic import ValidationError
 
 from ..b2b_sources.models import SafeModel
-from ..lead_collection.formal_leads import FollowUpCommand, FollowUpPriority, FollowUpSort, FollowUpStage
+from ..lead_collection.formal_leads import EXPORT_BLOCKED_REASON, FollowUpCommand, FollowUpPriority, FollowUpSort, FollowUpStage
 from .auth import ApiError
 from .contracts import Envelope
 from .preconditions import operation_preconditions
@@ -26,12 +26,25 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
             raise ApiError('formal_lead_authority_unavailable', 503)
         return service
 
+    def versioned(request, response, data):
+        result = ok(request,data)
+        (result if isinstance(result,Response) else response).headers['ETag'] = '"' + data['revision'] + '"'
+        return result
+
+    def committed(request, response, receipt):
+        result = ok(request,receipt)
+        actual = result if isinstance(result,Response) else response
+        actual.headers['X-Operation-Id'] = receipt['operation_id']
+        actual.status_code = 201
+        return result
+
     @app.get('/v1/formal-leads', response_model=Envelope[dict])
     def formal_leads(request: Request, text: str = Query('', max_length=300),
                      stage: FollowUpStage | None = None, priority: FollowUpPriority | None = None,
                      sort: FollowUpSort = 'newest',
                      offset: int = Query(0, ge=0, le=10000), limit: int = Query(50, ge=1, le=100), principal=read):
-        return ok(request,binding().list(principal,text=text,stage=stage,priority=priority,sort=sort,offset=offset,limit=limit))
+        page = binding().list(principal,text=text,stage=stage,priority=priority,sort=sort,offset=offset,limit=limit)
+        return ok(request,dict(page,export_blocked_reason=EXPORT_BLOCKED_REASON))
 
     @app.get('/v1/formal-leads/destinations', response_model=Envelope[dict])
     def destination_status(request: Request, principal=write):
@@ -51,9 +64,7 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
     def formal_followups(id: UUID, request: Request, response: Response,
                          offset: int = Query(0, ge=0, le=10000), limit: int = Query(30, ge=1, le=100), principal=write):
         history = binding().followups(principal,str(id),offset=offset,limit=limit)
-        result = ok(request,dict(history,writable=allow_admission))
-        (result if isinstance(result,Response) else response).headers['ETag'] = '"' + history['revision'] + '"'
-        return result
+        return versioned(request,response,dict(history,writable=allow_admission))
 
     @app.post('/v1/formal-leads/{id}/followups', status_code=201, response_model=Envelope[dict],
               openapi_extra={'requestBody': {'content': {'application/json': {'schema': FollowUpCommand.model_json_schema()}}}})
@@ -66,23 +77,17 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
             raise ApiError('formal_followup_write_disabled',403)
         operation,revision = operation_preconditions(request,revision_pattern=r'[a-f0-9]{64}')
         receipt = binding().follow_up(principal,str(id),operation,revision,command)
-        result = ok(request,receipt)
-        actual = result if isinstance(result,Response) else response
-        actual.headers['X-Operation-Id'] = operation
-        actual.status_code = 201
-        return result
+        return committed(request,response,receipt)
 
     @app.get('/v1/formal-leads/{enterprise_id}/admission', response_model=Envelope[dict])
     def formal_admission_preview(enterprise_id: UUID, request: Request, response: Response, principal=read):
         preview = binding().preview(principal,str(enterprise_id))
-        response.headers['ETag'] = '"' + preview['revision'] + '"'
-        return ok(request,preview)
+        return versioned(request,response,preview)
 
     @app.get('/v1/formal-leads/{id}', response_model=Envelope[dict])
     def formal_lead(id: UUID, request: Request, response: Response, principal=read):
         row = binding().get(principal,str(id))
-        response.headers['ETag'] = '"' + row['revision'] + '"'
-        return ok(request,row)
+        return versioned(request,response,row)
 
     @app.post('/v1/formal-leads/{enterprise_id}/admit', status_code=201, response_model=Envelope[dict])
     def formal_admit(enterprise_id: UUID, body: FormalAdmissionCommand, request: Request, response: Response, principal=write):
@@ -98,5 +103,4 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
         if not re.fullmatch(r'"[a-f0-9]{64}"',revision):
             raise ApiError('invalid_input',422)
         receipt = binding().admit(principal,str(enterprise_id),operation,revision[1:-1],confirmed=body.confirmed)
-        response.headers['X-Operation-Id'] = operation
-        return ok(request,receipt)
+        return committed(request,response,receipt)

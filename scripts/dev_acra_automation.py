@@ -332,6 +332,7 @@ def native_wide_background(directory, connection, operation, enable, dialog):
 def window_scheduler(directory, connection, launch_window, *, ready=None):
     """Use the existing launcher lifetime and exact-ID Worker, leaving SAFE_START opt-out intact."""
     from dev_acra_wide_review import wide_campaign_tick
+    from dev_sg_overture_batch import BATCH_LANE_LOCK, batch_tick
 
     stop=Event()
     executable=artifact_path(check_artifact())
@@ -366,8 +367,21 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
             if ready is not None:
                 ready.clear()
 
+    def overture_lane():
+        try:
+            with workspaces.file_lock(directory/BATCH_LANE_LOCK):
+                while not stop.wait(5):
+                    try:
+                        batch_tick(directory,validate_local(directory),allow_dispatch=window_open)
+                    except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError,sqlite3.Error):
+                        continue
+        except (workspaces.WorkspaceError,OSError):
+            return
+
     scheduler=Thread(target=run,name='acra-standing-scheduler')
+    overture=Thread(target=overture_lane,name='overture-source-work')
     scheduler.start()
+    overture.start()
     try:
         result=launch_window()
         while not stop.wait(1):
@@ -383,3 +397,4 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
     finally:
         stop.set()
         scheduler.join()
+        overture.join()

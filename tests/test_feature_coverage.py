@@ -7,6 +7,36 @@ spec=importlib.util.spec_from_file_location('feature_coverage',Path(__file__).pa
 coverage=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(coverage)
 
+
+def test_product_register_requires_scoped_acceptance_and_preserves_reference_ids():
+    catalog, _ = fixture()
+    feature = catalog['features'][0]
+    feature['module'] = '线索查询'
+    report = 'docs/acceptance/d-series/D1_4A_ACCEPTANCE.md'
+    feature['requirements'].append(report)
+    catalog['product_register'] = {'schema_version': 1, 'reviewed_on': '2026-12-07'}
+    assert coverage.product_state(feature) == 'IMPLEMENTED'
+    feature['product'] = {'acceptance': {'scope': 'Windows 隔离读取', 'report': report,
+                                         'path': 'proof.json', 'pointer': '/checks/read'}}
+    assert coverage.validate_register(catalog) == []
+    assert coverage.product_state(feature) == 'COMPLETED'
+    feature['product']['acceptance']['pointer'] = '/checks/other-feature'
+    assert 'matching native assertion' in coverage.validate_register(catalog)[0]
+    feature['product'] = {'reference_reason': '旧模板，当前需求另行登记。'}
+    view = coverage.render_register(catalog)
+    assert '计划功能 **0 项**' in view and '`LEAD-READ`' in view
+
+
+def test_product_status_distinguishes_partial_planning_and_blockers():
+    feature = {'backend_status': 'missing', 'ui_status': 'mock', 'wiring': 'not_wired'}
+    assert coverage.product_state(feature) == 'PLANNED'
+    feature['backend_status'] = 'implemented'
+    assert coverage.product_state(feature) == 'PARTIAL'
+    feature['product'] = {'blocker': '来源权限不足'}
+    assert coverage.product_state(feature) == 'BLOCKED'
+    feature['product'] = {'verification_gap': '当前运行证据不足'}
+    assert coverage.product_state(feature) == 'UNKNOWN'
+
 def fixture():
     feature={'id':'LEAD-READ','backend_status':'implemented','ui_status':'wired','wiring':'wired',
              'production':'not_authorized','e2e':'historical_native','evidence':[{'path':'proof.json','pointer':'/checks/read','value':True}],

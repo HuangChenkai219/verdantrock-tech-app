@@ -77,11 +77,13 @@ class RangeDecision(SafeModel):
     commit_complete_groups: Literal[True] | None = None
     transport_policy: Literal['overture_resume_transport_v1'] | None = None
     sealed_plan: OvertureSealedPlan | None = None
+    batch_group_index: int | None = Field(default=None, ge=0)
 
     def review_payload(self):
         # Earlier decisions retain their exact signed payload and scope hash.
         exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection',
-                                       'resume_execution_id', 'commit_complete_groups','transport_policy','sealed_plan')
+                                       'resume_execution_id', 'commit_complete_groups','transport_policy','sealed_plan',
+                                       'batch_group_index')
                    if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
 
@@ -103,6 +105,11 @@ class NativeRangeApproval:
         if decision.scope.synthetic or decision.target.parent != self.owner.directory:
             raise WorkerError('authorization_scope')
         with self.owner.service.connect() as con:
+            if decision.batch_group_index is not None:
+                from .overture_batch import verify_dispatch
+
+                verify_dispatch(self.owner, self.connection, con, decision)
+                return
             value, actor = _verified_decision(con, self.owner.service, DECISION_KIND, str(decision.operation_id), DECISION_ACTION)
             employee = self.owner._current(con)
             if (not employee or employee['id'] != actor or actor != str(decision.owner_id)
@@ -115,8 +122,15 @@ class NativeRangeApproval:
         from .collection_live import _verified_decision
 
         with self.owner.service.connect() as con:
-            value, actor = _verified_decision(con,self.owner.service,DECISION_KIND,
-                                            authorization_id.removeprefix(PREFIX),DECISION_ACTION)
+            operation = authorization_id.removeprefix(PREFIX)
+            try:
+                value, actor = _verified_decision(con,self.owner.service,DECISION_KIND,operation,DECISION_ACTION)
+            except WorkerError as error:
+                if error.code != 'authorization_missing':
+                    raise
+                from .overture_batch import previous_dispatch
+
+                value, actor = previous_dispatch(con, self.owner.service, operation)
         decision = RangeDecision.model_validate(value['execution'])
         if decision.scope.synthetic or str(decision.owner_id) != actor:
             raise WorkerError('authorization_scope')
@@ -160,6 +174,8 @@ class OvertureRangeProvider:
                     or len(set(decision.sealed_plan.blocked_ranges)) != len(decision.sealed_plan.blocked_ranges)
                     or any(not 4 <= start < end < self.scope.expected_size
                            for start,end in decision.sealed_plan.blocked_ranges))
+                or decision.batch_group_index is not None and (
+                    decision.sealed_plan is None or decision.batch_group_index not in decision.sealed_plan.row_groups)
                 or not 1024 <= decision.max_range_bytes <= min(decision.limits.max_bytes, 8*1024**2)
                 or decision.places_limits.max_records != decision.limits.max_records
                 or self.scope.synthetic != (fixture_transport is not None)
@@ -264,10 +280,15 @@ def stage_range_review(service, app, decision, verify_decision, *, fixture_trans
         if service.collection_only or service._governed(con):
             raise WorkerError('real_network_disabled')
         service._emergency_gate(con, 'overture')
-        if con.execute('''SELECT 1 FROM worker_runs WHERE substr(authorization_id,1,?)=?
+        existing = con.execute('''SELECT * FROM worker_runs WHERE substr(authorization_id,1,?)=?
                        AND (id=? OR status IN ('queued','running','needs_reconciliation') OR external_pending=1)''',
-                       (len(PREFIX),PREFIX,adapter.execution)).fetchone():
-            raise WorkerError('unsafe_resume')
+                       (len(PREFIX),PREFIX,adapter.execution)).fetchall()
+        if existing:
+            if (len(existing) != 1 or decision.batch_group_index is None
+                    or not _untouched_batch_dispatch(con, existing[0], adapter)):
+                raise WorkerError('unsafe_resume')
+            service.provider_registry = OvertureRangeRegistry(adapter)
+            return adapter.execution
         service._insert_plan(con,adapter.spec,False,identity=adapter.plan)
         con.execute('INSERT INTO worker_authorizations(id,grant_json) VALUES(?,?)',
                     (adapter.grant.authorization_id,adapter.grant.model_dump_json()))
@@ -278,6 +299,37 @@ def stage_range_review(service, app, decision, verify_decision, *, fixture_trans
         service._event(con,adapter.execution,'queued')
     service.provider_registry = OvertureRangeRegistry(adapter)
     return adapter.execution
+
+
+def _untouched_batch_dispatch(con, row, adapter):
+    if (row['id'] != adapter.execution or row['plan_id'] != adapter.plan or row['trigger_kind'] != 'manual'
+            or row['status'] != 'queued' or row['authorization_id'] != adapter.grant.authorization_id
+            or row['scope_hash'] != task_hash(adapter.spec) or row['external_pending']
+            or row['lease_token'] or row['cancel_requested'] or row['pause_requested']
+            or con.execute('SELECT 1 FROM provider_usage WHERE run_id=?',(adapter.execution,)).fetchone()):
+        return False
+    grant = con.execute('SELECT grant_json FROM worker_authorizations WHERE id=?',
+                        (adapter.grant.authorization_id,)).fetchone()
+    return (grant is not None and TaskSpec.model_validate_json(row['spec_json']) == adapter.spec
+            and OvertureRangeAuthorization.model_validate_json(grant[0]) == adapter.grant)
+
+
+def recover_batch_dispatch(service, operation, *, expire_queued):
+    """Fence one stopped child. Durable request reservations are retained."""
+    identity = stable_id(PREFIX,service.authority_id,str(operation),'execution')
+    with service.store.queue_write('recover') as con:
+        row = con.execute('SELECT * FROM worker_runs WHERE id=?',(identity,)).fetchone()
+        if row is None or row['authorization_id']!=PREFIX+str(operation):
+            return
+        if row['status']=='queued' and expire_queued and not row['external_pending']:
+            service._terminal(con,row,'cancelled','authorization_expired',verified_real=True)
+        elif row['status']=='running' and (row['lease_until'] or 0)<=service.clock().timestamp():
+            pending = row['external_pending'] or con.execute(
+                "SELECT 1 FROM provider_usage WHERE run_id=? AND status='reserved'",(identity,)).fetchone()
+            if pending:
+                service._terminal(con,row,'needs_reconciliation','unsafe_resume',verified_real=True)
+            else:
+                service._terminal(con,row,'failed','task_timeout',verified_real=True)
 
 
 class WorkerRangeCampaign:
@@ -297,6 +349,7 @@ class WorkerRangeCampaign:
         self.group_budgeting = adapter.decision.limits.profile != 'sg_overture_range_v1'
         self.commit_complete_groups = adapter.decision.commit_complete_groups
         self.transport_policy = adapter.decision.transport_policy
+        self.batch_group_index = adapter.decision.batch_group_index
         self.blocked_ranges = frozenset(adapter.decision.sealed_plan.blocked_ranges if adapter.decision.sealed_plan else ())
         self.completed_group_prefix = []
         self.expected_footer_sha256 = None

@@ -141,6 +141,94 @@ def test_normal_workbench_summary_uses_owner_scope_and_reports_unavailable_metri
         assert client.post(endpoint, headers=headers).status_code == 403
 
 
+def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, monkeypatch):
+    from fastapi.testclient import TestClient
+    import dev_safe_start
+    from verdantrock_crm.repository import CrmRepository
+    from verdantrock_leads.api.auth import Principal
+    from verdantrock_leads.lead_collection.contracts import stable_id
+    from verdantrock_leads.lead_collection.formal_leads import DestinationReview
+    from verdantrock_leads.worker.service import WorkerService
+
+    directory, management, employees, _ = workspace
+    owner = dev_owner(monkeypatch)(directory)
+    config = ws.read_json(directory / 'desktop-connection.json')
+    config.update(owner.session(config))
+    worker = WorkerService.create(directory / 'worker.sqlite3')
+    CrmRepository.create(directory / 'crm.sqlite3', isolated_root=directory)
+    rights = _bound_review_registry(directory, management, worker.authority_id)
+    actor = Principal(employee_id=employees['admin'], role='admin', countries=['SG'])
+    uen, dataset = '202600001A', 'd_c0650f23e94c42e7a20921f4c5b75c24'
+    enterprise = stable_id('registered_entity', 'SG-ACRA', uen)
+    fixture = dict(enterprise_id=enterprise, country_code='SG', uen=uen, name='Isolated Fixture Enterprise',
+                   dataset_ids=[dataset], source_revision='test-fixture', synthetic=True, identity_confirmed=True,
+                   commercial_relevance=True, identity_conflict=False)
+    install = dev_safe_start.install_formal_leads
+
+    def install_fixture(app, *, service, **kwargs):
+        assert service.management.path == directory / 'management.sqlite3'
+        service.synthetic = True
+        service.source = lambda identity: fixture if identity == enterprise else None
+        service.source_many = lambda identities: {enterprise: fixture} if enterprise in identities else {}
+        if kwargs['allow_admission']:
+            service.review_destination(actor, str(uuid4()), DestinationReview(
+                dataset_id=dataset, review_reference='isolated fixture rights',
+                expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+                lead_fields=['name', 'registration_id'], crm_fields=['name', 'registration_id']))
+        install(app, service=service, **kwargs)
+
+    monkeypatch.setattr(dev_safe_start, 'install_formal_leads', install_fixture)
+    stores = {'rights_registry': rights}
+    auth = {'Authorization': 'Bearer ' + config['token']}
+
+    def versioned(revision):
+        return auth | {'If-Match': revision, 'Idempotency-Key': str(uuid4())}
+
+    app = dev_safe_start.create_safe_api(directory, config, candidate_stores=stores, operational=True)
+    with TestClient(app) as client:
+        admission = f'/v1/formal-leads/{enterprise}/admission'
+        etag = client.get(admission, headers=auth).headers['ETag']
+        admitted = client.post(f'/v1/formal-leads/{enterprise}/admit', headers=versioned(etag),
+                               json={'confirmed': True})
+        assert admitted.status_code == 201
+        lead = admitted.json()['data']['id']
+        followups = f'/v1/formal-leads/{lead}/followups'
+        revision = client.get(followups, headers=auth).headers['ETag']
+        note = {'stage': 'qualifying', 'priority': 'high', 'outcome': 'internal_review',
+                'next_followup_on': (datetime.now(timezone.utc).date() + timedelta(days=2)).isoformat()}
+        saved = client.post(followups, headers=versioned(revision), json=note)
+        assert saved.status_code == 201
+        link = client.post('/v1/crm/lead-links', headers=versioned('"0"'),
+                           json={'lead_id': lead, 'confirmed': True, 'reason': 'Isolated fixture association'})
+        assert link.is_success
+        link = link.json()['data']
+        customer = link['value']['customer_id']
+        path = f"/v1/crm/lead-links/{link['id']}/unlink"
+        payload = {'reason': 'Isolated fixture relationship correction'}
+        headers = versioned('"' + link['revision'] + '"')
+        bad_actor = headers | {'Authorization': 'Bearer WRONG_ISOLATED_OWNER'}
+        assert client.post(path, headers=bad_actor, json=payload).status_code == 401
+        stale = client.post(path, headers=versioned('"0"'), json=payload)
+        assert stale.status_code == 409 and stale.json()['error']['code'] == 'revision_conflict'
+        undo = client.post(path, headers=headers, json=payload)
+        assert undo.status_code == 200
+        receipt = undo.json()['data']
+        assert receipt['id'] == link['id'] and receipt['value']['active'] is False
+        assert client.post(path, headers=headers, json=payload).json()['data'] == receipt
+        history = client.get('/v1/crm/lead-links', params={'lead_id': lead}, headers=auth).json()['data']
+        assert len(history['items']) == 1 and not history['items'][0]['value']['active']
+        assert client.get(f'/v1/crm/customers/{customer}', headers=auth).status_code == 200
+        assert client.get(f'/v1/formal-leads/{lead}', headers=auth).json()['data']['state'] == 'prospect'
+        retained = client.get(followups, headers=auth).json()['data']['items']
+        assert len(retained) == 1 and retained[0]['id'] == saved.json()['data']['id']
+        assert retained[0]['outcome'] == 'internal_review'
+
+    safe_app = dev_safe_start.create_safe_api(directory, config, candidate_stores=stores)
+    with TestClient(safe_app) as client:
+        blocked = client.post(path, headers=headers, json=payload)
+        assert blocked.status_code == 403 and blocked.json()['error']['code'] == 'dev_local_safe_start_read_only'
+
+
 def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeypatch):
     import socket
     from verdantrock_leads.worker.service import WorkerService
@@ -167,8 +255,8 @@ def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeyp
     def no_worker(*args, **kwargs):
         pytest.fail('safe start attempted to spawn a process or assemble WorkerService')
 
-    def desktop(path, executable, *, safe_start):
-        assert path == directory and safe_start is True
+    def desktop(path, executable, *, safe_start, follow_window):
+        assert path == directory and safe_start is True and follow_window is False
         health = windows_dev.get_local_api(port, '/v1/health')['data']
         assert health['worker_state'] == 'WORKER_DISABLED' and health['scheduler_enabled'] is False
         assert health['acra_scheduler_host'] is False and health['acra_worker_mode']=='scoped_on_demand'
@@ -291,6 +379,7 @@ def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspac
     monkeypatch.setattr(windows_dev,'existing_dev_window',lambda *args:None)
     monkeypatch.setattr(automation,'existing_dev_window',lambda *args:None)
     monkeypatch.setattr(automation,'background_enabled',lambda *args:False)
+    monkeypatch.setattr(automation,'wide_background_enabled',lambda *args:False)
     monkeypatch.setattr(automation,'scheduled_tick',no_dispatch)
     monkeypatch.setattr(windows_dev,'show_window',desktop)
     registry=_bound_review_registry(directory,management,str(uuid4()))

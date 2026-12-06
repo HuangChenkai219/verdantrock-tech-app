@@ -5096,7 +5096,7 @@
       "id": "desktop:be6704c116e129e26810:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 215,
+      "line": 216,
       "owner": "FormalLeadPanel",
       "tag": "FormalFollowupDetails",
       "label": "",
@@ -5110,7 +5110,7 @@
       "id": "desktop:c6c7ed71f769621843e6:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 218,
+      "line": 219,
       "owner": "FormalLeadPanel",
       "tag": "button",
       "label": "上一页",
@@ -5126,7 +5126,7 @@
       "id": "desktop:215fd03d11e3ef6bd537:1",
       "scope": "desktop",
       "file": "src/api/FormalLeadPanel.tsx",
-      "line": 219,
+      "line": 220,
       "owner": "FormalLeadPanel",
       "tag": "button",
       "label": "下一页",
@@ -19971,7 +19971,7 @@
       "id": "desktop:b0c9c9ab382686f73d96:1",
       "scope": "desktop",
       "file": "src/pages/settings/FusionSettings.tsx",
-      "line": 238,
+      "line": 263,
       "owner": "OvertureReview",
       "tag": "button",
       "label": "检查分段采集状态",
@@ -19987,7 +19987,7 @@
       "id": "desktop:0f2f7ce1b05f3bced4cc:1",
       "scope": "desktop",
       "file": "src/pages/settings/FusionSettings.tsx",
-      "line": 239,
+      "line": 264,
       "owner": "OvertureReview",
       "tag": "button",
       "label": "{proof?.state==='needs_reconciliation'?'审阅并结束待对账执行':'审阅并开始分段采集'}",
@@ -19998,6 +19998,54 @@
         "disabled": "{busy||!['ready','needs_reconciliation'].includes(proof?.state||'')}"
       },
       "signature": "0f2f7ce1b05f3bced4cc6009a707caa59574cdc98e4aea38898073418a54aee0"
+    },
+    {
+      "id": "desktop:22ac3a3196b733096028:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 273,
+      "owner": "OvertureReview",
+      "tag": "button",
+      "label": "检查批量队列",
+      "handlers": {
+        "onClick": "{()=>void runBatch('status')}"
+      },
+      "attributes": {
+        "disabled": "{busy}"
+      },
+      "signature": "22ac3a3196b733096028ba5e34e63068a28b061218a6791b65cdb0411c44a7ff"
+    },
+    {
+      "id": "desktop:a76d3471ea7558b8b3bd:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 274,
+      "owner": "OvertureReview",
+      "tag": "button",
+      "label": "审阅剩余行组",
+      "handlers": {
+        "onClick": "{()=>void runBatch('review')}"
+      },
+      "attributes": {
+        "disabled": "{busy||activeBatch}"
+      },
+      "signature": "a76d3471ea7558b8b3bde02af0fcb7ded2338d797b093fc1f55c1d92abfd3a81"
+    },
+    {
+      "id": "desktop:37dbd1fbc675474a7bdb:1",
+      "scope": "desktop",
+      "file": "src/pages/settings/FusionSettings.tsx",
+      "line": 275,
+      "owner": "OvertureReview",
+      "tag": "button",
+      "label": "撤销批量授权",
+      "handlers": {
+        "onClick": "{()=>void runBatch('revoke')}"
+      },
+      "attributes": {
+        "disabled": "{busy||!revocableBatch}"
+      },
+      "signature": "37dbd1fbc675474a7bdbcf116d8507af794962a039d5fba43831ec7149eeb5af"
     },
     {
       "id": "desktop:090bca817c95bc214025:1",
@@ -30576,7 +30624,7 @@
     "src/verdantrock_leads/api/eteams_routes.py": "5de67a889678a8c9108dc674c74e9238a158072ff7eecf0271c6abc422937b30",
     "src/verdantrock_leads/api/experience_routes.py": "6054e6176560fc99b7b9524a7c7e6ed1840899deab13b0c568068c9fadd71275",
     "src/verdantrock_leads/api/field_routes.py": "93ac93181250fc22a5ac831383014137e8678c3c519c44a16739340e156518d2",
-    "src/verdantrock_leads/api/formal_lead_routes.py": "39408867b4e2cc078ec7b6b7f62594791f258f5d90c40b4ed569ed150be54aec",
+    "src/verdantrock_leads/api/formal_lead_routes.py": "f17078ae8c1637326239510e0aa3e8175e36a3e7929ec2f373d30b7e47e0dde3",
     "src/verdantrock_leads/api/fusion_routes.py": "9ca167e2b7c1e93ed74359403716d6a2687a27c964b92a3446133419944bee50",
     "src/verdantrock_leads/api/management_routes.py": "d9a8f7c3aa69ee18c8a1848efdff57e8c7f41809b45f466bd187a44992e22c3a",
     "src/verdantrock_leads/api/material_routes.py": "9d749e093b8850b909b3e696730230029777560980ac341d858859726550995d",
@@ -30645,8 +30693,8 @@
     "src/verdantrock_leads/enrichment/discovery.py": "8fb7944e7c0f1afe05c350274c468946567f94df503637263e0b6fa74cf6fad5",
     "src/verdantrock_leads/enrichment/evidence.py": "cf5c06d8d7c3e80d23a92dc980ec6dcebe86cab8dfcc417a071f69841605a939",
     "src/verdantrock_leads/enrichment/extractor.py": "bdea429e1e25cc86428231f5e528211984a170100382a8b6543f577bfa218399",
-    "src/verdantrock_leads/enrichment/fusion.py": "d4098720e9645b2818206b1ca140471bc20ec145e0996be630d17440fccb0806",
-    "src/verdantrock_leads/enrichment/fusion_authority.py": "bd4bec6eafbe3833cbb08abacbd88f0845de60a590971211e08916a5d44469f7",
+    "src/verdantrock_leads/enrichment/fusion.py": "1f3c9198d0475ffd9758b0f94b7030448c59ec8818172225e574af6c02646e34",
+    "src/verdantrock_leads/enrichment/fusion_authority.py": "d4d80f7832c919e384dc8ef8272f0814657e6e2ecb81dd892c0f6dd3c7117cc1",
     "src/verdantrock_leads/enrichment/http.py": "408890e82ef87daf4552e50aca46ba6f137ab20f96d7fc718c3aee99d8adbd6c",
     "src/verdantrock_leads/enrichment/industry.py": "4202d4cafe1a125a70485df1b6f456ea3210ac1767a15194c1adbd3102983ccd",
     "src/verdantrock_leads/enrichment/models.py": "bb67c2285b7dfcf5f257ae0398a81c64a0c9d8d2c33d2b81683f2f807000c1f7",
@@ -30675,7 +30723,7 @@
     "src/verdantrock_leads/lead_collection/contracts.py": "9e779f3698ce5b2b32ecb88796645878ced19f8373c908f087e9e98ffb701bb8",
     "src/verdantrock_leads/lead_collection/cross_source.py": "7c043eed98ee35a6dbc5d1bef1301a5f7fb89556a3940bd1994d7d09b7f0182d",
     "src/verdantrock_leads/lead_collection/errors.py": "5312fb67e0383f9b1249fb4298863adfb2f2f4bf7d38783ddf7e270e94ab2e06",
-    "src/verdantrock_leads/lead_collection/formal_leads.py": "140f15a63a8e8ff72f049f6093a74652a840acc91255d2b264aca6d7d52f3d84",
+    "src/verdantrock_leads/lead_collection/formal_leads.py": "eb093a4211a4a85d67d5cc87032a04523122e7c490921a21b3ca68bd7e2c09b4",
     "src/verdantrock_leads/lead_collection/fusion.py": "3c7a53abfe7af6efa33ce714b74f68e333355f9e7c70c227d8c9fe9d578d1f8d",
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": "2c787e7d2fc2a62eceb6e8956364e7d716569d76cf07f298f8aca01138e75990",
     "src/verdantrock_leads/lead_collection/map_sample.py": "f1e70cdf715256605f397ad9eafef555d8107c87ff8f94e5894ed8e3bec7fd90",
@@ -30694,7 +30742,7 @@
     "src/verdantrock_leads/lead_collection/service.py": "122f5f827ee85c0943fc916672074f955dc361c67d8dd81cf4385a014c45da97",
     "src/verdantrock_leads/lead_collection/sg_bca.py": "56b1c46f6116963f3808d1fb9d627263d76976ea9a1154a9c6648f8b154c7fd2",
     "src/verdantrock_leads/lead_collection/sg_osm_roads.py": "83a420624d7752e05b70c0fd5e35f00b3708ffaea68c45033aa4576690fbe2a7",
-    "src/verdantrock_leads/lead_collection/sg_overture.py": "f74ecbe4c62030f0e9421c8a03315703f25578912984c616510c86adb4c04af1",
+    "src/verdantrock_leads/lead_collection/sg_overture.py": "91b524583547f962ccbc18bdc2404551589f9232ee39f9677fbbfc0b0da12215",
     "src/verdantrock_leads/lead_collection/simulation_export.py": "2e2acff1b727075b73eb492b00351287f40682d9bb46941deb4b5b7b44f8dcca",
     "src/verdantrock_leads/lead_collection/test_ingress.py": "2ba11d9cf8e20dad157901f1d78f241646dedc8b30b9c1bd237c64bbf34b08c8",
     "src/verdantrock_leads/lead_collection/trial_preparation.py": "caa7454fb20118a0d474dd55fa25b336c4c0a53ada835274b59590c27145ee72",
@@ -30799,7 +30847,8 @@
     "src/verdantrock_leads/worker/observed_acra.py": "6f7db65d0c08ec1ba902da815dea35fbce7781d123c68d93dc26e5b3d3191d92",
     "src/verdantrock_leads/worker/observed_live.py": "c72fcf2c03544d42890f8025cec7663b4f6c9318f58fcc2ab2368cb7e8fa8d17",
     "src/verdantrock_leads/worker/osm_package_provider.py": "6213ddfd4fa30c22a566f32e14c958830bc35401f9532a3957872bfd15b2358d",
-    "src/verdantrock_leads/worker/overture_range.py": "22f2917178b507b87129f13e2de0d54f3ea4717f707266f518aecd62aaf3547e",
+    "src/verdantrock_leads/worker/overture_batch.py": "9c1855e5d0bf696b8547b68c1cf23c04f3fdbf824e7265c92ec5d271bcefca68",
+    "src/verdantrock_leads/worker/overture_range.py": "a0327114e85c3c4dc54332f1524104bf566638f8b13ba3caef9e277b50706ff1",
     "src/verdantrock_leads/worker/owner_csv_provider.py": "b880e25c71e60789cab44a5a2708fe0b2c4983f4c3a0125c65ec18b9cceb0e88",
     "src/verdantrock_leads/worker/process_ownership.py": "c0bd81cc2205a17bae54a60de304cb7c243bf972e00ec5c91e8dd569d657a725",
     "src/verdantrock_leads/worker/provider_accounting.py": "72befd4cbaba2163337f206a05e30dba1ef5a0d97c2a2ba877ce240a9a0ab5c9",
@@ -30810,7 +30859,7 @@
     "src/verdantrock_leads/worker/schedule.py": "60c0bf1861c6a98425b51f52574427021fdc038c0df0c087abe3336aa55ce5ec",
     "src/verdantrock_leads/worker/service.py": "9a4e4b0c7cbff075c85f3fd98eb405d4fc36ba01dca81059c434813263a018e5",
     "src/verdantrock_leads/worker/sg_bca.py": "bc73b5a178449f5370ecb2ec53c36fa5945241f52e3c39f0b02f923be6bd0e2f",
-    "src/verdantrock_leads/worker/sg_website.py": "804a2b429bc25b094ea3af528f13eeeb6b18ea279956a6566196a97e0d88fd42",
+    "src/verdantrock_leads/worker/sg_website.py": "a83b94680be8f1f489b7405b7dc470f31e07d3e5912c200dca29752f67d8a8da",
     "src/verdantrock_leads/worker/store.py": "55ac72581bcdfb8ab470e895832d0cf978bf9909681e4ee201844f05bc1c47a6",
     "src/verdantrock_leads/worker/usage_governance.py": "c84bf866b00d9468d1faa56cef4fd50d5c90136045a2a3a3b4ccb40ec2d310b2",
     "src/verdantrock_leads/worker/usage_governance_schema.py": "ca66d9f1d527ed3e1fb35d3f8d364179a97639dd9757f7404c771c3978b1c8a2",
@@ -30835,7 +30884,7 @@
     "desktop/src/api/ExperiencePanels.tsx": "14f75773c3c44114bad03a2dd7312e8647c9c8da3257b1cf073a39e1f01e46ca",
     "desktop/src/api/ExportPanel.tsx": "c44d9cc6b72fe5583cec47a2bb3307c3be7cb434c7cebe63b4e66bfda540a805",
     "desktop/src/api/FieldReviewPanel.tsx": "e3612ab709cc898ebd472d0245538fbdf6a1b89387fc515a3b9a1e51f5e0e9f9",
-    "desktop/src/api/FormalLeadPanel.tsx": "64b690f57bf3fe867e0febef1199fc317533e3b6ef6cb3df9379d3af9e823f14",
+    "desktop/src/api/FormalLeadPanel.tsx": "0ad8908364030dfed29c94ae964a34ec4c0f40262470ca789991f977d2e21273",
     "desktop/src/api/FusionRelationshipPanel.tsx": "ae1d5229f6c2b089ad6e287195825d937da01720e2d615f54cd27ae1ba44c9ff",
     "desktop/src/api/LeadCustomerPanel.tsx": "1092e398aee23ceb34964f6d9b4b8e764c3077eb1ba58a322c4c5092701a4d5d",
     "desktop/src/api/MultiSourcePanel.tsx": "9346ddf8b9c0731e4549cdffd78c079c0fd02eed1aa07ca9e7d993ff2be6fad6",
@@ -30938,7 +30987,7 @@
     "desktop/src/pages/settings/AcraAutomationSettings.tsx": "618748604f7292d6745c359b0103cd373bb93f54ae89e54a8604f625eb796918",
     "desktop/src/pages/settings/AcraRightsPanel.tsx": "789a6b853d8fdf98a35605ade28deb246422e1f386acff81c825114f34f0f51b",
     "desktop/src/pages/settings/AppearancePage.tsx": "c2c59aa1d49a776adf916ed7036b1eaa82d39471aab741fb9808a93ae37e2cf6",
-    "desktop/src/pages/settings/FusionSettings.tsx": "5b336fac8b6b8e7376c11d57040fb97f86a154bc36dcb3fa12547dd11a90d6fa",
+    "desktop/src/pages/settings/FusionSettings.tsx": "420c64cd9026475c19ae785b7613e58b0f44dad40ea0f978816c06e168ce2a0d",
     "desktop/src/pages/settings/LeadsSettingsPage.tsx": "bbde569ce75d758567b7654187e01309f35896664debdc1f4805bdd92e01a5ce",
     "desktop/src/pages/settings/LoginScreen.tsx": "37eed7d7719a884f91c03d65c1f5764411ae2198f6a2b47e82f15e36341ee92c",
     "desktop/src/pages/settings/NotificationsPage.tsx": "522be92a6edcbeea9a6338eeb8f7c66a2d667b4b84403e63ac97fdf9d53cbcc7",
@@ -31036,7 +31085,7 @@
     "desktop/src-tauri/src/material.rs": "939bdce5197e7732874eae66602d9a00e7253da1085efb48c98ff005895f38c7",
     "desktop/src-tauri/src/owner.rs": "f7766b76f1b576067f3108cf9f3f6df41b40c6cad2fe982e4be7560344d1566b",
     "desktop/src-tauri/src/system.rs": "02b9e83a7040dfc894e608a43a30b4204129aa54f639c852efccdcf1f2bb119e",
-    "desktop/src-tauri/src/workspaces.rs": "860dc538c49b943cb3e508c520ce628081e24a5deefb68571a5ae89f3ba166a4",
+    "desktop/src-tauri/src/workspaces.rs": "ed38fc273e6d2a6eb6f47d77f9b7f33ad953d8e93bc9733eebbfae1a0ed432c8",
     "desktop/src-tauri/capabilities/main.json": "478bfe369c8a476ad29d6ecb1d160e0c2b08e8dc5579e60e96f3a357b74d2e3e",
     "desktop/src-tauri/permissions/autogenerated/api_acra_csv.toml": "cd0505b890c5133913584143956edd537553243e1452c37213604017c6808db1",
     "desktop/src-tauri/permissions/autogenerated/api_config.toml": "6ed0f29004c487446e878f0d7bbf511e2c510b362876efe01c980db5920edb08",
@@ -31096,7 +31145,7 @@
     "scripts/d8_environment.py": "dc43ed92733a77603bd139c4326191b71496c7485856a6f2aa7a6dbdccfbf169",
     "scripts/d8_prepare.py": "b3500a0312b0b2413829508ffe09a44bb312bd0c85f757afc494fff9f16c7a64",
     "scripts/d9_prepare.py": "6acf40ab8ae0604942ed51583ce1d6edaf28acb6501a4fe44d7b0379906a24ee",
-    "scripts/dev_acra_automation.py": "de062e910681dd009dcdc2f6ffa32508af94b8086fb8b6d1290a7355d10800f2",
+    "scripts/dev_acra_automation.py": "93f451cbee9309abb6252ee95eda2f4d3b72bc8705a05d1d597f234679df5a60",
     "scripts/dev_acra_collection.py": "876e5137f1966187a33742c08baebafebd4b1026eee72fad42449331af9d82f5",
     "scripts/dev_acra_c_download.py": "441025eb034a5fb81f786cb043a9246c10236de87632fc21b1264f79c74691a8",
     "scripts/dev_acra_c_environment.py": "2b736242dfdbfa2fa62763dd92a3efb95945832da16ab5ce2f0f929b2dd0eea8",
@@ -31104,20 +31153,21 @@
     "scripts/dev_acra_c_pilot.py": "45e3bbe2c337eb7745ce03070c377d6d3905d9c7a866bdb6a70165d4fb42367f",
     "scripts/dev_acra_c_readiness.py": "dca888b400fdc7fc21f1269622b2fbddc256e32bd6b168806636df63bc1ed1c8",
     "scripts/dev_acra_c_review.py": "62a7ab31bba4f1c126fffb239ba239d9bd03df1275c54e73264d556292904448",
-    "scripts/dev_acra_c_rights.py": "fe1b009f3a96d564f72cafd232dce0de09ddd5d9475cab130bc8e1718a4f66ab",
+    "scripts/dev_acra_c_rights.py": "b34d9cb73b5d79ede0a320b7ec86735577c56390855d35a199675ba42611c08f",
     "scripts/dev_acra_identity.py": "0c2d8d68fd65e4dc48a36f574ebef8854d033e8f0cb0360ce35a674398bbbb9d",
     "scripts/dev_acra_wide_review.py": "ebc611bc5d75b1b55b38b20daf007169946fbed9361eb4fee815decc7f08c76e",
     "scripts/dev_formal_lead_rights.py": "9131e3897107e214f239d2033188c58d5ec32003732ef4777cae920f9b12ec0a",
     "scripts/dev_local_owner.py": "2ac3c3cdb814b7491c9352214e0a6e53ab647992f0aa902b29cf36edda61a980",
     "scripts/dev_local_website_pilot.py": "d2c627567d41011d3fead1fce6b414c572c2077e6a24f0713ec4bc05d7e742c9",
-    "scripts/dev_safe_start.py": "b2535b7959823c92c0ee7c987ead8912cd3ae8fc485153e22111904629c599d5",
+    "scripts/dev_safe_start.py": "e7a78a52e2bf9bc32d9ddf12bec25ed18b3278bb2584cf54cce05d416a5b0859",
     "scripts/dev_sg_bca_review.py": "6652ad42cec57e218c7e4c71221e34e66d18ee4245a5bcda8a2bde88dd9fb2cb",
     "scripts/dev_sg_osm_review.py": "73cf33217f5152da0078d3f93ef3cfe4f300579db93669b76cb7aa3073aee4c3",
-    "scripts/dev_sg_overture_review.py": "92dc74975dd9482159ae061c31d09789ad74a1b68d9c39c73d8a05a074a58ce2",
-    "scripts/dev_sg_website_review.py": "6e3d9dd214867f3cc2b55ed7b8f5f5d2eaef593e0de0b045f7ab02fabe3de4a3",
+    "scripts/dev_sg_overture_batch.py": "ade5bf8114d30f5613cada2577ce3ab209e73a1985f7e1808f85eb84dd44cae6",
+    "scripts/dev_sg_overture_review.py": "b0c5a5c4549e921f2a13698f86092a84cee8ea745da99b586e5c535de0b145e4",
+    "scripts/dev_sg_website_review.py": "bc6cb323f6910218c146b6db28bfe0c5cc827f2c4c4a62a1bc5a1f40a4efc82d",
     "scripts/dev_windows_login_startup.py": "d5760e2b1ce465f3669b702df64fce877df3119f9af8314da83feafbe724fbde",
     "scripts/diagnose_google_task3_2.py": "3b44ac0a1a4138d3b1bafa01fa65cd3dd07400d054ab231481dab589cbf4311d",
-    "scripts/feature_coverage.py": "a96ee0c00084c3615bc474438a8b2dab76cbe73d4aa37f344b4c7c83fda0460d",
+    "scripts/feature_coverage.py": "ad7a4aea2447359b00fe77c6d3a410323504e4fb63d383d5e52a3b3e6b1e0724",
     "scripts/m1_1_trial.py": "3ad6410f835dee4ec4afae025c364a8b4131c2d0a68358857b842be16b82aa3c",
     "scripts/m1_3_1_trial.py": "334749b166a3c6199eb7420b7272ef0e98f41519428f2181f7238c40317d1b3b",
     "scripts/m1_3_2_1_trial.py": "684b134b1e5321c46e835974a6d23ff3f29d7b81edf12f1a621adae77dfdcdd2",
@@ -31322,7 +31372,7 @@
     "tests/test_d9_sources.py": "293e2d79ae24f9ae72e24ca5d9fed3b9b2dde9115b5abb26f10b9c05a7b471d9",
     "tests/test_dev_website_admission.py": "1c087f70650cef992ad8bb6ae8f7ccdd433a1d1014d00b159fa701bd9e0e1b10",
     "tests/test_doc_archive.py": "6c95bdcd0b483a3643eccbb24a5e651d96d72dc997eafae9e4d6c41ae4bab3da",
-    "tests/test_feature_coverage.py": "169d75fc62ce3632487e8d8d54fe6ae5d55a4e92863c12506e0bcb2daddc0e7b",
+    "tests/test_feature_coverage.py": "daa79a9f6a98ae87dbd3955511613b0c75f456bd0dd36d5d5b4580c18e51f3de",
     "tests/test_m2_worker.py": "623977ddd1083fd90fce6d9502e9a1b8b3d937c8a23b39da5e7647255db84e2b",
     "worker_migrations/env.py": "a50d6c2b5146c8a3311fa5340a0a2f81f2454f6a6f232c015041d8359ce3aa79",
     "worker_migrations/versions/worker0001.py": "4a37ceb7537b62ff7bb006d8cbb2c5468fbc51ba6ab1d2e30be907faa3171120",
@@ -31362,7 +31412,7 @@
     "config/source_admission.disabled.json": "52be7e78365256ea7c73e6e3209a48566778755b25065f2b051f04aaad2ab272",
     "config/source_reliability.yaml": "eb9223c9821feddba9dcb926a16a90255f87cc07d84b1dba005b51fb1f83fb9a",
     "config/taxonomy_map.yaml": "b8924e6dd050355fa560f24fb82b7fa56b4bc64aabf92a24ae8dc73f4f4e6712",
-    "config/windows_dev.json": "016c636b0e457b82143a05ed303e98607fd5f661efb613e51e04edb20647bb23",
+    "config/windows_dev.json": "ab943633ce82375bfaf2c9b8138113641b0f28f1bd67ae701bda2cdf3f726ba4",
     "config/baselines/task1_industries.yaml": "8eb1e05b222bcc6805424ecd0ac056f6d35065bb2b33040ac0b90862df4d250e",
     "config/baselines/task1_scoring.yaml": "26829555a96979df6422957a3bf40aacb683a7bc33a85db01e0b167991a3b209",
     "src/verdantrock_leads/lead_collection/offline_fixtures/acra_reception.json": "49165bb75c1e5407537020b29cd3b6faf7039e82ca4cc61548a4e205b2971ef5",
@@ -31702,7 +31752,7 @@
     "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md": "82fc6eb89342fafb176b727660f1f0dbee173c2efc2a00335b881eb551c26e0b",
     "docs/acceptance/oss/OSS-01.5.3_ACCEPTANCE_REPORT.md": "17e068026f81eb7775a0c3f3010dd6f8e3ec292bd7b0bebfa14e760e221e580b",
     "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md": "b02a5b2e38e1e50466ce0f3804dbe86cc0dd34d284a2c480fd2e24e59239da55",
-    "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md": "a77322bb852c8e5a766b7be835e47d98d3bee48c97f23f39dd4802279b1891a4",
+    "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md": "68fedb9c14776d35aee7dd7bac7ed4be336443d8dfa32418b49a1504c239b430",
     "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md": "adf5bb8e8644002288b80f88dae4f13f520d4eea2dd260c5b0600f3522b8c163",
     "docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md": "c21a9560cfbf3b56cafd21fa40e9961bc7f2b2a8c4d6c1223fe49e7cbd7c8cba",
     "docs/acceptance/oss/OSS-STRATEGY-01_ACCEPTANCE_REPORT.md": "d5080702e339a5727b38f77c1922c437e2eecb169b0a274b06f96adbe92c0091",
@@ -31785,7 +31835,7 @@
     "docs/d22/GOVERNANCE_POLICY.md": "448ee1d90fe78d5b884eaeeb5c9a8792fc98700766f75d1d48bd3a15daa61ac5",
     "docs/d22/IMPLEMENTATION_PLAN.md": "4d83bb5f5ccc2267c00708a707ebed838da17f7554a653c8e3028e675c7c464d",
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": "86aa1a8415c5cb72160163ad910b350b06e5b33f227e3ddb934d252f829355dd",
-    "docs/HANDOVER.md": "eb99e7c4253d4fb1193a9a55a3d582de1e23c43247e5775c48f3c4d9e172b0dc",
+    "docs/HANDOVER.md": "31abe2c182a8b78981338eef421ae235cb869acda3b1a1d338b8ba9f2f6ded10",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy/random/LICENSE.md": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy-2.5.3.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md": "a732977853530066790c42817087f4829b518dd98d340c916acbfd227e39d3cb",
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy-2.5.3.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md": "8db000e158c162e7249787852d8c69764706502ccee725c06641b31c1e95c8af",
@@ -31807,7 +31857,7 @@
     "M3_2_CONFIG_PUBLICATION_SPEC.md": "fc744b5c958e706ea58446957c5cb90132cc687e2bfb62ba9bbb8fa29c3d76d4",
     "M3_API_CONTRACT.md": "d18e6a8fc1518b60775b2ec8e462e6eb0740118db904f58a1b79ae5689f946bc",
     "M4_LITE_DESKTOP_CONTRACT.md": "6ca37b185eb568f969da5a94a444259dad3955db7ee0c9a4af8cd03e2f6c087c",
-    "README.md": "cc4fb600dca87b63ba8d110ef095b8810c5449fb6da72f5e28cd11e7cfebd91a",
+    "README.md": "59780edcaad8d99fd8ea76179020a4cf8f7da4916aa6c4ba45ca7f4b8b96032f",
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": "abe9c0b2e43d15b10b96ccab92c82fde9c01664d0e7615be51546aa7cf3a870a"
   },
   "symbols": {
@@ -33032,48 +33082,58 @@
         "kind": "FunctionDef"
       },
       {
+        "name": "versioned",
+        "line": 29,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "committed",
+        "line": 34,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "formal_leads",
-        "line": 30,
+        "line": 42,
         "kind": "FunctionDef"
       },
       {
         "name": "destination_status",
-        "line": 37,
+        "line": 50,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admission_operation",
-        "line": 43,
+        "line": 56,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_followup_operation",
-        "line": 47,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "formal_followups",
-        "line": 51,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "formal_follow_up",
         "line": 60,
         "kind": "FunctionDef"
       },
       {
+        "name": "formal_followups",
+        "line": 64,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "formal_follow_up",
+        "line": 71,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "formal_admission_preview",
-        "line": 76,
+        "line": 83,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_lead",
-        "line": 82,
+        "line": 88,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admit",
-        "line": 88,
+        "line": 93,
         "kind": "FunctionDef"
       }
     ],
@@ -36132,99 +36192,114 @@
       },
       {
         "name": "WebsiteProjectionPermission",
-        "line": 67,
+        "line": 72,
         "kind": "ClassDef"
       },
       {
         "name": "WebsiteCollectionScope",
-        "line": 74,
+        "line": 79,
         "kind": "ClassDef"
       },
       {
         "name": "WebsiteFieldObservation",
-        "line": 101,
+        "line": 106,
         "kind": "ClassDef"
       },
       {
         "name": "project_website_evidence",
-        "line": 159,
+        "line": 164,
         "kind": "FunctionDef"
       },
       {
         "name": "review_basis",
-        "line": 62,
+        "line": 66,
         "kind": "FunctionDef"
       },
       {
         "name": "request_urls",
-        "line": 91,
+        "line": 96,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 94,
+        "line": 99,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/enrichment/fusion_authority.py": [
       {
+        "name": "current_formal_website_name",
+        "line": 29,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "WebsiteEvidenceAccess",
-        "line": 24,
+        "line": 37,
         "kind": "ClassDef"
       },
       {
+        "name": "formal_database",
+        "line": 48,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "database_for",
+        "line": 55,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "admission_subject",
-        "line": 39,
+        "line": 105,
         "kind": "FunctionDef"
       },
       {
         "name": "admit_reviewed_site",
-        "line": 57,
+        "line": 125,
         "kind": "FunctionDef"
       },
       {
         "name": "collection_preview",
-        "line": 152,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "collection_cohort",
-        "line": 176,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "collection_receipt",
-        "line": 193,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "review_collection",
-        "line": 216,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "verify_collection",
         "line": 252,
         "kind": "FunctionDef"
       },
       {
+        "name": "collection_cohort",
+        "line": 276,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "collection_receipt",
+        "line": 293,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "review_collection",
+        "line": 320,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify_collection",
+        "line": 356,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "review_projection",
-        "line": 284,
+        "line": 389,
         "kind": "FunctionDef"
       },
       {
         "name": "project",
-        "line": 323,
+        "line": 432,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 230,
+        "line": 334,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 301,
+        "line": 406,
         "kind": "FunctionDef"
       }
     ],
@@ -37226,92 +37301,92 @@
     "src/verdantrock_leads/lead_collection/formal_leads.py": [
       {
         "name": "FollowUpCommand",
-        "line": 33,
+        "line": 34,
         "kind": "ClassDef"
       },
       {
         "name": "DestinationReview",
-        "line": 42,
+        "line": 43,
         "kind": "ClassDef"
       },
       {
         "name": "AdmissionEvidence",
-        "line": 52,
+        "line": 53,
         "kind": "ClassDef"
       },
       {
         "name": "FormalLeadService",
-        "line": 65,
+        "line": 66,
         "kind": "ClassDef"
       },
       {
         "name": "review_destination",
-        "line": 88,
+        "line": 89,
         "kind": "FunctionDef"
       },
       {
         "name": "preview",
-        "line": 178,
+        "line": 179,
         "kind": "FunctionDef"
       },
       {
         "name": "admit",
-        "line": 184,
+        "line": 185,
         "kind": "FunctionDef"
       },
       {
         "name": "operation",
-        "line": 223,
+        "line": 224,
         "kind": "FunctionDef"
       },
       {
         "name": "followups",
-        "line": 259,
+        "line": 260,
         "kind": "FunctionDef"
       },
       {
         "name": "follow_up",
-        "line": 270,
+        "line": 271,
         "kind": "FunctionDef"
       },
       {
         "name": "followup_operation",
-        "line": 293,
+        "line": 294,
         "kind": "FunctionDef"
       },
       {
         "name": "projection",
-        "line": 308,
+        "line": 309,
         "kind": "FunctionDef"
       },
       {
         "name": "get",
-        "line": 347,
+        "line": 348,
         "kind": "FunctionDef"
       },
       {
         "name": "workbench_counts",
-        "line": 355,
+        "line": 356,
         "kind": "FunctionDef"
       },
       {
         "name": "list",
-        "line": 371,
+        "line": 372,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 98,
+        "line": 99,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 193,
+        "line": 194,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 277,
+        "line": 278,
         "kind": "FunctionDef"
       }
     ],
@@ -38104,12 +38179,12 @@
       },
       {
         "name": "import_sg_controlled_ranges",
-        "line": 483,
+        "line": 488,
         "kind": "FunctionDef"
       },
       {
         "name": "import_sg_parquet",
-        "line": 605,
+        "line": 610,
         "kind": "FunctionDef"
       },
       {
@@ -38129,12 +38204,12 @@
       },
       {
         "name": "import_records",
-        "line": 512,
+        "line": 517,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_group",
-        "line": 526,
+        "line": 531,
         "kind": "FunctionDef"
       }
     ],
@@ -42852,6 +42927,73 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/worker/overture_batch.py": [
+      {
+        "name": "BatchAuthorization",
+        "line": 25,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "latest_batch",
+        "line": 99,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read_batch",
+        "line": 105,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "revoked",
+        "line": 117,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "previous_dispatch",
+        "line": 140,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify_dispatch",
+        "line": 145,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_scope",
+        "line": 34,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "groups",
+        "line": 52,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "total_requests",
+        "line": 56,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "children",
+        "line": 62,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "next_state",
+        "line": 65,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "decision",
+        "line": 81,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify_child",
+        "line": 92,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/worker/overture_range.py": [
       {
         "name": "OvertureSealedPlan",
@@ -42865,162 +43007,167 @@
       },
       {
         "name": "NativeRangeApproval",
-        "line": 89,
+        "line": 91,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeRegistry",
-        "line": 126,
+        "line": 140,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeProvider",
-        "line": 135,
+        "line": 149,
         "kind": "ClassDef"
       },
       {
         "name": "stage_range_review",
-        "line": 251,
+        "line": 267,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "recover_batch_dispatch",
+        "line": 317,
         "kind": "FunctionDef"
       },
       {
         "name": "WorkerRangeCampaign",
-        "line": 283,
+        "line": 335,
         "kind": "ClassDef"
       },
       {
         "name": "review_payload",
-        "line": 81,
+        "line": 82,
         "kind": "FunctionDef"
       },
       {
         "name": "previous_decision",
-        "line": 114,
+        "line": 121,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 130,
+        "line": 144,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 188,
+        "line": 204,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 202,
+        "line": 218,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 208,
+        "line": 224,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 308,
+        "line": 361,
         "kind": "FunctionDef"
       },
       {
         "name": "check_approval",
-        "line": 313,
+        "line": 366,
         "kind": "FunctionDef"
       },
       {
         "name": "snapshot",
-        "line": 325,
+        "line": 378,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 337,
+        "line": 390,
         "kind": "FunctionDef"
       },
       {
         "name": "allow_head",
-        "line": 373,
+        "line": 426,
         "kind": "FunctionDef"
       },
       {
         "name": "authorize_send",
-        "line": 389,
+        "line": 442,
         "kind": "FunctionDef"
       },
       {
         "name": "record",
-        "line": 402,
+        "line": 455,
         "kind": "FunctionDef"
       },
       {
         "name": "record_failure",
-        "line": 431,
+        "line": 484,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_footer",
-        "line": 443,
+        "line": 496,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_etag",
-        "line": 450,
+        "line": 503,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_structure",
-        "line": 454,
+        "line": 507,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_group_limit",
-        "line": 458,
+        "line": 511,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_group_plan",
-        "line": 462,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "checkpoint_committed_group",
-        "line": 469,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "load_group_checkpoint",
-        "line": 475,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "save_group_checkpoint",
         "line": 515,
         "kind": "FunctionDef"
       },
       {
+        "name": "checkpoint_committed_group",
+        "line": 522,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "load_group_checkpoint",
+        "line": 528,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "save_group_checkpoint",
+        "line": 568,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "fits_group_budget",
-        "line": 520,
+        "line": 573,
         "kind": "FunctionDef"
       },
       {
         "name": "result",
-        "line": 540,
+        "line": 593,
         "kind": "FunctionDef"
       },
       {
         "name": "rejection",
-        "line": 543,
+        "line": 596,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_fence",
-        "line": 547,
+        "line": 600,
         "kind": "FunctionDef"
       },
       {
         "name": "recorder",
-        "line": 347,
+        "line": 400,
         "kind": "FunctionDef"
       }
     ],
@@ -43697,7 +43844,7 @@
       },
       {
         "name": "stage_website",
-        "line": 157,
+        "line": 159,
         "kind": "FunctionDef"
       },
       {
