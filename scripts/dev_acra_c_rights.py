@@ -205,7 +205,8 @@ def main():
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
     action.add_argument('--sg-osm-review',choices=('status','import'))
     action.add_argument('--sg-overture-review',choices=('status','receive','reconcile'))
-    action.add_argument('--sg-website-review',choices=('status','collect','receipt','batch-status','batch-collect'))
+    action.add_argument('--sg-website-review',choices=('status','collect','receipt','batch-status','batch-collect',
+                                                         'admission-status','admission-review'))
     action.add_argument('--sg-bca-review',choices=('status','lookup','receipt'))
     action.add_argument('--windows-login-startup',choices=('enable','disable'))
     action.add_argument('--revoke',type=UUID,metavar='REVISION_ID')
@@ -220,6 +221,7 @@ def main():
     parser.add_argument('--automation-operation',type=UUID)
     parser.add_argument('--automation-execution',type=UUID)
     parser.add_argument('--website-enterprise',type=UUID)
+    parser.add_argument('--website-admission',type=Path,metavar='LOCAL_PROPOSALS_JSON')
     parser.add_argument('--bca-target',choices=('accepted-local-lead','matched-local-candidate'))
     parser.add_argument('--bca-candidate',type=UUID)
     parser.add_argument('--auto-enabled',action='store_true')
@@ -343,18 +345,24 @@ def main():
             print(json.dumps(result,ensure_ascii=False))
             return 0
         if args.sg_website_review:
-            from dev_sg_website_review import native_website, native_website_batch
+            from dev_sg_website_review import (load_website_admission, native_website,
+                                               native_website_admission, native_website_batch)
             from verdantrock_leads.worker.contracts import WorkerError
 
             try:
                 operation=str(args.automation_operation) if args.automation_operation else None
-                if args.sg_website_review.startswith('batch-'):
-                    if args.website_enterprise:
+                if args.sg_website_review.startswith('admission-'):
+                    if args.website_enterprise or args.website_admission is None:
+                        raise WorkerError('authorization_scope')
+                    result=native_website_admission(directory,connection,args.sg_website_review.removeprefix('admission-'),
+                        load_website_admission(args.website_admission),dialog,operation=operation)
+                elif args.sg_website_review.startswith('batch-'):
+                    if args.website_enterprise or args.website_admission:
                         raise WorkerError('authorization_scope')
                     result=native_website_batch(directory,connection,args.sg_website_review.removeprefix('batch-'),
                                                 dialog,operation=operation)
                 else:
-                    if not args.website_enterprise or (args.sg_website_review != 'status' and not operation):
+                    if args.website_admission or not args.website_enterprise or (args.sg_website_review != 'status' and not operation):
                         raise WorkerError('authorization_scope')
                     result=native_website(directory,connection,args.sg_website_review,str(args.website_enterprise),
                                           dialog,operation=operation)

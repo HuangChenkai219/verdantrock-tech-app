@@ -37,6 +37,18 @@ export interface FusionScore {
   ruleset: string;
   dimensions: {key:string; points:number|null; maximum:number; state:string}[];
 }
+export interface BcaDirectoryHistory {
+  kind: 'historical_registration';
+  catalogue_through: string;
+  source_url: string;
+  licence_url: string;
+  version_binding: 'catalogue_date_unpinned';
+  current_eligibility_attested: false;
+  business_activity_attested: false;
+  partial: boolean;
+  observations: {id:string; accessed_at:string; possibly_truncated:boolean; descriptor_projection_verified:boolean;
+    entries:{workhead:string; grade:string; expiry_date:string}[]}[];
+}
 export interface FusionRow {
   id: string;
   enterprise_id: string|null;
@@ -55,6 +67,7 @@ export interface FusionRow {
   value: FusionScore;
   confidence: FusionScore;
   source_observations: {provider:string; id:string; version:string|null; attribution:string}[];
+  bca_history?: BcaDirectoryHistory;
   matches?: {place_id:string;place_provider:string;place_name?:string;level:string}[];
   registry_suggestions?: {candidate_id:string;name:string;level:'conflict'|'high_confidence_candidate'|'needs_review';can_review:boolean}[];
   website: string|null;

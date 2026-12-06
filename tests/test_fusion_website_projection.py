@@ -9,7 +9,7 @@ from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.b2b_sources.models import RightsGrant
 from verdantrock_leads.enrichment.evidence import EvidenceManager
 from verdantrock_leads.enrichment.fusion import WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
-from verdantrock_leads.enrichment.fusion_authority import REVIEW, WebsiteEvidenceAccess
+from verdantrock_leads.enrichment.fusion_authority import REVIEW, RIGHTS, WebsiteEvidenceAccess
 from verdantrock_leads.enrichment.models import CompanyFact, FieldEvidence, Proposal, WebsitePermission
 from verdantrock_leads.management.contracts import EmployeeWrite
 from verdantrock_leads.management.service import ManagementService
@@ -133,11 +133,43 @@ def test_scoped_worker_only_visits_exact_pages_and_keeps_permitted_fields_pendin
     assert not calls
 
     site.storage_status = 'permitted'
-    scope.permission.grant.fields.append('email')
+    scope.permission.grant.fields.append('city')
     with pytest.raises(ValueError, match='website_scope_unsupported_field'):
         service.run(company.internal_id, website_id=site.id, execution_id=str(uuid4()),
             wire=wire, collection_scope=scope)
     assert not calls
+
+
+def test_scoped_contacts_only_retain_corroborated_company_values(reviewed_site):
+    from verdantrock_leads.enrichment.config import EnrichmentConfig
+    from verdantrock_leads.enrichment.service import EnrichmentService
+
+    session, company, site, grant, _, _ = reviewed_site
+    permission = WebsiteProjectionPermission(grant=grant.model_copy(update={'fields': ['email', 'phone']}), retention_days=15)
+    scope = WebsiteCollectionScope(enterprise_id=company.internal_id, permission=permission, pages=(site.website_url,))
+    service = EnrichmentService(session, EnrichmentConfig(min_interval_seconds=0), owner_website_source=site.rights_basis)
+    body = b'''<html><title>Synthetic Company Pte Ltd</title>
+      <a href="tel:+6561119999">Undesignated phone</a>
+      <script type="application/ld+json">[
+        {"@type":"Organization","legalName":"Synthetic Company Pte Ltd","address":{"addressCountry":"SG"},
+         "telephone":"+6561112345","email":"sales@synthetic.test",
+         "contactPoint":[{"contactType":"sales","telephone":"+6581113456","email":"private@synthetic.test"},
+                         {"contactType":"sales","email":"sales@unrelated.test"}],
+         "publisher":{"@type":"Organization","name":"Publishing partner","telephone":"+6562224000",
+                      "email":"contact@synthetic.test"}},
+        {"@type":"Organization","name":"Unrelated Company","address":{"addressCountry":"SG"},
+         "telephone":"+6563334567","email":"office@synthetic.test"}
+      ]</script></html>'''
+
+    def wire(url):
+        return (200, 'text/plain', b'User-agent: *\nAllow: /') if url.endswith('robots.txt') else (200, 'text/html', body)
+
+    report = service.run(company.internal_id, website_id=site.id, execution_id=str(uuid4()), wire=wire, collection_scope=scope)
+    assert report['email_count'] == report['phone_count'] == 1
+    facts = {(row.field_name, row.field_value) for row in session.scalars(select(FieldEvidence))}
+    assert facts == {('email', 'sales@synthetic.test'), ('phone', '+6561112345')}
+    assert not session.scalars(select(CompanyFact)).all()
+    assert '+6561112345' not in str(report) and 'sales@synthetic.test' not in str(report)
 
 
 @pytest.mark.parametrize('page', ['https://other.test/', 'https://synthetic.test/a/../about',
@@ -189,6 +221,43 @@ def test_fusion_website_authority_projects_only_current_audited_scope(projection
     assert access.project(scope.enterprise_id)
     access.review_projection(principal, str(uuid4()), scope, revoke=True)
     assert access.project(scope.enterprise_id) == []
+
+
+def test_reviewed_admission_is_audited_and_does_not_create_execution_authority(projection_review):
+    from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
+    from verdantrock_leads.lead_collection.bridges import session_at
+    from verdantrock_leads.models import BusinessLocation, SourceRecord
+    from verdantrock_leads.worker.service import WorkerService
+
+    management, access, principal, scope, clock = projection_review
+    proposal = WebsiteAdmissionProposal(enterprise_id=scope.enterprise_id, pages=('https://first-party.test/',),
+        identity_evidence_url='https://registry.test/company', terms_url='https://first-party.test/terms',
+        rights_summary='Explicit first-party permission for local business profile review.',
+        fields=('website', 'email'), retain_days=15, expires_at=clock[0] + timedelta(days=20))
+    worker = WorkerService.create(management.path.parent / 'worker.sqlite3')
+    with pytest.raises(ApiError, match='website_projection_scope'):
+        access.admission_subject(principal, proposal)
+    with session_at(access.database, write=True) as session:
+        location = BusinessLocation(company_id=scope.enterprise_id, latitude=1.3, longitude=103.8)
+        session.add(location)
+        session.flush()
+        session.add(SourceRecord(company_id=scope.enterprise_id, location_id=location.id, source_provider='overture',
+            source_record_id='fixture', source_version='fixture', source_license='CDLA-Permissive-2.0', dedupe_reason='fixture'))
+    assert access.admission_subject(principal, proposal) == 'Synthetic Company Pte Ltd'
+    assert access.collection_cohort(principal, worker=worker) == ()
+    operation = str(uuid4())
+    decision = access.admit_reviewed_site(principal, operation, proposal, worker=worker)
+    assert access.admit_reviewed_site(principal, operation, proposal, worker=worker) == decision
+    with pytest.raises(ApiError, match='website_projection_scope'):
+        access.admit_reviewed_site(principal, operation, proposal.model_copy(update={'retain_days': 16}), worker=worker)
+    approved, _ = access.collection_preview(principal, scope.enterprise_id, worker=worker)
+    assert approved.pages == proposal.pages
+    assert approved.permission.grant.crm_storage == approved.permission.grant.csv_export == 'denied'
+    assert access.collection_receipt(principal, scope.enterprise_id, operation, worker=worker) is None
+    with worker.store.connect() as con:
+        assert con.execute('SELECT count(*) FROM provider_usage').fetchone()[0] == 0
+    with management.connect() as con:
+        assert con.execute('SELECT count(*) FROM objects WHERE kind=?', (RIGHTS,)).fetchone()[0] == 1
 
 
 def test_fusion_website_authority_checks_exact_evidence_page_and_receipt(projection_review):
@@ -383,3 +452,27 @@ def test_native_website_reviews_current_scope_and_reads_back_without_resending(p
     assert batch_result['state'] == 'completed' and batch_result['completed_sites'] == 1
     assert native.native_website_batch(tmp_path, connection, 'collect', None, operation=batch) == batch_result
     assert calls == list(scope.request_urls)*2
+
+    from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
+
+    proposal = WebsiteAdmissionProposal(enterprise_id=scope.enterprise_id, pages=('https://first-party.test/',),
+        identity_evidence_url='https://registry.test/company', terms_url='https://first-party.test/terms',
+        rights_summary='Explicit first-party permission for local business profile review.',
+        fields=('website', 'email'), retain_days=15, expires_at=clock[0] + timedelta(days=20))
+    unknown = proposal.model_copy(update={'enterprise_id': str(uuid4())})
+    proposals = (proposal, unknown)
+    assert native.native_website_admission(tmp_path, connection, 'status', proposals, None) == {
+        'state': 'review_required', 'eligible_subjects': 1, 'rejected_sites': 1,
+        'reasons': ['website_projection_scope'], 'requests': 0}
+    assert native.native_website_admission(tmp_path, connection, 'review', proposals, lambda *_: 7,
+        operation=str(uuid4())) == {'state': 'cancelled', 'requests': 0}
+    assert len(access.collection_cohort(actor, worker=worker)) == 1
+
+    def approve(_, prompt, *_args):
+        assert proposal.terms_url in prompt and proposal.identity_evidence_url in prompt
+        return 6
+
+    assert native.native_website_admission(tmp_path, connection, 'review', proposals, approve,
+        operation=str(uuid4())) == {'state': 'partial', 'reviewed_sites': 1, 'rejected_sites': 1,
+                                   'reasons': ['website_projection_scope'], 'requests': 0}
+    assert calls == list(scope.request_urls)*2 and len(worker.history()) == 2

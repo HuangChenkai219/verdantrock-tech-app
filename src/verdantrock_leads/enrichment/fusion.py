@@ -18,6 +18,52 @@ from .http import validate_url
 from .models import CompanyFact, FieldEvidence, Proposal, WebsitePermission
 
 
+WEBSITE_COLLECTION_FIELDS = frozenset({
+    'website', 'company_name', 'industry_category', 'products', 'business_role', 'factory_evidence', 'phone', 'email',
+})
+
+
+def _check_review_pages(pages):
+    if len(set(pages)) != len(pages):
+        raise ValueError('website_scope_duplicate_page')
+    host = urlsplit(validate_url(pages[0])).hostname
+    for page in pages:
+        url = urlsplit(validate_url(page))
+        if (url.geturl() != page or url.hostname != host or url.path == '/robots.txt'
+                or '%' in url.path or '//' in url.path or any(part in {'.', '..'} for part in url.path.split('/'))):
+            raise ValueError('website_scope_unsafe_page')
+
+
+class WebsiteAdmissionProposal(SafeModel):
+    """Discovered site and independently checked rights facts, with no send authority."""
+
+    enterprise_id: str
+    pages: tuple[str, ...] = Field(min_length=1, max_length=6, repr=False)
+    identity_evidence_url: str = Field(max_length=920, repr=False)
+    terms_url: str = Field(max_length=1000, repr=False)
+    rights_summary: str = Field(min_length=8, max_length=440, repr=False)
+    fields: tuple[str, ...] = Field(min_length=1, max_length=len(WEBSITE_COLLECTION_FIELDS))
+    retain_days: int = Field(ge=1, le=90)
+    expires_at: datetime
+
+    @model_validator(mode='after')
+    def _bounded(self):
+        _check_review_pages(self.pages)
+        evidence = urlsplit(validate_url(self.identity_evidence_url))
+        if (evidence.geturl() != self.identity_evidence_url
+                or evidence.hostname.removeprefix('www.') == urlsplit(self.pages[0]).hostname.removeprefix('www.')
+                or validate_url(self.terms_url) != self.terms_url
+                or not self.rights_summary.isprintable() or self.rights_summary != self.rights_summary.strip()
+                or not set(self.fields) <= WEBSITE_COLLECTION_FIELDS or len(set(self.fields)) != len(self.fields)):
+            raise ValueError('website_projection_scope')
+        return self
+
+    @property
+    def review_basis(self):
+        from ..lead_collection.contracts import fingerprint
+        return 'third_party_official_website:' + fingerprint(self.model_dump(mode='json'))
+
+
 class WebsiteProjectionPermission(SafeModel):
     """Server-owned grant for an exact WebsitePermission, without collection authority."""
 
@@ -36,16 +82,8 @@ class WebsiteCollectionScope(SafeModel):
 
     @model_validator(mode='after')
     def _bounded(self):
-        if len(set(self.pages)) != len(self.pages):
-            raise ValueError('website_scope_duplicate_page')
-        host = urlsplit(validate_url(self.pages[0])).hostname
-        for page in self.pages:
-            url = urlsplit(validate_url(page))
-            if (url.geturl() != page or url.hostname != host or url.path == '/robots.txt'
-                    or '%' in url.path or '//' in url.path or any(part in {'.', '..'} for part in url.path.split('/'))):
-                raise ValueError('website_scope_unsafe_page')
-        fields = {'website', 'company_name', 'industry_category', 'products', 'business_role', 'factory_evidence'}
-        if set(self.permission.grant.fields) - fields:
+        _check_review_pages(self.pages)
+        if set(self.permission.grant.fields) - WEBSITE_COLLECTION_FIELDS:
             raise ValueError('website_scope_unsupported_field')
         return self
 

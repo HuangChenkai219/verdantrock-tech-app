@@ -78,7 +78,7 @@ def map_observations(leads):
 
 
 def install(app, *, require, ok, candidate_store, leads, formal=None, website_evidence=lambda _:(),
-            scoring=None, allow_scoring_save=False, allow_relationship_write=False):
+            scoring=None, allow_scoring_save=False, allow_relationship_write=False, bca_history=None):
     read = Depends(require('read'))
     config_dir = Path(getattr(app.state.settings,'config_dir',Path(__file__).resolve().parents[3]/'config'))
 
@@ -206,6 +206,10 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
             row=service(principal).detail(str(id))
             if formal and row['enterprise_id']:
                 row['can_admit']=formal.preview(principal,row['enterprise_id'])['eligible']
+            if bca_history is not None and row['enterprise_id'] and not row['synthetic']:
+                historical = bca_history(principal, row, candidate_store(principal))
+                if historical is not None:
+                    row['bca_history'] = historical
             return row
         return perform(request,detail)
 

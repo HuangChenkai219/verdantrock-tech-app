@@ -1,6 +1,8 @@
 """Native, attended collection for one already authorized Singapore website."""
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 from uuid import UUID, uuid5
 
 import d4_workspaces as workspaces
@@ -8,6 +10,7 @@ from dev_acra_automation import _targets
 from dev_acra_c_readiness import idle_or_safe_start, safe_listener
 from windows_dev import get_local_api, validate_local
 from verdantrock_leads.api.auth import ApiError, Principal
+from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
 from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess
 from verdantrock_leads.worker.contracts import SG_WEBSITE_PROVIDER, WorkerError
 from verdantrock_leads.worker.observed_live import unfinished_execution
@@ -16,8 +19,83 @@ from verdantrock_leads.worker.sg_website import stage_website, website_execution
 
 
 FIELD_LABELS = {'website':'企业官网', 'company_name':'企业名称', 'industry_category':'行业', 'products':'产品',
-                'business_role':'经营角色', 'factory_evidence':'生产设施证据'}
+                'business_role':'经营角色', 'factory_evidence':'生产设施证据',
+                'phone':'公开公司固定电话', 'email':'同域公司职能邮箱'}
 MAX_COHORT_SITES = 8
+MAX_ADMISSION_INPUT_BYTES = 64 * 1024
+
+
+def load_website_admission(path: Path):
+    """Read only a bounded local proposal, without attempting any target URL."""
+    with path.open('rb') as file:
+        body = file.read(MAX_ADMISSION_INPUT_BYTES + 1)
+    if len(body) > MAX_ADMISSION_INPUT_BYTES:
+        raise WorkerError('authorization_scope')
+    values = json.loads(body)
+    if not isinstance(values, list) or not 1 <= len(values) <= MAX_COHORT_SITES:
+        raise WorkerError('authorization_scope')
+    proposals = tuple(WebsiteAdmissionProposal.model_validate(value) for value in values)
+    if len({proposal.enterprise_id for proposal in proposals}) != len(proposals):
+        raise WorkerError('authorization_scope')
+    return proposals
+
+
+def native_website_admission(directory, connection, action, proposals, dialog, *, operation=None):
+    """Review up to eight exact local subjects once, without fetching any website."""
+    if action not in {'status', 'review'} or (action == 'review' and not operation):
+        raise WorkerError('authorization_scope')
+    owner, _, _, worker = _targets(directory, connection, check_region=action == 'review')
+    employee = owner.require_existing(connection)
+    principal = Principal(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
+
+    def verify(con):
+        current = owner._current(con)
+        return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
+
+    access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify)
+    listener = _listener(connection)
+    subjects = []
+    outcomes = []
+    for item in proposals:
+        try:
+            subject = access.admission_subject(principal, item)
+        except ApiError as error:
+            if error.code != 'website_projection_scope':
+                raise
+            outcomes.append(error.code)
+        else:
+            subjects.append((item, ' '.join(subject.split())))
+    if not subjects:
+        return dict(state='blocked', eligible_subjects=0, rejected_sites=len(outcomes),
+                    reasons=sorted(set(outcomes)), requests=0)
+    if action == 'status':
+        return dict(state='review_required', eligible_subjects=len(subjects), rejected_sites=len(outcomes),
+                    reasons=sorted(set(outcomes)), requests=0)
+    namespace = UUID(operation)
+    details = '\n\n'.join(f'{name}\n身份交叉证据：{item.identity_evidence_url}\n'
+        f'明确访问及字段处理依据：{item.terms_url}\n{item.rights_summary}\n'
+        f'页面：{"、".join(item.pages)}\n字段：{"、".join(FIELD_LABELS[field] for field in item.fields)}\n'
+        f'本机最多留存 {item.retain_days} 天，授权截止 {item.expires_at.isoformat()}。'
+        for item, name in subjects)
+    if dialog(None, f'请确认以下主体、访问规则、字段用途及留存的适用依据。此次不发送请求。'
+              f'后续 Worker 正式访问仍需执行审阅，字段进入复核，不开放 CRM 及导出。\n\n{details}',
+              '第三方企业官网 · 集中权利审阅', 0x124) != 6:
+        return dict(state='cancelled', requests=0)
+
+    with workspaces.file_lock(directory / 'acra-c-pilot-readiness.lock'):
+        if validate_local(directory) != connection or _listener(connection) != listener:
+            raise WorkerError('authorization_scope')
+        for item, _ in subjects:
+            child = str(uuid5(namespace, item.enterprise_id))
+            try:
+                access.admit_reviewed_site(principal, child, item, worker=worker)
+            except ApiError as error:
+                outcomes.append(error.code)
+            else:
+                outcomes.append('reviewed')
+    reviewed = outcomes.count('reviewed')
+    return dict(state='reviewed' if reviewed == len(proposals) else 'partial', reviewed_sites=reviewed,
+                rejected_sites=len(outcomes)-reviewed, reasons=sorted(set(outcomes)-{'reviewed'}), requests=0)
 
 
 def _listener(connection):

@@ -2,12 +2,14 @@ from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 
 from test_sg_bca import UEN, document, encode, record
-from verdantrock_leads.api.auth import ApiError
+from verdantrock_leads.api.auth import ApiError, Principal
+from verdantrock_leads.lead_collection.bca_history import project_directory_history
 from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.management.contracts import EmployeeWrite
 from verdantrock_leads.management.service import ManagementService
@@ -66,8 +68,10 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
         '/v1/lead-fusion/' + enterprise: dict(enterprise_id=enterprise, candidate_id=candidate,
             country_code='SG', synthetic=False, status='consistent', review_status='evidence_usable'),
         '/v1/acra-candidates/' + candidate: dict(id=candidate, status='evidence_usable',
-            evidence={'source_url': 'fixture'}, candidate_receipt={'committed':True},
-            fields={'uen':UEN, 'entity_type_description':'Local Company'}),
+            evidence={'source_url': 'fixture', 'source_receipt_id':'fixture-receipt', 'snapshot_id':'fixture-snapshot'},
+            candidate_receipt={'committed':True},
+            review_expires_at='2026-12-07T00:00:00+00:00', content_expires_at='2026-12-08T00:00:00+00:00',
+            fields={'uen':UEN, 'entity_type_description':'Local Company', 'entity_status_description':'Live Company'}),
     }
 
     def local_api(port, path, *, token):
@@ -157,6 +161,30 @@ def test_native_lookup_requires_owner_then_reads_back_without_redispatch(tmp_pat
         with pytest.raises(WorkerError, match='unsafe_resume'):
             run('lookup', uuid4())
     assert len(requests) == 1 and len(worker.history()) == 1
+    principal = Principal(employee_id=employee['id'], role='admin', countries=['SG'])
+    row = response['/v1/lead-fusion/' + enterprise]
+    store = SimpleNamespace(detail=lambda identity:response['/v1/acra-candidates/'+identity], clock=worker.clock)
+    history = lambda item=row, actor=principal: project_directory_history(
+        management, lambda _: employee, actor, item, store)
+    if retained is None:
+        assert history() is None
+    else:
+        historical = history()
+        assert historical['kind'] == 'historical_registration'
+        assert historical['catalogue_through'] == '2026-01-12'
+        assert historical['current_eligibility_attested'] is historical['business_activity_attested'] is False
+        assert historical['observations'][0]['entries'] == (
+            [dict(workhead='CR06', grade='Single Grade', expiry_date='2030-07-01')] if retained else [])
+        assert UEN not in repr(historical)
+        assert history(row | {'synthetic':True}) is None
+        assert history(actor=Principal(employee_id=str(uuid4()), role='admin', countries=['SG'])) is None
+        assert history(actor=Principal(employee_id=employee['id'], role='sales', countries=['SG'])) is None
+        candidate_fields['uen'] = '203099999B'
+        assert history() is None
+        candidate_fields['uen'] = UEN
+        response['/v1/acra-candidates/' + candidate]['review_expires_at'] = '2026-12-05T00:00:00+00:00'
+        assert history() is None
+    assert len(requests) == 1
     with management.connect() as con:
         assert con.execute('SELECT count(*) FROM objects WHERE kind=?', (DECISION_KIND,)).fetchone()[0] == 1
         evidence = management.list('sg_bca_directory_evidence', limit=10)['items']

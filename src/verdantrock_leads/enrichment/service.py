@@ -1,6 +1,7 @@
 """Reusable enrichment orchestration; CLI and future services share this layer."""
 import csv
 import json
+import re
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic
@@ -15,7 +16,7 @@ from .models import WebsitePermission,EnrichmentRun,FieldEvidence,FieldAction,Pr
 from .evidence import EvidenceManager
 from .extractor import parse_page
 from .offline_html import OfflineResult, Observation, parse_offline_html
-from .contacts import extract_contacts
+from .contacts import extract_contacts, valid_email
 from .resolver import assess_identity
 from .industry import assess_business
 from .http import validate_url,SafeWebsiteClient,WebError
@@ -332,7 +333,8 @@ class EnrichmentService:
                              method=item.method, content_sha256=item.content_sha256)
                         for item in parsed.observations if item.field == 'description' and item.value.strip())
             structured = {(item.field, item.value): item for item in parsed.observations if item.method == 'jsonld'}
-            for observation in _corroborated_names(parsed, c):
+            corroborated_names = _corroborated_names(parsed, c)
+            for observation in corroborated_names:
                 add('company_name', observation.value, page.url, observation=observation)
             page_business=assess_business(page.text,self.industry_config)
             def add_business(field, value):
@@ -356,6 +358,24 @@ class EnrichmentService:
                     if field not in contacts:continue
                     for value in values:
                         if value not in contacts[field]:contacts[field][value]=page.url;add(field,value,page.url,0.9)
+            elif fields & contacts.keys() and corroborated_names:
+                host = website_domain(w.website_url)
+                organizations = {item.locator.rsplit('/', 1)[0] for item in corroborated_names}
+                for item in parsed.observations:
+                    # Retain only company contact claims from structured organization data.
+                    # General page phone and address lists may belong to named individuals.
+                    if (item.field not in fields or item.field not in contacts or item.method != 'jsonld'
+                            or item.value in contacts[item.field]):
+                        continue
+                    organization = re.sub(r'/(?:contactPoint(?:/\d+)?/)?(?:telephone|email)$', '', item.locator)
+                    if organization not in organizations:
+                        continue
+                    if item.field == 'email' and (not host or not valid_email(item.value, host)):
+                        continue
+                    if item.field == 'phone' and (c.country_code != 'SG' or not re.fullmatch(r'\+656[0-9]{7}', item.value)):
+                        continue
+                    contacts[item.field][item.value] = page.url
+                    add(item.field, item.value, page.url, 0.9, observation=item)
             for org in page.organizations:
                 name = org.get('legalName') or org.get('name')
                 if isinstance(name, str):

@@ -6,11 +6,12 @@ from pathlib import Path
 from uuid import UUID
 
 from ..api.auth import ApiError
+from ..b2b_sources.models import RightsGrant
 from ..lead_collection.bridges import session_at
 from ..lead_collection.contracts import fingerprint
 from ..lead_collection.errors import LeadError
 from ..models import Company
-from .fusion import WebsiteCollectionScope, project_website_evidence
+from .fusion import WebsiteAdmissionProposal, WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
 from .models import WebsitePermission
 
 
@@ -34,6 +35,77 @@ class WebsiteEvidenceAccess:
         owner = self.verify_owner(con)
         if not owner or owner['id'] != principal.employee_id or 'SG' not in principal.countries:
             raise ApiError('owner_session_required', 401)
+
+    def admission_subject(self, principal, proposal: WebsiteAdmissionProposal):
+        """Check local identity eligibility and proposal bounds without discovery traffic."""
+        from .service import EnrichmentService
+
+        try:
+            if (str(UUID(proposal.enterprise_id)) != proposal.enterprise_id
+                    or not self.clock() < proposal.expires_at <= self.clock() + timedelta(days=90)):
+                raise ValueError('website_projection_scope')
+            with self.management.connect() as con:
+                self._owner(con, principal)
+            with session_at(self.database) as session:
+                company = EnrichmentService(session).company(proposal.enterprise_id)
+                if company.country_code != 'SG':
+                    raise ValueError('website_projection_scope')
+                return company.company_name
+        except (ValueError, TypeError, LeadError):
+            raise ApiError('website_projection_scope', 422) from None
+
+    def admit_reviewed_site(self, principal, operation_id, proposal: WebsiteAdmissionProposal, *, worker):
+        """Bind a native Owner decision to a local site and an audited collection scope."""
+        from .service import EnrichmentService
+
+        try:
+            if str(UUID(operation_id)) != operation_id:
+                raise ValueError('website_projection_scope')
+            self._collection_binding(worker)
+        except (ValueError, OSError):
+            raise ApiError('website_projection_scope', 422) from None
+        with self.management.connect() as con:
+            self._owner(con, principal)
+            previous = con.execute('SELECT * FROM objects WHERE kind=? AND natural_key=?', (RIGHTS, operation_id)).fetchone()
+            if previous:
+                value = json.loads(previous['value'])
+                scope = WebsiteCollectionScope.model_validate(value['scope'])
+                digest = fingerprint(dict(action=REVIEW, target=None, revision=None, payload=value))
+                if (previous['revision'] != 0 or previous['owner'] != principal.employee_id or value['revoked'] is not False
+                        or scope.enterprise_id != proposal.enterprise_id
+                        or scope.permission.grant.contract_reference != proposal.review_basis
+                        or not self._audited(con, previous, REVIEW, digest, value)):
+                    raise ApiError('website_projection_scope', 409)
+                return dict(id=previous['id'], **value)
+        self.admission_subject(principal, proposal)
+        actor = principal.employee_id
+        # Keep access, storage and field projection distinct. A local site prepared here
+        # has no SG Worker collection or business projection authority until the audit commits.
+        try:
+            with session_at(self.database, write=True) as session:
+                service = EnrichmentService(session)
+                site = service.add_website(proposal.enterprise_id, proposal.pages[0], 'manual', actor,
+                    'Identity evidence: ' + proposal.identity_evidence_url)
+                if ('denied' in (site.access_status, site.storage_status) or site.identity_status == 'rejected'
+                        or (site.access_status == 'permitted' and site.storage_status == 'permitted'
+                            and site.rights_basis != proposal.review_basis)):
+                    raise ApiError('website_site_review_conflict', 409)
+                if site.identity_status != 'human_confirmed':
+                    service.verify_website(site.id, actor, 'Identity evidence: ' + proposal.identity_evidence_url)
+                if site.rights_basis != proposal.review_basis or (site.access_status, site.storage_status) != ('permitted', 'permitted'):
+                    service.permit(site.id, actor, proposal.review_basis, proposal.terms_url)
+                site_id = site.id
+        except (ValueError, LeadError):
+            raise ApiError('website_projection_scope', 422) from None
+        grant = RightsGrant(provider_id='official_website', product_id='company_public_profile', dataset_id=site_id,
+            contract_reference=proposal.review_basis, license_url=proposal.terms_url, countries=['SG'],
+            identity_kinds=['legal_entity'], fields=list(proposal.fields), commercial_internal='permitted',
+            b2b_prospecting='permitted', retention='permitted', crm_storage='denied', csv_export='denied',
+            reviewer=actor, reviewed_at=self.clock(), expires_at=proposal.expires_at,
+            retention_note=proposal.rights_summary)
+        scope = WebsiteCollectionScope(enterprise_id=proposal.enterprise_id, pages=proposal.pages,
+            permission=WebsiteProjectionPermission(grant=grant, retention_days=proposal.retain_days))
+        return self.review_projection(principal, operation_id, scope)
 
     def _current_scope(self, con, enterprise_id, website_id, owner_id):
         row = con.execute('''SELECT * FROM objects WHERE kind=?

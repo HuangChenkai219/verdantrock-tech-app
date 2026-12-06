@@ -3,6 +3,7 @@
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import json
+from math import ceil
 import sqlite3
 
 import psutil
@@ -38,6 +39,8 @@ MAX_BYTES = 32*MIB
 MAX_DECODED_BYTES = 256*MIB
 MAX_RANGE = 8*MIB
 MAX_PLACES = 100
+RESUMED_RUN_SECONDS = 14*60
+RESUMED_BODY_MARGIN_SECONDS = 65
 CLOSURE_KIND = 'sg_overture_footer_unresolved_closure'
 CLOSURE_ACTION = 'sg_overture_footer_close_unresolved'
 
@@ -294,7 +297,8 @@ def _sealed_group_resume(worker, owner, connection, permission, asset):
         if prior is None:
             return None, None
         checkpoints = {row[0]:json.loads(row[1]) for row in con.execute('''SELECT step_key,checkpoint_json FROM worker_steps
-            WHERE run_id=? AND (step_key IN ('places-group-plan','places-etag','places-footer') OR step_key LIKE 'places-receive:%')''',
+            WHERE run_id=? AND (step_key IN ('places-group-plan','places-etag','places-footer','places-transfer-metrics')
+            OR step_key LIKE 'places-receive:%')''',
             (prior['id'],))}
     signed=NativeRangeApproval(owner,connection).previous_decision(prior['authorization_id'])
     if signed.limits.profile!='sg_overture_range_v3' or not signed.commit_complete_groups:
@@ -323,7 +327,49 @@ def _sealed_group_resume(worker, owner, connection, permission, asset):
     before=len(signed.sealed_plan.blocked_ranges) if signed.sealed_plan else 0
     requests=plan['setup_requests']+sum(row['requests'] for row in remaining)+len(blocked)-before
     return proof,dict(committed=committed,remaining=tuple(row['index'] for row in remaining),requests=requests,
-                      minimum_next=plan['setup_requests']+(remaining[0]['requests']+len(blocked)-before if remaining else 0))
+                      minimum_next=plan['setup_requests']+(remaining[0]['requests']+len(blocked)-before if remaining else 0),
+                      setup_requests=plan['setup_requests'],setup_bytes=plan['setup_bytes'],pending_rows=remaining,
+                      elapsed_seconds=checkpoints.get('places-transfer-metrics',{}).get('elapsed_seconds'),
+                      measured_requests=sum(key.startswith('places-receive:') for key in checkpoints))
+
+
+def _continuation_forecast(resume, *, now, used):
+    """Project whole-group batches from receipts and the latest measured transfer."""
+    now = now.astimezone(timezone.utc)
+    day = now.date()
+    reset_at = (now.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)).isoformat()
+    available = max(0,SOURCE_DAILY_REQUESTS-used)
+    measured_timing = bool(resume['elapsed_seconds'] and resume['measured_requests'])
+    estimate_seconds_per_request = max(5,resume['elapsed_seconds']/resume['measured_requests']) if measured_timing else 5
+    suggested = []
+    pending = resume['pending_rows']
+    requests = resume['setup_requests']
+    entity_bytes = resume.get('setup_bytes',0)
+    for row in pending:
+        group_requests = resume['minimum_next']-requests if not suggested else row['requests']
+        group_bytes = row.get('bytes',0)
+        duration = ceil((requests+group_requests)*estimate_seconds_per_request)+RESUMED_BODY_MARGIN_SECONDS
+        if (requests+group_requests > min(available,MAX_REQUESTS) or entity_bytes+group_bytes > MAX_BYTES
+                or duration > RESUMED_RUN_SECONDS):
+            break
+        requests += group_requests
+        entity_bytes += group_bytes
+        suggested.append(row['index'])
+    return dict(committed_groups=list(resume['committed']),remaining_groups=list(resume['remaining']),
+                estimated_remaining_requests=resume['requests'],minimum_next_requests=resume['minimum_next'],
+                estimated_next_batch_groups=suggested,estimated_next_batch_requests=requests if suggested else 0,
+                estimated_next_batch_bytes=entity_bytes if suggested else 0,utc_day=day.isoformat(),
+                utc_used=used,utc_available=available,reset_at=reset_at,
+                based_on_measured_timing=measured_timing,
+                waiting_quota=bool(pending) and available<resume['minimum_next'],
+                more_than_one_utc_budget_window=resume['requests']>available)
+
+
+def _daily_use(worker, now):
+    day = now.astimezone(timezone.utc).date().isoformat()
+    with worker.store.connect() as con:
+        return con.execute("SELECT count(*) FROM provider_usage WHERE provider='overture' AND substr(created_at,1,10)=?",
+                           (day,)).fetchone()[0]
 
 
 def native_review(directory, connection, action, operation, dialog, binding):
@@ -352,8 +398,11 @@ def native_review(directory, connection, action, operation, dialog, binding):
         return _result(worker,prior['id'])
     if action=='status':
         _permission(_scope(asset, datetime.now(timezone.utc)), employee['id'])
+        _, resume = _sealed_group_resume(worker,owner,connection,current_permission(owner,connection),asset)
+        now = worker.clock()
+        continuation = _continuation_forecast(resume,now=now,used=_daily_use(worker,now)) if resume else None
         return dict(state='ready',release=asset.release,published_bytes=asset.size,**{
-            'last':_result(worker,prior['id']) if prior else None})
+            'last':_result(worker,prior['id']) if prior else None,'continuation':continuation})
     if psutil.virtual_memory().available < 4*MAX_DECODED_BYTES:
         return dict(state='resource_limit')
     operation_id = str(operation)
@@ -366,11 +415,11 @@ def native_review(directory, connection, action, operation, dialog, binding):
                 return _result(worker,execution)
         existing_permission = current_permission(owner,connection)
         sealed_plan, resume = _sealed_group_resume(worker,owner,connection,existing_permission,asset)
-        day=worker.clock().astimezone(timezone.utc).date().isoformat()
-        with worker.store.connect() as con:
-            used=con.execute("SELECT count(*) FROM provider_usage WHERE provider='overture' AND substr(created_at,1,10)=?",
-                             (day,)).fetchone()[0]
+        now = worker.clock()
+        day=now.astimezone(timezone.utc).date().isoformat()
+        used=_daily_use(worker,now)
         available=max(0,SOURCE_DAILY_REQUESTS-used)
+        continuation = _continuation_forecast(resume,now=now,used=used) if resume else None
         if resume and not resume['remaining']:
             return dict(state='groups_already_committed',requests=0,committed_groups=list(resume['committed']))
         if resume and available < resume['minimum_next']:
@@ -385,9 +434,12 @@ def native_review(directory, connection, action, operation, dialog, binding):
                 checkpoint = prior
         resume_id = checkpoint['id'] if checkpoint and existing_permission and not sealed_plan else None
         transport_policy='overture_resume_transport_v1' if sealed_plan else None
+        suggested = ', '.join(map(str,continuation['estimated_next_batch_groups'])) if continuation else ''
+        estimate_basis = '按上次实测耗时' if continuation and continuation['based_on_measured_timing'] else '按内部预留时限'
         planned = (f'已有回执的行组：{", ".join(map(str,resume["committed"])) or "无"}。'
             f'剩余行组：{", ".join(map(str,resume["remaining"]))}。'
             f'已占用 {used} 次、剩余 {available} 次，计划约 {resume["requests"]} 次。'
+            f'{estimate_basis}估计，本次可处理行组：{suggested or "尚无可确认的估算"}。'
             '当日额度只覆盖完整行组，其余保留到下一 UTC 日后按同一资产计划审阅。'
             '原 UNKNOWN 区间改用较小分段，原账本不变。连接 5 秒、读取空闲 20 秒、单段响应体 65 秒。\n'
             if resume else '')
@@ -425,7 +477,7 @@ def native_review(directory, connection, action, operation, dialog, binding):
             source_daily_requests=SOURCE_DAILY_REQUESTS,
             max_range_bytes=MAX_RANGE,
             allow_structural_footer_receive=True,issued_at=now,
-            valid_until=min(now+timedelta(minutes=14),permission.grant.expires_at),
+            valid_until=min(now+timedelta(seconds=RESUMED_RUN_SECONDS),permission.grant.expires_at),
             excluded_footer_statistics='transient_structure_only',unreviewed_footer_metadata='transient_ignore',
             compact_projection='arrow_dictionary',resume_execution_id=resume_id,commit_complete_groups=True,
             sealed_plan=sealed_plan,transport_policy=transport_policy)

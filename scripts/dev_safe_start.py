@@ -20,6 +20,7 @@ from verdantrock_leads.api.formal_lead_routes import install as install_formal_l
 from verdantrock_leads.api.preconditions import operation_preconditions
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
 from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess
+from verdantrock_leads.lead_collection.bca_history import project_directory_history
 from verdantrock_leads.lead_collection.formal_leads import FormalLeadService
 from verdantrock_leads.lead_collection.fusion_scoring import load_rules
 from verdantrock_leads.lead_collection.scoring_settings import ScoringSettings
@@ -126,7 +127,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
     website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner)
     fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
-        scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational)
+        scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational,
+        bca_history=lambda principal,row,store:project_directory_history(owner.service,verify_owner,principal,row,store))
     trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
     formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner,
                                source_many=lambda entities:fusion(trusted_principal).sources(entities))

@@ -17,9 +17,9 @@ from verdantrock_leads.worker.contracts import CODES, WorkerError
 from verdantrock_leads.worker.runtime import Worker
 from verdantrock_leads.worker.service import WorkerService
 from verdantrock_leads.worker.sg_bca import (
-    CATALOGUE_THROUGH, DECISION_ACTION, DECISION_KIND, EVIDENCE_ACTION, EVIDENCE_KIND, LICENCE, SOURCE,
+    CATALOGUE_THROUGH, DECISION_ACTION, DECISION_KIND, EVIDENCE_KIND, LICENCE, SOURCE,
     BcaLookupDecision, NativeBcaApproval,
-    lookup_execution_id, require_lookup_available, stage_lookup,
+    lookup_execution_id, require_lookup_available, stage_lookup, verified_directory_evidence,
 )
 
 
@@ -136,19 +136,13 @@ def _receipt(worker, management, decision):
         with management.connect() as con:
             row = con.execute('SELECT * FROM objects WHERE kind=? AND owner=? AND natural_key=?',
                               (EVIDENCE_KIND, str(decision.owner_id), execution)).fetchone()
-            audit = row and con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action=? AND result='success'",
-                                        (str(decision.owner_id), row['id'], EVIDENCE_ACTION)).fetchone()
-            command = con.execute('SELECT digest FROM commands WHERE actor=? AND operation_id=?',
-                                  (str(decision.owner_id), execution)).fetchone()
-            if row and row['revision'] == 0 and audit and command:
-                value = management._row(row)['value']
-                if (value['enterprise_id'] == str(decision.evidence_enterprise) and value['execution_id'] == execution
-                        and value.get('candidate_id') == (str(decision.evidence_candidate_id) if decision.evidence_candidate_id else None)
-                        and value['authorization_operation_id'] == str(decision.operation_id)
-                        and str(value['fingerprint']['usage_id']) == str(usage[0]['id']) and len(value['rows']) == matched
-                        and command[0] == fingerprint(dict(action=EVIDENCE_ACTION, target=None, payload=value, revision=None))):
-                    retained = len(value['rows'])
-                    descriptors_verified = value.get('descriptor_projection_verified')
+            value = verified_directory_evidence(con, management, row)
+            if (value and value['enterprise_id'] == str(decision.evidence_enterprise)
+                    and value.get('candidate_id') == (str(decision.evidence_candidate_id) if decision.evidence_candidate_id else None)
+                    and value['authorization_operation_id'] == str(decision.operation_id)
+                    and str(value['fingerprint']['usage_id']) == str(usage[0]['id']) and len(value['rows']) == matched):
+                retained = len(value['rows'])
+                descriptors_verified = value.get('descriptor_projection_verified')
     return dict(state=run['status'], execution_id=execution,
                 error=run['error_code'] if run['error_code'] in CODES and run['status'] != 'completed' else None,
                 requests=len(usage), records=matched,

@@ -1,4 +1,4 @@
-import type {FormalFollowupPage, FormalLeadAdmission, FormalLeadDto, FusionPage, FusionRow, FusionScore} from './contracts.ts';
+import type {BcaDirectoryHistory, FormalFollowupPage, FormalLeadAdmission, FormalLeadDto, FusionPage, FusionRow, FusionScore} from './contracts.ts';
 import {point, type Coordinates} from './place-map.ts';
 
 export const fusionStatusLabels = {
@@ -37,12 +37,24 @@ function validScore(value: unknown): value is FusionScore {
       && (dim.points === null || boundedNumber(dim.points) && dim.points <= dim.maximum));
 }
 
+function validBcaHistory(value: unknown): value is BcaDirectoryHistory {
+  return record(value) && value.kind === 'historical_registration' && value.version_binding === 'catalogue_date_unpinned'
+    && value.current_eligibility_attested === false && value.business_activity_attested === false
+    && string(value.catalogue_through) && string(value.source_url) && string(value.licence_url)
+    && typeof value.partial === 'boolean' && Array.isArray(value.observations) && value.observations.length <= 20
+    && value.observations.every(item => record(item) && string(item.id) && string(item.accessed_at)
+      && typeof item.descriptor_projection_verified === 'boolean' && typeof item.possibly_truncated === 'boolean'
+      && Array.isArray(item.entries) && item.entries.length <= 10 && item.entries.every(entry =>
+        record(entry) && string(entry.workhead) && string(entry.grade) && string(entry.expiry_date)));
+}
+
 export function isFusionRow(value: unknown): value is FusionRow {
   return record(value) && string(value.id) && string(value.name) && string(value.country_code)
     && nullableString(value.region) && nullableString(value.enterprise_id) && nullableString(value.candidate_id)
     && strings(value.industries) && strings(value.products) && string(value.status)
     && Object.hasOwnProperty.call(fusionStatusLabels, value.status)
     && string(value.review_status) && typeof value.can_admit === 'boolean' && nullableString(value.website)
+    && (value.bca_history === undefined || validBcaHistory(value.bca_history))
     && (value.registry_suggestions === undefined || Array.isArray(value.registry_suggestions)
       && value.registry_suggestions.length <= 20 && value.registry_suggestions.every(suggestion => record(suggestion)
         && string(suggestion.candidate_id) && string(suggestion.name) && typeof suggestion.can_review === 'boolean'

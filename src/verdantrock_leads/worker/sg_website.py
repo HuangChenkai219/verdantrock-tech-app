@@ -21,7 +21,7 @@ from .website_provider import _operation
 
 PREFIX = 'sg_website_once_'
 MODE = 'sg_website_enrichment_v1'
-PARSER_VERSION = 'website_enrichment.v1'
+PARSER_VERSION = 'website_enrichment.v2'
 
 
 def website_execution_id(authority_id, operation_id):

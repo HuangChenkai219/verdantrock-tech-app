@@ -1,7 +1,7 @@
 import {useState, useMemo} from 'react';
 import {Link} from 'react-router-dom';
 import {ConnectionBar, ErrorNotice, useConnection, useRead} from '../../api/connection';
-import type {FusionFilters, FusionPage, FusionRow, FusionScore, FusionStatus} from '../../api/contracts';
+import type {BcaDirectoryHistory, FusionFilters, FusionPage, FusionRow, FusionScore, FusionStatus} from '../../api/contracts';
 import {fusionStatusLabels, locationCoordinates, precisionLabels} from '../../api/fusion-view';
 import {PlaceMap, type DisplayPlace} from '../../api/PlaceMap';
 import {singaporeBounds, type MapBounds} from '../../api/place-map';
@@ -62,6 +62,29 @@ function ScoreHistory({id}: {id:string}) {
   </>;
 }
 
+function BcaHistory({history}: {history: BcaDirectoryHistory}) {
+  return <section>
+    <h3>新加坡建设局（BCA）历史登记观察</h3>
+    <p>用于企业身份复核。现行资质、当前经营活动及实际生产能力仍待独立核实。</p>
+    <p>目录标示截至 <time dateTime={history.catalogue_through}>{history.catalogue_through}</time>，未固定发布版本。</p>
+    {history.observations.map(observation => <details key={observation.id}>
+      <summary>读取于 <time dateTime={observation.accessed_at}>{observation.accessed_at.slice(0,10)} UTC</time> · {observation.entries.length} 条登记</summary>
+      {observation.entries.length > 0 && <dl className="kv">
+        {observation.entries.map(entry => <div key={`${entry.workhead}:${entry.grade}:${entry.expiry_date}`} style={{display:'contents'}}>
+          <dt>工作类别 {entry.workhead}</dt><dd>等级 {entry.grade} · 目录记载到期日 <time dateTime={entry.expiry_date}>{entry.expiry_date}</time></dd>
+        </div>)}
+      </dl>}
+      {!observation.descriptor_projection_verified && <p>响应的列描述符未通过独立验证。</p>}
+      {observation.possibly_truncated && <p>此查询可能只覆盖部分登记。</p>}
+    </details>)}
+    {history.partial && <p>当前显示最近 20 次查询范围内的获准观察。</p>}
+    <details><summary>目录出处和许可</summary>
+      <p>Listing of Registered Contractors · {history.source_url}</p>
+      <p>Singapore Open Data Licence · {history.licence_url}</p>
+    </details>
+  </section>;
+}
+
 function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;onChanged:()=>void}) {
   const detail = useRead<FusionRow>({operation:'lead_fusion_detail', id}, 10000);
   const row = detail.data;
@@ -104,6 +127,7 @@ function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;
           {observation.version && <p>观察版本 {observation.version}</p>}
         </li>)}</ul> : <p>未返回可显示来源观察。</p>}
       </section>
+      {row.bca_history && <BcaHistory history={row.bca_history}/>}
       {row.candidate_id && !row.synthetic && <FusionRelationshipPanel key={row.candidate_id} candidateId={row.candidate_id}
         choices={[...(row.matches||[]).filter(place=>place.place_provider==='osm').map(place=>({
           id:place.place_id,label:place.place_name||'经营场所建议',

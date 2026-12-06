@@ -50,6 +50,27 @@ def lookup_execution_id(authority, operation):
     return stable_id(MODE, authority, str(operation), 'execution')
 
 
+def verified_directory_evidence(con, management, row):
+    """Bind the retained observation to its immutable Owner command and receipt."""
+    if not row or row['revision'] != 0:
+        return None
+    value = management._row(row)['value']
+    operation = row['natural_key']
+    command = con.execute('SELECT digest,result FROM commands WHERE actor=? AND operation_id=?',
+                          (row['owner'], operation)).fetchone()
+    if (not command or not isinstance(value, dict) or value.get('execution_id') != operation
+            or not isinstance(value.get('rows'), list)):
+        return None
+    expected = dict(id=row['id'], observations=len(value['rows']), execution_id=operation,
+                    evidence_sha256=fingerprint(value))
+    if (command['digest'] != fingerprint(dict(action=EVIDENCE_ACTION, target=None, payload=value, revision=None))
+            or json.loads(command['result']) != expected
+            or not con.execute("SELECT 1 FROM audit WHERE actor=? AND target=? AND action=? AND result='success'",
+                               (row['owner'], row['id'], EVIDENCE_ACTION)).fetchone()):
+        return None
+    return value
+
+
 class BcaLookupDecision(SafeModel):
     operation_id: UUID
     owner_id: UUID = Field(repr=False)

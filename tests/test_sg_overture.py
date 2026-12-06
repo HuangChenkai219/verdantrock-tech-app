@@ -41,6 +41,32 @@ def test_native_review_scope_accepts_pinned_release_and_keeps_exact_license_refe
     assert scope.source_authorization_reference == 'overture-sg-local-2026-11-18-0'
 
 
+def test_overture_remaining_plan_reports_complete_group_forecast_across_utc_budget(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from dev_sg_overture_review import _continuation_forecast
+
+    remaining = dict(committed=(161, 162, 163), remaining=tuple(range(164, 171)),
+        requests=143, minimum_next=29, setup_requests=10,
+        pending_rows=[dict(index=index, requests=19) for index in range(164, 171)],
+        elapsed_seconds=792.719, measured_requests=49)
+    now = datetime(2026, 12, 6, 23, 58, tzinfo=timezone.utc)
+    evening = _continuation_forecast(remaining, now=now, used=132)
+    assert evening['utc_available'] == 124
+    assert evening['estimated_next_batch_groups'] == [164]
+    assert evening['estimated_next_batch_requests'] == 29
+    assert evening['reset_at'] == '2026-12-07T00:00:00+00:00'
+    assert evening['more_than_one_utc_budget_window'] is True
+    waiting = _continuation_forecast(remaining, now=now, used=228)
+    assert waiting['estimated_next_batch_groups'] == []
+    assert waiting['waiting_quota'] is True
+    morning = _continuation_forecast(remaining, now=now + timedelta(minutes=3), used=0)
+    assert morning['estimated_next_batch_groups'] == [164]
+    assert morning['utc_available'] == 256 and morning['waiting_quota'] is False
+    assert morning['more_than_one_utc_budget_window'] is False
+
+
 def place(key='test-place', *, x=103.76, y=1.35, country='SG', license_name='CDLA-Permissive-2.0',
           name='SYNTHETIC Ready Mix Concrete', category='concrete_manufacturer'):
     return dict(id=key, version=1, geometry=Point(x,y).wkb, operating_status='open',
