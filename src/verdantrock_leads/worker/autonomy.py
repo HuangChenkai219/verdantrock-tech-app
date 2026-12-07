@@ -82,7 +82,7 @@ def _fixture_providers(con):
 
 
 def _definition(objects, definition, countries, providers=('fixture',)):
-    if len(definition.provider_ids)!=1 or not set(definition.provider_ids)<=set(providers): raise WorkerError('real_network_disabled')
+    if not set(definition.provider_ids)<=set(providers): raise WorkerError('real_network_disabled')
     industry = objects.get(definition.industry_id)
     if not industry or industry['kind'] != 'configuration:industry' or not industry['value']['enabled']:
         raise WorkerError('source_rights')
@@ -221,7 +221,8 @@ def check_run(service, con, row):
                 if previous>=policy['daily_runs']: raise WorkerError('run_budget')
         industry = objects[definition.industry_id]['value']['key']
         expected_region = objects[child['region_id']]['value']['key'] if child['region_id'] else 'all'
-        if (spec.handler != 'offline_fixture' or spec.provider != definition.provider_ids[0] or
+        if (spec.handler != 'offline_fixture' or spec.provider not in definition.provider_ids or
+                spec.scope.providers != [spec.provider] or
                 spec.scope.country_code != child['country_code'] or spec.scope.region != expected_region or
                 spec.scope.industries != [industry] or spec.fixture_steps!=3 or
                 spec.step_delay_seconds!=_fixture_delay(con) or
@@ -248,6 +249,7 @@ def check_reservation(service, con, row, provider, operation, cost):
         objects=_objects(db)
         grant=_grant(con,task['grant_id'],task['owner'],definition,service.clock(),objects)
         spec=TaskSpec.model_validate_json(row['spec_json']);policies=_execution_policies(objects,spec)
+        if provider!=spec.provider:raise WorkerError('authorization_scope')
     finally: db.close()
     for column,identity,requests,cost_limit,daily_requests,daily_cost in (
         ('grant_id',task['grant_id'],grant.max_requests,grant.max_cost_microusd,grant.daily_max_requests,grant.daily_max_cost_microusd),
@@ -422,13 +424,16 @@ class CollectionControlService:
 
     def _task_resource(self, con, row):
         children = []
+        definition = json.loads(row['definition_json'])
         for r in con.execute('SELECT c.plan_id,c.country_code,c.region_id,r.* FROM worker_collection_children c '
-                'JOIN worker_runs r ON r.plan_id=c.plan_id WHERE c.task_id=? ORDER BY r.created_at,r.id', (row['id'],)):
+                'JOIN worker_runs r ON r.plan_id=c.plan_id WHERE c.task_id=? ORDER BY r.created_at,r.rowid', (row['id'],)):
             count = con.execute('SELECT coalesce(sum(result_count),0) FROM worker_steps WHERE run_id=?', (r['id'],)).fetchone()[0]
+            provider = TaskSpec.model_validate_json(r['spec_json']).provider
+            requests = con.execute('SELECT count(*) FROM provider_usage WHERE run_id=?',(r['id'],)).fetchone()[0]
             children.append(dict(plan_id=r['plan_id'], run_id=r['id'], country_code=r['country_code'], region_id=r['region_id'],
                 status=r['status'], processed_records=count, error_code=r['error_code'], started_at=r['started_at'], ended_at=r['ended_at'],
                 external_pending=bool(r['external_pending']),pause_requested=bool(r['pause_requested']),
-                heartbeat_at=r['heartbeat_at']))
+                heartbeat_at=r['heartbeat_at'],provider=provider,simulated_requests=requests))
         # Fixture records have stable (plan, step) identities across repeated runs.
         # Count each once; no synthetic record contributes to the real target.
         offline=con.execute('SELECT coalesce(sum(n),0) FROM (SELECT c.plan_id,s.step_key,max(s.result_count) n '
@@ -444,8 +449,9 @@ class CollectionControlService:
             (c['status']=='needs_reconciliation' or c is latest[c['plan_id']] and c['status'] in {'blocked','failed'})})
         errors = [c for c in children if c['error_code'] and c['status'] in {'blocked','failed','needs_reconciliation'}]
         recent_error = max(errors,key=lambda c:c['ended_at'] or c['started_at'] or '',default=None)
-        try: self.worker._emergency_gate(con,'fixture')
-        except WorkerError as error: blocked=sorted(set(blocked)|{error.code})
+        for provider in definition['provider_ids']:
+            try: self.worker._emergency_gate(con,provider)
+            except WorkerError as error: blocked=sorted(set(blocked)|{error.code})
         if unknown: status = 'needs_reconciliation'
         elif row['state']=='paused' and 'running' in statuses: status='pausing'
         elif row['state']=='stopped' and statuses & {'queued','running','waiting','paused'}: status='stopping'
@@ -463,7 +469,7 @@ class CollectionControlService:
             'FROM provider_usage u JOIN worker_collection_reservations b ON b.run_id=u.run_id WHERE b.task_id=?',(row['id'],)).fetchone()
         automatic_available=not self.worker.collection_only or self.worker.automatic_gate(con)['automatic_enabled']
         return dict(task_id=row['id'], resource_id=row['id'], revision=str(row['revision']), owner=row['owner'], grant_id=row['grant_id'],
-            definition=json.loads(row['definition_json']), automatic_enabled=bool(row['automatic_enabled']),
+            definition=definition, automatic_enabled=bool(row['automatic_enabled']),
             next_run_at=min((p['next_run_at'] for p in plans if p['enabled']), default=None) if automatic_available and row['automatic_enabled'] and row['state']=='active' else None,
             plans=plans, configuration_revisions=_stored_basis(con,row['id']),
             recent_error=recent_error['error_code'] if recent_error else None,
@@ -515,6 +521,8 @@ class CollectionControlService:
         definition = TaskDefinition.model_validate(definition); payload = definition.model_dump(mode='json')
         def work(con, objects):
             industry = _definition(objects, definition, actor.countries,_fixture_providers(con))
+            if len(definition.provider_ids)>1 and definition.schedule.enabled:
+                raise WorkerError('invalid_input')
             grant_id, grant = self._select_grant(con, actor, definition, objects)
             identity = str(uuid4()); now = stamp(self.worker.clock())
             con.execute('INSERT INTO worker_collection_tasks(id,owner,grant_id,definition_json,automatic_enabled,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',
@@ -522,11 +530,12 @@ class CollectionControlService:
             if self.worker.collection_only:
                 con.execute('INSERT INTO worker_meta VALUES (?,?)',('configuration_basis:'+identity,
                     encoded(_configuration_basis(objects,definition,industry))))
-            for target in definition.targets:
-                for region in target.regions or [None]:
+            areas = [(target,region) for target in definition.targets for region in target.regions or [None]]
+            for provider in definition.provider_ids:
+                for target, region in areas:
                     spec = TaskSpec(scope=CollectionScope(country_code=target.country_code,
                         region=objects[region]['value']['key'] if region else 'all', industries=[industry['value']['key']],
-                        providers=definition.provider_ids), provider=definition.provider_ids[0], handler='offline_fixture', schedule=self._schedule(definition),
+                        providers=[provider]), provider=provider, handler='offline_fixture', schedule=self._schedule(definition),
                         limits=PlanLimits(max_requests=min(10,definition.max_requests),
                             max_cost_usd=Decimal(min(1000000,definition.max_cost_microusd))/1000000,max_records=100),
                         fixture_steps=3,step_delay_seconds=_fixture_delay(con))
@@ -612,7 +621,8 @@ class CollectionControlService:
             elif action=='start':
                 if state!='active': raise ApiError('unsafe_resume',409)
                 if any(r['status'] in {'queued','waiting','running','paused'} for r in runs): raise ApiError('operation_conflict',409)
-                for child in con.execute('SELECT plan_id FROM worker_collection_children WHERE task_id=?',(identity,)).fetchall():
+                for child in con.execute('SELECT plan_id FROM worker_collection_children WHERE task_id=? ORDER BY rowid',
+                                         (identity,)).fetchall():
                     plan=con.execute('SELECT * FROM worker_plans WHERE id=?',(child[0],)).fetchone()
                     run_id=self.worker._enqueue(con,plan,'manual:d18:'+key,'manual')
                     check_run(self.worker,con,con.execute('SELECT * FROM worker_runs WHERE id=?',(run_id,)).fetchone())

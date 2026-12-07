@@ -385,7 +385,7 @@ class WorkerService:
             if governed and self.execution_fence is None:raise WorkerError('real_network_disabled')
             if (self.collection_only or governed) and not self.automatic_gate(con)['automatic_enabled']:return ids
             plans=con.execute('SELECT * FROM worker_plans WHERE enabled=1 AND next_run_at<=? '
-                +self._collection_filter('worker_plans.id')+' ORDER BY next_run_at',(stamp(now),)).fetchall()
+                +self._collection_filter('worker_plans.id')+' ORDER BY next_run_at, rowid',(stamp(now),)).fetchall()
             for p in plans:
                 spec=TaskSpec.model_validate_json(p['spec_json']);due=datetime.fromisoformat(p['next_run_at'])
                 try:self._emergency_gate(con,spec.provider)
@@ -623,7 +623,7 @@ class WorkerService:
             governed=self._governed(con)
             if governed and self.execution_fence is None:raise WorkerError('real_network_disabled')
             rows=con.execute('SELECT r.* FROM worker_runs r WHERE r.status=? '
-                +self._collection_filter('r.plan_id')+predicate+' ORDER BY r.created_at LIMIT 1000',params).fetchall()
+                +self._collection_filter('r.plan_id')+predicate+' ORDER BY r.created_at, r.rowid LIMIT 1000',params).fetchall()
             for r in rows:
                 if con.execute("SELECT 1 FROM worker_runs WHERE plan_id=? AND status='running'",(r['plan_id'],)).fetchone():continue
                 try:self._authorization(con,r,starting=True)

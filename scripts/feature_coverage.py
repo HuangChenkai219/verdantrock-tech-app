@@ -257,6 +257,11 @@ def validate_register(catalog):
         reviewed_on = date.fromisoformat(register['reviewed_on'])
     except (KeyError,TypeError,ValueError):
         return ['product register: invalid inventory review date']
+    if 'singapore_acceptance_report' in register:
+        report = register['singapore_acceptance_report']
+        if (not isinstance(report,str) or not report.startswith('docs/acceptance/')
+                or report not in catalog.get('requirements',{})):
+            errors.append('product register: current Singapore report must be a mapped acceptance document')
     for feature in catalog['features']:
         fid = feature['id']
         if feature.get('module') not in PRODUCT_MODULES:
@@ -312,7 +317,8 @@ def render_register(catalog):
     totals = Counter(states.values())
     completed = totals['COMPLETED']
     rate = f'{completed/len(included):.1%}' if included else '—'
-    reviewed = catalog['product_register']['reviewed_on']
+    register = catalog['product_register']
+    reviewed = register['reviewed_on']
     normal = [f for f in included if f.get('product',{}).get('dev_local')=='normal']
     normal_completed = sum(states[f['id']]=='COMPLETED' for f in normal)
     normal_rate = f'{normal_completed/len(normal):.1%}' if normal else '—'
@@ -323,7 +329,7 @@ def render_register(catalog):
         '完成率只计算在登记的适用场景内取得明确验收的功能。跨平台发行、真实来源范围和数据覆盖率分别记录。\n\n',
         f'Windows DEV_LOCAL 正常模式已核对适用范围 **{normal_completed}/{len(normal)} 项完成（{normal_rate}）**。'
         f'另有 {unreviewed} 项待逐项核定该模式的适用范围。隔离运行、生产及跨平台发行独立验收。'
-        f'新加坡真实业务结项参见 {register_link("docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md","正式验收报告")}。\n\n',
+        f'新加坡真实业务结项参见 {register_link(register.get("singapore_acceptance_report","docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"),"正式验收报告")}。\n\n',
         table(['状态','数量'],[[f'`{key}` {label}',totals[key]] for key,label in PRODUCT_STATES.items()]),
         '\n## 一级模块进度\n\n']
     progress = []

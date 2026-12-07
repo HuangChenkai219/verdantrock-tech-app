@@ -110,6 +110,86 @@ def test_missing_grant_and_real_provider_fail_closed(env):
         assert con.execute('SELECT count(*) FROM worker_runs').fetchone()[0] == 0
 
 
+def test_joint_sources_keep_distinct_runs_in_priority_order_and_resume(env):
+    from verdantrock_leads.worker.autonomy import CollectionControlService
+
+    worker = env['worker']
+    env['control'] = CollectionControlService(worker, env['management'], fixture_providers=['fixture','fixture_b'])
+    worker.set_source_policy('fixture_b', approved=True,license_version='fixture-v1')
+    providers = ['fixture_b','fixture']
+    grant(env, provider_ids=providers)
+    task = create(env, provider_ids=providers, targets=[dict(country_code='SG')])['resource']
+    assert [child['provider'] for child in task['children']] == providers
+    assert task['automatic_enabled'] is False
+    paused = action(env,task,'pause')
+    assert not Worker(worker).run_once()
+    worker = WorkerService(worker.path, clock=worker.clock)
+    env['worker'] = worker
+    env['control'] = CollectionControlService(worker,env['management'],bind=False)
+    continued = action(env,paused,'continue')
+    assert [child['run_id'] for child in continued['children']] == [child['run_id'] for child in task['children']]
+    assert Worker(worker).run_once()
+    assert worker.run(task['children'][0]['run_id'])['status'] == 'completed'
+    assert worker.run(task['children'][1]['run_id'])['status'] == 'queued'
+    assert Worker(worker).run_once()
+    result=env['control'].task(env['actors']['researcher'],task['task_id'])
+    assert result['counts']['offline_processed'] == 6 and result['counts']['real_net_new'] == 0
+    assert result['usage']['actual_external_requests'] == 0
+    stopped=action(env,result,'stop')
+    assert stopped['status']=='stopped' and not Worker(worker).run_once()
+
+
+def test_joint_schedule_spawns_one_run_per_provider_per_utc_slot(env):
+    from verdantrock_leads.worker.autonomy import CollectionControlService
+
+    worker=env['worker']
+    env['control']=CollectionControlService(worker,env['management'],fixture_providers=['fixture','fixture_b'])
+    worker.set_source_policy('fixture_b', approved=True,license_version='fixture-v1')
+    grant(env, provider_ids=['fixture_b','fixture'])
+    task=create(env,provider_ids=['fixture_b','fixture'],targets=[dict(country_code='SG')])['resource']
+    assert Worker(worker).run_once() and Worker(worker).run_once()
+    schedule=dict(enabled=True,timezone='UTC',local_times=['01:00:02','01:00:04'])
+    action(env,task,'auto_enable',schedule=schedule)
+    env['now'][0]+=timedelta(seconds=2)
+    first=worker.tick()
+    assert len(first)==2 and worker.tick()==[]
+    assert [worker.run(i)['spec']['provider'] for i in first]==['fixture_b','fixture']
+    assert Worker(worker).run_once() and Worker(worker).run_once()
+    env['now'][0]+=timedelta(seconds=2)
+    later=worker.tick()
+    assert len(later)==2 and not set(later)&set(first)
+    assert worker.tick()==[]
+    assert Worker(worker).run_once() and Worker(worker).run_once()
+    env['now'][0]+=timedelta(days=1,seconds=-2)
+    following_day=worker.tick()
+    assert len(following_day)==2 and not set(following_day)&(set(first)|set(later))
+    assert worker.tick()==[]
+
+
+def test_joint_budget_uses_each_original_provider_and_one_parent_ceiling(env):
+    from verdantrock_leads.worker.autonomy import CollectionControlService
+
+    worker=env['worker']
+    env['control']=CollectionControlService(worker,env['management'],fixture_providers=['fixture','fixture_b'])
+    worker.set_source_policy('fixture_b', approved=True,license_version='fixture-v1')
+    providers=['fixture_b','fixture']
+    grant(env, provider_ids=providers)
+    create(env,provider_ids=providers,targets=[dict(country_code='SG')],max_requests=1,daily_max_requests=1)
+    first,second=worker.claim('first'),worker.claim('second')
+
+    def reserve(run, provider):
+        ledger=worker.ledger(run['execution_id'],run['lease_token'])
+        return ledger.reserve(provider,run['execution_id'],'fixture_request','offline_simulation',0,
+                              worker.request_limits(run['execution_id']))
+
+    with pytest.raises(WorkerError,match='real_network_disabled'):
+        reserve(first,'fixture')
+    assert isinstance(reserve(first,'fixture_b'),int)
+    with pytest.raises(WorkerError,match='request_budget'):
+        reserve(second,'fixture')
+    assert worker.budget()['requests']==1
+
+
 def test_parent_children_original_worker_receipt_and_synthetic_counts(env):
     grant(env); receipt=create(env); task=receipt['resource']
     assert len(task['children']) == 2 and task['automatic_enabled'] is False

@@ -550,7 +550,8 @@
         "docs/acceptance/d-series/D6_ACCEPTANCE.md",
         "user:D10",
         "docs/acceptance/d-series/D10_ACCEPTANCE.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -577,6 +578,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/overture/osm_map_projection_visible_places",
           "value": 3
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/overture/visible_overture_places",
+          "value": 5
         }
       ],
       "issue": "显式国家已补，SG许可点/MY空结果/US403；bbox只在HTTP许可投影后筛选。大样本分页和真实底图仍未验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。",
@@ -585,7 +591,7 @@
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
-        "current_status": "隔离的 OSM 和 Overture 结果均使用有效权利投影。",
+        "current_status": "R19 真实读回 3 个 OSM、5 个 Overture 地点。当前无严格同址对，显示合并采用隔离回归。",
         "platforms": [
           "Windows"
         ],
@@ -1150,7 +1156,8 @@
         "docs/acceptance/d-series/D26.4_SECURITY_TEST_REPORT.md",
         "user:D26.5",
         "docs/acceptance/d-series/D26.5_IMPLEMENTATION_REPORT.md",
-        "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1173,11 +1180,20 @@
           "path": "desktop/evidence/d1_4a/e2e.json",
           "pointer": "/checks/d13_read_regression",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/isolated/cross_utc_day_scheduled_occurrence",
+          "value": true
         }
       ],
       "issue": "旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：自动采集开关、日频/时间与真实来源运行状态需统一接线；已有隔离计划历史不能证明日常生产调度。 D18以原计划/运行关联多国家任务，自动开关、多时隙、下次时间与原日志可见，旧API保留；真实来源常设调度未开放。 D25 原计划按 IANA 时区、DST 和固定时钟补跑。DEV_LOCAL 单计划最多补最近一个一小时内的时隙；并发去重后端通过。 D26.4 合成自动计划沿用原时隙和队列，和手动任务共享授权与预算。 D26.5 原计划编辑、启停及历史保留，按工作区权限允许。",
       "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "current_status": "R19 两个离线来源按多个时段运行并跨 UTC 日生成独立时段。真实联合定时待验。"
+      }
     },
     {
       "id": "WORKER-HISTORY",
@@ -1418,7 +1434,8 @@
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
         "docs/architecture/adr/0009-acra-standing-execution.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1468,6 +1485,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/isolated/joint_provider_request_fencing_and_shared_budget",
+          "value": true
         }
       ],
       "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
@@ -1476,7 +1498,7 @@
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
-        "current_status": "ACRA 及 Overture 同一 Worker 账本的真实日限和自动续接已核验。来源组合额度待验。",
+        "current_status": "R19 两个合成来源逐一验证原发送授权并共用父任务额度。",
         "platforms": [
           "Windows"
         ]
@@ -4243,7 +4265,8 @@
         "docs/acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
         "docs/architecture/adr/0009-acra-standing-execution.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
@@ -4346,6 +4369,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/acra/width_projection_completed_shards",
+          "value": 8
         }
       ],
       "issue": "原宽投影队列实际跨 UTC 日续接。历史 7 个异常分片及 L 独立对账结论保留，数据覆盖仍为 UNKNOWN。",
@@ -4362,7 +4390,7 @@
         "enablement": "conditional",
         "deployment": "R17 原宿主、批次和后台许可",
         "dev_local": "normal",
-        "current_status": "原批次实际跨 UTC 日续接。K、M 已新增候选回执，L 保留原 UNKNOWN 并按原队列续领。",
+        "current_status": "R19 原 8/27 宽投影回执和 11 个待领读回，来源覆盖未知。",
         "remaining_scope": "完成原队列其余分片、合法补采与增量。候选事务完成率与实际覆盖分别核对。"
       }
     },
@@ -7251,7 +7279,8 @@
         "docs/acceptance/d-series/D2_ACCEPTANCE.md",
         "docs/acceptance/d-series/D2_OPEN_ISSUES.md",
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7293,6 +7322,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/commercial/live_original_customer_link_reverified",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/business/original_crm_link_visible",
+          "value": true
         }
       ],
       "priority": "P2",
@@ -7324,7 +7358,7 @@
         "deployment": "R17 正常模式接通范围化解除",
         "remaining_scope": "原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。",
         "dev_local": "normal",
-        "current_status": "实际存在原 1 条正式线索与 1 个客户的已验证关联。解除已通过隔离回归。"
+        "current_status": "R19 原已转客户线索与现有 CRM 关联在正常重开后读回。"
       }
     },
     {
@@ -8386,7 +8420,8 @@
         "docs/acceptance/d-series/D25_ACCEPTANCE.md",
         "user:D26.5",
         "docs/acceptance/d-series/D26.5_IMPLEMENTATION_REPORT.md",
-        "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -8434,6 +8469,11 @@
           "path": "desktop/evidence/d25/windows-e2e.json",
           "pointer": "/checks/native_unknown_reconciliation",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/isolated/manual_source_priority_and_recovery",
+          "value": true
         }
       ],
       "issue": "D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。",
@@ -8442,7 +8482,7 @@
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
-        "current_status": "合法单来源已实际执行，联合真实采集尚待接通与验收.",
+        "current_status": "R19 双离线来源优先级、统一暂停及原运行恢复通过。真实联合执行待有适用授权及实测。",
         "platforms": [
           "Windows"
         ],
@@ -8478,7 +8518,8 @@
         "docs/acceptance/d-series/D26.6.2_FIX_MIGRATION_AND_ROLLBACK.md",
         "docs/acceptance/d-series/D26.6.2_FIX_SECURITY_TEST_REPORT.md",
         "user:GLOBAL-LEADS-ACCELERATION-03",
-        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -8536,11 +8577,20 @@
           "path": "docs/d26/evidence/d26_5_2/checks.json",
           "pointer": "/checks/a_usage_not_duplicated",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/isolated/manual_source_priority_and_recovery",
+          "value": true
         }
       ],
       "issue": "原生离线暂停/继续及后端unknown/事务/撤权保护验证；真实HTTP在途正向未执行。状态为pausing/paused/needs_reconciliation分别展示，不能强行继续未知请求。 D24：暂停/继续实际保存同一运行与检查点状态。真实采集、生产权限及D25故障复验不在本轮。 D26.5.1 原生任务暂停与继续均有回执；原子运行届时已完成，在途控制保留未验证。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。",
       "priority": "P1",
-      "task": "D18统一离线验收；真实Provider在途验证待准入"
+      "task": "D18统一离线验收；真实Provider在途验证待准入",
+      "product": {
+        "updated": "2026-12-07",
+        "current_status": "R19 多来源父任务暂停、重开、继续均经隔离验证。"
+      }
     },
     {
       "id": "WORKER-EMERGENCY-STOP",
@@ -8671,7 +8721,8 @@
         "user:D24",
         "docs/acceptance/d-series/D24_ACCEPTANCE.md",
         "user:OWNER-DEV-BOOTSTRAP",
-        "docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/platform/OWNER-DEV-BOOTSTRAP_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -8713,11 +8764,20 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/2026-12-05_batch_architecture/scheduler_and_admission_tests_passed",
           "value": 38
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/isolated/joint_provider_request_fencing_and_shared_budget",
+          "value": true
         }
       ],
       "issue": "当前为明确synthetic的离线委托；生产员工/真实来源常设RightsGrant不在此发放。原生签发与拒绝已验证，撤销/过期/并发/预算由后端定向测试，未独立原生逐分支取证。单人开发政策记录真实来源常设授权设计，未变更执行权限。 D24：短期零额度fixture委托实际可执行，真实来源遭拒。真实采集、生产权限及D25故障复验不在本轮。 OWNER-DEV-BOOTSTRAP：日常入口自然到期后续发SG/MY零网络fixture委托，不覆盖撤销或历史任务绑定；Owner通过现有API创建和控制合成任务的隔离回归通过。 关窗前后派发校验已加权威窗口/后台检查；真实多来源联合执行及登录恢复仍待验收。 已验证窗口关闭或授权变化时，刚持久化的子任务保留在队列，后续沿用原执行 ID。",
       "priority": "P1",
-      "task": "D18已实现离线范围；真实来源常设准入后续独立审阅"
+      "task": "D18已实现离线范围；真实来源常设准入后续独立审阅",
+      "product": {
+        "updated": "2026-12-07",
+        "current_status": "R19 合成任务逐来源复核委托和 Worker 范围。"
+      }
     },
     {
       "id": "SOURCE-ACRA-CSV",
@@ -9129,7 +9189,8 @@
       "description": "当前许可范围内复用稳定企业身份、经营场所、证据及双评分。",
       "requirements": [
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/fusion_routes.py",
@@ -9222,6 +9283,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/commercial/live_original_customer_link_reverified",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/isolated/display_coincidence_does_not_grant_enterprise_use",
+          "value": true
         }
       ],
       "issue": "已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。",
@@ -9238,7 +9304,7 @@
         "enablement": "conditional",
         "deployment": "R16 读回 SG 企业关系及历史评分",
         "dev_local": "normal",
-        "current_status": "原已验收 1,696 家评分和原关系，后续获准地点已读回。第三方商业补全仍待实测。"
+        "current_status": "同址来源仅合并显示并保留署名。适用经营关系和准入继续独立确认。"
       }
     },
     {
@@ -9248,7 +9314,8 @@
       "description": "分别检查正式线索和客户库去向，采用同企业身份及可重查的准入回执。",
       "requirements": [
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/formal_lead_routes.py",
@@ -9309,6 +9376,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r16_operator_handover/local_readback/native_formal_followup_opened",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/business/new_admission_eligible",
+          "value": 0
         }
       ],
       "issue": "已验收一个真实主体的人工准入与原 CRM 关联。自动准入和合法业务字段导出待完成。跟进另见 LEAD-FOLLOWUP。",
@@ -9325,7 +9397,7 @@
         "enablement": "conditional",
         "deployment": "R16 读回正式线索，已验收原样本的人工准入",
         "dev_local": "normal",
-        "current_status": "既有真实正式线索读回为 1 条。新增规则批量路径使用明确的 Owner 操作，待真实样本。",
+        "current_status": "R19 真实预检仍为零新增。原线索和客户读回。",
         "remaining_scope": "一个原真实准入继续有效，新规则批次须 Owner 确认，已通过隔离接线测试。真实合资格新增样本、无人值守规则与合法字段导出待验。"
       }
     },
@@ -9337,7 +9409,8 @@
       "requirements": [
         "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/development/WINDOWS_DEVELOPMENT_POLICY.md"
+        "docs/development/WINDOWS_DEVELOPMENT_POLICY.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "scripts/dev_windows_login_startup.py",
@@ -9357,6 +9430,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/windows/development_python_integrity_rid",
           "value": 4096
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/windows/explorer_same_sid_as_desktop",
+          "value": true
         }
       ],
       "issue": "正常用户 Run 项写入、整机重启恢复及防重复宿主待实机确认。",
@@ -9371,7 +9449,7 @@
         "deployment": "R16 客户端内已有原生入口",
         "blocker": "当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。",
         "dev_local": "normal",
-        "current_status": "普通 Shell 为 Medium，但工作区、启动器和项目 Python 带继承的 Low 标签。项目 Python 实测令牌 4096，Run 项写入预检拒绝。",
+        "current_status": "R19 已验证 Explorer 与桌面属同一 Owner，应用 Low。可信普通用户安装和实际登录恢复待验。",
         "countries": [
           "SG"
         ]
@@ -9468,7 +9546,8 @@
       "description": "同一资产按有限期授权处理剩余行组，复用 Worker 和 UTC 账本，支持等待额度、撤销及未知请求隔离。",
       "requirements": [
         "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "scripts/dev_sg_overture_batch.py",
@@ -9499,6 +9578,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/overture/cross_utc_day_automatically_verified",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
+          "pointer": "/overture/committed_row_groups",
+          "value": 10
         }
       ],
       "issue": "原有限期计划已在 203 次请求内完成，跨日执行和合法零命中回执可核验。仍待整机恢复及地图与企业跨来源关系实测。",
@@ -9515,7 +9599,7 @@
         "enablement": "conditional",
         "deployment": "R17 持久回执，原计划已结束",
         "dev_local": "normal",
-        "current_status": "同一签名计划跨 UTC 日完成余三组，203 次全部累计完成。整机恢复尚待实机验证。"
+        "current_status": "R19 正常宿主读回原 10 个行组回执。"
       }
     }
   ],
@@ -20140,12 +20224,6 @@
       "signature": "143374b3afe5ae5822e01f187b7ec1778d76c4ba6a4e24c5e09cc980ceb5d540",
       "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
     },
-    "desktop:700d0172b2e7de107fb5:1": {
-      "feature": "WORKER-PLANS",
-      "status": "partial",
-      "signature": "700d0172b2e7de107fb5632f9fc39d57b7697a3c22355c161057e174d7b59834",
-      "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
-    },
     "desktop:5ec9888d1baeca459259:1": {
       "feature": "WORKER-PLANS",
       "status": "partial",
@@ -20174,12 +20252,6 @@
       "feature": "COLLECT-MANUAL-TARGET",
       "status": "wired",
       "signature": "c649b362edb4f464abdc7a19aa39f7088ef8c49cad4b0b2bad40dfdbc3bfb28a",
-      "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
-    },
-    "desktop:0a3b3c089a222e531261:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "status": "wired",
-      "signature": "0a3b3c089a222e5312619ef1f279436dba54abfe8aba4b6594520080fa8d17ea",
       "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
     },
     "desktop:c4c870263be399f9ba17:1": {
@@ -20230,12 +20302,6 @@
       "signature": "85b389b74d649059bc85a45b49e7a42d6a47a7fc7195f8d7e76def4a437863b4",
       "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
     },
-    "desktop:22a3a440134554a9d57e:1": {
-      "feature": "COLLECT-STANDING-DELEGATION",
-      "status": "wired",
-      "signature": "22a3a440134554a9d57e2d728437185b54d419c634d5fe17e923fc583335ea61",
-      "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
-    },
     "desktop:46f4364d735c83499ef0:1": {
       "feature": "COLLECT-STANDING-DELEGATION",
       "status": "wired",
@@ -20246,18 +20312,6 @@
       "feature": "COLLECT-STANDING-DELEGATION",
       "status": "wired",
       "signature": "49ae47a936dc3243965070d007fe4913fb6f8ae6731b1b5d137e293f3e010e8b",
-      "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
-    },
-    "desktop:ef3e7b04f5f08623e6f9:1": {
-      "feature": "COLLECT-STANDING-DELEGATION",
-      "status": "wired",
-      "signature": "ef3e7b04f5f08623e6f9ae09e619a5b2993f749a6dd066add3616ce64d4551fd",
-      "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
-    },
-    "desktop:5abe825dfa6b95aedd95:1": {
-      "feature": "COLLECT-STANDING-DELEGATION",
-      "status": "wired",
-      "signature": "5abe825dfa6b95aedd95c9c11868f097a651397db4f6753bf75a8c594ea5f43c",
       "note": "D18 manually reviewed event/form context: closed collection_* Rust operation -> typed API -> original Worker/actor-owned receipt. Field/local container is not independent business success. Dynamic task actions map start/auto switches/stop to COLLECT-MANUAL-TARGET/WORKER-PLANS/WORKER-CANCEL and pause/continue to WORKER-RUN-PAUSE; only recorded native branches accepted. Real Provider options disabled; grant/emergency require actual server admin scope."
     },
     "desktop:f719e1d0d831233a8ac2:1": {
@@ -21723,6 +21777,42 @@
       "status": "partial",
       "signature": "f1d0e69b64c01f8b9171ed9218f4776f45b29ec104d0bef3ac0790e10eab62da",
       "note": "Reload the list after a confirmed batch commit."
+    },
+    "desktop:9f027efe3dbc5da3dd34:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "wired",
+      "note": "Shows original child source and simulated request count.",
+      "signature": "9f027efe3dbc5da3dd34308e7db93fcaa7c57507b6683db92deb497883f6f816"
+    },
+    "desktop:f8ace1b7ebb511bedac5:1": {
+      "feature": "WORKER-PLANS",
+      "status": "wired",
+      "note": "Task creation keeps automatic off, retaining editable schedule slots.",
+      "signature": "f8ace1b7ebb511bedac5872f18bcc9ab79a96dade77c02f15f7794042a968744"
+    },
+    "desktop:0e814d648bc7c345c978:1": {
+      "feature": "COLLECT-STANDING-DELEGATION",
+      "status": "wired",
+      "note": "Opens the isolated grant dialog for currently allowed sources.",
+      "signature": "0e814d648bc7c345c978bb532ff5545b48f5c0a5c979334cb77aecfbedd40ee4"
+    },
+    "desktop:a50e582f40f4c946d987:1": {
+      "feature": "COLLECT-STANDING-DELEGATION",
+      "status": "wired",
+      "note": "Uses original typed grant operation and original Worker authority.",
+      "signature": "a50e582f40f4c946d987a8d41eed69645df36082433846421676485d0fa21cfd"
+    },
+    "desktop:470874b6f7371ed8d2dd:1": {
+      "feature": "COLLECT-STANDING-DELEGATION",
+      "status": "wired",
+      "note": "Chooses only isolated profile sources for the original grant envelope.",
+      "signature": "470874b6f7371ed8d2ddddfd898dc6fcace3d9eac84b3dc0ae81baac77ecf5f9"
+    },
+    "desktop:a03ff679866e03064ffa:1": {
+      "feature": "COLLECT-STANDING-DELEGATION",
+      "status": "wired",
+      "note": "Confirmation requires at least one source.",
+      "signature": "a03ff679866e03064ffaba4962bc18491845a0c74412bb12572b1e9c8ee9e609"
     }
   },
   "apis": {
@@ -24768,7 +24858,7 @@
         "WORKER-TRIGGER",
         "WORKER-PLANS"
       ],
-      "signature": "9a4e4b0c7cbff075c85f3fd98eb405d4fc36ba01dca81059c434813263a018e5",
+      "signature": "c8ba774c453baf474b584b74cf9079522acff17d7e26b46a5d1f9a3e8a1f4bb4",
       "note": "Verify identity execution fences, settlement and terminal status."
     },
     "src/verdantrock_leads/worker/store.py": {
@@ -24852,7 +24942,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "a54bff4e5e56027771d1d51b21e0d434088dd83b29faf505ec7c9c1eca7b8521",
+      "signature": "3ee093ad2da4813cb7d3240f7cb57cb952a9bd1a15687e096e2a6f69b430596c",
       "note": "Scoped registry suggestions omit UEN."
     },
     "desktop/src/api/review-flow.ts": {
@@ -25941,7 +26031,7 @@
         "COVERAGE-GOVERNANCE",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "419f069dfe2347b0e139aa43577f7c47e3665d16419dfd2ec60e93258640e6f5",
+      "signature": "3393addb8621567dd0f415ca1bb4e8caaea51148e41ac7ff280734215e9f47f2",
       "note": "DOC-ARCHIVE-01：任务资料归档与原MD生成位置、只读文档门禁；无业务权限或数据结构变化。"
     },
     "scripts/m1_1_trial.py": {
@@ -28874,7 +28964,7 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "58da438b47c3b46e8767e2b9da0456536de3d9f1fde139703b0aeba370e4c6ab",
+      "signature": "28d6d6f00cca7b8262928305ea6b6ef4da6e70f6515f11ccfcafa6aecebde550",
       "note": "D26.5.2 显式、持久化且仅限 fixture/fixture_b 的离线名单，默认仍只有 fixture；原控制和审计完整复用。 D26.6.2-Fix逐项复核：固定操作事务能力接线，原权限/预算/许可不放宽；见Fix报告。"
     },
     "src/verdantrock_leads/worker/autonomy_contracts.py": {
@@ -28903,7 +28993,7 @@
         "COLLECT-STANDING-DELEGATION",
         "WORKER-PLANS"
       ],
-      "signature": "f210cee173900a07cd0f879217e6899b3d5c34182b8741ea46a2425d4da1613c",
+      "signature": "cb1306fde5dca8759c75f886f441976f0703240978a6bac7de273504e2fa053b",
       "note": "全局、单计划和运行操作文案分离，原回执不变。"
     },
     "desktop/src/api/collection-control.ts": {
@@ -28913,7 +29003,7 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "fcd65fdf243a8d261cbb1c657f740b5cb10536aaf84b36833928f781ef70874c",
+      "signature": "11e7b613101145fb9657c3d0f3259053f809964685e21c980aecf87ee1f33510",
       "note": "D24逐文件复核：附加后端合成执行能力和真实计数类型 D25 兼容添加原服务返回的自动派发、统计和权限状态类型。"
     },
     "desktop/src/api/collection-control.css": {
@@ -28984,7 +29074,7 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "647501d107cd52d10991baa9cb035a4c8d85ee04c43d3064d6bae5d03b2f3b5a",
+      "signature": "d054ccc8fad80ebbb9c48d1aa8fe8fbade7891b9066dc884c94d5338d01d7731",
       "note": "D24逐文件复核：复核新增合成回执数值，HTTP固定时钟与委托一致 D25 增加漏执行、并发、配置依据与工作区开关定向验证。"
     },
     "tests/test_d18_environment.py": {
@@ -29337,7 +29427,7 @@
         "ACRA-BATCH",
         "DESKTOP-LOGIN-STARTUP"
       ],
-      "signature": "435014eb271e54cf4fe30af4bbb9a32707ce46488d67fd038e7b75eab4adbe51",
+      "signature": "41de536bb1b08b493331a7591e462e7f5e8d5c6cb812963abb9cdfbf44d4dcb9",
       "note": "Unflagged startup is SAFE_START; normal development Worker requires explicit opt-in."
     },
     "config/windows_dev.json": {
@@ -29345,7 +29435,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "912002c0115ec712a12fd78c4c786cfacb9676526d0d51295bfb129ea1e8074f",
+      "signature": "4712416c4379272571d163a50d21ca1567664c5325026f030334944a0f9ef59c",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -30204,7 +30294,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "039bf7d22a33bd8c4ff6007eef7e35f7e98d6a9545a44c1345d6bc2687fe7434",
+      "signature": "c91c35a9eb92803ee1f22b6a63ada6f81619076168d34c052abd8b6727eb126a",
       "note": "Normalize rights-filtered map-to-registry suggestions."
     },
     "desktop/src/api/place-map.css": {
@@ -30219,7 +30309,7 @@
         "LEAD-FUSION",
         "MAP-DISPLAY"
       ],
-      "signature": "9c578063eb2859660b8aaebd9b64ea959ac2a954a2db0162593da0387764c372",
+      "signature": "5916494548c5c6ab1ae9290979d1d3ca2b602a2dfb92184bff4603d415052453",
       "note": "Open relationship review from an eligible OSM place."
     },
     "desktop/src/pages/leads/fusion-map.css": {
@@ -30268,7 +30358,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "f67c231d567f4e4c22223fbedb52c86787f834418ac113945f809401571da3b5",
+      "signature": "cdd9a1849c1b9fb6db68ac8b138b1e7f1ba779d86929b14410de9961929fb562",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -32309,7 +32399,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "a0fb83a9f0ce9946b03c81b537f099492664a08967748d40093e785d2b5365d2",
+      "signature": "bb12c69544f51fab830bdcea11e1ec3d64db192dcaa68b1626c6c1a02ab71529",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -34685,8 +34775,21 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "4d30e9bfc5ac4bc4225e867cbca789cbdf6227fb752c895c46a2a483386de8a7",
+      "signature": "439f9e9dbe0f1929c3a10a4717d4df151b1ff75c1a18d0bfd7ded5db95f1686d",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
+    },
+    "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-PLANS",
+        "ACRA-BATCH",
+        "OVERTURE-FINITE-CAMPAIGN",
+        "LEAD-FUSION",
+        "CRM-LEAD-LINK",
+        "DESKTOP-LOGIN-STARTUP"
+      ],
+      "note": "R19 actual baseline, isolated and live-confirmed subsets and pending decisions.",
+      "signature": "64b2909744c7bca907a58cfea6b9a35a476e68673a03e203fd541a18d9945f13"
     }
   },
   "cli": {
@@ -45283,6 +45386,7 @@
   },
   "product_register": {
     "schema_version": 1,
-    "reviewed_on": "2026-12-07"
+    "reviewed_on": "2026-12-07",
+    "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
   }
 }

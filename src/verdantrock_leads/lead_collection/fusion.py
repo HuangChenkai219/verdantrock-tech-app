@@ -233,6 +233,8 @@ class FusionService:
         rows, trusted, claimed = [], {}, set()
         registry_suggestions = []
         map_incomplete = map_unavailable or map_partial or len(locations)>PLACE_OBSERVATION_CAP
+        coincident = _coincident_places(maps.values()) if not map_incomplete and render_registry else {}
+        display_aliases = set()
         for identity, observations in by_enterprise.items():
             if source_ids is not None and identity not in source_ids:
                 continue
@@ -272,8 +274,14 @@ class FusionService:
                     relevant = {item['place_id'] for item in suggestions} | {p.id for p in own_places}
                     map_scope = [(key,maps[key].source_version,(maps[key].persistence or {}).get('policy_hash'),
                                   sorted(maps[key].permitted_destinations)) for key in sorted(relevant)]
-                rows.append(self._registry_row(reg,observations,own_places,suggestions[:20],status,now,
-                                              map_scope=map_scope))
+                row = self._registry_row(reg,observations,own_places,suggestions[:20],status,now,map_scope=map_scope)
+                if not registry_partial and len(links)<1000:
+                    for place in own_places:
+                        peer = coincident.get(place.id)
+                        if peer and peer.id not in supporting_places and peer.id not in incompatible:
+                            display_aliases.add(peer.id)
+                            row['source_observations'].append(dict(_place_ref(peer),coincident_unreviewed=True))
+                rows.append(row)
             business_places = [place.id for place in own_places if place.provider=='overture' or (
                 modern_relations[place.id] and 'map_api:business_evidence' in place.permitted_destinations)]
             trusted[identity] = dict(enterprise_id=identity,country_code='SG',uen=reg.uen,name=reg.name,
@@ -290,10 +298,15 @@ class FusionService:
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
         if source_ids is not None:
             return rows,trusted,registry_partial or map_incomplete,None
-        unclaimed = [place for place in maps.values() if place.id not in claimed]
-        coincident = _coincident_places(unclaimed)
-        for place in unclaimed:
+        independent_ids = set(maps)-claimed-display_aliases
+        if map_detail in display_aliases:
+            independent_ids.add(map_detail)
+        for place in maps.values():
+            if place.id not in independent_ids:
+                continue
             overlapping = coincident.get(place.id)
+            if overlapping and overlapping.id not in independent_ids:
+                overlapping = None
             if overlapping and (overlapping.id==map_detail or place.provider=='overture' and place.id!=map_detail):
                 continue
             row = self._map_row(place,now)

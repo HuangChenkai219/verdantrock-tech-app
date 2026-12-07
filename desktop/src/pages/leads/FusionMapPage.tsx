@@ -124,6 +124,7 @@ function FusionDetail({id, onClose,onChanged}: {id: string; onClose: () => void;
       <section><h3>来源观察</h3>
         {row.source_observations.length ? <ul className="fusion-detail__locations">{row.source_observations.map(observation => <li key={observation.provider + ':' + observation.id}>
           <strong>{observation.attribution || observation.provider}</strong>
+          {observation.coincident_unreviewed && <p>同址来源 · 经营关系待核实</p>}
           {observation.version && <p>观察版本 {observation.version}</p>}
         </li>)}</ul> : <p>未返回可显示来源观察。</p>}
       </section>

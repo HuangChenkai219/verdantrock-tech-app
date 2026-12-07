@@ -67,7 +67,8 @@ export function isFusionRow(value: unknown): value is FusionRow {
         typeof location.latitude === 'number' && typeof location.longitude === 'number'
         && locationCoordinates({latitude: location.latitude, longitude: location.longitude}) !== null))
     && Array.isArray(value.source_observations) && value.source_observations.every(row =>
-      record(row) && string(row.provider) && string(row.id) && nullableString(row.version) && string(row.attribution));
+      record(row) && string(row.provider) && string(row.id) && nullableString(row.version) && string(row.attribution)
+      && (row.coincident_unreviewed === undefined || row.coincident_unreviewed === true));
 }
 
 export function isFusionPage(value: unknown): value is FusionPage {

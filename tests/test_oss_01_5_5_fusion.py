@@ -105,6 +105,31 @@ def test_exact_current_cross_map_venue_has_one_pin_two_sources_and_separate_look
     assert application([], [osm,overture,ambiguous]).query(FusionQuery())['total']==3
 
 
+def test_confirmed_place_keeps_unreviewed_peer_provenance_without_admission_rights():
+    reg=registration()
+    fields=dict(company_name=reg.name,address='31 Synthetic Road')
+    allowed=[*place().permitted_destinations,'map_api:address']
+    osm=place('osm-one',provider='osm',fields=fields,permitted_destinations=allowed)
+    peer=place('overture-one',fields=fields,permitted_destinations=allowed)
+    link=reviewed(reg.case_id,osm.id)
+    link['permission']['place_provider']='osm'
+    baseline=application([reg],[osm],[link]).source(reg.enterprise_id)
+    app=application([reg],[osm,peer],[link])
+    row,=app.query(FusionQuery(mode='map_first'))['items']
+    assert [location['id'] for location in row['locations']]==[osm.id]
+    assert next(obs for obs in row['source_observations'] if obs['id']==peer.id)['coincident_unreviewed']
+    assert app.source(reg.enterprise_id)==baseline
+    assert app.detail(peer.id)['enterprise_id'] is None
+
+    ambiguous=peer.model_copy(update={'id':'another-overture'})
+    assert application([reg],[osm,peer,ambiguous],[link]).query(FusionQuery())['total']==3
+    reduced=peer.model_copy(update={'permitted_destinations':list(set(allowed)-{'map_api:address'})})
+    assert application([reg],[osm,reduced],[link]).query(FusionQuery())['total']==2
+    second=registration('r2',UBL)
+    distinct=application([reg,second],[osm,peer],[link,reviewed(second.case_id,peer.id)])
+    assert {r['enterprise_id'] for r in distinct.query(FusionQuery())['items']}=={reg.enterprise_id,second.enterprise_id}
+
+
 def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_evidence():
     from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation
 

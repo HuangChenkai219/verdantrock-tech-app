@@ -39,7 +39,7 @@ def artifact_path(profile):
     if path is None:
         return EXE
     versioned = isinstance(path, str) and re.fullmatch(
-        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|oss-01\.5\.3(?:-live)?|oss-01\.5\.4|oss-01\.5\.5(?:-live(?:-r[1-9][0-9]*)?)?|project-consolidation-01)/verdantrock-desktop\.exe', path)
+        r'desktop/artifacts/windows/dev-local/(?:oss-01\.5\.2\.[1-9][0-9]*|oss-01\.5\.3(?:-live)?|oss-01\.5\.4|oss-01\.5\.5(?:-live(?:-r[1-9][0-9]*)?)?|oss-01\.5\.6-live-r[1-9][0-9]*|project-consolidation-01)/verdantrock-desktop\.exe', path)
     if path != DEV_LOCAL_PACKAGE and not versioned:
         raise LaunchError('development_exe_path_invalid')
     return ROOT / path

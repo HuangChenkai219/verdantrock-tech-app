@@ -159,6 +159,7 @@
 | OSS-01.5.4 | oss | CONDITIONAL - standing execution, bounded scheduling and source recovery | [OSS-01.5.4_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>) | Owner 授权、定向对账、唯一账本、自动调度和 Windows 原生核验 |
 | OSS-01.5.5 | oss | CONDITIONAL - SG business discovery and rights-gated admission | [OSS-01.5.5_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.5_ACCEPTANCE_REPORT.md>) | 企业地图、来源融合、双评分及正式准入的隔离验证与原生读回 |
 | OSS-01.5.5-LIVE | oss | BLOCKED | [OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>) | 新加坡实际状态、合成验证与重大遗留验收矩阵 |
+| OSS-01.5.6-LIVE | oss | BLOCKED | [OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md>) | 新加坡业务闭环、联合采集及 R19 实机验收 |
 
 ## 任务报告与配套资料
 
