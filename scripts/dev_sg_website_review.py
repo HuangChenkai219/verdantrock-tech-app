@@ -36,6 +36,13 @@ def _formal_name(connection, enterprise_id):
     return current_formal_website_name(row, enterprise_id)
 
 
+def _retention_ready(connection):
+    try:
+        return get_local_api(connection['port'], '/v1/health')['data'].get('formal_website_retention') == 'ready'
+    except (LaunchError, KeyError, OSError, ValueError):
+        return False
+
+
 def load_website_admission(path: Path):
     """Read only a bounded local proposal, without attempting any target URL."""
     with path.open('rb') as file:
@@ -69,6 +76,9 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
     subjects = []
     outcomes = []
     for item in proposals:
+        if item.public_company_name is not None and not _retention_ready(connection):
+            outcomes.append('website_formal_retention_cleanup_required')
+            continue
         try:
             subject = access.admission_subject(principal, item)
         except ApiError as error:
@@ -76,11 +86,6 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
                 raise
             outcomes.append(error.code)
         else:
-            # The isolated formal site can be evaluated without creating its
-            # database. Do not issue rights until its retention cleanup is hosted.
-            if item.public_company_name is not None:
-                outcomes.append('website_formal_retention_cleanup_required')
-                continue
             subjects.append((item, ' '.join(subject.split())))
     if not subjects:
         return dict(state='blocked', eligible_subjects=0, rejected_sites=len(outcomes),
@@ -106,6 +111,9 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
         if validate_local(directory) != connection or _listener(connection) != listener:
             raise WorkerError('authorization_scope')
         for item, _ in subjects:
+            if item.public_company_name is not None and not _retention_ready(connection):
+                outcomes.append('website_formal_retention_cleanup_required')
+                continue
             child = str(uuid5(namespace, item.enterprise_id))
             try:
                 access.admit_reviewed_site(principal, child, item, worker=worker)
@@ -162,7 +170,8 @@ def native_website(directory, connection, action, enterprise_id, dialog, *, oper
         return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
 
     access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
-                                   formal_subject=lambda identity: _formal_name(connection, identity))
+                                   formal_subject=lambda identity: _formal_name(connection, identity),
+                                   retention_ready=lambda: _retention_ready(connection))
     if action == 'status':
         scope, _ = access.collection_preview(principal, enterprise_id, worker=worker)
         _listener(connection)
@@ -214,7 +223,8 @@ def native_website_batch(directory, connection, action, dialog, *, operation=Non
         return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
 
     access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
-                                   formal_subject=lambda identity: _formal_name(connection, identity))
+                                   formal_subject=lambda identity: _formal_name(connection, identity),
+                                   retention_ready=lambda: _retention_ready(connection))
     listener = _listener(connection)
     eligible = access.collection_cohort(principal, worker=worker)
     if not eligible:

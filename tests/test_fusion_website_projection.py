@@ -260,7 +260,10 @@ def test_reviewed_admission_is_audited_and_does_not_create_execution_authority(p
         assert con.execute('SELECT count(*) FROM objects WHERE kind=?', (RIGHTS,)).fetchone()[0] == 1
 
 
-def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity(projection_review, monkeypatch):
+@pytest.mark.parametrize('retention_end', ['expired', 'revoked', 'scope_replaced'])
+def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity(
+        projection_review, monkeypatch, retention_end):
+    import sqlite3
     from pathlib import Path
     from types import SimpleNamespace
 
@@ -280,7 +283,7 @@ def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_ide
     proposal = WebsiteAdmissionProposal(enterprise_id=enterprise_id, pages=('https://permitted.test/',),
         identity_evidence_url='https://directory.test/registrant', public_company_name=public_name,
         terms_url='https://permitted.test/terms', rights_summary='Explicit permission for a bounded local website review.',
-        fields=('website',), retain_days=15, expires_at=clock[0] + timedelta(days=20))
+        fields=('website','email'), retain_days=15, expires_at=clock[0] + timedelta(days=20))
     worker = WorkerService.create(management.path.parent / 'worker.sqlite3', clock=access.clock)
     assert access.admission_subject(principal, proposal) == public_name
     assert not access.formal_database.exists()
@@ -294,10 +297,15 @@ def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_ide
         workspace.setattr(native, '_targets', lambda *_, **__: (owner, None, None, worker))
         workspace.setattr(native, 'WebsiteEvidenceAccess', lambda *_, **__: access)
         workspace.setattr(native, '_listener', lambda _: (1, 1.0, 'DEV_LOCAL_NORMAL'))
+        workspace.setattr(native, '_retention_ready', lambda _: False)
         result = native.native_website_admission(management.path.parent, {'port': 1}, 'review', (proposal,),
             lambda *_: pytest.fail('physical retention unavailable'), operation=str(uuid4()))
+        workspace.setattr(native, '_retention_ready', lambda _: True)
+        ready = native.native_website_admission(management.path.parent, {'port': 1}, 'status', (proposal,),
+            lambda *_: pytest.fail('status must not ask for approval'))
     assert result == dict(state='blocked', eligible_subjects=0, rejected_sites=1,
                           reasons=['website_formal_retention_cleanup_required'], requests=0)
+    assert ready == dict(state='review_required', eligible_subjects=1, rejected_sites=0, reasons=[], requests=0)
     assert not access.formal_database.exists()
     with monkeypatch.context() as unavailable:
         def interrupt_schema(*_):
@@ -326,25 +334,61 @@ def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_ide
         clock[0] += timedelta(seconds=2)
         if url.endswith('/robots.txt'):
             return 200, 'text/plain', b'User-agent: *\nAllow: /'
-        return 200, 'text/html', f'<title>{public_name}</title>'.encode()
+        return 200, 'text/html', (f'<title>{public_name}</title><script type="application/ld+json">'
+            f'{{"@type":"Organization","legalName":"{public_name}","address":{{"addressCountry":"SG"}},'
+            '"email":"sales@permitted.test"}</script>').encode()
 
     monkeypatch.setattr(SafeWebsiteClient, '_pinned_https', staticmethod(fake_socket))
     monkeypatch.setattr('verdantrock_leads.enrichment.http.time.sleep', lambda _: None)
     executor = Worker(worker)
     assert executor.run_once(execution_id=stage_website(worker, access, decision))
     assert calls == list(scope.request_urls)
+    clock[0] = max(clock[0], datetime.now(timezone.utc))
     monkeypatch.setattr('verdantrock_leads.enrichment.evidence.utcnow', access.clock)
     with session_at(access.formal_database, write=True) as session:
-        [field] = session.scalars(select(FieldEvidence).where(FieldEvidence.company_id == enterprise_id)).all()
-        assert field.verification_status == 'pending'
-        EvidenceManager(session).decide(field.evidence_id, 'accept', 'isolated-reviewer', 'Corroborated scoped website')
-    assert [fact.field_value for fact in access.project(enterprise_id)] == ['https://permitted.test/']
+        fields = session.scalars(select(FieldEvidence).where(FieldEvidence.company_id == enterprise_id)).all()
+        assert {field.field_name for field in fields} == {'website','email'}
+        for field in fields:
+            assert field.verification_status == 'pending'
+            EvidenceManager(session).decide(field.evidence_id, 'accept', 'isolated-reviewer', 'Corroborated scoped website')
+    assert {fact.field_value for fact in access.project(enterprise_id)} == {'https://permitted.test/','sales@permitted.test'}
+    assert b'sales@permitted.test' in access.formal_database.read_bytes()
     formal_names.clear()
     assert access.project(enterprise_id) == []
     with pytest.raises(ApiError, match='website_collection_rights_required'):
         access.collection_preview(principal, enterprise_id, worker=worker)
     with pytest.raises(WorkerError, match='source_rights'):
         access.verify_collection(decision, worker=worker)
+
+    formal_names[enterprise_id] = public_name
+    if retention_end == 'expired':
+        clock[0] += timedelta(days=15)
+    elif retention_end == 'revoked':
+        access.review_projection(principal, str(uuid4()), scope, revoke=True)
+    else:
+        access.review_projection(principal, str(uuid4()), scope)
+    # The read gate does not depend on successful housekeeping.
+    assert access.project(enterprise_id) == []
+    with sqlite3.connect(access.formal_database) as con:
+        con.execute("CREATE TRIGGER fail_purge BEFORE DELETE ON field_evidence BEGIN SELECT RAISE(ABORT, 'fixture'); END")
+    assert access.sweep_formal_retention()['state'] == 'blocked'
+    assert access.project(enterprise_id) == []
+    if retention_end != 'revoked':
+        current, _ = access.collection_preview(principal, enterprise_id, worker=worker)
+        blocked = access.review_collection(principal, str(uuid4()), current, worker=worker)
+        with pytest.raises(WorkerError, match='source_rights'):
+            stage_website(worker, access, blocked)
+        assert calls == list(scope.request_urls)
+    with sqlite3.connect(access.formal_database) as con:
+        con.execute('DROP TRIGGER fail_purge')
+    assert access.sweep_formal_retention()['state'] == 'ready'
+    with sqlite3.connect(access.formal_database) as con:
+        for table in ('field_evidence', 'field_actions', 'company_facts', 'review_queue', 'enrichment_runs'):
+            assert con.execute(f'SELECT count(*) FROM {table}').fetchone()[0] == 0
+        assert con.execute('SELECT website, website_domain, email FROM companies').fetchone() == (None, None, None)
+        assert con.execute('SELECT purged_sites FROM website_retention_audit').fetchall() == [(1,)]
+    assert b'sales@permitted.test' not in access.formal_database.read_bytes()
+    assert access.project(enterprise_id) == []
 
 
 def test_fusion_website_authority_checks_exact_evidence_page_and_receipt(projection_review):

@@ -163,13 +163,18 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
     fixture = dict(enterprise_id=enterprise, country_code='SG', uen=uen, name='Isolated Fixture Enterprise',
                    dataset_ids=[dataset], source_revision='test-fixture', synthetic=True, identity_confirmed=True,
                    commercial_relevance=True, identity_conflict=False)
+    batch_uen='202600002A'
+    batch_entity=stable_id('registered_entity','SG-ACRA',batch_uen)
+    batch_fixture=dict(fixture,enterprise_id=batch_entity,uen=batch_uen,automatic_commercial_relevance=True)
+    sources={enterprise:fixture,batch_entity:batch_fixture}
     install = dev_safe_start.install_formal_leads
 
     def install_fixture(app, *, service, **kwargs):
         assert service.management.path == directory / 'management.sqlite3'
         service.synthetic = True
-        service.source = lambda identity: fixture if identity == enterprise else None
-        service.source_many = lambda identities: {enterprise: fixture} if enterprise in identities else {}
+        service.source = sources.get
+        service.source_many = lambda identities: {identity:sources.get(identity) for identity in identities}
+        service.admission_cohort = lambda: {batch_entity:batch_fixture}
         if kwargs['allow_admission']:
             service.review_destination(actor, str(uuid4()), DestinationReview(
                 dataset_id=dataset, review_reference='isolated fixture rights',
@@ -192,6 +197,14 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
                                json={'confirmed': True})
         assert admitted.status_code == 201
         lead = admitted.json()['data']['id']
+        batch_path='/v1/formal-leads/batch-admission'
+        batch_preview=client.get(batch_path,headers=auth)
+        assert batch_preview.json()['data']['eligible']==1
+        batch_headers=versioned(batch_preview.headers['ETag'])
+        batch=client.post(batch_path,headers=batch_headers,json={'confirmed':True})
+        assert batch.status_code==201 and batch.json()['data']['admitted']==1
+        batch_operation=batch_headers['Idempotency-Key']
+        assert client.get(batch_path+'/operations/'+batch_operation,headers=auth).json()['data']==batch.json()['data']
         followups = f'/v1/formal-leads/{lead}/followups'
         revision = client.get(followups, headers=auth).headers['ETag']
         note = {'stage': 'qualifying', 'priority': 'high', 'outcome': 'internal_review',
@@ -227,6 +240,8 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
     with TestClient(safe_app) as client:
         blocked = client.post(path, headers=headers, json=payload)
         assert blocked.status_code == 403 and blocked.json()['error']['code'] == 'dev_local_safe_start_read_only'
+        forbidden=client.post(batch_path,headers=batch_headers,json={'confirmed':True})
+        assert forbidden.status_code==403 and forbidden.json()['error']['code']=='dev_local_safe_start_read_only'
 
 
 def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeypatch):

@@ -49,6 +49,32 @@ def _proof(registry, worker, management, con, execution):
         raise WorkerError('unsafe_resume')
     steps = {step['step_key']: step['checkpoint_json'] for step in step_rows}
     operations = [call['operation'] for call in calls]
+    if operations == ['metadata']:
+        _verify_initial_metadata_timeout(run, provider, usage, calls[0], steps)
+    else:
+        _verify_file_timeout(decision, scope, execution, run, provider, usage, calls, steps, operations)
+    proof = fingerprint(dict(decision=decision, usage=usage, calls=calls, steps=steps,
+                             receipt=run['receipt_json'], ended_at=run['ended_at']))
+    return dict(state=run['status'], execution_id=execution, shard=scope.schema_profile.dataset.shard,
+                outcome='UNKNOWN', requests=len(usage), entity_bytes=calls[-1]['response_bytes'], revision=proof), owner
+
+
+def _verify_initial_metadata_timeout(run, provider, usage, call, steps):
+    key = f"wide-response:{call['usage_id']}:rejection"
+    if len(usage) != 1 or set(steps) != {key} or provider['last_error'] != 'unsafe_resume':
+        raise WorkerError('unsafe_resume')
+    reservation = usage[0]
+    rejection = ResponseRejection.model_validate_json(steps[key])
+    if ((rejection.stage, rejection.code) != ('transport', 'unsafe_resume')
+            or (reservation['id'], reservation['provider'], reservation['operation'], reservation['status'],
+                reservation['cost_microusd']) != (call['usage_id'], 'sg_acra', 'acra_metadata', 'UNKNOWN', 0)
+            or not reservation['scheduled_at'] or call['child_authorization_id'] != run['authorization_id']
+            or (call['status'], call['http_status'], call['response_bytes'], call['acknowledged'])
+            != ('network_error', None, 0, 0)):
+        raise WorkerError('unsafe_resume')
+
+
+def _verify_file_timeout(decision, scope, execution, run, provider, usage, calls, steps, operations):
     prefix = ['metadata', 'initiate_download', 'poll_download']
     if (len(usage) != len(calls) or operations not in (prefix + ['download_file'], prefix + ['poll_download', 'download_file'])):
         raise WorkerError('unsafe_resume')
@@ -90,10 +116,6 @@ def _proof(registry, worker, management, con, execution):
     allowed = {last + ':csv_structure', last + ':body_transport'}
     if set(steps) - allowed != expected_steps | {last + ':rejection'}:
         raise WorkerError('unsafe_resume')
-    proof = fingerprint(dict(decision=decision, usage=usage, calls=calls, steps=steps,
-                             receipt=run['receipt_json'], ended_at=run['ended_at']))
-    return dict(state=run['status'], execution_id=execution, shard=scope.schema_profile.dataset.shard,
-                outcome='UNKNOWN', requests=len(usage), entity_bytes=calls[-1]['response_bytes'], revision=proof), owner
 
 
 def preview_closure(registry, worker, execution):

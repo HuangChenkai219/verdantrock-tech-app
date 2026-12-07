@@ -244,6 +244,79 @@ def test_followup_history_is_idempotent_revision_checked_and_destination_filtere
         reopened.follow_up(employee,lead,key(),history['revision'],second)
 
 
+def test_batch_admission_checks_rights_identity_independent_evidence_and_replays_receipt(workflow):
+    employee,entity,_,observations,formal,review,crm,*_=workflow
+    second_uen='202600002A'
+    second_id=stable_id('registered_entity','SG-ACRA',second_uen)
+    second=dict(observations,enterprise_id=second_id,uen=second_uen,identity_conflict=True,
+                automatic_commercial_relevance=True)
+    formal.admission_cohort=lambda: {entity:observations,second_id:second}
+    formal.review_destination(employee,key(),review)
+    report=formal.batch_preview(employee)
+    assert report['eligible']==0
+    assert report['blocked']=={'identity_conflict':1,'independent_business_evidence_required':1}
+    observations['automatic_commercial_relevance']=True
+    report=formal.batch_preview(employee)
+    assert report['eligible']==1
+    formal.review_destination(employee,key(),review,revoke=True)
+    with pytest.raises(ApiError,match='revision_conflict'):
+        formal.admit_batch(employee,key(),report['revision'],confirmed=True)
+    formal.review_destination(employee,key(),review)
+    report=formal.batch_preview(employee)
+    operation=key()
+    result=formal.admit_batch(employee,operation,report['revision'],confirmed=True)
+    assert result['admitted']==1 and result['blocked']=={'identity_conflict':1}
+    assert formal.batch_operation(employee,operation)==result
+    assert formal.admit_batch(employee,operation,report['revision'],confirmed=True)==result
+    assert formal.batch_preview(employee)['existing']==1
+    assert formal.list(employee)['total']==1 and crm.customers(employee,country_code='SG')['total']==0
+    observations['automatic_commercial_relevance']=False
+    lead_id=result['items'][0]['id']
+    assert formal.get(employee,lead_id)['state']=='needs_recheck'
+    assert formal.projection(lead_id,employee)['blocked_reason']=='independent_business_evidence_required'
+    assert formal.list(employee,text='concrete')['total']==0
+    with pytest.raises(ApiError,match='independent_business_evidence_required'):
+        formal.followups(employee,lead_id)
+
+
+def test_batch_admission_http_reconciles_original_operation(workflow):
+    employee,entity,_,observations,formal,review,*_=workflow
+    observations['automatic_commercial_relevance']=True
+    formal.admission_cohort=lambda: {entity:observations}
+    formal.review_destination(employee,key(),review)
+    app=FastAPI()
+
+    @app.exception_handler(ApiError)
+    async def handled(_,error):
+        return JSONResponse({'error':error.code},status_code=error.status)
+
+    def require(permission):
+        def principal(request:Request):
+            if permission=='sales_review' and not request.headers.get('x-test-actor'):
+                raise ApiError('forbidden',403)
+            return employee
+        return principal
+
+    install(app,require=require,ok=lambda _,data:dict(api_version='lead-http.v1',request_id=key(),data=data),
+            service=formal,allow_admission=True)
+    operation=key()
+    path='/v1/formal-leads/batch-admission'
+    headers={'X-Test-Actor':'fixture-owner','Idempotency-Key':operation}
+    with TestClient(app) as client:
+        assert client.get(path).status_code==403
+        assert client.post(path,headers=headers,json={'confirmed':True}).status_code==428
+        preview=client.get(path,headers=headers)
+        assert preview.json()['data']['eligible']==1
+        headers['If-Match']=preview.headers['ETag']
+        assert client.post(path,headers=headers,json={'confirmed':False}).status_code==422
+        committed=client.post(path,headers=headers,json={'confirmed':True})
+        assert committed.status_code==201 and committed.headers['X-Operation-Id']==operation
+        receipt=committed.json()['data']
+        assert receipt['admitted']==1 and receipt['items'][0]['id']==formal._lead_id(entity)
+        assert client.get(path+'/operations/'+operation,headers=headers).json()['data']==receipt
+        assert client.post(path,headers=headers,json={'confirmed':True}).json()['data']==receipt
+
+
 @pytest.mark.parametrize('allow_admission',[True,False])
 def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,allow_admission):
     employee,entity,_,_,formal,review,*_=workflow

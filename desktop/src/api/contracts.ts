@@ -128,6 +128,7 @@ export type ReadRequest =
   | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string;
       stage?:FollowUpStage;priority?:FollowUpPriority;sort?:'newest'|'priority'}
   | {operation:'formal_lead'|'formal_lead_admission'|'formal_lead_operation';id:string}
+  | {operation:'formal_batch_admission'} | {operation:'formal_batch_admission_operation';id:string}
   | {operation:'formal_followups';id:string;offset?:number;limit?:number}
   | {operation:'formal_followup_operation';id:string}
   | {operation:"acra_candidates";status?:string;since?:string;shard?:string;offset?:number;batch_id?:string;code?:string;uen?:string;

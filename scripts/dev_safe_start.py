@@ -22,7 +22,7 @@ from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
 from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess, current_formal_website_name
 from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.lead_collection.bca_history import project_directory_history
-from verdantrock_leads.lead_collection.formal_leads import FormalLeadService
+from verdantrock_leads.lead_collection.formal_leads import BATCH_ADMISSION_LIMIT, FormalLeadService
 from verdantrock_leads.lead_collection.fusion_scoring import load_rules
 from verdantrock_leads.lead_collection.scoring_settings import ScoringSettings
 from verdantrock_leads.lead_collection.service import LeadCollectionService
@@ -79,7 +79,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                                                or request.url.path=='/v1/acra-candidates/retention/cleanup')
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
-                    '/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
+                    '/v1/formal-leads/batch-admission','/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
                     re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)'
                                  r'|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}'
                                  r'|/v1/crm/lead-links/[a-f0-9-]{36}/unlink',
@@ -135,15 +135,19 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             return None
         return current_formal_website_name(row, identity)
 
+    app.state.formal_website_retention = 'disabled'
     website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner,
-                                    formal_subject=formal_website_subject)
+                                    formal_subject=formal_website_subject,
+                                    retention_ready=lambda: app.state.formal_website_retention=='ready')
+    app.state.website_evidence = website
     fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
         scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational,
         bca_history=lambda principal,row,store:project_directory_history(owner.service,verify_owner,principal,row,store))
     trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
     formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner,
-                               source_many=lambda entities:fusion(trusted_principal).sources(entities))
+                               source_many=lambda entities:fusion(trusted_principal).sources(entities),
+                               admission_cohort=lambda:fusion(trusted_principal).admission_cohort(BATCH_ADMISSION_LIMIT))
     install_formal_leads(app,require=require_owner,ok=ok,service=formal,allow_admission=operational,
         destinations=lambda:destination_catalog(candidate_stores.get('rights_registry') if candidate_stores else None,formal))
     if operational:
@@ -169,6 +173,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                              startup_profile=profile_name, worker_state='WORKER_DISABLED', scheduler_enabled=False,
                              acra_scheduler_host=scheduler is not None and scheduler.is_set(),
                              acra_worker_mode='scoped_on_demand',
+                             formal_website_retention=app.state.formal_website_retention,
                              local_business_writes=operational))
 
     @app.get('/v1/session')
@@ -211,6 +216,16 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
             raise workspaces.WorkspaceError('safe_start_backend_already_running')
         app = create_safe_api(directory, connection, candidate_stores=candidate_stores,operational=operational)
         app.state.acra_scheduler_ready=acra_scheduler_ready
+        cleanup_stop = threading.Event()
+
+        def retain_website_evidence():
+            while not cleanup_stop.is_set():
+                result = app.state.website_evidence.sweep_formal_retention()
+                if result['state'] != 'busy':
+                    app.state.formal_website_retention = result['state']
+                cleanup_stop.wait(30 if result['state']=='ready' else 5)
+
+        cleanup = threading.Thread(target=retain_website_evidence, name='website-evidence-retention', daemon=True)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -221,6 +236,8 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                                                   timeout_graceful_shutdown=5))
             thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
             thread.start()
+            if operational:
+                cleanup.start()
             try:
                 deadline = time.monotonic() + 15
                 while not server.started and thread.is_alive() and time.monotonic() < deadline:
@@ -235,6 +252,9 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                     while thread.is_alive():
                         thread.join(timeout=.2)
             finally:
+                cleanup_stop.set()
+                if operational:
+                    cleanup.join(timeout=5)
                 server.should_exit = True
                 thread.join(timeout=10)
                 if thread.is_alive():

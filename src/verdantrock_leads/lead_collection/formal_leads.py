@@ -4,6 +4,7 @@ Source fields stay in their owning stores. Admission, public reads, and CRM
 receive separately checked projections of current evidence.
 """
 import json
+from collections import Counter
 from datetime import date, datetime, timezone
 from typing import Literal
 
@@ -18,6 +19,8 @@ from .errors import LeadError
 GRANT = 'formal_lead_destination_review'
 LEAD = 'formal_lead_admission'
 ADMIT = 'formal_lead_admitted'
+BATCH_ADMIT = 'formal_lead_batch_admitted'
+BATCH_ADMISSION_LIMIT = 100
 POLICY = 'formal_lead_destination_reviewed'
 FOLLOWUP = 'formal_lead_followup'
 FOLLOWUP_ACTION = 'formal_lead_followup_recorded'
@@ -60,14 +63,17 @@ class AdmissionEvidence(SafeModel):
     identity_confirmed: bool
     commercial_relevance: bool
     identity_conflict: bool
+    automatic_commercial_relevance: bool = False
     synthetic: bool = False
 
 
 class FormalLeadService:
-    def __init__(self, management, source, *, verify_owner, clock=None, synthetic=False, source_many=None):
+    def __init__(self, management, source, *, verify_owner, clock=None, synthetic=False, source_many=None,
+                 admission_cohort=None):
         self.management = management
         self.source = source
         self.source_many = source_many
+        self.admission_cohort = admission_cohort
         self.verify_owner = verify_owner
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.synthetic = synthetic
@@ -164,23 +170,30 @@ class FormalLeadService:
         if 'SG' not in principal.countries:
             raise ApiError('scope_forbidden',403)
 
-    def _decision(self, con, enterprise_id, evidence):
+    def _decision(self, con, enterprise_id, evidence, *, automatic=False):
         selected = self._grants(con, evidence.dataset_ids, 'lead') if evidence else []
         reason = ('source_not_available' if not evidence else
                   'identity_conflict' if evidence.identity_conflict else
                   'identity_unconfirmed' if not evidence.identity_confirmed else
                   'commercial_evidence_missing' if not evidence.commercial_relevance else
-                  'lead_destination_rights_required' if not selected else None)
+                  'lead_destination_rights_required' if not selected else
+                  'independent_business_evidence_required' if automatic and not evidence.automatic_commercial_relevance
+                  else None)
         return dict(eligible=reason is None, blocked_reason=reason,
                     lead_id=self._lead_id(enterprise_id),
                     revision=fingerprint(dict(enterprise_id=enterprise_id,evidence=evidence.source_revision if evidence else None,
                                               grant_ids=selected,reason=reason)))
 
+    def _lead_decision(self, con, row, evidence):
+        return self._decision(con, row['value']['enterprise_id'], evidence,
+                              automatic=row['value'].get('rules_admission') is True)
+
     def preview(self, principal, enterprise_id):
         self._scope(principal)
         evidence = self._evidence(enterprise_id)
         with self.management.connect() as con:
-            return self._decision(con, enterprise_id, evidence)
+            row = self._find(con, self._lead_id(enterprise_id))
+            return self._lead_decision(con,row,evidence) if row else self._decision(con,enterprise_id,evidence)
 
     def admit(self, principal, enterprise_id, key, revision, *, confirmed):
         self._scope(principal)
@@ -194,19 +207,85 @@ class FormalLeadService:
         def work(con, _):
             self._owner(con, principal)
             evidence = self._evidence(enterprise_id)
-            decision = self._decision(con, enterprise_id, evidence)
+            row = self._find(con, lead_id)
+            decision = self._lead_decision(con,row,evidence) if row else self._decision(con,enterprise_id,evidence)
             if revision != decision['revision']:
                 raise ApiError('revision_conflict', 409)
             if not decision['eligible']:
                 raise ApiError(decision['blocked_reason'], 403)
-            row = self._find(con, lead_id)
             if row is None:
-                row = self.management._insert(con, LEAD, principal.employee_id, dict(
-                    lead_id=lead_id, enterprise_id=enterprise_id, country_code='SG',
-                    source_revision=evidence.source_revision, synthetic=self.synthetic), lead_id)
+                row = self._insert_lead(con, principal, lead_id, enterprise_id, evidence)
             return self._receipt(key, row)
 
         return self.management._command(principal,key,revision,ADMIT,None,payload,work,admin=True)
+
+    def _insert_lead(self, con, principal, lead_id, enterprise_id, evidence, *, automatic=False):
+        value = dict(
+            lead_id=lead_id, enterprise_id=enterprise_id, country_code='SG',
+            source_revision=evidence.source_revision, synthetic=self.synthetic)
+        if automatic:
+            value['rules_admission'] = True
+        return self.management._insert(con, LEAD, principal.employee_id, value, lead_id)
+
+    def _batch_decision(self, con, principal):
+        self._owner(con, principal)
+        if self.admission_cohort is None:
+            raise ApiError('formal_admission_batch_unavailable', 503)
+        observations = self.admission_cohort()
+        if len(observations) > BATCH_ADMISSION_LIMIT:
+            raise ApiError('formal_admission_batch_limit', 409)
+        revisions, selected, blocked, existing = [], [], Counter(), 0
+        for enterprise_id, observed in sorted(observations.items()):
+            evidence = self._current_evidence(enterprise_id, lambda: observed)
+            decision = self._decision(con, enterprise_id, evidence, automatic=True)
+            lead_id = decision['lead_id']
+            reason = decision['blocked_reason']
+            if self._find(con, lead_id) is not None:
+                reason = 'already_admitted'
+                existing += 1
+            revisions.append((enterprise_id, decision['revision'], reason))
+            if reason is None:
+                selected.append((lead_id, enterprise_id, evidence))
+            elif reason != 'already_admitted':
+                blocked[reason] += 1
+        return dict(revision=fingerprint(revisions), assessed=len(revisions), existing=existing,
+                    eligible=len(selected), blocked=dict(blocked)), selected
+
+    def batch_preview(self, principal):
+        with self.management.connect() as con:
+            return self._batch_decision(con, principal)[0]
+
+    def admit_batch(self, principal, key, revision, *, confirmed):
+        if not confirmed:
+            raise ApiError('confirmation_required', 422)
+        with self.management.connect() as con:
+            self._owner(con, principal)
+
+        def work(con, _):
+            report, selected = self._batch_decision(con, principal)
+            if report['revision'] != revision:
+                raise ApiError('revision_conflict', 409)
+            if not selected:
+                raise ApiError('formal_admission_batch_empty', 409)
+            items = []
+            for lead_id, enterprise_id, evidence in selected:
+                row = self._insert_lead(con, principal, lead_id, enterprise_id, evidence, automatic=True)
+                items.append(dict(id=lead_id, revision=row['value']['source_revision']))
+            return dict(report, operation_id=key, action=BATCH_ADMIT, status='committed',
+                        admitted=len(items), items=items)
+
+        return self.management._command(principal, key, revision, BATCH_ADMIT, None, dict(confirmed=True), work,
+                                        admin=True)
+
+    def batch_operation(self, principal, key):
+        with self.management.connect() as con:
+            self._owner(con, principal)
+            row = con.execute('SELECT result FROM commands WHERE actor=? AND operation_id=?',
+                              (principal.employee_id,key)).fetchone()
+            receipt = json.loads(row[0]) if row else {}
+            if receipt.get('action') != BATCH_ADMIT or receipt.get('operation_id') != key:
+                raise ApiError('not_found',404)
+            return receipt
 
     def _find(self, con, lead_id):
         row = con.execute('SELECT * FROM objects WHERE kind=? AND natural_key=?', (LEAD,lead_id)).fetchone()
@@ -249,7 +328,7 @@ class FormalLeadService:
         if row is None:
             raise ApiError('not_found',404)
         enterprise_id = row['value']['enterprise_id']
-        decision = self._decision(con,enterprise_id,self._evidence(enterprise_id))
+        decision = self._lead_decision(con,row,self._evidence(enterprise_id))
         if not decision['eligible']:
             raise ApiError(decision['blocked_reason'],403)
         rows = self._followup_rows(con,lead_id)
@@ -315,7 +394,7 @@ class FormalLeadService:
                 return None
             enterprise_id = row['value']['enterprise_id']
             evidence = self._evidence(enterprise_id)
-            decision = self._decision(con, enterprise_id, evidence)
+            decision = self._lead_decision(con,row,evidence)
             selected = self._grants(con, evidence.dataset_ids, 'crm') if evidence else []
             reason = decision['blocked_reason'] or ('crm_destination_rights_required' if not selected else None)
             if purpose != 'crm':
@@ -330,7 +409,7 @@ class FormalLeadService:
         lead_id = row['value']['lead_id']
         enterprise_id = row['value']['enterprise_id']
         if decision is None:
-            decision = self._decision(con, enterprise_id, evidence)
+            decision = self._lead_decision(con,row,evidence)
         eligible = decision['eligible']
         crm = eligible and bool(self._grants(con,evidence.dataset_ids,'crm'))
         linked = self.crm_status(principal, lead_id) if self.crm_status and crm else None
@@ -394,7 +473,7 @@ class FormalLeadService:
                 source = evidence[identity]
                 if text and (not source or needle not in source.name.casefold()):
                     continue
-                decision = self._decision(con,identity,source)
+                decision = self._lead_decision(con,row,source)
                 if not decision['eligible']:
                     if not (text or stage or priority):
                         matches.append((row,source,decision,None))

@@ -263,7 +263,7 @@ def validate_register(catalog):
             errors.append(f'{fid}: product module has no primary group')
         meta = feature.get('product',{})
         allowed = {'updated','platforms','countries','enablement','deployment','blocker','verification_gap',
-                   'acceptance','reference_reason','remaining_scope'}
+                   'acceptance','reference_reason','remaining_scope','dev_local','current_status'}
         if not isinstance(meta,dict) or set(meta)-allowed:
             errors.append(f'{fid}: unrecognized product metadata')
             continue
@@ -279,7 +279,10 @@ def validate_register(catalog):
             items=meta.get(name,[])
             if not isinstance(items,list) or any(not isinstance(item,str) or not item.strip() for item in items):
                 errors.append(f'{fid}: invalid product {name}')
-        for name in ('deployment','blocker','verification_gap','reference_reason','remaining_scope'):
+        if 'dev_local' in meta and (meta['dev_local'] not in ('normal','isolated','out_of_scope')
+                                   or meta.get('reference_reason')):
+            errors.append(f'{fid}: invalid Windows DEV_LOCAL applicability')
+        for name in ('deployment','blocker','verification_gap','reference_reason','remaining_scope','current_status'):
             if name in meta and (not isinstance(meta[name],str) or not meta[name].strip()):
                 errors.append(f'{fid}: product {name} requires a nonempty reason')
         if 'acceptance' in meta:
@@ -310,10 +313,17 @@ def render_register(catalog):
     completed = totals['COMPLETED']
     rate = f'{completed/len(included):.1%}' if included else '—'
     reviewed = catalog['product_register']['reviewed_on']
+    normal = [f for f in included if f.get('product',{}).get('dev_local')=='normal']
+    normal_completed = sum(states[f['id']]=='COMPLETED' for f in normal)
+    normal_rate = f'{normal_completed/len(normal):.1%}' if normal else '—'
+    unreviewed = sum('dev_local' not in f.get('product',{}) for f in included)
     content = [f'# 绿磐科技软件功能总台账\n\n盘点日期 {reviewed}（北京时间）。由 [唯一登记源 features.json](features.json) 生成。\n\n',
         f'计划功能 **{len(included)} 项**，已完成 **{completed} 项**，待完成 **{len(included)-completed} 项**，整体完成率 **{rate}**。\n\n',
         '分母按现有稳定功能 ID 去重。一级、二级分类仅用于归组。归档参考项保留在文末并排除在分母外。'
         '完成率只计算在登记的适用场景内取得明确验收的功能。跨平台发行、真实来源范围和数据覆盖率分别记录。\n\n',
+        f'Windows DEV_LOCAL 正常模式已核对适用范围 **{normal_completed}/{len(normal)} 项完成（{normal_rate}）**。'
+        f'另有 {unreviewed} 项待逐项核定该模式的适用范围。隔离运行、生产及跨平台发行独立验收。'
+        f'新加坡真实业务结项参见 {register_link("docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md","正式验收报告")}。\n\n',
         table(['状态','数量'],[[f'`{key}` {label}',totals[key]] for key,label in PRODUCT_STATES.items()]),
         '\n## 一级模块进度\n\n']
     progress = []
@@ -357,14 +367,14 @@ def render_register(catalog):
                     evidence.append(register_link(evidence_path,'证据'))
                 refs = '、'.join(sources + [f'`{api}`' for api in f['apis']]) or '—'
                 identifier = f'`{f["id"]}`'
-                summary.append([identifier,f['name'],states[f['id']],f['priority'],
+                summary.append([identifier,f['name'],states[f['id']],f['priority'],m.get('current_status','—'),
                     ' / '.join(f[k] for k in ('backend_status','ui_status','wiring')),
                     m.get('blocker') or m.get('verification_gap') or m.get('remaining_scope') or f['issue'] or '—'])
                 details.append([identifier,f['description'],f['page'] or '—',scope,
                     f"{ENABLEMENT[m.get('enablement','unknown')]} / {m.get('deployment','UNKNOWN')}",
                     f['permission'],acceptance['scope'] if acceptance else f['e2e'],
                     refs,'、'.join(evidence) or '—',m.get('updated',f'{reviewed}（盘点）')])
-            content.append(table(['功能 ID','功能','产品状态','优先级','后端 / 界面 / API 接线','待办或限制'],summary))
+            content.append(table(['功能 ID','功能','产品状态','优先级','最新核实','后端 / 界面 / API 接线','待办或限制'],summary))
             content.append('\n<details>\n<summary>查看范围、权限、源码及证据</summary>\n\n')
             content.append(table(['功能 ID','需求范围','页面','平台 / 国家','启用与部署',
                 '权限','验收范围','源码与 API','验收依据','最近更新或盘点'],details))

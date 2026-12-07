@@ -5,7 +5,9 @@ from uuid import UUID
 from fastapi import Depends, Query, Request, Response
 from pydantic import ValidationError
 
+from ..b2b_sources.acra.isolated_candidates import CandidateError
 from ..b2b_sources.models import SafeModel
+from ..lead_collection.errors import LeadError
 from ..lead_collection.formal_leads import EXPORT_BLOCKED_REASON, FollowUpCommand, FollowUpPriority, FollowUpSort, FollowUpStage
 from .auth import ApiError
 from .contracts import Envelope
@@ -38,6 +40,16 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
         actual.status_code = 201
         return result
 
+    def run_batch(action):
+        try:
+            return action()
+        except CandidateError as error:
+            raise ApiError(error.code,error.status) from None
+        except LeadError as error:
+            if error.code == 'resource_limit':
+                raise ApiError('formal_admission_batch_limit',409) from None
+            raise ApiError('formal_admission_batch_unavailable',503) from None
+
     @app.get('/v1/formal-leads', response_model=Envelope[dict])
     def formal_leads(request: Request, text: str = Query('', max_length=300),
                      stage: FollowUpStage | None = None, priority: FollowUpPriority | None = None,
@@ -51,6 +63,23 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
         if destinations is None or 'SG' not in principal.countries or principal.role!='admin':
             raise ApiError('destination_review_unavailable',403)
         return ok(request,destinations())
+
+    @app.get('/v1/formal-leads/batch-admission', response_model=Envelope[dict])
+    def formal_batch_admission_preview(request: Request, response: Response, principal=write):
+        preview = run_batch(lambda:binding().batch_preview(principal))
+        return versioned(request,response,dict(preview,writable=allow_admission))
+
+    @app.post('/v1/formal-leads/batch-admission', status_code=201, response_model=Envelope[dict])
+    def formal_batch_admit(body: FormalAdmissionCommand, request: Request, response: Response, principal=write):
+        if not allow_admission:
+            raise ApiError('formal_admission_write_disabled',403)
+        operation,revision = operation_preconditions(request,revision_pattern=r'[a-f0-9]{64}')
+        receipt = run_batch(lambda:binding().admit_batch(principal,operation,revision,confirmed=body.confirmed))
+        return committed(request,response,receipt)
+
+    @app.get('/v1/formal-leads/batch-admission/operations/{operation_id}', response_model=Envelope[dict])
+    def formal_batch_admission_operation(operation_id: UUID, request: Request, principal=write):
+        return ok(request,binding().batch_operation(principal,str(operation_id)))
 
     @app.get('/v1/formal-leads/operations/{operation_id}', response_model=Envelope[dict])
     def formal_admission_operation(operation_id: UUID, request: Request, principal=write):

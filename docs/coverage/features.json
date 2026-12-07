@@ -142,7 +142,25 @@
       ],
       "issue": "真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence"
+      "task": "D7 / preserve historical evidence",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 新加坡已获准登记候选列表、检索及分页",
+          "path": "desktop/evidence/d8/e2e.json",
+          "pointer": "/checks/sg_acra_database_ui",
+          "report": "docs/acceptance/d-series/D8_ACCEPTANCE.md"
+        },
+        "dev_local": "normal",
+        "countries": [
+          "SG"
+        ],
+        "deployment": "现有统一 Windows 主窗口",
+        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。"
+      }
     },
     {
       "id": "LEAD-DETAIL",
@@ -191,7 +209,25 @@
       ],
       "issue": "测试存储详情与批次溯源已接线；测试主体/地点不是已确认的法人/工厂，真实来源字段边界保留。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence"
+      "task": "D7 / preserve historical evidence",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 新加坡受控 ACRA 候选详情及重开读回",
+          "path": "desktop/evidence/d8/e2e.json",
+          "pointer": "/checks/restart_receipt_and_query",
+          "report": "docs/acceptance/d-series/D8_ACCEPTANCE.md"
+        },
+        "dev_local": "normal",
+        "countries": [
+          "SG"
+        ],
+        "deployment": "现有统一 Windows 主窗口",
+        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。"
+      }
     },
     {
       "id": "LEAD-EVIDENCE",
@@ -240,7 +276,25 @@
       ],
       "issue": "原ACRA来源证据保留；测试来源声明不充当真实证据，不扩大用途或Sales准入。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence"
+      "task": "D7 / preserve historical evidence",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 新加坡受控 ACRA 复核投影中的来源与证据",
+          "path": "desktop/evidence/d8/e2e.json",
+          "pointer": "/checks/sg_acra_database_ui",
+          "report": "docs/acceptance/d-series/D8_ACCEPTANCE.md"
+        },
+        "dev_local": "normal",
+        "countries": [
+          "SG"
+        ],
+        "deployment": "现有统一 Windows 主窗口",
+        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。"
+      }
     },
     {
       "id": "LEAD-RELATION-READ",
@@ -295,7 +349,18 @@
       ],
       "issue": "只读取建议与关联；不等于确认同法人或可销售 D9：许可优先建议/冲突/合成标识/版本与撤权需重核；原生只证明真实ACRA无获准地图建议，正向确认仅隔离fixture，非真实交叉核验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 OSS-01.3 合成投影下显示获准的分项排序与登记冲突，继续走原关系复核，真实准确率未评估。",
       "priority": "P2",
-      "task": "D1.3维护 / D9 scoped integration"
+      "task": "D1.3维护 / D9 scoped integration",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "已从实际新加坡登记与 OSM 获准证据读回确认关系。跨来源建议质量仍需更多实际样本。",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ]
+      }
     },
     {
       "id": "LEAD-REVIEW-READ",
@@ -371,7 +436,18 @@
       ],
       "issue": "已补字段UI；缺真实SG地点业务原生证据，无地图底图；不依据注册国家推测工厂位置。 D5补关联地点分页；多页和地图显示不推导通过。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准"
+      "task": "D5隔离整合；剩余项待后续批准",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "已读回实际地图地点。具体关系页多页、定位精度展示仍待验。",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ]
+      }
     },
     {
       "id": "LEAD-ADVANCED-FILTER",
@@ -473,7 +549,8 @@
         "user:D6",
         "docs/acceptance/d-series/D6_ACCEPTANCE.md",
         "user:D10",
-        "docs/acceptance/d-series/D10_ACCEPTANCE.md"
+        "docs/acceptance/d-series/D10_ACCEPTANCE.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -495,11 +572,27 @@
           "path": "desktop/evidence/d6/e2e.json",
           "pointer": "/checks/country_map",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/overture/osm_map_projection_visible_places",
+          "value": 3
         }
       ],
       "issue": "显式国家已补，SG许可点/MY空结果/US403；bbox只在HTTP许可投影后筛选。大样本分页和真实底图仍未验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。",
       "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账"
+      "task": "D6统一整合 / 遗留按台账",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "隔离的 OSM 和 Overture 结果均使用有效权利投影。",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ]
+      }
     },
     {
       "id": "MAP-DISPLAY",
@@ -550,6 +643,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/identity-and-scale.json",
           "pointer": "/maps/osm_places_visible",
           "value": 3
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/overture/osm_map_projection_visible_places",
+          "value": 3
         }
       ],
       "issue": "统一客户端重启后读回 3 个真实 OSM 场所。保留已有道路展示和署名。完整道路及真实企业关联仍未验收。",
@@ -564,7 +662,9 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 本机地图来源投影"
+        "deployment": "R16 本机地图来源投影",
+        "dev_local": "normal",
+        "current_status": "实际新加坡道路、边界及获准地点已显示。新增两地点独立投影已核验。"
       }
     },
     {
@@ -737,7 +837,8 @@
           "pointer": "/checks/confirm_undo_audit/history_count",
           "report": "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
           "scope": "Windows 隔离副本的行业维度确认、持久回读及审计"
-        }
+        },
+        "dev_local": "isolated"
       }
     },
     {
@@ -801,7 +902,8 @@
           "pointer": "/undo_links_valid",
           "report": "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md",
           "scope": "Windows 隔离副本标记不符、持久回读及撤销"
-        }
+        },
+        "dev_local": "isolated"
       }
     },
     {
@@ -870,7 +972,8 @@
           "pointer": "/undo_links_valid",
           "report": "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md",
           "scope": "Windows 隔离副本保留待核实、持久回读及撤销"
-        }
+        },
+        "dev_local": "isolated"
       }
     },
     {
@@ -923,7 +1026,8 @@
           "pointer": "/checks/confirm_undo_audit/history_count",
           "report": "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
           "scope": "Windows 隔离副本撤销最近可撤销决定及审计引用回读"
-        }
+        },
+        "dev_local": "isolated"
       }
     },
     {
@@ -990,7 +1094,8 @@
           "pointer": "/checks/timeout_reconciled_without_repost",
           "report": "docs/acceptance/d-series/D1_4A_ACCEPTANCE.md",
           "scope": "Windows 隔离副本版本冲突、重复提交及提交后超时的原回执查询"
-        }
+        },
+        "dev_local": "isolated"
       }
     },
     {
@@ -1110,7 +1215,8 @@
         "user:OSS-01.5.2.8",
         "docs/acceptance/oss/OSS-01.5.2.8_ACCEPTANCE_REPORT.md",
         "user:OSS-01.5.2.9",
-        "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1175,11 +1281,24 @@
           "path": "docs/oss/evidence/oss_01_5_029/verification.json",
           "pointer": "/checks/owner_scope_approved",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
+          "value": true
         }
       ],
       "issue": "原运行状态与目标测试提交分别展示，可从原执行ID查询持久回执；不能把target commit当作Worker完成或生产业务成功。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：父任务/子运行及已保存结果可追溯，采集目标不视为完成数；此新增聚合未验收。 D18原子运行/日志链接及重启回读；累计处理与唯一离线记录单列，真实净新增始终0。 D24：重新打开后原生读取同一任务与六条子运行。真实采集、生产权限及D25故障复验不在本轮。 D25 原生重开读回原任务、运行和状态；配置修订保留，真实来源和正式发布未执行。 D26.5 原运行日志与历史详情入口接同一 Usage ID。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "真实 ACRA 与 Overture 源执行、提交回执和等待额度已可查询。",
+        "platforms": [
+          "Windows"
+        ]
+      }
     },
     {
       "id": "WORKER-LOGS",
@@ -1298,7 +1417,8 @@
         "user:GLOBAL-LEADS-ACCELERATION-04",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
-        "docs/architecture/adr/0009-acra-standing-execution.md"
+        "docs/architecture/adr/0009-acra-standing-execution.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1343,11 +1463,24 @@
           "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
           "pointer": "/final_pass",
           "value": 18
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
+          "value": true
         }
       ],
       "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P2",
-      "task": "D1.3维护；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.3维护；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "ACRA 及 Overture 同一 Worker 账本的真实日限和自动续接已核验。来源组合额度待验。",
+        "platforms": [
+          "Windows"
+        ]
+      }
     },
     {
       "id": "WORKER-CHECKPOINT",
@@ -1418,7 +1551,8 @@
         "docs/acceptance/d-series/D26.6.3.3_EVIDENCE_INDEX.md",
         "docs/acceptance/d-series/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md",
         "user:GLOBAL-LEADS-ACCELERATION-03",
-        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1468,11 +1602,24 @@
           "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
           "pointer": "/final_pass",
           "value": 18
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
+          "value": true
         }
       ],
       "issue": "D7持久intent/原回执恢复的异常分支有后端测试；原生证明重启读取，不声称所有崩溃点原生全测。 长期要求：运行暂停/停止/关闭窗口及Worker重启复用检查点和原回执，未知事务不盲目派发。 D18原生同run检查点暂停/继续；后端unknown、并发、停止收尾验证；不重放未知请求。 D25 Worker 两次真实退出，用原 ID 恢复并分别完成三个步骤；已提交检查点未重复处理。 D26.4 合成重启保留原运行与 Usage ID；未决发送不释放、不重发。 D26.5 显示原执行引用、Usage ID 及待对账。Windows 读取原旧预留，现代 UNKNOWN 走合成后端验证。 D26.5.1 Windows 原生回读同一 Run 与 Usage/Operation 证据；在途控制和检查点续跑未获同一运行的原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "已保留原账本及回执，实际发生定向对账和跨日恢复。剩余实机异常覆盖见验收报告。",
+        "platforms": [
+          "Windows"
+        ]
+      }
     },
     {
       "id": "WORKER-CREATE",
@@ -2018,7 +2165,15 @@
       ],
       "issue": "仅synthetic隔离授权；生产未开放。 D5已安装m2_fixture授权详情读取实测，安装/撤销未在本轮重测。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：集中常设授权内员工正常执行无需逐次负责人批准；当前synthetic StandingAuthorization及researcher无tasks_write不能冒充正式员工执行。须范围化授权衔接，不能普遍授admin或放宽fixture。 D18新增员工离线委托见COLLECT-STANDING-DELEGATION；旧来源权利审批/Worker绑定不由此放宽，生产依然未授权。 D26.2 只实现独立合成管理授权，未创建 Worker 执行引用或启用预算、真实传输；旧合成和历史实证保留。 D26.3 仅消费预算引用关联 D26.2 合成授权；未创建或启用任何真实 Worker 执行授权。 D26.4 合成发送入口绑定精确授权、Owner 决定、发布、请求哈希及预算；无真实执行引用，未变更 D22 地域和期限。 D26.5 执行引用及当前围栏阻断只读投影，默认 DEV_LOCAL 未装配常设执行。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P0",
-      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "原 Owner 实际签发可验证的 ACRA 批次和 Overture 有限期授权，执行据此领取。",
+        "platforms": [
+          "Windows"
+        ]
+      }
     },
     {
       "id": "WORKER-RUNTIME",
@@ -2070,7 +2225,7 @@
       "backend_status": "implemented",
       "page": "无直接业务按钮",
       "entry": "独立受控进程/内部操作，不暴露任意执行",
-      "ui_status": "blocked",
+      "ui_status": "local_only",
       "wiring": "not_applicable",
       "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
       "production": "not_authorized",
@@ -2108,11 +2263,25 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r13_readback/original_acra_campaign_verified",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
+          "value": true
         }
       ],
       "issue": "独立拥有的开发supervisor已组合离线Worker；未提供任意进程/执行入口，生产运维与共享Worker控制未开放。 长期要求：任务独立页面/窗口/HMR；当前代码与所属进程不证明长期无人值守。后续补窗口退出、合法身份恢复、重启/租约/防重及预算闭环；未来服务器选型部署待定。 D18所属离线后台在窗口关闭后独立运行，原生后台重启回读已验证；共享服务器、长期负载和真实Provider常驻运行未验证。 D24：原Worker执行合成子计划并保护3个旧计划及2条旧队列。真实采集、生产权限及D25故障复验不在本轮。 D25 原生启动环境独立重启 API 与 Worker，仍无直接进程控制 UI；工作区子进程重启实证不改变该功能的覆盖状态。 D26.4 定向验证现有 Worker 的显式合成围栏和两进程争用，默认启动未装配，未新增原生证据。 R4 日常入口默认正常模式，现有自动、后台及登录开关关闭。多行业跨日实机运行尚待验证。 历史计划按原 UTC 时刻去重，联合运行和登录启动仍待真实验收。",
       "priority": "P0",
-      "task": "后续受控运维（待批准）；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "后续受控运维（待批准）；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "正常宿主已实际持有 ACRA 与 Overture 运行，关窗保留 ACRA，Overture 后续行组沿原调度推进。",
+        "platforms": [
+          "Windows"
+        ],
+        "remaining_scope": "运行时由宿主装配。整机登录和无人值守恢复，以及多来源联合执行仍待真实验收。"
+      }
     },
     {
       "id": "WORKER-HEALTH",
@@ -2227,7 +2396,21 @@
       ],
       "issue": "仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5新副本已有SG草稿编辑回读已实测，重复新增SG被409拒绝。 长期要求：一键多国家参数须由后台按员工/来源授权验证；当前单国家配置不等于多国家任务已接通。 D18按后台启用目录/员工范围选择单或多国家，实际国家/父子关系服务端重验。",
       "priority": "P1",
-      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离采集设置的国家草稿保存与读回",
+          "path": "desktop/evidence/d1_4c1/e2e-readback.json",
+          "pointer": "/checks/country",
+          "report": "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated",
+        "current_status": "现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。"
+      }
     },
     {
       "id": "CONFIG-REGION",
@@ -2279,7 +2462,21 @@
       ],
       "issue": "仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 地区仅已保存草稿而非官方目录；切国清空旧引用，稳定key由业务命名，UUID由服务器生成。 长期要求：国家切换、父子地区/城市与已有配置由后台验证，不用演示地区充权威目录。 D18跨国家父子地区配置引用、禁用/失效重验；示例层级不是权威行政目录。",
       "priority": "P1",
-      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离采集设置的地区草稿保存与读回",
+          "path": "desktop/evidence/d1_4c1/e2e-readback.json",
+          "pointer": "/checks/region",
+          "report": "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated",
+        "current_status": "现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。"
+      }
     },
     {
       "id": "CONFIG-INDUSTRY",
@@ -2331,7 +2528,21 @@
       ],
       "issue": "仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：行业与任务目标/规则编译保持同一权威；新日常执行尚未验收。 D18选择现有行业及优先级，不在前端另算业务质量或资格。",
       "priority": "P1",
-      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离采集设置的行业优先级草稿保存与读回",
+          "path": "desktop/evidence/d1_4c1/e2e-readback.json",
+          "pointer": "/checks/industry",
+          "report": "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated",
+        "current_status": "现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。"
+      }
     },
     {
       "id": "CONFIG-KEYWORD",
@@ -2383,7 +2594,21 @@
       ],
       "issue": "仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：自动/手动共享真实多语言关键词及排除词配置，任务适配仍待集中实施。 D18引用现有多语言关键词和排除词配置；真实Provider关键词执行未开放。",
       "priority": "P1",
-      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离采集设置的多语言关键词及排除词草稿保存与读回",
+          "path": "desktop/evidence/d1_4c1/e2e-readback.json",
+          "pointer": "/checks/keyword",
+          "report": "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated",
+        "current_status": "现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。"
+      }
     },
     {
       "id": "CONFIG-SEARCH_RULE",
@@ -2435,7 +2660,21 @@
       ],
       "issue": "仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：去重/质量条件及规则与已发布执行绑定，不在UI另算准入。 D18复用现有配置和预算约束；去重/质量不接受客户端放宽规则。真实来源编译入库不由离线控制证明。",
       "priority": "P1",
-      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D1.4-C1 Windows隔离草稿已验收；生产未授权；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离采集设置的组合搜索规则草稿保存与读回",
+          "path": "desktop/evidence/d1_4c1/e2e-readback.json",
+          "pointer": "/checks/search_rule",
+          "report": "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated",
+        "current_status": "现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。"
+      }
     },
     {
       "id": "CONFIG-PROVIDER",
@@ -2494,7 +2733,21 @@
       ],
       "issue": "仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5来源卡深链与本批provider精确定位已原生验证，不是全量查找或执行授权。 长期要求：来源优先级只在已授权范围编译；新增来源/凭据/用途仍须管理员管理，配置保存不执行。 D18目录中真实Provider明确blocked，仅fixture离线可执行，优先序参数不代表多来源真实执行已验收。",
       "priority": "P1",
-      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审"
+      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离采集设置的来源用途和优先级草稿保存与读回",
+          "path": "desktop/evidence/d1_4c1/e2e-readback.json",
+          "pointer": "/checks/provider",
+          "report": "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated",
+        "current_status": "现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。"
+      }
     },
     {
       "id": "CONFIG-EXECUTION_POLICY",
@@ -2948,7 +3201,20 @@
       ],
       "issue": "Windows本轮7条ACRA隔离Review闭环通过；不等于正式身份/来源/生产授权。",
       "priority": "P1",
-      "task": "D1.4-B隔离闭环已交付；生产未授权"
+      "task": "D1.4-B隔离闭环已交付；生产未授权",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "acceptance": {
+          "scope": "Windows 隔离 ACRA Review CSV 合规申请与生成",
+          "path": "desktop/evidence/d1_4b/e2e.json",
+          "pointer": "/checks/review_export/records",
+          "report": "docs/acceptance/d-series/D1_4B_ACCEPTANCE.md"
+        },
+        "dev_local": "isolated"
+      }
     },
     {
       "id": "EXPORT-SALES",
@@ -3748,7 +4014,15 @@
       ],
       "issue": "实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 R9 工作台与采集总览已原生读取真实汇总、账本及转换计数。未装配的跨候选明细、研发和通知维持独立状态。",
       "priority": "P3",
-      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权"
+      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "正常模式读回候选、正式线索及客户统计。研发等跨模块指标仍有缺口。",
+        "platforms": [
+          "Windows"
+        ]
+      }
     },
     {
       "id": "SOURCE-ACRA",
@@ -4067,9 +4341,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r12_continuity/same_campaign_and_ledger_through_window_restart",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
+          "value": true
         }
       ],
-      "issue": "A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。 B 的九字段宽投影实际候选事务已单独验证，行业真实覆盖仍为 4/27。 已接入 Owner 签发的持久宽投影队列。首批 A、C、D 实际拒绝及 UTC 等待已核对，跨日从 E 继续；B 沿用原回执。",
+      "issue": "原宽投影队列实际跨 UTC 日续接。历史 7 个异常分片及 L 独立对账结论保留，数据覆盖仍为 UNKNOWN。",
       "priority": "P2",
       "task": "采集/规划/补全后续独立子任务",
       "product": {
@@ -4081,7 +4360,10 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 原宽投影持久队列和后台许可"
+        "deployment": "R17 原宿主、批次和后台许可",
+        "dev_local": "normal",
+        "current_status": "原批次实际跨 UTC 日续接。K、M 已新增候选回执，L 保留原 UNKNOWN 并按原队列续领。",
+        "remaining_scope": "完成原队列其余分片、合法补采与增量。候选事务完成率与实际覆盖分别核对。"
       }
     },
     {
@@ -4357,9 +4639,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r16_operator_handover/overture/estimated_next_batch_requests",
           "value": 29
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/overture/cross_utc_day_automatically_verified",
+          "value": true
         }
       ],
-      "issue": "累计七组真实回执，地图投影可读取三个地点。余三组、真实跨日及跨来源匹配待完成。",
+      "issue": "实际完成同一获准资产 10 个相交行组，读回 5 个当地地点。其他资产、跨来源关系及全国覆盖待独立验证。",
       "priority": "P2",
       "task": "D5隔离整合；剩余项待后续批准 / D9 scoped integration",
       "product": {
@@ -4371,7 +4658,10 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 读回已提交行组与地点"
+        "deployment": "R17 实际提交及地图投影",
+        "dev_local": "normal",
+        "current_status": "同一实际资产全部 10 个行组已提交。获准地图投影可读回 5 个地点。",
+        "remaining_scope": "其他资产与许可证据仍需独立准入。"
       }
     },
     {
@@ -5124,7 +5414,8 @@
       "backend": [
         "src/verdantrock_leads/enrichment/service.py",
         "src/verdantrock_leads/worker/dev_website.py",
-        "scripts/dev_local_website_pilot.py"
+        "scripts/dev_local_website_pilot.py",
+        "src/verdantrock_leads/enrichment/website_retention.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -5160,7 +5451,10 @@
         ],
         "enablement": "conditional",
         "deployment": "R17 只读正式主体核对可用",
-        "blocker": "新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。"
+        "blocker": "新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。",
+        "dev_local": "normal",
+        "current_status": "正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。",
+        "remaining_scope": "第三方站点实际适用权利、许可任务、原生复核和到期实际验收待完成。"
       }
     },
     {
@@ -5214,7 +5508,19 @@
       ],
       "issue": "自有官网已实测业务描述、产品及主体字段的隔离指纹。第三方目标企业的自动补全、独立标签准确率及正式字段落库待验。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准"
+      "task": "D5隔离整合；剩余项待后续批准",
+      "product": {
+        "updated": "2026-12-07",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ],
+        "dev_local": "normal",
+        "current_status": "正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。",
+        "remaining_scope": "第三方站点实际适用权利、许可任务、原生复核和到期实际验收待完成。"
+      }
     },
     {
       "id": "ENRICH-FIELD-REVIEW",
@@ -7011,7 +7317,9 @@
         ],
         "enablement": "conditional",
         "deployment": "R17 正常模式接通范围化解除",
-        "remaining_scope": "原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。"
+        "remaining_scope": "原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。",
+        "dev_local": "normal",
+        "current_status": "实际存在原 1 条正式线索与 1 个客户的已验证关联。解除已通过隔离回归。"
       }
     },
     {
@@ -7619,9 +7927,25 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/coverage-expansion.json",
           "pointer": "/osm/owner_receipt_verified",
           "value": true
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/overture/osm_map_projection_visible_places",
+          "value": 3
         }
       ],
-      "issue": "原 Owner 批量接收真实 PBF 投影，新增 2 条 ODbL 场所，独立库累计 2 份接收回执。联合 Worker 的 OSM 执行仍待验收。"
+      "issue": "原 Owner 批量接收真实 PBF 投影，新增 2 条 ODbL 场所，独立库累计 2 份接收回执。联合 Worker 的 OSM 执行仍待验收。",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "原 Owner 的真实 PBF 已接收并形成隔离回执。地图投影可读回 3 个地点。",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ]
+      }
     },
     {
       "id": "SOURCE-SG-OSM-CAPTURE",
@@ -7659,9 +7983,14 @@
           "path": "desktop/evidence/d11/targeted-final.txt"
         }
       ],
-      "issue": "D10真实尝试超时，根因阶段未知；D11阶段日志仅本地mock通过，未执行新的真实请求。失败回执已在独立TRIAL功能接线，不代表获取/入库成功。",
+      "issue": "旧单次端点链的历史超时继续保留。当前新加坡实际 OSM 场所来自已获准 PBF 受控接收路径，见 WORKER-OSM-PACKAGE。",
       "priority": "P1",
-      "task": "D11 future diagnostics / real trial pending new approval"
+      "task": "D11 future diagnostics / real trial pending new approval",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "out_of_scope",
+        "current_status": "现行 PBF 可用。旧单次端点的故障记录作为时期证据保留。"
+      }
     },
     {
       "id": "SOURCE-ACRA-RECEPTION",
@@ -8104,7 +8433,18 @@
       ],
       "issue": "D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。",
       "priority": "P1",
-      "task": "D18离线自主控制已交付；真实来源常设准入待独立批准"
+      "task": "D18离线自主控制已交付；真实来源常设准入待独立批准",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "合法单来源已实际执行，联合真实采集尚待接通与验收.",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ]
+      }
     },
     {
       "id": "WORKER-RUN-PAUSE",
@@ -8564,7 +8904,8 @@
         "user:OSS-01.5.2.4",
         "docs/acceptance/oss/OSS-01.5.2.4_ACRA_METADATA_DISCOVERY_ACCEPTANCE_REPORT.md",
         "user:OSS-01.5.2.5",
-        "docs/acceptance/oss/OSS-01.5.2.5_ACRA_FILTERED_DOWNLOAD_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.2.5_ACRA_FILTERED_DOWNLOAD_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/management/single_owner.py",
@@ -8591,7 +8932,7 @@
       "wiring": "wired",
       "permission": "真实本机Owner、当前Windows验证、DPAPI固定宿主签名；分别验证政策/当前Subject/决定/权限/来源权利/期限/撤权/紧急停止。无fixture代批，无生产权限，无自动真实采集。",
       "production": "not_authorized",
-      "e2e": "backend_tests_only",
+      "e2e": "partial_historical_native",
       "evidence": [
         {
           "path": "desktop/evidence/d22/actual-state.json",
@@ -8609,9 +8950,6 @@
           "value": false
         },
         {
-          "path": "docs/acceptance/d-series/D26.2_ACCEPTANCE_REPORT.md"
-        },
-        {
           "path": "docs/d26/evidence/d26_6_3_2/test-summary.json",
           "pointer": "/final_fail",
           "value": 0
@@ -8620,11 +8958,25 @@
           "path": "docs/d26/evidence/d26_6_3_3/test-summary.json",
           "pointer": "/final_pass",
           "value": 18
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r17_register_and_finite_queue/windows/existing_owner_and_queue",
+          "value": true
         }
       ],
       "issue": "D22代码与定向合成链路已实现。实际Owner、政策、来源批准、seal及Worker业务提交均为0。D22-Fix已区分CredUI错误阶段，完成受批隔离EXE重新绑定及签名状态读取。本人复测CredUI返回Win32拒绝访问5，未发Challenge。2026-11-09复测确认Explorer和cmd为Medium，但工作区Python及EXE继承Low标签，普通双击触发RID4096启动拦截。隔离API与admin会话均返回200，当前桌面启动与真实登记待受信普通用户运行链。 D26.2 合成后端已验证版本化权利证据和常设管理，原签名路由复用；新动作未接 Windows UI，默认禁用，真实登记、政策和生产仍无授权。 D26.5 真实登记及政策仍由可信宿主和本人完成。DEV_LOCAL 可读取原库未登记状态；合成授权生命周期后端验证通过，原生写未装配。 D26.5.1 原生重开和刷新验证未登记、Windows 未验证及宿主未装配；真实治理执行保持阻断。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
       "priority": "P1",
-      "task": "D22本人登记及分动作批准后的真实业务/Windows验收"
+      "task": "D22本人登记及分动作批准后的真实业务/Windows验收",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "正常窗口已实际复用同一 Owner，真实来源签发和既有关系原生审阅已获证据。",
+        "platforms": [
+          "Windows"
+        ],
+        "remaining_scope": "保留现行 Owner 原生正向证据。历史 D22 首次注册、正式生产及其他平台独立验证。"
+      }
     },
     {
       "id": "ACRA-C-ISOLATED-REVIEW",
@@ -8752,7 +9104,18 @@
       ],
       "issue": "OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。 登记名称、获准产品提示与行业侧在分页前筛选。R11 真实候选筛选首段和尾页接口读回。",
       "priority": "P1",
-      "task": "PROJECT-CONSOLIDATION-01"
+      "task": "PROJECT-CONSOLIDATION-01",
+      "product": {
+        "updated": "2026-12-07",
+        "dev_local": "normal",
+        "current_status": "原签名的单国隔离候选与回执已在 Windows 读回。",
+        "platforms": [
+          "Windows"
+        ],
+        "countries": [
+          "SG"
+        ]
+      }
     },
     {
       "id": "LEAD-FUSION",
@@ -8770,7 +9133,8 @@
         "src/verdantrock_leads/lead_collection/fusion.py",
         "src/verdantrock_leads/lead_collection/fusion_scoring.py",
         "src/verdantrock_leads/lead_collection/scoring_settings.py",
-        "desktop/src/api/WebsiteEnrichmentPanel.tsx"
+        "desktop/src/api/WebsiteEnrichmentPanel.tsx",
+        "src/verdantrock_leads/enrichment/website_retention.py"
       ],
       "apis": [
         "GET /v1/lead-fusion",
@@ -8862,7 +9226,9 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 读回 SG 企业关系及历史评分"
+        "deployment": "R16 读回 SG 企业关系及历史评分",
+        "dev_local": "normal",
+        "current_status": "原已验收 1,696 家评分和原关系，后续获准地点已读回。第三方商业补全仍待实测。"
       }
     },
     {
@@ -8885,7 +9251,10 @@
         "GET /v1/formal-leads/{enterprise_id}/admission",
         "GET /v1/formal-leads/operations/{operation_id}",
         "POST /v1/formal-leads/{enterprise_id}/admit",
-        "GET /v1/formal-leads/destinations"
+        "GET /v1/formal-leads/destinations",
+        "GET /v1/formal-leads/batch-admission",
+        "GET /v1/formal-leads/batch-admission/operations/{operation_id}",
+        "POST /v1/formal-leads/batch-admission"
       ],
       "backend_status": "partial",
       "page": "/leads/database?scope=formal",
@@ -8944,7 +9313,10 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 读回正式线索，已验收原样本的人工准入"
+        "deployment": "R16 读回正式线索，已验收原样本的人工准入",
+        "dev_local": "normal",
+        "current_status": "既有真实正式线索读回为 1 条。新增规则批量路径使用明确的 Owner 操作，待真实样本。",
+        "remaining_scope": "一个原真实准入继续有效，新规则批次须 Owner 确认，已通过隔离接线测试。真实合资格新增样本、无人值守规则与合法字段导出待验。"
       }
     },
     {
@@ -8970,7 +9342,13 @@
       "permission": "原 Owner、有效来源及用途授权。保持生产与开发边界。",
       "production": "not_authorized",
       "e2e": "not_verified",
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/windows/development_python_integrity_rid",
+          "value": 4096
+        }
+      ],
       "issue": "正常用户 Run 项写入、整机重启恢复及防重复宿主待实机确认。",
       "priority": "P1",
       "task": "OSS-01.5.5-LIVE",
@@ -8981,7 +9359,12 @@
         ],
         "enablement": "disabled",
         "deployment": "R16 客户端内已有原生入口",
-        "blocker": "当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。"
+        "blocker": "当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。",
+        "dev_local": "normal",
+        "current_status": "普通 Shell 为 Medium，但工作区、启动器和项目 Python 带继承的 Low 标签。项目 Python 实测令牌 4096，Run 项写入预检拒绝。",
+        "countries": [
+          "SG"
+        ]
       }
     },
     {
@@ -9029,7 +9412,9 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R17 已部署。跟进写入仅隔离验收。"
+        "deployment": "R17 已部署。跟进写入仅隔离验收。",
+        "dev_local": "normal",
+        "current_status": "R17 已部署并读取原生表单，写入及非空分页基于隔离样本。"
       }
     },
     {
@@ -9099,9 +9484,14 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r17_register_and_finite_queue/overture/observed_quota_wait/unsettled_requests",
           "value": 0
+        },
+        {
+          "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
+          "pointer": "/r18_concentrated_delivery/overture/cross_utc_day_automatically_verified",
+          "value": true
         }
       ],
-      "issue": "R17 原生集中签发后自动完成四组并触发真实等待额度。余三组、下一 UTC 日续接及整机恢复仍待实测。",
+      "issue": "原有限期计划已在 203 次请求内完成，跨日执行和合法零命中回执可核验。仍待整机恢复及地图与企业跨来源关系实测。",
       "priority": "P1",
       "task": "OSS-01.5.5-LIVE",
       "product": {
@@ -9112,8 +9502,10 @@
         "countries": [
           "SG"
         ],
-        "enablement": "enabled",
-        "deployment": "R17 正常模式，有限期 Owner 签发"
+        "enablement": "conditional",
+        "deployment": "R17 持久回执，原计划已结束",
+        "dev_local": "normal",
+        "current_status": "同一签名计划跨 UTC 日完成余三组，203 次全部累计完成。整机恢复尚待实机验证。"
       }
     }
   ],
@@ -21136,12 +21528,6 @@
       "signature": "fd2f875b35831d227975822bb8c617527fdd700b34412367ac8aefc833593ce8",
       "note": "Native Owner confirmation for background continuation of this campaign only."
     },
-    "desktop:f87e948ac8fdae49f230:1": {
-      "feature": "ACRA-BATCH",
-      "status": "wired",
-      "signature": "f87e948ac8fdae49f2308e8a213dd0d58fb4767db23415fc53d6e221ae09856a",
-      "note": "Native per-shard review of a new execution within the existing budget."
-    },
     "desktop:64fc9a67397e522cd7f6:1": {
       "feature": "ENRICH-FIELD-REVIEW",
       "status": "wired",
@@ -21291,6 +21677,42 @@
       "status": "partial",
       "signature": "37dbd1fbc675474a7bdbcf116d8507af794962a039d5fba43831ec7149eeb5af",
       "note": "Finite Overture queue, native consent and revocation. Production remains unapproved."
+    },
+    "desktop:20f25aba0cd8665203f1:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "20f25aba0cd8665203f14e99f0c221250f4487f63683a4b5e5a66a8f30f08c60",
+      "note": "Native Owner-directed reconciliation for the matching original pending shard."
+    },
+    "desktop:77508985e77698946b74:1": {
+      "feature": "ACRA-BATCH",
+      "status": "wired",
+      "signature": "77508985e77698946b742d64f8554627d5388f832163de91bbffa0538ff7dee3",
+      "note": "Native review for a separately authorized recovery execution."
+    },
+    "desktop:6f5760c42fdd08e27e39:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "6f5760c42fdd08e27e397e5d200cee20f2de0a690d8c62b36e46c73a0df0d3fa",
+      "note": "Explicit batch confirmation bound to current cohort and ETag."
+    },
+    "desktop:8574280b0a22d09ba4a6:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "8574280b0a22d09ba4a630d1a353bd8a857bc022fcc0abcc47da383e5e7d556c",
+      "note": "Look up original batch operation receipt."
+    },
+    "desktop:bb53326780ca814eedbd:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "bb53326780ca814eedbdb96ca33b71ef8f429313c5e5c1333584ed6be678bc4c",
+      "note": "Open current read-only qualified candidate projection."
+    },
+    "desktop:f1d0e69b64c01f8b9171:1": {
+      "feature": "LEAD-FORMAL-ADMISSION",
+      "status": "partial",
+      "signature": "f1d0e69b64c01f8b9171ed9218f4776f45b29ec104d0bef3ac0790e10eab62da",
+      "note": "Reload the list after a confirmed batch commit."
     }
   },
   "apis": {
@@ -23102,6 +23524,27 @@
       ],
       "signature": "59d8aadffa6693115f8cb5064fed38dddb054c247c26a70dd869a5eaf7f72da2",
       "note": "Owner-scoped formal lead follow-up operation; R15 native write pending."
+    },
+    "GET /v1/formal-leads/batch-admission": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "Reviewed against R18 scope and targeted bootstrap or contract evidence.",
+      "signature": "9c2a0841f6073a04779929fb217b04d5f347e6a15c63b20343701159a2e1bea3"
+    },
+    "GET /v1/formal-leads/batch-admission/operations/{operation_id}": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "Reviewed against R18 scope and targeted bootstrap or contract evidence.",
+      "signature": "cafa3ba28a79e49acd0d3e3666733deeb7888573b139a50bade21ea7e7507155"
+    },
+    "POST /v1/formal-leads/batch-admission": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "Reviewed against R18 scope and targeted bootstrap or contract evidence.",
+      "signature": "efa1ce5cd11532c9650dcee83bdb307b6e017a432b3b4ef6dc8a77b7415dce1b"
     }
   },
   "sources": {
@@ -24377,7 +24820,7 @@
         "MAP-QUERY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "ffea0c1ea36e97c0a33d5f4cf79b6d826dfc992e21c22547a09f7237547afb93",
+      "signature": "f8f7e51bca0d703a410dbdb2f198b9d7986a1531c79e3222c3f697da14aa5240",
       "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
     },
     "desktop/src/api/connection.tsx": {
@@ -24399,7 +24842,7 @@
         "ACRA-C-ISOLATED-REVIEW",
         "ACRA-BATCH"
       ],
-      "signature": "7c7a5464c3e89eba0d9873dcd57701e0fc35591e211b98f154cf9c12121bc89e",
+      "signature": "a54bff4e5e56027771d1d51b21e0d434088dd83b29faf505ec7c9c1eca7b8521",
       "note": "Scoped registry suggestions omit UEN."
     },
     "desktop/src/api/review-flow.ts": {
@@ -25395,7 +25838,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "fab305754679534691cf3c3d7319d39fd053c0f88d53cb9361555a3a8f21358e",
+      "signature": "9f5ae6ca8cacc317ed3e400cdeaec7e2f791b8063723fa73277b041e6ab33381",
       "note": "固定只读动作和预算维度，无 URL 参数入口。"
     },
     "desktop/src-tauri/src/main.rs": {
@@ -25488,7 +25931,7 @@
         "COVERAGE-GOVERNANCE",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "signature": "ad7a4aea2447359b00fe77c6d3a410323504e4fb63d383d5e52a3b3e6b1e0724",
+      "signature": "419f069dfe2347b0e139aa43577f7c47e3665d16419dfd2ec60e93258640e6f5",
       "note": "DOC-ARCHIVE-01：任务资料归档与原MD生成位置、只读文档门禁；无业务权限或数据结构变化。"
     },
     "scripts/m1_1_trial.py": {
@@ -28892,7 +29335,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "ab943633ce82375bfaf2c9b8138113641b0f28f1bd67ae701bda2cdf3f726ba4",
+      "signature": "912002c0115ec712a12fd78c4c786cfacb9676526d0d51295bfb129ea1e8074f",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -29372,7 +29815,7 @@
         "ENRICH-PERMIT"
       ],
       "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "e7a78a52e2bf9bc32d9ddf12bec25ed18b3278bb2584cf54cce05d416a5b0859"
+      "signature": "cde5a4481169dac7e995728d6312284b59e0e9b70ab62c162544369352bbf7b8"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -29676,7 +30119,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "618748604f7292d6745c359b0103cd373bb93f54ae89e54a8604f625eb796918",
+      "signature": "4bbe7052bdaf7cd592effe19eafb7a1cd5b4128153240eff89926e419921fc82",
       "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
@@ -29743,7 +30186,7 @@
         "CRM-LEAD-LINK",
         "LEAD-FOLLOWUP"
       ],
-      "signature": "0ad8908364030dfed29c94ae964a34ec4c0f40262470ca789991f977d2e21273",
+      "signature": "a8481b9b81bd2019da4dbb8bb7f215544e381c1cef55921911a5e8cc0a17752a",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "desktop/src/api/fusion-view.ts": {
@@ -29782,7 +30225,7 @@
         "LEAD-FORMAL-ADMISSION",
         "LEAD-FOLLOWUP"
       ],
-      "signature": "f17078ae8c1637326239510e0aa3e8175e36a3e7929ec2f373d30b7e47e0dde3",
+      "signature": "383a0391badc3c4fdefcaf203cf4a0ffbf23c3b664f05155b6423a6b08fc4f05",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/api/fusion_routes.py": {
@@ -29797,7 +30240,7 @@
         "LEAD-FUSION",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "1f3c9198d0475ffd9758b0f94b7030448c59ec8818172225e574af6c02646e34",
+      "signature": "fada89826f93ba96cfb959b3a6bbcd1d9fb27d63b43f7981a2ecb34d35250860",
       "note": "Validate scoped website URLs and resolve permitted stable Enterprise ID evidence."
     },
     "src/verdantrock_leads/lead_collection/formal_leads.py": {
@@ -29807,7 +30250,7 @@
         "HOME-SUMMARY",
         "LEAD-FOLLOWUP"
       ],
-      "signature": "eb093a4211a4a85d67d5cc87032a04523122e7c490921a21b3ca68bd7e2c09b4",
+      "signature": "fc66ebfe572ea80fa71db6e513d02cf33c01dc887e2aa604be64f290910401fb",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/lead_collection/fusion.py": {
@@ -29815,7 +30258,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "3c7a53abfe7af6efa33ce714b74f68e333355f9e7c70c227d8c9fe9d578d1f8d",
+      "signature": "c4c741e778a44340de864073c9cd3e52444efb5280991704a1bc2256036ab105",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -29975,7 +30418,7 @@
         "LEAD-FUSION"
       ],
       "note": "仅投影授权仍有效且有审计回执的网站字段。",
-      "signature": "d4d80f7832c919e384dc8ef8272f0814657e6e2ecb81dd892c0f6dd3c7117cc1"
+      "signature": "4c2e41aa1c03dd1fa074c715ac233905dc21117dba8c7d7712639cc8a20ecf5d"
     },
     "src/verdantrock_leads/worker/acra_wide_projection.py": {
       "features": [
@@ -30001,7 +30444,7 @@
         "ACRA-C-ISOLATED-REVIEW"
       ],
       "note": "Authoritative bounded B measurement and request-free directed close.",
-      "signature": "ebc611bc5d75b1b55b38b20daf007169946fbed9361eb4fee815decc7f08c76e"
+      "signature": "c5460963bcd86722336734b7f701e268a477eeddd543c0b7ede3366bb75a0a66"
     },
     "src/verdantrock_leads/api/owner_workbench.py": {
       "features": [
@@ -30016,7 +30459,7 @@
         "ACRA-BATCH"
       ],
       "note": "Conservatively reconcile only the original incomplete wide-file execution.",
-      "signature": "ed1be9eac159cdb22320aae463287d716598094cbccc9b5f8ec2aabb663a18e2"
+      "signature": "9504012ed05043b413b465ce54289e1930dae215b81c199f46102aeef58f1b66"
     },
     "src/verdantrock_leads/worker/acra_wide_campaign.py": {
       "features": [
@@ -30024,7 +30467,7 @@
         "SOURCE-ACRA",
         "WORKER-AUTHORITY"
       ],
-      "signature": "cef73e3e4e88081f6b0aa77f7895156ea56b2204760735faabfde364b41f034f",
+      "signature": "e82fc9e7395279eb94226a9a5217c0f5785f57f869d5d57edf9b7c402655827b",
       "note": "已核对来源授权、Worker与实际装配边界。"
     },
     "src/verdantrock_leads/worker/sg_website.py": {
@@ -30033,7 +30476,7 @@
         "ENRICH-FIELD-REVIEW",
         "LEAD-FUSION"
       ],
-      "signature": "a83b94680be8f1f489b7405b7dc470f31e07d3e5912c200dca29752f67d8a8da",
+      "signature": "fe5898b174c4450de10d9c2c3052a692fa973703162e58ae15df84e8c44084f1",
       "note": "已核对来源授权、Worker与实际装配边界。"
     },
     "src/verdantrock_leads/lead_collection/sg_bca.py": {
@@ -30072,7 +30515,7 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-RUNTIME"
       ],
-      "signature": "bc6cb323f6910218c146b6db28bfe0c5cc827f2c4c4a62a1bc5a1f40a4efc82d",
+      "signature": "0063c8fb38ddc06762872f5da8b51b3afa5005631b5e71357f940009d2b32fdc",
       "note": "Binds one existing audited Singapore website scope to native Owner confirmation and the existing Worker ledger."
     },
     "scripts/dev_sg_bca_review.py": {
@@ -30105,6 +30548,14 @@
       ],
       "signature": "9c1855e5d0bf696b8547b68c1cf23c04f3fdbf824e7265c92ec5d271bcefca68",
       "note": "Finite owner-reviewed Overture queue using the existing scheduler host, scoped Worker and UsageLedger."
+    },
+    "src/verdantrock_leads/enrichment/website_retention.py": {
+      "features": [
+        "ENRICH-PERMIT",
+        "LEAD-FUSION"
+      ],
+      "note": "Reviewed against R18 scope and targeted bootstrap or contract evidence.",
+      "signature": "3504f003f591eb6dc87a03b203089f2d1bf09c361a3c781c8a72211d063e00a9"
     }
   },
   "requirements": {
@@ -30353,7 +30804,7 @@
         "WORKSPACE-DEVELOPMENT",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "signature": "59780edcaad8d99fd8ea76179020a4cf8f7da4916aa6c4ba45ca7f4b8b96032f",
+      "signature": "c2df7c9f040972f442de4d806bd9ed80e9eae1c6d7dc384ce0bfaa98e7981cde",
       "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
@@ -34217,14 +34668,14 @@
         "COLLECT-JOINT-SCHEDULE",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "68fedb9c14776d35aee7dd7bac7ed4be336443d8dfa32418b49a1504c239b430",
+      "signature": "8a13f488b8940600bf87a60d1c9976f99e5a43f4c85718f7f49741854b0ece0b",
       "note": "Current implementation and native readback. Actual Singapore closure blocked."
     },
     "docs/HANDOVER.md": {
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "31abe2c182a8b78981338eef421ae235cb869acda3b1a1d338b8ba9f2f6ded10",
+      "signature": "7293c1ee327daeef7a1e68439d6e459b4ac401278f6da1fe8cb4228c1500e1d9",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     }
   },

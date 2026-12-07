@@ -2,6 +2,7 @@
 
 import json
 import os
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -16,6 +17,7 @@ from ..lead_collection.errors import LeadError
 from ..models import Company
 from .fusion import WebsiteAdmissionProposal, WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
 from .models import WebsitePermission
+from . import website_retention
 
 
 RIGHTS = 'fusion_website_projection_review'
@@ -37,12 +39,13 @@ def current_formal_website_name(row, enterprise_id):
 class WebsiteEvidenceAccess:
     """A projection decision can never authorize transport or a CRM write."""
 
-    def __init__(self, management, database, *, verify_owner, clock=None, formal_subject=None):
+    def __init__(self, management, database, *, verify_owner, clock=None, formal_subject=None, retention_ready=None):
         self.management = management
         self.database = database
         self.verify_owner = verify_owner
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.formal_subject = formal_subject
+        self.retention_ready = retention_ready
 
     @property
     def formal_database(self):
@@ -68,6 +71,12 @@ class WebsiteEvidenceAccess:
         protect(path)
         if path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1:
             raise ValueError('website_projection_scope')
+        if any(Path(str(path) + suffix).exists() for suffix in ('-wal', '-shm')):
+            raise ValueError('website_retention_cleanup_required')
+
+    def _require_retention_ready(self):
+        if self.retention_ready is not None and not self.retention_ready():
+            raise ValueError('website_retention_cleanup_required')
 
     def _prepare_formal_database(self):
         from sqlalchemy import create_engine
@@ -88,6 +97,7 @@ class WebsiteEvidenceAccess:
                     Base.metadata.create_all(engine)
                 finally:
                     engine.dispose()
+                website_retention.initialize(pending)
                 try:
                     os.link(pending, path)
                 except FileExistsError:
@@ -95,6 +105,40 @@ class WebsiteEvidenceAccess:
             finally:
                 pending.unlink(missing_ok=True)
         self._require_formal_database()
+
+    def _formal_revisions(self, now):
+        revisions = {}
+        seen = set()
+        with self.management.connect() as con:
+            for row in con.execute('SELECT * FROM objects WHERE kind=? ORDER BY rowid DESC', (RIGHTS,)):
+                value = json.loads(row['value'])
+                scope = WebsiteCollectionScope.model_validate(value['scope'])
+                grant = scope.permission.grant
+                key = (scope.enterprise_id, grant.dataset_id)
+                if key in seen:
+                    continue
+                seen.add(key)
+                digest = fingerprint(dict(action=REVIEW, target=None, revision=None, payload=value))
+                if (self._formal_scope(scope) and row['revision'] == 0 and row['owner'] == grant.reviewer
+                        and value['revoked'] is False and grant.expires_at is not None
+                        and grant.reviewed_at <= now < grant.expires_at
+                        and self._audited(con, row, REVIEW, digest, value)):
+                    revisions[key] = row['id']
+        return revisions
+
+    def sweep_formal_retention(self):
+        path = self.formal_database
+        try:
+            if not path.exists() and not path.is_symlink():
+                return dict(state='ready', purged_sites=0, purged_fields=0)
+            self._require_formal_database()
+            return website_retention.sweep(path, self.clock(), self._formal_revisions)
+        except sqlite3.OperationalError as error:
+            if getattr(error, 'sqlite_errorcode', None) in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):
+                return dict(state='busy', reason='website_retention_busy')
+            return dict(state='blocked', reason='website_retention_cleanup_required')
+        except (sqlite3.Error, OSError, ValueError, KeyError, TypeError):
+            return dict(state='blocked', reason='website_retention_cleanup_required')
 
     def _owner(self, con, principal):
         self.management._actor(con, principal, admin=True)
@@ -113,6 +157,7 @@ class WebsiteEvidenceAccess:
             with self.management.connect() as con:
                 self._owner(con, principal)
             if proposal.public_company_name is not None:
+                self._require_retention_ready()
                 return self._formal_name(proposal.enterprise_id, proposal.public_company_name)
             with session_at(self.database) as session:
                 company = EnrichmentService(session).company(proposal.enterprise_id)
@@ -173,6 +218,8 @@ class WebsiteEvidenceAccess:
                             rights_basis=proposal.review_basis)
                         session.add(site)
                         session.flush()
+                    session.connection().exec_driver_sql('INSERT INTO website_retention_sites (site_id,bound_name) '
+                        'VALUES (?,?) ON CONFLICT(site_id) DO NOTHING', (site.id, name))
                     service = EnrichmentService(session, owner_website_source=proposal.review_basis)
                 else:
                     service = EnrichmentService(session)
@@ -213,6 +260,7 @@ class WebsiteEvidenceAccess:
         from .service import EnrichmentService
 
         if self._formal_scope(scope):
+            self._require_retention_ready()
             self._require_formal_database()
         with session_at(self.database_for(scope)) as session:
             if self._formal_scope(scope):
@@ -458,25 +506,37 @@ class WebsiteEvidenceAccess:
                         (row['id'], row['owner'], REVIEW)).fetchone()
                     if (command and audited and json.loads(command['result']) == dict(id=row['id'], **value)
                             and command['digest'] == fingerprint(dict(action=REVIEW, target=None, revision=None, payload=value))):
-                        scopes[grant.dataset_id] = scope
+                        scopes[grant.dataset_id] = (scope,row['id'])
                 except (KeyError, TypeError, ValueError):
                     return []
             if not scopes:
                 return []
             observations = []
-            for database in {self.database_for(scope) for scope in scopes.values()}:
+            for database in {self.database_for(scope) for scope,_ in scopes.values()}:
                 try:
                     if database == self.formal_database:
+                        self._require_retention_ready()
                         self._require_formal_database()
                     with session_at(database) as session:
+                        eligible = {site_id: scope.permission for site_id, (scope, _) in scopes.items()
+                                    if self.database_for(scope) == database}
                         if database == self.formal_database:
                             company = session.get(Company, enterprise_id)
                             if company is None:
                                 continue
                             self._formal_name(enterprise_id, company.company_name)
-                        observations.extend(project_website_evidence(session, enterprise_id,
-                            {site_id: scope.permission for site_id, scope in scopes.items()
-                             if self.database_for(scope) == database}, now=now))
-                except (ValueError, LeadError):
+                            from sqlalchemy.exc import SQLAlchemyError
+                            try:
+                                expiry_by_site = {key:website_retention.content_ready(session.connection(), key,
+                                    scopes[key][1], now) for key in eligible}
+                            except SQLAlchemyError:
+                                continue
+                            eligible = {key:value for key,value in eligible.items() if expiry_by_site[key]}
+                        projected = project_website_evidence(session, enterprise_id, eligible, now=now)
+                        if database == self.formal_database:
+                            projected = [item.model_copy(update={'transient_only': True,
+                                'expires_at': min(item.expires_at,expiry_by_site[item.permission_id])}) for item in projected]
+                        observations.extend(projected)
+                except (ValueError, LeadError, OSError):
                     continue
-            return [fact for fact in observations if fact.source_url in scopes[fact.permission_id].pages]
+            return [fact for fact in observations if fact.source_url in scopes[fact.permission_id][0].pages]

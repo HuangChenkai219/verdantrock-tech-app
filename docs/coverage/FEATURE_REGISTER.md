@@ -2,16 +2,18 @@
 
 盘点日期 2026-12-07（北京时间）。由 [唯一登记源 features.json](features.json) 生成。
 
-计划功能 **164 项**，已完成 **5 项**，待完成 **159 项**，整体完成率 **3.0%**。
+计划功能 **164 项**，已完成 **15 项**，待完成 **149 项**，整体完成率 **9.1%**。
 
 分母按现有稳定功能 ID 去重。一级、二级分类仅用于归组。归档参考项保留在文末并排除在分母外。完成率只计算在登记的适用场景内取得明确验收的功能。跨平台发行、真实来源范围和数据覆盖率分别记录。
 
+Windows DEV_LOCAL 正常模式已核对适用范围 **3/27 项完成（11.1%）**。另有 124 项待逐项核定该模式的适用范围。隔离运行、生产及跨平台发行独立验收。新加坡真实业务结项参见 [正式验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)。
+
 | 状态 | 数量 |
 | --- | --- |
-| `COMPLETED` 已完成 | 5 |
-| `IMPLEMENTED` 已实现待验收 | 70 |
-| `PARTIAL` 部分实现 | 65 |
-| `BLOCKED` 阻塞 | 17 |
+| `COMPLETED` 已完成 | 15 |
+| `IMPLEMENTED` 已实现待验收 | 58 |
+| `PARTIAL` 部分实现 | 68 |
+| `BLOCKED` 阻塞 | 16 |
 | `PLANNED` 已规划未实现 | 6 |
 | `UNKNOWN` 待核实 | 1 |
 
@@ -20,23 +22,33 @@
 | 模块 | 计划 | 已完成 | 已实现待验收 | 部分实现 | 阻塞 | 已规划未实现 | 待核实 | 完成率 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 工作台 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0.0% |
-| 全球线索采集 | 71 | 5 | 22 | 36 | 6 | 1 | 1 | 7.0% |
+| 全球线索采集 | 71 | 8 | 18 | 37 | 6 | 1 | 1 | 11.3% |
 | 客户管理 | 8 | 0 | 2 | 6 | 0 | 0 | 0 | 0.0% |
 | 材料研发 | 9 | 0 | 2 | 6 | 1 | 0 | 0 | 0.0% |
-| 系统设置 | 15 | 0 | 9 | 4 | 2 | 0 | 0 | 0.0% |
+| 系统设置 | 15 | 6 | 3 | 4 | 2 | 0 | 0 | 40.0% |
 | 桌面客户端 | 7 | 0 | 4 | 1 | 2 | 0 | 0 | 0.0% |
-| 后端与公共基础能力 | 23 | 0 | 16 | 4 | 2 | 1 | 0 | 0.0% |
-| 数据治理与系统安全 | 30 | 0 | 15 | 7 | 4 | 4 | 0 | 0.0% |
+| 后端与公共基础能力 | 23 | 0 | 16 | 5 | 1 | 1 | 0 | 0.0% |
+| 数据治理与系统安全 | 30 | 1 | 13 | 8 | 4 | 4 | 0 | 3.3% |
 
 ## 已验收功能
 
 | 功能 ID | 功能 | 验收范围 | 证据 |
 | --- | --- | --- | --- |
+| `LEAD-LIST` | 隔离候选列表、名称查询、分页 | Windows 新加坡已获准登记候选列表、检索及分页 | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>) |
+| `LEAD-DETAIL` | 候选详情与真实空值 | Windows 新加坡受控 ACRA 候选详情及重开读回 | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>) |
+| `LEAD-EVIDENCE` | 来源、证据、许可、blocked_fields | Windows 新加坡受控 ACRA 复核投影中的来源与证据 | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>) |
 | `REVIEW-CONFIRM` | 确认独立维度 | Windows 隔离副本的行业维度确认、持久回读及审计 | [验收报告](<../acceptance/d-series/D1_4A_ACCEPTANCE.md>) |
 | `REVIEW-REJECT` | 标记不符 | Windows 隔离副本标记不符、持久回读及撤销 | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>) |
 | `REVIEW-DEFER` | 保留待核实 | Windows 隔离副本保留待核实、持久回读及撤销 | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>) |
 | `REVIEW-UNDO` | 撤销后端允许的最近决定 | Windows 隔离副本撤销最近可撤销决定及审计引用回读 | [验收报告](<../acceptance/d-series/D1_4A_ACCEPTANCE.md>) |
 | `REVIEW-RECEIPT` | 幂等回执、并发冲突与中断恢复 | Windows 隔离副本版本冲突、重复提交及提交后超时的原回执查询 | [验收报告](<../acceptance/d-series/D1_4A_ACCEPTANCE.md>) |
+| `CONFIG-COUNTRY` | 国家 | Windows 隔离采集设置的国家草稿保存与读回 | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>) |
+| `CONFIG-REGION` | 多层地区 | Windows 隔离采集设置的地区草稿保存与读回 | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>) |
+| `CONFIG-INDUSTRY` | 行业优先级 | Windows 隔离采集设置的行业优先级草稿保存与读回 | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>) |
+| `CONFIG-KEYWORD` | 多语言关键词与排除词 | Windows 隔离采集设置的多语言关键词及排除词草稿保存与读回 | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>) |
+| `CONFIG-SEARCH_RULE` | 组合搜索规则 | Windows 隔离采集设置的组合搜索规则草稿保存与读回 | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>) |
+| `CONFIG-PROVIDER` | Provider用途与优先级 | Windows 隔离采集设置的来源用途和优先级草稿保存与读回 | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>) |
+| `EXPORT-REVIEW` | Review合规CSV申请 | Windows 隔离 ACRA Review CSV 合规申请与生成 | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>) |
 
 ## 重大阻塞与下一阶段优先事项
 
@@ -52,40 +64,33 @@
 | `IDENTITY-WECOM` | BLOCKED | P0 | M3协议和安全边界已有，正式凭证/组织/回调/Windows业务登录未验收；本轮不接入 |
 | `REVIEW-SALES` | BLOCKED | P0 | 历史候选不自动升级销售；登记review不能替代Sales资格及使用权；无桌面正式销售准入流程 |
 | `WORKER-AUTHORITY` | IMPLEMENTED | P0 | 仅synthetic隔离授权；生产未开放。 D5已安装m2_fixture授权详情读取实测，安装/撤销未在本轮重测。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：集中常设授权内员工正常执行无需逐次负责人批准；当前synthetic StandingAuthorization及researcher无tasks_write不能冒充正式员工执行。须范围化授权衔接，不能普遍授admin或放宽fixture。 D18新增员工离线委托见COLLECT-STANDING-DELEGATION；旧来源权利审批/Worker绑定不由此放宽，生产依然未授权。 D26.2 只实现独立合成管理授权，未创建 Worker 执行引用或启用预算、真实传输；旧合成和历史实证保留。 D26.3 仅消费预算引用关联 D26.2 合成授权；未创建或启用任何真实 Worker 执行授权。 D26.4 合成发送入口绑定精确授权、Owner 决定、发布、请求哈希及预算；无真实执行引用，未变更 D22 地域和期限。 D26.5 执行引用及当前围栏阻断只读投影，默认 DEV_LOCAL 未装配常设执行。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
-| `WORKER-RUNTIME` | BLOCKED | P0 | 独立拥有的开发supervisor已组合离线Worker；未提供任意进程/执行入口，生产运维与共享Worker控制未开放。 长期要求：任务独立页面/窗口/HMR；当前代码与所属进程不证明长期无人值守。后续补窗口退出、合法身份恢复、重启/租约/防重及预算闭环；未来服务器选型部署待定。 D18所属离线后台在窗口关闭后独立运行，原生后台重启回读已验证；共享服务器、长期负载和真实Provider常驻运行未验证。 D24：原Worker执行合成子计划并保护3个旧计划及2条旧队列。真实采集、生产权限及D25故障复验不在本轮。 D25 原生启动环境独立重启 API 与 Worker，仍无直接进程控制 UI；工作区子进程重启实证不改变该功能的覆盖状态。 D26.4 定向验证现有 Worker 的显式合成围栏和两进程争用，默认启动未装配，未新增原生证据。 R4 日常入口默认正常模式，现有自动、后台及登录开关关闭。多行业跨日实机运行尚待验证。 历史计划按原 UTC 时刻去重，联合运行和登录启动仍待真实验收。 |
+| `WORKER-RUNTIME` | PARTIAL | P0 | 运行时由宿主装配。整机登录和无人值守恢复，以及多来源联合执行仍待真实验收。 |
 | `ACRA-C-ISOLATED-REVIEW` | IMPLEMENTED | P1 | OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。 登记名称、获准产品提示与行业侧在分页前筛选。R11 真实候选筛选首段和尾页接口读回。 |
 | `COLLECT-JOINT-SCHEDULE` | PLANNED | P1 | 先合并各来源的有限期执行、停启和跨日恢复，再验收联合实跑。 |
 | `COLLECT-MANUAL-TARGET` | PARTIAL | P1 | D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。 |
 | `COLLECT-STANDING-DELEGATION` | IMPLEMENTED | P1 | 当前为明确synthetic的离线委托；生产员工/真实来源常设RightsGrant不在此发放。原生签发与拒绝已验证，撤销/过期/并发/预算由后端定向测试，未独立原生逐分支取证。单人开发政策记录真实来源常设授权设计，未变更执行权限。 D24：短期零额度fixture委托实际可执行，真实来源遭拒。真实采集、生产权限及D25故障复验不在本轮。 OWNER-DEV-BOOTSTRAP：日常入口自然到期后续发SG/MY零网络fixture委托，不覆盖撤销或历史任务绑定；Owner通过现有API创建和控制合成任务的隔离回归通过。 关窗前后派发校验已加权威窗口/后台检查；真实多来源联合执行及登录恢复仍待验收。 已验证窗口关闭或授权变化时，刚持久化的子任务保留在队列，后续沿用原执行 ID。 |
-| `CONFIG-COUNTRY` | IMPLEMENTED | P1 | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5新副本已有SG草稿编辑回读已实测，重复新增SG被409拒绝。 长期要求：一键多国家参数须由后台按员工/来源授权验证；当前单国家配置不等于多国家任务已接通。 D18按后台启用目录/员工范围选择单或多国家，实际国家/父子关系服务端重验。 |
 | `CONFIG-EXECUTION_POLICY` | IMPLEMENTED | P1 | 旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。保存配置不发布/激活/启动Worker；新设置入口只读当前执行策略批次。 长期要求：每日频率/具体多时段/时区、每次目标、每日请求/费用、自动暂停需完整编排；自动关闭不影响合法手动，草稿保存不启用。 D18引用原配置策略预算，任务时刻仍在原Worker权威；不存在设置页第二套执行开关。真实策略发布和生产授权不升级。 |
-| `CONFIG-INDUSTRY` | IMPLEMENTED | P1 | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：行业与任务目标/规则编译保持同一权威；新日常执行尚未验收。 D18选择现有行业及优先级，不在前端另算业务质量或资格。 |
-| `CONFIG-KEYWORD` | IMPLEMENTED | P1 | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：自动/手动共享真实多语言关键词及排除词配置，任务适配仍待集中实施。 D18引用现有多语言关键词和排除词配置；真实Provider关键词执行未开放。 |
-| `CONFIG-PROVIDER` | IMPLEMENTED | P1 | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5来源卡深链与本批provider精确定位已原生验证，不是全量查找或执行授权。 长期要求：来源优先级只在已授权范围编译；新增来源/凭据/用途仍须管理员管理，配置保存不执行。 D18目录中真实Provider明确blocked，仅fixture离线可执行，优先序参数不代表多来源真实执行已验收。 |
 | `CONFIG-RECEIPT` | IMPLEMENTED | P1 | 查无回执仍锁定，人工对账终态未接入；整进程崩溃组合未穷尽。 |
-| `CONFIG-REGION` | IMPLEMENTED | P1 | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 地区仅已保存草稿而非官方目录；切国清空旧引用，稳定key由业务命名，UUID由服务器生成。 长期要求：国家切换、父子地区/城市与已有配置由后台验证，不用演示地区充权威目录。 D18跨国家父子地区配置引用、禁用/失效重验；示例层级不是权威行政目录。 |
-| `CONFIG-SEARCH_RULE` | IMPLEMENTED | P1 | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：去重/质量条件及规则与已发布执行绑定，不在UI另算准入。 D18复用现有配置和预算约束；去重/质量不接受客户端放宽规则。真实来源编译入库不由离线控制证明。 |
 | `CONTROL-RECEIPT` | IMPLEMENTED | P1 | 超时及重复IPC原生通过；renderer reload/根撤销部分提交由针对性前后端测试覆盖，当前缺独立原生故障分支证据。 D1.5新增关系同actor/key回执；不确定结果先查回执。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 |
 | `DESKTOP-LOGIN-STARTUP` | BLOCKED | P1 | 当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。 |
 | `EXPORT-DOWNLOAD` | IMPLEMENTED | P1 | 当前许可/有效期/内容摘要复验有后端回归；实际原生成功证据限本轮ACRA Review数据。 |
 | `EXPORT-FILTERS` | IMPLEMENTED | P1 | 名称1条、地区不匹配0条、精确复核状态实测；正向地区/多国无样本。桥只开放ACRA，不承诺Overture/全部字段筛选。 |
 | `EXPORT-HISTORY` | IMPLEMENTED | P1 | 作业有分页；审计/尝试明确仅本批。无跨100条历史原生样本，不宣称全集。 |
 | `EXPORT-RECEIPT` | IMPLEMENTED | P1 | 提交后超时、并发、renderer重载已测；整原生进程中断的本地文件结果仍须人工对账，查无回执不自动重发。 |
-| `EXPORT-REVIEW` | IMPLEMENTED | P1 | Windows本轮7条ACRA隔离Review闭环通过；不等于正式身份/来源/生产授权。 |
 | `EXPORT-SAVE` | IMPLEMENTED | P1 | 原生默认Documents保存/取消通过；自定义目录/中文名/磁盘满/写盘进程崩溃未完整实机验证。可能留下新建部分文件，无成功提示/无覆盖/未知结果不重试；macOS未验。 |
-| `GOVERNANCE-SINGLE-OWNER` | IMPLEMENTED | P1 | D22代码与定向合成链路已实现。实际Owner、政策、来源批准、seal及Worker业务提交均为0。D22-Fix已区分CredUI错误阶段，完成受批隔离EXE重新绑定及签名状态读取。本人复测CredUI返回Win32拒绝访问5，未发Challenge。2026-11-09复测确认Explorer和cmd为Medium，但工作区Python及EXE继承Low标签，普通双击触发RID4096启动拦截。隔离API与admin会话均返回200，当前桌面启动与真实登记待受信普通用户运行链。 D26.2 合成后端已验证版本化权利证据和常设管理，原签名路由复用；新动作未接 Windows UI，默认禁用，真实登记、政策和生产仍无授权。 D26.5 真实登记及政策仍由可信宿主和本人完成。DEV_LOCAL 可读取原库未登记状态；合成授权生命周期后端验证通过，原生写未装配。 D26.5.1 原生重开和刷新验证未登记、Windows 未验证及宿主未装配；真实治理执行保持阻断。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
+| `GOVERNANCE-SINGLE-OWNER` | PARTIAL | P1 | 保留现行 Owner 原生正向证据。历史 D22 首次注册、正式生产及其他平台独立验证。 |
 | `LEAD-FOLLOWUP` | IMPLEMENTED | P1 | 原生表单已取得真实读取。隔离应用验证了跟进写入、非空分页及操作回执；真实原生写入与导出待验。 |
-| `LEAD-FORMAL-ADMISSION` | PARTIAL | P1 | 已验收一个真实主体的人工准入与原 CRM 关联。自动准入和合法业务字段导出待完成。跟进另见 LEAD-FOLLOWUP。 |
+| `LEAD-FORMAL-ADMISSION` | PARTIAL | P1 | 一个原真实准入继续有效，新规则批次须 Owner 确认，已通过隔离接线测试。真实合资格新增样本、无人值守规则与合法字段导出待验。 |
 | `LEAD-FUSION` | PARTIAL | P1 | 已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。 |
 | `LEGACY-EXPORT` | PARTIAL | P1 | 旧results/export不是桌面管理导出闭环；不允许以旧CSV绕过Review/Sales新门禁 |
-| `OVERTURE-FINITE-CAMPAIGN` | PARTIAL | P1 | R17 原生集中签发后自动完成四组并触发真实等待额度。余三组、下一 UTC 日续接及整机恢复仍待实测。 |
+| `OVERTURE-FINITE-CAMPAIGN` | PARTIAL | P1 | 原有限期计划已在 203 次请求内完成，跨日执行和合法零命中回执可核验。仍待整机恢复及地图与企业跨来源关系实测。 |
 | `RELATION-PROPOSE` | IMPLEMENTED | P1 | 原生验证现存fixture关系的申请审计，不代表新候选地点组合/真实关系或生产许可已验收；无既有许可引用保持阻断。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
 | `RELATION-REVIEW` | IMPLEMENTED | P1 | confirm/undo/defer/提交后超时回执已原生验；reject已接但缺独立原生成功证据。仅fixture，不构成实际经营地点认定。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
 | `SHELL-CONNECTION` | IMPLEMENTED | P1 | D4增加系统/工作区固定错误解释与system接线状态文案；历史断线/权限证据不代替D4新错误分支原生验收。 D4已实测原库恢复与过期/撤销后的新合法fixture会话；不更改原角色/国家/来源授权，HMR及生产身份不据此通过。 |
 | `SOURCE-ACRA-CSV` | IMPLEMENTED | P1 | D20：指定新real_official_csv回执revision0、45802100字节及已登记SHA匹配；原Key完成回执和审计43核验，实际3条有效来源观察通过现有规则。投影内重复/冲突0，但2个UEN已在正式历史7条内，仅1个未见于本轮历史范围，不能称3家净新增。离线独立审核草稿绑定当前subject/双摘要/代码/配置及真实明细；服务器申请/批准0、seal0、Worker业务提交0。现有隔离目标空且尚无BusinessIngress元数据，原D18仍离线Registry，真实批准后才受控装配。D20没有新的原生业务读回，D19历史只读范围保留；生产未授权。 D21保留旧Subject和D20草稿，转Single Owner制度提议待确认。新CSV工厂只做synthetic原元数据/authority装配和重开，真实源拒绝。真实目标未初始化，新治理尚无实际身份/决定及UI，不能记为技术全就绪或真实闭环通过。 D22：确认制度后实现真实Owner登记/政策/分动作决定和原Worker闭合扩展，保留旧Subject/草稿及synthetic分类；实际身份/政策/批准尚未执行，真实seal/commit/原生新增回读仍0。 D24：DEV_LOCAL许可与工作区能力分离，真实接收关闭。真实采集、生产权限及D25故障复验不在本轮。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
 | `SOURCE-ACRA-DATASTORE-CAPTURE` | PARTIAL | P1 | D14单GET实际HTTP200/2527bytes/7records但schema失败、具体条件未知。D15离线兼容及诊断修复；D16只读核验原D15申请/URL/捕获代码SHA不变。本轮0新GET，未登记owner/network批准、窗口或意图，can_execute=false。D16专用seal技术不授予捕获或Worker权限；没有新原生验证。 长期要求不改变D16精确单GET试运行、独立Windows联网及处理门禁，不将未来日常模式追溯用于当前申请。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 P 精确核验已实际提交一条隔离登记观察，前置响应指纹、脱敏结构及账本已验证。规模化批次与业务去向独立验收。 |
 | `SOURCE-ACRA-RECEPTION` | IMPLEMENTED | P1 | D16专用投影seal/独立当前审批/原事务回执/Worker及查询接口已通过synthetic技术验证，新增拒绝审计、代码/配置漂移与撤权串行保护。原capture_authority不变。尚无新真实投影或业务seal/commit，未取得D16原生新数据证据；原D12/D13native断言仅保留原历史synthetic范围。D14-PENDING-PROJECTION-SEAL父项待外部批准，技术子项已实现。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 |
-| `SOURCE-SG-OSM-CAPTURE` | BLOCKED | P1 | D10真实尝试超时，根因阶段未知；D11阶段日志仅本地mock通过，未执行新的真实请求。失败回执已在独立TRIAL功能接线，不代表获取/入库成功。 |
+| `SOURCE-SG-OSM-CAPTURE` | BLOCKED | P1 | 旧单次端点链的历史超时继续保留。当前新加坡实际 OSM 场所来自已获准 PBF 受控接收路径，见 WORKER-OSM-PACKAGE。 |
 | `SOURCE-SG-OSM-TRIAL` | IMPLEMENTED | P1 | D11故障回执UI、刷新与EXE/API重启已实测；未知网络阶段不能恢复，新SG样本/真实Worker事务仍未通过。 |
 | `WORKER-CANCEL` | IMPLEMENTED | P1 | 仅等待检查点正向原生验收；在途取消约束沿用Worker。 长期要求：复用cancel验证停止后禁止新请求，在途/事务/未知结果真实收尾；现有检查点证据不泛化为全部真实在途场景。 D18任务级停止取消原子运行，实际状态与请求状态分离；unknown保持对账，不显示假完成。 D24：两个未完成运行取消并保留，父任务停止。真实采集、生产权限及D25故障复验不在本轮。 D25 在途停止和未知保持对账由定向测试覆盖；沿用历史原生操作证据。 D26.5.1 原生停止上层合成任务并在重开后回读；同一在途子运行停止未获本轮原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
 | `WORKER-CREATE` | IMPLEMENTED | P1 |  D5以真实可信地区和schema保存新暂停offline_fixture计划，零联网参数；不是Provider任务执行。 长期一键多国家/净新增目标独立任务缺口见COLLECT-MANUAL-TARGET；不把离线新建计划当真实员工一键采集。 D18一键任务按可信配置派生原子计划/运行，旧新建离线计划入口保留；不会将真实源选择偷偷替换fixture。 |
@@ -102,7 +107,7 @@
 | `WORKSPACE-DEVELOPMENT` | PARTIAL | P1 | 纯固定本机IPC，按现有目录wired须有HTTP的语义记partial/apis空，不伪挂HTTP或改gate。创建/接纳/命名/真实新窗口连接/恢复旧资料/所属停止已原生验证；无management旧目录、未知schema、跨机/备份/断电磁盘满、第二审批fixture与HMR完整原生仍未覆盖。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D19增加阶段诊断和60/90/25秒有界预算，所有所属子进程清理及stop_incomplete真实反馈，孤儿归属阻断。原工作区恢复及最终EXE只读重启通过；历史超时精确卡点仍未知，不影响保留原证据。 D20只读核验实际D19 EXE hash、原manager nonce及同目录API/management/Worker绑定；D5为静态窗口标题，不是当前工作区名。未迁移，也未进行新的原生业务验收。 D24：日常启动器在原工作区重开，API run 保留。真实采集、生产权限及D25故障复验不在本轮。 D25 原日常启动器和工作区关闭后重开，保留所属 supervisor；组件退出仅由该 supervisor 有界恢复。电脑停机通过固定时钟验证。 D26.5 日常启动器验证重建开发产物与现有 DEV_LOCAL。 D26.5.1 经日常启动器显式参数启动独立合成验收窗口，并完成关闭重开；原日常进程和工作区保持。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 OWNER-DEV-BOOTSTRAP：实际DEV_LOCAL唯一Owner登记及旧EXE关窗重开复用已验证；更新后原生自动进入需重新打包。D22恢复状态保持原范围。 OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE：新 Debug EXE 已通过候选冷启动、关窗重开、显式注销和恢复；日常启动器已按专用路径与摘要打开工作台。D22 的恢复状态沿用原范围。 |
 | `CONFIG-DELETE` | BLOCKED | P2 | M3 Typed API没有DELETE；不调用旧CLI旁路，不伪成功。 |
 | `ENRICH-DISCOVER` | BLOCKED | P2 | 已只读核对正式线索和独立目录身份。样本站点的自动访问和字段留存依据仍未核实。 |
-| `ENRICH-EXTRACT` | BLOCKED | P2 | 自有官网已实测业务描述、产品及主体字段的隔离指纹。第三方目标企业的自动补全、独立标签准确率及正式字段落库待验。 |
+| `ENRICH-EXTRACT` | BLOCKED | P2 | 第三方站点实际适用权利、许可任务、原生复核和到期实际验收待完成。 |
 | `ENRICH-PERMIT` | BLOCKED | P2 | 新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。 |
 | `MATERIAL-EXPERIMENT-EXPORT` | BLOCKED | P2 | 试验PDF、批量报告导出无正式服务，真实工作区按钮明确未接线；原模板演示单独保留，无模拟业务成功。 |
 | `NOTIFY-PREFS` | BLOCKED | P3 | ProfileWrite无通知偏好字段；邮件/企业微信/OS通知、频率、提示音和投递策略无契约，未接线且未启动投递。 长期要求：异常通知/自动暂停策略复用现有服务，未具备契约的通知项不得伪装保存；外部邮件/企业微信仍未开放。 |
@@ -116,16 +121,16 @@
 
 #### 工作台
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `HOME-SUMMARY` | 真实跨模块KPI、待办与动态 | PARTIAL | P3 | partial / partial / partial | 实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 R9 工作台与采集总览已原生读取真实汇总、账本及转换计数。未装配的跨候选明细、研发和通知维持独立状态。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `HOME-SUMMARY` | 真实跨模块KPI、待办与动态 | PARTIAL | P3 | 正常模式读回候选、正式线索及客户统计。研发等跨模块指标仍有缺口。 | partial / partial / partial | 实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 R9 工作台与采集总览已原生读取真实汇总、账本及转换计数。未装配的跨候选明细、研发和通知维持独立状态。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `HOME-SUMMARY` | 真实跨模块KPI、待办与动态 | /workbench；/leads/overview | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 每个接口执行原域RBAC/国家及销售本人范围；CRM researcher403、研发sales403独立未知，actor/role/countries/generation变化清除旧快照。 | partial_historical_native | [experience_routes.py](<../../src/verdantrock_leads/api/experience_routes.py>)、[service.py](<../../src/verdantrock_crm/service.py>)、[service.py](<../../src/verdantrock_material/service.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、[owner_workbench.py](<../../src/verdantrock_leads/api/owner_workbench.py>)、`GET /v1/experience/summary`、`GET /v1/crm/stats`、`GET /v1/crm/followups`、`GET /v1/crm/opportunities`、`GET /v1/material/stats`、`GET /v1/material/plans`、`GET /v1/material/projects`、`GET /v1/notifications` | [验收报告](<../acceptance/d-series/D4_ACCEPTANCE.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
+| `HOME-SUMMARY` | 真实跨模块KPI、待办与动态 | /workbench；/leads/overview | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 每个接口执行原域RBAC/国家及销售本人范围；CRM researcher403、研发sales403独立未知，actor/role/countries/generation变化清除旧快照。 | partial_historical_native | [experience_routes.py](<../../src/verdantrock_leads/api/experience_routes.py>)、[service.py](<../../src/verdantrock_crm/service.py>)、[service.py](<../../src/verdantrock_material/service.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、[owner_workbench.py](<../../src/verdantrock_leads/api/owner_workbench.py>)、`GET /v1/experience/summary`、`GET /v1/crm/stats`、`GET /v1/crm/followups`、`GET /v1/crm/opportunities`、`GET /v1/material/stats`、`GET /v1/material/plans`、`GET /v1/material/projects`、`GET /v1/notifications` | [验收报告](<../acceptance/d-series/D4_ACCEPTANCE.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 
 </details>
 
@@ -133,28 +138,28 @@
 
 #### 线索查询
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `LEAD-LIST` | 隔离候选列表、名称查询、分页 | IMPLEMENTED | P2 | implemented / wired / wired | 真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 |
-| `LEAD-DETAIL` | 候选详情与真实空值 | IMPLEMENTED | P2 | implemented / wired / wired | 测试存储详情与批次溯源已接线；测试主体/地点不是已确认的法人/工厂，真实来源字段边界保留。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 |
-| `LEAD-EVIDENCE` | 来源、证据、许可、blocked_fields | IMPLEMENTED | P2 | implemented / wired / wired | 原ACRA来源证据保留；测试来源声明不充当真实证据，不扩大用途或Sales准入。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 |
-| `LEAD-RELATION-READ` | 关系建议与关系状态读取 | IMPLEMENTED | P2 | implemented / wired / wired | 只读取建议与关联；不等于确认同法人或可销售 D9：许可优先建议/冲突/合成标识/版本与撤权需重核；原生只证明真实ACRA无获准地图建议，正向确认仅隔离fixture，非真实交叉核验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 OSS-01.3 合成投影下显示获准的分项排序与登记冲突，继续走原关系复核，真实准确率未评估。 |
-| `LEAD-REVIEW-READ` | 登记复核历史与完整审计 | IMPLEMENTED | P2 | implemented / wired / wired |  D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 |
-| `LEAD-PLACE-READ` | 关联地点数量与许可字段投影 | PARTIAL | P2 | implemented / partial / partial | 已补字段UI；缺真实SG地点业务原生证据，无地图底图；不依据注册国家推测工厂位置。 D5补关联地点分页；多页和地图显示不推导通过。 |
-| `LEAD-ADVANCED-FILTER` | 多条件与服务端排序 | PARTIAL | P2 | implemented / partial / partial | 来源固定enum接线；许可投影在搜索/排序/数量之前，未开放任意过滤SQL或隐藏字段搜索。 |
-| `LEAD-GLOBAL-REVIEWS` | 跨候选待复核汇总 | IMPLEMENTED | P2 | implemented / wired / wired | 当前批次含注册三维状态和关系记录，不把本页当所有待办；大样本跨页未原生穷尽。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `LEAD-LIST` | 隔离候选列表、名称查询、分页 | COMPLETED | P2 | 已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。 | implemented / wired / wired | 真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 |
+| `LEAD-DETAIL` | 候选详情与真实空值 | COMPLETED | P2 | 已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。 | implemented / wired / wired | 测试存储详情与批次溯源已接线；测试主体/地点不是已确认的法人/工厂，真实来源字段边界保留。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 |
+| `LEAD-EVIDENCE` | 来源、证据、许可、blocked_fields | COMPLETED | P2 | 已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。 | implemented / wired / wired | 原ACRA来源证据保留；测试来源声明不充当真实证据，不扩大用途或Sales准入。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 |
+| `LEAD-RELATION-READ` | 关系建议与关系状态读取 | IMPLEMENTED | P2 | 已从实际新加坡登记与 OSM 获准证据读回确认关系。跨来源建议质量仍需更多实际样本。 | implemented / wired / wired | 只读取建议与关联；不等于确认同法人或可销售 D9：许可优先建议/冲突/合成标识/版本与撤权需重核；原生只证明真实ACRA无获准地图建议，正向确认仅隔离fixture，非真实交叉核验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 OSS-01.3 合成投影下显示获准的分项排序与登记冲突，继续走原关系复核，真实准确率未评估。 |
+| `LEAD-REVIEW-READ` | 登记复核历史与完整审计 | IMPLEMENTED | P2 | — | implemented / wired / wired |  D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 |
+| `LEAD-PLACE-READ` | 关联地点数量与许可字段投影 | PARTIAL | P2 | 已读回实际地图地点。具体关系页多页、定位精度展示仍待验。 | implemented / partial / partial | 已补字段UI；缺真实SG地点业务原生证据，无地图底图；不依据注册国家推测工厂位置。 D5补关联地点分页；多页和地图显示不推导通过。 |
+| `LEAD-ADVANCED-FILTER` | 多条件与服务端排序 | PARTIAL | P2 | — | implemented / partial / partial | 来源固定enum接线；许可投影在搜索/排序/数量之前，未开放任意过滤SQL或隐藏字段搜索。 |
+| `LEAD-GLOBAL-REVIEWS` | 跨候选待复核汇总 | IMPLEMENTED | P2 | — | implemented / wired / wired | 当前批次含注册三维状态和关系记录，不把本页当所有待办；大样本跨页未原生穷尽。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `LEAD-LIST` | 隔离候选列表、名称查询、分页 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads` | [验收报告](<../acceptance/d-series/D10_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d8/e2e.json>) | 2026-12-07（盘点） |
-| `LEAD-DETAIL` | 候选详情与真实空值 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads/{id}` | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d8/e2e.json>) | 2026-12-07（盘点） |
-| `LEAD-EVIDENCE` | 来源、证据、许可、blocked_fields | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads/{id}/evidence` | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d8/e2e.json>) | 2026-12-07（盘点） |
-| `LEAD-RELATION-READ` | 关系建议与关系状态读取 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、[cross_source.py](<../../src/verdantrock_leads/lead_collection/cross_source.py>)、[experience_routes.py](<../../src/verdantrock_leads/api/experience_routes.py>)、`GET /v1/leads/{id}/suggestions`、`GET /v1/relationships`、`GET /v1/experience/cross-source/{id}`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}/operations/{id}`、`POST /v1/lead-fusion/relationships/{candidate_id}/{place_id}` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d9/e2e.json>) | 2026-12-07（盘点） |
+| `LEAD-LIST` | 隔离候选列表、名称查询、分页 | /leads/database | Windows / SG | UNKNOWN / 现有统一 Windows 主窗口 | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | Windows 新加坡已获准登记候选列表、检索及分页 | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads` | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d8/e2e.json>) | 2026-12-07 |
+| `LEAD-DETAIL` | 候选详情与真实空值 | /leads/database | Windows / SG | UNKNOWN / 现有统一 Windows 主窗口 | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | Windows 新加坡受控 ACRA 候选详情及重开读回 | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads/{id}` | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d8/e2e.json>) | 2026-12-07 |
+| `LEAD-EVIDENCE` | 来源、证据、许可、blocked_fields | /leads/database | Windows / SG | UNKNOWN / 现有统一 Windows 主窗口 | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | Windows 新加坡受控 ACRA 复核投影中的来源与证据 | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads/{id}/evidence` | [验收报告](<../acceptance/d-series/D8_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d8/e2e.json>) | 2026-12-07 |
+| `LEAD-RELATION-READ` | 关系建议与关系状态读取 | /leads/database | Windows / SG | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、[cross_source.py](<../../src/verdantrock_leads/lead_collection/cross_source.py>)、[experience_routes.py](<../../src/verdantrock_leads/api/experience_routes.py>)、`GET /v1/leads/{id}/suggestions`、`GET /v1/relationships`、`GET /v1/experience/cross-source/{id}`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}/operations/{id}`、`POST /v1/lead-fusion/relationships/{candidate_id}/{place_id}` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d9/e2e.json>) | 2026-12-07 |
 | `LEAD-REVIEW-READ` | 登记复核历史与完整审计 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/reviews/registrations/{id}/history` | [验收报告](<../acceptance/d-series/D5_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4a/e2e.json>) | 2026-12-07（盘点） |
-| `LEAD-PLACE-READ` | 关联地点名称、地址、坐标按后台允许字段展示；底图未接。 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads/{id}/places` | [验收报告](<../acceptance/d-series/D5_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4a/e2e.json>) | 2026-12-07（盘点） |
+| `LEAD-PLACE-READ` | 关联地点名称、地址、坐标按后台允许字段展示；底图未接。 | /leads/database | Windows / SG | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/leads/{id}/places` | [验收报告](<../acceptance/d-series/D5_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4a/e2e.json>) | 2026-12-07 |
 | `LEAD-ADVANCED-FILTER` | 多条件与服务端排序 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[contracts.py](<../../src/verdantrock_leads/api/contracts.py>)、`GET /v1/leads` | [验收报告](<../acceptance/d-series/D7_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d7/e2e.json>) | 2026-12-07（盘点） |
 | `LEAD-GLOBAL-REVIEWS` | 跨候选待复核汇总 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、`GET /v1/reviews` | [验收报告](<../acceptance/d-series/D1_5_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_5/e2e.json>) | 2026-12-07（盘点） |
 
@@ -162,17 +167,17 @@
 
 #### 人工复核
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `RELATION-DETAIL` | 关系详情与审计 | IMPLEMENTED | P2 | implemented / wired / wired | 只显示当前关系批次；正向样本为明确标识的隔离fixture地点/证据。 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
-| `RELATION-PROPOSE` | 提出有独立证据的企业地点关系 | IMPLEMENTED | P1 | implemented / wired / wired | 原生验证现存fixture关系的申请审计，不代表新候选地点组合/真实关系或生产许可已验收；无既有许可引用保持阻断。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
-| `RELATION-REVIEW` | 关系确认、拒绝、暂缓与撤销 | IMPLEMENTED | P1 | implemented / wired / wired | confirm/undo/defer/提交后超时回执已原生验；reject已接但缺独立原生成功证据。仅fixture，不构成实际经营地点认定。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
-| `REVIEW-CONFIRM` | 确认独立维度 | COMPLETED | P1 | implemented / wired / wired | — |
-| `REVIEW-REJECT` | 标记不符 | COMPLETED | P1 | implemented / wired / wired | 本轮原生UI独立执行并撤销，隔离持久化/审计已核验；正式判断与销售资格未改变。 |
-| `REVIEW-DEFER` | 保留待核实 | COMPLETED | P1 | implemented / wired / wired | 本轮原生UI独立执行并撤销，隔离持久化/审计已核验；正式判断与销售资格未改变。 |
-| `REVIEW-UNDO` | 撤销后端允许的最近决定 | COMPLETED | P1 | implemented / wired / wired | — |
-| `REVIEW-RECEIPT` | 幂等回执、并发冲突与中断恢复 | COMPLETED | P1 | implemented / wired / wired | — |
-| `REVIEW-SALES` | 销售资格独立审批 | BLOCKED | P0 | partial / blocked / blocked | 历史候选不自动升级销售；登记review不能替代Sales资格及使用权；无桌面正式销售准入流程 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `RELATION-DETAIL` | 关系详情与审计 | IMPLEMENTED | P2 | — | implemented / wired / wired | 只显示当前关系批次；正向样本为明确标识的隔离fixture地点/证据。 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
+| `RELATION-PROPOSE` | 提出有独立证据的企业地点关系 | IMPLEMENTED | P1 | — | implemented / wired / wired | 原生验证现存fixture关系的申请审计，不代表新候选地点组合/真实关系或生产许可已验收；无既有许可引用保持阻断。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
+| `RELATION-REVIEW` | 关系确认、拒绝、暂缓与撤销 | IMPLEMENTED | P1 | — | implemented / wired / wired | confirm/undo/defer/提交后超时回执已原生验；reject已接但缺独立原生成功证据。仅fixture，不构成实际经营地点认定。 D9：复用原许可/证据/审核/撤销/幂等权威，D9 fixture及版本/撤权回归通过；没有真实SG跨来源关系正向原生证据，不提升既有状态。 |
+| `REVIEW-CONFIRM` | 确认独立维度 | COMPLETED | P1 | — | implemented / wired / wired | — |
+| `REVIEW-REJECT` | 标记不符 | COMPLETED | P1 | — | implemented / wired / wired | 本轮原生UI独立执行并撤销，隔离持久化/审计已核验；正式判断与销售资格未改变。 |
+| `REVIEW-DEFER` | 保留待核实 | COMPLETED | P1 | — | implemented / wired / wired | 本轮原生UI独立执行并撤销，隔离持久化/审计已核验；正式判断与销售资格未改变。 |
+| `REVIEW-UNDO` | 撤销后端允许的最近决定 | COMPLETED | P1 | — | implemented / wired / wired | — |
+| `REVIEW-RECEIPT` | 幂等回执、并发冲突与中断恢复 | COMPLETED | P1 | — | implemented / wired / wired | — |
+| `REVIEW-SALES` | 销售资格独立审批 | BLOCKED | P0 | — | partial / blocked / blocked | 历史候选不自动升级销售；登记review不能替代Sales资格及使用权；无桌面正式销售准入流程 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -193,42 +198,42 @@
 
 #### 地图
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `MAP-QUERY` | 独立地点查询与位置详情 | IMPLEMENTED | P2 | implemented / wired / wired | 显式国家已补，SG许可点/MY空结果/US403；bbox只在HTTP许可投影后筛选。大样本分页和真实底图仍未验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 |
-| `MAP-DISPLAY` | 真实底图及地图服务 | PARTIAL | P2 | partial / partial / partial | 统一客户端重启后读回 3 个真实 OSM 场所。保留已有道路展示和署名。完整道路及真实企业关联仍未验收。 |
-| `MAP-SAMPLE-IMPORT` | 有manifest与许可的地点样本导入 | PARTIAL | P2 | implemented / missing / not_wired | 服务/CLI存在，公开HTTP未提供；不得把synthetic当真实SG样本；当前无有效桌面业务接线。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MAP-QUERY` | 独立地点查询与位置详情 | IMPLEMENTED | P2 | 隔离的 OSM 和 Overture 结果均使用有效权利投影。 | implemented / wired / wired | 显式国家已补，SG许可点/MY空结果/US403；bbox只在HTTP许可投影后筛选。大样本分页和真实底图仍未验。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 |
+| `MAP-DISPLAY` | 真实底图及地图服务 | PARTIAL | P2 | 实际新加坡道路、边界及获准地点已显示。新增两地点独立投影已核验。 | partial / partial / partial | 统一客户端重启后读回 3 个真实 OSM 场所。保留已有道路展示和署名。完整道路及真实企业关联仍未验收。 |
+| `MAP-SAMPLE-IMPORT` | 有manifest与许可的地点样本导入 | PARTIAL | P2 | — | implemented / missing / not_wired | 服务/CLI存在，公开HTTP未提供；不得把synthetic当真实SG样本；当前无有效桌面业务接线。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `MAP-QUERY` | 独立地点查询与位置详情 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[overture_bridge.py](<../../src/verdantrock_leads/lead_collection/overture_bridge.py>)、`GET /v1/map/places` | [验收报告](<../acceptance/d-series/D10_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d6/e2e.json>) | 2026-12-07（盘点） |
-| `MAP-DISPLAY` | 真实底图及地图服务 | /leads/database | Windows / SG | 依权限或条件启用 / R16 本机地图来源投影 | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | partial_historical_native | [app.py](<../../src/verdantrock_leads/api/app.py>)、[overture_bridge.py](<../../src/verdantrock_leads/lead_collection/overture_bridge.py>)、[sg_overture.py](<../../src/verdantrock_leads/lead_collection/sg_overture.py>)、`GET /v1/map/places`、`GET /v1/leads/{id}/places` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/identity-and-scale.json>) | 2026-12-07 |
+| `MAP-QUERY` | 独立地点查询与位置详情 | /leads/database | Windows / SG | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[overture_bridge.py](<../../src/verdantrock_leads/lead_collection/overture_bridge.py>)、`GET /v1/map/places` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `MAP-DISPLAY` | 真实底图及地图服务 | /leads/database | Windows / SG | 依权限或条件启用 / R16 本机地图来源投影 | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | partial_historical_native | [app.py](<../../src/verdantrock_leads/api/app.py>)、[overture_bridge.py](<../../src/verdantrock_leads/lead_collection/overture_bridge.py>)、[sg_overture.py](<../../src/verdantrock_leads/lead_collection/sg_overture.py>)、`GET /v1/map/places`、`GET /v1/leads/{id}/places` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `MAP-SAMPLE-IMPORT` | 有manifest与许可的地点样本导入 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [map_sample.py](<../../src/verdantrock_leads/lead_collection/map_sample.py>) | — | 2026-12-07（盘点） |
 
 </details>
 
 #### 数据源
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `SOURCE-ACRA` | ACRA目录发现、metadata/schema诊断 | PARTIAL | P2 | implemented / partial / partial | D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。 B 宽投影完成五次真实请求和前后版本核验，提交 574 条隔离候选并重启读回。源完整性未知。 27 个分片已登记，授权队列与已通过真实候选事务分开计量。A、C、D 原失败及账本保留。 |
-| `ACRA-FILTERED` | ACRA有界过滤下载与版本校验 | PARTIAL | P2 | implemented / missing / not_wired | 独立授权、字段投影、大小上限及来源版本必须保留；当前无有效桌面业务接线。 |
-| `ACRA-BATCH` | ACRA分批规划、执行与请求账本 | IMPLEMENTED | P2 | implemented / wired / wired | A、C、Others 在配置及实际权利内准入；其他分片已登记。真实覆盖、后台运行与实际生命周期按证据分别验收。 隔离测试验证时区变化时原 UTC 批次键保留，夏令时回拨的两个时段独立。 B 的九字段宽投影实际候选事务已单独验证，行业真实覆盖仍为 4/27。 已接入 Owner 签发的持久宽投影队列。首批 A、C、D 实际拒绝及 UTC 等待已核对，跨日从 E 继续；B 沿用原回执。 |
-| `ACRA-VERSION` | ACRA固定版本绑定与变更复核 | PARTIAL | P2 | implemented / missing / not_wired | 版本绑定和执行前recheck没有有效桌面入口；当前无有效桌面业务接线。 |
-| `SOURCE-OSM` | OSM在线搜索、端点与ODbL分库 | PARTIAL | P2 | implemented / missing / not_wired | D5接已存信息；在线搜索/端点测试仍未开放，ODbL不构成全字段HTTP许可。 D9：27条真实MY历史DTO适配，ODbL分区和HTTP/商业派生门禁保持；真实Worker未准入，非SG第二来源。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 2026-10-23首次获准真实尝试：35秒总体超时，发送/数量未知，无可用包及入库；本次授权已消耗，保持原有原生证据范围，不提升真实业务状态。 D11已消耗故障状态由独立TRIAL功能接线，本项采集UI及PBF桥/SG合法包仍未完成。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
-| `SOURCE-OSM-LOCAL` | 本地OSM抽取导入与备份 | PARTIAL | P2 | implemented / missing / not_wired | 不开放任意文件路径；无公共业务导入API；当前无有效桌面业务接线。 |
-| `SOURCE-OVERTURE` | Overture文件适配与受控抽样 | PARTIAL | P2 | implemented / partial / partial | 累计七组真实回执，地图投影可读取三个地点。余三组、真实跨日及跨来源匹配待完成。 |
-| `OVERTURE-ADMISSION` | Overture发行目录、STAC、metadata准入 | PARTIAL | P2 | implemented / missing / not_wired | 已验证原 Owner 范围内两处地点隔离提交和对账保护。后续读取须继续匹配资产、强 ETag、页脚、权限和已提交回执。 |
-| `SOURCE-GOOGLE` | Google Places字段掩码、预算与外链 | PARTIAL | P2 | implemented / missing / not_wired | D5可归属历史费用只读见SOURCE-USAGE；无国家归属PlaceID不全局输出，不储存内容、不联网。 D9：IDs-only准备及字段硬上限检查完成；无新请求/凭据/正式额度或实时价格，实际采集未接线。 D11仅比较本地2026-10-09费用估计；未取得当前条款/报价、SG/key/保存权准入，不开放调用。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
-| `SOURCE-CATALOG` | 企业供应商能力、评分与连接预检 | PARTIAL | P2 | implemented / partial / partial | R16 企业详情服务依据同主体当前权限读回两条历史观察。现行资质、原生明细操作及自动采集待核实。 |
-| `SOURCE-RELIABILITY` | 端点故障诊断与恢复建议 | UNKNOWN | P2 | implemented / missing / not_wired | 来源稳定性尚缺当前有界真实运行样本。保留原静态和历史证据口径。 |
-| `SOURCE-USAGE` | Provider请求/费用账本及预算预览 | PARTIAL | P2 | implemented / partial / partial | 已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 长期要求：来源/员工/父子任务用量与真实费用口径明确，额度未知不展示无限可用。 D26.3 合成请求区分预留、交接、确认、未知、释放和费用，旧来源镜像不重复扣减，真实费用和生产验收仍未取得。 D26.4 合成发送意图、交接和原结果分开计量，真实历史归属未知；不将历史未知当零。 D26.5 治理分项与旧记录分别展示，合成估算不作真实费用。 D26.5.1 合成 Usage 1 的预留、发送意图、交接、未知事件在 Windows 可读，重开后可回读；不产生真实发送或费用。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
-| `SOURCE-COMMERCIAL` | 获合同授权的真实商业名录客户端 | PARTIAL | P3 | partial / mock / not_wired | 供应商目录、DTO、RightsGrant与offline示例已有；没有已授权商业客户端；购买API不等于长期存储/联系人/CRM使用许可。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
-| `SOURCE-CN` | 中国地图与登记来源能力核实 | BLOCKED | P3 | missing / missing / blocked | 高德/百度等仍是未来研究与合同准入，不属于已接通适配器；不得自动启用或产生费用。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
-| `SOURCE-DIAGNOSTICS` | 运行来源能力、许可阻断与Worker预算诊断 | IMPLEMENTED | P2 | implemented / wired / wired | 四来源配置与可归属历史已接；实时健康、来源版本/有效期、完整质量档案未知。新分页未取得多页原生证据，不将静态限额视为官方额度。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D9：真实MY地图DTO适配通过；无当前业务/HTTP/Worker准入，数量和字段不通过此API泄露。准备提案can_execute=false，费用口径非实时账单。 D11明确ACRA live Worker桥尚缺，SG离线资产URL/hash未确定；提案不可执行，来源价格/版本非实时核验。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：日常运行显示来源准入、凭据到期及可执行阻断，不因适配器存在宣称已获许可。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SOURCE-ACRA` | ACRA目录发现、metadata/schema诊断 | PARTIAL | P2 | — | implemented / partial / partial | D5仅接可归属已有运行/配置诊断（SOURCE-DIAGNOSTICS）；在线发现、schema请求仍未接，不自动联网。 D11新观察尚缺capture-to-sealed Provider桥；不修改OfflineAcraTransport门禁，新请求/许可/生产待单独批准。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 新加坡 B 分片正式手动试点已提交零行回执，本次覆盖完整性未知。 ACRA 多行业及双侧精确组合经隔离调度验证，本轮暂无新增真实事务。 R9 已实际发出单分片九字段宽投影并验证按原账本计量。规模化完整性与全分片业务范围分别验收。 宽投影隔离验证修复目标侧语义与非目标侧筛查耦合，完整扫描计数守恒，历史精确试点回归修复。真实事务保持 4/27。 B 分片宽投影候选事务已接入原生集中审阅及隔离候选库，隔离环境验证正常、零候选和版本漂移；真实批次单列。 B 候选真实执行完整接收文件后遇到主 SSIC 类型错误，结算四次且无候选提交；v3 在文档化宽投影中隔离符合条件的行。 B 宽投影候选 v3 真实复测收到 HTTP 200 后读取超时，保留 1 条 UNKNOWN、无候选提交。仅后续宽投影文件读取空闲阈值调整为 45 秒，按隔离验证登记。 B 宽投影完成五次真实请求和前后版本核验，提交 574 条隔离候选并重启读回。源完整性未知。 27 个分片已登记，授权队列与已通过真实候选事务分开计量。A、C、D 原失败及账本保留。 |
+| `ACRA-FILTERED` | ACRA有界过滤下载与版本校验 | PARTIAL | P2 | — | implemented / missing / not_wired | 独立授权、字段投影、大小上限及来源版本必须保留；当前无有效桌面业务接线。 |
+| `ACRA-BATCH` | ACRA分批规划、执行与请求账本 | PARTIAL | P2 | 原批次实际跨 UTC 日续接。K、M 已新增候选回执，L 保留原 UNKNOWN 并按原队列续领。 | implemented / wired / wired | 完成原队列其余分片、合法补采与增量。候选事务完成率与实际覆盖分别核对。 |
+| `ACRA-VERSION` | ACRA固定版本绑定与变更复核 | PARTIAL | P2 | — | implemented / missing / not_wired | 版本绑定和执行前recheck没有有效桌面入口；当前无有效桌面业务接线。 |
+| `SOURCE-OSM` | OSM在线搜索、端点与ODbL分库 | PARTIAL | P2 | — | implemented / missing / not_wired | D5接已存信息；在线搜索/端点测试仍未开放，ODbL不构成全字段HTTP许可。 D9：27条真实MY历史DTO适配，ODbL分区和HTTP/商业派生门禁保持；真实Worker未准入，非SG第二来源。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 2026-10-23首次获准真实尝试：35秒总体超时，发送/数量未知，无可用包及入库；本次授权已消耗，保持原有原生证据范围，不提升真实业务状态。 D11已消耗故障状态由独立TRIAL功能接线，本项采集UI及PBF桥/SG合法包仍未完成。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
+| `SOURCE-OSM-LOCAL` | 本地OSM抽取导入与备份 | PARTIAL | P2 | — | implemented / missing / not_wired | 不开放任意文件路径；无公共业务导入API；当前无有效桌面业务接线。 |
+| `SOURCE-OVERTURE` | Overture文件适配与受控抽样 | PARTIAL | P2 | 同一实际资产全部 10 个行组已提交。获准地图投影可读回 5 个地点。 | implemented / partial / partial | 其他资产与许可证据仍需独立准入。 |
+| `OVERTURE-ADMISSION` | Overture发行目录、STAC、metadata准入 | PARTIAL | P2 | — | implemented / missing / not_wired | 已验证原 Owner 范围内两处地点隔离提交和对账保护。后续读取须继续匹配资产、强 ETag、页脚、权限和已提交回执。 |
+| `SOURCE-GOOGLE` | Google Places字段掩码、预算与外链 | PARTIAL | P2 | — | implemented / missing / not_wired | D5可归属历史费用只读见SOURCE-USAGE；无国家归属PlaceID不全局输出，不储存内容、不联网。 D9：IDs-only准备及字段硬上限检查完成；无新请求/凭据/正式额度或实时价格，实际采集未接线。 D11仅比较本地2026-10-09费用估计；未取得当前条款/报价、SG/key/保存权准入，不开放调用。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
+| `SOURCE-CATALOG` | 企业供应商能力、评分与连接预检 | PARTIAL | P2 | — | implemented / partial / partial | R16 企业详情服务依据同主体当前权限读回两条历史观察。现行资质、原生明细操作及自动采集待核实。 |
+| `SOURCE-RELIABILITY` | 端点故障诊断与恢复建议 | UNKNOWN | P2 | — | implemented / missing / not_wired | 来源稳定性尚缺当前有界真实运行样本。保留原静态和历史证据口径。 |
+| `SOURCE-USAGE` | Provider请求/费用账本及预算预览 | PARTIAL | P2 | — | implemented / partial / partial | 已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 长期要求：来源/员工/父子任务用量与真实费用口径明确，额度未知不展示无限可用。 D26.3 合成请求区分预留、交接、确认、未知、释放和费用，旧来源镜像不重复扣减，真实费用和生产验收仍未取得。 D26.4 合成发送意图、交接和原结果分开计量，真实历史归属未知；不将历史未知当零。 D26.5 治理分项与旧记录分别展示，合成估算不作真实费用。 D26.5.1 合成 Usage 1 的预留、发送意图、交接、未知事件在 Windows 可读，重开后可回读；不产生真实发送或费用。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
+| `SOURCE-COMMERCIAL` | 获合同授权的真实商业名录客户端 | PARTIAL | P3 | — | partial / mock / not_wired | 供应商目录、DTO、RightsGrant与offline示例已有；没有已授权商业客户端；购买API不等于长期存储/联系人/CRM使用许可。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
+| `SOURCE-CN` | 中国地图与登记来源能力核实 | BLOCKED | P3 | — | missing / missing / blocked | 高德/百度等仍是未来研究与合同准入，不属于已接通适配器；不得自动启用或产生费用。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
+| `SOURCE-DIAGNOSTICS` | 运行来源能力、许可阻断与Worker预算诊断 | IMPLEMENTED | P2 | — | implemented / wired / wired | 四来源配置与可归属历史已接；实时健康、来源版本/有效期、完整质量档案未知。新分页未取得多页原生证据，不将静态限额视为官方额度。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D9：真实MY地图DTO适配通过；无当前业务/HTTP/Worker准入，数量和字段不通过此API泄露。准备提案can_execute=false，费用口径非实时账单。 D11明确ACRA live Worker桥尚缺，SG离线资产URL/hash未确定；提案不可执行，来源价格/版本非实时核验。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：日常运行显示来源准入、凭据到期及可执行阻断，不因适配器存在宣称已获许可。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -237,11 +242,11 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `SOURCE-ACRA` | ACRA目录发现、metadata/schema诊断 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [adapter.py](<../../src/verdantrock_leads/b2b_sources/acra/adapter.py>)、[acra_automation_admission.yaml](<../../config/acra_automation_admission.yaml>)、[automation_admission.py](<../../src/verdantrock_leads/b2b_sources/acra/automation_admission.py>)、[identity_query.py](<../../src/verdantrock_leads/b2b_sources/acra/identity_query.py>)、[dev_acra_identity.py](<../../scripts/dev_acra_identity.py>)、[response_diagnostics.py](<../../src/verdantrock_leads/response_diagnostics.py>)、[wide_projection.py](<../../src/verdantrock_leads/b2b_sources/acra/wide_projection.py>)、[dev_acra_wide_review.py](<../../scripts/dev_acra_wide_review.py>)、[acra_wide_reconciliation.py](<../../src/verdantrock_leads/worker/acra_wide_reconciliation.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
 | `ACRA-FILTERED` | ACRA有界过滤下载与版本校验 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [filtered_transport.py](<../../src/verdantrock_leads/b2b_sources/acra/filtered_transport.py>)、[acra_retry.py](<../../src/verdantrock_leads/worker/acra_retry.py>) | [验收报告](<../acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_029/verification.json>) | 2026-12-07（盘点） |
-| `ACRA-BATCH` | ACRA分批规划、执行与请求账本 | /leads/tasks | Windows / SG | 依权限或条件启用 / R16 原宽投影持久队列和后台许可 | DEV_LOCAL 主窗口经一次真实 Owner 常设审阅；逐数据集权利、唯一 Worker、预算和明确调度开关。 | partial_historical_native | [batch_executor.py](<../../src/verdantrock_leads/b2b_sources/acra/batch_executor.py>)、[collection_plan.py](<../../src/verdantrock_leads/b2b_sources/acra/collection_plan.py>)、[acra_collection.py](<../../src/verdantrock_leads/worker/acra_collection.py>)、[acra_candidates.py](<../../src/verdantrock_leads/api/acra_candidates.py>)、[collection_live.py](<../../src/verdantrock_leads/worker/collection_live.py>)、[dev_acra_collection.py](<../../scripts/dev_acra_collection.py>)、[acra_automation_admission.yaml](<../../config/acra_automation_admission.yaml>)、[acraAutomation.ts](<../../desktop/src/api/acraAutomation.ts>)、[dev_acra_automation.py](<../../scripts/dev_acra_automation.py>)、[automation_admission.py](<../../src/verdantrock_leads/b2b_sources/acra/automation_admission.py>)、[acra_automation_schedule.py](<../../src/verdantrock_leads/worker/acra_automation_schedule.py>)、[acra_reconciliation.py](<../../src/verdantrock_leads/worker/acra_reconciliation.py>)、[acra_standing.py](<../../src/verdantrock_leads/worker/acra_standing.py>)、[acra_wide_campaign.py](<../../src/verdantrock_leads/worker/acra_wide_campaign.py>)、[acra_wide_background.py](<../../src/verdantrock_leads/worker/acra_wide_background.py>)、`GET /v1/acra-batches/catalog`、`GET /v1/acra-batches/preview`、`GET /v1/acra-batches/status`、`GET /v1/acra-batches/wide` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `ACRA-BATCH` | ACRA分批规划、执行与请求账本 | /leads/tasks | Windows / SG | 依权限或条件启用 / R17 原宿主、批次和后台许可 | DEV_LOCAL 主窗口经一次真实 Owner 常设审阅；逐数据集权利、唯一 Worker、预算和明确调度开关。 | partial_historical_native | [batch_executor.py](<../../src/verdantrock_leads/b2b_sources/acra/batch_executor.py>)、[collection_plan.py](<../../src/verdantrock_leads/b2b_sources/acra/collection_plan.py>)、[acra_collection.py](<../../src/verdantrock_leads/worker/acra_collection.py>)、[acra_candidates.py](<../../src/verdantrock_leads/api/acra_candidates.py>)、[collection_live.py](<../../src/verdantrock_leads/worker/collection_live.py>)、[dev_acra_collection.py](<../../scripts/dev_acra_collection.py>)、[acra_automation_admission.yaml](<../../config/acra_automation_admission.yaml>)、[acraAutomation.ts](<../../desktop/src/api/acraAutomation.ts>)、[dev_acra_automation.py](<../../scripts/dev_acra_automation.py>)、[automation_admission.py](<../../src/verdantrock_leads/b2b_sources/acra/automation_admission.py>)、[acra_automation_schedule.py](<../../src/verdantrock_leads/worker/acra_automation_schedule.py>)、[acra_reconciliation.py](<../../src/verdantrock_leads/worker/acra_reconciliation.py>)、[acra_standing.py](<../../src/verdantrock_leads/worker/acra_standing.py>)、[acra_wide_campaign.py](<../../src/verdantrock_leads/worker/acra_wide_campaign.py>)、[acra_wide_background.py](<../../src/verdantrock_leads/worker/acra_wide_background.py>)、`GET /v1/acra-batches/catalog`、`GET /v1/acra-batches/preview`、`GET /v1/acra-batches/status`、`GET /v1/acra-batches/wide` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `ACRA-VERSION` | ACRA固定版本绑定与变更复核 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [version_binding.py](<../../src/verdantrock_leads/b2b_sources/acra/version_binding.py>) | — | 2026-12-07（盘点） |
 | `SOURCE-OSM` | OSM在线搜索、端点与ODbL分库 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [osm.py](<../../src/verdantrock_leads/multi_source/osm.py>)、[retained_places.py](<../../src/verdantrock_leads/lead_collection/retained_places.py>) | [验收报告](<../acceptance/d-series/D11_ACCEPTANCE.md>) | 2026-12-07（盘点） |
 | `SOURCE-OSM-LOCAL` | 本地OSM抽取导入与备份 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [osm_local.py](<../../src/verdantrock_leads/multi_source/osm_local.py>) | — | 2026-12-07（盘点） |
-| `SOURCE-OVERTURE` | Overture文件适配与受控抽样 | /leads/sources | Windows / SG | 依权限或条件启用 / R16 读回已提交行组与地点 | 现有 Owner、适用 CDLA 范围及签名预算；仅写入本机获准地点投影。 | partial_historical_native | [trial.py](<../../src/verdantrock_leads/multi_source/overture_controlled/trial.py>)、[retained_places.py](<../../src/verdantrock_leads/lead_collection/retained_places.py>)、[sg_overture.py](<../../src/verdantrock_leads/lead_collection/sg_overture.py>)、[response_diagnostics.py](<../../src/verdantrock_leads/response_diagnostics.py>)、[dev_sg_overture_review.py](<../../scripts/dev_sg_overture_review.py>)、[overture_range.py](<../../src/verdantrock_leads/worker/overture_range.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `SOURCE-OVERTURE` | Overture文件适配与受控抽样 | /leads/sources | Windows / SG | 依权限或条件启用 / R17 实际提交及地图投影 | 现有 Owner、适用 CDLA 范围及签名预算；仅写入本机获准地点投影。 | partial_historical_native | [trial.py](<../../src/verdantrock_leads/multi_source/overture_controlled/trial.py>)、[retained_places.py](<../../src/verdantrock_leads/lead_collection/retained_places.py>)、[sg_overture.py](<../../src/verdantrock_leads/lead_collection/sg_overture.py>)、[response_diagnostics.py](<../../src/verdantrock_leads/response_diagnostics.py>)、[dev_sg_overture_review.py](<../../scripts/dev_sg_overture_review.py>)、[overture_range.py](<../../src/verdantrock_leads/worker/overture_range.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `OVERTURE-ADMISSION` | Overture发行目录、STAC、metadata准入 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [metadata.py](<../../src/verdantrock_leads/multi_source/overture_controlled/metadata.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
 | `SOURCE-GOOGLE` | Google Places字段掩码、预算与外链 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [google_places.py](<../../src/verdantrock_leads/multi_source/google_places.py>)、[collection_readiness.py](<../../src/verdantrock_leads/lead_collection/collection_readiness.py>) | [验收报告](<../acceptance/d-series/D11_ACCEPTANCE.md>) | 2026-12-07（盘点） |
 | `SOURCE-CATALOG` | 企业供应商能力、评分与连接预检 | /leads/sources | Windows / SG | 依权限或条件启用 / R16 读回 BCA 历史登记 | 原 Owner 单次授权，只允许确切已验收企业的 UEN 查询及脱敏回执。 | partial_historical_native | [catalog.py](<../../src/verdantrock_leads/b2b_sources/catalog.py>)、[sg_bca.py](<../../src/verdantrock_leads/lead_collection/sg_bca.py>)、[sg_bca.py](<../../src/verdantrock_leads/worker/sg_bca.py>)、[dev_sg_bca_review.py](<../../scripts/dev_sg_bca_review.py>)、[bca_history.py](<../../src/verdantrock_leads/lead_collection/bca_history.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
@@ -255,16 +260,16 @@
 
 #### 采集规划
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `PLAN-CATALOG` | 国家/行政区/行业/关键词目录编辑 | PARTIAL | P2 | implemented / missing / not_wired | 七类M3.1草稿已接，ROUTER-PLAN只引用/预览，旧catalog编辑不是运行配置权威，不重复建库。 旧catalog编辑不等于M3配置发布；两套存储不可混淆；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
-| `PLAN-GEOGRAPHY` | 行政区、边界下载与绑定 | PARTIAL | P2 | implemented / missing / not_wired | ROUTER-PLAN只列可信运行地区，不开放任意边界下载/文件导入。 真实下载独立授权，无桌面通用文件操作；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
-| `PLAN-RULES` | 规则生成、复制、依赖、启停及删除 | PARTIAL | P2 | implemented / missing / not_wired | M3 typed search_rule与旧规则服务不同；D1.5引用不编译/应用草稿关键字或排除词。 旧规则服务与M3 typed search_rule不是同一执行协议；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
-| `PLAN-EXECUTE` | 搜索任务规划、preview与历史依赖 | PARTIAL | P2 | partial / partial / partial | D7固定SG两来源已在测试分区持久化；business_ingested=false。真实来源、旧规则全量迁移仍未完成。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 长期要求：多国家/来源编译为受原契约约束的子执行，共享父任务预算与净新增目标；当前单来源执行不等于新编排已完成。 |
-| `PLAN-STATS` | 区域统计与扫描覆盖 | PARTIAL | P2 | implemented / missing / not_wired | 无完整统计HTTP入口；不能用当前页数量代总量；当前无有效桌面业务接线。 |
-| `SCAN-TILES` | 分块扫描、断点与覆盖率 | PARTIAL | P2 | implemented / missing / not_wired | legacy扫描能力未接M3桌面命令；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
-| `ROUTER-PLAN` | 国家地区用途路由与统一规划 | IMPLEMENTED | P2 | implemented / wired / wired | DI-032真实saved配置编译已接；不发布/执行；旧area语义比较false，任意新地域及完整持久入库仍未完成。 长期要求：获准来源优先级及多国家范围按现有Router编译，不增平行规划/执行数据库。 |
-| `LEGACY-COLLECT` | 原Python采集入口与标准化入库 | PARTIAL | P2 | implemented / missing / not_wired | legacy collect支持本地流程，不等于当前M3 Worker来源执行已接；禁止自动运行真实来源 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `PLAN-CATALOG` | 国家/行政区/行业/关键词目录编辑 | PARTIAL | P2 | — | implemented / missing / not_wired | 七类M3.1草稿已接，ROUTER-PLAN只引用/预览，旧catalog编辑不是运行配置权威，不重复建库。 旧catalog编辑不等于M3配置发布；两套存储不可混淆；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
+| `PLAN-GEOGRAPHY` | 行政区、边界下载与绑定 | PARTIAL | P2 | — | implemented / missing / not_wired | ROUTER-PLAN只列可信运行地区，不开放任意边界下载/文件导入。 真实下载独立授权，无桌面通用文件操作；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
+| `PLAN-RULES` | 规则生成、复制、依赖、启停及删除 | PARTIAL | P2 | — | implemented / missing / not_wired | M3 typed search_rule与旧规则服务不同；D1.5引用不编译/应用草稿关键字或排除词。 旧规则服务与M3 typed search_rule不是同一执行协议；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
+| `PLAN-EXECUTE` | 搜索任务规划、preview与历史依赖 | PARTIAL | P2 | — | partial / partial / partial | D7固定SG两来源已在测试分区持久化；business_ingested=false。真实来源、旧规则全量迁移仍未完成。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 长期要求：多国家/来源编译为受原契约约束的子执行，共享父任务预算与净新增目标；当前单来源执行不等于新编排已完成。 |
+| `PLAN-STATS` | 区域统计与扫描覆盖 | PARTIAL | P2 | — | implemented / missing / not_wired | 无完整统计HTTP入口；不能用当前页数量代总量；当前无有效桌面业务接线。 |
+| `SCAN-TILES` | 分块扫描、断点与覆盖率 | PARTIAL | P2 | — | implemented / missing / not_wired | legacy扫描能力未接M3桌面命令；当前无有效桌面业务接线。 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
+| `ROUTER-PLAN` | 国家地区用途路由与统一规划 | IMPLEMENTED | P2 | — | implemented / wired / wired | DI-032真实saved配置编译已接；不发布/执行；旧area语义比较false，任意新地域及完整持久入库仍未完成。 长期要求：获准来源优先级及多国家范围按现有Router编译，不增平行规划/执行数据库。 |
+| `LEGACY-COLLECT` | 原Python采集入口与标准化入库 | PARTIAL | P2 | — | implemented / missing / not_wired | legacy collect支持本地流程，不等于当前M3 Worker来源执行已接；禁止自动运行真实来源 D6：旧global配置写入/执行CLI已安全拒绝；只读与预览保留。M3新编译不证明旧geo/rule/tile全部语义迁移或对应UI全部接齐。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -284,16 +289,16 @@
 
 #### 线索质量
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `ACRA-PROMOTE` | ACRA登记晋升、交接与历史复核 | PARTIAL | P2 | implemented / missing / not_wired | 旧CLI复核/晋升不等于A登记维度API；不能自动改变历史资格；当前无有效桌面业务接线。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 |
-| `SOURCE-COMPARE` | 多来源重叠率与质量对照 | PARTIAL | P2 | implemented / missing / not_wired | OSM/Google对比需要独立比较许可；模板配额卡不是质量报告；当前无有效桌面业务接线。 |
-| `QUALITY-DEDUPE` | 名称/身份标准化及可追踪去重 | PARTIAL | P2 | implemented / partial / partial | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 |
-| `QUALITY-CLASSIFY` | 行业/角色规则分类、评分与样本评估 | PARTIAL | P2 | implemented / partial / partial | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 |
-| `QUALITY-REPORT` | 来源质量报告、许可与可售字段检查 | PARTIAL | P2 | implemented / partial / partial | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 |
-| `LEGACY-REVIEW` | 旧线索复核CSV导入导出 | PARTIAL | P2 | implemented / missing / not_wired | 不把旧apply_action/CSV导入当A公开API；无桌面直接导入权限；当前无有效桌面业务接线。 |
-| `QUALITY-PROFILE` | 完整ProviderQualityProfile与多维优先级 | PARTIAL | P2 | partial / wired / wired | DI-053本地许可样本档案已接；全量覆盖/真值可靠性/官方余额/实时健康仍未知，不能用留存样本或历史成本推断。 |
-| `QUALITY-READ` | 许可约束的已存质量/补全结果查询 | IMPLEMENTED | P2 | implemented / wired / wired | 7条ACRA仍因独立企业许可不足真实null/blocked。新正向分类、去重、净化补全及字段目的许可有合成后端测试；缺有许可真实样本的正向原生证据。登记/关系复核另用原API，不开放字段写。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ACRA-PROMOTE` | ACRA登记晋升、交接与历史复核 | PARTIAL | P2 | — | implemented / missing / not_wired | 旧CLI复核/晋升不等于A登记维度API；不能自动改变历史资格；当前无有效桌面业务接线。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 |
+| `SOURCE-COMPARE` | 多来源重叠率与质量对照 | PARTIAL | P2 | — | implemented / missing / not_wired | OSM/Google对比需要独立比较许可；模板配额卡不是质量报告；当前无有效桌面业务接线。 |
+| `QUALITY-DEDUPE` | 名称/身份标准化及可追踪去重 | PARTIAL | P2 | — | implemented / partial / partial | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 |
+| `QUALITY-CLASSIFY` | 行业/角色规则分类、评分与样本评估 | PARTIAL | P2 | — | implemented / partial / partial | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 |
+| `QUALITY-REPORT` | 来源质量报告、许可与可售字段检查 | PARTIAL | P2 | — | implemented / partial / partial | 仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 |
+| `LEGACY-REVIEW` | 旧线索复核CSV导入导出 | PARTIAL | P2 | — | implemented / missing / not_wired | 不把旧apply_action/CSV导入当A公开API；无桌面直接导入权限；当前无有效桌面业务接线。 |
+| `QUALITY-PROFILE` | 完整ProviderQualityProfile与多维优先级 | PARTIAL | P2 | — | partial / wired / wired | DI-053本地许可样本档案已接；全量覆盖/真值可靠性/官方余额/实时健康仍未知，不能用留存样本或历史成本推断。 |
+| `QUALITY-READ` | 许可约束的已存质量/补全结果查询 | IMPLEMENTED | P2 | — | implemented / wired / wired | 7条ACRA仍因独立企业许可不足真实null/blocked。新正向分类、去重、净化补全及字段目的许可有合成后端测试；缺有许可真实样本的正向原生证据。登记/关系复核另用原API，不开放字段写。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -313,13 +318,13 @@
 
 #### 信息补全
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `ENRICH-DISCOVER` | 候选官网发现、添加与身份验证 | BLOCKED | P2 | implemented / missing / not_wired | 已只读核对正式线索和独立目录身份。样本站点的自动访问和字段留存依据仍未核实。 |
-| `ENRICH-PERMIT` | 网站访问许可与受控补全运行 | BLOCKED | P2 | implemented / local_only / not_wired | 新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。 |
-| `ENRICH-EXTRACT` | 行业证据与联系方式提取 | BLOCKED | P2 | implemented / blocked / not_wired | 自有官网已实测业务描述、产品及主体字段的隔离指纹。第三方目标企业的自动补全、独立标签准确率及正式字段落库待验。 |
-| `ENRICH-FIELD-REVIEW` | 字段证据提议、复核与撤销 | IMPLEMENTED | P2 | implemented / wired / wired | D7补强业务字段入口拒绝测试命名空间来源ID碰撞；D6原生字段证据沿用，本轮碰撞用例为后端验证。 已支持获准范围内的企业稳定 ID 及有限网站字段，真实第三方官网 Worker 尚待接线。 官网字段继续待复核。隔离测试验证来源指纹、现有权利及未知请求保护，未计入真实补全。 |
-| `ENRICH-SALES-ROWS` | 独立销售可用字段投影与质量报告 | PARTIAL | P2 | implemented / missing / not_wired | 不能因为官网/联系人存在自动通过Sales；需完整独立资格；当前无有效桌面业务接线。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ENRICH-DISCOVER` | 候选官网发现、添加与身份验证 | BLOCKED | P2 | — | implemented / missing / not_wired | 已只读核对正式线索和独立目录身份。样本站点的自动访问和字段留存依据仍未核实。 |
+| `ENRICH-PERMIT` | 网站访问许可与受控补全运行 | BLOCKED | P2 | 正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。 | implemented / local_only / not_wired | 新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。 |
+| `ENRICH-EXTRACT` | 行业证据与联系方式提取 | BLOCKED | P2 | 正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。 | implemented / blocked / not_wired | 第三方站点实际适用权利、许可任务、原生复核和到期实际验收待完成。 |
+| `ENRICH-FIELD-REVIEW` | 字段证据提议、复核与撤销 | IMPLEMENTED | P2 | — | implemented / wired / wired | D7补强业务字段入口拒绝测试命名空间来源ID碰撞；D6原生字段证据沿用，本轮碰撞用例为后端验证。 已支持获准范围内的企业稳定 ID 及有限网站字段，真实第三方官网 Worker 尚待接线。 官网字段继续待复核。隔离测试验证来源指纹、现有权利及未知请求保护，未计入真实补全。 |
+| `ENRICH-SALES-ROWS` | 独立销售可用字段投影与质量报告 | PARTIAL | P2 | — | implemented / missing / not_wired | 不能因为官网/联系人存在自动通过Sales；需完整独立资格；当前无有效桌面业务接线。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -327,8 +332,8 @@
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ENRICH-DISCOVER` | 候选官网发现、添加与身份验证 | /leads/database | Windows / SG | 依权限或条件启用 / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [service.py](<../../src/verdantrock_leads/enrichment/service.py>) | — | 2026-12-07 |
-| `ENRICH-PERMIT` | 网站访问许可与受控补全运行 | /leads/database | Windows / SG | 依权限或条件启用 / R17 只读正式主体核对可用 | 原 Owner 白名单、机器人协议、限额及本机隔离字段指纹；不得写业务库。 | local_only | [service.py](<../../src/verdantrock_leads/enrichment/service.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
-| `ENRICH-EXTRACT` | 行业证据与联系方式提取 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [contacts.py](<../../src/verdantrock_leads/enrichment/contacts.py>)、[offline_html.py](<../../src/verdantrock_leads/enrichment/offline_html.py>)、[http.py](<../../src/verdantrock_leads/enrichment/http.py>)、[service.py](<../../src/verdantrock_leads/enrichment/service.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[sg_website.py](<../../src/verdantrock_leads/worker/sg_website.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
+| `ENRICH-PERMIT` | 网站访问许可与受控补全运行 | /leads/database | Windows / SG | 依权限或条件启用 / R17 只读正式主体核对可用 | 原 Owner 白名单、机器人协议、限额及本机隔离字段指纹；不得写业务库。 | local_only | [service.py](<../../src/verdantrock_leads/enrichment/service.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[website_retention.py](<../../src/verdantrock_leads/enrichment/website_retention.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `ENRICH-EXTRACT` | 行业证据与联系方式提取 | /leads/database | Windows / SG | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [contacts.py](<../../src/verdantrock_leads/enrichment/contacts.py>)、[offline_html.py](<../../src/verdantrock_leads/enrichment/offline_html.py>)、[http.py](<../../src/verdantrock_leads/enrichment/http.py>)、[service.py](<../../src/verdantrock_leads/enrichment/service.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[sg_website.py](<../../src/verdantrock_leads/worker/sg_website.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `ENRICH-FIELD-REVIEW` | 字段证据提议、复核与撤销 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | partial_historical_native | [review_api.py](<../../src/verdantrock_leads/enrichment/review_api.py>)、[field_routes.py](<../../src/verdantrock_leads/api/field_routes.py>)、[evidence.py](<../../src/verdantrock_leads/enrichment/evidence.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[WebsiteEnrichmentPanel.tsx](<../../desktop/src/api/WebsiteEnrichmentPanel.tsx>)、[dev_sg_website_review.py](<../../scripts/dev_sg_website_review.py>)、`GET /v1/experience/fields/{id}`、`GET /v1/experience/fields/{id}/operations/{operation_id}`、`POST /v1/experience/fields/{id}/proposals`、`POST /v1/experience/fields/{id}/{evidence_id}/decisions`、`POST /v1/experience/fields/{id}/actions/{action_id}/undo` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
 | `ENRICH-SALES-ROWS` | 独立销售可用字段投影与质量报告 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | not_verified | [service.py](<../../src/verdantrock_leads/enrichment/service.py>) | — | 2026-12-07（盘点） |
 
@@ -336,43 +341,43 @@
 
 #### 线索采集
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `ACRA-C-ISOLATED-REVIEW` | ACRA C 隔离候选接收与独立复核 | IMPLEMENTED | P1 | implemented / wired / wired | OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。 登记名称、获准产品提示与行业侧在分页前筛选。R11 真实候选筛选首段和尾页接口读回。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ACRA-C-ISOLATED-REVIEW` | ACRA C 隔离候选接收与独立复核 | IMPLEMENTED | P1 | 原签名的单国隔离候选与回执已在 Windows 读回。 | implemented / wired / wired | OSS-01.5.2.17 的首次回执保留次要 SSIC 拒绝。复测复用有效 RightsGrant，真实入库 3 条并确认 1 条原生 Owner 复核，重开后读回。覆盖限本次 ACRA C 定向执行及所验复核。 登记名称、获准产品提示与行业侧在分页前筛选。R11 真实候选筛选首段和尾页接口读回。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ACRA-C-ISOLATED-REVIEW` | 不可变候选回执、冷启动对账、复核和到期治理 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 真实 Owner 复核，当前不可变数据权利修订与设备绑定校验；请求预留、执行授权和 Windows 会话各自独立。 | partial_historical_native | [isolated_candidates.py](<../../src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py>)、[acra_candidates.py](<../../src/verdantrock_leads/api/acra_candidates.py>)、[observed_acra.py](<../../src/verdantrock_leads/worker/observed_acra.py>)、[dev_acra_c_review.py](<../../scripts/dev_acra_c_review.py>)、[content_screening.py](<../../src/verdantrock_leads/b2b_sources/acra/content_screening.py>)、[rights_revisions.py](<../../src/verdantrock_leads/b2b_sources/acra/rights_revisions.py>)、[acra_quota.py](<../../src/verdantrock_leads/worker/acra_quota.py>)、[dev_acra_c_rights.py](<../../scripts/dev_acra_c_rights.py>)、[observed_stores.py](<../../src/verdantrock_leads/b2b_sources/acra/observed_stores.py>)、[observed_live.py](<../../src/verdantrock_leads/worker/observed_live.py>)、`GET /v1/acra-candidates`、`GET /v1/acra-candidates/{id}`、`GET /v1/acra-candidates/{id}/review/{operation}`、`POST /v1/acra-candidates/retention/cleanup`、`POST /v1/acra-candidates/{id}/review` | [验收报告](<../acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
+| `ACRA-C-ISOLATED-REVIEW` | 不可变候选回执、冷启动对账、复核和到期治理 | /leads/database | Windows / SG | UNKNOWN / UNKNOWN | 真实 Owner 复核，当前不可变数据权利修订与设备绑定校验；请求预留、执行授权和 Windows 会话各自独立。 | partial_historical_native | [isolated_candidates.py](<../../src/verdantrock_leads/b2b_sources/acra/isolated_candidates.py>)、[acra_candidates.py](<../../src/verdantrock_leads/api/acra_candidates.py>)、[observed_acra.py](<../../src/verdantrock_leads/worker/observed_acra.py>)、[dev_acra_c_review.py](<../../scripts/dev_acra_c_review.py>)、[content_screening.py](<../../src/verdantrock_leads/b2b_sources/acra/content_screening.py>)、[rights_revisions.py](<../../src/verdantrock_leads/b2b_sources/acra/rights_revisions.py>)、[acra_quota.py](<../../src/verdantrock_leads/worker/acra_quota.py>)、[dev_acra_c_rights.py](<../../scripts/dev_acra_c_rights.py>)、[observed_stores.py](<../../src/verdantrock_leads/b2b_sources/acra/observed_stores.py>)、[observed_live.py](<../../src/verdantrock_leads/worker/observed_live.py>)、`GET /v1/acra-candidates`、`GET /v1/acra-candidates/{id}`、`GET /v1/acra-candidates/{id}/review/{operation}`、`POST /v1/acra-candidates/retention/cleanup`、`POST /v1/acra-candidates/{id}/review` | [验收报告](<../acceptance/oss/OSS-01.5.3-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 
 </details>
 
 #### 采集任务
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `COLLECT-MANUAL-TARGET` | 多国家一键采集与净新增有效目标 | PARTIAL | P1 | partial / wired / wired | D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。 |
-| `COLLECT-JOINT-SCHEDULE` | 多来源联合定时采集 | PLANNED | P1 | missing / missing / not_wired | 先合并各来源的有限期执行、停启和跨日恢复，再验收联合实跑。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `COLLECT-MANUAL-TARGET` | 多国家一键采集与净新增有效目标 | PARTIAL | P1 | 合法单来源已实际执行，联合真实采集尚待接通与验收. | partial / wired / wired | D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。 |
+| `COLLECT-JOINT-SCHEDULE` | 多来源联合定时采集 | PLANNED | P1 | — | missing / missing / not_wired | 先合并各来源的有限期执行、停启和跨日恢复，再验收联合实跑。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `COLLECT-MANUAL-TARGET` | 普通获授权员工选择国家/父子地区、行业/关键词/排除词、许可来源/优先级、去重质量、净新增目标及本次请求/费用上限，后台生成独立任务并复用原Worker执行。 | /leads/tasks；日志/配置/来源/设置打开同一面板 | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。 | partial_historical_native | [autonomy.py](<../../src/verdantrock_leads/worker/autonomy.py>)、[autonomy_contracts.py](<../../src/verdantrock_leads/worker/autonomy_contracts.py>)、[collection_control_routes.py](<../../src/verdantrock_leads/api/collection_control_routes.py>)、`GET /v1/collection-control/catalog`、`GET /v1/collection-control/tasks`、`GET /v1/collection-control/tasks/{id}`、`POST /v1/collection-control/tasks`、`POST /v1/collection-control/tasks/{id}/actions/{action}`、`GET /v1/collection-control/operations/{key}` | [验收报告](<../acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d25/windows-e2e.json>) | 2026-12-07（盘点） |
+| `COLLECT-MANUAL-TARGET` | 普通获授权员工选择国家/父子地区、行业/关键词/排除词、许可来源/优先级、去重质量、净新增目标及本次请求/费用上限，后台生成独立任务并复用原Worker执行。 | /leads/tasks；日志/配置/来源/设置打开同一面板 | Windows / SG | UNKNOWN / UNKNOWN | 仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。 | partial_historical_native | [autonomy.py](<../../src/verdantrock_leads/worker/autonomy.py>)、[autonomy_contracts.py](<../../src/verdantrock_leads/worker/autonomy_contracts.py>)、[collection_control_routes.py](<../../src/verdantrock_leads/api/collection_control_routes.py>)、`GET /v1/collection-control/catalog`、`GET /v1/collection-control/tasks`、`GET /v1/collection-control/tasks/{id}`、`POST /v1/collection-control/tasks`、`POST /v1/collection-control/tasks/{id}/actions/{action}`、`GET /v1/collection-control/operations/{key}` | [验收报告](<../acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d25/windows-e2e.json>) | 2026-12-07 |
 | `COLLECT-JOINT-SCHEDULE` | 在同一宿主按多时段驱动具备权利的多个来源，保留每来源预算、故障和重启回执。 | — | Windows / SG | 当前停用 / UNKNOWN | 原 Owner、有效来源及用途授权。保持生产与开发边界。 | not_verified | — | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>) | 2026-12-07 |
 
 </details>
 
 #### 采集执行
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `WORKER-TEST-INGRESS` | 离线测试批次持久化与原回执 | IMPLEMENTED | P1 | implemented / wired / wired | 真实Provider DTO及业务候选入库、跨来源法人证据未完成；异常提交恢复有后端证据，未把它标成全矩阵原生测试。 |
-| `WORKER-RETAINED-INGRESS` | 历史真实ACRA受控重放与业务候选入库 | IMPLEMENTED | P1 | implemented / wired / wired | 仅证明2条历史真实资料离线重放，7条适配经测试；无新来源采集、新版本正向或生产入库验收。Overture旧权利映射未完成。 D9：同一D8引擎在唯一新D9工作区真实历史ACRA两候选事务、原回执/重启通过，地图Worker未获准入，非新采集。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 D16新投影协议复用原入库；synthetic Worker及原回执恢复已测，当前审批撤权与目标提交串行验证完成。真实新来源/生产权限未提升，未重测无关retained业务。 长期要求：净新增只计真实允许且成功提交的有效候选；重复/旧记录/更新/未知/synthetic不计目标完成，不扩Sales或CRM资格。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 |
-| `OVERTURE-FINITE-CAMPAIGN` | Overture 有限期行组批量运行 | PARTIAL | P1 | implemented / partial / partial | R17 原生集中签发后自动完成四组并触发真实等待额度。余三组、下一 UTC 日续接及整机恢复仍待实测。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `WORKER-TEST-INGRESS` | 离线测试批次持久化与原回执 | IMPLEMENTED | P1 | — | implemented / wired / wired | 真实Provider DTO及业务候选入库、跨来源法人证据未完成；异常提交恢复有后端证据，未把它标成全矩阵原生测试。 |
+| `WORKER-RETAINED-INGRESS` | 历史真实ACRA受控重放与业务候选入库 | IMPLEMENTED | P1 | — | implemented / wired / wired | 仅证明2条历史真实资料离线重放，7条适配经测试；无新来源采集、新版本正向或生产入库验收。Overture旧权利映射未完成。 D9：同一D8引擎在唯一新D9工作区真实历史ACRA两候选事务、原回执/重启通过，地图Worker未获准入，非新采集。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 D16新投影协议复用原入库；synthetic Worker及原回执恢复已测，当前审批撤权与目标提交串行验证完成。真实新来源/生产权限未提升，未重测无关retained业务。 长期要求：净新增只计真实允许且成功提交的有效候选；重复/旧记录/更新/未知/synthetic不计目标完成，不扩Sales或CRM资格。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 |
+| `OVERTURE-FINITE-CAMPAIGN` | Overture 有限期行组批量运行 | PARTIAL | P1 | 同一签名计划跨 UTC 日完成余三组，203 次全部累计完成。整机恢复尚待实机验证。 | implemented / partial / partial | 原有限期计划已在 203 次请求内完成，跨日执行和合法零命中回执可核验。仍待整机恢复及地图与企业跨来源关系实测。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -381,17 +386,17 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `WORKER-TEST-INGRESS` | 固定合成OSM/Overture写入现有隔离数据库专用测试表；不代表真实来源业务入库。 | /leads/logs | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 宿主显式创建测试schema及限期测试RightsGrant；经现有审批/Worker权威；OSM字段不出ODbL分区，几何读取关闭；CRM/CSV/B2B denied。 | partial_historical_native | [test_ingress.py](<../../src/verdantrock_leads/lead_collection/test_ingress.py>)、[compiled_provider.py](<../../src/verdantrock_leads/worker/compiled_provider.py>)、[service.py](<../../src/verdantrock_leads/worker/service.py>)、`POST /v1/worker/plans/{id}/trigger`、`GET /v1/experience/compile-runs/{identity}`、`GET /v1/leads`、`GET /v1/leads/{id}` | [验收报告](<../acceptance/d-series/D7_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d7/e2e.json>) | 2026-12-07（盘点） |
 | `WORKER-RETAINED-INGRESS` | 原始真实DTO/原RightsGrant经当前ceiling复核，既有审批Worker提交原M1隔离业务候选库；不是synthetic_test或新采集。 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 仅新空隔离工作区、真实保留资料与原grant双校验、RBAC/SG/独立审批/零外部请求；名称以外字段受限；Sales pending。 D16专用host-only投影seal要求新的独立当前业务审批、If-Match、当前字段权利/角色/代码/配置、保留期；真实GET和Worker另需独立批准，未安装新批准。 | partial_historical_native | [retained_acra.py](<../../src/verdantrock_leads/lead_collection/retained_acra.py>)、[business_ingress.py](<../../src/verdantrock_leads/lead_collection/business_ingress.py>)、[retained_provider.py](<../../src/verdantrock_leads/worker/retained_provider.py>)、[publication.py](<../../src/verdantrock_leads/management/publication.py>)、`GET /v1/experience/retained-source`、`POST /v1/publications`、`POST /v1/worker/plans/{id}/trigger`、`GET /v1/experience/compile-runs/{identity}`、`GET /v1/leads`、`GET /v1/leads/{id}` | [验收报告](<../acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-05_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d16/integrity.json>) | 2026-12-07（盘点） |
-| `OVERTURE-FINITE-CAMPAIGN` | 同一资产按有限期授权处理剩余行组，复用 Worker 和 UTC 账本，支持等待额度、撤销及未知请求隔离。 | /settings/leads | Windows / SG | 当前启用 / R17 正常模式，有限期 Owner 签发 | 原 Owner 集中原生批准。授权绑定资产、页脚、行组、额度、目的及到期。原 UNKNOWN 不重放。 | partial_historical_native | [dev_sg_overture_batch.py](<../../scripts/dev_sg_overture_batch.py>)、[overture_batch.py](<../../src/verdantrock_leads/worker/overture_batch.py>)、[overture_range.py](<../../src/verdantrock_leads/worker/overture_range.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `OVERTURE-FINITE-CAMPAIGN` | 同一资产按有限期授权处理剩余行组，复用 Worker 和 UTC 账本，支持等待额度、撤销及未知请求隔离。 | /settings/leads | Windows / SG | 依权限或条件启用 / R17 持久回执，原计划已结束 | 原 Owner 集中原生批准。授权绑定资产、页脚、行组、额度、目的及到期。原 UNKNOWN 不重放。 | partial_historical_native | [dev_sg_overture_batch.py](<../../scripts/dev_sg_overture_batch.py>)、[overture_batch.py](<../../src/verdantrock_leads/worker/overture_batch.py>)、[overture_range.py](<../../src/verdantrock_leads/worker/overture_range.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 
 </details>
 
 #### 真实来源接入
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `SOURCE-SG-OSM-TRIAL` | 新加坡OSM首次真实试运行持久回执 | IMPLEMENTED | P1 | implemented / wired / wired | D11故障回执UI、刷新与EXE/API重启已实测；未知网络阶段不能恢复，新SG样本/真实Worker事务仍未通过。 |
-| `WORKER-OSM-PACKAGE` | 受许可OSM包与既有Worker的ODbL事务 | PARTIAL | P1 | implemented / partial / partial | 原 Owner 批量接收真实 PBF 投影，新增 2 条 ODbL 场所，独立库累计 2 份接收回执。联合 Worker 的 OSM 执行仍待验收。 |
-| `SOURCE-SG-OSM-CAPTURE` | 负责人一次性新加坡OSM有界捕获 | BLOCKED | P1 | implemented / blocked / blocked | D10真实尝试超时，根因阶段未知；D11阶段日志仅本地mock通过，未执行新的真实请求。失败回执已在独立TRIAL功能接线，不代表获取/入库成功。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SOURCE-SG-OSM-TRIAL` | 新加坡OSM首次真实试运行持久回执 | IMPLEMENTED | P1 | — | implemented / wired / wired | D11故障回执UI、刷新与EXE/API重启已实测；未知网络阶段不能恢复，新SG样本/真实Worker事务仍未通过。 |
+| `WORKER-OSM-PACKAGE` | 受许可OSM包与既有Worker的ODbL事务 | PARTIAL | P1 | 原 Owner 的真实 PBF 已接收并形成隔离回执。地图投影可读回 3 个地点。 | implemented / partial / partial | 原 Owner 批量接收真实 PBF 投影，新增 2 条 ODbL 场所，独立库累计 2 份接收回执。联合 Worker 的 OSM 执行仍待验收。 |
+| `SOURCE-SG-OSM-CAPTURE` | 负责人一次性新加坡OSM有界捕获 | BLOCKED | P1 | 现行 PBF 可用。旧单次端点的故障记录作为时期证据保留。 | implemented / blocked / blocked | 旧单次端点链的历史超时继续保留。当前新加坡实际 OSM 场所来自已获准 PBF 受控接收路径，见 WORKER-OSM-PACKAGE。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -399,17 +404,17 @@
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `SOURCE-SG-OSM-TRIAL` | 读取固定历史提案与已消耗超时记录；1次/35秒/未知响应/无包无Worker入库，不提供重试。 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | SG+tasks_read，401/403/篡改缺失503；固定原生枚举。D10授权已消耗，状态读取不授予执行/新许可。 | historical_native | [osm_package.py](<../../src/verdantrock_leads/lead_collection/osm_package.py>)、[experience_routes.py](<../../src/verdantrock_leads/api/experience_routes.py>)、[trial_status.py](<../../src/verdantrock_leads/lead_collection/trial_status.py>)、`GET /v1/experience/osm-trial` | [验收报告](<../acceptance/d-series/D11_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d11/e2e.json>) | 2026-12-07（盘点） |
-| `WORKER-OSM-PACKAGE` | 哈希/字段/国家/版本绑定的独立ODbL批次提交、原回执、审计与不可变许可历史；合成目标与业务目标隔离。 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 固定本地包和新隔离ODbL目标；RBAC/双人审批/If-Match/幂等/预算/未知回执；当前无真实源grant与输入，不开放Sales/CRM。 | backend_tests_only | [osm_ingress.py](<../../src/verdantrock_leads/lead_collection/osm_ingress.py>)、[osm_package_provider.py](<../../src/verdantrock_leads/worker/osm_package_provider.py>)、[publication.py](<../../src/verdantrock_leads/management/publication.py>)、[osm_pbf.py](<../../src/verdantrock_leads/lead_collection/osm_pbf.py>)、`POST /v1/publications`、`GET /v1/experience/compile-runs/{identity}`、`GET /v1/leads` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/coverage-expansion.json>) | 2026-12-07（盘点） |
-| `SOURCE-SG-OSM-CAPTURE` | 固定端点/查询、持久消费fence、硬35秒进程截止、字段投影；仅负责人明确单次授权。 D11增加仅固定阶段与时间的未来诊断，不补造过去日志。 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本次一次性授权已消耗，拒绝再发；仅隔离ODbL。无正式身份/Sales/CRM/导出/生产权限。 | backend_tests_only | [d10_trial_once.py](<../../scripts/d10_trial_once.py>) | [验收报告](<../acceptance/d-series/D11_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d11/targeted-final.txt>) | 2026-12-07（盘点） |
+| `WORKER-OSM-PACKAGE` | 哈希/字段/国家/版本绑定的独立ODbL批次提交、原回执、审计与不可变许可历史；合成目标与业务目标隔离。 | /leads/tasks | Windows / SG | UNKNOWN / UNKNOWN | 固定本地包和新隔离ODbL目标；RBAC/双人审批/If-Match/幂等/预算/未知回执；当前无真实源grant与输入，不开放Sales/CRM。 | backend_tests_only | [osm_ingress.py](<../../src/verdantrock_leads/lead_collection/osm_ingress.py>)、[osm_package_provider.py](<../../src/verdantrock_leads/worker/osm_package_provider.py>)、[publication.py](<../../src/verdantrock_leads/management/publication.py>)、[osm_pbf.py](<../../src/verdantrock_leads/lead_collection/osm_pbf.py>)、`POST /v1/publications`、`GET /v1/experience/compile-runs/{identity}`、`GET /v1/leads` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `SOURCE-SG-OSM-CAPTURE` | 固定端点/查询、持久消费fence、硬35秒进程截止、字段投影；仅负责人明确单次授权。 D11增加仅固定阶段与时间的未来诊断，不补造过去日志。 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本次一次性授权已消耗，拒绝再发；仅隔离ODbL。无正式身份/Sales/CRM/导出/生产权限。 | backend_tests_only | [d10_trial_once.py](<../../scripts/d10_trial_once.py>) | [验收报告](<../acceptance/d-series/D11_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d11/targeted-final.txt>) | 2026-12-07 |
 
 </details>
 
 #### 真实来源接收
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `SOURCE-ACRA-RECEPTION` | ACRA封存观察接收与原Worker衔接 | IMPLEMENTED | P1 | implemented / wired / wired | D16专用投影seal/独立当前审批/原事务回执/Worker及查询接口已通过synthetic技术验证，新增拒绝审计、代码/配置漂移与撤权串行保护。原capture_authority不变。尚无新真实投影或业务seal/commit，未取得D16原生新数据证据；原D12/D13native断言仅保留原历史synthetic范围。D14-PENDING-PROJECTION-SEAL父项待外部批准，技术子项已实现。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 |
-| `SOURCE-ACRA-CSV` | 官方ACRA CSV流式接收与独立来源证据 | IMPLEMENTED | P1 | implemented / wired / wired | D20：指定新real_official_csv回执revision0、45802100字节及已登记SHA匹配；原Key完成回执和审计43核验，实际3条有效来源观察通过现有规则。投影内重复/冲突0，但2个UEN已在正式历史7条内，仅1个未见于本轮历史范围，不能称3家净新增。离线独立审核草稿绑定当前subject/双摘要/代码/配置及真实明细；服务器申请/批准0、seal0、Worker业务提交0。现有隔离目标空且尚无BusinessIngress元数据，原D18仍离线Registry，真实批准后才受控装配。D20没有新的原生业务读回，D19历史只读范围保留；生产未授权。 D21保留旧Subject和D20草稿，转Single Owner制度提议待确认。新CSV工厂只做synthetic原元数据/authority装配和重开，真实源拒绝。真实目标未初始化，新治理尚无实际身份/决定及UI，不能记为技术全就绪或真实闭环通过。 D22：确认制度后实现真实Owner登记/政策/分动作决定和原Worker闭合扩展，保留旧Subject/草稿及synthetic分类；实际身份/政策/批准尚未执行，真实seal/commit/原生新增回读仍0。 D24：DEV_LOCAL许可与工作区能力分离，真实接收关闭。真实采集、生产权限及D25故障复验不在本轮。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SOURCE-ACRA-RECEPTION` | ACRA封存观察接收与原Worker衔接 | IMPLEMENTED | P1 | — | implemented / wired / wired | D16专用投影seal/独立当前审批/原事务回执/Worker及查询接口已通过synthetic技术验证，新增拒绝审计、代码/配置漂移与撤权串行保护。原capture_authority不变。尚无新真实投影或业务seal/commit，未取得D16原生新数据证据；原D12/D13native断言仅保留原历史synthetic范围。D14-PENDING-PROJECTION-SEAL父项待外部批准，技术子项已实现。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 |
+| `SOURCE-ACRA-CSV` | 官方ACRA CSV流式接收与独立来源证据 | IMPLEMENTED | P1 | — | implemented / wired / wired | D20：指定新real_official_csv回执revision0、45802100字节及已登记SHA匹配；原Key完成回执和审计43核验，实际3条有效来源观察通过现有规则。投影内重复/冲突0，但2个UEN已在正式历史7条内，仅1个未见于本轮历史范围，不能称3家净新增。离线独立审核草稿绑定当前subject/双摘要/代码/配置及真实明细；服务器申请/批准0、seal0、Worker业务提交0。现有隔离目标空且尚无BusinessIngress元数据，原D18仍离线Registry，真实批准后才受控装配。D20没有新的原生业务读回，D19历史只读范围保留；生产未授权。 D21保留旧Subject和D20草稿，转Single Owner制度提议待确认。新CSV工厂只做synthetic原元数据/authority装配和重开，真实源拒绝。真实目标未初始化，新治理尚无实际身份/决定及UI，不能记为技术全就绪或真实闭环通过。 D22：确认制度后实现真实Owner登记/政策/分动作决定和原Worker闭合扩展，保留旧Subject/草稿及synthetic分类；实际身份/政策/批准尚未执行，真实seal/commit/原生新增回读仍0。 D24：DEV_LOCAL许可与工作区能力分离，真实接收关闭。真实采集、生产权限及D25故障复验不在本轮。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -423,9 +428,9 @@
 
 #### 真实来源获取
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `SOURCE-ACRA-DATASTORE-CAPTURE` | ACRA Datastore单次执行宿主与待审结果 | PARTIAL | P1 | implemented / partial / partial | D14单GET实际HTTP200/2527bytes/7records但schema失败、具体条件未知。D15离线兼容及诊断修复；D16只读核验原D15申请/URL/捕获代码SHA不变。本轮0新GET，未登记owner/network批准、窗口或意图，can_execute=false。D16专用seal技术不授予捕获或Worker权限；没有新原生验证。 长期要求不改变D16精确单GET试运行、独立Windows联网及处理门禁，不将未来日常模式追溯用于当前申请。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 P 精确核验已实际提交一条隔离登记观察，前置响应指纹、脱敏结构及账本已验证。规模化批次与业务去向独立验收。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SOURCE-ACRA-DATASTORE-CAPTURE` | ACRA Datastore单次执行宿主与待审结果 | PARTIAL | P1 | — | implemented / partial / partial | D14单GET实际HTTP200/2527bytes/7records但schema失败、具体条件未知。D15离线兼容及诊断修复；D16只读核验原D15申请/URL/捕获代码SHA不变。本轮0新GET，未登记owner/network批准、窗口或意图，can_execute=false。D16专用seal技术不授予捕获或Worker权限；没有新原生验证。 长期要求不改变D16精确单GET试运行、独立Windows联网及处理门禁，不将未来日常模式追溯用于当前申请。 D17本轮只读预检与D16代码/原申请绑定一致；原宿主拒绝owner_approval_required。无新owner/network批准、窗口/意图/GET/真实投影/封存/Worker或Windows新数据证据，原业务/生产状态不升级。 本轮新增独立CSV协议，详见SOURCE-ACRA-CSV；D14具体失败仍未证实。fields[].type非业务描述兼容已修复；旧D15处理绑定因当前代码变化应拒绝，不更新历史批准。真实封存/提交仍0。 D26.5 已整理候选准入资料及零额度禁用项，真实权限尚未批准。 P 精确核验已实际提交一条隔离登记观察，前置响应指纹、脱敏结构及账本已验证。规模化批次与业务去向独立验收。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -438,19 +443,19 @@
 
 #### lead-collection
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `LEAD-FUSION` | 地图、登记及官网融合 | PARTIAL | P1 | partial / partial / partial | 已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。 |
-| `LEAD-FORMAL-ADMISSION` | 正式销售线索准入 | PARTIAL | P1 | partial / partial / partial | 已验收一个真实主体的人工准入与原 CRM 关联。自动准入和合法业务字段导出待完成。跟进另见 LEAD-FOLLOWUP。 |
-| `LEAD-FOLLOWUP` | 正式线索结构化跟进 | IMPLEMENTED | P1 | implemented / wired / wired | 原生表单已取得真实读取。隔离应用验证了跟进写入、非空分页及操作回执；真实原生写入与导出待验。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `LEAD-FUSION` | 地图、登记及官网融合 | PARTIAL | P1 | 原已验收 1,696 家评分和原关系，后续获准地点已读回。第三方商业补全仍待实测。 | partial / partial / partial | 已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。 |
+| `LEAD-FORMAL-ADMISSION` | 正式销售线索准入 | PARTIAL | P1 | 既有真实正式线索读回为 1 条。新增规则批量路径使用明确的 Owner 操作，待真实样本。 | partial / partial / partial | 一个原真实准入继续有效，新规则批次须 Owner 确认，已通过隔离接线测试。真实合资格新增样本、无人值守规则与合法字段导出待验。 |
+| `LEAD-FOLLOWUP` | 正式线索结构化跟进 | IMPLEMENTED | P1 | R17 已部署并读取原生表单，写入及非空分页基于隔离样本。 | implemented / wired / wired | 原生表单已取得真实读取。隔离应用验证了跟进写入、非空分页及操作回执；真实原生写入与导出待验。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `LEAD-FUSION` | 当前许可范围内复用稳定企业身份、经营场所、证据及双评分。 | /leads/map | Windows / SG | 依权限或条件启用 / R16 读回 SG 企业关系及历史评分 | 原 Owner 及适用字段、来源、目的和存储边界；业务写入另行核验。 | partial_historical_native | [fusion_routes.py](<../../src/verdantrock_leads/api/fusion_routes.py>)、[fusion.py](<../../src/verdantrock_leads/enrichment/fusion.py>)、[fusion_authority.py](<../../src/verdantrock_leads/enrichment/fusion_authority.py>)、[fusion.py](<../../src/verdantrock_leads/lead_collection/fusion.py>)、[fusion_scoring.py](<../../src/verdantrock_leads/lead_collection/fusion_scoring.py>)、[scoring_settings.py](<../../src/verdantrock_leads/lead_collection/scoring_settings.py>)、[WebsiteEnrichmentPanel.tsx](<../../desktop/src/api/WebsiteEnrichmentPanel.tsx>)、`GET /v1/lead-fusion`、`GET /v1/lead-fusion/{id}`、`GET /v1/lead-fusion/scoring`、`GET /v1/lead-fusion/scoring/operations/{id}`、`POST /v1/lead-fusion/scoring`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}/operations/{id}`、`POST /v1/lead-fusion/relationships/{candidate_id}/{place_id}`、`GET /v1/lead-fusion/scoring/recompute/{id}`、`GET /v1/lead-fusion/{id}/score-history`、`POST /v1/lead-fusion/scoring/recompute` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
-| `LEAD-FORMAL-ADMISSION` | 分别检查正式线索和客户库去向，采用同企业身份及可重查的准入回执。 | /leads/database?scope=formal | Windows / SG | 依权限或条件启用 / R16 读回正式线索，已验收原样本的人工准入 | 原 Owner 及适用字段、来源、目的和存储边界；业务写入另行核验。 | partial_historical_native | [formal_lead_routes.py](<../../src/verdantrock_leads/api/formal_lead_routes.py>)、[formal_leads.py](<../../src/verdantrock_leads/lead_collection/formal_leads.py>)、[dev_formal_lead_rights.py](<../../scripts/dev_formal_lead_rights.py>)、`GET /v1/formal-leads`、`GET /v1/formal-leads/{id}`、`GET /v1/formal-leads/{enterprise_id}/admission`、`GET /v1/formal-leads/operations/{operation_id}`、`POST /v1/formal-leads/{enterprise_id}/admit`、`GET /v1/formal-leads/destinations` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `LEAD-FUSION` | 当前许可范围内复用稳定企业身份、经营场所、证据及双评分。 | /leads/map | Windows / SG | 依权限或条件启用 / R16 读回 SG 企业关系及历史评分 | 原 Owner 及适用字段、来源、目的和存储边界；业务写入另行核验。 | partial_historical_native | [fusion_routes.py](<../../src/verdantrock_leads/api/fusion_routes.py>)、[fusion.py](<../../src/verdantrock_leads/enrichment/fusion.py>)、[fusion_authority.py](<../../src/verdantrock_leads/enrichment/fusion_authority.py>)、[fusion.py](<../../src/verdantrock_leads/lead_collection/fusion.py>)、[fusion_scoring.py](<../../src/verdantrock_leads/lead_collection/fusion_scoring.py>)、[scoring_settings.py](<../../src/verdantrock_leads/lead_collection/scoring_settings.py>)、[WebsiteEnrichmentPanel.tsx](<../../desktop/src/api/WebsiteEnrichmentPanel.tsx>)、[website_retention.py](<../../src/verdantrock_leads/enrichment/website_retention.py>)、`GET /v1/lead-fusion`、`GET /v1/lead-fusion/{id}`、`GET /v1/lead-fusion/scoring`、`GET /v1/lead-fusion/scoring/operations/{id}`、`POST /v1/lead-fusion/scoring`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}`、`GET /v1/lead-fusion/relationships/{candidate_id}/{place_id}/operations/{id}`、`POST /v1/lead-fusion/relationships/{candidate_id}/{place_id}`、`GET /v1/lead-fusion/scoring/recompute/{id}`、`GET /v1/lead-fusion/{id}/score-history`、`POST /v1/lead-fusion/scoring/recompute` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `LEAD-FORMAL-ADMISSION` | 分别检查正式线索和客户库去向，采用同企业身份及可重查的准入回执。 | /leads/database?scope=formal | Windows / SG | 依权限或条件启用 / R16 读回正式线索，已验收原样本的人工准入 | 原 Owner 及适用字段、来源、目的和存储边界；业务写入另行核验。 | partial_historical_native | [formal_lead_routes.py](<../../src/verdantrock_leads/api/formal_lead_routes.py>)、[formal_leads.py](<../../src/verdantrock_leads/lead_collection/formal_leads.py>)、[dev_formal_lead_rights.py](<../../scripts/dev_formal_lead_rights.py>)、`GET /v1/formal-leads`、`GET /v1/formal-leads/{id}`、`GET /v1/formal-leads/{enterprise_id}/admission`、`GET /v1/formal-leads/operations/{operation_id}`、`POST /v1/formal-leads/{enterprise_id}/admit`、`GET /v1/formal-leads/destinations`、`GET /v1/formal-leads/batch-admission`、`GET /v1/formal-leads/batch-admission/operations/{operation_id}`、`POST /v1/formal-leads/batch-admission` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `LEAD-FOLLOWUP` | 独立跟进历史、阶段、优先级、结果、日期和操作回执。 | /leads/database?scope=formal | Windows / SG | 依权限或条件启用 / R17 已部署。跟进写入仅隔离验收。 | 原 Owner、有效来源及用途授权。保持生产与开发边界。 | partial_historical_native | [formal_lead_routes.py](<../../src/verdantrock_leads/api/formal_lead_routes.py>)、[formal_leads.py](<../../src/verdantrock_leads/lead_collection/formal_leads.py>)、`GET /v1/formal-leads/followup-operations/{operation_id}`、`GET /v1/formal-leads/{id}/followups`、`POST /v1/formal-leads/{id}/followups` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 
 </details>
@@ -459,16 +464,16 @@
 
 #### 客户管理
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `CRM-CUSTOMER` | 客户主档、联系人、负责人及可靠标识去重 | PARTIAL | P2 | implemented / wired / wired | 已验收隔离客户主档。批量导入分配、主要联系标记和产品需求未完整接线。 |
-| `CRM-FOLLOW` | 追加客户跟进、待办批次与附件缺口 | PARTIAL | P2 | partial / partial / partial | 附件未接线；全量待办、跟进修改/删除未实现（追加新记录留痕）。共享员工选择不授予分配他人权限。 通用分页回退使用固定步长，大字节行短页可能重叠，未取得大规模原生分页证据（DI-039）。 |
-| `CRM-OPPS` | 商机创建编辑、阶段推进与关闭理由 | PARTIAL | P2 | implemented / wired / wired | 已验收隔离商机创建及关闭。报价明细、样品试验、附件及外部同步尚缺。 |
-| `CRM-ANALYSIS` | 真实客户/跟进/商机统计与时间分析缺口 | PARTIAL | P2 | partial / partial / partial | 自定义时间范围、本月新增、全量待办、趋势、产品需求及实际收入未接线；未推算汇率、转化率或未查询国家为零。 |
-| `CRM-EXPORT` | CRM受控CSV生成、历史与原生保存 | PARTIAL | P2 | implemented / partial / partial | 生成与重查已有原生证据；本轮CRM原生保存对话框/实际目标文件的独立验证未完成，不能声称原生保存通过。E-teams/企业微信同步未接线。 D4已实际生成/读取下载审计并出现保存对话框，但Computer Use新应用授权请求超时，CSV保存/取消及本机hash内容仍未取得完整证据；DI-037未关闭。 |
-| `CRM-LEAD-LINK` | 来源准入预览、双向客户关联与解除 | PARTIAL | P2 | implemented / wired / wired | 原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。 |
-| `CRM-HISTORY` | 客户、商机及导出的版本历史与审计 | IMPLEMENTED | P2 | implemented / wired / wired | 客户历史已有独立原生检查；商机/导出历史API与UI接线经过源码核对及后端测试，未获得每个独立历史页原生断言；默认首批50条，未接历史分页UI。 原生export_created_real只证明生成并重查列表，不代表曾打开独立导出历史页。 |
-| `CRM-RECEIPT` | CRM幂等写入、版本冲突与未知回执锁定 | IMPLEMENTED | P2 | implemented / wired / wired | D2/D3原生证据只覆盖原实现；D4跨WebView/退出窗口持久恢复与迁移冲突仅针对性测试，尚未取得本轮原生证据。本机CSV保存状态是独立原生内存回执，保存完整性仍见CRM-EXPORT限制；不以CRM业务回执推导本机文件已保存。 D4新增durable localStorage标记迁移/跨窗口存储/冲突与失败阻断共用针对性测试通过；没有把系统logout原生恢复证据移作本域所有动作的跨native进程证明。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `CRM-CUSTOMER` | 客户主档、联系人、负责人及可靠标识去重 | PARTIAL | P2 | — | implemented / wired / wired | 已验收隔离客户主档。批量导入分配、主要联系标记和产品需求未完整接线。 |
+| `CRM-FOLLOW` | 追加客户跟进、待办批次与附件缺口 | PARTIAL | P2 | — | partial / partial / partial | 附件未接线；全量待办、跟进修改/删除未实现（追加新记录留痕）。共享员工选择不授予分配他人权限。 通用分页回退使用固定步长，大字节行短页可能重叠，未取得大规模原生分页证据（DI-039）。 |
+| `CRM-OPPS` | 商机创建编辑、阶段推进与关闭理由 | PARTIAL | P2 | — | implemented / wired / wired | 已验收隔离商机创建及关闭。报价明细、样品试验、附件及外部同步尚缺。 |
+| `CRM-ANALYSIS` | 真实客户/跟进/商机统计与时间分析缺口 | PARTIAL | P2 | — | partial / partial / partial | 自定义时间范围、本月新增、全量待办、趋势、产品需求及实际收入未接线；未推算汇率、转化率或未查询国家为零。 |
+| `CRM-EXPORT` | CRM受控CSV生成、历史与原生保存 | PARTIAL | P2 | — | implemented / partial / partial | 生成与重查已有原生证据；本轮CRM原生保存对话框/实际目标文件的独立验证未完成，不能声称原生保存通过。E-teams/企业微信同步未接线。 D4已实际生成/读取下载审计并出现保存对话框，但Computer Use新应用授权请求超时，CSV保存/取消及本机hash内容仍未取得完整证据；DI-037未关闭。 |
+| `CRM-LEAD-LINK` | 来源准入预览、双向客户关联与解除 | PARTIAL | P2 | 实际存在原 1 条正式线索与 1 个客户的已验证关联。解除已通过隔离回归。 | implemented / wired / wired | 原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。 |
+| `CRM-HISTORY` | 客户、商机及导出的版本历史与审计 | IMPLEMENTED | P2 | — | implemented / wired / wired | 客户历史已有独立原生检查；商机/导出历史API与UI接线经过源码核对及后端测试，未获得每个独立历史页原生断言；默认首批50条，未接历史分页UI。 原生export_created_real只证明生成并重查列表，不代表曾打开独立导出历史页。 |
+| `CRM-RECEIPT` | CRM幂等写入、版本冲突与未知回执锁定 | IMPLEMENTED | P2 | — | implemented / wired / wired | D2/D3原生证据只覆盖原实现；D4跨WebView/退出窗口持久恢复与迁移冲突仅针对性测试，尚未取得本轮原生证据。本机CSV保存状态是独立原生内存回执，保存完整性仍见CRM-EXPORT限制；不以CRM业务回执推导本机文件已保存。 D4新增durable localStorage标记迁移/跨窗口存储/冲突与失败阻断共用针对性测试通过；没有把系统logout原生恢复证据移作本域所有动作的跨native进程证明。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -490,17 +495,17 @@
 
 #### 材料研发
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `MATERIAL-PRODUCT` | 产品、项目、版本及阶段 | IMPLEMENTED | P2 | implemented / wired / wired | 产品/项目核心已接；产品编辑/项目创建原生验证，项目编辑各分支未独立取证。评论/通知没有真实实现，不从演示推断成功。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-EXPERIMENT` | 试验记录、模板、计算与判定 | PARTIAL | P2 | partial / partial / partial | 创建模板/配方/试验原生验证；各类编辑、比较拒绝有后端证据但并非全部独立原生实测。自动计算、单位换算和科学判定未实现。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-EXPERIMENT-EXPORT` | 试验PDF与批量导出 | BLOCKED | P2 | missing / blocked / blocked | 试验PDF、批量报告导出无正式服务，真实工作区按钮明确未接线；原模板演示单独保留，无模拟业务成功。 |
-| `MATERIAL-FILES` | 文件上传、下载、预览与全文搜索 | PARTIAL | P2 | partial / partial / partial | PDF原生上传/保存/取消/独立hash通过；PDF/Office仅元数据预览，PNG/JPEG≤1MiB有界图片预览已实现但未独立原生取证。全文搜索、旧DOC/XLS、复杂解析延期。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-FILE-MANAGE` | 文件版本、复制、移动、改名、删除与新目录 | PARTIAL | P2 | partial / partial / partial | 文件夹创建、文件改名/新版本/历史保存原生通过；文件夹编辑/目录移动各分支未独立原生取证。复制/归档/删除/回滚禁用，跨范围移动拒绝，原用户文件不覆盖。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-PLAN` | 研发计划、依赖、排期与提醒 | PARTIAL | P2 | partial / partial / partial | 带任务的计划创建及四种视图原生通过；各进度/任务编辑、月周切换未逐个独立原生验证。依赖自动排程、拖拽和通知未接线。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-RESULTS` | 研发成果、版本与审核回滚 | PARTIAL | P2 | partial / partial / partial | 创建与试验/文件关联原生通过；成果编辑/比较拒绝和附件版本不漂移有后端测试，未逐个独立原生验证。审核/正式发布/回滚/打包导出未接线。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-SUMMARY` | 研发指标、项目进度与动态 | PARTIAL | P2 | partial / partial / partial | 实际统计与9类查询一致；未实现时间趋势、预测、正式业务绩效、待审批提醒或完整审计动态流。未知不填演示数字。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
-| `MATERIAL-RECEIPT` | 研发写入回执、去重与审计恢复 | IMPLEMENTED | P2 | implemented / wired / wired | D2/D3原生证据只覆盖原实现；D4跨WebView/退出窗口持久恢复与迁移冲突仅针对性测试，尚未取得本轮原生证据。完整进程崩溃/断电恢复和开发身份到期后原库继续入口未全覆盖；不扩大为生产可用。 D4新增durable localStorage标记迁移/跨窗口存储/冲突与失败阻断共用针对性测试通过；没有把系统logout原生恢复证据移作本域所有动作的跨native进程证明。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MATERIAL-PRODUCT` | 产品、项目、版本及阶段 | IMPLEMENTED | P2 | — | implemented / wired / wired | 产品/项目核心已接；产品编辑/项目创建原生验证，项目编辑各分支未独立取证。评论/通知没有真实实现，不从演示推断成功。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-EXPERIMENT` | 试验记录、模板、计算与判定 | PARTIAL | P2 | — | partial / partial / partial | 创建模板/配方/试验原生验证；各类编辑、比较拒绝有后端证据但并非全部独立原生实测。自动计算、单位换算和科学判定未实现。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-EXPERIMENT-EXPORT` | 试验PDF与批量导出 | BLOCKED | P2 | — | missing / blocked / blocked | 试验PDF、批量报告导出无正式服务，真实工作区按钮明确未接线；原模板演示单独保留，无模拟业务成功。 |
+| `MATERIAL-FILES` | 文件上传、下载、预览与全文搜索 | PARTIAL | P2 | — | partial / partial / partial | PDF原生上传/保存/取消/独立hash通过；PDF/Office仅元数据预览，PNG/JPEG≤1MiB有界图片预览已实现但未独立原生取证。全文搜索、旧DOC/XLS、复杂解析延期。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-FILE-MANAGE` | 文件版本、复制、移动、改名、删除与新目录 | PARTIAL | P2 | — | partial / partial / partial | 文件夹创建、文件改名/新版本/历史保存原生通过；文件夹编辑/目录移动各分支未独立原生取证。复制/归档/删除/回滚禁用，跨范围移动拒绝，原用户文件不覆盖。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-PLAN` | 研发计划、依赖、排期与提醒 | PARTIAL | P2 | — | partial / partial / partial | 带任务的计划创建及四种视图原生通过；各进度/任务编辑、月周切换未逐个独立原生验证。依赖自动排程、拖拽和通知未接线。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-RESULTS` | 研发成果、版本与审核回滚 | PARTIAL | P2 | — | partial / partial / partial | 创建与试验/文件关联原生通过；成果编辑/比较拒绝和附件版本不漂移有后端测试，未逐个独立原生验证。审核/正式发布/回滚/打包导出未接线。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-SUMMARY` | 研发指标、项目进度与动态 | PARTIAL | P2 | — | partial / partial / partial | 实际统计与9类查询一致；未实现时间趋势、预测、正式业务绩效、待审批提醒或完整审计动态流。未知不填演示数字。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。 |
+| `MATERIAL-RECEIPT` | 研发写入回执、去重与审计恢复 | IMPLEMENTED | P2 | — | implemented / wired / wired | D2/D3原生证据只覆盖原实现；D4跨WebView/退出窗口持久恢复与迁移冲突仅针对性测试，尚未取得本轮原生证据。完整进程崩溃/断电恢复和开发身份到期后原库继续入口未全覆盖；不扩大为生产可用。 D4新增durable localStorage标记迁移/跨窗口存储/冲突与失败阻断共用针对性测试通过；没有把系统logout原生恢复证据移作本域所有动作的跨native进程证明。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -523,31 +528,31 @@
 
 #### 配置管理
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `CONFIG-COUNTRY` | 国家 | IMPLEMENTED | P1 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5新副本已有SG草稿编辑回读已实测，重复新增SG被409拒绝。 长期要求：一键多国家参数须由后台按员工/来源授权验证；当前单国家配置不等于多国家任务已接通。 D18按后台启用目录/员工范围选择单或多国家，实际国家/父子关系服务端重验。 |
-| `CONFIG-REGION` | 多层地区 | IMPLEMENTED | P1 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 地区仅已保存草稿而非官方目录；切国清空旧引用，稳定key由业务命名，UUID由服务器生成。 长期要求：国家切换、父子地区/城市与已有配置由后台验证，不用演示地区充权威目录。 D18跨国家父子地区配置引用、禁用/失效重验；示例层级不是权威行政目录。 |
-| `CONFIG-INDUSTRY` | 行业优先级 | IMPLEMENTED | P1 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：行业与任务目标/规则编译保持同一权威；新日常执行尚未验收。 D18选择现有行业及优先级，不在前端另算业务质量或资格。 |
-| `CONFIG-KEYWORD` | 多语言关键词与排除词 | IMPLEMENTED | P1 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：自动/手动共享真实多语言关键词及排除词配置，任务适配仍待集中实施。 D18引用现有多语言关键词和排除词配置；真实Provider关键词执行未开放。 |
-| `CONFIG-SEARCH_RULE` | 组合搜索规则 | IMPLEMENTED | P1 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：去重/质量条件及规则与已发布执行绑定，不在UI另算准入。 D18复用现有配置和预算约束；去重/质量不接受客户端放宽规则。真实来源编译入库不由离线控制证明。 |
-| `CONFIG-PROVIDER` | Provider用途与优先级 | IMPLEMENTED | P1 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5来源卡深链与本批provider精确定位已原生验证，不是全量查找或执行授权。 长期要求：来源优先级只在已授权范围编译；新增来源/凭据/用途仍须管理员管理，配置保存不执行。 D18目录中真实Provider明确blocked，仅fixture离线可执行，优先序参数不代表多来源真实执行已验收。 |
-| `CONFIG-EXECUTION_POLICY` | 时区调度、频率与预算策略 | IMPLEMENTED | P1 | implemented / wired / wired | 旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。保存配置不发布/激活/启动Worker；新设置入口只读当前执行策略批次。 长期要求：每日频率/具体多时段/时区、每次目标、每日请求/费用、自动暂停需完整编排；自动关闭不影响合法手动，草稿保存不启用。 D18引用原配置策略预算，任务时刻仍在原Worker权威；不存在设置页第二套执行开关。真实策略发布和生产授权不升级。 |
-| `CONFIG-BATCH` | 配置批量创建 | PARTIAL | P2 | implemented / wired / wired | 原生隔离批量创建已有证据。批量修改和启停入口未接线。 |
-| `CONFIG-REVISION` | 版本历史与激活状态 | PARTIAL | P2 | implemented / wired / wired | 可读取版本元信息。历史全值回滚及发布激活尚未交付。 |
-| `CONFIG-DELETE` | 删除配置 | BLOCKED | P2 | missing / blocked / blocked | M3 Typed API没有DELETE；不调用旧CLI旁路，不伪成功。 |
-| `CONFIG-RECEIPT` | 配置保存回执与不确定结果查询 | IMPLEMENTED | P1 | implemented / wired / wired | 查无回执仍锁定，人工对账终态未接入；整进程崩溃组合未穷尽。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `CONFIG-COUNTRY` | 国家 | COMPLETED | P1 | 现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5新副本已有SG草稿编辑回读已实测，重复新增SG被409拒绝。 长期要求：一键多国家参数须由后台按员工/来源授权验证；当前单国家配置不等于多国家任务已接通。 D18按后台启用目录/员工范围选择单或多国家，实际国家/父子关系服务端重验。 |
+| `CONFIG-REGION` | 多层地区 | COMPLETED | P1 | 现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 地区仅已保存草稿而非官方目录；切国清空旧引用，稳定key由业务命名，UUID由服务器生成。 长期要求：国家切换、父子地区/城市与已有配置由后台验证，不用演示地区充权威目录。 D18跨国家父子地区配置引用、禁用/失效重验；示例层级不是权威行政目录。 |
+| `CONFIG-INDUSTRY` | 行业优先级 | COMPLETED | P1 | 现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：行业与任务目标/规则编译保持同一权威；新日常执行尚未验收。 D18选择现有行业及优先级，不在前端另算业务质量或资格。 |
+| `CONFIG-KEYWORD` | 多语言关键词与排除词 | COMPLETED | P1 | 现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：自动/手动共享真实多语言关键词及排除词配置，任务适配仍待集中实施。 D18引用现有多语言关键词和排除词配置；真实Provider关键词执行未开放。 |
+| `CONFIG-SEARCH_RULE` | 组合搜索规则 | COMPLETED | P1 | 现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 长期要求：去重/质量条件及规则与已发布执行绑定，不在UI另算准入。 D18复用现有配置和预算约束；去重/质量不接受客户端放宽规则。真实来源编译入库不由离线控制证明。 |
+| `CONFIG-PROVIDER` | Provider用途与优先级 | COMPLETED | P1 | 现有证据覆盖配置草稿。发布和真实任务使用范围单独验收。 | implemented / wired / wired | 仅采集配置页接线，来源/系统设置页仍未接线；保存不发布或修改Worker。引用目录上限1000项，超出关闭相关写入；跨大样本分页未原生验证。 D5来源卡深链与本批provider精确定位已原生验证，不是全量查找或执行授权。 长期要求：来源优先级只在已授权范围编译；新增来源/凭据/用途仍须管理员管理，配置保存不执行。 D18目录中真实Provider明确blocked，仅fixture离线可执行，优先序参数不代表多来源真实执行已验收。 |
+| `CONFIG-EXECUTION_POLICY` | 时区调度、频率与预算策略 | IMPLEMENTED | P1 | — | implemented / wired / wired | 旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。保存配置不发布/激活/启动Worker；新设置入口只读当前执行策略批次。 长期要求：每日频率/具体多时段/时区、每次目标、每日请求/费用、自动暂停需完整编排；自动关闭不影响合法手动，草稿保存不启用。 D18引用原配置策略预算，任务时刻仍在原Worker权威；不存在设置页第二套执行开关。真实策略发布和生产授权不升级。 |
+| `CONFIG-BATCH` | 配置批量创建 | PARTIAL | P2 | — | implemented / wired / wired | 原生隔离批量创建已有证据。批量修改和启停入口未接线。 |
+| `CONFIG-REVISION` | 版本历史与激活状态 | PARTIAL | P2 | — | implemented / wired / wired | 可读取版本元信息。历史全值回滚及发布激活尚未交付。 |
+| `CONFIG-DELETE` | 删除配置 | BLOCKED | P2 | — | missing / blocked / blocked | M3 Typed API没有DELETE；不调用旧CLI旁路，不伪成功。 |
+| `CONFIG-RECEIPT` | 配置保存回执与不确定结果查询 | IMPLEMENTED | P1 | — | implemented / wired / wired | 查无回执仍锁定，人工对账终态未接入；整进程崩溃组合未穷尽。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `CONFIG-COUNTRY` | 国家 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d5/e2e.json>) | 2026-12-07（盘点） |
-| `CONFIG-REGION` | 多层地区 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/integrity.json>) | 2026-12-07（盘点） |
-| `CONFIG-INDUSTRY` | 行业优先级 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/integrity.json>) | 2026-12-07（盘点） |
-| `CONFIG-KEYWORD` | 多语言关键词与排除词 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/integrity.json>) | 2026-12-07（盘点） |
-| `CONFIG-SEARCH_RULE` | 组合搜索规则 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/integrity.json>) | 2026-12-07（盘点） |
-| `CONFIG-PROVIDER` | Provider用途与优先级 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d5/e2e.json>) | 2026-12-07（盘点） |
+| `CONFIG-COUNTRY` | 国家 | /leads/config | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | Windows 隔离采集设置的国家草稿保存与读回 | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e-readback.json>) | 2026-12-07 |
+| `CONFIG-REGION` | 多层地区 | /leads/config | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | Windows 隔离采集设置的地区草稿保存与读回 | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e-readback.json>) | 2026-12-07 |
+| `CONFIG-INDUSTRY` | 行业优先级 | /leads/config | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | Windows 隔离采集设置的行业优先级草稿保存与读回 | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e-readback.json>) | 2026-12-07 |
+| `CONFIG-KEYWORD` | 多语言关键词与排除词 | /leads/config | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | Windows 隔离采集设置的多语言关键词及排除词草稿保存与读回 | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e-readback.json>) | 2026-12-07 |
+| `CONFIG-SEARCH_RULE` | 组合搜索规则 | /leads/config | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | Windows 隔离采集设置的组合搜索规则草稿保存与读回 | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e-readback.json>) | 2026-12-07 |
+| `CONFIG-PROVIDER` | Provider用途与优先级 | /leads/config | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | Windows 隔离采集设置的来源用途和优先级草稿保存与读回 | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e-readback.json>) | 2026-12-07 |
 | `CONFIG-EXECUTION_POLICY` | 时区调度、频率与预算策略 | /leads/config；/settings/module/leads | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | partial_historical_native | [contracts.py](<../../src/verdantrock_leads/management/contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configuration-schema`、`GET /v1/configurations`、`GET /v1/configurations/{id}`、`POST /v1/configurations`、`PUT /v1/configurations/{id}` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/integrity.json>) | 2026-12-07（盘点） |
 | `CONFIG-BATCH` | 配置批量创建 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [service.py](<../../src/verdantrock_leads/management/service.py>)、`POST /v1/configurations/batch` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e.json>) | 2026-12-07 |
 | `CONFIG-REVISION` | 版本历史与激活状态 | /leads/config | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。 | historical_native | [service.py](<../../src/verdantrock_leads/management/service.py>)、`GET /v1/configurations/{id}/history`、`GET /v1/configurations/{id}/activation` | [验收报告](<../acceptance/d-series/D1_4C1_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4c1/e2e.json>) | 2026-12-07 |
@@ -558,9 +563,9 @@
 
 #### 系统设置
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `SETTINGS-GLOBAL` | 全局自动采集、全停/保护/同步策略 | PARTIAL | P3 | partial / partial / partial | 只读权威概览已接线；全局调度、全停、自动同步、重试/保留策略仍缺独立写契约。草稿不等于发布/激活或Worker已采用；不能相加未知来源额度。D4本轮原生设置入口未验证。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SETTINGS-GLOBAL` | 全局自动采集、全停/保护/同步策略 | PARTIAL | P3 | — | partial / partial / partial | 只读权威概览已接线；全局调度、全停、自动同步、重试/保留策略仍缺独立写契约。草稿不等于发布/激活或Worker已采用；不能相加未知来源额度。D4本轮原生设置入口未验证。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -573,11 +578,11 @@
 
 #### 通知审计
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `NOTIFY-INBOX` | 通知查询与已读 | PARTIAL | P2 | implemented / wired / wired | 消息接入与全量通知操作的当前运行证据尚未齐备。仅保留已验证范围。 |
-| `AUDIT-GLOBAL` | 管理员统一审计查询 | IMPLEMENTED | P2 | implemented / wired / wired | 管理域审计API读取及账户页真实审计已取证；不是CRM/研发/Worker全部账本的统一全集，各模块独立历史仍保留。审计筛选/大分页未独立原生取证。 |
-| `NOTIFY-PREFS` | 通知偏好、频率与推送渠道 | BLOCKED | P3 | missing / blocked / not_wired | ProfileWrite无通知偏好字段；邮件/企业微信/OS通知、频率、提示音和投递策略无契约，未接线且未启动投递。 长期要求：异常通知/自动暂停策略复用现有服务，未具备契约的通知项不得伪装保存；外部邮件/企业微信仍未开放。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `NOTIFY-INBOX` | 通知查询与已读 | PARTIAL | P2 | — | implemented / wired / wired | 消息接入与全量通知操作的当前运行证据尚未齐备。仅保留已验证范围。 |
+| `AUDIT-GLOBAL` | 管理员统一审计查询 | IMPLEMENTED | P2 | — | implemented / wired / wired | 管理域审计API读取及账户页真实审计已取证；不是CRM/研发/Worker全部账本的统一全集，各模块独立历史仍保留。审计筛选/大分页未独立原生取证。 |
+| `NOTIFY-PREFS` | 通知偏好、频率与推送渠道 | BLOCKED | P3 | — | missing / blocked / not_wired | ProfileWrite无通知偏好字段；邮件/企业微信/OS通知、频率、提示音和投递策略无契约，未接线且未启动投递。 长期要求：异常通知/自动暂停策略复用现有服务，未具备契约的通知项不得伪装保存；外部邮件/企业微信仍未开放。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -594,14 +599,14 @@
 
 #### 本地外壳
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `RELEASE` | 正式安装、签名、自动更新与macOS实机 | BLOCKED | P3 | missing / missing / not_applicable | 签名、发布批准、自动更新及 macOS 实机证据均未齐备。 |
-| `SHELL-NAV` | 五主导航、22路由、Tabs/Modal/Drawer本地交互 | IMPLEMENTED | P2 | not_applicable / local_only / not_applicable | 布局/本地交互有效不等于该模块业务接线；共享组件及动态模板见控件附表 |
-| `SHELL-APPEARANCE` | 主题、密度、字号、缩放与减少动效 | IMPLEMENTED | P2 | not_applicable / local_only / not_applicable | localStorage全窗口偏好，不等于员工UUID隔离或后端profile同步；部分预留字段需后续独立核验 |
-| `SHELL-CONNECTION` | 健康/版本、断连/重连、超时/权限反馈 | IMPLEMENTED | P1 | implemented / wired / wired | D4增加系统/工作区固定错误解释与system接线状态文案；历史断线/权限证据不代替D4新错误分支原生验收。 D4已实测原库恢复与过期/撤销后的新合法fixture会话；不更改原角色/国家/来源授权，HMR及生产身份不据此通过。 |
-| `SHELL-ERROR` | 启动/渲染错误恢复 | IMPLEMENTED | P2 | not_applicable / local_only / not_applicable | — |
-| `DESKTOP-LOGIN-STARTUP` | Windows 登录启动与整机恢复 | BLOCKED | P1 | implemented / partial / not_applicable | 当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `RELEASE` | 正式安装、签名、自动更新与macOS实机 | BLOCKED | P3 | — | missing / missing / not_applicable | 签名、发布批准、自动更新及 macOS 实机证据均未齐备。 |
+| `SHELL-NAV` | 五主导航、22路由、Tabs/Modal/Drawer本地交互 | IMPLEMENTED | P2 | — | not_applicable / local_only / not_applicable | 布局/本地交互有效不等于该模块业务接线；共享组件及动态模板见控件附表 |
+| `SHELL-APPEARANCE` | 主题、密度、字号、缩放与减少动效 | IMPLEMENTED | P2 | — | not_applicable / local_only / not_applicable | localStorage全窗口偏好，不等于员工UUID隔离或后端profile同步；部分预留字段需后续独立核验 |
+| `SHELL-CONNECTION` | 健康/版本、断连/重连、超时/权限反馈 | IMPLEMENTED | P1 | — | implemented / wired / wired | D4增加系统/工作区固定错误解释与system接线状态文案；历史断线/权限证据不代替D4新错误分支原生验收。 D4已实测原库恢复与过期/撤销后的新合法fixture会话；不更改原角色/国家/来源授权，HMR及生产身份不据此通过。 |
+| `SHELL-ERROR` | 启动/渲染错误恢复 | IMPLEMENTED | P2 | — | not_applicable / local_only / not_applicable | — |
+| `DESKTOP-LOGIN-STARTUP` | Windows 登录启动与整机恢复 | BLOCKED | P1 | 普通 Shell 为 Medium，但工作区、启动器和项目 Python 带继承的 Low 标签。项目 Python 实测令牌 4096，Run 项写入预检拒绝。 | implemented / partial / not_applicable | 当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -613,15 +618,15 @@
 | `SHELL-APPEARANCE` | 主题、密度、字号、缩放与减少动效 | /settings/appearance | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地设置，无服务端身份 | local_only | — | [证据](<../../desktop/evidence/ui-sidebar/e2e.json>) | 2026-12-07（盘点） |
 | `SHELL-CONNECTION` | 健康/版本、断连/重连、超时/权限反馈 | 全局连接条 | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [app.py](<../../src/verdantrock_leads/api/app.py>)、`GET /v1/health`、`GET /v1/session` | [证据](<../../desktop/evidence/d4/e2e-core.json>) | 2026-12-07（盘点） |
 | `SHELL-ERROR` | 启动/渲染错误恢复 | 全局 | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 固定窗口内导航，无通用执行 | not_verified | — | — | 2026-12-07（盘点） |
-| `DESKTOP-LOGIN-STARTUP` | 普通用户登录恢复统一宿主及原队列，支持受控启用和关闭。 | — | Windows / UNKNOWN | 当前停用 / R16 客户端内已有原生入口 | 原 Owner、有效来源及用途授权。保持生产与开发边界。 | not_verified | [dev_windows_login_startup.py](<../../scripts/dev_windows_login_startup.py>)、[windows_dev.py](<../../scripts/windows_dev.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>) | 2026-12-07 |
+| `DESKTOP-LOGIN-STARTUP` | 普通用户登录恢复统一宿主及原队列，支持受控启用和关闭。 | — | Windows / SG | 当前停用 / R16 客户端内已有原生入口 | 原 Owner、有效来源及用途授权。保持生产与开发边界。 | not_verified | [dev_windows_login_startup.py](<../../scripts/dev_windows_login_startup.py>)、[windows_dev.py](<../../scripts/windows_dev.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 
 </details>
 
 #### 隔离开发工作区
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `WORKSPACE-DEVELOPMENT` | 持久化工作区创建、历史接纳、命名与所属服务管理 | PARTIAL | P1 | implemented / partial / partial | 纯固定本机IPC，按现有目录wired须有HTTP的语义记partial/apis空，不伪挂HTTP或改gate。创建/接纳/命名/真实新窗口连接/恢复旧资料/所属停止已原生验证；无management旧目录、未知schema、跨机/备份/断电磁盘满、第二审批fixture与HMR完整原生仍未覆盖。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D19增加阶段诊断和60/90/25秒有界预算，所有所属子进程清理及stop_incomplete真实反馈，孤儿归属阻断。原工作区恢复及最终EXE只读重启通过；历史超时精确卡点仍未知，不影响保留原证据。 D20只读核验实际D19 EXE hash、原manager nonce及同目录API/management/Worker绑定；D5为静态窗口标题，不是当前工作区名。未迁移，也未进行新的原生业务验收。 D24：日常启动器在原工作区重开，API run 保留。真实采集、生产权限及D25故障复验不在本轮。 D25 原日常启动器和工作区关闭后重开，保留所属 supervisor；组件退出仅由该 supervisor 有界恢复。电脑停机通过固定时钟验证。 D26.5 日常启动器验证重建开发产物与现有 DEV_LOCAL。 D26.5.1 经日常启动器显式参数启动独立合成验收窗口，并完成关闭重开；原日常进程和工作区保持。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 OWNER-DEV-BOOTSTRAP：实际DEV_LOCAL唯一Owner登记及旧EXE关窗重开复用已验证；更新后原生自动进入需重新打包。D22恢复状态保持原范围。 OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE：新 Debug EXE 已通过候选冷启动、关窗重开、显式注销和恢复；日常启动器已按专用路径与摘要打开工作台。D22 的恢复状态沿用原范围。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `WORKSPACE-DEVELOPMENT` | 持久化工作区创建、历史接纳、命名与所属服务管理 | PARTIAL | P1 | — | implemented / partial / partial | 纯固定本机IPC，按现有目录wired须有HTTP的语义记partial/apis空，不伪挂HTTP或改gate。创建/接纳/命名/真实新窗口连接/恢复旧资料/所属停止已原生验证；无management旧目录、未知schema、跨机/备份/断电磁盘满、第二审批fixture与HMR完整原生仍未覆盖。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D19增加阶段诊断和60/90/25秒有界预算，所有所属子进程清理及stop_incomplete真实反馈，孤儿归属阻断。原工作区恢复及最终EXE只读重启通过；历史超时精确卡点仍未知，不影响保留原证据。 D20只读核验实际D19 EXE hash、原manager nonce及同目录API/management/Worker绑定；D5为静态窗口标题，不是当前工作区名。未迁移，也未进行新的原生业务验收。 D24：日常启动器在原工作区重开，API run 保留。真实采集、生产权限及D25故障复验不在本轮。 D25 原日常启动器和工作区关闭后重开，保留所属 supervisor；组件退出仅由该 supervisor 有界恢复。电脑停机通过固定时钟验证。 D26.5 日常启动器验证重建开发产物与现有 DEV_LOCAL。 D26.5.1 经日常启动器显式参数启动独立合成验收窗口，并完成关闭重开；原日常进程和工作区保持。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 OWNER-DEV-BOOTSTRAP：实际DEV_LOCAL唯一Owner登记及旧EXE关窗重开复用已验证；更新后原生自动进入需重新打包。D22恢复状态保持原范围。 OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE：新 Debug EXE 已通过候选冷启动、关窗重开、显式注销和恢复；日常启动器已按专用路径与摘要打开工作台。D22 的恢复状态沿用原范围。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -636,26 +641,26 @@
 
 #### Worker
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `WORKER-PLANS` | 计划列表及配置详情 | IMPLEMENTED | P2 | implemented / wired / wired | 旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：自动采集开关、日频/时间与真实来源运行状态需统一接线；已有隔离计划历史不能证明日常生产调度。 D18以原计划/运行关联多国家任务，自动开关、多时隙、下次时间与原日志可见，旧API保留；真实来源常设调度未开放。 D25 原计划按 IANA 时区、DST 和固定时钟补跑。DEV_LOCAL 单计划最多补最近一个一小时内的时隙；并发去重后端通过。 D26.4 合成自动计划沿用原时隙和队列，和手动任务共享授权与预算。 D26.5 原计划编辑、启停及历史保留，按工作区权限允许。 |
-| `WORKER-HISTORY` | 执行历史与运行详情 | IMPLEMENTED | P2 | implemented / wired / wired | 原运行状态与目标测试提交分别展示，可从原执行ID查询持久回执；不能把target commit当作Worker完成或生产业务成功。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：父任务/子运行及已保存结果可追溯，采集目标不视为完成数；此新增聚合未验收。 D18原子运行/日志链接及重启回读；累计处理与唯一离线记录单列，真实净新增始终0。 D24：重新打开后原生读取同一任务与六条子运行。真实采集、生产权限及D25故障复验不在本轮。 D25 原生重开读回原任务、运行和状态；配置修订保留，真实来源和正式发布未执行。 D26.5 原运行日志与历史详情入口接同一 Usage ID。 |
-| `WORKER-LOGS` | 有界运行日志 | IMPLEMENTED | P2 | implemented / wired / wired | 仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 长期要求：实时进度需标更新时间、在途与断连状态，现有手动刷新/历史读取不能证明实时业务推送。 D18任务统一面板4秒轮询，带更新时间/断连写锁，原运行日志/结果链接；不是实时push或真实Provider健康证明。 D26.5 运行日志详情可读取原运行 Usage 与执行证据。 |
-| `WORKER-BUDGET` | 配额、预算和阻断原因 | IMPLEMENTED | P2 | implemented / wired / wired | 仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
-| `WORKER-CHECKPOINT` | 检查点、租约心跳与对账状态 | IMPLEMENTED | P2 | implemented / wired / wired | D7持久intent/原回执恢复的异常分支有后端测试；原生证明重启读取，不声称所有崩溃点原生全测。 长期要求：运行暂停/停止/关闭窗口及Worker重启复用检查点和原回执，未知事务不盲目派发。 D18原生同run检查点暂停/继续；后端unknown、并发、停止收尾验证；不重放未知请求。 D25 Worker 两次真实退出，用原 ID 恢复并分别完成三个步骤；已提交检查点未重复处理。 D26.4 合成重启保留原运行与 Usage ID；未决发送不释放、不重发。 D26.5 显示原执行引用、Usage ID 及待对账。Windows 读取原旧预留，现代 UNKNOWN 走合成后端验证。 D26.5.1 Windows 原生回读同一 Run 与 Usage/Operation 证据；在途控制和检查点续跑未获同一运行的原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
-| `WORKER-CREATE` | 新建任务 | IMPLEMENTED | P1 | implemented / wired / wired |  D5以真实可信地区和schema保存新暂停offline_fixture计划，零联网参数；不是Provider任务执行。 长期一键多国家/净新增目标独立任务缺口见COLLECT-MANUAL-TARGET；不把离线新建计划当真实员工一键采集。 D18一键任务按可信配置派生原子计划/运行，旧新建离线计划入口保留；不会将真实源选择偷偷替换fixture。 |
-| `WORKER-UPDATE` | 修改任务及时间设置 | IMPLEMENTED | P1 | implemented / wired / wired |  长期要求：目标/预算/国家/来源变更须现有权限、版本与授权范围验证，不能更新计划绕过执行审批。 D18闲置时刻变更同步更新spec/hash/派生synthetic授权；有在途/排队/暂停/未知运行时改变时刻409，只切自动不改在途定义。 D26.5.1 原生日常启动器的独立验收窗口已编辑合成计划，收到持久回执并核对修订。 |
-| `WORKER-ENABLE` | 启用计划 | PARTIAL | P1 | implemented / wired / wired | 已有单项启用。批量启用与适用真实多来源运行仍需交付。 |
-| `WORKER-PAUSE` | 暂停计划 | PARTIAL | P1 | implemented / wired / wired | 已支持计划级单项暂停。批量暂停与适用真实运行尚待交付。 |
-| `WORKER-TRIGGER` | 手动触发已有计划 | IMPLEMENTED | P1 | implemented / wired / wired | 无真实Provider；暂停/许可/预算/未知请求门禁保留。 长期需求澄清：现有触发已有计划不等于醒目一键多国家采集及净新增目标；后者另记COLLECT-MANUAL-TARGET。 D18原生关闭自动后仍可手动开始；沿原Worker/同一预算及回执，不绕过D17研究或真实来源批准。 D26.4 合成手动任务使用同一围栏与账本，自动开关不影响手动。 |
-| `WORKER-CANCEL` | 停止已有运行 | IMPLEMENTED | P1 | implemented / wired / wired | 仅等待检查点正向原生验收；在途取消约束沿用Worker。 长期要求：复用cancel验证停止后禁止新请求，在途/事务/未知结果真实收尾；现有检查点证据不泛化为全部真实在途场景。 D18任务级停止取消原子运行，实际状态与请求状态分离；unknown保持对账，不显示假完成。 D24：两个未完成运行取消并保留，父任务停止。真实采集、生产权限及D25故障复验不在本轮。 D25 在途停止和未知保持对账由定向测试覆盖；沿用历史原生操作证据。 D26.5.1 原生停止上层合成任务并在重开后回读；同一在途子运行停止未获本轮原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
-| `WORKER-RESUME` | 安全恢复及人工对账 | IMPLEMENTED | P1 | implemented / wired / wired | unknown外部请求unsafe_resume原生拒绝；不提供强行解锁。 长期需求澄清：当前只支持符合条件的blocked/interrupted安全恢复，非普通运行暂停后继续；不得强制解锁未知请求。 D18普通暂停后继续为独立控制；旧等待/异常安全恢复规则保留，unknown不允许强制恢复。 D25 在原工作区验证 Worker 独立恢复；过期授权与配置冲突由定向测试拒绝，未知未重发。 |
-| `WORKER-AUTHORITY` | 执行授权安装、绑定、撤销及来源政策 | IMPLEMENTED | P0 | implemented / wired / wired | 仅synthetic隔离授权；生产未开放。 D5已安装m2_fixture授权详情读取实测，安装/撤销未在本轮重测。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：集中常设授权内员工正常执行无需逐次负责人批准；当前synthetic StandingAuthorization及researcher无tasks_write不能冒充正式员工执行。须范围化授权衔接，不能普遍授admin或放宽fixture。 D18新增员工离线委托见COLLECT-STANDING-DELEGATION；旧来源权利审批/Worker绑定不由此放宽，生产依然未授权。 D26.2 只实现独立合成管理授权，未创建 Worker 执行引用或启用预算、真实传输；旧合成和历史实证保留。 D26.3 仅消费预算引用关联 D26.2 合成授权；未创建或启用任何真实 Worker 执行授权。 D26.4 合成发送入口绑定精确授权、Owner 决定、发布、请求哈希及预算；无真实执行引用，未变更 D22 地域和期限。 D26.5 执行引用及当前围栏阻断只读投影，默认 DEV_LOCAL 未装配常设执行。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
-| `WORKER-RUNTIME` | 独立Worker、调度tick、租约与请求核算 | BLOCKED | P0 | implemented / blocked / not_applicable | 独立拥有的开发supervisor已组合离线Worker；未提供任意进程/执行入口，生产运维与共享Worker控制未开放。 长期要求：任务独立页面/窗口/HMR；当前代码与所属进程不证明长期无人值守。后续补窗口退出、合法身份恢复、重启/租约/防重及预算闭环；未来服务器选型部署待定。 D18所属离线后台在窗口关闭后独立运行，原生后台重启回读已验证；共享服务器、长期负载和真实Provider常驻运行未验证。 D24：原Worker执行合成子计划并保护3个旧计划及2条旧队列。真实采集、生产权限及D25故障复验不在本轮。 D25 原生启动环境独立重启 API 与 Worker，仍无直接进程控制 UI；工作区子进程重启实证不改变该功能的覆盖状态。 D26.4 定向验证现有 Worker 的显式合成围栏和两进程争用，默认启动未装配，未新增原生证据。 R4 日常入口默认正常模式，现有自动、后台及登录开关关闭。多行业跨日实机运行尚待验证。 历史计划按原 UTC 时刻去重，联合运行和登录启动仍待真实验收。 |
-| `WORKER-HEALTH` | 全局Worker进程存活监控 | IMPLEMENTED | P2 | implemented / wired / wired | DI-017进程所有权/新鲜度已接；业务/Provider健康明确not_assessed，不代表全局共享服务存活。 长期要求：区分所属进程、任务业务健康和Provider可用性；后台长期运行与失联恢复待统一验收。 D18沿原所属进程/心跳管理；API/进程/业务/来源健康不混为一谈，正式持续服务器部署仍待定。 D24：进程健康与合成执行可用性分开显示。真实采集、生产权限及D25故障复验不在本轮。 D25 故障注入及重开后原生验证 Worker healthy 与 synthetic_only 分开显示。 |
-| `WORKER-RUN-PAUSE` | 运行中任务暂停与继续 | IMPLEMENTED | P1 | implemented / wired / wired | 原生离线暂停/继续及后端unknown/事务/撤权保护验证；真实HTTP在途正向未执行。状态为pausing/paused/needs_reconciliation分别展示，不能强行继续未知请求。 D24：暂停/继续实际保存同一运行与检查点状态。真实采集、生产权限及D25故障复验不在本轮。 D26.5.1 原生任务暂停与继续均有回执；原子运行届时已完成，在途控制保留未验证。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
-| `WORKER-EMERGENCY-STOP` | 集中紧急停止与受控重新开放 | IMPLEMENTED | P1 | implemented / wired / wired | 原生隔离门禁变更与后端逐请求/新派发阻断、版本/审计/受限国家管理员拒绝已验证；不代表真实来源被开放。 D26.4 合成交接前重查紧急停止与权利，已交接请求按原用量对账。 D26.5 来源及全局急停保持独立，沿用原命令和 If-Match。 D26.5.1 原生完成全局及 fixture 来源急停和重新开放；停止期间本地 API 拒绝手动派发，自动时隙及其他来源仅有后端证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
-| `COLLECT-STANDING-DELEGATION` | 员工范围化常设离线执行委托 | IMPLEMENTED | P1 | implemented / wired / wired | 当前为明确synthetic的离线委托；生产员工/真实来源常设RightsGrant不在此发放。原生签发与拒绝已验证，撤销/过期/并发/预算由后端定向测试，未独立原生逐分支取证。单人开发政策记录真实来源常设授权设计，未变更执行权限。 D24：短期零额度fixture委托实际可执行，真实来源遭拒。真实采集、生产权限及D25故障复验不在本轮。 OWNER-DEV-BOOTSTRAP：日常入口自然到期后续发SG/MY零网络fixture委托，不覆盖撤销或历史任务绑定；Owner通过现有API创建和控制合成任务的隔离回归通过。 关窗前后派发校验已加权威窗口/后台检查；真实多来源联合执行及登录恢复仍待验收。 已验证窗口关闭或授权变化时，刚持久化的子任务保留在队列，后续沿用原执行 ID。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `WORKER-PLANS` | 计划列表及配置详情 | IMPLEMENTED | P2 | — | implemented / wired / wired | 旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：自动采集开关、日频/时间与真实来源运行状态需统一接线；已有隔离计划历史不能证明日常生产调度。 D18以原计划/运行关联多国家任务，自动开关、多时隙、下次时间与原日志可见，旧API保留；真实来源常设调度未开放。 D25 原计划按 IANA 时区、DST 和固定时钟补跑。DEV_LOCAL 单计划最多补最近一个一小时内的时隙；并发去重后端通过。 D26.4 合成自动计划沿用原时隙和队列，和手动任务共享授权与预算。 D26.5 原计划编辑、启停及历史保留，按工作区权限允许。 |
+| `WORKER-HISTORY` | 执行历史与运行详情 | IMPLEMENTED | P2 | 真实 ACRA 与 Overture 源执行、提交回执和等待额度已可查询。 | implemented / wired / wired | 原运行状态与目标测试提交分别展示，可从原执行ID查询持久回执；不能把target commit当作Worker完成或生产业务成功。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：父任务/子运行及已保存结果可追溯，采集目标不视为完成数；此新增聚合未验收。 D18原子运行/日志链接及重启回读；累计处理与唯一离线记录单列，真实净新增始终0。 D24：重新打开后原生读取同一任务与六条子运行。真实采集、生产权限及D25故障复验不在本轮。 D25 原生重开读回原任务、运行和状态；配置修订保留，真实来源和正式发布未执行。 D26.5 原运行日志与历史详情入口接同一 Usage ID。 |
+| `WORKER-LOGS` | 有界运行日志 | IMPLEMENTED | P2 | — | implemented / wired / wired | 仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 长期要求：实时进度需标更新时间、在途与断连状态，现有手动刷新/历史读取不能证明实时业务推送。 D18任务统一面板4秒轮询，带更新时间/断连写锁，原运行日志/结果链接；不是实时push或真实Provider健康证明。 D26.5 运行日志详情可读取原运行 Usage 与执行证据。 |
+| `WORKER-BUDGET` | 配额、预算和阻断原因 | IMPLEMENTED | P2 | ACRA 及 Overture 同一 Worker 账本的真实日限和自动续接已核验。来源组合额度待验。 | implemented / wired / wired | 仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
+| `WORKER-CHECKPOINT` | 检查点、租约心跳与对账状态 | IMPLEMENTED | P2 | 已保留原账本及回执，实际发生定向对账和跨日恢复。剩余实机异常覆盖见验收报告。 | implemented / wired / wired | D7持久intent/原回执恢复的异常分支有后端测试；原生证明重启读取，不声称所有崩溃点原生全测。 长期要求：运行暂停/停止/关闭窗口及Worker重启复用检查点和原回执，未知事务不盲目派发。 D18原生同run检查点暂停/继续；后端unknown、并发、停止收尾验证；不重放未知请求。 D25 Worker 两次真实退出，用原 ID 恢复并分别完成三个步骤；已提交检查点未重复处理。 D26.4 合成重启保留原运行与 Usage ID；未决发送不释放、不重发。 D26.5 显示原执行引用、Usage ID 及待对账。Windows 读取原旧预留，现代 UNKNOWN 走合成后端验证。 D26.5.1 Windows 原生回读同一 Run 与 Usage/Operation 证据；在途控制和检查点续跑未获同一运行的原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
+| `WORKER-CREATE` | 新建任务 | IMPLEMENTED | P1 | — | implemented / wired / wired |  D5以真实可信地区和schema保存新暂停offline_fixture计划，零联网参数；不是Provider任务执行。 长期一键多国家/净新增目标独立任务缺口见COLLECT-MANUAL-TARGET；不把离线新建计划当真实员工一键采集。 D18一键任务按可信配置派生原子计划/运行，旧新建离线计划入口保留；不会将真实源选择偷偷替换fixture。 |
+| `WORKER-UPDATE` | 修改任务及时间设置 | IMPLEMENTED | P1 | — | implemented / wired / wired |  长期要求：目标/预算/国家/来源变更须现有权限、版本与授权范围验证，不能更新计划绕过执行审批。 D18闲置时刻变更同步更新spec/hash/派生synthetic授权；有在途/排队/暂停/未知运行时改变时刻409，只切自动不改在途定义。 D26.5.1 原生日常启动器的独立验收窗口已编辑合成计划，收到持久回执并核对修订。 |
+| `WORKER-ENABLE` | 启用计划 | PARTIAL | P1 | — | implemented / wired / wired | 已有单项启用。批量启用与适用真实多来源运行仍需交付。 |
+| `WORKER-PAUSE` | 暂停计划 | PARTIAL | P1 | — | implemented / wired / wired | 已支持计划级单项暂停。批量暂停与适用真实运行尚待交付。 |
+| `WORKER-TRIGGER` | 手动触发已有计划 | IMPLEMENTED | P1 | — | implemented / wired / wired | 无真实Provider；暂停/许可/预算/未知请求门禁保留。 长期需求澄清：现有触发已有计划不等于醒目一键多国家采集及净新增目标；后者另记COLLECT-MANUAL-TARGET。 D18原生关闭自动后仍可手动开始；沿原Worker/同一预算及回执，不绕过D17研究或真实来源批准。 D26.4 合成手动任务使用同一围栏与账本，自动开关不影响手动。 |
+| `WORKER-CANCEL` | 停止已有运行 | IMPLEMENTED | P1 | — | implemented / wired / wired | 仅等待检查点正向原生验收；在途取消约束沿用Worker。 长期要求：复用cancel验证停止后禁止新请求，在途/事务/未知结果真实收尾；现有检查点证据不泛化为全部真实在途场景。 D18任务级停止取消原子运行，实际状态与请求状态分离；unknown保持对账，不显示假完成。 D24：两个未完成运行取消并保留，父任务停止。真实采集、生产权限及D25故障复验不在本轮。 D25 在途停止和未知保持对账由定向测试覆盖；沿用历史原生操作证据。 D26.5.1 原生停止上层合成任务并在重开后回读；同一在途子运行停止未获本轮原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
+| `WORKER-RESUME` | 安全恢复及人工对账 | IMPLEMENTED | P1 | — | implemented / wired / wired | unknown外部请求unsafe_resume原生拒绝；不提供强行解锁。 长期需求澄清：当前只支持符合条件的blocked/interrupted安全恢复，非普通运行暂停后继续；不得强制解锁未知请求。 D18普通暂停后继续为独立控制；旧等待/异常安全恢复规则保留，unknown不允许强制恢复。 D25 在原工作区验证 Worker 独立恢复；过期授权与配置冲突由定向测试拒绝，未知未重发。 |
+| `WORKER-AUTHORITY` | 执行授权安装、绑定、撤销及来源政策 | IMPLEMENTED | P0 | 原 Owner 实际签发可验证的 ACRA 批次和 Overture 有限期授权，执行据此领取。 | implemented / wired / wired | 仅synthetic隔离授权；生产未开放。 D5已安装m2_fixture授权详情读取实测，安装/撤销未在本轮重测。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：集中常设授权内员工正常执行无需逐次负责人批准；当前synthetic StandingAuthorization及researcher无tasks_write不能冒充正式员工执行。须范围化授权衔接，不能普遍授admin或放宽fixture。 D18新增员工离线委托见COLLECT-STANDING-DELEGATION；旧来源权利审批/Worker绑定不由此放宽，生产依然未授权。 D26.2 只实现独立合成管理授权，未创建 Worker 执行引用或启用预算、真实传输；旧合成和历史实证保留。 D26.3 仅消费预算引用关联 D26.2 合成授权；未创建或启用任何真实 Worker 执行授权。 D26.4 合成发送入口绑定精确授权、Owner 决定、发布、请求哈希及预算；无真实执行引用，未变更 D22 地域和期限。 D26.5 执行引用及当前围栏阻断只读投影，默认 DEV_LOCAL 未装配常设执行。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
+| `WORKER-RUNTIME` | 独立Worker、调度tick、租约与请求核算 | PARTIAL | P0 | 正常宿主已实际持有 ACRA 与 Overture 运行，关窗保留 ACRA，Overture 后续行组沿原调度推进。 | implemented / local_only / not_applicable | 运行时由宿主装配。整机登录和无人值守恢复，以及多来源联合执行仍待真实验收。 |
+| `WORKER-HEALTH` | 全局Worker进程存活监控 | IMPLEMENTED | P2 | — | implemented / wired / wired | DI-017进程所有权/新鲜度已接；业务/Provider健康明确not_assessed，不代表全局共享服务存活。 长期要求：区分所属进程、任务业务健康和Provider可用性；后台长期运行与失联恢复待统一验收。 D18沿原所属进程/心跳管理；API/进程/业务/来源健康不混为一谈，正式持续服务器部署仍待定。 D24：进程健康与合成执行可用性分开显示。真实采集、生产权限及D25故障复验不在本轮。 D25 故障注入及重开后原生验证 Worker healthy 与 synthetic_only 分开显示。 |
+| `WORKER-RUN-PAUSE` | 运行中任务暂停与继续 | IMPLEMENTED | P1 | — | implemented / wired / wired | 原生离线暂停/继续及后端unknown/事务/撤权保护验证；真实HTTP在途正向未执行。状态为pausing/paused/needs_reconciliation分别展示，不能强行继续未知请求。 D24：暂停/继续实际保存同一运行与检查点状态。真实采集、生产权限及D25故障复验不在本轮。 D26.5.1 原生任务暂停与继续均有回执；原子运行届时已完成，在途控制保留未验证。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
+| `WORKER-EMERGENCY-STOP` | 集中紧急停止与受控重新开放 | IMPLEMENTED | P1 | — | implemented / wired / wired | 原生隔离门禁变更与后端逐请求/新派发阻断、版本/审计/受限国家管理员拒绝已验证；不代表真实来源被开放。 D26.4 合成交接前重查紧急停止与权利，已交接请求按原用量对账。 D26.5 来源及全局急停保持独立，沿用原命令和 If-Match。 D26.5.1 原生完成全局及 fixture 来源急停和重新开放；停止期间本地 API 拒绝手动派发，自动时隙及其他来源仅有后端证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 |
+| `COLLECT-STANDING-DELEGATION` | 员工范围化常设离线执行委托 | IMPLEMENTED | P1 | — | implemented / wired / wired | 当前为明确synthetic的离线委托；生产员工/真实来源常设RightsGrant不在此发放。原生签发与拒绝已验证，撤销/过期/并发/预算由后端定向测试，未独立原生逐分支取证。单人开发政策记录真实来源常设授权设计，未变更执行权限。 D24：短期零额度fixture委托实际可执行，真实来源遭拒。真实采集、生产权限及D25故障复验不在本轮。 OWNER-DEV-BOOTSTRAP：日常入口自然到期后续发SG/MY零网络fixture委托，不覆盖撤销或历史任务绑定；Owner通过现有API创建和控制合成任务的隔离回归通过。 关窗前后派发校验已加权威窗口/后台检查；真实多来源联合执行及登录恢复仍待验收。 已验证窗口关闭或授权变化时，刚持久化的子任务保留在队列，后续沿用原执行 ID。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -663,10 +668,10 @@
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `WORKER-PLANS` | 计划列表及配置详情 | /leads/tasks；/leads/logs；/settings/module/leads | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、`GET /v1/worker/plans`、`GET /v1/worker/plans/{id}` | [验收报告](<../acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d1_4a/e2e.json>) | 2026-12-07（盘点） |
-| `WORKER-HISTORY` | 执行历史与运行详情 | /leads/tasks；/leads/logs | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、`GET /v1/worker/history`、`GET /v1/worker/runs/{id}`、`GET /v1/experience/compile-runs/{identity}`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/oss/OSS-01.5.2.9_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_029/verification.json>) | 2026-12-07（盘点） |
+| `WORKER-HISTORY` | 执行历史与运行详情 | /leads/tasks；/leads/logs | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、`GET /v1/worker/history`、`GET /v1/worker/runs/{id}`、`GET /v1/experience/compile-runs/{identity}`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `WORKER-LOGS` | 有界运行日志 | /leads/tasks；/leads/logs | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | partial_historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、`GET /v1/worker/logs`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d1_4a/e2e.json>) | 2026-12-07（盘点） |
-| `WORKER-BUDGET` | 配额、预算和阻断原因 | /leads/tasks；/leads/logs | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[usage_governance.py](<../../src/verdantrock_leads/worker/usage_governance.py>)、[usage_policy.py](<../../src/verdantrock_leads/worker/usage_policy.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[acra_retry.py](<../../src/verdantrock_leads/worker/acra_retry.py>)、`GET /v1/worker/budget`、`GET /v1/worker/desktop-budget` | [验收报告](<../acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>)、[证据](<../d26/evidence/d26_6_3_3/test-summary.json>) | 2026-12-07（盘点） |
-| `WORKER-CHECKPOINT` | 检查点、租约心跳与对账状态 | /leads/tasks；/leads/logs | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、`GET /v1/worker/runs/{id}`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md>)、[证据](<../d26/evidence/d26_6_3_3/test-summary.json>) | 2026-12-07（盘点） |
+| `WORKER-BUDGET` | 配额、预算和阻断原因 | /leads/tasks；/leads/logs | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[usage_governance.py](<../../src/verdantrock_leads/worker/usage_governance.py>)、[usage_policy.py](<../../src/verdantrock_leads/worker/usage_policy.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[acra_retry.py](<../../src/verdantrock_leads/worker/acra_retry.py>)、`GET /v1/worker/budget`、`GET /v1/worker/desktop-budget` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
+| `WORKER-CHECKPOINT` | 检查点、租约心跳与对账状态 | /leads/tasks；/leads/logs | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、`GET /v1/worker/runs/{id}`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `WORKER-CREATE` | 新建任务 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、`POST /v1/worker/plans` | [验收报告](<../acceptance/d-series/D18_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d5/e2e.json>) | 2026-12-07（盘点） |
 | `WORKER-UPDATE` | 修改任务及时间设置 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、`PUT /v1/worker/plans/{id}` | [验收报告](<../acceptance/d-series/D26.5.1_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d1_4c/e2e.json>) | 2026-12-07（盘点） |
 | `WORKER-ENABLE` | 启用计划 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、`POST /v1/worker/plans/{id}/enable` | [验收报告](<../acceptance/d-series/D26.5.1_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d1_4c/e2e.json>) | 2026-12-07 |
@@ -674,8 +679,8 @@
 | `WORKER-TRIGGER` | 手动触发已有计划 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、`POST /v1/worker/plans/{id}/trigger` | [验收报告](<../acceptance/d-series/D26.4_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d1_4c/e2e.json>) | 2026-12-07（盘点） |
 | `WORKER-CANCEL` | 停止已有运行 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、`POST /v1/worker/runs/{id}/cancel` | [验收报告](<../acceptance/d-series/D26.6.2_FIX_ACCEPTANCE_REPORT.md>)、[证据](<../d26/evidence/d26_5_2/checks.json>) | 2026-12-07（盘点） |
 | `WORKER-RESUME` | 安全恢复及人工对账 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[acra_reconciliation.py](<../../src/verdantrock_leads/worker/acra_reconciliation.py>)、`POST /v1/worker/runs/{id}/resume` | [验收报告](<../acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>)、[证据](<../../desktop/evidence/d25/windows-e2e.json>) | 2026-12-07（盘点） |
-| `WORKER-AUTHORITY` | 执行授权安装、绑定、撤销及来源政策 | /leads/sources | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | partial_historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[authorization_bridge.py](<../../src/verdantrock_leads/worker/authorization_bridge.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[acraAutomation.ts](<../../desktop/src/api/acraAutomation.ts>)、[AcraAutomationSettings.tsx](<../../desktop/src/pages/settings/AcraAutomationSettings.tsx>)、[dev_acra_automation.py](<../../scripts/dev_acra_automation.py>)、[acra_standing.py](<../../src/verdantrock_leads/worker/acra_standing.py>)、`GET /v1/authorizations`、`GET /v1/publications/{id}`、`GET /v1/worker/authorizations/{id}`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_029/verification.json>) | 2026-12-07（盘点） |
-| `WORKER-RUNTIME` | 独立Worker、调度tick、租约与请求核算 | 无直接业务按钮 | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | backend_tests_only | [runtime.py](<../../src/verdantrock_leads/worker/runtime.py>)、[service.py](<../../src/verdantrock_leads/worker/service.py>)、[provider_accounting.py](<../../src/verdantrock_leads/worker/provider_accounting.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[AcraAutomationSettings.tsx](<../../desktop/src/pages/settings/AcraAutomationSettings.tsx>)、[acra_automation_schedule.py](<../../src/verdantrock_leads/worker/acra_automation_schedule.py>)、[acra_identity_lookup.py](<../../src/verdantrock_leads/worker/acra_identity_lookup.py>)、[response_diagnostics.py](<../../src/verdantrock_leads/response_diagnostics.py>)、[acra_wide_background.py](<../../src/verdantrock_leads/worker/acra_wide_background.py>)、[dev_sg_website_review.py](<../../scripts/dev_sg_website_review.py>)、[sg_bca.py](<../../src/verdantrock_leads/worker/sg_bca.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07（盘点） |
+| `WORKER-AUTHORITY` | 执行授权安装、绑定、撤销及来源政策 | /leads/sources | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 现有服务端RBAC、国家范围、来源许可、If-Match与幂等；来源动作仅精确Offline ACRA隔离演练 | partial_historical_native | [service.py](<../../src/verdantrock_leads/worker/service.py>)、[authorization_bridge.py](<../../src/verdantrock_leads/worker/authorization_bridge.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[acraAutomation.ts](<../../desktop/src/api/acraAutomation.ts>)、[AcraAutomationSettings.tsx](<../../desktop/src/pages/settings/AcraAutomationSettings.tsx>)、[dev_acra_automation.py](<../../scripts/dev_acra_automation.py>)、[acra_standing.py](<../../src/verdantrock_leads/worker/acra_standing.py>)、`GET /v1/authorizations`、`GET /v1/publications/{id}`、`GET /v1/worker/authorizations/{id}`、`GET /v1/worker/runs/{id}/execution-evidence` | [验收报告](<../acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_029/verification.json>) | 2026-12-07 |
+| `WORKER-RUNTIME` | 独立Worker、调度tick、租约与请求核算 | 无直接业务按钮 | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。 | backend_tests_only | [runtime.py](<../../src/verdantrock_leads/worker/runtime.py>)、[service.py](<../../src/verdantrock_leads/worker/service.py>)、[provider_accounting.py](<../../src/verdantrock_leads/worker/provider_accounting.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、[dev_website.py](<../../src/verdantrock_leads/worker/dev_website.py>)、[dev_local_website_pilot.py](<../../scripts/dev_local_website_pilot.py>)、[AcraAutomationSettings.tsx](<../../desktop/src/pages/settings/AcraAutomationSettings.tsx>)、[acra_automation_schedule.py](<../../src/verdantrock_leads/worker/acra_automation_schedule.py>)、[acra_identity_lookup.py](<../../src/verdantrock_leads/worker/acra_identity_lookup.py>)、[response_diagnostics.py](<../../src/verdantrock_leads/response_diagnostics.py>)、[acra_wide_background.py](<../../src/verdantrock_leads/worker/acra_wide_background.py>)、[dev_sg_website_review.py](<../../scripts/dev_sg_website_review.py>)、[sg_bca.py](<../../src/verdantrock_leads/worker/sg_bca.py>) | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 | `WORKER-HEALTH` | 全局Worker进程存活监控 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 业务服务及正式员工权限未实现；Mock固定角色不授予实际业务权限。 | partial_historical_native | [runtime_status.py](<../../src/verdantrock_leads/api/runtime_status.py>)、[process_ownership.py](<../../src/verdantrock_leads/worker/process_ownership.py>)、[d4_workspaces.py](<../../scripts/d4_workspaces.py>)、`GET /v1/worker/process-status` | [验收报告](<../acceptance/d-series/D25_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d25/windows-e2e.json>) | 2026-12-07（盘点） |
 | `WORKER-RUN-PAUSE` | 复用原运行、检查点和账本，在安全边界暂停新派发，合法继续沿原身份执行；独立于计划调度暂停及异常安全恢复。 | /leads/tasks | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。 | historical_native | [autonomy.py](<../../src/verdantrock_leads/worker/autonomy.py>)、[autonomy_contracts.py](<../../src/verdantrock_leads/worker/autonomy_contracts.py>)、[collection_control_routes.py](<../../src/verdantrock_leads/api/collection_control_routes.py>)、[service.py](<../../src/verdantrock_leads/worker/service.py>)、[runtime.py](<../../src/verdantrock_leads/worker/runtime.py>)、[website_provider.py](<../../src/verdantrock_leads/worker/website_provider.py>)、`GET /v1/collection-control/tasks/{id}`、`POST /v1/collection-control/tasks/{id}/actions/{action}`、`GET /v1/collection-control/operations/{key}` | [验收报告](<../acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md>)、[证据](<../d26/evidence/d26_5_2/checks.json>) | 2026-12-07（盘点） |
 | `WORKER-EMERGENCY-STOP` | 管理员公司/来源级紧急门禁，阻止自动与手动新请求，保留在途收尾及未知回执；重新开放需当前合法权限、审计和重新校验。 | /leads/tasks；/leads/sources；/settings/module/leads | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 仅D18隔离fixture离线执行；现有员工UUID/RBAC及当前国家、配置、离线委托有效期/撤销、共享预算、If-Match、幂等和审计逐次验证；来源真实权利/生产/CRM/Sales/E-teams不开放，D17 GET独立待批。 管理员必须覆盖当前受影响全部国家，范围受限管理员拒绝全局操作。 | historical_native | [autonomy.py](<../../src/verdantrock_leads/worker/autonomy.py>)、[autonomy_contracts.py](<../../src/verdantrock_leads/worker/autonomy_contracts.py>)、[collection_control_routes.py](<../../src/verdantrock_leads/api/collection_control_routes.py>)、[service.py](<../../src/verdantrock_leads/worker/service.py>)、[execution_fence.py](<../../src/verdantrock_leads/worker/execution_fence.py>)、`GET /v1/collection-control/catalog`、`POST /v1/collection-control/emergency`、`GET /v1/collection-control/operations/{key}` | [验收报告](<../acceptance/d-series/D26.6.2_FIX_ACCEPTANCE_REPORT.md>)、[证据](<../d26/evidence/d26_5_2/checks.json>) | 2026-12-07（盘点） |
@@ -685,9 +690,9 @@
 
 #### 任务与审批
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `CONTROL-RECEIPT` | 任务/审批/发布的投递去重与原回执 | IMPLEMENTED | P1 | implemented / wired / wired | 超时及重复IPC原生通过；renderer reload/根撤销部分提交由针对性前后端测试覆盖，当前缺独立原生故障分支证据。 D1.5新增关系同actor/key回执；不确定结果先查回执。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `CONTROL-RECEIPT` | 任务/审批/发布的投递去重与原回执 | IMPLEMENTED | P1 | — | implemented / wired / wired | 超时及重复IPC原生通过；renderer reload/根撤销部分提交由针对性前后端测试覆盖，当前缺独立原生故障分支证据。 D1.5新增关系同actor/key回执；不确定结果先查回执。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -700,9 +705,9 @@
 
 #### 主数据
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `MASTER-ENTITY` | 法人/集团/分支/多工厂与可撤销主数据合并 | PARTIAL | P3 | partial / missing / not_wired | 登记/地点、UEN和关系服务已有；完整集团/法人/工厂主数据体系、共址不同公司/多工厂治理未完成，不把旧Company视为已解析主档。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MASTER-ENTITY` | 法人/集团/分支/多工厂与可撤销主数据合并 | PARTIAL | P3 | — | partial / missing / not_wired | 登记/地点、UEN和关系服务已有；完整集团/法人/工厂主数据体系、共址不同公司/多工厂治理未完成，不把旧Company视为已解析主档。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -715,9 +720,9 @@
 
 #### 外部集成
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `ETEAMS-SYNC` | E-teams泛微同步 | PARTIAL | P3 | partial / partial / partial | 只有真实只读阻断预览；连接/schema/目的许可未具备，payload=null/transmitted=false/request_saved=false，无真实发送或幂等投递回执。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ETEAMS-SYNC` | E-teams泛微同步 | PARTIAL | P3 | — | partial / partial / partial | 只有真实只读阻断预览；连接/schema/目的许可未具备，payload=null/transmitted=false/request_saved=false，无真实发送或幂等投递回执。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -730,10 +735,10 @@
 
 #### 后续模块
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `MARKET-ANALYSIS` | 市场分析/营销业务模块 | PLANNED | P3 | missing / missing / not_wired | 架构预留不是已批准详细需求或已开发服务；不以线索Mock统计冒充市场模块。 |
-| `WORKFLOW` | 公司审核步骤库与业务工作流 | BLOCKED | P3 | missing / missing / blocked | 仅架构演进要求；无真实业务流程服务/UI，不允许任意用户脚本或自动开发邮件。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MARKET-ANALYSIS` | 市场分析/营销业务模块 | PLANNED | P3 | — | missing / missing / not_wired | 架构预留不是已批准详细需求或已开发服务；不以线索Mock统计冒充市场模块。 |
+| `WORKFLOW` | 公司审核步骤库与业务工作流 | BLOCKED | P3 | — | missing / missing / blocked | 仅架构演进要求；无真实业务流程服务/UI，不允许任意用户脚本或自动开发邮件。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -749,14 +754,14 @@
 
 #### 数据管理
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `DATA-BACKUP` | 隔离管理库初始化、备份与恢复演练 | PARTIAL | P2 | implemented / missing / not_wired | 无任意数据库替换/通用文件路径UI；正式恢复未经批准禁止；当前无有效桌面业务接线。 |
-| `DATA-RETENTION` | 统一保留期、删除与跨库数据生命周期 | PLANNED | P3 | missing / missing / not_wired | 现有保护/来源保留政策不是统一员工数据删除业务API；架构演进项，未批准执行生产删除 |
-| `LEGACY-EXPORT` | 原Python结果查询和受许可CSV导出 | PARTIAL | P1 | implemented / missing / not_wired | 旧results/export不是桌面管理导出闭环；不允许以旧CSV绕过Review/Sales新门禁 |
-| `LEGACY-LOGS` | 原Python任务运行诊断 | PARTIAL | P2 | implemented / missing / not_wired | 当前桌面只读M2运行日志，未接旧TaskRun诊断；不能混成一条任务状态 |
-| `DATA-EVOLUTION` | 共享存储演进、最小缓存与跨模块数据接口 | PLANNED | P3 | missing / missing / not_applicable | PostgreSQL迁移/独立模块接口与事件演进尚未实施；并非当前Windows开发前置；物理部署仍Undecided，不授权迁移或部署。 |
-| `EXPORT-CLEANUP` | 孤立临时导出文件受限清理 | PLANNED | P2 | missing / missing / not_applicable | 现有导出会删除正常临时文件；Windows崩溃遗留文件没有后台清扫机制，不能通过清理授权/账本替代。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `DATA-BACKUP` | 隔离管理库初始化、备份与恢复演练 | PARTIAL | P2 | — | implemented / missing / not_wired | 无任意数据库替换/通用文件路径UI；正式恢复未经批准禁止；当前无有效桌面业务接线。 |
+| `DATA-RETENTION` | 统一保留期、删除与跨库数据生命周期 | PLANNED | P3 | — | missing / missing / not_wired | 现有保护/来源保留政策不是统一员工数据删除业务API；架构演进项，未批准执行生产删除 |
+| `LEGACY-EXPORT` | 原Python结果查询和受许可CSV导出 | PARTIAL | P1 | — | implemented / missing / not_wired | 旧results/export不是桌面管理导出闭环；不允许以旧CSV绕过Review/Sales新门禁 |
+| `LEGACY-LOGS` | 原Python任务运行诊断 | PARTIAL | P2 | — | implemented / missing / not_wired | 当前桌面只读M2运行日志，未接旧TaskRun诊断；不能混成一条任务状态 |
+| `DATA-EVOLUTION` | 共享存储演进、最小缓存与跨模块数据接口 | PLANNED | P3 | — | missing / missing / not_applicable | PostgreSQL迁移/独立模块接口与事件演进尚未实施；并非当前Windows开发前置；物理部署仍Undecided，不授权迁移或部署。 |
+| `EXPORT-CLEANUP` | 孤立临时导出文件受限清理 | PLANNED | P2 | — | missing / missing / not_applicable | 现有导出会删除正常临时文件；Windows崩溃遗留文件没有后台清扫机制，不能通过清理授权/账本替代。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -774,18 +779,18 @@
 
 #### 身份与权限
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `IDENTITY-PROFILE` | 个人资料读写 | IMPLEMENTED | P2 | implemented / wired / wired | 显示名称真实保存、版本拒绝、超时原回执及关闭重开读回已实测；语言/主题/时区仅服务端资料，不代表本机外观或计划已改变，尚无逐字段原生编辑证据。无生产身份授权。 |
-| `IDENTITY-EMPLOYEES` | 员工列表、创建、启停与角色国家范围 | PARTIAL | P2 | implemented / partial / partial | 管理员员工只读目录已接线并随账户页基本巡检；尚无独立员工行逐项原生断言，未据审计读取标志升级。员工新增/启停/角色国家范围修改和生产身份管理保持未接线/未授权。 |
-| `IDENTITY-SESSIONS` | 本人及员工会话撤销 | PARTIAL | P2 | implemented / partial / partial | 本人退出、撤销本人全部会话、注销未知结果跨重启经新合法登录查询原回执已原生验证；未复活旧token。设备列表/到期时间及代撤销其他员工会话尚无完整UI入口。 |
-| `IDENTITY-AUDIT` | 员工变更审计 | PARTIAL | P2 | implemented / missing / not_wired | 账户页管理域审计已接线并独立取证于AUDIT-GLOBAL；员工专属history/筛选入口及变更审计未独立原生验证，不混为同一验收。 |
-| `IDENTITY-DEVELOPMENT` | 受控隔离开发身份与API会话 | IMPLEMENTED | P0 | implemented / wired / wired | B模式装配隔离管理库及短时fixture员工UUID会话；Mock登录不授予API身份，非生产SSO。 D4已实测原库恢复与过期/撤销后的新合法fixture会话；不更改原角色/国家/来源授权，HMR及生产身份不据此通过。 |
-| `IDENTITY-LOGIN` | 管理身份挑战与回调 | BLOCKED | P0 | implemented / mock / blocked | 后端适配器能力存在；当前无正式员工身份配置；任意密码不允许作为真实身份 |
-| `IDENTITY-OIDC` | OIDC身份适配 | BLOCKED | P0 | implemented / blocked / blocked | 隔离协议适配非正式已配置IdP；不得新建密码体系 |
-| `IDENTITY-WECOM` | 正式企业微信SSO | BLOCKED | P0 | partial / blocked / blocked | M3协议和安全边界已有，正式凭证/组织/回调/Windows业务登录未验收；本轮不接入 |
-| `IDENTITY-PASSWORD` | 模板密码、双重验证与邀请邮件 | BLOCKED | P0 | missing / blocked / blocked | 服务端无密码/MFA/邀请邮件契约，删除假成功及虚构员工资料；企业SSO另行审批，演示进入不授予API身份。 |
-| `IDENTITY-DEPARTMENTS` | 部门组织与部门数据分配 | PLANNED | P3 | missing / missing / not_wired | 角色/国家范围不是部门CRUD与部门权限全流程 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `IDENTITY-PROFILE` | 个人资料读写 | IMPLEMENTED | P2 | — | implemented / wired / wired | 显示名称真实保存、版本拒绝、超时原回执及关闭重开读回已实测；语言/主题/时区仅服务端资料，不代表本机外观或计划已改变，尚无逐字段原生编辑证据。无生产身份授权。 |
+| `IDENTITY-EMPLOYEES` | 员工列表、创建、启停与角色国家范围 | PARTIAL | P2 | — | implemented / partial / partial | 管理员员工只读目录已接线并随账户页基本巡检；尚无独立员工行逐项原生断言，未据审计读取标志升级。员工新增/启停/角色国家范围修改和生产身份管理保持未接线/未授权。 |
+| `IDENTITY-SESSIONS` | 本人及员工会话撤销 | PARTIAL | P2 | — | implemented / partial / partial | 本人退出、撤销本人全部会话、注销未知结果跨重启经新合法登录查询原回执已原生验证；未复活旧token。设备列表/到期时间及代撤销其他员工会话尚无完整UI入口。 |
+| `IDENTITY-AUDIT` | 员工变更审计 | PARTIAL | P2 | — | implemented / missing / not_wired | 账户页管理域审计已接线并独立取证于AUDIT-GLOBAL；员工专属history/筛选入口及变更审计未独立原生验证，不混为同一验收。 |
+| `IDENTITY-DEVELOPMENT` | 受控隔离开发身份与API会话 | IMPLEMENTED | P0 | — | implemented / wired / wired | B模式装配隔离管理库及短时fixture员工UUID会话；Mock登录不授予API身份，非生产SSO。 D4已实测原库恢复与过期/撤销后的新合法fixture会话；不更改原角色/国家/来源授权，HMR及生产身份不据此通过。 |
+| `IDENTITY-LOGIN` | 管理身份挑战与回调 | BLOCKED | P0 | — | implemented / mock / blocked | 后端适配器能力存在；当前无正式员工身份配置；任意密码不允许作为真实身份 |
+| `IDENTITY-OIDC` | OIDC身份适配 | BLOCKED | P0 | — | implemented / blocked / blocked | 隔离协议适配非正式已配置IdP；不得新建密码体系 |
+| `IDENTITY-WECOM` | 正式企业微信SSO | BLOCKED | P0 | — | partial / blocked / blocked | M3协议和安全边界已有，正式凭证/组织/回调/Windows业务登录未验收；本轮不接入 |
+| `IDENTITY-PASSWORD` | 模板密码、双重验证与邀请邮件 | BLOCKED | P0 | — | missing / blocked / blocked | 服务端无密码/MFA/邀请邮件契约，删除假成功及虚构员工资料；企业SSO另行审批，演示进入不授予API身份。 |
+| `IDENTITY-DEPARTMENTS` | 部门组织与部门数据分配 | PLANNED | P3 | — | missing / missing / not_wired | 角色/国家范围不是部门CRUD与部门权限全流程 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -807,22 +812,22 @@
 
 #### 合规导出
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `EXPORT-REVIEW` | Review合规CSV申请 | IMPLEMENTED | P1 | implemented / wired / wired | Windows本轮7条ACRA隔离Review闭环通过；不等于正式身份/来源/生产授权。 |
-| `EXPORT-SALES` | Sales独立资格/字段/使用权门禁 | PARTIAL | P0 | implemented / wired / wired | 已验证销售许可不足时拒绝。合资格正式销售数据的正向实际导出待交付。 |
-| `EXPORT-HISTORY` | 导出列表、状态、失败及审计 | IMPLEMENTED | P1 | implemented / wired / wired | 作业有分页；审计/尝试明确仅本批。无跨100条历史原生样本，不宣称全集。 |
-| `EXPORT-RECEIPT` | 导出不确定操作回执 | IMPLEMENTED | P1 | implemented / wired / wired | 提交后超时、并发、renderer重载已测；整原生进程中断的本地文件结果仍须人工对账，查无回执不自动重发。 |
-| `EXPORT-DOWNLOAD` | 有效期内重新校验许可并下载 | IMPLEMENTED | P1 | implemented / wired / wired | 当前许可/有效期/内容摘要复验有后端回归；实际原生成功证据限本轮ACRA Review数据。 |
-| `EXPORT-SAVE` | 用户主动选择路径的受控本机保存 | IMPLEMENTED | P1 | implemented / wired / wired | 原生默认Documents保存/取消通过；自定义目录/中文名/磁盘满/写盘进程崩溃未完整实机验证。可能留下新建部分文件，无成功提示/无覆盖/未知结果不重试；macOS未验。 |
-| `EXPORT-FILTERS` | 地区、来源与复核条件的真实范围 | IMPLEMENTED | P1 | implemented / wired / wired | 名称1条、地区不匹配0条、精确复核状态实测；正向地区/多国无样本。桥只开放ACRA，不承诺Overture/全部字段筛选。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `EXPORT-REVIEW` | Review合规CSV申请 | COMPLETED | P1 | — | implemented / wired / wired | Windows本轮7条ACRA隔离Review闭环通过；不等于正式身份/来源/生产授权。 |
+| `EXPORT-SALES` | Sales独立资格/字段/使用权门禁 | PARTIAL | P0 | — | implemented / wired / wired | 已验证销售许可不足时拒绝。合资格正式销售数据的正向实际导出待交付。 |
+| `EXPORT-HISTORY` | 导出列表、状态、失败及审计 | IMPLEMENTED | P1 | — | implemented / wired / wired | 作业有分页；审计/尝试明确仅本批。无跨100条历史原生样本，不宣称全集。 |
+| `EXPORT-RECEIPT` | 导出不确定操作回执 | IMPLEMENTED | P1 | — | implemented / wired / wired | 提交后超时、并发、renderer重载已测；整原生进程中断的本地文件结果仍须人工对账，查无回执不自动重发。 |
+| `EXPORT-DOWNLOAD` | 有效期内重新校验许可并下载 | IMPLEMENTED | P1 | — | implemented / wired / wired | 当前许可/有效期/内容摘要复验有后端回归；实际原生成功证据限本轮ACRA Review数据。 |
+| `EXPORT-SAVE` | 用户主动选择路径的受控本机保存 | IMPLEMENTED | P1 | — | implemented / wired / wired | 原生默认Documents保存/取消通过；自定义目录/中文名/磁盘满/写盘进程崩溃未完整实机验证。可能留下新建部分文件，无成功提示/无覆盖/未知结果不重试；macOS未验。 |
+| `EXPORT-FILTERS` | 地区、来源与复核条件的真实范围 | IMPLEMENTED | P1 | — | implemented / wired / wired | 名称1条、地区不匹配0条、精确复核状态实测；正向地区/多国无样本。桥只开放ACRA，不承诺Overture/全部字段筛选。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `EXPORT-REVIEW` | Review合规CSV申请 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断 | historical_native | [service.py](<../../src/verdantrock_leads/management/service.py>)、[service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[management_routes.py](<../../src/verdantrock_leads/api/management_routes.py>)、`POST /v1/exports`、`GET /v1/exports/capabilities` | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d5/e2e.json>) | 2026-12-07（盘点） |
+| `EXPORT-REVIEW` | Review合规CSV申请 | /leads/database | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断 | Windows 隔离 ACRA Review CSV 合规申请与生成 | [service.py](<../../src/verdantrock_leads/management/service.py>)、[service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[management_routes.py](<../../src/verdantrock_leads/api/management_routes.py>)、`POST /v1/exports`、`GET /v1/exports/capabilities` | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4b/e2e.json>) | 2026-12-07 |
 | `EXPORT-SALES` | Sales独立资格/字段/使用权门禁 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断 | historical_native | [service.py](<../../src/verdantrock_leads/management/service.py>)、[service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[management_routes.py](<../../src/verdantrock_leads/api/management_routes.py>)、`POST /v1/exports` | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4b/e2e.json>) | 2026-12-07 |
 | `EXPORT-HISTORY` | 导出列表、状态、失败及审计 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断 | historical_native | [service.py](<../../src/verdantrock_leads/management/service.py>)、[service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[management_routes.py](<../../src/verdantrock_leads/api/management_routes.py>)、`GET /v1/exports`、`GET /v1/exports/{id}`、`GET /v1/exports/history`、`GET /v1/exports/{id}/history` | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4b/integrity.json>) | 2026-12-07（盘点） |
 | `EXPORT-RECEIPT` | 导出不确定操作回执 | /leads/database | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 隔离管理员工会话；服务器RBAC/本人所有权/国家范围/当前RightsGrant/字段许可；Review与Sales独立判断 | historical_native | [service.py](<../../src/verdantrock_leads/management/service.py>)、[service.py](<../../src/verdantrock_leads/lead_collection/service.py>)、[management_routes.py](<../../src/verdantrock_leads/api/management_routes.py>)、`GET /v1/exports/operations/{operation_id}` | [验收报告](<../acceptance/d-series/D1_4B_ACCEPTANCE.md>)、[证据](<../../desktop/evidence/d1_4b/e2e-delivery.json>) | 2026-12-07（盘点） |
@@ -834,14 +839,14 @@
 
 #### 授权与发布
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `AUTH-REQUEST` | 创建及查看授权申请 | IMPLEMENTED | P2 | implemented / wired / wired |  长期要求：管理员集中申请来源/员工/范围授权；正常员工范围内运行无需每次新申请；新来源/扩范围仍需相应授权。 |
-| `AUTH-DECIDE` | 批准、拒绝、撤销与历史 | IMPLEMENTED | P0 | implemented / wired / wired | 批准/撤销有原生证据；reject及根撤销元数据修复独立原生证据待补，底层故障测试通过。 长期要求：来源权利审批与员工常设执行授权独立校验，隔离双人审批不表示生产权限。 |
-| `AUTH-DRAFT` | 发布草稿、差异及历史 | IMPLEMENTED | P2 | implemented / wired / wired | 管理员真实引用选择已测；researcher手工引用已实现未独立原生取证。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：日常执行引用同一授权/发布体系，不另建常设授权数据源或回填旧批准。 |
-| `AUTH-VALIDATE` | 发布前依赖/授权验证 | IMPLEMENTED | P2 | implemented / wired / wired | 单次时段、现有可信地域和SG ACRA固定能力；多时段/新地域不足时拒绝。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：发布前及逐请求范围/权利/预算有效性继续校验，常设授权不替代RightsGrant。 |
-| `AUTH-DECISION` | 发布批准与拒绝 | IMPLEMENTED | P2 | implemented / wired / wired | approve已实测；reject、差异及历史Tab各分支尚缺独立原生成功证据。 长期要求：管理员审批范围变更/撤权按现有审计，不能将产品要求当新的业务审批。 |
-| `AUTH-PUBLISH` | 发布、对账和Worker交接 | IMPLEMENTED | P0 | implemented / wired / wired | publish/handoff/revoke有原生证据；reconcile正向故障收尾仅后端测试，真实生产发布和授权未开放。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：已保存、批准、发布、交接与实际生效分别呈现；保存不启动采集。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `AUTH-REQUEST` | 创建及查看授权申请 | IMPLEMENTED | P2 | — | implemented / wired / wired |  长期要求：管理员集中申请来源/员工/范围授权；正常员工范围内运行无需每次新申请；新来源/扩范围仍需相应授权。 |
+| `AUTH-DECIDE` | 批准、拒绝、撤销与历史 | IMPLEMENTED | P0 | — | implemented / wired / wired | 批准/撤销有原生证据；reject及根撤销元数据修复独立原生证据待补，底层故障测试通过。 长期要求：来源权利审批与员工常设执行授权独立校验，隔离双人审批不表示生产权限。 |
+| `AUTH-DRAFT` | 发布草稿、差异及历史 | IMPLEMENTED | P2 | — | implemented / wired / wired | 管理员真实引用选择已测；researcher手工引用已实现未独立原生取证。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：日常执行引用同一授权/发布体系，不另建常设授权数据源或回填旧批准。 |
+| `AUTH-VALIDATE` | 发布前依赖/授权验证 | IMPLEMENTED | P2 | — | implemented / wired / wired | 单次时段、现有可信地域和SG ACRA固定能力；多时段/新地域不足时拒绝。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：发布前及逐请求范围/权利/预算有效性继续校验，常设授权不替代RightsGrant。 |
+| `AUTH-DECISION` | 发布批准与拒绝 | IMPLEMENTED | P2 | — | implemented / wired / wired | approve已实测；reject、差异及历史Tab各分支尚缺独立原生成功证据。 长期要求：管理员审批范围变更/撤权按现有审计，不能将产品要求当新的业务审批。 |
+| `AUTH-PUBLISH` | 发布、对账和Worker交接 | IMPLEMENTED | P0 | — | implemented / wired / wired | publish/handoff/revoke有原生证据；reconcile正向故障收尾仅后端测试，真实生产发布和授权未开放。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：已保存、批准、发布、交接与实际生效分别呈现；保存不启动采集。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
@@ -859,16 +864,16 @@
 
 #### 治理与权限
 
-| 功能 ID | 功能 | 产品状态 | 优先级 | 后端 / 界面 / API 接线 | 待办或限制 |
-| --- | --- | --- | --- | --- | --- |
-| `GOVERNANCE-SINGLE-OWNER` | 单一负责人版本化治理与Windows本机身份 | IMPLEMENTED | P1 | implemented / wired / wired | D22代码与定向合成链路已实现。实际Owner、政策、来源批准、seal及Worker业务提交均为0。D22-Fix已区分CredUI错误阶段，完成受批隔离EXE重新绑定及签名状态读取。本人复测CredUI返回Win32拒绝访问5，未发Challenge。2026-11-09复测确认Explorer和cmd为Medium，但工作区Python及EXE继承Low标签，普通双击触发RID4096启动拦截。隔离API与admin会话均返回200，当前桌面启动与真实登记待受信普通用户运行链。 D26.2 合成后端已验证版本化权利证据和常设管理，原签名路由复用；新动作未接 Windows UI，默认禁用，真实登记、政策和生产仍无授权。 D26.5 真实登记及政策仍由可信宿主和本人完成。DEV_LOCAL 可读取原库未登记状态；合成授权生命周期后端验证通过，原生写未装配。 D26.5.1 原生重开和刷新验证未登记、Windows 未验证及宿主未装配；真实治理执行保持阻断。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 |
+| 功能 ID | 功能 | 产品状态 | 优先级 | 最新核实 | 后端 / 界面 / API 接线 | 待办或限制 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `GOVERNANCE-SINGLE-OWNER` | 单一负责人版本化治理与Windows本机身份 | PARTIAL | P1 | 正常窗口已实际复用同一 Owner，真实来源签发和既有关系原生审阅已获证据。 | implemented / wired / wired | 保留现行 Owner 原生正向证据。历史 D22 首次注册、正式生产及其他平台独立验证。 |
 
 <details>
 <summary>查看范围、权限、源码及证据</summary>
 
 | 功能 ID | 需求范围 | 页面 | 平台 / 国家 | 启用与部署 | 权限 | 验收范围 | 源码与 API | 验收依据 | 最近更新或盘点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `GOVERNANCE-SINGLE-OWNER` | 复用原M3员工/会话/审计，原生SID验证、政策激活、分动作决定/撤销及不确定回执恢复；真实Owner和业务批准须本人执行。 | 系统设置 / 账号管理 | UNKNOWN / UNKNOWN | UNKNOWN / UNKNOWN | 真实本机Owner、当前Windows验证、DPAPI固定宿主签名；分别验证政策/当前Subject/决定/权限/来源权利/期限/撤权/紧急停止。无fixture代批，无生产权限，无自动真实采集。 | backend_tests_only | [single_owner.py](<../../src/verdantrock_leads/management/single_owner.py>)、[csv_composition.py](<../../src/verdantrock_leads/worker/csv_composition.py>)、[owner_routes.py](<../../src/verdantrock_leads/api/owner_routes.py>)、[owner_csv.py](<../../src/verdantrock_leads/lead_collection/owner_csv.py>)、[owner_business.py](<../../src/verdantrock_leads/management/owner_business.py>)、[owner_runtime.py](<../../src/verdantrock_leads/management/owner_runtime.py>)、[owner_csv_provider.py](<../../src/verdantrock_leads/worker/owner_csv_provider.py>)、[standing.py](<../../src/verdantrock_leads/management/standing.py>)、[standing_contracts.py](<../../src/verdantrock_leads/management/standing_contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[standing_catalog.py](<../../src/verdantrock_leads/management/standing_catalog.py>)、`POST /v1/owner/control`、`GET /v1/owner/desktop-status` | [验收报告](<../acceptance/oss/OSS-01.5.2.5_ACRA_FILTERED_DOWNLOAD_ACCEPTANCE_REPORT.md>)、[证据](<../d26/evidence/d26_6_3_3/test-summary.json>) | 2026-12-07（盘点） |
+| `GOVERNANCE-SINGLE-OWNER` | 复用原M3员工/会话/审计，原生SID验证、政策激活、分动作决定/撤销及不确定回执恢复；真实Owner和业务批准须本人执行。 | 系统设置 / 账号管理 | Windows / UNKNOWN | UNKNOWN / UNKNOWN | 真实本机Owner、当前Windows验证、DPAPI固定宿主签名；分别验证政策/当前Subject/决定/权限/来源权利/期限/撤权/紧急停止。无fixture代批，无生产权限，无自动真实采集。 | partial_historical_native | [single_owner.py](<../../src/verdantrock_leads/management/single_owner.py>)、[csv_composition.py](<../../src/verdantrock_leads/worker/csv_composition.py>)、[owner_routes.py](<../../src/verdantrock_leads/api/owner_routes.py>)、[owner_csv.py](<../../src/verdantrock_leads/lead_collection/owner_csv.py>)、[owner_business.py](<../../src/verdantrock_leads/management/owner_business.py>)、[owner_runtime.py](<../../src/verdantrock_leads/management/owner_runtime.py>)、[owner_csv_provider.py](<../../src/verdantrock_leads/worker/owner_csv_provider.py>)、[standing.py](<../../src/verdantrock_leads/management/standing.py>)、[standing_contracts.py](<../../src/verdantrock_leads/management/standing_contracts.py>)、[service.py](<../../src/verdantrock_leads/management/service.py>)、[desktop_governance_routes.py](<../../src/verdantrock_leads/api/desktop_governance_routes.py>)、[standing_catalog.py](<../../src/verdantrock_leads/management/standing_catalog.py>)、`POST /v1/owner/control`、`GET /v1/owner/desktop-status` | [验收报告](<../acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>)、[证据](<../oss/evidence/oss_01_5_05_live/live-business-continuation.json>) | 2026-12-07 |
 
 </details>
 

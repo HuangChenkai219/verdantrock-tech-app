@@ -113,6 +113,7 @@ class WebsiteFieldObservation(SafeModel):
     business_location_id: str | None
     permission_id: str
     expires_at: datetime
+    transient_only: bool = False
 
 
 def _utc(value: datetime) -> datetime:

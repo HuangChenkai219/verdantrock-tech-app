@@ -188,12 +188,12 @@ class FusionService:
         self.admission_available = admission_available
         self.registry_lookup = registry_lookup
 
-    def _read(self, *, detail_id=None, source_ids=None, scoring_history=False):
+    def _read(self, *, detail_id=None, source_ids=None, scoring_history=False, relationship_snapshot=None):
         now = self.clock()
         map_unavailable = False
         try:
             locations, map_partial = self.maps()
-            links = tuple(self.relationships())
+            links = tuple(self.relationships()) if relationship_snapshot is None else relationship_snapshot
         except LeadError:
             locations, map_partial, links, map_unavailable = (), True, (), True
         locations = tuple(locations)
@@ -277,9 +277,12 @@ class FusionService:
                     rules=self.rules.revision)),
                 identity_confirmed=reg.status=='evidence_usable',identity_conflict=status=='conflict',
                 commercial_relevance=bool(business_places and any(code in INDUSTRIES for code in reg.industries)),
+                automatic_commercial_relevance=any(modern_relations[place_id] and
+                    any(category in self.rules.map_category_priority for category in maps[place_id].industries)
+                    for place_id in business_places),
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
         if source_ids is not None:
-            return rows,trusted,None,None
+            return rows,trusted,registry_partial or map_incomplete,None
         unclaimed = [place for place in maps.values() if place.id not in claimed]
         coincident = _coincident_places(unclaimed)
         for place in unclaimed:
@@ -320,14 +323,17 @@ class FusionService:
         profiles = [INDUSTRIES[code] for code in industries if code in INDUSTRIES]
         priorities = [self.rules.industry_priority.get(code, INDUSTRIES[code][1]) for code in industries if code in INDUSTRIES]
         products = list(dict.fromkeys(product for profile in profiles for product in profile[2]))
-        value, confidence = assess(self.rules,priority=min(priorities,default=None),official=True,
-            industry_observed=bool(industries),observed_at=reg.observed_at,now=now,
-            location=next((p['precision'] for p in sites if p['longitude'] is not None),None),consistent=status=='consistent',
-            conflict=status=='conflict',website=bool(website),products=any(item.field_name=='products' and
-                supports_application(item.field_value,self.rules) for item in web),
-            operations=any(item.field_name=='factory_evidence' for item in web),
-            commercial_location=not places or all(p.provider=='overture' or 'map_api:business_evidence' in p.permitted_destinations
-                for p in places))
+        def score(evidence):
+            return assess(self.rules,priority=min(priorities,default=None),official=True,
+                industry_observed=bool(industries),observed_at=reg.observed_at,now=now,
+                location=next((p['precision'] for p in sites if p['longitude'] is not None),None),consistent=status=='consistent',
+                conflict=status=='conflict',website=any(item.field_name=='website' for item in evidence),
+                products=any(item.field_name=='products' and supports_application(item.field_value,self.rules) for item in evidence),
+                operations=any(item.field_name=='factory_evidence' for item in evidence),
+                commercial_location=not places or all(p.provider=='overture' or 'map_api:business_evidence' in p.permitted_destinations
+                    for p in places))
+
+        value, confidence = score(web)
         result = dict(id=reg.enterprise_id,enterprise_id=reg.enterprise_id,candidate_id=reg.case_id,lead_id=reg.legacy_lead_id,
             name=reg.name,country_code='SG',region=next((p['region'] for p in sites if p['region']),None),
             industries=industries,products=products,status=status,review_status=reg.status,locations=sites,value=value,
@@ -335,14 +341,18 @@ class FusionService:
             website=website,needs_review=status!='consistent' or confidence['score']<self.rules.review_threshold,
             synthetic=reg.synthetic,can_admit=self.admission_available(reg.enterprise_id))
         if map_scope is not None and all(r.rights_revision and not r.synthetic for r in observations) and not any(p.synthetic for p in places):
+            # Persist a separately computed baseline when the current view contains
+            # formal website evidence whose rights only permit a live projection.
+            retained_web = tuple(item for item in web if not item.transient_only)
+            history_value, history_confidence = score(retained_web) if retained_web != web else (value, confidence)
             registry = [(r.case_id,r.revision,r.rights_revision,r.review_revision,r.expires_at.isoformat()) for r in observations]
-            site_evidence = sorted((item.evidence_id,item.permission_id,item.expires_at.isoformat()) for item in web)
+            site_evidence = sorted((item.evidence_id,item.permission_id,item.expires_at.isoformat()) for item in retained_web)
             source_scope = fingerprint(dict(registry=registry,map=map_scope,site=site_evidence,
                                             places=sorted(p.id for p in places),status=status))
-            expires_at = min(item.expires_at for item in (*observations,*web))
+            expires_at = min(item.expires_at for item in (*observations,*retained_web))
             result['_score_snapshot'] = dict(enterprise_id=reg.enterprise_id,source_scope=source_scope,
-                expires_at=expires_at.astimezone(timezone.utc).isoformat(),scores=dict(value=value,confidence=confidence),
-                needs_review=result['needs_review'])
+                expires_at=expires_at.astimezone(timezone.utc).isoformat(),scores=dict(value=history_value,confidence=history_confidence),
+                needs_review=status!='consistent' or history_confidence['score']<self.rules.review_threshold)
         return result
 
     def _map_row(self, place, now):
@@ -413,3 +423,27 @@ class FusionService:
             return {}
         _,trusted,_,_=self._read(source_ids=identities)
         return trusted
+
+    def admission_cohort(self, limit):
+        """Resolve current enterprise evidence for already reviewed place relationships."""
+        if self.registry_lookup is None:
+            raise LeadError('scope_not_configured')
+        links = tuple(self.relationships())
+        # RelationshipService.list is capped. A capped snapshot cannot rule out other associations.
+        if len(links) >= 1000:
+            raise LeadError('resource_limit')
+        cases = {link['candidate_id'] for link in links if link['status']=='confirmed'}
+        if not cases:
+            return {}
+        if len(cases) > limit:
+            raise LeadError('resource_limit')
+        registrations, partial = self.registry_lookup(case_ids=cases)
+        if partial:
+            raise LeadError('database_unavailable')
+        identities = {row.enterprise_id for row in registrations}
+        if not identities:
+            return {}
+        _, trusted, partial, _ = self._read(source_ids=identities, relationship_snapshot=links)
+        if partial:
+            raise LeadError('database_unavailable')
+        return {identity: trusted.get(identity) for identity in identities}

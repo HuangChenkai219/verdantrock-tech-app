@@ -11,6 +11,7 @@ const labels: Record<string,string> = {
   source_not_available:'当前来源证据不可用', identity_conflict:'企业身份存在冲突',
   identity_unconfirmed:'企业身份仍需复核', commercial_evidence_missing:'缺少足够的商业相关证据',
   lead_destination_rights_required:'正式线索用途尚未获准', crm_destination_rights_required:'CRM 用途尚未获准',
+  independent_business_evidence_required:'缺少已核实且获准使用的经营场所证据',
 };
 
 function verify(value: unknown, enterpriseId: string, operation: string): Receipt {
@@ -179,6 +180,70 @@ function FormalFollowupDetails({leadId,onChanged}:{leadId:string;onChanged:()=>v
 }
 
 type Page={items:FormalLeadDto[];next_offset:number|null;total:number|null;partial:boolean;export_blocked_reason?:'export_denied'};
+
+type BatchAdmissionPreview={revision:string;assessed:number;eligible:number;existing:number;blocked:Record<string,number>;writable:boolean};
+type BatchAdmissionReceipt={action:string;operation_id:string;admitted:number;status:string};
+
+function FormalBatchAdmission({ownerId,onChanged}:{ownerId:string;onChanged:()=>void}) {
+  const storageKey=`formal-batch-admission:${ownerId}`;
+  const [pending,setPending]=useState(()=>localStorage.getItem(storageKey));
+  const [error,setError]=useState<ApiFault|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [admitted,setAdmitted]=useState<number|null>(null);
+  const preview=useRead<BatchAdmissionPreview>({operation:'formal_batch_admission'});
+  const data=preview.data;
+
+  function finish(result:unknown, operation:string) {
+    const envelope=result as Envelope<BatchAdmissionReceipt>;
+    const receipt=envelope?.data;
+    if(envelope?.api_version!=='lead-http.v1'||receipt?.action!=='formal_lead_batch_admitted'
+      ||receipt.operation_id!==operation||receipt.status!=='committed'||!Number.isSafeInteger(receipt.admitted)||receipt.admitted<1) {
+      throw fault('formal_batch_admission_result_unknown');
+    }
+    localStorage.removeItem(storageKey);
+    setPending(null);setAdmitted(receipt.admitted);preview.refresh();onChanged();
+  }
+
+  async function submit() {
+    if(!window.__TAURI_INTERNALS__||!data?.writable||data.eligible<1||busy||pending) return;
+    const operation=crypto.randomUUID();
+    setBusy(true);setError(null);setAdmitted(null);
+    try {
+      localStorage.setItem(storageKey,operation);
+      setPending(operation);
+      const result=await window.__TAURI_INTERNALS__.invoke('api_review',{request:{operation:'formal_batch_admit',
+        operation_id:operation,expected_revision:data.revision,confirmed:true}});
+      finish(result,operation);
+    } catch(problem) {
+      const failure=normalizeFault(problem);
+      if([401,403,409,422,428].includes(failure.status)&&failure.code!=='operation_conflict') {
+        localStorage.removeItem(storageKey);setPending(null);preview.refresh();
+      }
+      setError(failure);
+    } finally {setBusy(false);}
+  }
+
+  async function recover() {
+    if(!pending||busy) return;
+    setBusy(true);setError(null);
+    try {finish(await api.read<BatchAdmissionReceipt>({operation:'formal_batch_admission_operation',id:pending}),pending);}
+    catch(problem) {setError(normalizeFault(problem));}
+    finally {setBusy(false);}
+  }
+
+  return <section aria-label="批量准入">
+    <ErrorNotice error={error||preview.error}/>
+    {preview.loading&&<p role="status">正在核验候选及业务去向权限…</p>}
+    {data&&<><p>核验 {data.assessed} 家 · 符合条件 {data.eligible} 家 · 已有线索 {data.existing} 家</p>
+      {Object.entries(data.blocked).map(([reason,count])=><p key={reason}>{labels[reason]||'候选需要复核'} · {count} 家</p>)}
+      {data.writable&&data.eligible>0&&!pending&&<button type="button" className="btn btn--primary"
+        disabled={busy||preview.loading} onClick={()=>void submit()}>确认准入 {data.eligible} 家企业</button>}
+    </>}
+    {admitted!==null&&<p role="status">已新增 {admitted} 条正式线索。</p>}
+    {pending&&<button type="button" className="btn" disabled={busy} onClick={()=>void recover()}>查询批量准入回执</button>}
+  </section>;
+}
+
 export function FormalLeadPanel() {
   const {session}=useConnection();
   const [text,setText]=useState('');
@@ -187,6 +252,7 @@ export function FormalLeadPanel() {
   const [priority,setPriority]=useState<FollowUpPriority|''>('');
   const [sort,setSort]=useState<'newest'|'priority'>('newest');
   const [offset,setOffset]=useState(0);
+  const [admissionOpen,setAdmissionOpen]=useState(false);
   const page=useRead<Page>(session?.countries.includes('SG')?{operation:'formal_leads',country_code:'SG',offset,limit:30,
     text:query,stage:stage||undefined,priority:priority||undefined,sort}:null,15000);
   return <section className="card" aria-label="正式线索">
@@ -205,6 +271,10 @@ export function FormalLeadPanel() {
       <button className="btn" type="submit">搜索正式线索</button><button className="btn" type="button" onClick={page.refresh}>刷新</button>
     </form>
     <ErrorNotice error={page.error}/>
+    {session?.role==='admin'&&session.countries.includes('SG')&&<details onToggle={event=>setAdmissionOpen(event.currentTarget.open)}>
+      <summary>批量准入正式线索</summary>
+      {admissionOpen&&<FormalBatchAdmission key={session.employee_id} ownerId={session.employee_id} onChanged={page.refresh}/>}
+    </details>}
     {page.data?.export_blocked_reason==='export_denied' && <p>正式线索的 CSV 导出尚未获准。</p>}
     {page.loading && <p role="status">正在读取正式线索…</p>}
     {page.data?.partial && <p role="status">搜索、筛选或排序仅覆盖最近 1,000 条正式线索。</p>}

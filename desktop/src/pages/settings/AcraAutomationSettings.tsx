@@ -135,20 +135,28 @@ export function AcraAutomationSettings() {
   </section>;
 }
 
+type WideAttempt={state:string;error?:string;records?:number|null;committed_candidates?:number|null;
+  candidate_receipt_id?:string|null;completeness?:string|null};
 type WideCampaignStatus={
   state:string;campaign_id?:string;total_shards:number;pending_shards:number|null;
+  committed_shards?:number;
   daily_requests:number;used_requests:number;reset_at:string;valid_until?:string;background_enabled?:boolean;
-  shards:{shard:string;state:string;error?:string;records?:number|null;committed_candidates?:number|null;
-    candidate_receipt_id?:string|null;completeness?:string|null}[];
+  shards:(WideAttempt&{shard:string;recovery?:WideAttempt;recovery_action?:string|null})[];
 };
 
 const wideLabels:Record<string,string>={
   authorization_missing:"待集中审阅",queued:"待执行",running:"采集中",completed:"采集完成",
   previously_committed:"沿用已验收结果",partial:"已处理，部分记录隔离",failed:"失败",
-  waiting_budget:"等待 UTC 日额度",request_budget:"额度配置待核对",needs_reconciliation:"原执行待对账",
+  waiting_budget:"等待 UTC 日额度",request_budget:"额度配置待核对",needs_reconciliation:"待对账",
   revoked:"执行授权已撤销",authorization_expired:"执行授权已到期",completed_with_errors:"已结束，有分片需核对",
   blocked_by_pending_execution:"等待当前采集收尾",source_rights:"数据使用权需核对",
   background_enabled:"已允许当前队列关窗后续跑",background_disabled:"当前队列已关闭关窗续跑",
+  blocked:"执行受阻",closed_unresolved:"已保守结束，原结果未知",authorized_not_started:"已审阅，尚未发送",
+  recovery_unverified:"补采证据待核验",
+};
+const recoveryLabels:Record<string,string>={
+  inspect_content:"内容筛查待核对",inspect_structure:"字段或记录结构待核对",
+  inspect_recovery:"补采结果需核对",inspect_failure:"失败原因待核对",
 };
 
 function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
@@ -189,6 +197,7 @@ function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
     <ErrorNotice error={error??status.error}/>
     {result&&<p role="status">{result}</p>}
     {current&&<p>{wideLabels[current.state]??current.state} · 登记 {current.total_shards} 个分片
+      {current.committed_shards!=null&&` · 已有候选回执 ${current.committed_shards}/${current.total_shards}`}
       {current.pending_shards!=null&&` · 待执行 ${current.pending_shards}`}
       {current.daily_requests!=null&&` · UTC 日额度 ${current.used_requests}/${current.daily_requests}`}
       {current.campaign_id&&(current.background_enabled?" · 已允许关窗续跑":" · 主窗口打开时领取任务")}
@@ -196,13 +205,20 @@ function AcraWideCandidateIntake({onComplete}:{onComplete:()=>void}) {
     </p>}
     {!!current?.shards.length&&<details><summary>分片执行与候选回执</summary>
       <table><thead><tr><th>分片</th><th>状态</th><th>扫描行数</th><th>候选观察</th><th>来源完整性</th></tr></thead>
-        <tbody>{current.shards.map(row=><tr key={row.shard}><td>{row.shard}</td>
-          <td>{wideLabels[row.state]??row.state}{row.error&&row.error!=="completed"&&` · ${row.error}`}
-            {(row.state==="closed_unresolved"||(row.state==="blocked"&&row.error==="authorization_scope"))&&
-              <button className="btn" disabled={!canRetry} onClick={()=>void run({operation:"acra_wide_measurement",shard:row.shard})}>审阅新执行</button>}
-          </td>
-          <td>{row.records??"—"}</td><td>{row.candidate_receipt_id?(row.committed_candidates??"已提交"):"—"}</td>
-          <td>{row.completeness==="UNKNOWN"?"未知":row.completeness??"—"}</td></tr>)}</tbody>
+        <tbody>{current.shards.map(row=>{
+          const attempt=row.recovery??row;
+          const action=row.recovery_action;
+          const review=()=>void run({operation:"acra_wide_measurement",shard:row.shard});
+          return <tr key={row.shard}><td>{row.shard}</td>
+            <td>{wideLabels[attempt.state]??attempt.state}{attempt.error&&attempt.error!=="completed"&&` · ${attempt.error}`}
+              {row.recovery&&<div>原执行 {wideLabels[row.state]??row.state}</div>}
+              {action&&recoveryLabels[action]&&<div>{recoveryLabels[action]}</div>}
+              {action==="review_retry"&&<button className="btn" disabled={!canRetry} onClick={review}>审阅新执行</button>}
+              {action==="reconcile"&&<button className="btn" disabled={current.state==="running"} onClick={review}>审阅定向对账</button>}
+            </td>
+            <td>{attempt.records??"—"}</td><td>{attempt.candidate_receipt_id?(attempt.committed_candidates??"已提交"):"—"}</td>
+            <td>{attempt.completeness==="UNKNOWN"?"未知":attempt.completeness??"—"}</td></tr>;
+        })}</tbody>
       </table>
     </details>}
   </fieldset>;

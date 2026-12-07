@@ -163,7 +163,7 @@ def native_wide_measurement(directory, connection, operation, shard, dialog):
         source = None
         if shard != 'B':
             source = _campaign_retry(service, registry, actor, scope)
-            operation = stable_id('acra_wide_campaign_retry.v1', source[0])
+            operation = campaign.retry_operation(source[0])
             execution = wide.execution_id(service.authority_id, operation)
             with registry.management.connect() as con:
                 prior = con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?', (wide.KIND, operation)).fetchone()

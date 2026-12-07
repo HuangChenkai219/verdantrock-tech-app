@@ -30,6 +30,7 @@ pub enum ReadRequest {
     FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>,
         stage:Option<FollowUpStage>,priority:Option<FollowUpPriority>,sort:Option<FollowUpSort>},
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
+    FormalBatchAdmission{}, FormalBatchAdmissionOperation{id:String},
     FormalFollowups{id:String,offset:Option<u32>,limit:Option<u8>}, FormalFollowupOperation{id:String},
     FusionScoring{}, FusionScoringOperation{id:String}, FusionScoringRecomputeOperation{id:String},
     FusionScoreHistory{id:String}, FormalDestinations{},
@@ -98,6 +99,7 @@ pub enum WriteRequest { RegistrationReview { candidate_id:String, operation_id:S
     action:ReviewAction, dimension:ReviewDimension, reason:String, evidence_url:Option<String>,
     rights_status:RightsStatus, rights_basis:String },
     FormalLeadAdmit {id:String,operation_id:String,expected_revision:String,confirmed:bool},
+    FormalBatchAdmit {operation_id:String,expected_revision:String,confirmed:bool},
     FormalFollowupRecord {id:String,operation_id:String,expected_revision:String,stage:FollowUpStage,
         priority:FollowUpPriority,outcome:FollowUpOutcome,next_followup_on:Option<String>},
     FusionRelationshipReview {candidate_id:String,place_id:String,operation_id:String,expected_revision:String,
@@ -144,6 +146,14 @@ fn write_payload(request:&WriteRequest)->Result<(String,String,String,Value),Fau
             return Err(fault("invalid_input",422));
         }
         return Ok((format!("/v1/formal-leads/{id}/admit"),operation_id.clone(),expected_revision.clone(),
+            serde_json::json!({"confirmed":true})));
+    }
+    if let WriteRequest::FormalBatchAdmit{operation_id,expected_revision,confirmed}=request {
+        identifier(operation_id)?;
+        if !confirmed || expected_revision.len()!=64 || !expected_revision.bytes().all(|c|c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) {
+            return Err(fault("invalid_input",422));
+        }
+        return Ok(("/v1/formal-leads/batch-admission".into(),operation_id.clone(),expected_revision.clone(),
             serde_json::json!({"confirmed":true})));
     }
     if let WriteRequest::FormalFollowupRecord{id,operation_id,expected_revision,stage,priority,outcome,next_followup_on}=request {
@@ -231,6 +241,8 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::FormalLead{id}=>format!("/v1/formal-leads/{}",identifier(id)?),
         ReadRequest::FormalLeadAdmission{id}=>format!("/v1/formal-leads/{}/admission",identifier(id)?),
         ReadRequest::FormalLeadOperation{id}=>format!("/v1/formal-leads/operations/{}",identifier(id)?),
+        ReadRequest::FormalBatchAdmission{}=>"/v1/formal-leads/batch-admission".into(),
+        ReadRequest::FormalBatchAdmissionOperation{id}=>format!("/v1/formal-leads/batch-admission/operations/{}",identifier(id)?),
         ReadRequest::FormalFollowups{id,offset,limit}=>{
             page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
             format!("/v1/formal-leads/{}/followups",identifier(id)?)
@@ -629,6 +641,23 @@ mod tests {
         assert_eq!(endpoint(&history).unwrap().0,format!("/v1/formal-leads/{id}/followups"));
         let receipt=serde_json::from_value::<ReadRequest>(json!({"operation":"formal_followup_operation","id":id})).unwrap();
         assert_eq!(endpoint(&receipt).unwrap().0,format!("/v1/formal-leads/followup-operations/{id}"));
+    }
+
+    #[test]
+    fn formal_batch_admission_has_fixed_routes_and_a_versioned_confirmation() {
+        let id="123e4567-e89b-42d3-a456-426614174000";
+        let revision="a".repeat(64);
+        let body=json!({"operation":"formal_batch_admit","operation_id":id,
+            "expected_revision":revision,"confirmed":true});
+        let command=serde_json::from_value::<WriteRequest>(body.clone()).unwrap();
+        let route="/v1/formal-leads/batch-admission";
+        assert_eq!(write_payload(&command).unwrap(),(route.into(),id.into(),revision,json!({"confirmed":true})));
+        let mut unconfirmed=body;
+        unconfirmed["confirmed"]=json!(false);
+        assert!(write_payload(&serde_json::from_value::<WriteRequest>(unconfirmed).unwrap()).is_err());
+        assert_eq!(endpoint(&ReadRequest::FormalBatchAdmission{}).unwrap().0,route);
+        assert_eq!(endpoint(&ReadRequest::FormalBatchAdmissionOperation{id:id.into()}).unwrap().0,
+            format!("{route}/operations/{id}"));
     }
     #[test]
     fn scoring_batches_use_only_owner_loopback_paths() {

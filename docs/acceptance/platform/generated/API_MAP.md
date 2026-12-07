@@ -241,6 +241,9 @@
 | GET /v1/lead-fusion/{id} | LEAD-FUSION |
 | GET /v1/formal-leads | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/destinations | LEAD-FORMAL-ADMISSION |
+| GET /v1/formal-leads/batch-admission | LEAD-FORMAL-ADMISSION |
+| POST /v1/formal-leads/batch-admission | LEAD-FORMAL-ADMISSION |
+| GET /v1/formal-leads/batch-admission/operations/{operation_id} | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/operations/{operation_id} | LEAD-FORMAL-ADMISSION |
 | GET /v1/formal-leads/followup-operations/{operation_id} | LEAD-FOLLOWUP |
 | GET /v1/formal-leads/{id}/followups | LEAD-FOLLOWUP |

@@ -138,7 +138,7 @@ def test_native_cancel_keeps_wide_decision_and_ledger_empty(registry, monkeypatc
 
 
 @pytest.mark.parametrize(('interrupt','documented','writes'), [
-    (False, False, None), (True, False, None), (False, True, None),
+    (False, False, None), (True, False, None), ('metadata', False, None), (False, True, None),
     (False, True, 'partial'), (False, True, 'zero'), (False, True, 'unstable'), (True, True, 'interrupted'),
     (False, True, 'campaign'),
     (False, True, 'blocked_retry'), (True, True, 'closed_retry'),
@@ -271,8 +271,10 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert options['json'] == scope.review_preview()['request_body'] if url.endswith('-download') else options['json'] is None
         with service.store.connect() as con:
             assert con.execute("SELECT count(*) FROM worker_provider_calls WHERE status='sending'").fetchone()[0] == 1
-        status, media, body = next(fixtures)
         sent.append(url)
+        if interrupt == 'metadata':
+            raise requests.ConnectTimeout('private fixture exception')
+        status, media, body = next(fixtures)
         stream = Interrupted() if interrupt and url == private_url else BytesIO(body)
         yield SimpleNamespace(status_code=status, headers={'Content-Type':media}, raw=stream)
 
@@ -315,12 +317,19 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         facts, last_error = con.execute('SELECT result_json,last_error FROM worker_provider_runs WHERE run_id=?', (execution,)).fetchone()
         checkpoints = list(con.execute('SELECT checkpoint_json FROM worker_steps WHERE run_id=? AND step_key LIKE ?', (execution, 'wide-response:%:received')))
     assert all('sensitive-fixture' not in row[0] and 'SYNTHETIC' not in row[0] for row in checkpoints)
-    if interrupt:
+    if interrupt == 'metadata':
+        assert len(sent) == 1 and run['status'] == 'needs_reconciliation' and run['external_pending']
+        assert [tuple(row) for row in calls] == [('UNKNOWN', 0)]
+        assert not checkpoints and facts is None and last_error == 'unsafe_resume'
+    elif interrupt:
         assert len(sent) == 4 and run['status'] == 'needs_reconciliation' and run['external_pending'], last_error
         assert [tuple(row) for row in calls] == [('ok', 1)] * 3 + [('UNKNOWN', 0)]
         assert facts is None
         assert any(json.loads(row[0])['body_state'] == 'incomplete' for row in checkpoints)
         assert last_error == 'response_read'
+        if writes == 'closed_retry':
+            child = acra_wide_campaign.status(service, rights)['shards'][0]
+            assert child['recovery_action'] == 'reconcile'
     elif writes:
         assert len(sent) == 5 and not run['external_pending'], run
         assert [tuple(row) for row in calls] == [('ok', 1)] * 5
@@ -391,14 +400,18 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert result['projected_schema_sha256_before'] == result['projected_schema_sha256_after']
         assert result['elapsed_seconds'] >= 0
         assert result['retained_rows'] == result['committed_candidates'] == 0
-    assert len(sent) == len(checkpoints)
+    assert len(sent) == len(checkpoints) + int(interrupt == 'metadata')
     with pytest.raises(WorkerError, match='unsafe_resume'):
         acra_wide_projection.stage_wide_projection(service, rights, scope, operation)
     if interrupt:
         from verdantrock_leads.worker.acra_wide_reconciliation import close_unresolved, preview_closure
 
         proof, original_owner = preview_closure(rights, service, execution)
-        assert original_owner == actor.employee_id and proof['requests'] == 4 and proof['outcome'] == 'UNKNOWN'
+        completed_calls = [] if interrupt == 'metadata' else [('ok', 1)] * 3
+        assert original_owner == actor.employee_id
+        assert proof['requests'] == len(completed_calls) + 1 and proof['outcome'] == 'UNKNOWN'
+        if interrupt == 'metadata':
+            assert proof['entity_bytes'] == 0
         if writes:
             assert CandidateStore(target.path).receipt(execution) is None
             assert acra_wide_projection.candidate_result_proof(service, rights, execution) is None
@@ -412,8 +425,8 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         with service.store.connect() as con:
             saved = con.execute('SELECT u.status,c.acknowledged FROM provider_usage u JOIN worker_provider_calls c ON c.usage_id=u.id WHERE u.run_id=? ORDER BY u.id',
                                 (execution,)).fetchall()
-        assert list(map(tuple, saved)) == [('ok', 1)] * 3 + [('UNKNOWN', 0)]
-        assert len(sent) == 4
+        assert list(map(tuple, saved)) == completed_calls + [('UNKNOWN', 0)]
+        assert len(sent) == proof['requests']
     if writes in {'blocked_retry', 'closed_retry'}:
         directory = rights.management.path.parent
         employee = rights.management.get(actor.employee_id)
@@ -448,8 +461,21 @@ def test_wide_directed_worker_reserves_shared_quota_and_persists_fingerprints(re
         assert native_run(lambda *_: pytest.fail('repeat review')) == followup
         assert len(sent) == original_count + 5
         assert service.run(execution)['status'] == original_status
-        assert next(item for item in acra_wide_campaign.status(service, rights)['shards']
-                    if item['shard'] == retry_shard)['execution_id'] == execution
+        reopened = WorkerService(service.path, clock=service.clock)
+        progress = acra_wide_campaign.status(reopened, rights)
+        original_child = next(item for item in progress['shards'] if item['shard'] == retry_shard)
+        assert original_child['execution_id'] == execution and original_child['state'] == original_status
+        assert original_child['recovery']['execution_id'] == followup['execution_id']
+        assert original_child['recovery']['candidate_receipt_id'] == followup['candidate_receipt_id']
+        assert original_child['recovery']['committed_candidates'] == 1
+        assert original_child['recovery_action'] is None
+        assert progress['committed_shards'] == 2 and progress['pending_shards'] == 25
+        assert progress['used_requests'] == original_count + 5
+        with monkeypatch.context() as patch:
+            patch.setattr(acra_wide_projection, 'candidate_result_proof', lambda *_: None)
+            unverified = acra_wide_campaign.status(reopened, rights)
+            assert unverified['committed_shards'] == 1 and unverified['state'] == 'queued'
+            assert unverified['shards'][0]['recovery'] == {'state': 'recovery_unverified'}
         with service.store.connect() as con:
             saved = con.execute('SELECT u.status,c.acknowledged FROM provider_usage u JOIN worker_provider_calls c ON c.usage_id=u.id WHERE u.run_id=? ORDER BY u.id',
                                 (execution,)).fetchall()

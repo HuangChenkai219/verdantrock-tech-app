@@ -21,6 +21,13 @@ export function createClient(transport: (request: ReadRequest) => Promise<unknow
       const data=response.data as unknown;
       const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
       const strings=(v:unknown)=>Array.isArray(v)&&v.every(x=>typeof x==="string");
+      const count=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
+      if(request.operation==='formal_batch_admission'&&(!object(data)||typeof data.revision!=='string'
+        ||!(/^[a-f0-9]{64}$/).test(data.revision)||typeof data.writable!=='boolean'||!count(data.assessed)
+        ||!count(data.eligible)||!count(data.existing)||!object(data.blocked)||!Object.values(data.blocked).every(count)
+        ||data.assessed!==data.eligible+data.existing+Object.values(data.blocked).reduce<number>((n,value)=>n+Number(value),0))) {
+        throw fault('invalid_api_response');
+      }
       const lead=(v:unknown)=>object(v)&&typeof v.id==="string"&&object(v.fields)&&strings(v.allowed_fields)&&strings(v.blocked_fields)&&strings(v.industries)&&object(v.confirmations)&&typeof v.review_status==="string";
       if(request.operation==="lead"&&!lead(data))throw fault("invalid_api_response");
       if (request.operation === 'lead_fusion' && !isFusionPage(data)

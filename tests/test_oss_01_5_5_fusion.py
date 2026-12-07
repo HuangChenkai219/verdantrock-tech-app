@@ -109,6 +109,22 @@ def test_website_port_accepts_canonical_registry_identity_and_redacts_expired_ev
     assert not app.source(reg.enterprise_id)['commercial_relevance']
 
 
+def test_current_scoring_uses_formal_website_evidence_without_copying_it_to_history():
+    from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation
+
+    reg = registration(synthetic=False, rights_revision='registry-rights')
+    app = application([reg], [])
+    baseline = app._registry_row(reg,[reg],[],[],'single_source',NOW,map_scope=[])
+    scoped = WebsiteFieldObservation(evidence_id='limited-proof', field_name='products',
+        field_value='We supply ready-mix concrete', source_url='https://fixture.test/products',
+        observed_at=NOW-timedelta(days=1), expires_at=NOW+timedelta(hours=1),
+        transient_only=True, business_location_id=None, permission_id='isolated-rights')
+    app.website = lambda _: [scoped]
+    current = app._registry_row(reg,[reg],[],[],'single_source',NOW,map_scope=[])
+    assert current['value']['score'] > baseline['value']['score']
+    assert current['_score_snapshot'] == baseline['_score_snapshot']
+
+
 @pytest.mark.parametrize(('claim', 'fit'), [
     ('No ready mix concrete, precast concrete, or spun pile', False),
     ('We don’t supply ready-mix concrete', False),
@@ -177,6 +193,30 @@ def test_place_detail_surfaces_authorized_registry_suggestions_without_confirmin
     expired = app.clock() + timedelta(days=2)
     app.clock = lambda: expired
     assert app.detail(osm.id)['registry_suggestions'] == []
+
+
+def test_automatic_admission_uses_only_confirmed_classified_business_places():
+    reg = registration(rights_revision='rights-v1', review_revision='review-v1')
+    site = place(industries=['ready_mix_concrete'],persistence={'policy_hash':'map-policy'},
+        permitted_destinations=[*place().permitted_destinations,'map_api:business_evidence','map_api:industry'])
+    relation = reviewed(reg.case_id,site.id,registry_rights=reg.rights_revision,
+        registry_review=reg.review_revision,map_policy='map-policy')
+    unrelated = registration('r2',UBL)
+    rules = ScoringRules(map_category_priority={'ready_mix_concrete':'P1'})
+    app = application([reg,unrelated],[site],[relation],config=rules)
+
+    def lookup(*, enterprise_ids=(), case_ids=()):
+        return [row for row in (reg,unrelated) if row.enterprise_id in enterprise_ids or row.case_id in case_ids],False
+
+    app.registry_lookup = lookup
+    cohort = app.admission_cohort(100)
+    assert set(cohort)=={reg.enterprise_id}
+    assert cohort[reg.enterprise_id]['automatic_commercial_relevance']
+    app.maps=lambda:([site.model_copy(update={'industries':[]})],False)
+    assert not app.admission_cohort(100)[reg.enterprise_id]['automatic_commercial_relevance']
+    app.maps=lambda:([site],True)
+    with pytest.raises(LeadError,match='database_unavailable'):
+        app.admission_cohort(100)
 
 
 def test_redaction_precedes_match_filter_and_score_and_links_expire():

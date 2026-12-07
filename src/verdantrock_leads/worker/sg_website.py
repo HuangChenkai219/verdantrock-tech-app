@@ -130,10 +130,13 @@ class SgWebsiteVisit:
         return status, mime, body
 
     def execute(self, context):
+        from ..enrichment.website_retention import record_run
+
         service, identity, token = context.service, context.execution_id, context.token
         context.lock_version(self.permission_version)
         database = self.access.database_for(self.scope)
         source = self.scope.permission.grant.contract_reference if database == self.access.formal_database else None
+        began = self.access.clock()
         with session_at(database, write=True) as session:
             if session.get(EnrichmentRun, identity) is not None:
                 raise WorkerError('unsafe_resume')
@@ -149,6 +152,11 @@ class SgWebsiteVisit:
                     raise WorkerError('interrupted')
                 with self.access.management.connect(True) as management:
                     self.access.verify_collection(self.approval, worker=service, con=management)
+                    if source is not None:
+                        try:
+                            record_run(session.connection(), self.scope, self.approval, identity, began, self.access.clock())
+                        except ValueError:
+                            raise WorkerError('source_rights') from None
                     session.commit()
         service.commit_step(identity, token, 'website-enrichment-result', {'step': 1, 'observed_count': count}, count)
         if report['status'] != 'extracted_pending_review':
@@ -159,6 +167,8 @@ class SgWebsiteVisit:
 def stage_website(service, access, approval):
     """Stage one run. Only the directed Worker can claim it, using the audited revision."""
     adapter = SgWebsiteVisit(service, access, approval)
+    if access.database_for(adapter.scope) == access.formal_database and access.sweep_formal_retention()['state'] != 'ready':
+        raise WorkerError('source_rights')
     grant = adapter.grant
     with service.store.queue_write('collection') as con:
         adapter.access.verify_collection(adapter.approval, worker=service)

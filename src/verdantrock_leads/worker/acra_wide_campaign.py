@@ -4,6 +4,7 @@ from copy import copy
 from datetime import datetime, timedelta
 from hashlib import sha256
 import json
+import sqlite3
 
 import psutil
 
@@ -224,7 +225,7 @@ def revoke(registry, actor, operation, *, verify_owner):
     return _persist(registry, actor, operation, REVOCATION, REVOKE_ACTION, value, verify_owner, lambda _: None)
 
 
-def _child_status(con, service, item):
+def _child_status(con, service, item, *, recovery=False):
     decision = item['decision']
     execution = wide.execution_id(service.authority_id, decision['operation_id'])
     row = con.execute('''SELECT r.status,r.error_code,r.external_pending,r.started_at,r.lease_until,p.result_json,p.last_error,
@@ -234,8 +235,11 @@ def _child_status(con, service, item):
         raise WorkerError('authorization_scope')
     result = json.loads(row['result_json']) if row and row['result_json'] else {}
     state = 'queued' if row is None else 'needs_reconciliation' if row['external_pending'] else row['status']
-    if row and row['status'] == 'running' and row['lease_until'] > service.clock().timestamp():
-        state = 'running'
+    if row and row['status'] == 'running':
+        if row['lease_until'] > service.clock().timestamp():
+            state = 'running'
+        elif recovery and not row['external_pending']:
+            state = 'recovery_unverified'
     return dict(shard=item['shard'], execution_id=execution, state=state,
         error=(row['last_error'] or row['error_code']) if row else None,
         staged=row is not None, started=bool(row and row['started_at']),
@@ -245,12 +249,56 @@ def _child_status(con, service, item):
         committed_candidates=result.get('committed_candidates'), candidate_receipt_id=result.get('candidate_receipt_id'))
 
 
+def retry_operation(execution_id):
+    return stable_id('acra_wide_campaign_retry.v1', execution_id)
+
+
+def _recovery_status(service, registry, owner, item, original):
+    operation = retry_operation(original['execution_id'])
+    with registry.management.connect() as con:
+        if not con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?', (wide.KIND, operation)).fetchone():
+            return None
+        decision, approver = _verified_decision(con, registry.management, wide.KIND, operation, wide.ACTION)
+    parent = item['decision']
+    if (approver != owner or decision['binding'] != registry.binding or decision['operation_id'] != operation
+            or decision['scope'] != parent['scope'] or decision['candidate_writes'] is not True
+            or decision['candidate_scope']['target'] != parent['candidate_scope']['target']
+            or datetime.fromisoformat(decision['candidate_scope']['content_until'])
+            > datetime.fromisoformat(parent['candidate_scope']['content_until'])):
+        raise WorkerError('authorization_scope')
+    with service.store.connect() as con:
+        result = _child_status(con, service, dict(shard=original['shard'], decision=decision), recovery=True)
+    if not result['staged']:
+        result['state'] = 'authorized_not_started'
+    if result['state'] in {'completed', 'partial'}:
+        proof = wide.candidate_result_proof(service, registry, result['execution_id'])
+        if (not proof or any(result[key] != proof[key] for key in ('candidate_receipt_id', 'committed_candidates'))):
+            raise WorkerError('unsafe_resume')
+    return result
+
+
+def _recovery_action(child):
+    state, error = child['state'], child['error']
+    if state == 'needs_reconciliation':
+        return 'reconcile'
+    if 'recovery' in child:
+        return 'inspect_recovery' if child['recovery']['state'] not in {'completed', 'partial'} else None
+    if state == 'closed_unresolved' or (state == 'blocked' and error == 'authorization_scope'
+            and child['committed_candidates'] == 0 and child['matches'] and child['requests'] in {5, 6}):
+        return 'review_retry'
+    if state == 'failed' and error in {'content_review_required', 'content_out_of_scope'}:
+        return 'inspect_content'
+    if state == 'failed' and error in {'invalid_registry_row', 'invalid_registry_date', 'invalid_ssic', 'invalid_row_shape'}:
+        return 'inspect_structure'
+    return 'inspect_failure' if state in {'blocked', 'failed'} else None
+
+
 def status(service, registry):
     """Read the signed queue, current UTC usage and measured candidate evidence."""
     _target(service, registry)
     now = service.clock()
     with registry.management.connect() as con:
-        grant, _ = current(registry, con=con)
+        grant, owner = current(registry, con=con)
         if grant and grant['binding'] != registry.binding:
             raise WorkerError('authorization_scope')
         revoked = bool(grant and _revoked(registry, con, grant['campaign_id']))
@@ -259,7 +307,8 @@ def status(service, registry):
         used, reset = AcraCQuota(maximum).day_usage(con, now)
         budget = dict(daily_requests=maximum, used_requests=used, reset_at=reset.isoformat())
         if not grant:
-            return dict(state='authorization_missing', total_shards=len(SHARDS), pending_shards=None, shards=[], **budget)
+            return dict(state='authorization_missing', total_shards=len(SHARDS), pending_shards=None,
+                        committed_shards=0, shards=[], **budget)
         children = [_child_status(con, service, item) for item in grant['children']]
         pending = unfinished_execution(con)
         try:
@@ -270,19 +319,30 @@ def status(service, registry):
             hold = None
         except WorkerError as error:
             hold = error.code
+    for item, child in zip(grant['children'], children, strict=True):
+        if child['state'] in {'blocked', 'closed_unresolved'} and not child['candidate_receipt_id']:
+            try:
+                recovery = _recovery_status(service, registry, owner, item, child)
+                if recovery is not None:
+                    child['recovery'] = recovery
+            except (WorkerError, KeyError, TypeError, ValueError, sqlite3.Error):
+                child['recovery'] = dict(state='recovery_unverified')
+        child['recovery_action'] = ('reconcile' if child.get('recovery', {}).get('state') == 'needs_reconciliation'
+                                    else _recovery_action(child))
     records = {item['shard']:item for item in children}
     records['B'] = dict(shard='B', state='previously_committed', completeness='UNKNOWN', **grant['previously_committed_b'])
     remaining = [child for child in children if child['state'] == 'queued']
+    effective = [child.get('recovery', child) for child in children]
+    committed = sum(1 for child in effective if child['state'] in {'completed', 'partial'} and child.get('candidate_receipt_id'))
     state = 'queued'
-    if any(child['state'] == 'running' for child in children):
+    if any(child['state'] == 'running' for child in effective):
         state = 'running'
-    elif any(child['state'] == 'needs_reconciliation' for child in children):
+    elif any(child['state'] == 'needs_reconciliation' for child in effective):
         state = 'needs_reconciliation'
     elif revoked:
         state = 'revoked'
     elif not remaining:
-        state = ('completed' if all(child['candidate_receipt_id'] and child['state'] in {'completed', 'partial'}
-                                    for child in children) else 'completed_with_errors')
+        state = 'completed' if committed == len(children) else 'completed_with_errors'
     elif hold:
         state = hold
     elif pending and pending[0] != remaining[0]['execution_id']:
@@ -302,7 +362,8 @@ def status(service, registry):
             if used + wide.MAX_REQUESTS > maximum or latest_end >= reset:
                 state = 'waiting_budget'
     return dict(state=state, campaign_id=grant['campaign_id'], total_shards=len(SHARDS), pending_shards=len(remaining),
-                valid_until=grant['valid_until'], shards=[records[shard] for shard in SHARDS], **budget)
+                committed_shards=committed + int(bool(records['B']['candidate_receipt_id'])), valid_until=grant['valid_until'],
+                shards=[records[shard] for shard in SHARDS], **budget)
 
 
 def _recover_expired_lease(service, registry, grant):
