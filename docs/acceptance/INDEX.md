@@ -162,6 +162,7 @@
 | OSS-01.5.6-LIVE | oss | BLOCKED | [OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md>) | 新加坡业务闭环、联合采集及 R19 实机验收 |
 | OSS-01.5.6-LIVE-R20 | oss | BLOCKED | [OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md>) | 新加坡正式线索评分持久化、R20 实机及来源权利核验 |
 | OSS-01.5.6-LIVE-R21 | oss | BLOCKED | [OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md>) | ACRA 原授权队列接手、安全对账及定向隔离复测 |
+| LEAD-ACCELERATION-01 | lead-collection | PASS（评估）；真实闭环与共享部署待验收 | [LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文；仅技术路线、成本、共享部署和员工导出规划 |
 
 ## 任务报告与配套资料
 

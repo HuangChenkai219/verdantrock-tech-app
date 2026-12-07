@@ -1,10 +1,12 @@
 # 开发交接
 
-更新于 2026-12-07（北京时间）。本文件记录最新可恢复检查点。接手必读 [全软件功能总台账](coverage/FEATURE_REGISTER.md)。历史实施、长期规划和正式验收分别查阅 [项目总基线](../VERDANTROCK_PROJECT_MASTER_PLAN.md)、[项目规则](../AGENTS.md) 和 [正式验收索引](acceptance/INDEX.md)。
+更新于 2026-12-08（北京时间）。本文件记录最新可恢复检查点。接手必读 [全软件功能总台账](coverage/FEATURE_REGISTER.md)。历史实施、长期规划和正式验收分别查阅 [项目总基线](../VERDANTROCK_PROJECT_MASTER_PLAN.md)、[项目规则](../AGENTS.md) 和 [正式验收索引](acceptance/INDEX.md)。
 
 ## 当前任务
 
-**OSS-01.5.6-LIVE-R21 · BLOCKED（等待额度）。** 原 ACRA BizFile 九字段宽投影队列通过实机只读接手和安全对账。本轮未新发起真实请求。下一额度窗口为北京时间 2026-12-08 08:00，下一分片为 Q。见 [R21 正式验收](acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md)、[R20 历史验收](acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md) 和 [R19 历史验收](acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md)。
+**LEAD-ACCELERATION-01 · 评估完成。** 推荐以获准 BCA、GeBIZ、认证及官网证据发现和核实新加坡生产企业，以既有 ACRA 记录核验 UEN，复用本机地图补证、企业主数据、双评分、复核、正式准入及 CRM。下一阶段集中实施 SG 生产证据发现与 CRM 闭环，真实来源、去向及可用样本范围待 Owner 决定。付费来源按统一账本规划，正式共享部署首选评估中国大陆托管 PostgreSQL 与同地域私有存储，规划复用 EXPORT 向每位员工提供获权 CSV/XLSX 后台导出。当前任务仅更新项目文档与功能追溯，真实源接入、共享环境、生产数据迁移和员工导出待验。起始本地 `main@f3a9094`，相对当时 `origin/main` 领先 1 个提交，原有未跟踪成果保留。 [路线裁决与后续验收](acceptance/lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md)
+
+**原 OSS-01.5.6-LIVE-R21 的最后现场状态为 BLOCKED（等额度）。** 以下运行检查点沿用 R21/R20 的截至时间，当前宿主、额度、租约及是否产生新回执须在接手时只读核实。本轮评估未运行宿主、发起 ACRA 请求或领取原队列。原计划的下一额度窗口为北京时间 2026-12-08 08:00，下一分片为 Q。 [R21 正式验收](acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md) · [R20](acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md) · [R19](acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md)
 
 ## 工作区和运行检查点
 
