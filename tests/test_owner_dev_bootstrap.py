@@ -343,7 +343,11 @@ def test_owner_login_startup_registry_writes_exact_value_and_protects_conflict()
     assert values[_VALUE][0]=='preexisting command'
 
 
-def test_login_startup_checks_registry_access_before_owner_prompt(monkeypatch, tmp_path):
+@pytest.mark.parametrize(('integrity','code'),[
+    (4096,'windows_login_startup_low_integrity'),
+    (8192,'windows_login_startup_registry_access_denied'),
+])
+def test_login_startup_checks_integrity_and_access_before_owner_prompt(monkeypatch, tmp_path, integrity, code):
     from types import SimpleNamespace
     import winreg
     import dev_windows_login_startup as startup
@@ -352,12 +356,14 @@ def test_login_startup_checks_registry_access_before_owner_prompt(monkeypatch, t
     monkeypatch.setattr(startup, 'safe_listener', lambda _: (996,1.0,'DEV_LOCAL_NORMAL'))
     monkeypatch.setattr(startup, 'get_local_api', lambda *_: {'data':{'startup_profile':'DEV_LOCAL_NORMAL'}})
     monkeypatch.setattr(startup, 'login_startup_status', lambda: 'off')
+    monkeypatch.setattr(startup, 'current_integrity_rid', lambda: integrity)
 
     def denied(*_):
+        assert integrity==8192
         raise PermissionError(13,'denied')
 
     monkeypatch.setattr(winreg, 'OpenKey', denied)
-    with pytest.raises(ValueError,match='windows_login_startup_registry_access_denied'):
+    with pytest.raises(ValueError,match=code):
         startup.review_login_startup(tmp_path,{'port':51000},True,lambda *_: pytest.fail('unexpected Owner prompt'))
 
 

@@ -11,6 +11,12 @@ ACTION = 'lead_fusion_scoring_saved'
 SNAPSHOT_KIND = 'lead_fusion_score_snapshot'
 BATCH_KIND = 'lead_fusion_score_batch'
 BATCH_ACTION = 'lead_fusion_scores_recomputed'
+REFRESH_ACTION = 'lead_fusion_current_score_refreshed'
+REFRESH_LIMIT = 12
+
+
+def _snapshot_key(snapshot):
+    return snapshot['enterprise_id']+':'+fingerprint(snapshot)
 
 
 class ScoringSettings:
@@ -113,10 +119,7 @@ class ScoringSettings:
                         (SNAPSHOT_KIND,now))
             recorded = 0
             for snapshot in snapshots:
-                key = snapshot['enterprise_id']+':'+fingerprint(snapshot)
-                if not con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',(SNAPSHOT_KIND,key)).fetchone():
-                    self.management._insert(con,SNAPSHOT_KIND,actor.employee_id,snapshot,key)
-                    recorded += 1
+                recorded += self._append_snapshot(con,actor,snapshot)
             counts=dict(scored=len(snapshots),recorded=recorded,unchanged=len(snapshots)-recorded,excluded=excluded,
                         review_required=sum(row['needs_review'] for row in snapshots))
             row = self.management._insert(con,BATCH_KIND,actor.employee_id,
@@ -124,6 +127,44 @@ class ScoringSettings:
             return dict(id=row['id'],**row['value'])
 
         return self.management._command(actor,operation,expected_revision,BATCH_ACTION,None,{},work,admin=True)
+
+    def _snapshot_exists(self, con, snapshot):
+        return con.execute('SELECT 1 FROM objects WHERE kind=? AND natural_key=?',
+                           (SNAPSHOT_KIND,_snapshot_key(snapshot))).fetchone() is not None
+
+    def _append_snapshot(self, con, actor, snapshot, *, audit_action=None):
+        if self._snapshot_exists(con,snapshot):
+            return 0
+        row = self.management._insert(con,SNAPSHOT_KIND,actor.employee_id,snapshot,_snapshot_key(snapshot))
+        if audit_action:
+            self.management._audit(con,actor.employee_id,row['id'],audit_action)
+        return 1
+
+    def refresh_current(self, actor, identities, fusion):
+        """Append snapshots for the host-selected page of currently eligible formal leads."""
+        if len(identities)>REFRESH_LIMIT:
+            raise ApiError('invalid_input',422)
+        with self.management.connect() as con:
+            self._owner(con,actor)
+            current = self._current(con)
+            service = fusion(ScoringRules.model_validate(current['rules']))
+            changed = []
+            for identity in dict.fromkeys(identities):
+                snapshot = service.scoring_source(identity)
+                if snapshot and not self._snapshot_exists(con,snapshot):
+                    changed.append(identity)
+        if not changed:
+            return 0
+        with self.management.connect(True) as con:
+            self._owner(con,actor)
+            if self._current(con)['revision'] != current['revision']:
+                raise ApiError('revision_conflict',409)
+            written = 0
+            for identity in changed:
+                snapshot = service.scoring_source(identity)
+                if snapshot:
+                    written += self._append_snapshot(con,actor,snapshot,audit_action=REFRESH_ACTION)
+            return written
 
     def recompute_operation(self, actor, operation):
         with self.management.connect() as con:

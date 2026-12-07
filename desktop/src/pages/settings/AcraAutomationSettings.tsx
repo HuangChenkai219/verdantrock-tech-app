@@ -47,8 +47,13 @@ export function AcraAutomationSettings() {
     try {
       const receipt=await automationCommand(command);
       const labels:Record<string,string>={approved:"常设授权已生效",revoked:"常设授权已撤销",configured:"调度设置已保存",startup_configured:"Windows 登录启动设置已保存",cancelled:"已取消",blocked:"操作受阻"};
-      const startupDenied=receipt.error==="windows_login_startup_registry_access_denied";
-      setResult(startupDenied?"Windows 拒绝写入当前用户的登录启动项。请在普通用户会话中从资源管理器打开现有启动器后重试。"
+      const startupBlock = receipt.error==="windows_login_startup_low_integrity"
+        ? "当前启动链处于低完整性环境。启用登录启动前须由同一 Windows 用户运行可信的普通权限安装。"
+        : receipt.error==="windows_login_startup_registry_access_denied"
+          ? "Windows 拒绝写入当前用户的登录启动项。请核对该用户的登录启动权限。"
+          : null;
+      setResult(startupBlock
+        ? startupBlock
         :`${labels[receipt.state]??receipt.state}${receipt.error?` · ${receipt.error}`:""}`);
       if(receipt.state==="configured")setDraft(null);
       if(receipt.state==="approved"&&command.operation==="acra_standing_approve_sources")setNewSources([]);

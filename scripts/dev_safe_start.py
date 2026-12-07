@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import secrets
 import re
 import socket
+import sqlite3
 import threading
 import time
 from pathlib import Path
@@ -18,13 +19,15 @@ from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.api.fusion_routes import install as install_fusion
 from verdantrock_leads.api.formal_lead_routes import install as install_formal_leads
 from verdantrock_leads.api.preconditions import operation_preconditions
+from verdantrock_leads.b2b_sources.acra.isolated_candidates import CandidateError
 from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
 from verdantrock_leads.enrichment.fusion_authority import WebsiteEvidenceAccess, current_formal_website_name
 from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.lead_collection.bca_history import project_directory_history
+from verdantrock_leads.lead_collection.errors import LeadError
 from verdantrock_leads.lead_collection.formal_leads import BATCH_ADMISSION_LIMIT, FormalLeadService
 from verdantrock_leads.lead_collection.fusion_scoring import load_rules
-from verdantrock_leads.lead_collection.scoring_settings import ScoringSettings
+from verdantrock_leads.lead_collection.scoring_settings import REFRESH_LIMIT, ScoringSettings
 from verdantrock_leads.lead_collection.service import LeadCollectionService
 
 import d4_workspaces as workspaces
@@ -136,6 +139,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         return current_formal_website_name(row, identity)
 
     app.state.formal_website_retention = 'disabled'
+    app.state.formal_score_refresh = 'starting' if operational else 'disabled'
     website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner,
                                     formal_subject=formal_website_subject,
                                     retention_ready=lambda: app.state.formal_website_retention=='ready')
@@ -164,6 +168,14 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         install_owner_workbench(app,require=require_owner,ok=ok,candidates=candidates,formal=formal,
             registry=candidate_stores['rights_registry'])
 
+        def refresh_formal_scores(offset):
+            page = formal.list(trusted_principal,offset=offset,limit=REFRESH_LIMIT)
+            identities = [row['enterprise_id'] for row in page['items'] if row['state'] in {'prospect','converted'}]
+            scoring.refresh_current(trusted_principal,identities,lambda rules:fusion(trusted_principal,rules))
+            return page['next_offset'] or 0
+
+        app.state.refresh_formal_scores = refresh_formal_scores
+
     @app.get('/v1/health')
     def health():
         scheduler=getattr(app.state,'acra_scheduler_ready',None)
@@ -174,6 +186,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                              acra_scheduler_host=scheduler is not None and scheduler.is_set(),
                              acra_worker_mode='scoped_on_demand',
                              formal_website_retention=app.state.formal_website_retention,
+                             formal_score_refresh=app.state.formal_score_refresh,
                              local_business_writes=operational))
 
     @app.get('/v1/session')
@@ -218,14 +231,24 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
         app.state.acra_scheduler_ready=acra_scheduler_ready
         cleanup_stop = threading.Event()
 
-        def retain_website_evidence():
+        def maintain_evidence():
+            score_offset = 0
             while not cleanup_stop.is_set():
                 result = app.state.website_evidence.sweep_formal_retention()
                 if result['state'] != 'busy':
                     app.state.formal_website_retention = result['state']
+                if result['state']=='ready':
+                    try:
+                        score_offset = app.state.refresh_formal_scores(score_offset)
+                    except (ApiError,CandidateError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError):
+                        app.state.formal_score_refresh = 'blocked'
+                    else:
+                        app.state.formal_score_refresh = 'ready'
+                else:
+                    app.state.formal_score_refresh = 'waiting_for_retention'
                 cleanup_stop.wait(30 if result['state']=='ready' else 5)
 
-        cleanup = threading.Thread(target=retain_website_evidence, name='website-evidence-retention', daemon=True)
+        cleanup = threading.Thread(target=maintain_evidence, name='local-evidence-maintenance', daemon=True)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)

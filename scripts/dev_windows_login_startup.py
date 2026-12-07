@@ -3,6 +3,7 @@
 from subprocess import list2cmdline
 
 import d4_workspaces as workspaces
+from d22_windows import current_integrity_rid
 from dev_acra_c_readiness import safe_listener
 from dev_local_owner import DevLocalOwner
 from windows_dev import ROOT, check_artifact, get_local_api, validate_local
@@ -82,6 +83,12 @@ def review_login_startup(directory,connection,enabled,dialog):
         raise ValueError('windows_login_startup_unavailable')
     if (initial=='on')==enabled:
         return dict(state='startup_configured')
+    try:
+        integrity = current_integrity_rid()
+    except RuntimeError as error:
+        raise ValueError('windows_login_startup_unavailable') from error
+    if integrity < 0x2000:
+        raise ValueError('windows_login_startup_low_integrity')
     _require_registry_access(winreg)
     summary=('在当前 Windows 用户登录后打开现有主窗口并使用本机正常模式？自动采集仍以原常设授权、计划及额度为准。'
              if enabled else '取消当前 Windows 用户登录时的自动打开？当前窗口和采集计划保持。')

@@ -126,3 +126,39 @@ def test_scoring_batch_http_keeps_owner_and_revision_controls(tmp_path):
     result = authorized.post(route,json={},headers=headers)
     assert result.status_code==200 and result.json()['data']['scored']==0
     assert authorized.get(f'{route}/{operation}',headers=headers).json()==result.json()
+
+
+def test_host_refresh_appends_only_current_eligible_scope_and_preserves_old_history(tmp_path):
+    from test_oss_01_5_5_fusion import application, registration
+    from verdantrock_leads.lead_collection.scoring_settings import SNAPSHOT_KIND, REFRESH_ACTION
+
+    path = tmp_path/'management.sqlite3'
+    management = ManagementService.create(path, isolated_root=tmp_path)
+    owner = management.bootstrap_employee(EmployeeWrite(issuer='https://scores.fixture.invalid', subject='owner',
+        display_name='Isolated owner', role='admin', countries=['SG']))
+    principal = Principal(employee_id=owner['id'],role='admin',countries=['SG'])
+    verified = [owner]
+    settings = ScoringSettings(management,ScoringRules,lambda _:verified[0])
+    reg = registration(synthetic=False, rights_revision='initial')
+    records = [reg]
+
+    def fusion(rules):
+        return application(records,[],config=rules)
+
+    assert settings.refresh_current(principal,[reg.enterprise_id],fusion)==1
+    assert settings.refresh_current(principal,[reg.enterprise_id],fusion)==0
+    records[:] = [registration(synthetic=False,rights_revision='successor',revision='snapshot-v2')]
+    assert settings.history(principal,reg.enterprise_id,fusion(ScoringRules()))['items']==[]
+    assert settings.refresh_current(principal,[reg.enterprise_id],fusion)==1
+    reopened = ScoringSettings(ManagementService(path,isolated_root=tmp_path),ScoringRules,lambda _:verified[0])
+    assert len(reopened.history(principal,reg.enterprise_id,fusion(ScoringRules()))['items'])==1
+    with management.connect() as con:
+        assert con.execute('SELECT count(*) FROM objects WHERE kind=?',(SNAPSHOT_KIND,)).fetchone()[0]==2
+        assert con.execute('SELECT count(*) FROM audit WHERE action=?',(REFRESH_ACTION,)).fetchone()[0]==2
+    records.clear()
+    assert reopened.refresh_current(principal,[reg.enterprise_id],fusion)==0
+    with pytest.raises(ApiError,match='not_found'):
+        reopened.history(principal,reg.enterprise_id,fusion(ScoringRules()))
+    verified[0]=None
+    with pytest.raises(ApiError,match='owner_session_required'):
+        reopened.refresh_current(principal,[reg.enterprise_id],fusion)

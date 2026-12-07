@@ -5787,7 +5787,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "4712416c4379272571d163a50d21ca1567664c5325026f030334944a0f9ef59c",
+      "signature": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -6267,7 +6267,7 @@
         "ENRICH-PERMIT"
       ],
       "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "cde5a4481169dac7e995728d6312284b59e0e9b70ab62c162544369352bbf7b8"
+      "signature": "fd87f8dbe8199145f38e23cca54fb22e0d85395b3449a20480ebca81a0ac32c9"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -6571,7 +6571,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "4bbe7052bdaf7cd592effe19eafb7a1cd5b4128153240eff89926e419921fc82",
+      "signature": "cbce30777c07f3f2e994a7dbad32d827f2e7c13087fb4e142ac488ec51a9e295",
       "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
@@ -6710,7 +6710,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "cdd9a1849c1b9fb6db68ac8b138b1e7f1ba779d86929b14410de9961929fb562",
+      "signature": "29cc89cf28536c60f3535f1afd80856f36c523ae181036e29613ade9f7553bd8",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -6756,7 +6756,7 @@
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "7d5d7d714a21333a0531c83d08480251719b329b0a85236cb151edc98ceb2fe2",
+      "signature": "83016588f26ea6e8c4970e444f8e05eaec8fe94085e451f2391feef829687813",
       "note": "Reviewed Singapore operations or evidence."
     },
     "config/osm_singapore_pbf.yaml": {
@@ -6788,7 +6788,7 @@
         "WORKER-RUNTIME",
         "DESKTOP-LOGIN-STARTUP"
       ],
-      "signature": "d5760e2b1ce465f3669b702df64fce877df3119f9af8314da83feafbe724fbde",
+      "signature": "6e70142610d24fe15620b0b49e9a7749e0be098d92ad63709119a45d6794607b",
       "note": "Reviewed OSS-01.5.5-LIVE continuation."
     },
     "scripts/project_sg_osm_roads.py": {
@@ -8751,7 +8751,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "bb12c69544f51fab830bdcea11e1ec3d64db192dcaa68b1626c6c1a02ab71529",
+      "signature": "ac0ae2cc12972ba52c9a79320d7fa3a7f72680e6f6f4dc441c764f50762ddbf0",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -11127,7 +11127,7 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "439f9e9dbe0f1929c3a10a4717d4df151b1ff75c1a18d0bfd7ded5db95f1686d",
+      "signature": "6f169912eed04cc63863e47d8e9e1b360a049e59124d7faf1f6b9e154a503f6c",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
@@ -11142,6 +11142,19 @@
       ],
       "note": "R19 actual baseline, isolated and live-confirmed subsets and pending decisions.",
       "signature": "64b2909744c7bca907a58cfea6b9a35a476e68673a03e203fd541a18d9945f13"
+    },
+    "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "LEAD-FUSION",
+        "CRM-LEAD-LINK",
+        "DESKTOP-LOGIN-STARTUP",
+        "ACRA-BATCH",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "ENRICH-PERMIT"
+      ],
+      "note": "R20 normal-mode score append and lead readback, source permission checklist, and exact blocked boundaries.",
+      "signature": "07656df789864e5056efb4d0ebac29a38348770333fdfda588ef98b3cba1cfdf"
     }
   },
   "symbols": {
@@ -16804,17 +16817,17 @@
       },
       {
         "name": "source",
-        "line": 436,
+        "line": 438,
         "kind": "FunctionDef"
       },
       {
         "name": "sources",
-        "line": 440,
+        "line": 442,
         "kind": "FunctionDef"
       },
       {
         "name": "admission_cohort",
-        "line": 447,
+        "line": 449,
         "kind": "FunctionDef"
       },
       {
@@ -17337,52 +17350,57 @@
     "src/verdantrock_leads/lead_collection/scoring_settings.py": [
       {
         "name": "ScoringSettings",
-        "line": 16,
+        "line": 22,
         "kind": "ClassDef"
       },
       {
         "name": "current_rules",
-        "line": 51,
+        "line": 57,
         "kind": "FunctionDef"
       },
       {
         "name": "read",
-        "line": 55,
+        "line": 61,
         "kind": "FunctionDef"
       },
       {
         "name": "save",
-        "line": 62,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "operation",
-        "line": 83,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "recompute",
-        "line": 98,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "recompute_operation",
-        "line": 128,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "history",
-        "line": 138,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "work",
         "line": 68,
         "kind": "FunctionDef"
       },
       {
+        "name": "operation",
+        "line": 89,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "recompute",
+        "line": 104,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "refresh_current",
+        "line": 143,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "recompute_operation",
+        "line": 169,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "history",
+        "line": 179,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "work",
-        "line": 102,
+        "line": 74,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 108,
         "kind": "FunctionDef"
       }
     ],

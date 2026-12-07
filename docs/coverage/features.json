@@ -4266,7 +4266,8 @@
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
         "docs/architecture/adr/0009-acra-standing-execution.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
@@ -4374,6 +4375,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/acra/width_projection_completed_shards",
           "value": 8
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/acra/campaign_reused",
+          "value": true
         }
       ],
       "issue": "原宽投影队列实际跨 UTC 日续接。历史 7 个异常分片及 L 独立对账结论保留，数据覆盖仍为 UNKNOWN。",
@@ -4390,7 +4396,7 @@
         "enablement": "conditional",
         "deployment": "R17 原宿主、批次和后台许可",
         "dev_local": "normal",
-        "current_status": "R19 原 8/27 宽投影回执和 11 个待领读回，来源覆盖未知。",
+        "current_status": "R20 读回原批次、共享账本、8 个宽投影回执和 11 个待领取。无新增或重放未知请求。",
         "remaining_scope": "完成原队列其余分片、合法补采与增量。候选事务完成率与实际覆盖分别核对。"
       }
     },
@@ -5437,7 +5443,8 @@
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "user:GLOBAL-LEADS-ACCELERATION-04",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/service.py",
@@ -5464,6 +5471,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r14_scoring_and_source_delivery/website_batch/actual_eligible_sites",
           "value": 0
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/commercial/third_party_website_requests",
+          "value": 0
         }
       ],
       "issue": "自有官网真实字段指纹验收通过。第三方合批审阅已验证隔离路径，实际获准第三方站点为零。",
@@ -5481,7 +5493,7 @@
         "deployment": "R17 只读正式主体核对可用",
         "blocker": "新增正式主体的隔离官网库尚未接通物理到期清理，原生签发保持关闭。",
         "dev_local": "normal",
-        "current_status": "正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。",
+        "current_status": "现有第三方留存治理沿用。真实访问与字段留存许可仍待独立核实。",
         "remaining_scope": "第三方站点实际适用权利、许可任务、原生复核和到期实际验收待完成。"
       }
     },
@@ -7280,7 +7292,8 @@
         "docs/acceptance/d-series/D2_OPEN_ISSUES.md",
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7327,6 +7340,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/business/original_crm_link_visible",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/commercial/original_customer_readback",
+          "value": true
         }
       ],
       "priority": "P2",
@@ -7358,7 +7376,7 @@
         "deployment": "R17 正常模式接通范围化解除",
         "remaining_scope": "原真实 CRM 转换继续保留。解除关联使用合成 Owner 和隔离实库验证，待真实业务授权与样本。",
         "dev_local": "normal",
-        "current_status": "R19 原已转客户线索与现有 CRM 关联在正常重开后读回。"
+        "current_status": "R20 应用冷重启读回原正式线索和 CRM 客户详情。"
       }
     },
     {
@@ -8421,7 +8439,8 @@
         "user:D26.5",
         "docs/acceptance/d-series/D26.5_IMPLEMENTATION_REPORT.md",
         "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -8474,6 +8493,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/isolated/manual_source_priority_and_recovery",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/acra/new_real_requests",
+          "value": 0
         }
       ],
       "issue": "D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。",
@@ -8482,7 +8506,7 @@
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
-        "current_status": "R19 双离线来源优先级、统一暂停及原运行恢复通过。真实联合执行待有适用授权及实测。",
+        "current_status": "R20 回归保留隔离多来源及原账本。真实联合执行需同一计划的各来源新授权。",
         "platforms": [
           "Windows"
         ],
@@ -9190,7 +9214,8 @@
       "requirements": [
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/fusion_routes.py",
@@ -9288,6 +9313,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/isolated/display_coincidence_does_not_grant_enterprise_use",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/scoring/current_scope_snapshots_after",
+          "value": 1
         }
       ],
       "issue": "已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。",
@@ -9302,9 +9332,10 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 读回 SG 企业关系及历史评分",
+        "deployment": "R20 正常开发宿主及原业务数据",
         "dev_local": "normal",
-        "current_status": "同址来源仅合并显示并保留署名。适用经营关系和准入继续独立确认。"
+        "current_status": "R20 已对原真实线索当前证据范围追加双评分快照，原 1696 条保留。",
+        "remaining_scope": "自动追加限当前有效正式线索。第三方商业证据、候选自动重算及真实新增准入待验。"
       }
     },
     {
@@ -9315,7 +9346,8 @@
       "requirements": [
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/formal_lead_routes.py",
@@ -9381,6 +9413,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/business/new_admission_eligible",
           "value": 0
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/commercial/rules_based_new_admission_eligible",
+          "value": 0
         }
       ],
       "issue": "已验收一个真实主体的人工准入与原 CRM 关联。自动准入和合法业务字段导出待完成。跟进另见 LEAD-FOLLOWUP。",
@@ -9397,7 +9434,7 @@
         "enablement": "conditional",
         "deployment": "R16 读回正式线索，已验收原样本的人工准入",
         "dev_local": "normal",
-        "current_status": "R19 真实预检仍为零新增。原线索和客户读回。",
+        "current_status": "R20 当前真实批次预检为零新增。原正式及 CRM 关系已重开读回。",
         "remaining_scope": "一个原真实准入继续有效，新规则批次须 Owner 确认，已通过隔离接线测试。真实合资格新增样本、无人值守规则与合法字段导出待验。"
       }
     },
@@ -9410,7 +9447,8 @@
         "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "docs/development/WINDOWS_DEVELOPMENT_POLICY.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "scripts/dev_windows_login_startup.py",
@@ -9435,6 +9473,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/windows/explorer_same_sid_as_desktop",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
+          "pointer": "/windows/integrity_rid",
+          "value": 4096
         }
       ],
       "issue": "正常用户 Run 项写入、整机重启恢复及防重复宿主待实机确认。",
@@ -9446,10 +9489,10 @@
           "Windows"
         ],
         "enablement": "disabled",
-        "deployment": "R16 客户端内已有原生入口",
+        "deployment": "R20 保留原登录启动控制，低完整性预检拒绝",
         "blocker": "当前宿主低完整性，Windows 拒绝写入当前用户 Run 项。",
         "dev_local": "normal",
-        "current_status": "R19 已验证 Explorer 与桌面属同一 Owner，应用 Low。可信普通用户安装和实际登录恢复待验。",
+        "current_status": "R20 已区分低完整性启动链与普通用户注册表权限。普通用户安装及整机恢复待实测。",
         "countries": [
           "SG"
         ]
@@ -29435,7 +29478,7 @@
         "WORKSPACE-DEVELOPMENT",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "4712416c4379272571d163a50d21ca1567664c5325026f030334944a0f9ef59c",
+      "signature": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203",
       "note": "R5 artifact pin with verified R4 rollback."
     },
     "desktop/scripts/launch-windows-dev.cmd": {
@@ -29915,7 +29958,7 @@
         "ENRICH-PERMIT"
       ],
       "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "cde5a4481169dac7e995728d6312284b59e0e9b70ab62c162544369352bbf7b8"
+      "signature": "fd87f8dbe8199145f38e23cca54fb22e0d85395b3449a20480ebca81a0ac32c9"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -30219,7 +30262,7 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "4bbe7052bdaf7cd592effe19eafb7a1cd5b4128153240eff89926e419921fc82",
+      "signature": "cbce30777c07f3f2e994a7dbad32d827f2e7c13087fb4e142ac488ec51a9e295",
       "note": "Normal mode exact P form with status-only replay."
     },
     "scripts/dev_acra_automation.py": {
@@ -30358,7 +30401,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "cdd9a1849c1b9fb6db68ac8b138b1e7f1ba779d86929b14410de9961929fb562",
+      "signature": "29cc89cf28536c60f3535f1afd80856f36c523ae181036e29613ade9f7553bd8",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -30404,7 +30447,7 @@
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "7d5d7d714a21333a0531c83d08480251719b329b0a85236cb151edc98ceb2fe2",
+      "signature": "83016588f26ea6e8c4970e444f8e05eaec8fe94085e451f2391feef829687813",
       "note": "Reviewed Singapore operations or evidence."
     },
     "config/osm_singapore_pbf.yaml": {
@@ -30436,7 +30479,7 @@
         "WORKER-RUNTIME",
         "DESKTOP-LOGIN-STARTUP"
       ],
-      "signature": "d5760e2b1ce465f3669b702df64fce877df3119f9af8314da83feafbe724fbde",
+      "signature": "6e70142610d24fe15620b0b49e9a7749e0be098d92ad63709119a45d6794607b",
       "note": "Reviewed OSS-01.5.5-LIVE continuation."
     },
     "scripts/project_sg_osm_roads.py": {
@@ -32399,7 +32442,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "bb12c69544f51fab830bdcea11e1ec3d64db192dcaa68b1626c6c1a02ab71529",
+      "signature": "ac0ae2cc12972ba52c9a79320d7fa3a7f72680e6f6f4dc441c764f50762ddbf0",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -34775,7 +34818,7 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "439f9e9dbe0f1929c3a10a4717d4df151b1ff75c1a18d0bfd7ded5db95f1686d",
+      "signature": "6f169912eed04cc63863e47d8e9e1b360a049e59124d7faf1f6b9e154a503f6c",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
@@ -34790,6 +34833,19 @@
       ],
       "note": "R19 actual baseline, isolated and live-confirmed subsets and pending decisions.",
       "signature": "64b2909744c7bca907a58cfea6b9a35a476e68673a03e203fd541a18d9945f13"
+    },
+    "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "LEAD-FUSION",
+        "CRM-LEAD-LINK",
+        "DESKTOP-LOGIN-STARTUP",
+        "ACRA-BATCH",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "ENRICH-PERMIT"
+      ],
+      "note": "R20 normal-mode score append and lead readback, source permission checklist, and exact blocked boundaries.",
+      "signature": "07656df789864e5056efb4d0ebac29a38348770333fdfda588ef98b3cba1cfdf"
     }
   },
   "cli": {
@@ -45387,6 +45443,6 @@
   "product_register": {
     "schema_version": 1,
     "reviewed_on": "2026-12-07",
-    "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+    "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
   }
 }

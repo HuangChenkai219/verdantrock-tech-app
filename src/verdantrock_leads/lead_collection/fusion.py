@@ -430,7 +430,9 @@ class FusionService:
         return snapshots,len(rows)-len(snapshots),partial
 
     def scoring_source(self, identity):
-        rows,_,_,_ = self._read(detail_id=identity,scoring_history=True)
+        rows,_,partial,_ = self._read(detail_id=identity,scoring_history=True)
+        if partial:
+            return None
         return next((row.get('_score_snapshot') for row in rows if row['id']==identity),None)
 
     def source(self, enterprise_id):
