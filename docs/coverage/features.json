@@ -86,7 +86,8 @@
     "user:OSS-01.5.2.8": "Verify the ACRA C single-run configuration, bind field retention to Owner review, and enforce the authorized metadata quota window.",
     "user:OSS-01.5.2.9": "Review fresh ACRA C quota and Owner decisions, send a single approved Metadata GET, and stop on ambiguous official version before CSV authorization.",
     "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER": "建立全软件产品总台账。继续完成 Overture 有限期队列、官网补全、正式线索、Windows 登录恢复和多来源自动化。",
-    "user:LEAD-ACCELERATION-01": "按生产证据交付新加坡采集到 CRM 的闭环；共用按公司、来源、任务和周期限额的费用账本；评估单租户托管部署与 PostgreSQL 演进；每位正式员工能在获权范围用 CSV/XLSX 进行筛选、后台导出及下载。本轮仅评估。"
+    "user:LEAD-ACCELERATION-01": "按生产证据交付新加坡采集到 CRM 的闭环；共用按公司、来源、任务和周期限额的费用账本；评估单租户托管部署与 PostgreSQL 演进；每位正式员工能在获权范围用 CSV/XLSX 进行筛选、后台导出及下载。本轮仅评估。",
+    "user:LEAD-ACCELERATION-01-OSS": "全球采集优先复用成熟开源源码，按最小源码整合、公司 Fork、自托管、确有优势的外部服务、必要自研评估；继续 Windows DEV_LOCAL、现有 Provider/Router/Worker 与预算控制；当前仅研究，代码许可、数据权利与执行授权分别核对。"
   },
   "features": [
     {
@@ -1438,7 +1439,8 @@
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md",
-        "user:LEAD-ACCELERATION-01"
+        "user:LEAD-ACCELERATION-01",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1583,7 +1585,8 @@
         "user:GLOBAL-LEADS-ACCELERATION-03",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -4529,7 +4532,8 @@
       "requirements": [
         "docs/acceptance/lead-collection/LEAD_MVP_DELIVERY_PLAN.md",
         "docs/architecture/ARCHITECTURE_BASELINE.md",
-        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/osm_local.py"
@@ -4573,7 +4577,8 @@
         "docs/acceptance/oss/OSS-01.2-R1_SECURITY_AUDIT_REPORT.md",
         "docs/acceptance/oss/OSS-01.2-R1_TEST_REPORT.md",
         "user:OSS-01.2-R1",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/overture_controlled/trial.py",
@@ -4781,7 +4786,8 @@
         "user:D11",
         "docs/acceptance/d-series/D11_ACCEPTANCE.md",
         "user:D26.5",
-        "docs/acceptance/d-series/D26.5_SOURCE_ADMISSION_REGISTER.md"
+        "docs/acceptance/d-series/D26.5_SOURCE_ADMISSION_REGISTER.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/google_places.py",
@@ -5306,7 +5312,8 @@
         "user:D1.5",
         "docs/acceptance/d-series/D1_5_ACCEPTANCE.md",
         "user:D5",
-        "docs/acceptance/d-series/D5_ACCEPTANCE.md"
+        "docs/acceptance/d-series/D5_ACCEPTANCE.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/dedupe.py",
@@ -5347,7 +5354,8 @@
         "user:D1.5",
         "docs/acceptance/d-series/D1_5_ACCEPTANCE.md",
         "user:D5",
-        "docs/acceptance/d-series/D5_ACCEPTANCE.md"
+        "docs/acceptance/d-series/D5_ACCEPTANCE.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/classifier.py",
@@ -5425,7 +5433,8 @@
       "requirements": [
         "docs/acceptance/lead-collection/LEAD_MVP_DELIVERY_PLAN.md",
         "docs/architecture/ARCHITECTURE_BASELINE.md",
-        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md"
+        "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/service.py"
@@ -5467,7 +5476,8 @@
         "user:GLOBAL-LEADS-ACCELERATION-04",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/service.py",
@@ -5541,7 +5551,8 @@
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
         "user:GLOBAL-LEADS-ACCELERATION-04",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-04_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/contacts.py",
@@ -5779,7 +5790,8 @@
         "user:D6",
         "docs/acceptance/d-series/D6_ACCEPTANCE.md",
         "user:COLLECTION-DAILY-OPERATIONS-2026-10-24",
-        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/router.py",
@@ -6953,7 +6965,8 @@
         "docs/acceptance/lead-collection/LEAD_MVP_GAP_ANALYSIS.md",
         "docs/architecture/DATA_GOVERNANCE.md",
         "user:D26.5",
-        "docs/acceptance/d-series/D26.5_SOURCE_ADMISSION_REGISTER.md"
+        "docs/acceptance/d-series/D26.5_SOURCE_ADMISSION_REGISTER.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/adapter.py",
@@ -8853,7 +8866,8 @@
         "user:D26.5",
         "docs/acceptance/d-series/D26.5_SOURCE_ADMISSION_REGISTER.md",
         "user:GLOBAL-LEADS-ACCELERATION-05",
-        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-05_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-05_ACCEPTANCE_REPORT.md",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/acra_csv.py",
@@ -9242,7 +9256,8 @@
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md",
-        "user:LEAD-ACCELERATION-01"
+        "user:LEAD-ACCELERATION-01",
+        "user:LEAD-ACCELERATION-01-OSS"
       ],
       "backend": [
         "src/verdantrock_leads/api/fusion_routes.py",
@@ -32470,7 +32485,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "b0a665006957eee9b049afa66324caaf9652d815c787e90123829d9826ccf409",
+      "signature": "d4fb44400dabc81e6e9442fa842575ed7a32dcc0e15219b975e7bd9faf2d78dc",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -34140,7 +34155,7 @@
       "note": "当前策略与规划文档；不是组件接管、原生/生产验收或真实授权。历史商业分发BLOCKED原文保留。"
     },
     "docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md": {
-      "signature": "99911dbbb67c7dd43e50535e8264fee06228f1c8ef298e5cbbcd74ef73250b57",
+      "signature": "b7bc702ce5ea2c60e652536488c64c65b8a302d746986b6775d48565722dbd2f",
       "features": [
         "SOURCE-OVERTURE",
         "WORKSPACE-DEVELOPMENT"
@@ -34333,7 +34348,7 @@
       "note": "D22-05 original CONDITIONAL retrospectively archived from actual conversation tool outputs; no fresh native/business acceptance, deployment, identity or rebind"
     },
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": {
-      "signature": "abe9c0b2e43d15b10b96ccab92c82fde9c01664d0e7615be51546aa7cf3a870a",
+      "signature": "2e5b18f937db492da6722302af0ab4d61423ed678d5d4d0aa030604018e472cd",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -34846,7 +34861,7 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "4e25bb4f19771c98c5445d533550729c2558a6f6d11cf443c5c89bf885ed5d5d",
+      "signature": "46386b3a274d485f8fbc9ffcc260e17b1412ee352a42f1f089b59ed76466fa3b",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
@@ -34920,10 +34935,14 @@
         "DATA-BACKUP",
         "IDENTITY-EMPLOYEES",
         "IDENTITY-OIDC",
-        "MATERIAL-FILE-MANAGE"
+        "MATERIAL-FILE-MANAGE",
+        "ENRICH-DISCOVER",
+        "QUALITY-CLASSIFY",
+        "QUALITY-DEDUPE",
+        "SOURCE-GOOGLE"
       ],
-      "note": "路线裁决与未来需求追溯，仅评估；无真实运行、产品验收或权限扩大。",
-      "signature": "0f00cd7d19a2eb0ac7af1ba66cbf54bdc8b17bf845bb2a5428da836cfb0ff1bd"
+      "note": "路线裁决及开源复用补充，仅评估；源码许可、数据权利及执行授权分开，无产品状态提升。",
+      "signature": "57bff11ef7b1777b9e978edfe35c0f1c7298135d2ec8fa599375a34417f36a21"
     }
   },
   "cli": {

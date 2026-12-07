@@ -1,12 +1,12 @@
 # LEAD-ACCELERATION-01｜新加坡线索采集路线裁决与共享部署可行性验收
 
-**PASS（技术路线及可行性评估）；真实规模化采集、员工导出和共享部署待验收。**
+**PASS（技术路线及开源源码复用评估）；真实规模化采集待验。** 2026-12-08 经负责人澄清，当前目标是以公司可控的成熟开源源码建设全球线索采集。整套软件迁云及 SaaS 改造不在任务范围。原共享部署选项与成本保留为历史比较，业务数据及运行模式沿用 DEV_LOCAL。
 
-评估日期 2026-12-08（北京时间）。环境为 Windows DEV_LOCAL 项目检出，评估基线为本地 `main@f3a9094`，本地相对现有 `origin/main` 跟踪引用领先一个提交。证据来自当前源码、配置、功能登记、原始验收和公开资料。现行六项 Accepted 核心 ADR 及 ACRA 专项 ADR-0007–0009 继续适用。演进计划已归档至 [EVOLUTION_PLAN](../platform/architecture/EVOLUTION_PLAN.md)。部署允许纳入候选，现行中国本机处理及留存边界继续适用于真实数据，云端试点的业务数据、地域、备份副本和迁移需有独立决定。
+评估日期 2026-12-08（北京时间）。Windows DEV_LOCAL 项目检出，原评估基线 `main@f3a9094`，开源补充基线 `main@de28ba0`。证据来自当前源码、配置、功能登记、原始验收和公开资料。现行六项 Accepted 核心 ADR 及 ACRA 专项 ADR-0007–0009 继续适用。现行中国本机处理及留存边界继续适用于真实数据。 [项目演进计划](../platform/architecture/EVOLUTION_PLAN.md)
 
 ## 1. 唯一推荐路线
 
-**从生产证据发现企业，以 ACRA 核验法人，通过现有复核、正式线索和 CRM 完成闭环。** 优先使用获准的 BCA 行业范围及认证资料、MOF GeBIZ 开放采购文件发现候选，以站点证书、企业官网生产页或项目技术材料核实生产和运营主体。优先复用现有获权 ACRA 记录按 UEN 核验。OSM 和 Overture 补充位置或帮助人工查证；先用已留存地点。主机内用现有 PyArrow 读取 Parquet，采用受限 DuckDB 处理获准本地 CSV、去重及必要的空间预筛。网页静态正文采用 Trafilatura；代表性页面确认只有浏览器渲染才能取得证据时才接入 Playwright。保留 Python 业务规则、Tauri/React 界面、现有版本化接口、原 Worker/Scheduler 与唯一账本。
+**在现有 Windows DEV_LOCAL 中从生产证据发现企业，以 ACRA 核验法人，通过现有复核、正式线索和 CRM 完成闭环。** 使用获准的 BCA 行业范围及认证资料、MOF GeBIZ 开放采购文件发现候选，以站点证书、企业官网生产页或项目技术材料核实生产和运营主体。优先复用现有获权 ACRA 记录按 UEN 核验。OSM 和 Overture 优先用已留存地点补充位置。首批离线候选是 Trafilatura 正文和 DuckDB 批量筛选，继续用现有 PyArrow、pyosmium 与 RapidFuzz。复用首先评估最小源码单元，大型原生组件按项目现行依赖策略评估可离线安装的固定构建。保留统一后台、Provider 契约、Router、Worker/Scheduler、预算账本和 Python 业务规则。
 
 **备用路线仅在主要行业资料无法合法取得，或两批获准样本仍达不到发现门槛时启动。** 优先评估 Kompass 的一份固定范围、固定价、在中国本机交付的 SG 行业文件，先审样本和书面用途。若其缺少稳定身份键、生产细分或留存权，则暂停这条路径。Handshakes 定位为身份缺口的优先询价候选，D&B 只在跨国集团归并有可计量收益时再评估。首个闭环无立即采购项；不同时实施任何商业备选。
 
@@ -63,18 +63,57 @@
 
 | 方案 | 维护、许可证与依赖 | Windows、本机资源与替换范围 |
 | --- | --- | --- |
-| **Trafilatura · 采用** | 上游有公开发行，Apache-2.0；Python、lxml 及文本/日期辅助依赖 | 通常可用 Windows wheel，安装轻于浏览器。保留现有 HTTP/证据链，在获准 HTML 内提取正文。预期提升模板去噪，对动态页、表格、设备参数和 PDF 需保留可回指证据或人工复核，不能承诺准确率。 [官方仓与发行](https://github.com/adbar/trafilatura/releases) |
-| **Playwright Python · 条件接入** | 官方持续发行，Apache-2.0；Python 包外需固定浏览器版本和二进制 | Windows 支持，安装及 RAM 高于静态解析。仅经授权静态页失败后按指定页面启用，拦截其他域、禁自动下载并逐请求核预算。只补 DOM 渲染，不替代正文和业务验证。 [官方仓与发行](https://github.com/microsoft/playwright-python/releases) |
-| Scrapy · 延后 | BSD-3-Clause，持续发行；Twisted、lxml、加密/网络依赖 | Windows 可用，安装和事件循环兼容需实测；中负担。适于以后大量已批准的静态页面和同域调度。现有小批受控 HTTP 已具足够能力，另加 Spider 会重复执行控制。 [官方仓与发行](https://github.com/scrapy/scrapy/releases) |
-| Crawl4AI · 延后 | 官方开源仓 Apache-2.0，核对归属说明和锁定版本；Playwright、解析及可选模型依赖，发行/变更活跃 | 本机 Python 或容器，Windows 浏览器依赖较多，资源中高。动态提取需与 Playwright 静态降级方案对照；云功能和外部模型不进入路线。 [官方仓及变更](https://github.com/unclecode/crawl4ai/blob/main/CHANGELOG.md) |
-| Firecrawl 自托管 · 首期不采用 | 开源服务 AGPL-3.0 路线，核对实际部署组件及其条款；服务涉及 Node、Docker、浏览器与队列/缓存等，仍有持续发布 | Windows 可借助 WSL2/Docker 评估，部署维护和资源较高，云端同名服务及依赖特性不可套用为离线能力。少量页面没有理由额外部署服务。 [官方仓与发行](https://github.com/firecrawl/firecrawl/releases) |
-| **DuckDB · 采用本地批处理职责** | 核心 MIT，官方发行活跃；Python 平台 wheel，spatial 扩展有独立二进制及传递依赖 | 用受控本地文件做 CSV 类型声明、列裁剪、reject 计数、排序及 join 去重，空间查询按需装入固定签名扩展。禁自动下载、远程路径与 UNC。内存、线程和允许时的临时盘受限，权利、原始指纹和业务库仍由原体系管理。 [官方仓与发行](https://github.com/duckdb/duckdb/releases) · [扩展](https://duckdb.org/docs/current/extensions/overview) |
-| **PyArrow · 继续采用** | Apache-2.0、Arrow C++ 原生依赖，已有项目约束 `>=18,<24`，官方继续维护 | Windows wheel 和现行环境已经用于 Parquet 投影、row group 与 schema；保留原路径，尽量不增加 DLL。Python 规则负责拒绝码、权利、稳定证据与原产物。 [官方仓与发行](https://github.com/apache/arrow/releases) · [原型报告](../oss/OSS-01.2_ACCEPTANCE_REPORT.md) |
-| Polars · 延后；现有 Python · 保留业务语义 | Polars MIT、Rust 本机 wheel，持续发布，Python 表达式及惰性执行成熟 | Polars 本机可用，当前与 DuckDB/PyArrow 职责重叠。若等量任务的本机基准证实明显收益再比较替换。保留 RapidFuzz 名称建议、Pydantic 契约、许可证/留存和业务关卡。 [官方仓与发行](https://github.com/pola-rs/polars/releases) |
+| **Trafilatura · 首批验证** | Apache-2.0，约 7.3k 星，观察 2.4.0；Python、lxml 及文本/日期辅助依赖 | 本机解析可脱离作者服务器，无账号或外部费用。先限定正文/去噪接口，比较独立源码单元及锁定本机模块。保留现有 HTTP/证据链及现有 DOM 联系人/结构化数据通道。真实设备参数、表格及动态内容召回未知。 [官方仓](https://github.com/adbar/trafilatura) · [发行](https://github.com/adbar/trafilatura/releases) |
+| **Playwright Python · 条件接入** | Apache-2.0，约 15.2k 星，观察 1.65.3；浏览器二进制及其许可证单独核验 | Windows 安装固定本机浏览器后能自行执行，无云账号；页面仍依赖获准站点。仅静态路线失败时补 DOM 渲染，资源及子请求预算高。无法确保所有真实出站请求经过同一执行门禁时，保持关闭。 [官方仓](https://github.com/microsoft/playwright-python) · [发行](https://github.com/microsoft/playwright-python/releases) |
+| Scrapy · 延后 | BSD-3-Clause，约 65.8k 星，观察 2.20.0；Twisted、lxml、Windows 事件循环须验证 | 本机 Spider 无必需账号，目标网站另批。适于持续高页量站点场景；只评估站内链接队列、限速和去重能力。全局续跑仍归原 Worker，局部状态文件只认本次可信产物，避免把 Scrapy JOBDIR 当作通用对账。 [官方仓](https://github.com/scrapy/scrapy) · [设置](https://docs.scrapy.org/en/latest/topics/jobs.html) |
+| Crawl4AI · 延后 | Apache-2.0，约 88.6k 星，观察 0.9.6；检查归属说明、Playwright 与可选模型依赖 | 可本地运行且基本解析不需云账号，付费云/模型为另项。现有采集少量页面先比较 Trafilatura + Playwright。 [官方仓](https://github.com/unclecode/crawl4ai) · [变更](https://github.com/unclecode/crawl4ai/blob/main/CHANGELOG.md) |
+| Firecrawl 自托管 · 首期不采用 | AGPL-3.0，约 217.9k 星，观察 2.11.0；Node、浏览器、容器、队列/缓存，精确构建检查付费或专有依赖 | 自托管与外部付费服务分别评估；Windows 一般经 WSL2/Docker，运维与资源高。只有本机路径实测无法满足需求时考虑内部服务，先评估网络使用的源码义务。 [官方仓](https://github.com/firecrawl/firecrawl) · [自托管](https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md) |
+| **DuckDB · 首批验证本地批处理** | 核心 MIT，约 43.8k 星，观察 2.0.1；Python wheel、Spatial 签名扩展及传递依赖独立核对 | 不需要账号或远程引擎。仅使用获准本地文件，替换重复扫描、筛选、join 与空间预筛，参数和 SQL 薄层归本仓。禁远程路径、扩展自动安装及 UNC。保留数据权利、文件指纹及业务库边界。 [官方仓](https://github.com/duckdb/duckdb) · [扩展说明](https://duckdb.org/docs/current/extensions/overview) |
+| **PyArrow · 继续采用** | Apache-2.0，约 17.5k 星；观察 Arrow 26.0.1，既有项目约束 `>=18,<24`；原生 C++ 及 Windows wheel | 已用于本机 Parquet 投影、row group 与 schema，固定构建可独立运行。继续复用，无需复制大型原生源码或升版。只有隔离基准达标才缩小旧重复扫描路径。 [官方仓](https://github.com/apache/arrow) · [原型报告](../oss/OSS-01.2_ACCEPTANCE_REPORT.md) |
+| Polars · 延后 | MIT，约 40.8k 星，活跃发布；Rust 本机 wheel 与预发行分开审查 | 无账号和网络服务依赖；CSV/表格能力和 DuckDB/PyArrow 重叠。只有相同输出、权利边界及 Windows 资源对照中有明显收益才评估替换。 [官方仓](https://github.com/pola-rs/polars) · [发行](https://github.com/pola-rs/polars/releases) |
 
 发行活动取样包括 Trafilatura 2.4.0、Scrapy 2.20.0、Playwright 1.65.3、Crawl4AI 0.9.6（2026-11-20）、Firecrawl 2.11.0、DuckDB 2.0.1 和 Arrow 26.0.1。Polars 官方页含 2.0.0-rc1 相关更新，预发行不列入采用版本。此处记录维护证据，现有 Arrow 上限继续适用，最终固定构建还需测兼容性。
 
 已有 OSS-01.2 的 8,000 行合成样本按同一 bbox 输出 250 行，原 Locator、Arrow、DuckDB 的扫描中位数分别约 1.37、0.56、0.64 秒，峰值工作集分别约 103、109、65 MiB。入口承担的校验职责并不完全一致，结论限于当时的离线样本。下一阶段用获权样本及固定人工真值对照生产段落/表格、来源引用有效性、误归属率、扫描时间、私有提交/工作集峰值、CPU、磁盘及离线启动，建议三轮冷/热分别记录；超额应有明确中止和原回执。 [原始资源基线](../oss/OSS-01.2_ACCEPTANCE_REPORT.md)
+
+### 4.1 全球采集候选清单
+
+公开研究快照为 2026-12-08。星标为官方仓的近似观察值，发行、变更记录与兼容性证据另行列出；热度只反映社区规模。许可为仓库级初筛，实际复制文件、版本、附带数据、构建产物与传递依赖逐项终审。下表的“本机”表示功能在有本地输入和依赖时可运行；联网访问目标数据是独立问题。
+
+| 能力和候选 | 许可证、维护与规模 | 独立运行、费用及数据质量 | 对现有代码的裁决 |
+| --- | --- | --- | --- |
+| 区域地图文件 · [pyosmium](https://github.com/osmcode/pyosmium) | BSD-2-Clause，约 405 星，有正式发行页；项目已有 `osmium>=4.3,<5` 可选配置 | Python/C++ libosmium，可用本地 PBF，无付费 API 或账户。位置、标签和 OSM 更新频率因地区而异。 | **P0 保留** `multi_source/osm_local.py`、`lead_collection/osm_pbf.py` 和 ODbL 库。停止扩建旧 Overpass 网格扫点；按现有批准接收区域包。 [发行](https://github.com/osmcode/pyosmium/releases) |
+| GeoParquet 下载及裁区 · [overturemaps-py](https://github.com/OvertureMaps/overturemaps-py) | MIT，约 284 星，官方发布 CLI 及维护中的 Python API | Python/PyArrow，可复用 Reader 设计；原 CLI 的下载、发布发现与 GERS 查询依赖外部发布资产/STAC。通常无专有账号，访问和流量仍需预算。边界命中、分类、重复和许可因版本而异。 | **P1 比较** 固定版 bbox/投影逻辑与现有本地 `sg_overture` 路径。仅在源已获权、原 Worker 执行下评估复用适合的源码；不复制默认联网，也不迁移旧回执。 [Python API](https://github.com/OvertureMaps/overturemaps-py/blob/main/docs/python-api.md) |
+| 地图展示与地理编码 · [Planetiler](https://github.com/onthegomap/planetiler) / [Photon](https://github.com/komoot/photon) | 均 Apache-2.0，约 2.3k/3.2k 星，前者有版本与容器发布，后者有 1.2 系列、OpenSearch 迁移发行记录 | Java 离线制瓦片和 Java/OpenSearch 地理编码可独立运行；本地索引与选区数据需资源，无必需付费服务；禁止默认联网补素材。瓦片服务只展示，地理编码只是地址位置候选。 | **P2 仅按需**。需要离线大图才考虑 Planetiler；现有 DuckDB bbox 与已授权地址不能满足对照指标时才考虑 Photon 公司自托管。只供地图/地址查证，保留独立署名与权利隔离。 [Planetiler 发行](https://github.com/onthegomap/planetiler/releases) · [Photon 发行](https://github.com/komoot/photon/releases) |
+| 官网候选域归一 · [tldextract](https://github.com/john-kurkowski/tldextract) | BSD-3-Clause，约 2.0k 星，近期发行含 PSL 配置改进；Public Suffix List 是独立资产 | Python，在固定已登记 PSL 快照和关闭在线获取后独立运行，无账户。需测试 IDNA、多级国家后缀、同一托管平台不同客户。注册域一致不足以确认官网归属。 | **P1 验证** `enrichment/discovery.py` 和 `cleaning.website_domain` 的域名比较。比较小单元复用与固定本机包，权限及证据验证保留在现有流程。 [上游配置](https://github.com/john-kurkowski/tldextract/blob/master/README.md) · [PSL](https://publicsuffix.org/list/) |
+| 全球搜索/官网发现 · [SearXNG](https://github.com/searxng/searxng) | AGPL-3.0，约 40.3k 星，观察 2026.12.6 文档快照，发行与配置持续变化 | 软件本身可自托管；公网元搜索依赖已启用上游，上游可能有独立账户、API 价、授权、限流，以及查询传输。内容相关性和官网精确率在目标语种未测。 | **P2 条件项**。已获准登记/行业文件、官方企业域声明、人工核实是首选；有明确覆盖缺口和获权引擎才评估内部搜索。查询、结果、缓存按每个引擎条款登记；没有任何 Google 抓取例外。 [官方文档](https://docs.searxng.org/) |
+| 结构化商业资料 · [extruct](https://github.com/scrapinghub/extruct) | BSD-3-Clause，约 991 星，有发行页；Python/lxml/结构化数据依赖，精确版本未锁 | 从已有 HTML 提取 JSON-LD、Microdata 等，无必需外部账户。页面自述、集团模板、第三方嵌入需判别；使用前验证固定构建不尝试外取上下文或其他资产。 | **P1 条件项**。现有 `enrichment/extractor.py` 已保留链接、组织 JSON-LD 和标题。只有本地样本证明结构化字段召回改善，才移入最小解析单元。保留官网主体核实、字段来源/用途和异常隔离。 [发行](https://github.com/scrapinghub/extruct/releases) |
+| 公共企业电话 · [python-phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) | Apache-2.0，约 3.8k 星；Python port 有变更记录，上游 libphonenumber v9.0.45 提供独立元数据维护证据 | Python 与固定号段元数据可离线运行，无账号费用；可测国家区号、E.164 和分机解析。有效号码形状无法证明用途、拥有者或可达。 | **P1 验证**。优先与现有 `enrichment/contacts.py` 的 MY 特定号码规则做多国金标对照。由于代码与号段资料联动，优先验证可持续维护的固定本地模块，保留通用业务邮箱、总机限定及字段审批。 [Python 变更](https://github.com/daviddrysdale/python-phonenumbers/blob/dev/python/HISTORY.md) · [上游发行](https://github.com/google/libphonenumber/releases) |
+| 多语言名称 · [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) / [cleanco](https://github.com/psolin/cleanco) | 均 MIT，约 4.2k 星/363 星；RapidFuzz 有近期更新与 Windows wheel；cleanco 可核发行 2.3，社区相对较小，最新规则质量待测 | 本机算法无账号或费用。Unicode 归一、辖区后缀与别名可改善候选召回；转写/去后缀会增加同名风险。 | **P0 保留 RapidFuzz，P1 局部复用 cleanco**。现有 `cross_source.py` 已用 NFKC/casefold 和新加坡后缀。仅审可移植的非 SG 后缀数据与测试，原始名称、语言与法律形式持续可见。 [RapidFuzz 变更](https://github.com/rapidfuzz/RapidFuzz/blob/main/CHANGELOG.rst) · [cleanco 发行](https://github.com/psolin/cleanco/releases) |
+| 跨源实体匹配 · [Splink](https://github.com/moj-analytical-services/splink) | 核心 MIT，约 2.6k 星，2026 年有 v5 发行；上游有关于 igraph GPL 依赖的议题，拟用版本和实际发行物是否带入该依赖须独立验证 | Python + DuckDB 可用本地表跑概率匹配，无需 Spark 或付费 API；优势依赖可标注样本、大量无标识记录和资源基准。阈值模型不直接证明同主体。 | **P2 备用**。先按国家、登记机构和标识精确关联，并用现有 RapidFuzz 建候选。只有跨国无共同 ID 数据在真值上证明增益，再评估 Blocking/打分工作流；永不直接删除冲突关系或自动合并。 [发行](https://github.com/moj-analytical-services/splink/releases) · [依赖议题](https://github.com/moj-analytical-services/splink/issues/3235) |
+| 调度与恢复 · [APScheduler](https://github.com/agronholm/apscheduler) / [Prefect](https://github.com/PrefectHQ/prefect) | MIT/Apache-2.0，约 7.7k/24.3k 星；APScheduler 有 3.11 发行线，Prefect 有持续发行 | 均可在自控环境运行；APScheduler 可用数据库持久化，Prefect 自托管服务及商业云分开。均不能直接解决源权限、未知发送结果和已有账本对账。 | **不替换调度和恢复权威**。现有 Router、`worker/{schedule,service,store,execution_fence,usage_governance}.py` 已覆盖计划、持久状态及批准的执行围栏。个别定时计算算法只在出现明确缺陷且已有等价测试时再审小单元。 [APScheduler 用户文档](https://apscheduler.readthedocs.io/en/master/userguide.html) · [Prefect 官方文档](https://docs.prefect.io/) |
+
+邮箱沿用获权官网的 `mailto:`、JSON-LD 及明示通用业务邮箱，不猜命名格式、不做 SMTP 探测，不把来源中的个人邮箱转入候选通路。语法/号码标准化、官网归属和实际业务联系是三项独立事实。行业以各国官方代码及绿磐行业映射生成候选，DuckDB/Arrow 承担缺失值、字段类型、去重计数与批次对账；行业业务事实与质量门槛仍复用现有双评分和生产证据。未发现能直接替换这一整套业务判断的开源候选。
+
+### 4.2 数据源与开源软件分开评审
+
+| 方向 | 数据入口与裁决 |
+| --- | --- |
+| 各国登记与企业名录 | 按国做薄适配。SG 优先已有 ACRA UEN 记录，MY 后续按 SSM 与 CIDB 具体产品核许可。英国 Companies House 有官方 CSV 快照，法国 INSEE Sirene 区分 SIREN 法人与 SIRET 场所并发布开放数据；只备选验证，不代表这些国家已授权。用 DuckDB/Arrow 处理各自批准的文本列、主键范围、前导零、撤销/过期、字段映射和快照差分。用独立生产证据补齐登记的业务盲区。 [Companies House](https://www.gov.uk/guidance/companies-house-data-products) · [INSEE Sirene](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret/) |
+| 跨国身份补充 | GLEIF Golden Copy 可免费获得并按其 LEI 条款使用，适合作已登记 LEI 和部分集团关系的佐证，不能推定全部工业企业覆盖。OpenCorporates 公开网站、共享 API、商业 API、批量交付是不同许可，企业版内用、关联、可保留期与再分发按合同。开源 schema 或解析器不会得到商业名录。保持候选，不以付费服务作全球默认入口。 [GLEIF 数据与条款](https://www.gleif.org/en/meta/lei-data-terms-of-use) · [OpenCorporates 公开条款](https://opencorporates.com/terms-of-use-2/) · [企业 API 条款](https://opencorporates.com/legal-information/enterprise-api-terms-of-service/) |
+| 公开网站发现 | 从官方机构/行业链接和获权数据的域字段入手。Wikidata 结构化 CC0 的官网属性可作未确认候选；Common Crawl 即使提供公开索引或档案，网页仍可能有第三方条款和版权，时效/实体链接不稳定，暂不导入网页档案。对于资料不足的企业保留未知或人工复核。 [Wikidata 许可](https://www.wikidata.org/wiki/Wikidata:Licensing) · [Common Crawl 使用条款](https://www.commoncrawl.org/terms-of-use) |
+| Google Maps 的合规使用及替代 | 优先 OSM 区域包和 Overture Places，在来源及记录级检查 ODbL、CDLA Permissive 2.0、Apache-2.0、独立署名及衍生数据库限制。Google 仅评估官方 Places API 有权的按需展示/定位，按版本、字段掩码、账单 SKU 与地图展示复验；现有项目只允许相应地点标识或安全计数路径。Google 内容不得经搜索前端、爬虫、代理或所谓开源 Google 爬虫采集入库、缓存、输出或搬入 CRM。公司云端与跨境传输亦需用相应真实来源的独立授权核定。 [Google Places 政策](https://developers.google.com/maps/documentation/places/web-service/policies) · [OSM 数据许可](https://www.openstreetmap.org/copyright) · [Overture Places 许可](https://docs.overturemaps.org/guides/places/) |
+
+每个来源记录数据产品及发布版本、获权请求与访问条款、商业用途、可取得列、派生与匹配、保留及到期处置、导出、地域与跨境、预算和证据。员工在中国使用外部搜索或提取服务时，候选名、地理范围、联系人和日志的外发也须检查。未获访问、持久化或导出权的字段保持关闭。数据协议不能继承源代码许可证。
+
+### 4.3 源码复用方式、许可证与替换优先级
+
+- **先复制小且可维护的源码单元。** 目标包括独立解析/归一逻辑、规则表及对应测试。固定仓库、Tag/Commit、文件 SHA256、适用 LICENSE/版权/NOTICE、依赖、维护人、修改标识、原始与补丁差异、回退及本机无网行为。大型原生库、紧耦合解析包和需要随上游同步的数据表，记录复制成本和兼容风险，再评估固定本机依赖。整体采用须有独立构建、补丁演进价值才考虑公司 Fork；需独立资源隔离的组件才评估自托管，沿用原执行与收费权威，自托管接点只接获准的输入与产物。
+- **按实施形态核对复制、修改和再分发。** 表中 MIT/BSD/Apache 项目的仓库级许可通常允许公司内部商业使用、复制、修改和按条件再分发；BSD 保留版权/免责声明并遵从适用非背书条款，Apache 再分发需遵守修改标识和适用 NOTICE、许可证与专利/商标规定。GPL 评估传递副本及对应源代码义务，包括不同法人、外包及员工安装包的实际交付边界；AGPL 对已修改且支持网络交互的程序评估第 13 节的对应源码提供义务。网络隔离与内部服务身份本身无法代替合规判断。按拟取得版本另核浏览器、字典数据、PSL、Docker 镜像及原生组件。 [现行复用规范](../oss/OSS_OPEN_SOURCE_REUSE_POLICY.md) · [Apache 条款](https://www.apache.org/licenses/LICENSE-2.0) · [GNU FAQ](https://www.gnu.org/licenses/gpl-faq.html) · [AGPL 第 13 节](https://www.gnu.org/licenses/agpl-3.0.html#section13)
+- **P0 首批离线对照。** 保留当前 Provider、Router、Worker 及已投入的本机库。只验证 Trafilatura 正文与 DuckDB 本地投影/筛选/去重，以及当前实际提取/扫描路径。回放同一授权输入，先比完整字段、联系链接、拒绝原因、可追溯证据和权限结果，再比处理时间、RSS、磁盘、网络、冷启动及 Windows 构建；下游结构、现有记录和错误回执兼容。DuckDB 首轮无 Spatial 扩展也先跑基础表格对照。
+- **P1 只补实际缺口。** 按失败样本再选 tldextract、extruct、phonenumbers、cleanco 的小单元/本机包，以及 Overture 官方 bbox 思路。对域名和公开联系方式测官网精确率、联系方式可追溯率、误归属率、需人工复核量；对名称和实体测多脚本、反例、音译、同名、冲突 ID 及人工确认率。低质量候选保留未知；营业主体和厂址不会自动从位置、邮箱或名称相似度推导。
+- **P2 留候选，有量化缺口才启用。** Playwright 补动态页，Scrapy 补批量站点遍历，Photon/Planetiler 补本地地图能力，Splink 补大规模无标识关联；首次接入一个实际缺口，不同层先隔离对照。SearXNG/Firecrawl 值得研究的是公司有权自托管的边界，不能取代预算、许可及去向控制。外部商业服务只在文档证明质量/覆盖收益、协议允许且付费上限获准后进入候选。
+- **清理在替代验证后。** 从旧正文提取、重复本地扫描、已停用的网格/远程定位分支开始列调用方与原字段。只有新路径覆盖权限拒绝、预算预留、暂停/续跑、无重复扣账、证据与回执读回，且已验证回退，才申请清理相应代码。正式运行期以 Worker 原租约、发送围栏及 UNKNOWN 对账为权威；不复制第三方全局调度、账本和来源门禁。
 
 ## 5. 三类客户与双评分
 
@@ -136,14 +175,14 @@ flowchart LR
 3. 客户端无源密钥且无直连；多进程仅同一账本结算，事务与幂等键防重复。已发送后状态不明保留占用，原键对账，禁自动重发。回退仅计划内已批准来源、明确成本和有限次数。重复名单只使用有法定缓存权的键去重。
 4. 预警阈值可配置，例如 50%、80% 和满额提示，初始建议值供审阅。同时核对实际供应商计量与本地费用，差异上升则停止新请求并审计。紧急停止可按公司/来源停止领取和实际发送，已发送保留对账。费用面板分别显示预留、已结算、UNKNOWN、供应商账单差异及每条合规净新线索成本。共享预算并发、价格变更和旧请求回放须单独验收。参考 `worker/usage_governance.py`、`worker/execution_fence.py`、`config/provider_limits.yaml`；文件列有旧 Provider 上限，当前签发与账本仍以实机权威为准。
 
-## 8. 中国员工的共享部署
+## 8. 中国员工共享部署的原历史比较
 
-**候选首选为中国大陆同地域托管 PostgreSQL 与私有对象存储，加一套模块化 API 和独立 Worker。** 以阿里云中国大陆为报价基准，具体地域按员工办公室到达时延、恢复要求、数据出站规则与合法来源连通性确定。初始应用/API 和 Worker 可同机独立进程，在内网或 VPN/ZTNA 接入。Worker 同应用仓库和控制平面；长作业和 XLSX 导出使用不同队列资源配额。PostgreSQL 私网访问和连接池，桌面只访问版本化 API。员工复用管理目录和国家/归属范围，正式身份拟采用公司已获准的身份服务对接 OIDC/MFA，服务账户独立。当前已有开发登录/部分 OIDC 接线，正式身份供应商、离职撤权和跨设备会话待验证。Owner 继续是公司高风险业务决策权威，DEV_LOCAL Windows DPAPI/本机身份材料不直接搬到 Linux。部署需独立验证正式可信审批、密钥与恢复。
+**当前交付采用现有 DEV_LOCAL。** 下表保留原整套共享部署的参考比较及估算，供独立部署任务将来需要时使用。此前以中国大陆托管 PostgreSQL、同地域私有存储与模块化 API 做基准。本轮研究的内部 API 仅指可按需自托管的采集组件接口，运行地点仍由相应任务和来源权利确定。
 
 | 选项 | 构成与适用性 | 主要取舍 |
 | --- | --- | --- |
 | 低成本云 VM | 单台大陆 Linux VM，建议起步 2–4 vCPU / 8 GiB 做合成、API 和独立 Worker，自管 PG、本地加密数据盘，获准后同地域备份及私有桶 | 月费低、快速，主机故障影响全服务，补丁、数据库恢复、快照及监控需自管；隔离试点优先，不承担未演练的正式恢复承诺。 |
-| 托管云服务 · 推荐 | 4–8 vCPU 应用起步，私网 RDS PostgreSQL、私有对象桶、授权同地域备份/PITR、内网运维和告警；大流量时拆同后台的独立 Worker 进程至第二台主机 | 可独立扩容和恢复，降低数据库维护；需要明确访问和授权地域、备份、网络和合约，收费高于单 VM。按可恢复性选择单域试点或高可用，先测中国办公室网络。 |
+| 托管云服务 · 原成本比较基准 | 4–8 vCPU 应用起步，私网 RDS PostgreSQL、私有对象桶、授权同地域备份/PITR、内网运维和告警；大流量时拆同后台的独立 Worker 进程至第二台主机 | 可独立扩容和恢复，降低数据库维护；需要明确访问和授权地域、备份、网络和合约，收费高于单 VM。按可恢复性选择单域试点或高可用，先测中国办公室网络。 |
 | 公司内网 | 公司批准的内网宿主部署同一 API、PG 和 Worker，文件用受控内网存储，远程员工走公司 VPN，备份在授权的本地介质或隔离内网设备 | 对严格禁止云留存的数据类别可用，对外部访问、供电、VPN、容灾和巡检有运维要求。保留单一权威；同批权威不在云/内网同时写。 |
 
 研发资料和导出使用独立私有目录/存储策略及最小权限。记录数据库中的权限、摘要、修订、过期时间和对象 ID。对象下载通过服务端当前权限再次核验。导出短期产物优先单独加密、限期清除且不纳入常规备份；业务资料及备份按不同有效去向和保存权批准，恢复时重放撤权和到期，日志只含安全元数据。禁用公开桶和第三方遥测正文，不复制持有禁云权利的原始记录。备份需同地域、独立密钥、批准的恢复范围，每季验证恢复，目标建议 RPO ≤1 小时、RTO ≤4 小时，由恢复实测修订。覆盖租约和 UNKNOWN 的恢复验证包括旧主失效、防双 Worker、权利复核及从原回执恢复。
@@ -154,7 +193,7 @@ flowchart LR
 
 2026-12-08 核价及估算，单位人民币 CNY/月。大陆候选均按 Linux、730 小时/月、单地域、按月续费预算；20–200 GB 文件，30–600 GB 下行，30–300 GB 快照/备份。费用为规划区间，正式 ECS/RDS 地域版本、VPC/VPN、PITR、请求、跨区、归档恢复、税及优惠需服务商账单计算器。云计算、RDS 与备份下列区间为估算。对象存储按官方 OSS 标准 LRS 示例 ¥0.12/GB/月估算；下行按约 ¥0.50/GB 做忙时规划参数。VM 绑定固定带宽或在合约内流量抵扣时对应部分不重复计费。 [ECS 公开价格](https://ecs-buy.aliyun.com/price) · [大陆轻量 VM](https://www.aliyun.com/product/swas) · [RDS PostgreSQL](https://www.aliyun.com/product/rds/postgresql) · [OSS 计费](https://help.aliyun.com/zh/oss/billing-overview) · [OSS 产品定价](https://www.aliyun.com/price/product#/oss/detail)
 
-| 费用项 | 低成本 VM，5–10 人 | 推荐托管，10–30 人 | 托管扩容，30–80 人 |
+| 费用项 | 低成本 VM，5–10 人 | 原托管估算，10–30 人 | 托管扩容，30–80 人 |
 | --- | ---: | ---: | ---: |
 | API + Worker 实例及系统盘 | ¥120–300 | ¥220–600 | ¥500–1,400 |
 | PostgreSQL（自管或托管，含数据库盘估算） | 自管，盘 ¥20–80 | 入门托管 ¥250–800 | 高可用/更大实例 ¥600–1,800 |
@@ -194,5 +233,6 @@ flowchart LR
 | LA01-E03 文档归档、登记和覆盖 | 工作区首次检查受历史临时目录和模板的读取限制，Node 子进程返回 3221225794。使用批准的项目检查环境重新运行 `scripts/check-feature-coverage.ps1 -Render`，归档及任务位置检查通过，21 项覆盖测试通过，登记校验零错误。覆盖工具记录 166 个功能、2,035 个控件、247 个 API 操作、440 份需求文档，`business_acceptance=false`。只登记路线和需求追溯，原功能状态沿用。 |
 | LA01-E04 真实联合运行、授权去向与例行 CRM | BLOCKED / NOT RUN，缺新增来源/字段/去向权限与真实两批证据。本轮仅保留原始 R18–R21 证据。 |
 | LA01-E05 Windows 真机、员工导出、共享部署 | NOT RUN。无本轮产品变更，无新版本或数据迁移；报表范围、备份并发与恢复为后续验收。 |
+| LA01-E06 开源选型补充 | PASS（资料与源码调用关系评估）。公开源查证覆盖各候选的项目级许可、活动与社区规模、软件及数据依赖、公司可控的复用方式。Windows 安装、样本准确率、资源和生产可替代性未新测，按第 4 节列为后续验证。 |
 
-变更限于本报告、`docs/HANDOVER.md`、验收 catalog/派生索引以及功能登记和派生文档。未编辑业务源码、运行配置、依赖、API、数据库、Owner、权限、Scheduler 或账本。未新增 ACRA 真实调用、触发原队列、下载真实采集样本、购买产品、注册第三方帐号、发送咨询、上传业务数据或部署云资源。原各库及用户未跟踪工作成果未操作。技术评估以可实施路线为结束条件，正式来源启用、业务写入、云迁移、预算额度与 Release 保持独立决定。
+变更限于本报告、`docs/HANDOVER.md`、项目总基线中的路线链接、现行 OSS 复用规范、验收 catalog/派生索引以及功能登记和派生文档。未编辑业务源码、运行配置、依赖、API、数据库、Owner、权限、Scheduler 或账本。未新增 ACRA 真实调用、触发原队列、下载真实采集样本、购买产品、注册第三方帐号、发送咨询、上传业务数据或部署云资源。原各库及用户未跟踪工作成果未操作。技术评估以可实施路线为结束条件，正式来源启用、业务写入、预算额度与 Release 保持独立决定。

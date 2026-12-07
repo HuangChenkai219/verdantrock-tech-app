@@ -4,7 +4,7 @@
 
 ## 当前任务
 
-**LEAD-ACCELERATION-01 · 评估完成。** 推荐以获准 BCA、GeBIZ、认证及官网证据发现和核实新加坡生产企业，以既有 ACRA 记录核验 UEN，复用本机地图补证、企业主数据、双评分、复核、正式准入及 CRM。下一阶段集中实施 SG 生产证据发现与 CRM 闭环，真实来源、去向及可用样本范围待 Owner 决定。付费来源按统一账本规划，正式共享部署首选评估中国大陆托管 PostgreSQL 与同地域私有存储，规划复用 EXPORT 向每位员工提供获权 CSV/XLSX 后台导出。当前任务仅更新项目文档与功能追溯，真实源接入、共享环境、生产数据迁移和员工导出待验。起始本地 `main@f3a9094`，相对当时 `origin/main` 领先 1 个提交，原有未跟踪成果保留。 [路线裁决与后续验收](acceptance/lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md)
+**LEAD-ACCELERATION-01 · 开源选型补充完成。** 保留 Windows DEV_LOCAL 和现有后台，优先归入本仓的精确源码复用；公司 Fork、自托管、受控外部服务顺序见现行规范。首批离线验证 Trafilatura 正文和 DuckDB 本地文件原型，继续复用 PyArrow、pyosmium 与 RapidFuzz；域名、电话和概率关联按缺口验证。SG 业务顺序仍为获准 BCA、GeBIZ、认证和官网补证、现有 ACRA UEN 复核及 CRM 准入。整套迁云不在当前任务范围，原共享部署成本比较仅供独立评估。当前仅更新文档，未接入依赖、下载业务数据或启动来源；真实用途、范围和留存仍须有权审批。补充评估起始本地 `main@de28ba0`。 [正式报告](acceptance/lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md) · [长期开源复用原则](acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md)
 
 **原 OSS-01.5.6-LIVE-R21 的最后现场状态为 BLOCKED（等额度）。** 以下运行检查点沿用 R21/R20 的截至时间，当前宿主、额度、租约及是否产生新回执须在接手时只读核实。本轮评估未运行宿主、发起 ACRA 请求或领取原队列。原计划的下一额度窗口为北京时间 2026-12-08 08:00，下一分片为 Q。 [R21 正式验收](acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md) · [R20](acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md) · [R19](acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md)
 

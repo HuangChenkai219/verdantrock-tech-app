@@ -274,6 +274,8 @@ CRM。
 
 ## 7. 数据源策略
 
+**全球线索采集的技术选型。** 先评估成熟开源项目，优先把适用源码整合到本仓。按需要评估公司控制的 Fork 和自托管；具备经验证的优势且源码集成不合理时再考虑外部服务，缺少成熟方案时才自研。采集工具许可与数据权利分别核验。沿用现有 Windows DEV_LOCAL、统一后台、Provider 契约、Router、Worker 和预算控制，整套迁云不作为采集建设的交付项。 [开源复用规范](docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md) · [采集候选与替换顺序](docs/acceptance/lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md#4-成熟开源方案)
+
 ### 7.1 现有重点来源
 
 | 来源                 | 主要用途                 | 当前边界                                                                        |
