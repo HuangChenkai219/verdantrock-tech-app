@@ -1,0 +1,482 @@
+{
+  "task": "OSS-01.5.6-LIVE-R21",
+  "verdict": "BLOCKED",
+  "baseline": {
+    "local_main": "dce13996ae9371b1cc50606334b775504fc3244c",
+    "remote_main": "dce13996ae9371b1cc50606334b775504fc3244c",
+    "remote_verified_with": "GitHub commit by main ref",
+    "r20_takeover_baseline": "0ebc066",
+    "tracked_worktree_clean_at_takeover": true
+  },
+  "checks": {
+    "original_queue_and_rights_verified": true,
+    "budget_and_canonical_ledger_verified": true,
+    "historical_unknown_closures_verified": true,
+    "eight_candidate_receipts_and_counts_verified": true
+  },
+  "runtime": {
+    "checked_at": "2026-12-07T13:13:55.326331+00:00",
+    "host_profile": "DEV_LOCAL_NORMAL",
+    "host_started_at": "2026-12-07T09:50:26.792016+00:00",
+    "scheduler_host": true,
+    "worker_supervisor": "WORKER_DISABLED",
+    "owner_campaign_same": true,
+    "signed_owner_matches": true,
+    "worker_authority_matches": true,
+    "same_batch": true,
+    "original_background_enabled": true,
+    "valid_until": "2027-01-04T18:12:44.268548+00:00",
+    "state": "waiting_budget",
+    "max_requests_per_shard": 6,
+    "daily_requests": 30,
+    "used_requests": 26,
+    "reset_at": "2026-12-08T00:00:00+00:00",
+    "child_rights": {
+      "current_revision_matches": 26
+    },
+    "earliest_child_content_until": "2027-03-05T18:12:44.560723+00:00",
+    "candidate_rows_storage": "isolated_candidate_cases",
+    "utc_usage_status": [
+      [
+        "UNKNOWN",
+        1,
+        0
+      ],
+      [
+        "ok",
+        25,
+        0
+      ]
+    ],
+    "historical_unknown": [
+      [
+        "closed_unresolved",
+        0,
+        4
+      ]
+    ],
+    "active_lease_count": 0,
+    "in_flight_count": 0,
+    "unknown_by_kind": [
+      [
+        "acra_download_file",
+        3,
+        0,
+        3
+      ],
+      [
+        "acra_metadata",
+        1,
+        0,
+        1
+      ]
+    ],
+    "distinct_uens_across_committed_shards": 4195,
+    "historical_reconciliation_proofs": [
+      {
+        "shard": "B",
+        "requests": 4,
+        "outcome": "UNKNOWN",
+        "state": "closed_unresolved",
+        "original_closure_verified": true
+      },
+      {
+        "shard": "B",
+        "requests": 4,
+        "outcome": "UNKNOWN",
+        "state": "closed_unresolved",
+        "original_closure_verified": true
+      },
+      {
+        "shard": "I",
+        "requests": 4,
+        "outcome": "UNKNOWN",
+        "state": "closed_unresolved",
+        "original_closure_verified": true
+      },
+      {
+        "shard": "L",
+        "requests": 1,
+        "outcome": "UNKNOWN",
+        "state": "closed_unresolved",
+        "original_closure_verified": true
+      }
+    ],
+    "stable_during_read": true,
+    "reconciliation_event_counts": [
+      [
+        "closed_unresolved",
+        4
+      ]
+    ]
+  },
+  "actual_execution": {
+    "status": "NOT RUN",
+    "reason": "waiting_budget",
+    "next_shard": "Q",
+    "new_shards": 0,
+    "new_requests": 0,
+    "cost_microusd": 0,
+    "new_receipts": 0,
+    "new_candidates": 0,
+    "cross_utc_day": "NOT RUN",
+    "windows_process_cold_start": "NOT RUN",
+    "source_completeness": "UNKNOWN"
+  },
+  "shards": [
+    {
+      "shard": "A",
+      "state": "failed",
+      "error": "invalid_registry_row",
+      "requests": 4,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "B",
+      "state": "previously_committed",
+      "error": null,
+      "requests": 5,
+      "records": 21133,
+      "matches": 574,
+      "committed_candidates": 574,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 574,
+      "distinct_cases": 574,
+      "earliest_case_expiry": "2027-01-04T17:12:16.819618+00:00",
+      "non_target": 18046,
+      "quarantined": 2513,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "C",
+      "state": "failed",
+      "error": "content_review_required",
+      "requests": 4,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "D",
+      "state": "failed",
+      "error": "content_review_required",
+      "requests": 4,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "E",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 19049,
+      "matches": 534,
+      "committed_candidates": 534,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 534,
+      "distinct_cases": 534,
+      "earliest_case_expiry": "2027-01-05T04:41:59.978903+00:00",
+      "non_target": 16185,
+      "quarantined": 2330,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "F",
+      "state": "failed",
+      "error": "content_review_required",
+      "requests": 4,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "G",
+      "state": "blocked",
+      "error": "authorization_scope",
+      "requests": 5,
+      "records": 19992,
+      "matches": 590,
+      "committed_candidates": 0,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "H",
+      "state": "blocked",
+      "error": "authorization_scope",
+      "requests": 5,
+      "records": 19772,
+      "matches": 810,
+      "committed_candidates": 0,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "I",
+      "state": "closed_unresolved",
+      "error": "file_receive_deadline",
+      "requests": 4,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "J",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 12659,
+      "matches": 583,
+      "committed_candidates": 583,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 583,
+      "distinct_cases": 583,
+      "earliest_case_expiry": "2027-01-05T05:19:59.242070+00:00",
+      "non_target": 10736,
+      "quarantined": 1340,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "K",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 14624,
+      "matches": 579,
+      "committed_candidates": 579,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 579,
+      "distinct_cases": 579,
+      "earliest_case_expiry": "2027-01-06T04:30:02.272193+00:00",
+      "non_target": 12305,
+      "quarantined": 1740,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "L",
+      "state": "closed_unresolved",
+      "error": "unsafe_resume",
+      "requests": 1,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": "UNKNOWN"
+    },
+    {
+      "shard": "M",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 26592,
+      "matches": 819,
+      "committed_candidates": 819,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 819,
+      "distinct_cases": 819,
+      "earliest_case_expiry": "2027-01-06T04:48:10.553660+00:00",
+      "non_target": 22810,
+      "quarantined": 2963,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "N",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 14626,
+      "matches": 376,
+      "committed_candidates": 376,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 376,
+      "distinct_cases": 376,
+      "earliest_case_expiry": "2027-01-06T04:50:43.229687+00:00",
+      "non_target": 12788,
+      "quarantined": 1462,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "O",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 10671,
+      "matches": 195,
+      "committed_candidates": 195,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 195,
+      "distinct_cases": 195,
+      "earliest_case_expiry": "2027-01-06T04:52:50.494485+00:00",
+      "non_target": 9241,
+      "quarantined": 1235,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "P",
+      "state": "partial",
+      "error": "completed",
+      "requests": 5,
+      "records": 21901,
+      "matches": 535,
+      "committed_candidates": 535,
+      "completeness": "UNKNOWN",
+      "receipt_bound": true,
+      "persisted_cases": 535,
+      "distinct_cases": 535,
+      "earliest_case_expiry": "2027-01-06T04:56:23.405831+00:00",
+      "non_target": 18659,
+      "quarantined": 2707,
+      "duplicate": 0,
+      "metadata_identical": true
+    },
+    {
+      "shard": "Q",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "R",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "S",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "T",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "U",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "V",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "W",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "X",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "Y",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "Z",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    },
+    {
+      "shard": "Others",
+      "state": "queued",
+      "error": null,
+      "requests": 0,
+      "records": null,
+      "matches": null,
+      "committed_candidates": null,
+      "completeness": null
+    }
+  ],
+  "isolated_regression": {
+    "initial": {
+      "passed": 168,
+      "failed": 2
+    },
+    "failure_scope": "legacy host test fixture used a string path and started both lanes in the same mocked thread",
+    "after_fixture_correction": {
+      "passed": 170,
+      "failed": 0
+    },
+    "duration_seconds": 173.28,
+    "test_files": [
+      "tests/test_acra_wide_worker.py",
+      "tests/test_acra_wide_projection.py",
+      "tests/test_acra_reconciliation.py",
+      "tests/test_acra_c_rights_revisions.py",
+      "tests/test_acra_automation_schedule.py",
+      "tests/test_acra_retry.py"
+    ]
+  }
+}

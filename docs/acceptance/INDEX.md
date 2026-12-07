@@ -161,6 +161,7 @@
 | OSS-01.5.5-LIVE | oss | BLOCKED | [OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md>) | 新加坡实际状态、合成验证与重大遗留验收矩阵 |
 | OSS-01.5.6-LIVE | oss | BLOCKED | [OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md>) | 新加坡业务闭环、联合采集及 R19 实机验收 |
 | OSS-01.5.6-LIVE-R20 | oss | BLOCKED | [OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md>) | 新加坡正式线索评分持久化、R20 实机及来源权利核验 |
+| OSS-01.5.6-LIVE-R21 | oss | BLOCKED | [OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md>) | ACRA 原授权队列接手、安全对账及定向隔离复测 |
 
 ## 任务报告与配套资料
 

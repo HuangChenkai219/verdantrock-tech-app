@@ -353,7 +353,7 @@ def test_dispatch_rechecks_window_after_durable_staging(monkeypatch, tmp_path):
     assert claims == [execution]
 
 
-def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatch):
+def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatch, tmp_path):
     from pathlib import Path
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
@@ -380,7 +380,7 @@ def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatc
 
     class InlineThread:
         def __init__(self, *, target, name):
-            self.start = target
+            self.start = target if name == 'acra-standing-scheduler' else lambda: None
 
         def join(self):
             pass
@@ -408,11 +408,11 @@ def test_normal_host_rechecks_window_and_background_before_each_child(monkeypatc
     monkeypatch.setattr(native, 'wide_campaign_tick', lambda *_, **__: None)
     monkeypatch.setattr(host, 'scheduled_tick', tick)
 
-    assert host.window_scheduler('directory', 'connection', lambda: 42) == 42
+    assert host.window_scheduler(tmp_path, 'connection', lambda: 42) == 42
     assert decisions == [True, False, True]
 
 
-def test_wide_background_does_not_enable_daily_dispatch(monkeypatch):
+def test_wide_background_does_not_enable_daily_dispatch(monkeypatch, tmp_path):
     from pathlib import Path
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
     import dev_acra_automation as host
@@ -441,7 +441,7 @@ def test_wide_background_does_not_enable_daily_dispatch(monkeypatch):
 
     class InlineThread:
         def __init__(self, *, target, name):
-            self.start = target
+            self.start = target if name == 'acra-standing-scheduler' else lambda: None
 
         def join(self):
             pass
@@ -457,5 +457,5 @@ def test_wide_background_does_not_enable_daily_dispatch(monkeypatch):
     monkeypatch.setattr(native, 'wide_campaign_tick', wide_tick)
     monkeypatch.setattr(host, 'scheduled_tick', lambda *_, allow_dispatch, **__: calls.append(('daily', allow_dispatch())))
 
-    assert host.window_scheduler('directory', 'connection', lambda: 42) == 42
+    assert host.window_scheduler(tmp_path, 'connection', lambda: 42) == 42
     assert calls == [('wide', True), ('wide_after_disable', False), ('daily', False)]

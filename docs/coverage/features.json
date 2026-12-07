@@ -1435,7 +1435,8 @@
         "docs/acceptance/oss/OSS-01.5.4_ACCEPTANCE_REPORT.md",
         "docs/architecture/adr/0009-acra-standing-execution.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1490,6 +1491,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live/acceptance.json",
           "pointer": "/isolated/joint_provider_request_fencing_and_shared_budget",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r21/acceptance.json",
+          "pointer": "/checks/budget_and_canonical_ledger_verified",
+          "value": true
         }
       ],
       "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 长期要求：自动/手动/多来源共享每日及授权总额度和费用限制；隔离账本不等于真实Provider计费与配额。 D18同一Worker UsageLedger事务内共享任务/员工委托/每日上限，含未知预留；真实费用未联调，本轮0实际外部请求。 D26.3 原查询增加合成维度和 operation/Usage ID 读回；专项验证同账户跨国、跨来源、并发及失败回滚。新维度无桌面接线，旧预算界面保持。 D26.4 发送交接复验原预留；手动自动和多 Worker 共用同一 provider_usage，真实预算上线待历史归属。 D26.5 新增固定原账本查询和预算维度；DEV_LOCAL 原生回读旧账本，D26.3 现代分项在隔离后端测试。 D26.5.1 Windows 原生读取公司预算及同一 Usage 1，刷新和关闭重开后仍为 UNKNOWN 并保留占用；其他维度不提升验收状态。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
@@ -1498,7 +1504,7 @@
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
-        "current_status": "R19 两个合成来源逐一验证原发送授权并共用父任务额度。",
+        "current_status": "R21 在原宿主读回 ACRA 的 UTC 日账本 26/30。下一分片最多预留 6 次，余 4 次时等待额度。",
         "platforms": [
           "Windows"
         ]
@@ -1574,7 +1580,8 @@
         "docs/acceptance/d-series/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md",
         "user:GLOBAL-LEADS-ACCELERATION-03",
         "docs/acceptance/global-leads/GLOBAL-LEADS-ACCELERATION-03_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1629,6 +1636,11 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/acra/same_campaign_cross_utc_day",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r21/acceptance.json",
+          "pointer": "/checks/historical_unknown_closures_verified",
+          "value": true
         }
       ],
       "issue": "D7持久intent/原回执恢复的异常分支有后端测试；原生证明重启读取，不声称所有崩溃点原生全测。 长期要求：运行暂停/停止/关闭窗口及Worker重启复用检查点和原回执，未知事务不盲目派发。 D18原生同run检查点暂停/继续；后端unknown、并发、停止收尾验证；不重放未知请求。 D25 Worker 两次真实退出，用原 ID 恢复并分别完成三个步骤；已提交检查点未重复处理。 D26.4 合成重启保留原运行与 Usage ID；未决发送不释放、不重发。 D26.5 显示原执行引用、Usage ID 及待对账。Windows 读取原旧预留，现代 UNKNOWN 走合成后端验证。 D26.5.1 Windows 原生回读同一 Run 与 Usage/Operation 证据；在途控制和检查点续跑未获同一运行的原生证据。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。",
@@ -1637,7 +1649,7 @@
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
-        "current_status": "已保留原账本及回执，实际发生定向对账和跨日恢复。剩余实机异常覆盖见验收报告。",
+        "current_status": "R21 只读核对原 Worker Authority、零活动租约、零在途 ACRA 执行及 4 份原 Owner 终结凭证。真实跨日续接待额度窗口。",
         "platforms": [
           "Windows"
         ]
@@ -4267,7 +4279,8 @@
         "docs/architecture/adr/0009-acra-standing-execution.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/acra/batch_executor.py",
@@ -4380,6 +4393,11 @@
           "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r20/acceptance.json",
           "pointer": "/acra/campaign_reused",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r21/acceptance.json",
+          "pointer": "/checks/original_queue_and_rights_verified",
+          "value": true
         }
       ],
       "issue": "原宽投影队列实际跨 UTC 日续接。历史 7 个异常分片及 L 独立对账结论保留，数据覆盖仍为 UNKNOWN。",
@@ -4394,10 +4412,10 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R17 原宿主、批次和后台许可",
+        "deployment": "R20 统一客户端、原宿主、批次和后台许可",
         "dev_local": "normal",
-        "current_status": "R20 读回原批次、共享账本、8 个宽投影回执和 11 个待领取。无新增或重放未知请求。",
-        "remaining_scope": "完成原队列其余分片、合法补采与增量。候选事务完成率与实际覆盖分别核对。"
+        "current_status": "R21 实机只读核对原队列、26 个签发子项的权利修订及 8 个回执。4,195 条隔离候选已对账，11 个待领取，8 个历史异常保留。",
+        "remaining_scope": "完成原队列其余分片及合法补采。下次额度窗口为北京时间 2026-12-08 08:00，下一分片 Q。数据覆盖仍为 UNKNOWN。"
       }
     },
     {
@@ -32442,7 +32460,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "ac0ae2cc12972ba52c9a79320d7fa3a7f72680e6f6f4dc441c764f50762ddbf0",
+      "signature": "f343443f8f3ad87425c0467d34392768ef9f570032d247b27012aa734b7c0078",
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
@@ -34818,7 +34836,7 @@
       "features": [
         "COVERAGE-GOVERNANCE"
       ],
-      "signature": "6f169912eed04cc63863e47d8e9e1b360a049e59124d7faf1f6b9e154a503f6c",
+      "signature": "11d56d52c088b48815982655acb61a896ad8b78839a536c1b2913344c2212992",
       "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
@@ -34846,6 +34864,15 @@
       ],
       "note": "R20 normal-mode score append and lead readback, source permission checklist, and exact blocked boundaries.",
       "signature": "07656df789864e5056efb4d0ebac29a38348770333fdfda588ef98b3cba1cfdf"
+    },
+    "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "ACRA-BATCH",
+        "WORKER-BUDGET",
+        "WORKER-CHECKPOINT"
+      ],
+      "note": "R21 live read-only ACRA queue, quota and reconciliation baseline. New external execution waits for the original UTC quota reset.",
+      "signature": "01d8705ee4d3aae311a0010df16c165f803bfbe8a6af325f670e25a25120306c"
     }
   },
   "cli": {
@@ -45443,6 +45470,6 @@
   "product_register": {
     "schema_version": 1,
     "reviewed_on": "2026-12-07",
-    "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md"
+    "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
   }
 }
