@@ -11,7 +11,7 @@ from pydantic import Field, model_validator
 from ..b2b_sources.acra.collection_plan import load_catalog
 from ..b2b_sources.acra.isolated_candidates import CandidateError
 from ..b2b_sources.models import SafeModel
-from ..lead_collection.contracts import LeadQuery
+from ..lead_collection.contracts import LeadQuery, fingerprint
 from ..lead_collection.errors import LeadError, safe_boundary
 from ..lead_collection.fusion import REGISTRY_OBSERVATION_CAP, FusionQuery, FusionService, LocationPrecision, MatchStatus, Mode, RegistryObservation
 from ..lead_collection.fusion_scoring import load_rules
@@ -53,7 +53,8 @@ def candidate_observations(store, config_dir, *, enterprise_ids=(), case_ids=())
             industries=tuple(code for code in (fields['primary_ssic_code'],fields['secondary_ssic_code']) if code),
             observed_at=datetime.fromisoformat(item['received_at']),expires_at=datetime.fromisoformat(item['content_expires_at']),
             revision=item['snapshot_id'],status=item['status'],dataset_id=dataset,
-            rights_revision=item['rights_revision'],review_revision=item['revision']))
+            rights_revision=item['rights_revision'],review_revision=item['revision'],
+            registration_fingerprint=fingerprint(fields)))
     return result, partial
 
 

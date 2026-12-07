@@ -67,6 +67,27 @@ def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
     assert not discovery['can_admit'] and not registry['can_admit']
 
 
+@pytest.mark.parametrize(('new_digest','previous_status','previous_expired','confirmed'), [
+    ('same', 'evidence_usable', False, True),
+    ('changed', 'evidence_usable', False, False),
+    ('same', 'rejected', False, False),
+    ('same', 'evidence_usable', True, False),
+])
+def test_new_wide_registry_duplicate_preserves_only_current_identical_review(
+        new_digest, previous_status, previous_expired, confirmed):
+    old = registration(status=previous_status, registration_fingerprint='same',
+                       expires_at=NOW if previous_expired else NOW+timedelta(days=1))
+    pending = registration('wide', status='pending', registration_fingerprint=new_digest,
+                           observed_at=NOW-timedelta(days=1))
+    app = application([pending, old], [place()], [reviewed(old.case_id, 'p1')])
+    source = app.source(old.enterprise_id)
+    assert source['identity_confirmed'] is confirmed
+    visible = app.detail(old.enterprise_id)
+    assert visible['candidate_id'] == (old.case_id if confirmed else pending.case_id)
+    if not previous_expired:
+        assert {'r1','wide'} <= {item['id'] for item in visible['source_observations']}
+
+
 def test_exact_current_cross_map_venue_has_one_pin_two_sources_and_separate_lookup():
     fields={'company_name':'Synthetic Concrete Pte Ltd','address':'31 Synthetic Road'}
     allowed=[*place().permitted_destinations,'map_api:address']

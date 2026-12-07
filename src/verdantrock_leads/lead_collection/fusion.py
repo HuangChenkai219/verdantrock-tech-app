@@ -57,6 +57,7 @@ class RegistryObservation:
     rights_revision: str | None = None
     review_revision: str | None = None
     synthetic: bool = False
+    registration_fingerprint: str | None = None
 
     @property
     def enterprise_id(self):
@@ -237,6 +238,12 @@ class FusionService:
                 continue
             observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
             reg = observations[0]
+            if reg.status == 'pending' and reg.registration_fingerprint:
+                reviewed = next((row for row in observations[1:] if row.status != 'pending'), None)
+                if (reviewed is not None and reviewed.status == 'evidence_usable'
+                        and reviewed.synthetic == reg.synthetic
+                        and reviewed.registration_fingerprint == reg.registration_fingerprint):
+                    reg = reviewed
             registry_view = reg.view() if maps else None
             suggestions = [x for place in maps.values() if (x:=_visible_match(registry_view,place)) is not None]
             suggestions.sort(key=lambda x:(x['level']=='conflict',-x['scores']['candidate'],x['place_id']))
