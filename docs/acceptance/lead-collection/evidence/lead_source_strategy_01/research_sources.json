@@ -1,0 +1,863 @@
+{
+  "checked_on": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "scope": "公开官方产品、定价、法规、条款与元数据；不归档目录命中企业或个人字段。检索摘要偶见公开目录索引，未作为测试数据或保存明细。",
+  "source_grade": {
+    "official_spec": "官方能力说明，不验证实际交付",
+    "tariff": "公开费率，须核产品、地区和合同",
+    "official_metadata": "官方发布目录或数据库元数据",
+    "licence": "公开许可或服务条款，不等于 Owner 授权",
+    "vendor_factsheet": "官方资料中供应商陈述，未独立验证",
+    "regulatory": "一手法规/指引，依具体法域和用途评估"
+  },
+  "external_sources": [
+    {
+      "id": "ACRA_OPEN",
+      "kind": "official_metadata",
+      "scope": "新加坡 27 份按月企业登记 CSV；文件版与授权版逐分片核对",
+      "title": "ACRA Information on Corporate Entities | ACRA | data.gov.sg",
+      "url": "https://data.gov.sg/collections/2/view",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SG_ODL",
+      "kind": "licence",
+      "scope": "Singapore Open Data Licence 1.0，条件性全球免版税使用、归属要求与排除项",
+      "title": "data.gov.sg",
+      "url": "https://data.gov.sg/open-data-licence",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "DATA_GOV_LIMITS",
+      "kind": "official_spec",
+      "scope": "公开、开发、生产请求限流分别适用；保留公司更严格预算",
+      "title": "API Rate Limits | data.gov.sg",
+      "url": "https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "DATA_GOV_BULK",
+      "kind": "official_spec",
+      "scope": "官方下载流程，文档阅读未请求数据",
+      "title": "Download dataset | data.gov.sg",
+      "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BIZFILE",
+      "kind": "tariff",
+      "scope": "单份 Business Profile S$5.50；错购不退款",
+      "title": "Buying a Business Profile via Bizfile | Accounting and Corporate Regulatory Authority",
+      "url": "https://www.acra.gov.sg/resources/guides-forms/buying-a-business-profile/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ACRA_EIQ",
+      "kind": "official_spec",
+      "scope": "Marketplace EIQ 内含 Business Profile Data API，另有 FIQ/TVQ、测试与实体账号费用机制",
+      "title": "ACRA API Marketplace | Accounting and Corporate Regulatory Authority",
+      "url": "https://www.acra.gov.sg/resources/eservice-tools-portals/api-marketplace/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BCA_HISTORY",
+      "kind": "official_metadata",
+      "scope": "历史 Registered Contractors 数据集，最后更新 2026-01-12",
+      "title": "Listing of Registered Contractors | BCA | data.gov.sg",
+      "url": "https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BCA_CRS",
+      "kind": "official_spec",
+      "scope": "CRS 按 workhead 注册，条件不等同企业经营状态",
+      "title": "Contractors Registration System (CRS) | Building and Construction Authority",
+      "url": "https://www1.bca.gov.sg/growth-and-transformation/procurement/registration-of-built-environment-firms/contractors-registration-system-crs/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BCA_SY",
+      "kind": "official_spec",
+      "scope": "SY 供应类别及适用范围",
+      "title": "Suppliers (SY) Registry | Building and Construction Authority",
+      "url": "https://www1.bca.gov.sg/growth-and-transformation/procurement/registration-of-built-environment-firms/suppliers-sy-registry/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BCA_CR",
+      "kind": "official_spec",
+      "scope": "CR10A/CR10B 生产类别与登记要求",
+      "title": "CR SRR – Jun 2025 Edition",
+      "url": "https://www1.bca.gov.sg/docs/default-source/docs-corp-procurement/registration_cr.pdf#page=1",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SG_GEBIZ",
+      "kind": "official_metadata",
+      "scope": "2026 GeBIZ 授标数据元数据；tender、award date、supplier name，不推断完整 UEN",
+      "title": "Government Procurement via GeBIZ | MOF | data.gov.sg",
+      "url": "https://data.gov.sg/collections/460/datasets/d_acde1106003906a75c3fa052592f2fcb/view",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SG_GEBIZ_MOF",
+      "kind": "official_spec",
+      "scope": "政府采购流程与公开授标信息的用途",
+      "title": "Procurement processes | Ministry of Finance (MOF)",
+      "url": "https://www.mof.gov.sg/policies/government-procurement/procurement-processes/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SG_WRONG_LINK",
+      "kind": "official_metadata",
+      "scope": "旧报告的 462 指向 Government Budget and Fiscal Position",
+      "title": "Government Budget and Fiscal Position, Annual | MOF | data.gov.sg",
+      "url": "https://data.gov.sg/collections/462/view",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SAC_RMC",
+      "kind": "official_spec",
+      "scope": "认证文件入口，RMC CT05/CT06",
+      "title": "Certification Body Accreditation | Singapore Accreditation Council",
+      "url": "https://www.sac-accreditation.gov.sg/resources/sac-documents/certification-body-accreditation/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SAC_PLANT",
+      "kind": "official_spec",
+      "scope": "对生产厂的现场检查及条件认证",
+      "title": "6.1 A newly commissioned plant would be subjected to an initial inspection and issued a conditional certificate with one year validity, provided the inspection is satisfactory.",
+      "url": "https://www.sac-accreditation.gov.sg/files/Documents/Management%20system%20and%20products%20certification/ct06_10feb2026.pdf#page=7",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SCI_PAS",
+      "kind": "official_spec",
+      "scope": "SCI PAS 分类、认证与评分条件",
+      "title": "PRECASTER ACCREDITATION SCHEME – Singapore Concrete Institute",
+      "url": "https://scinst.org.sg/precaster-accreditation-scheme/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SCI_BCA",
+      "kind": "official_spec",
+      "scope": "BCA 说明 PAS 及境外工厂可能纳入",
+      "title": "Accreditation and Certification Schemes | Building and Construction Authority",
+      "url": "https://www1.bca.gov.sg/safety-and-standards/construction-quality/accreditation-and-certification/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SSM_LIST",
+      "kind": "tariff_spec",
+      "scope": "Package A 按条件名单，Excel；处理 MYR 20、每公司 MYR 3，服务费及税额另计",
+      "title": "Pages - Company Information",
+      "url": "https://www.ssm.com.my/Pages/Product/Company-Information.aspx",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SSM_PROFILE",
+      "kind": "official_spec",
+      "scope": "Company Profile 与独立 Corporate Information 产品；联系方式及实厂不保证",
+      "title": "Pages - Company Information",
+      "url": "https://www.ssm.com.my/Pages/Product/Company-Information.aspx",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SSM_EINFO",
+      "kind": "official_spec",
+      "scope": "授权交付渠道及单独 Company Watch",
+      "title": "Pages - e-Info",
+      "url": "https://www.ssm.com.my/Pages/Buy_Corporate_Information/e-Info.aspx",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CIDB_IBS",
+      "kind": "official_spec",
+      "scope": "IMPACT IBS 制造商与产品评估；部分可见批次日期为 2022",
+      "title": "IBS | CIDB HQ",
+      "url": "https://www.cidb.gov.my/eng/ibs/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CIDB_RMC",
+      "kind": "official_spec",
+      "scope": "CIS 21 RMC 工厂及生产控制认证",
+      "title": "Standard Industri Pembinaan CIS | CIDB HQ",
+      "url": "https://www.cidb.gov.my/eng/construction-industry-standard-cis/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CIDB_CCPM",
+      "kind": "official_spec",
+      "scope": "材料与施工产品认证平台；权限按具体投影",
+      "title": "CIDB",
+      "url": "https://ccpm.cidb.gov.my/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "MY_NRMCA",
+      "kind": "association_spec",
+      "scope": "RMC 协会成员与附属资格背景；名录非全国真值",
+      "title": "NOTES:",
+      "url": "https://nrmca.com.my/Portal/nrmca/Images/MembershipCriteria.pdf#page=1",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "AMAP_API",
+      "kind": "official_spec",
+      "scope": "高德 Web 地点关键词和类型约束，另核国内产品与许可",
+      "title": "Places-Guides-Web Service | 高德地图API",
+      "url": "https://lbs.amap.com/api/web-service/guide/searchs",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "AMAP_PRICE",
+      "kind": "tariff_partial",
+      "scope": "搜索类用量和认证／商业条件存在，适用产品与数据权利需核",
+      "title": "服务升级 | 高德地图API",
+      "url": "https://lbs.amap.com/upgrade",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "AMAP_TERMS",
+      "kind": "licence",
+      "scope": "商业范围及技术服务许可限制",
+      "title": "高德地图开放平台服务协议 | 高德地图API",
+      "url": "https://lbs.amap.com/pages/terms",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "AMAP_BIZ",
+      "kind": "licence",
+      "scope": "商业目的须事先获得商业许可",
+      "title": "商务合作 | 高德地图API",
+      "url": "https://lbs.amap.com/cooperation/cooperation/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BAIDU_API",
+      "kind": "official_spec",
+      "scope": "Place 2.0 官方文档，项目候选名 v3 未实证",
+      "title": "地点检索2.0(原检索) | 地点检索 | 百度地图开放平台文档中心",
+      "url": "https://lbsyun.baidu.com/docs/webapi?title=placev3%2Fguide%2Fwebservice-placeapiV3%2FinterfaceDocumentV2",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BAIDU_PRICE",
+      "kind": "tariff_partial",
+      "scope": "配额包与接口类别，不等于数据用途授权",
+      "title": "配额提升 | 百度地图API SDK",
+      "url": "https://lbsyun.baidu.com/cashier/quota?from=privilege",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "BAIDU_TERMS",
+      "kind": "licence",
+      "scope": "商业用途独立授权与配额",
+      "title": "服务条款 | 服务协议 | 百度地图开放平台文档中心",
+      "url": "https://lbsyun.baidu.com/docs/pcsa?title=law%2Fopen%2Flaw",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CN_PUBLIC",
+      "kind": "official_spec",
+      "scope": "监管与公众入口分开，不证明商业批量出口",
+      "title": "工商总局关于印发《国家企业信用信息公示系统使用运行管理办法（试行）》的通知",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/xyjgs/art/2023/art_348c836206aa45a4b9a9b128fdc9db3b.html",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CN_MEE",
+      "kind": "official_spec",
+      "scope": "生产经营场所、行业、信用代码与排污许可事实边界",
+      "title": "排污许可管理办法",
+      "url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk02/202404/t20240408_1070139.html",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CN_PIPL",
+      "kind": "regulatory",
+      "scope": "个人信息与跨境规则的一手法律文本",
+      "title": "中华人民共和国个人信息保护法",
+      "url": "https://www.miit.gov.cn/jgsj/zfs/fl/art/2022/art_515a4b20c12f430eab54bb4f56d89f56.html",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CN_TRANSFER",
+      "kind": "regulatory",
+      "scope": "数据出境审查须按处理及地域情形评估",
+      "title": "促进和规范数据跨境流动规定_中央网络安全和信息化委员会办公室",
+      "url": "https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "QCC_API",
+      "kind": "official_spec",
+      "scope": "企业工商信息 410 及企业工商详情 735、模糊搜索 886 等公开接口说明",
+      "title": "企业工商信息数据API接口-企查查开放平台",
+      "url": "https://openapi.qcc.com/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "QCC_GUIDE",
+      "kind": "tariff_partial",
+      "scope": "开户及购买流程，仅取产品说明，商业实际价格待核",
+      "title": "购买指南 - 企查查开放平台",
+      "url": "https://openapi.qcc.com/services/pre/guide",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "QCC_FIELDS",
+      "kind": "official_spec",
+      "scope": "接口能力列表及返回示例字段的类别",
+      "title": "工商接口API - 企查查开放平台",
+      "url": "https://openapi.qcc.com/data",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TYC_TERMS",
+      "kind": "licence",
+      "scope": "网站查询/数据导出与开放接口为不同服务，合同权利未核",
+      "title": "用户协议",
+      "url": "https://static.tianyancha.com/webview/useragreement_v1.html",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "UK_CH",
+      "kind": "official_spec",
+      "scope": "Companies House 月度公司快照与数据产品",
+      "title": "Companies House data products - GOV.UK",
+      "url": "https://www.gov.uk/guidance/companies-house-data-products",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "UK_API",
+      "kind": "official_spec",
+      "scope": "官方服务的配额和验收口径，API 与下载区分",
+      "title": "Developer Guidelines",
+      "url": "https://developer.company-information.service.gov.uk/developer-guidelines",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FR_SIRENE",
+      "kind": "official_spec",
+      "scope": "Sirene 单位及场所身份的批量文件/服务",
+      "title": "Consulter et télécharger la base Sirene | Insee",
+      "url": "https://www.insee.fr/fr/information/3591226",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FR_DIFF",
+      "kind": "privacy",
+      "scope": "Sirene 扩散状态与字段限制",
+      "title": "Qu'est-ce que le statut de diffusion d'une entreprise ?",
+      "url": "https://www.insee.fr/fr/information/6790269?question=copie-qu-est-ce-que-le-statut-de-diffusion-d-une-entreprise",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FR_API",
+      "kind": "official_spec",
+      "scope": "Sirene API 现行资料及刷新时间查询说明",
+      "title": "Sirene Open Data Actualités | Insee",
+      "url": "https://www.insee.fr/fr/information/9053325",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "GLEIF",
+      "kind": "official_spec",
+      "scope": "Golden Copy 和全量及变更文件，包括 LEI/关系",
+      "title": "## 2.2 Automated download",
+      "url": "https://www.gleif.org/media/pages/lei-data/gleif-golden-copy/15bf17f4f6-1794319000/2026-11-03_gleif-golden-copy-and-delta-files_v2.3_final.pdf#page=13",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "GLEIF_TERMS",
+      "kind": "licence",
+      "scope": "LEI 数据专属使用条件",
+      "title": "LEI Data Terms of Use - Meta – GLEIF",
+      "url": "https://www.gleif.org/en/meta/lei-data-terms-of-use/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "OC_API",
+      "kind": "official_spec",
+      "scope": "REST v0.4.8、公司注册 ID/辖区及商业和开放路径区分",
+      "title": "API Reference: version 0.4.8 :: OpenCorporates API",
+      "url": "https://api.opencorporates.com/documentation/API-Reference",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "OC_TERMS",
+      "kind": "licence",
+      "scope": "企业 API 专属条款，订单范围需独立核对",
+      "checked_on": "2026-12-08",
+      "title": "OpenCorporates Enterprise API Terms of Service",
+      "url": "https://opencorporates.com/legal-information/enterprise-api-terms-of-service/"
+    },
+    {
+      "id": "OVERTURE",
+      "kind": "official_spec",
+      "scope": "Places 数据产品、GERS、字段及按来源许可，研究未下载",
+      "title": "Overview | Overture Documentation",
+      "url": "https://docs.overturemaps.org/guides/places/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "OV_LICENSE",
+      "kind": "licence",
+      "scope": "来源与主题许可及署名矩阵",
+      "title": "Attribution and Licensing | Overture Documentation",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "OSM",
+      "kind": "licence",
+      "scope": "OSM 数据 ODbL，地图瓦片和其他服务条件独立",
+      "title": "Copyright and License | OpenStreetMap",
+      "url": "https://www.openstreetmap.org/copyright",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "GOOGLE_PRICE",
+      "kind": "tariff",
+      "scope": "Places API (New) 全局 SKU 与免费档",
+      "title": "Google Maps Platform core services pricing list  |  Pricing and Billing  |  Google for Developers",
+      "url": "https://developers.google.com/maps/billing-and-pricing/pricing",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "GOOGLE_SPEC",
+      "kind": "official_spec",
+      "scope": "New Places Search/Details 模块",
+      "title": "About the Places API (New)  |  Google for Developers",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/op-overview/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "GOOGLE_RIGHTS",
+      "kind": "licence",
+      "scope": "Places 内容抓取、缓存、导出限制与 Place ID 规则",
+      "title": "Policies and attributions for Places API  |  Places API (New)  |  Google for Developers",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/policies",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "HERE_RIGHTS",
+      "kind": "licence",
+      "scope": "HERE Base Plan 与结果储存/地区约束；Geocoding & Search 的企业权利需另核",
+      "title": "HERE Platform Terms | Legal, security, privacy and compliance",
+      "url": "https://legal.here.com/us-en/terms/here-platform-terms",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "HERE_PRICE",
+      "kind": "tariff_partial",
+      "scope": "GS Browse 与 Discover/Search 的交易分类；金额未获取",
+      "title": "Geocoding and Search API Browse usage is billed as Discover/Search - Public KB",
+      "url": "https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0025535",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TOMTOM_SPEC",
+      "kind": "official_spec",
+      "scope": "TomTom Orbis REST 产品与服务版本",
+      "title": "TomTom Orbis Maps APIs | TomTom Orbis Maps",
+      "url": "https://docs.tomtom.com/tomtom-orbis-maps/documentation/tomtom-orbis-maps-apis",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TOMTOM_PRICE",
+      "kind": "tariff_partial",
+      "scope": "Search API 旧版与 Orbis Discover 不同，Discover 公共 5K/月免费档",
+      "title": "Pricing",
+      "url": "https://docs.tomtom.com/pricing",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "MAPBOX_PRICE",
+      "kind": "tariff",
+      "scope": "Search Box session 和 request SKU 分别计价",
+      "title": "Mapbox pricing",
+      "url": "https://www.mapbox.com/pricing",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "MAPBOX_SPEC",
+      "kind": "official_spec",
+      "scope": "Search Box 查询、会话计费和临时使用边界",
+      "title": "Search Box API | API Docs | Mapbox",
+      "url": "https://docs.mapbox.com/api/search/search-box/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "MAPBOX_GEO",
+      "kind": "official_spec",
+      "scope": "Geocoding 临时及永久产品与不同权利",
+      "title": "Geocoding for address and places search | Mapbox",
+      "url": "https://www.mapbox.com/geocoding",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FSQ_OPEN",
+      "kind": "licence",
+      "scope": "FSQ OS Places 采用 Apache-2.0 及 NOTICE",
+      "title": "Foursquare OS Places Notice - Foursquare Open Source",
+      "url": "https://opensource.foursquare.com/places-notice-txt/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FSQ_OS_SCHEMA",
+      "kind": "official_spec",
+      "scope": "OS Places ID、字段和分类",
+      "title": "Places OS Data Schemas",
+      "url": "https://docs.foursquare.com/data-products/docs/places-os-data-schema",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FSQ_OS_DELIVERY",
+      "kind": "official_spec",
+      "scope": "现走 Portal/Iceberg，不默认旧匿名 S3 交付",
+      "title": "Access FSQ OS Places",
+      "url": "https://docs.foursquare.com/data-products/docs/access-fsq-os-places",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FSQ_PRICE",
+      "kind": "tariff",
+      "scope": "Places API Pro 首档超额价；单独 Premium 定价",
+      "title": "Foursquare Pricing | Plans for Developers & Marketers",
+      "url": "https://foursquare.com/pricing/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FSQ_SPEC",
+      "kind": "official_spec",
+      "scope": "Places API 地点发现覆盖与产品边界",
+      "title": "Places API Overview",
+      "url": "https://docs.foursquare.com/fsq-developers-places/reference/places-api-overview",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FSQ_ENTERPRISE",
+      "kind": "official_spec",
+      "scope": "企业版 Flat File 与其他交付选项",
+      "title": "Places Delivery Overview",
+      "url": "https://docs.foursquare.com/data-products/docs/places-delivery-overview",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "KOMPASS",
+      "kind": "official_spec",
+      "scope": "EasyBusiness B2B 活动与产品定向",
+      "title": "Prospect, generate leads and engage your target with EasyBusiness",
+      "url": "https://www.solutions.kompass.com/our-products-services/sales-marketing-solutions/easybusiness/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "KOMPASS_FAQ",
+      "kind": "official_spec",
+      "scope": "公司画像、行业/规模/联系信息，订阅或 credits，CSV/XLS",
+      "title": "FAQs - Kompass International",
+      "url": "https://www.solutions.kompass.com/faqs/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "KOMPASS_CREDIT",
+      "kind": "tariff_partial",
+      "scope": "导出企业或联系数据使用 credits；法国页面非 SG/MY 订单报价",
+      "title": "Comment utiliser vos crédits EasyBusiness | Kompass",
+      "url": "https://fr.solutions.kompass.com/comment-utiliser-vos-credits-easybusiness/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "KOMPASS_TERMS",
+      "kind": "licence",
+      "scope": "内部查阅、席位/转让等限制，另核合同导出与 CRM",
+      "title": "Terms of use - Kompass International",
+      "url": "https://www.solutions.kompass.com/terms-of-use/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "HS_WEB",
+      "kind": "official_spec",
+      "scope": "DATAMART 自助企业信息、过滤和 credits",
+      "title": "DATAMART Self-Service Data - Handshakes",
+      "url": "https://www.handshakes.ai/products-overview/datamart/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "HS_FACT",
+      "kind": "vendor_factsheet",
+      "scope": "2024 资料载 SG/MY、CSV 与报告可下载窗口；本地留存仍合同待核",
+      "title": "2024 Datamart Factsheet",
+      "url": "https://www.handshakes.ai/wp-content/uploads/2023/04/Handshakes-Datamart-Factsheet-Aug2024.pdf",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "HS_API",
+      "kind": "official_spec",
+      "scope": "Ready/Custom API 及 bulk 单列，权益与 DATAMART 未绑定",
+      "title": "Corporate Data APIs | Ready APIs and Customised API Solutions - Handshakes",
+      "url": "https://www.handshakes.ai/products-overview/api/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "DNB_DICT",
+      "kind": "official_spec",
+      "scope": "Direct+ 产品数据字典，字段随订阅及国家覆盖",
+      "title": "D&B Direct+ Documentation | Data Dictionary",
+      "url": "https://directplus.documentation.dnb.com/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "DNB_REST",
+      "kind": "official_spec",
+      "scope": "Direct+ HTTPS REST、监控查询、按合同配额",
+      "title": "Using the D&B Direct+ APIs",
+      "url": "https://www.dnb.com/content/dam/english/dnb-solutions/DNB_Using_DirectPlus_APIs.pdf#page=1",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "HOOVERS",
+      "kind": "official_spec",
+      "scope": "Hoovers 导出及使用方式，独立于 Direct+",
+      "title": "D&B Hoovers User Guide",
+      "url": "https://www.dnb.com/content/dam/english/dnb-solutions/DNB_Hoovers_User_Guide.pdf#page=21",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "EXPERIAN",
+      "kind": "official_spec",
+      "scope": "SG OnTarget 企业营销名单与 ACRA 关联证据",
+      "title": "Lead Generation - Experian Singapore",
+      "url": "https://www.experian.com.sg/credit-information-services/business-information/lead-generation/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CREDITSAFE",
+      "kind": "official_spec",
+      "scope": "Creditsafe Connect REST 企业搜索、报告及监控",
+      "title": "Creditsafe Connect",
+      "url": "https://doc.creditsafe.com/connect-apis-catalog/product-catalog/connect-api-full/connectapi",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CREDITSAFE_CAT",
+      "kind": "official_spec",
+      "scope": "Connect 产品目录及所有权产品",
+      "title": "Connect API Catalog",
+      "url": "https://doc.creditsafe.com/connect-catalog",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "INDUSTRYSTOCK",
+      "kind": "product_claim",
+      "scope": "工业 B2B 产品目录，厂址与复用权待核",
+      "title": "ContentStock",
+      "url": "https://contentstock.industrystock.com/en",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "THOMAS",
+      "kind": "official_spec",
+      "scope": "北美供应商 Sourcing 产品，支持类型筛选的入口",
+      "title": "Thomasnet® - Product Sourcing and Supplier Discovery Platform - Find North American Manufacturers, Suppliers and Industrial Companies",
+      "url": "https://www.thomasnet.com/procurement/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "THOMAS_TERMS",
+      "kind": "licence",
+      "scope": "Thomasnet 平台条款，未获本公司数据复制授权",
+      "title": "Terms and Conditions - Thomasnet®",
+      "url": "https://www.thomasnet.com/terms",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "EUROPAGES",
+      "kind": "official_spec",
+      "scope": "欧洲市场供应商/产品发现",
+      "title": "europages: B2B marketplace for international trade | Visable",
+      "url": "https://www.visable.com/en_uk/b2b-marketplaces/europages",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "GLOBALSPEC",
+      "kind": "official_spec",
+      "scope": "工程产品供应商搜索",
+      "title": "Site Help | GlobalSpec",
+      "url": "https://www.globalspec.com/Help",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "APOLLO",
+      "kind": "tariff_partial",
+      "scope": "席位计划及 credits，当前固定 SKU 费率未从公开结果稳定确认",
+      "title": "Apollo.io Pricing Plans | Sales Intelligence Platform Pricing",
+      "url": "https://www.apollo.io/pricing",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "APOLLO_API",
+      "kind": "official_spec",
+      "scope": "API 端点不同 credits 与导出能力",
+      "title": "API Pricing and Credits",
+      "url": "https://docs.apollo.io/docs/api-pricing?trk=article-ssr-frontend-pulse_little-text-block",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ZOOMINFO",
+      "kind": "tariff",
+      "scope": "Teams 年度起始价及 credits，行业定制报价未知",
+      "title": "ZoomInfo Pricing: Packages Start From $3K",
+      "url": "https://www.zoominfo.com/pricing",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "COGNISM",
+      "kind": "tariff_partial",
+      "scope": "席位和揭示联系人 credits，当前适用合同报价",
+      "title": "Cognism Pricing",
+      "url": "https://www.cognism.com/pricing",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ID_AHU",
+      "kind": "official_spec",
+      "scope": "官方企业档案公共入口的产品说明，未执行查询",
+      "title": "DITJEN AHU ONLINE | Profil Perusahaan",
+      "url": "https://ahu.go.id/profil-pt",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "VN_NBR",
+      "kind": "official_spec",
+      "scope": "国家登记门户与信息服务说明，现行费及商业批量权未知",
+      "title": "Q&A",
+      "url": "https://dangkykinhdoanh.gov.vn/en/Pages/QA.aspx",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TH_DBD",
+      "kind": "official_spec",
+      "scope": "DataWarehouse+ 官方操作手册及核查用途",
+      "title": "ผู้ใช้บริการสามารถใช้งานโดยไม่มีค่าใช้จ่าย (Free of charge) และสามารถค้นหาและตรวจสอบข้อมูลนิติบุคคลได้ด้วยตนเอง ทุกที่ ทุกเวลา",
+      "url": "https://www.dbd.go.th/storage/manual/328ae223-5d4f-4b33-8b66-05b0e5265008.pdf#page=41",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "PH_SEC",
+      "kind": "official_spec",
+      "scope": "Company Information Lookup API Marketplace 与订阅入口",
+      "title": "SEC API Marketplace",
+      "url": "https://portal.sec.gov.ph/home/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "AU_ABN",
+      "kind": "official_spec",
+      "scope": "ABN 官方 bulk extract 技术能力",
+      "title": "Bulk extract | ABN Lookup",
+      "url": "https://abr.business.gov.au/Tools/BulkExtract",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "AE_NER",
+      "kind": "official_spec",
+      "scope": "NER 及各酋长国营业执照的角色",
+      "title": "National Economic Register | The Official Platform of the UAE Government",
+      "url": "https://u.ae/en/information-and-services/business/important-digital-services/national-economic-register",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "US_SEC",
+      "kind": "official_spec",
+      "scope": "EDGAR filings/XBRL 批量说明，范围限申报主体",
+      "title": "SEC.gov | EDGAR Application Programming Interfaces (APIs)",
+      "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "US_RMC",
+      "kind": "official_spec",
+      "scope": "北美搅拌站认证方案及适用范围",
+      "title": "Plant and Truck Certification Program | NRMCA",
+      "url": "https://www.nrmca.org/certifications/plant-and-truck-certification-program/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CA_CC",
+      "kind": "official_spec",
+      "scope": "联邦公司 API 与批量数据服务，省级另核",
+      "title": "Data services",
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "CA_CBR",
+      "kind": "licence",
+      "scope": "CBR 聚合搜索限制自动化，与联邦数据产品不同",
+      "title": "Canada's Business Registries",
+      "url": "https://ised-isde.canada.ca/cbr-rec/faq",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "DE_UR",
+      "kind": "official_spec",
+      "scope": "Unternehmensregister 公开查阅及部分文书收费规则",
+      "title": "Company Register - The central platform for company data",
+      "url": "https://www.unternehmensregister.de/en/howto/costs",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "FR_CERIB",
+      "kind": "official_spec",
+      "scope": "预制线性结构构件及预应力制品认证规则",
+      "title": "Les règles de certification",
+      "url": "https://www.cerib.com/wp-content/uploads/2026/07/Partie-2-Referentiel-NF-Elements-de-structure-lineaires-en-beton-arme-et-precontraint_rev6.pdf#page=28",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "IT_REG",
+      "kind": "official_spec",
+      "scope": "Telemaco 企业登记和商会服务",
+      "title": "Servizi Telemaco | Registro Imprese",
+      "url": "https://www.registroimprese.it/it/telemaco",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "JP_NTA",
+      "kind": "official_spec",
+      "scope": "日本法人编号发布、整批下载与 Web API",
+      "title": "About Corporate Numbers | NTA-CNPS",
+      "url": "https://www.houjin-bangou.nta.go.jp/en/setsumei/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "IN_MCA",
+      "kind": "official_metadata",
+      "scope": "印度 RoC Company Master Data 的 CIN 及状态，版次时效待核",
+      "title": "Company Master Data | Open Government Data (OGD) Platform India",
+      "url": "https://data.gov.in/catalog/company-master-data",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "SG_PDPC",
+      "kind": "regulatory",
+      "scope": "跨境传输指引",
+      "title": "ADVISORY GUIDELINES ON KEY CONCEPTS IN THE PDPA (Revised 16 May 2022)",
+      "url": "https://www.pdpc.gov.sg/-/media/Files/PDPC/PDF-Files/Advisory-Guidelines/AG-on-Key-Concepts/Advisory-Guidelines-on-Key-Concepts-in-the-PDPA-17-May-2022.pdf#page=122",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "EU_GDPR",
+      "kind": "regulatory",
+      "scope": "欧盟个人数据治理与传输适用条款",
+      "title": "EUR-Lex - 02016R0679-20160504 - EN - EUR-Lex",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679",
+      "checked_on": "2026-12-08"
+    }
+  ]
+}

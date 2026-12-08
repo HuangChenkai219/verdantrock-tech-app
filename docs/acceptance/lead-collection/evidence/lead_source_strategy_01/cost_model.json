@@ -1,0 +1,99 @@
+{
+  "status": "MODEL_COMPLETE_ACTUALS_NOT_RUN",
+  "currency_conversion": "保持原币种。归集为同币种前要登记汇率及日期、税费及汇兑成本；本轮未做换算。",
+  "formulae": {
+    "total": "subscription amortized + metered calls incl permitted retries + record/credits + file + export + updates + software integration/maintenance amortized + cleaning/dedupe + human validation + infrastructure/storage/network + tax/FX + nonrecoverable minimum commitments (no double count)",
+    "raw": "C_total / N_raw",
+    "valid": "C_total / N_unique_valid_enterprises",
+    "qualified": "C_total / N_unique_qualified_leads",
+    "net_new_qualified": "C_total / N_net_new_legally_usable_qualified_leads",
+    "marginal": "(C_trial_arm-C_baseline_arm)/(Q_net_trial-Q_net_baseline) only if delta Q>0 and cohorts equivalent",
+    "break_even": "maximum source spend is owner target cost per net new qualified lead × conservatively confirmed ΔN_qualified − non-source incremental costs, after evidence only"
+  },
+  "denominator_zero_or_unknown": "NOT_EVALUATED, retain expenditure and volumes; do not produce 0 or substitute historic registrations.",
+  "price_basis": [
+    "PUBLIC_VERIFIED",
+    "PUBLIC_FLOOR",
+    "QUOTE_REQUIRED",
+    "ACTUAL_INVOICE (not collected)",
+    "INTERNAL_PLANNING (hours, not vendor price)"
+  ],
+  "authorised_budget_by_strategy_task": null,
+  "scenarios": [
+    {
+      "name": "经济型",
+      "scope": [
+        "SG"
+      ],
+      "mix": "获权本地 ACRA/OSM/Overture/BCA＋官方生产证据。10 份 Bizfile 定向异常确认例。",
+      "public_subtotal_by_currency": {
+        "SGD": 55
+      },
+      "metered_api_assumption": "0 个付费地图 API 调用，非本轮执行",
+      "subscription_quote_terms": [],
+      "labor_hours_per_month": [
+        12,
+        24
+      ],
+      "combined": "SGD 55 + CNY(I + [12, 24] × R)，R为内部每小时核验成本，I为本机分摊。",
+      "expected_quality": "真实目标来源需要独立证据，预计低增量补充，实际 NOT RUN",
+      "risks": "厂/设备、官网联系方式证据不足"
+    },
+    {
+      "name": "均衡型",
+      "scope": [
+        "SG",
+        "MY"
+      ],
+      "mix": "经济型+Kompass 选择性工业名单，设 20 份 Bizfile 和 SSM A 单批 50 行",
+      "public_subtotal_by_currency": {
+        "SGD": 110,
+        "MYR": 170
+      },
+      "calculation": "20×5.50 SGD；MYR 20 + 50×3，SSM 渠道服务费及服务费税额另计",
+      "metered_api_assumption": "文件优先，不为计划配置付费地图流量",
+      "subscription_quote_terms": [
+        "Q_KOMPASS"
+      ],
+      "labor_hours_per_month": [
+        30,
+        60
+      ],
+      "combined": "SGD 110 + MYR 170 + 渠道费税 + Q_KOMPASS + CNY(I + [30, 60] × R)",
+      "expected_quality": "工业细分类有潜在新增，现场及身份仍双证；NOT RUN",
+      "risks": "许可与分类准确率、SSM匹配率及供应商最小包"
+    },
+    {
+      "name": "高质量优先型",
+      "scope": [
+        "SG",
+        "MY",
+        "CN"
+      ],
+      "mix": "已证明的专业工业数据 + 国内获权企业登记补齐 + 仅在身份缺口获证时选择 Handshakes 或 D&B。30 份 Bizfile，SSM A 单批 150 行",
+      "public_subtotal_by_currency": {
+        "SGD": 165,
+        "MYR": 470
+      },
+      "calculation": "30×5.50 SGD；MYR 20 + 150×3，SSM 渠道服务费及服务费税额另计",
+      "metered_api_assumption": "Q_QCC 对批准字段的合同方案；计费次数按批准上限，不假设免费",
+      "subscription_quote_terms": [
+        "Q_KOMPASS (only if pilot proves value)",
+        "Q_QCC",
+        "Q_HANDSHAKES_OR_DNB (one, only if justified)"
+      ],
+      "labor_hours_per_month": [
+        60,
+        100
+      ],
+      "combined": "SGD 165 + MYR 470 + 渠道费税 + 适用 Q 项 + CNY(I + [60, 100] × R)",
+      "expected_quality": "有望增强高价值国家的生产/身份交叉验证，NOT RUN",
+      "risks": "双重订阅、地域与数据出境、退出成本、厂址链路仍需人工核验"
+    }
+  ],
+  "planning_notes": [
+    "示例是单月批量情景，不是预算上限，表内无实际账单。",
+    "R、I、Q 及温和更新成本由 Owner 对照授权样本和正式报价后录入；任何新增费用均由其独立审批。",
+    "公开费率仅适用于对应档次，不按试验全量替代各 SKU 的地区条件。"
+  ]
+}

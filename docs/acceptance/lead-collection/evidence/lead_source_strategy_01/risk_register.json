@@ -1,0 +1,113 @@
+{
+  "scope": "研究风险与解除条件，角色为责任建议，未启用",
+  "risks": [
+    {
+      "id": "R01",
+      "severity": "Critical",
+      "risk": "合同不给多员工、CRM、存储、去重、导出或跨境",
+      "control": "停用，签署逐字段/用途/地域的书面附表，确认期限、删除和迁移",
+      "owner_role": "Owner/合规",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R02",
+      "severity": "High",
+      "risk": "将地图点或登记地址当工厂，SSIC 误推真实生产",
+      "control": "独立有效证书/工艺/生产地址证据；人工证据状态与 BusinessIngress",
+      "owner_role": "业务复核",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R03",
+      "severity": "High",
+      "risk": "上游来源重叠，被重复当作独立真值",
+      "control": "按来源版本及记录溯源，Google/OSM/Overture/Foursquare 分区，覆盖权利未验停止跨源",
+      "owner_role": "数据治理",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R04",
+      "severity": "High",
+      "risk": "固定名单过期或批量过期字段流入系统",
+      "control": "冻结输入版次与观察时点，按字段寿命、吊销和合同到期清理",
+      "owner_role": "数据治理",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R05",
+      "severity": "High",
+      "risk": "席位、最低合同、续费、出口及更新费用被低估",
+      "control": "拿订单完整价格和本地储存权；未知项不可入预算已确认栏；统一 ledger 预留，关闭自动加额",
+      "owner_role": "Owner/财务",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R06",
+      "severity": "Critical",
+      "risk": "个人联系人或企业清单向第三方、云或境外传输",
+      "control": "禁外传既有客户；优先非个人/授权本机文件；中、新、马和欧盟地域审查",
+      "owner_role": "Owner/合规",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R07",
+      "severity": "High",
+      "risk": "国别代码、坐标、粒度或统一登记键错误",
+      "control": "国家/登记机关隔离，登记号前导零不变，明确 CRS，不自动合并法人和集团",
+      "owner_role": "工程与业务复核",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R08",
+      "severity": "High",
+      "risk": "公共价格与不同国家 SKU、历史表、试用规则混用",
+      "control": "定价证据注明日期币种和单元，配额与许可分开，书面复核",
+      "owner_role": "采购",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R09",
+      "severity": "High",
+      "risk": "国家真值缺失，将历史结果或出现在搜索中当覆盖",
+      "control": "分母缺失 UNKNOWN，研究支持不改变功能台账或源启用",
+      "owner_role": "质量中台",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R10",
+      "severity": "High",
+      "risk": "低质量数据污染主档，放大采购或联系推测",
+      "control": "沿用 Owner/复核/幂等和用途 gate，异常值/UNKNOWN 保留原证据，不自动升分",
+      "owner_role": "数据治理",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R11",
+      "severity": "Medium",
+      "risk": "官方页面迁移/链接漂移",
+      "control": "发现 GeBIZ collections/462 实属预算。用正确 2026 文件 metadata 复核，不改原始记录。",
+      "owner_role": "研究负责人",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    },
+    {
+      "id": "R12",
+      "severity": "High",
+      "risk": "候选依赖第三方库的技术改造掩盖数据缺口",
+      "control": "继续已有 Locator/PyArrow 和官网解析；候选通过先走原隔离入口，不增服务",
+      "owner_role": "架构与工程",
+      "status": "OPEN_OR_CONTINUING",
+      "authorised_now": false
+    }
+  ]
+}

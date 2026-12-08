@@ -1,0 +1,1092 @@
+{
+  "status": "PARTIAL",
+  "new_quality_test": "NOT RUN",
+  "new_source_requests": 0,
+  "reason": "No common, independent and authorized cohort with same ICP/label and equal rights was established from existing reports. No DB opened and no vendor sample acquired.",
+  "units": {
+    "raw_observation": "每条源记录，保留来源与批次，同企业可多条。",
+    "valid_company": "经独立证据确认真实存在的唯一企业。",
+    "qualified_lead": "有效企业且匹配 ICP、信息可信、有跟进价值，经权利适用性审阅。"
+  },
+  "metrics": [
+    {
+      "id": "coverage",
+      "label": "覆盖率",
+      "expression": "获权独立参考总体中命中的唯一有效企业及各 ICP 子层数 / 同地域、行业、时间和实体粒度的独立参考总体",
+      "limits": "无完整且有权的真值总体时为 UNKNOWN。只报告已核有效企业与差集净增，不外推国家或整体行业。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    },
+    {
+      "id": "authenticity",
+      "label": "真实性",
+      "expression": "独立登记、存续和归属已确认数 / 拟用于企业身份的唯一候选数。另报已裁决子集上的确认率",
+      "limits": "未知、冲突与已否定单列。法人、集团、分支、场所/网站归属分别判。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    },
+    {
+      "id": "icp_fit",
+      "label": "目标客户匹配",
+      "expression": "对应三类 ICP 有有效生产证据的企业 / 已完成该行业人工核验的有效企业",
+      "limits": "分别报告候选全量、不可判、真实生产和登记行业。未证实产量、设备和采购意愿为 UNKNOWN。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    },
+    {
+      "id": "contact_validity",
+      "label": "联系渠道有效率",
+      "expression": "拟使用渠道确属该主体且有独立当前佐证的记录 / 有权评估且已核验的该类企业渠道",
+      "limits": "官网、企业总机、业务邮箱、采购渠道各报分母。格式、营业联系人字段、域名存在不代表接通。无权或无法证实则单列；本轮零触达。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    },
+    {
+      "id": "field_completeness",
+      "label": "字段完整度",
+      "expression": "按字段的获权存在且可追溯值 / 该字段在抽样范围内适用并获准评价的记录",
+      "limits": "名称、当地登记号、国家/地区、企业地址、工厂地址、官网、行业、产品、生产、渠道。分开缺失/未请求/无权/未知。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    },
+    {
+      "id": "freshness",
+      "label": "时效性",
+      "expression": "字段观察龄、源发布日期与业务验证日期分开；显式过期率 = 已过期已核证据 / 有已核有效期的证据",
+      "limits": "比较中位龄/分位与过期期数。检索日期不等于源更新时间，失效联系方式不可计已核。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    },
+    {
+      "id": "duplicate_false_match",
+      "label": "重复与误匹配",
+      "expression": "同源重复观察 / 所有可比原始观察；跨源重复实体组 / 已授权比较身份；错误关联和错误合并 / 独立裁决的相应关联或合并",
+      "limits": "同名、多场所、集团及独立经营单位不压成单一企业。无跨源许可为 NOT_EVALUATED。",
+      "status": "NOT RUN",
+      "numerator": null,
+      "denominator": null,
+      "value": null
+    }
+  ],
+  "reference_population": null,
+  "quality_window": null,
+  "baseline_measurements": null,
+  "existing_score_unchanged": true,
+  "company_fit_vs_interest": "Separate registered industry, actual operation, production, plant/equipment, fit, demand, and willingness. UNKNOWN when unsupported.",
+  "evidence_model": {
+    "must_keep": [
+      "country",
+      "ICP",
+      "provider_id",
+      "product_id",
+      "source_version",
+      "scope",
+      "sample_n",
+      "sampling_method",
+      "period",
+      "entity_grain",
+      "independent_truth",
+      "rights_revision",
+      "test_method",
+      "results",
+      "unknowns",
+      "limits"
+    ],
+    "status_of_no_cross_source_right": "NOT_EVALUATED"
+  },
+  "country_tier": {
+    "tier1": [
+      "SG",
+      "MY"
+    ],
+    "tier2": [
+      "CN",
+      "ID",
+      "VN",
+      "TH",
+      "PH",
+      "FR",
+      "GB"
+    ],
+    "tier3": [
+      "US",
+      "CA",
+      "AU",
+      "AE",
+      "DE",
+      "IT",
+      "JP",
+      "IN"
+    ],
+    "market_value_verified": "UNKNOWN for detailed industry populations; tiers describe business priority/feasibility, not market-share, quality or approved execution."
+  },
+  "historical_validation": [
+    {
+      "scope": "SG ACRA eight isolated shard receipts",
+      "accepted": "PARTIAL_REAL",
+      "metrics": {
+        "catalog_shards": 27,
+        "receipts": 8,
+        "observed_scanned_rows": 141255,
+        "isolated_candidate_unique_uen": 4195,
+        "pending_shards": 11,
+        "exceptions_preserved": 8
+      },
+      "metric_scope": "R21 historical scoped candidate receipt; not verified active producers, payable leads, or country universe.",
+      "evidence": "accept_latest"
+    },
+    {
+      "scope": "SG Overture and OSM retained authorised map",
+      "accepted": "LIMITED_REAL",
+      "metrics": {
+        "overture_row_groups": 10,
+        "overture_settled_requests": 203,
+        "overture_map_points": 5,
+        "osm_map_points": 3
+      },
+      "metric_scope": "Map projection, not unique entities or new lead counts.",
+      "evidence": "retained_rights"
+    },
+    {
+      "scope": "SG BCA",
+      "accepted": "LIMITED_HISTORICAL_REAL",
+      "metrics": {
+        "registered_contractor_observations": 2,
+        "distinct_subjects_from_these_observations": 1
+      },
+      "metric_scope": "Historical records, source date 2026-01-12; status at current date and descriptor independently unknown.",
+      "evidence": "retained_rights"
+    },
+    {
+      "scope": "SG formal lead and CRM from the retained roles",
+      "accepted": "SINGLE_HISTORICAL_CONVERSION",
+      "metrics": {
+        "historic_formal_lead": 1,
+        "historic_crm_conversion": 1,
+        "continuously_qualified_count": null
+      },
+      "metric_scope": "Do not equate historical conversion and business KPIs from new cohorts.",
+      "evidence": "retained_rights"
+    },
+    {
+      "scope": "SG internal owned website",
+      "accepted": "LIMITED_TECHNICAL_REAL",
+      "metrics": {
+        "first_failed_requests": 3,
+        "successful_retest_requests": 3,
+        "stored_field_fingerprints": 10
+      },
+      "metric_scope": "No third-party enrichment/contact-validity evidence. Read from historical handover, not repeated.",
+      "evidence": "docs/HANDOVER.md"
+    },
+    {
+      "scope": "MY older host",
+      "accepted": "LIMITED_HISTORICAL_REAL",
+      "metrics": {
+        "osm_elements": 27,
+        "overture_legacy_rows": 5,
+        "google_historical_ids": 38
+      },
+      "metric_scope": "Historic sample counts of unlike units; current control path, permit, and conversion UNKNOWN.",
+      "evidence": "older_maps"
+    }
+  ],
+  "code_and_document_evidence": [
+    {
+      "id": "planning",
+      "path": "config/global_catalog.yaml",
+      "purpose": "Catalog v5.0，国家/区域/行业/词语配置。enabled 是目录可见性，不是运行许可。"
+    },
+    {
+      "id": "legacy_config",
+      "path": "config/providers.yaml",
+      "purpose": "MY / Kuala Lumpur OSM 和 Overture 静态 enabled，Google disabled。代码、安装和本机签发分别取证。"
+    },
+    {
+      "id": "route_caps",
+      "path": "src/verdantrock_leads/lead_collection/router.py",
+      "purpose": "CAPABILITIES、RoutingConfig、CountrySourceRouter 的纯计划与优先级；registry-first/map-first 收敛在 SG 范围。"
+    },
+    {
+      "id": "provider_contract",
+      "path": "src/verdantrock_leads/lead_collection/provider_protocol.py",
+      "purpose": "ProviderQuery、ProviderRecord、SourceRights 与 ProviderBatch；fixed synthetic adapter 及产地/目的。"
+    },
+    {
+      "id": "compiled_binding",
+      "path": "src/verdantrock_leads/management/compilation.py",
+      "purpose": "能力与 Provider/原合同版本和执行范围绑定。通用设计 ProviderManifest 分布在能力配置、契约和编译绑定，未发现所有商业 SKU 有统一已装配运行实例。"
+    },
+    {
+      "id": "commercial_catalog",
+      "path": "src/verdantrock_leads/b2b_sources/catalog.py",
+      "purpose": "Supplier 研究字段/权利/成本评分，与受许可的日常客户评分无关。"
+    },
+    {
+      "id": "commercial_offline",
+      "path": "src/verdantrock_leads/b2b_sources/adapter.py",
+      "purpose": "明确标注的 offline_example 入口不是已接商业来源。"
+    },
+    {
+      "id": "rights",
+      "path": "src/verdantrock_leads/b2b_sources/models.py",
+      "purpose": "EnterpriseDTO/FieldFact/RightsGrant 分离 provenance、用途、字段和去向。"
+    },
+    {
+      "id": "quality_profile",
+      "path": "src/verdantrock_leads/api/quality_profiles.py",
+      "purpose": "provider-quality-profile.v1，至多100已有获权非代表性描述；不推总体、全球质量、可靠性或账单；仅 ACRA、获准 Overture 可取字段。"
+    },
+    {
+      "id": "site_discovery",
+      "path": "src/verdantrock_leads/enrichment/discovery.py",
+      "purpose": "已有官网候选及人工网址，未证通用全球官网自动发现。"
+    },
+    {
+      "id": "contacts",
+      "path": "src/verdantrock_leads/enrichment/contacts.py",
+      "purpose": "提取并校验格式或域名，不能替代有效号码、邮箱实达、联系权限。"
+    },
+    {
+      "id": "evidence",
+      "path": "src/verdantrock_leads/enrichment/evidence.py",
+      "purpose": "EvidenceManager 保护 evidence 版本、审核、撤销和事实选择。"
+    },
+    {
+      "id": "website_retention",
+      "path": "src/verdantrock_leads/enrichment/website_retention.py",
+      "purpose": "权限/留存及派生证据清理。"
+    },
+    {
+      "id": "entity_match",
+      "path": "src/verdantrock_leads/lead_collection/cross_source.py",
+      "purpose": "国家和登记机关标识拆分，名称、地址、地理候选与独立证据复核。"
+    },
+    {
+      "id": "dedupe",
+      "path": "src/verdantrock_leads/dedupe.py",
+      "purpose": "既有来源 ID 幂等，标准名称/域名等保守合并与近似候选。"
+    },
+    {
+      "id": "double_scoring",
+      "path": "src/verdantrock_leads/lead_collection/fusion_scoring.py",
+      "purpose": "既有双评分及规则修订，来源评测不改规则/权重或历史。"
+    },
+    {
+      "id": "formal",
+      "path": "src/verdantrock_leads/lead_collection/formal_leads.py",
+      "purpose": "Owner/目的用途/事实保护；正式线索和 CRM 关联各自复核。"
+    },
+    {
+      "id": "ingress",
+      "path": "src/verdantrock_leads/lead_collection/business_ingress.py",
+      "purpose": "版本化来源隔离候选、幂等回执、用途边界。"
+    },
+    {
+      "id": "control",
+      "path": "src/verdantrock_leads/worker/usage_governance.py",
+      "purpose": "统一有限预算与请求约束，保留已有 Worker 和 Scheduler 模型。"
+    },
+    {
+      "id": "acra",
+      "path": "src/verdantrock_leads/worker/acra_wide_projection.py",
+      "purpose": "特定 SG 真实 ACRA 当前分片历史通过，固定权利、预留、字段与内容审核。"
+    },
+    {
+      "id": "bca",
+      "path": "src/verdantrock_leads/lead_collection/sg_bca.py",
+      "purpose": "指定 SG UEN 与四字段受控读取及留痕。"
+    },
+    {
+      "id": "overture",
+      "path": "src/verdantrock_leads/lead_collection/sg_overture.py",
+      "purpose": "分段和本地受控地图输入，保留许可证、界、证据与预算。"
+    },
+    {
+      "id": "osm",
+      "path": "src/verdantrock_leads/lead_collection/osm_pbf.py",
+      "purpose": "SG PBF 本地裁边/解析，持久化分库。"
+    },
+    {
+      "id": "google",
+      "path": "src/verdantrock_leads/multi_source/google_places.py",
+      "purpose": "实现 Text Search 等，默认禁用，历史 ID-only 不授予 POI 内容去向。"
+    },
+    {
+      "id": "accept_latest",
+      "path": "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md",
+      "purpose": "当前证据截止报告，27分片目录对账；8回执4,195候选、11待领取及8异常，未推断现在的额度/权限。"
+    },
+    {
+      "id": "retained_rights",
+      "path": "docs/acceptance/oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md",
+      "purpose": "源、用途、字段、版本、地域、持久化和批次/回执范围的历史正式证明。"
+    },
+    {
+      "id": "older_maps",
+      "path": "docs/acceptance/lead-collection/LEAD-REAL-INGRESS-AUDIT-01_ACCEPTANCE_REPORT.md",
+      "purpose": "MY 地点旧样本（OSM 27、Overture 旧5条读回、Google历史累计38 ID），不是当前可执行权。"
+    },
+    {
+      "id": "source_strategy_base",
+      "path": "docs/acceptance/lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md",
+      "purpose": "沿用历史工程路线与候选。旧 GeBIZ 链接识别为其他集合，本报告给出正确元数据。"
+    },
+    {
+      "id": "governance",
+      "path": "docs/acceptance/lead-collection/LEAD-QUALITY-GOVERNANCE-01_ACCEPTANCE_REPORT.md",
+      "purpose": "选型质量最高目标、真实样本、成本与权利硬门槛。"
+    },
+    {
+      "id": "duckdb",
+      "path": "docs/acceptance/oss/OSS-P0-03_ACCEPTANCE_REPORT.md",
+      "purpose": "区域 Parquet 合成 8k 对照为技术 PARTIAL，未验50万区域链。"
+    },
+    {
+      "id": "trafilatura",
+      "path": "docs/acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md",
+      "purpose": "合成精度不等于真实质量，Trafilatura 原生安全阻塞。"
+    }
+  ],
+  "static_inventory": {
+    "catalog_version": "5.0",
+    "countries": {
+      "SG": {
+        "code": "SG",
+        "name": "Singapore",
+        "enabled": true,
+        "priority": 5,
+        "languages": [
+          "en",
+          "zh",
+          "ms"
+        ]
+      },
+      "MY": {
+        "code": "MY",
+        "name": "Malaysia",
+        "enabled": true,
+        "priority": 5,
+        "languages": [
+          "en",
+          "ms",
+          "zh"
+        ]
+      },
+      "ID": {
+        "code": "ID",
+        "name": "Indonesia",
+        "enabled": true,
+        "priority": 5,
+        "languages": [
+          "en",
+          "id"
+        ]
+      },
+      "VN": {
+        "code": "VN",
+        "name": "Vietnam",
+        "enabled": true,
+        "priority": 5,
+        "languages": [
+          "en",
+          "vi"
+        ]
+      },
+      "TH": {
+        "code": "TH",
+        "name": "Thailand",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "th"
+        ]
+      },
+      "PH": {
+        "code": "PH",
+        "name": "Philippines",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "fil"
+        ]
+      },
+      "CN": {
+        "code": "CN",
+        "name": "China",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "zh",
+          "en"
+        ]
+      },
+      "AU": {
+        "code": "AU",
+        "name": "Australia",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en"
+        ]
+      },
+      "AE": {
+        "code": "AE",
+        "name": "United Arab Emirates",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "ar"
+        ]
+      },
+      "US": {
+        "code": "US",
+        "name": "United States",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en"
+        ]
+      },
+      "CA": {
+        "code": "CA",
+        "name": "Canada",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "fr"
+        ]
+      },
+      "DE": {
+        "code": "DE",
+        "name": "Germany",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "de"
+        ]
+      },
+      "FR": {
+        "code": "FR",
+        "name": "France",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "fr"
+        ]
+      },
+      "IT": {
+        "code": "IT",
+        "name": "Italy",
+        "enabled": true,
+        "priority": 10,
+        "languages": [
+          "en",
+          "it"
+        ]
+      }
+    },
+    "areas": {
+      "SG": 65,
+      "MY": 4,
+      "ID": 2,
+      "VN": 2,
+      "TH": 0,
+      "PH": 0,
+      "CN": 0,
+      "AU": 0,
+      "AE": 0,
+      "US": 0,
+      "CA": 0,
+      "DE": 0,
+      "FR": 0,
+      "IT": 0
+    },
+    "legacy_config": {
+      "overture": {
+        "enabled": true,
+        "countries": [
+          "MY"
+        ],
+        "regions": [
+          "Kuala Lumpur"
+        ],
+        "persistence": "central_per_record_license"
+      },
+      "google_places": {
+        "enabled": false,
+        "countries": [
+          "MY"
+        ],
+        "regions": [
+          "Kuala Lumpur"
+        ],
+        "persistence": "place_ids_only_no_crm_content"
+      },
+      "osm": {
+        "enabled": true,
+        "countries": [
+          "MY"
+        ],
+        "regions": [
+          "Kuala Lumpur"
+        ],
+        "persistence": "isolated_odbl_database"
+      }
+    },
+    "catalog_vendor_rows": [
+      {
+        "id": "sg_acra",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "sg_bca_contractors",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "kompass",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "opencorporates",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "foursquare_api",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "foursquare_enterprise",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "dnb",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "uk_companies_house",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      },
+      {
+        "id": "my_cidb",
+        "catalog_enabled": false,
+        "license_status": "research_only_disabled"
+      }
+    ],
+    "disabled_admission": {
+      "schema": "source-admission-candidates.v1",
+      "runtime_enabled": false,
+      "candidates": [
+        {
+          "id": "sg_acra_csv",
+          "country": "SG",
+          "region": "SG",
+          "provider": "sg_acra",
+          "product": "acra_c_csv",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "sg_acra_datastore",
+          "country": "SG",
+          "region": "SG",
+          "provider": "sg_acra",
+          "product": "acra_c_datastore_search",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "sg_acra_filtered",
+          "country": "SG",
+          "region": "SG",
+          "provider": "sg_acra",
+          "product": "acra_c_filtered_download",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "sg_osm",
+          "country": "SG",
+          "region": "SG",
+          "provider": "osm",
+          "product": "regional_extract",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "sg_overture",
+          "country": "SG",
+          "region": "SG",
+          "provider": "overture",
+          "product": "places",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "sg_bca_contractors",
+          "country": "SG",
+          "region": "SG",
+          "provider": "sg_bca",
+          "product": "registered_contractors",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "sg_google",
+          "country": "SG",
+          "region": "SG",
+          "provider": "google_places",
+          "product": "places_api_new",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "my_osm",
+          "country": "MY",
+          "region": "Johor",
+          "provider": "osm",
+          "product": "regional_extract",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "my_overture",
+          "country": "MY",
+          "region": "Johor",
+          "provider": "overture",
+          "product": "places",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "my_cidb",
+          "country": "MY",
+          "region": "Johor",
+          "provider": "cidb",
+          "product": "cims_contractor_directory",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "my_google",
+          "country": "MY",
+          "region": "Johor",
+          "provider": "google_places",
+          "product": "places_api_new",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "id_osm",
+          "country": "ID",
+          "region": "West Java / Bekasi Regency",
+          "provider": "osm",
+          "product": "regional_extract",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "id_ahu",
+          "country": "ID",
+          "region": "West Java / Bekasi Regency",
+          "provider": "ahu",
+          "product": "perseroan_profile",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "id_google",
+          "country": "ID",
+          "region": "West Java / Bekasi Regency",
+          "provider": "google_places",
+          "product": "places_api_new",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "vn_osm",
+          "country": "VN",
+          "region": "Da Nang municipality",
+          "provider": "osm",
+          "product": "regional_extract",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "vn_registry",
+          "country": "VN",
+          "region": "Da Nang municipality",
+          "provider": "vn_business_registry",
+          "product": "enterprise_portal",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "vn_google",
+          "country": "VN",
+          "region": "Da Nang municipality",
+          "provider": "google_places",
+          "product": "places_api_new",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "th_osm",
+          "country": "TH",
+          "region": "Chon Buri province",
+          "provider": "osm",
+          "product": "regional_extract",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "th_dbd",
+          "country": "TH",
+          "region": "Chon Buri province",
+          "provider": "th_dbd",
+          "product": "datawarehouse",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "th_google",
+          "country": "TH",
+          "region": "Chon Buri province",
+          "provider": "google_places",
+          "product": "places_api_new",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "cn_amap",
+          "country": "CN",
+          "region": "Shanghai municipality",
+          "provider": "amap",
+          "product": "webservice_poi_v5",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "cn_baidu",
+          "country": "CN",
+          "region": "Shanghai municipality",
+          "provider": "baidu_maps",
+          "product": "place_search_v3",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "cn_registry",
+          "country": "CN",
+          "region": "Shanghai municipality",
+          "provider": "cn_business_registry",
+          "product": "enterprise_publicity_system",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        },
+        {
+          "id": "cn_google",
+          "country": "CN",
+          "region": "Shanghai municipality",
+          "provider": "google_places",
+          "product": "places_api_new",
+          "enabled": false,
+          "max_requests": 0,
+          "max_cost_microusd": 0
+        }
+      ]
+    },
+    "distributions": {
+      "verdantrock-leads": "0.1.0",
+      "pyarrow": "23.0.1",
+      "osmium": "4.3.1",
+      "rapidfuzz": "3.14.6",
+      "duckdb": "NOT_FOUND_IN_PROJECT_VENV",
+      "trafilatura": "NOT_FOUND_IN_PROJECT_VENV"
+    },
+    "current_runtime_grants": "NOT_CHECKED_RUNTIME",
+    "feature_state": [
+      {
+        "id": "SOURCE-ACRA",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "ACRA-BATCH",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "SOURCE-OSM",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-OSM-LOCAL",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-OVERTURE",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "SOURCE-GOOGLE",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-CATALOG",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "SOURCE-COMPARE",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-RELIABILITY",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-USAGE",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "QUALITY-DEDUPE",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "backend_tests_only"
+      },
+      {
+        "id": "QUALITY-CLASSIFY",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "backend_tests_only"
+      },
+      {
+        "id": "QUALITY-REPORT",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "backend_tests_only"
+      },
+      {
+        "id": "ENRICH-DISCOVER",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "ENRICH-PERMIT",
+        "backend_status": "implemented",
+        "ui_status": "local_only",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "local_only"
+      },
+      {
+        "id": "ENRICH-EXTRACT",
+        "backend_status": "implemented",
+        "ui_status": "blocked",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "ENRICH-FIELD-REVIEW",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "ENRICH-SALES-ROWS",
+        "backend_status": "implemented",
+        "ui_status": "missing",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "QUALITY-PROFILE",
+        "backend_status": "partial",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "COVERAGE-GOVERNANCE",
+        "backend_status": "not_applicable",
+        "ui_status": "local_only",
+        "wiring": "not_applicable",
+        "production": "not_applicable",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-COMMERCIAL",
+        "backend_status": "partial",
+        "ui_status": "mock",
+        "wiring": "not_wired",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-CN",
+        "backend_status": "missing",
+        "ui_status": "missing",
+        "wiring": "blocked",
+        "production": "not_authorized",
+        "e2e": "not_verified"
+      },
+      {
+        "id": "SOURCE-DIAGNOSTICS",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "QUALITY-READ",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "SOURCE-SG-OSM-TRIAL",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "historical_native"
+      },
+      {
+        "id": "SOURCE-SG-OSM-CAPTURE",
+        "backend_status": "implemented",
+        "ui_status": "blocked",
+        "wiring": "blocked",
+        "production": "not_authorized",
+        "e2e": "backend_tests_only"
+      },
+      {
+        "id": "SOURCE-ACRA-RECEPTION",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      },
+      {
+        "id": "SOURCE-ACRA-DATASTORE-CAPTURE",
+        "backend_status": "implemented",
+        "ui_status": "partial",
+        "wiring": "partial",
+        "production": "not_authorized",
+        "e2e": "backend_tests_only"
+      },
+      {
+        "id": "SOURCE-ACRA-CSV",
+        "backend_status": "implemented",
+        "ui_status": "wired",
+        "wiring": "wired",
+        "production": "not_authorized",
+        "e2e": "partial_historical_native"
+      }
+    ]
+  }
+}

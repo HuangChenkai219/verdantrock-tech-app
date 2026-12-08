@@ -1,0 +1,174 @@
+{
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "baseline_screens": [
+    "只接受书面许可或原还有效且覆盖同一用途的历史权利。",
+    "优先固定授权真实供样，公司不提交联系人或内部清单。",
+    "三臂冻结国家、地域、同一行业 ICP、证据窗口、实体粒度和适用字段，保留漏检和负样本。",
+    "样本框不足、无 A 或无独立真值时，指定指标保留 NOT_EVALUATED，禁止外推。"
+  ],
+  "procedures": [
+    "抽样前登记对照集、随机种子、时间窗、容许错合并、实际改善及成本判据；保留被拒、旧版、贸易商/设备商/同集团多站点。",
+    "双审对 provider 身份盲法，分层样本及独立证据，冲突第三审；同源产品不得互为独立证据。",
+    "公布分子分母、有效样本量、缺失/权利/时点和置信区间，小样本只探索。无允许的邮箱探测、电话或营销测试。",
+    "先无写入的本机审阅；任何报价溢出、许可缺失、错链、样本完整性失败、越权字段或超期立即停止。回退仅保留已获权基线与审核元数据，无自动 CRM 或生产启用。"
+  ],
+  "pilots": [
+    {
+      "sample_source": "供应商按地区、行业只提交一份获权隔离样本，或复用已获权样本。不得把内部名单、身份标识和联系人上传供应商。",
+      "current_execution": false,
+      "actual_status": "NOT RUN",
+      "max_provider_api_requests_proposed": 0,
+      "max_received_files_proposed": 1,
+      "budget": "结果前固定到 Owner 批准数值与书面合同价的较低者。未知报价或权利时不启动。本轮未设定可用额度。",
+      "proposed_retention_days": 14,
+      "retention_rule": "14 天为建议。取法规、合同、模板及 Owner 预设最早到期，撤销即停并处置；证据只保留合法统计及引用。",
+      "id": "P-SG-KOMPASS",
+      "product": "KOMPASS",
+      "country": "SG",
+      "region": "新加坡固定工厂/行业范围（Owner批准子范围）",
+      "icp": "商品混凝土搅拌站",
+      "max_candidate_company_rows_proposed": 60,
+      "fields": [
+        "company name",
+        "supplier record id",
+        "local UEN if available",
+        "activity/product",
+        "company website and common business channel only if permitted",
+        "site vs HQ type",
+        "last updated"
+      ],
+      "arms": {
+        "A": "以仍具权利的 ACRA/OSM/Overture 历史观察和现有人工门禁",
+        "B": "EasyBusiness 工业分类授权文件",
+        "C": "获权 SAC RMC 生产证据＋ACRA身份，BCA作为辅助"
+      },
+      "truth": "两名标注员盲审独立搅拌站证书、运营主体和工厂地址，第三人处理冲突",
+      "gate": "企业覆盖增量与目标匹配为主。排除销售或贸易、证据重复和供应商自称联系方式的伪提升。"
+    },
+    {
+      "sample_source": "供应商按地区、行业只提交一份获权隔离样本，或复用已获权样本。不得把内部名单、身份标识和联系人上传供应商。",
+      "current_execution": false,
+      "actual_status": "NOT RUN",
+      "max_provider_api_requests_proposed": 0,
+      "max_received_files_proposed": 1,
+      "budget": "结果前固定到 Owner 批准数值与书面合同价的较低者。未知报价或权利时不启动。本轮未设定可用额度。",
+      "proposed_retention_days": 14,
+      "retention_rule": "14 天为建议。取法规、合同、模板及 Owner 预设最早到期，撤销即停并处置；证据只保留合法统计及引用。",
+      "id": "P-SG-DATAMART",
+      "product": "HANDSHAKES",
+      "country": "SG",
+      "region": "新加坡同一裁区",
+      "icp": "PHC/PC及预制企业身份和集团消歧",
+      "max_candidate_company_rows_proposed": 40,
+      "fields": [
+        "UEN",
+        "company name",
+        "status",
+        "group link kind and evidence date",
+        "source revision"
+      ],
+      "arms": {
+        "A": "原已获准 ACRA 已存身份",
+        "B": "DATAMART SG 独立订单非个人 CSV",
+        "C": "data.gov.sg ACRA 获权字段与 SCI PAS 授权证据"
+      },
+      "truth": "获权登记主体、集团证据和工厂认证人工独立裁决",
+      "gate": "身份或关联准确率的实质改善优先；集团与工厂粒度安全；替代或续订成本超过收益时保留原方。"
+    },
+    {
+      "sample_source": "供应商按地区、行业只提交一份获权隔离样本，或复用已获权样本。不得把内部名单、身份标识和联系人上传供应商。",
+      "current_execution": false,
+      "actual_status": "NOT RUN",
+      "max_provider_api_requests_proposed": 0,
+      "max_received_files_proposed": 1,
+      "budget": "结果前固定到 Owner 批准数值与书面合同价的较低者。未知报价或权利时不启动。本轮未设定可用额度。",
+      "proposed_retention_days": 14,
+      "retention_rule": "14 天为建议。取法规、合同、模板及 Owner 预设最早到期，撤销即停并处置；证据只保留合法统计及引用。",
+      "id": "P-MY-SSM",
+      "product": "SSM_LIST",
+      "country": "MY",
+      "region": "Johor（实际试验范围另批准）",
+      "icp": "预制/管桩制造",
+      "max_candidate_company_rows_proposed": 50,
+      "fields": [
+        "company number",
+        "company name",
+        "business code",
+        "registered and business addresses if allowed",
+        "source version"
+      ],
+      "arms": {
+        "A": "MY 保留地图样本中仍适用的权利投影",
+        "B": "SSM Listing Package A 授权 Excel",
+        "C": "CIDB IMPACT/CCPM 有效证书 + 适用开放地点视图"
+      },
+      "truth": "以发证生产厂、地点运营和法定名称复核，有限异常才单件 SSM 回查；不访问公共成员列表抓取",
+      "budget_basis": "公示基线 MYR 20 + 50×3 + 服务费及税，只有 Owner 书面定额后启动",
+      "gate": "新增合法可核实企业、站点—法人匹配精确率与每条净新增成本。"
+    },
+    {
+      "sample_source": "供应商按地区、行业只提交一份获权隔离样本，或复用已获权样本。不得把内部名单、身份标识和联系人上传供应商。",
+      "current_execution": false,
+      "actual_status": "NOT RUN",
+      "max_provider_api_requests_proposed": 0,
+      "max_received_files_proposed": 1,
+      "budget": "结果前固定到 Owner 批准数值与书面合同价的较低者。未知报价或权利时不启动。本轮未设定可用额度。",
+      "proposed_retention_days": 14,
+      "retention_rule": "14 天为建议。取法规、合同、模板及 Owner 预设最早到期，撤销即停并处置；证据只保留合法统计及引用。",
+      "id": "P-CN-QCC",
+      "product": "QCC",
+      "country": "CN",
+      "region": "上海市项目已有研究范围，样本须获独立批准",
+      "icp": "矿粉/掺合料粉磨实际经营企业",
+      "max_candidate_company_rows_proposed": 40,
+      "fields": [
+        "企业名称",
+        "统一社会信用代码",
+        "登记及经营状态",
+        "经营范围",
+        "分支经营类别",
+        "更新时间",
+        "企业级注册地址按许可"
+      ],
+      "arms": {
+        "A": "今后审定的 CN 基线。当前无获准真实基线则 A=NOT_EVALUATED",
+        "B": "供应商按 410/735 合法字段交付固定本机样本。不能交付则本方案 BLOCKED",
+        "C": "获权排污许可或环评/专业协会生产证据，与公共单件登记证据比较"
+      },
+      "truth": "验证工厂、实际运营和 VRM/ball mill 工艺证据，独立剔除设备商、贸易、仅项目建设和代工混淆",
+      "gate": "本地存储/内部业务/去重/境内处理全部书面确认，供货商排名不替代经营事实。"
+    },
+    {
+      "sample_source": "供应商按地区、行业只提交一份获权隔离样本，或复用已获权样本。不得把内部名单、身份标识和联系人上传供应商。",
+      "current_execution": false,
+      "actual_status": "NOT RUN",
+      "max_provider_api_requests_proposed": 0,
+      "max_received_files_proposed": 1,
+      "budget": "结果前固定到 Owner 批准数值与书面合同价的较低者。未知报价或权利时不启动。本轮未设定可用额度。",
+      "proposed_retention_days": 14,
+      "retention_rule": "14 天为建议。取法规、合同、模板及 Owner 预设最早到期，撤销即停并处置；证据只保留合法统计及引用。",
+      "id": "P-FR-DIRECTPLUS",
+      "product": "DNB_DIRECT",
+      "country": "FR",
+      "region": "一个获权工业区域和同版次",
+      "icp": "预制混凝土企业及场所关联",
+      "max_candidate_company_rows_proposed": 40,
+      "fields": [
+        "D-U-N-S",
+        "local SIREN/SIRET if contract supplies",
+        "corporate linkage",
+        "status",
+        "industry",
+        "head office or branch type",
+        "source data timestamp"
+      ],
+      "arms": {
+        "A": "FR 真实生产连接器不存在，目前标 NOT_EVALUATED",
+        "B": "Direct+ 同批授权选定数据块；独立快照",
+        "C": "Sirene 法人/机构及 CERIB 获权厂认证"
+      },
+      "truth": "以 SIREN/SIRET 和具有适用权的生产证据裁决；追踪主体、分支、厂不同 ID",
+      "gate": "独立 SIRET 引用可验证的净增量、错链与授权成本。FR 不应为已配国家目录误加公司级真实采集。"
+    }
+  ]
+}
