@@ -1,0 +1,2215 @@
+{
+  "task": "OSS-P0-01",
+  "input_class": "synthetic",
+  "observations": 100000,
+  "input_files": [
+    {
+      "name": "directory.csv",
+      "bytes": 880316,
+      "sha256": "c122606eaa544e42507ee84f77181069479809d115501ec3434ba68a1e916aeb"
+    },
+    {
+      "name": "not-allowlisted.csv",
+      "bytes": 16,
+      "sha256": "c6bcd2bb30108c4e8e84b35aed4010cd5a090f5a5240d6e1cbc08bbdc4a7e7dd"
+    },
+    {
+      "name": "observation.csv",
+      "bytes": 14525215,
+      "sha256": "d5d8ef9525976812b43919afa718c43d7ec0c8c0b297b6ab0d3dac598b756846"
+    },
+    {
+      "name": "directory.parquet",
+      "bytes": 176862,
+      "sha256": "93e7faf99e2cb7460cb99b333c52a9872d5df939effa315ccdf64d2d6731ddb1"
+    },
+    {
+      "name": "history.parquet",
+      "bytes": 753553,
+      "sha256": "6fa66f1f9be1e19ba7192871b6b3a5c59a01575e3729cfdc050e36718458de79"
+    },
+    {
+      "name": "observation.parquet",
+      "bytes": 1587482,
+      "sha256": "378a5299ae1a8333c2488780ab4e51d8f167c0215a5f46548731257d76a7a35d"
+    }
+  ],
+  "results": {
+    "html": {
+      "data": {
+        "cases": [
+          {
+            "case": "business",
+            "raw_sha256": "c75cc1ba58928058d4f5b3fbce06533e0d43bf1fbbfb426d8564dd61d357af9f",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 37,
+              "output_tokens": 47,
+              "matched_tokens": 37,
+              "precision": 0.7872340425531915,
+              "recall": 1.0,
+              "f1": 0.8809523809523809
+            },
+            "offline": {
+              "truth_tokens": 37,
+              "output_tokens": 47,
+              "matched_tokens": 37,
+              "precision": 0.7872340425531915,
+              "recall": 1.0,
+              "f1": 0.8809523809523809
+            },
+            "title_match": true,
+            "locator_count": 5,
+            "structured_records": 1,
+            "corporate_contacts": 2
+          },
+          {
+            "case": "long_navigation",
+            "raw_sha256": "51ac698c4c5993ac7cdb9970cba2337746feb321fbaf2bb52259b0f9b0082786",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 86,
+              "output_tokens": 216,
+              "matched_tokens": 86,
+              "precision": 0.39814814814814814,
+              "recall": 1.0,
+              "f1": 0.5695364238410596
+            },
+            "offline": {
+              "truth_tokens": 86,
+              "output_tokens": 216,
+              "matched_tokens": 86,
+              "precision": 0.39814814814814814,
+              "recall": 1.0,
+              "f1": 0.5695364238410596
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "product",
+            "raw_sha256": "a4648b5651538778723d774a70eb4830d860d95897e89740f3d1936ce9ed37b5",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 31,
+              "output_tokens": 37,
+              "matched_tokens": 31,
+              "precision": 0.8378378378378378,
+              "recall": 1.0,
+              "f1": 0.9117647058823529
+            },
+            "offline": {
+              "truth_tokens": 31,
+              "output_tokens": 37,
+              "matched_tokens": 31,
+              "precision": 0.8378378378378378,
+              "recall": 1.0,
+              "f1": 0.9117647058823529
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "table",
+            "raw_sha256": "b960e33cba81b77a7afd9ca79d311690886adc32c31c31ceb527295f6e8cd218",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 19,
+              "output_tokens": 21,
+              "matched_tokens": 19,
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.95
+            },
+            "offline": {
+              "truth_tokens": 19,
+              "output_tokens": 21,
+              "matched_tokens": 19,
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.95
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "bilingual",
+            "raw_sha256": "a0171376112cf1b23b39ac1bc1c299d89b9a937e96f405d0ead35e2df8bb6a5a",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 50,
+              "output_tokens": 61,
+              "matched_tokens": 50,
+              "precision": 0.819672131147541,
+              "recall": 1.0,
+              "f1": 0.9009009009009009
+            },
+            "offline": {
+              "truth_tokens": 50,
+              "output_tokens": 61,
+              "matched_tokens": 50,
+              "precision": 0.819672131147541,
+              "recall": 1.0,
+              "f1": 0.9009009009009009
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "malformed",
+            "raw_sha256": "56fb3bed55beff1c10a79ffd3ccf4d61ca7e653e0dd06d5deb073426953c80fa",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 19,
+              "output_tokens": 21,
+              "matched_tokens": 19,
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.95
+            },
+            "offline": {
+              "truth_tokens": 19,
+              "output_tokens": 21,
+              "matched_tokens": 19,
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.95
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "short",
+            "raw_sha256": "77c2aa56ae64151000e7a562e85781e0e9da834e37c6b48477eef423e53836f8",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 4,
+              "output_tokens": 7,
+              "matched_tokens": 4,
+              "precision": 0.5714285714285714,
+              "recall": 1.0,
+              "f1": 0.7272727272727273
+            },
+            "offline": {
+              "truth_tokens": 4,
+              "output_tokens": 7,
+              "matched_tokens": 4,
+              "precision": 0.5714285714285714,
+              "recall": 1.0,
+              "f1": 0.7272727272727273
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "duplicate",
+            "raw_sha256": "6045c6042fb132c28cc82b6eeab3e08527986205582fa0e542639efc6b935339",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 6,
+              "output_tokens": 24,
+              "matched_tokens": 6,
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4
+            },
+            "offline": {
+              "truth_tokens": 6,
+              "output_tokens": 24,
+              "matched_tokens": 6,
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          },
+          {
+            "case": "static_dynamic",
+            "raw_sha256": "4325119a41c439d609934c4afa0324fcd6e4437465734754853f44ccf3de0b67",
+            "status": "parsed",
+            "legacy": {
+              "truth_tokens": 7,
+              "output_tokens": 15,
+              "matched_tokens": 7,
+              "precision": 0.4666666666666667,
+              "recall": 1.0,
+              "f1": 0.6363636363636364
+            },
+            "offline": {
+              "truth_tokens": 7,
+              "output_tokens": 9,
+              "matched_tokens": 7,
+              "precision": 0.7777777777777778,
+              "recall": 1.0,
+              "f1": 0.875
+            },
+            "title_match": true,
+            "locator_count": 1,
+            "structured_records": 0,
+            "corporate_contacts": 0
+          }
+        ],
+        "rejections": [
+          {
+            "case": "empty",
+            "status": "empty",
+            "issues": [
+              "empty_html"
+            ]
+          },
+          {
+            "case": "invalid_encoding",
+            "status": "rejected",
+            "issues": [
+              "decode_failed"
+            ]
+          },
+          {
+            "case": "unsupported_encoding",
+            "status": "rejected",
+            "issues": [
+              "encoding_not_supported"
+            ]
+          },
+          {
+            "case": "oversized",
+            "status": "rejected",
+            "issues": [
+              "html_too_large"
+            ]
+          },
+          {
+            "case": "invalid_jsonld",
+            "status": "partial",
+            "issues": [
+              "jsonld_invalid"
+            ]
+          }
+        ]
+      },
+      "iterations": [
+        {
+          "wall_seconds": 0.018285400001332164,
+          "cpu_seconds": 0.015625,
+          "process_peak_rss_bytes": 43614208,
+          "io_read_bytes": 41340,
+          "io_write_bytes": 0,
+          "output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 85.45068742746484
+        },
+        {
+          "wall_seconds": 0.018602199997985736,
+          "cpu_seconds": 0.015625,
+          "process_peak_rss_bytes": 43544576,
+          "io_read_bytes": 41340,
+          "io_write_bytes": 0,
+          "output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 83.99544140849947
+        },
+        {
+          "wall_seconds": 0.02003870002226904,
+          "cpu_seconds": 0.015625,
+          "process_peak_rss_bytes": 43622400,
+          "io_read_bytes": 41340,
+          "io_write_bytes": 0,
+          "output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 77.97411999099698
+        },
+        {
+          "wall_seconds": 0.012809500010916963,
+          "cpu_seconds": 0.015625,
+          "process_peak_rss_bytes": 43700224,
+          "io_read_bytes": 0,
+          "io_write_bytes": 0,
+          "output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 121.9797805276046
+        },
+        {
+          "wall_seconds": 0.0093295999977272,
+          "cpu_seconds": 0.0,
+          "process_peak_rss_bytes": 43704320,
+          "io_read_bytes": 0,
+          "io_write_bytes": 0,
+          "output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 0.0
+        },
+        {
+          "wall_seconds": 0.009722899994812906,
+          "cpu_seconds": 0.0,
+          "process_peak_rss_bytes": 43712512,
+          "io_read_bytes": 0,
+          "io_write_bytes": 0,
+          "output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 0.0
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.4681665000098292,
+          "process_io_delta": {
+            "io_read_bytes": 3929854,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.8469373999978416
+        },
+        {
+          "init_seconds": 0.48942530000931583,
+          "process_io_delta": {
+            "io_read_bytes": 3929854,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.8806560999946669
+        },
+        {
+          "init_seconds": 0.45561830000951886,
+          "process_io_delta": {
+            "io_read_bytes": 3929854,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.8140921000158414
+        },
+        {
+          "init_seconds": 0.4761655000038445,
+          "process_io_delta": {
+            "io_read_bytes": 3929854,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 0.8898467000108212
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 0.018602199997985736,
+          "cpu_seconds": 0.015625,
+          "process_peak_rss_bytes": 43614208,
+          "io_read_bytes": 41340,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 0.009722899994812906,
+          "cpu_seconds": 0.0,
+          "process_peak_rss_bytes": 43704320,
+          "io_read_bytes": 0,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "arrow-csv": {
+      "data": {
+        "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+        "counts": {
+          "input": 100000,
+          "eligible": 53336,
+          "winners": 13334,
+          "joined": 11408,
+          "observation_copies": 13334
+        },
+        "nulls": {
+          "ordinal": 0,
+          "observation_id": 0,
+          "entity_id": 0,
+          "company_name": 0,
+          "country": 0,
+          "region": 0,
+          "authority": 0,
+          "registration_id": 785,
+          "phone": 2667,
+          "source_record_id": 0,
+          "source_version": 0,
+          "observed_at": 0,
+          "staff_size": 1906,
+          "production": 3334,
+          "received_state": 0
+        },
+        "empty_production": 3333,
+        "unknown_production": 3333,
+        "synthetic_sentinels": {
+          "entity-000000": {
+            "ordinal": 4,
+            "observation_id": "obs-000000-3",
+            "entity_id": "entity-000000",
+            "company_name": "合成材料 000",
+            "country": "SG",
+            "region": "",
+            "authority": "registry-a",
+            "registration_id": null,
+            "phone": null,
+            "source_record_id": "000000000",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": null,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": null
+          },
+          "entity-000001": {
+            "ordinal": 9,
+            "observation_id": "obs-000001-3",
+            "entity_id": "entity-000001",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000000",
+            "phone": "+6560000000",
+            "source_record_id": "000000001",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 1,
+            "production": "",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-1"
+          },
+          "entity-000003": {
+            "ordinal": 19,
+            "observation_id": "obs-000003-3",
+            "entity_id": "entity-000003",
+            "company_name": "合成材料 003",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000003",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 3,
+            "production": "evidenced",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-3"
+          },
+          "entity-000004": {
+            "ordinal": 24,
+            "observation_id": "obs-000004-3",
+            "entity_id": "entity-000004",
+            "company_name": "合成材料 004",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000004",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 4,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-4"
+          },
+          "entity-000006": {
+            "ordinal": 34,
+            "observation_id": "obs-000006-3",
+            "entity_id": "entity-000006",
+            "company_name": "合成材料 006",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000002",
+            "phone": "+6560000000",
+            "source_record_id": "000000006",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 6,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-6"
+          },
+          "entity-000058": {
+            "ordinal": 294,
+            "observation_id": "obs-000058-3",
+            "entity_id": "entity-000058",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000019",
+            "phone": "+6560000000",
+            "source_record_id": "000000058",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 8,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-58"
+          }
+        }
+      },
+      "iterations": [
+        {
+          "wall_seconds": 1.4234254000184592,
+          "cpu_seconds": 1.359375,
+          "process_peak_rss_bytes": 180064256,
+          "io_read_bytes": 15881405,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 95.50026295599133
+        },
+        {
+          "wall_seconds": 1.4081483999907505,
+          "cpu_seconds": 1.40625,
+          "process_peak_rss_bytes": 180813824,
+          "io_read_bytes": 15881405,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 99.86518466443147
+        },
+        {
+          "wall_seconds": 1.3869008000183385,
+          "cpu_seconds": 1.390625,
+          "process_peak_rss_bytes": 180133888,
+          "io_read_bytes": 15881405,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 100.26852677434552
+        },
+        {
+          "wall_seconds": 1.6711298000009265,
+          "cpu_seconds": 1.640625,
+          "process_peak_rss_bytes": 181788672,
+          "io_read_bytes": 15405531,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 98.17460020155768
+        },
+        {
+          "wall_seconds": 1.6973310000030324,
+          "cpu_seconds": 1.53125,
+          "process_peak_rss_bytes": 181788672,
+          "io_read_bytes": 15405531,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 90.21516722414569
+        },
+        {
+          "wall_seconds": 1.401522300002398,
+          "cpu_seconds": 1.421875,
+          "process_peak_rss_bytes": 181997568,
+          "io_read_bytes": 15405531,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 101.45218524154537
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.08912920000148006,
+          "process_io_delta": {
+            "io_read_bytes": 16333267,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.8316492000012659
+        },
+        {
+          "init_seconds": 0.20753770001465455,
+          "process_io_delta": {
+            "io_read_bytes": 16333267,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.9209344999981113
+        },
+        {
+          "init_seconds": 0.08406369999283925,
+          "process_io_delta": {
+            "io_read_bytes": 16333267,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.7797253000026103
+        },
+        {
+          "init_seconds": 0.09264780001831241,
+          "process_io_delta": {
+            "io_read_bytes": 62549860,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 6.639617999986513
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 1.4081483999907505,
+          "cpu_seconds": 1.390625,
+          "process_peak_rss_bytes": 180133888,
+          "io_read_bytes": 15881405,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 1.6711298000009265,
+          "cpu_seconds": 1.53125,
+          "process_peak_rss_bytes": 181788672,
+          "io_read_bytes": 15405531,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "arrow-parquet": {
+      "data": {
+        "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+        "counts": {
+          "input": 100000,
+          "eligible": 53336,
+          "winners": 13334,
+          "joined": 11408,
+          "observation_copies": 13334
+        },
+        "nulls": {
+          "ordinal": 0,
+          "observation_id": 0,
+          "entity_id": 0,
+          "company_name": 0,
+          "country": 0,
+          "region": 0,
+          "authority": 0,
+          "registration_id": 785,
+          "phone": 2667,
+          "source_record_id": 0,
+          "source_version": 0,
+          "observed_at": 0,
+          "staff_size": 1906,
+          "production": 3334,
+          "received_state": 0
+        },
+        "empty_production": 3333,
+        "unknown_production": 3333,
+        "synthetic_sentinels": {
+          "entity-000000": {
+            "ordinal": 4,
+            "observation_id": "obs-000000-3",
+            "entity_id": "entity-000000",
+            "company_name": "合成材料 000",
+            "country": "SG",
+            "region": "",
+            "authority": "registry-a",
+            "registration_id": null,
+            "phone": null,
+            "source_record_id": "000000000",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": null,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": null
+          },
+          "entity-000001": {
+            "ordinal": 9,
+            "observation_id": "obs-000001-3",
+            "entity_id": "entity-000001",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000000",
+            "phone": "+6560000000",
+            "source_record_id": "000000001",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 1,
+            "production": "",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-1"
+          },
+          "entity-000003": {
+            "ordinal": 19,
+            "observation_id": "obs-000003-3",
+            "entity_id": "entity-000003",
+            "company_name": "合成材料 003",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000003",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 3,
+            "production": "evidenced",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-3"
+          },
+          "entity-000004": {
+            "ordinal": 24,
+            "observation_id": "obs-000004-3",
+            "entity_id": "entity-000004",
+            "company_name": "合成材料 004",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000004",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 4,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-4"
+          },
+          "entity-000006": {
+            "ordinal": 34,
+            "observation_id": "obs-000006-3",
+            "entity_id": "entity-000006",
+            "company_name": "合成材料 006",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000002",
+            "phone": "+6560000000",
+            "source_record_id": "000000006",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 6,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-6"
+          },
+          "entity-000058": {
+            "ordinal": 294,
+            "observation_id": "obs-000058-3",
+            "entity_id": "entity-000058",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000019",
+            "phone": "+6560000000",
+            "source_record_id": "000000058",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 8,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-58"
+          }
+        }
+      },
+      "iterations": [
+        {
+          "wall_seconds": 1.389014499989571,
+          "cpu_seconds": 1.515625,
+          "process_peak_rss_bytes": 190476288,
+          "io_read_bytes": 2506217,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 109.11513162831487
+        },
+        {
+          "wall_seconds": 1.5268513000046369,
+          "cpu_seconds": 1.640625,
+          "process_peak_rss_bytes": 191680512,
+          "io_read_bytes": 2506217,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 107.45152458494273
+        },
+        {
+          "wall_seconds": 1.4197812999773305,
+          "cpu_seconds": 1.515625,
+          "process_peak_rss_bytes": 190492672,
+          "io_read_bytes": 2506217,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 106.7505960265993
+        },
+        {
+          "wall_seconds": 1.3900806999881752,
+          "cpu_seconds": 1.421875,
+          "process_peak_rss_bytes": 207126528,
+          "io_read_bytes": 1990406,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 102.28722692229992
+        },
+        {
+          "wall_seconds": 1.441472500009695,
+          "cpu_seconds": 1.453125,
+          "process_peak_rss_bytes": 212664320,
+          "io_read_bytes": 1990406,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 100.80837476887187
+        },
+        {
+          "wall_seconds": 1.4294448999862652,
+          "cpu_seconds": 1.5625,
+          "process_peak_rss_bytes": 218730496,
+          "io_read_bytes": 1990406,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 109.30816570929129
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.08789029999752529,
+          "process_io_delta": {
+            "io_read_bytes": 2958079,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.7932278999942355
+        },
+        {
+          "init_seconds": 0.09546710000722669,
+          "process_io_delta": {
+            "io_read_bytes": 2958079,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.9284574000048451
+        },
+        {
+          "init_seconds": 0.0923262000142131,
+          "process_io_delta": {
+            "io_read_bytes": 2958079,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.8293846000160556
+        },
+        {
+          "init_seconds": 0.09050660001230426,
+          "process_io_delta": {
+            "io_read_bytes": 8929297,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 6.121546900016256
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 1.4197812999773305,
+          "cpu_seconds": 1.515625,
+          "process_peak_rss_bytes": 190492672,
+          "io_read_bytes": 2506217,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 1.4294448999862652,
+          "cpu_seconds": 1.453125,
+          "process_peak_rss_bytes": 212664320,
+          "io_read_bytes": 1990406,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "duck-csv": {
+      "data": {
+        "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+        "counts": {
+          "input": 100000,
+          "eligible": 53336,
+          "winners": 13334,
+          "joined": 11408,
+          "observation_copies": 13334
+        },
+        "nulls": {
+          "ordinal": 0,
+          "observation_id": 0,
+          "entity_id": 0,
+          "company_name": 0,
+          "country": 0,
+          "region": 0,
+          "authority": 0,
+          "registration_id": 785,
+          "phone": 2667,
+          "source_record_id": 0,
+          "source_version": 0,
+          "observed_at": 0,
+          "staff_size": 1906,
+          "production": 3334,
+          "received_state": 0
+        },
+        "empty_production": 3333,
+        "unknown_production": 3333,
+        "synthetic_sentinels": {
+          "entity-000000": {
+            "ordinal": 4,
+            "observation_id": "obs-000000-3",
+            "entity_id": "entity-000000",
+            "company_name": "合成材料 000",
+            "country": "SG",
+            "region": "",
+            "authority": "registry-a",
+            "registration_id": null,
+            "phone": null,
+            "source_record_id": "000000000",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": null,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": null
+          },
+          "entity-000001": {
+            "ordinal": 9,
+            "observation_id": "obs-000001-3",
+            "entity_id": "entity-000001",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000000",
+            "phone": "+6560000000",
+            "source_record_id": "000000001",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 1,
+            "production": "",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-1"
+          },
+          "entity-000003": {
+            "ordinal": 19,
+            "observation_id": "obs-000003-3",
+            "entity_id": "entity-000003",
+            "company_name": "合成材料 003",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000003",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 3,
+            "production": "evidenced",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-3"
+          },
+          "entity-000004": {
+            "ordinal": 24,
+            "observation_id": "obs-000004-3",
+            "entity_id": "entity-000004",
+            "company_name": "合成材料 004",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000004",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 4,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-4"
+          },
+          "entity-000006": {
+            "ordinal": 34,
+            "observation_id": "obs-000006-3",
+            "entity_id": "entity-000006",
+            "company_name": "合成材料 006",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000002",
+            "phone": "+6560000000",
+            "source_record_id": "000000006",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 6,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-6"
+          },
+          "entity-000058": {
+            "ordinal": 294,
+            "observation_id": "obs-000058-3",
+            "entity_id": "entity-000058",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000019",
+            "phone": "+6560000000",
+            "source_record_id": "000000058",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 8,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-58"
+          }
+        }
+      },
+      "iterations": [
+        {
+          "wall_seconds": 0.885833400010597,
+          "cpu_seconds": 0.859375,
+          "process_peak_rss_bytes": 113070080,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 97.01316297056755
+        },
+        {
+          "wall_seconds": 0.8595370999828447,
+          "cpu_seconds": 0.859375,
+          "process_peak_rss_bytes": 113332224,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 99.98114101382617
+        },
+        {
+          "wall_seconds": 0.815103699977044,
+          "cpu_seconds": 0.8125,
+          "process_peak_rss_bytes": 113008640,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 99.68056825442979
+        },
+        {
+          "wall_seconds": 0.802926500007743,
+          "cpu_seconds": 0.796875,
+          "process_peak_rss_bytes": 113438720,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 99.24631955631249
+        },
+        {
+          "wall_seconds": 0.7880906000209507,
+          "cpu_seconds": 0.78125,
+          "process_peak_rss_bytes": 114376704,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 99.13200334824843
+        },
+        {
+          "wall_seconds": 0.7846843000152148,
+          "cpu_seconds": 0.78125,
+          "process_peak_rss_bytes": 114380800,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 99.56233353781282
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.15982600001734681,
+          "process_io_delta": {
+            "io_read_bytes": 30847741,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.3770394000166561
+        },
+        {
+          "init_seconds": 0.14779849999467842,
+          "process_io_delta": {
+            "io_read_bytes": 30847741,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.3281860999995843
+        },
+        {
+          "init_seconds": 0.1570349000103306,
+          "process_io_delta": {
+            "io_read_bytes": 30847741,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.2735437999945134
+        },
+        {
+          "init_seconds": 0.15013619998353533,
+          "process_io_delta": {
+            "io_read_bytes": 120639979,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 3.6132765999936964
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 0.8595370999828447,
+          "cpu_seconds": 0.859375,
+          "process_peak_rss_bytes": 113070080,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 0.7880906000209507,
+          "cpu_seconds": 0.78125,
+          "process_peak_rss_bytes": 114376704,
+          "io_read_bytes": 29930746,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "duck-parquet": {
+      "data": {
+        "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+        "counts": {
+          "input": 100000,
+          "eligible": 53336,
+          "winners": 13334,
+          "joined": 11408,
+          "observation_copies": 13334
+        },
+        "nulls": {
+          "ordinal": 0,
+          "observation_id": 0,
+          "entity_id": 0,
+          "company_name": 0,
+          "country": 0,
+          "region": 0,
+          "authority": 0,
+          "registration_id": 785,
+          "phone": 2667,
+          "source_record_id": 0,
+          "source_version": 0,
+          "observed_at": 0,
+          "staff_size": 1906,
+          "production": 3334,
+          "received_state": 0
+        },
+        "empty_production": 3333,
+        "unknown_production": 3333,
+        "synthetic_sentinels": {
+          "entity-000000": {
+            "ordinal": 4,
+            "observation_id": "obs-000000-3",
+            "entity_id": "entity-000000",
+            "company_name": "合成材料 000",
+            "country": "SG",
+            "region": "",
+            "authority": "registry-a",
+            "registration_id": null,
+            "phone": null,
+            "source_record_id": "000000000",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": null,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": null
+          },
+          "entity-000001": {
+            "ordinal": 9,
+            "observation_id": "obs-000001-3",
+            "entity_id": "entity-000001",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000000",
+            "phone": "+6560000000",
+            "source_record_id": "000000001",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 1,
+            "production": "",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-1"
+          },
+          "entity-000003": {
+            "ordinal": 19,
+            "observation_id": "obs-000003-3",
+            "entity_id": "entity-000003",
+            "company_name": "合成材料 003",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000003",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 3,
+            "production": "evidenced",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-3"
+          },
+          "entity-000004": {
+            "ordinal": 24,
+            "observation_id": "obs-000004-3",
+            "entity_id": "entity-000004",
+            "company_name": "合成材料 004",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000001",
+            "phone": "+6560000000",
+            "source_record_id": "000000004",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 4,
+            "production": null,
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-4"
+          },
+          "entity-000006": {
+            "ordinal": 34,
+            "observation_id": "obs-000006-3",
+            "entity_id": "entity-000006",
+            "company_name": "合成材料 006",
+            "country": "SG",
+            "region": "WEST",
+            "authority": "registry-a",
+            "registration_id": "0000000002",
+            "phone": "+6560000000",
+            "source_record_id": "000000006",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 6,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-6"
+          },
+          "entity-000058": {
+            "ordinal": 294,
+            "observation_id": "obs-000058-3",
+            "entity_id": "entity-000058",
+            "company_name": "合成材料 001",
+            "country": "MY",
+            "region": "WEST",
+            "authority": "registry-b",
+            "registration_id": "0000000019",
+            "phone": "+6560000000",
+            "source_record_id": "000000058",
+            "source_version": "fixture-2",
+            "observed_at": "2026-01-03 08:00:00",
+            "staff_size": 8,
+            "production": "UNKNOWN",
+            "received_state": "active",
+            "directory_ref": "approved-fixture-r1-58"
+          }
+        }
+      },
+      "iterations": [
+        {
+          "wall_seconds": 0.5487632000003941,
+          "cpu_seconds": 0.4375,
+          "process_peak_rss_bytes": 99606528,
+          "io_read_bytes": 2331433,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 79.72473372844348
+        },
+        {
+          "wall_seconds": 0.43833299999823794,
+          "cpu_seconds": 0.4375,
+          "process_peak_rss_bytes": 99266560,
+          "io_read_bytes": 2331433,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 99.80996183307182
+        },
+        {
+          "wall_seconds": 0.42428190002101474,
+          "cpu_seconds": 0.421875,
+          "process_peak_rss_bytes": 99840000,
+          "io_read_bytes": 2331433,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 99.43271206693109
+        },
+        {
+          "wall_seconds": 0.42128300000331365,
+          "cpu_seconds": 0.421875,
+          "process_peak_rss_bytes": 100954112,
+          "io_read_bytes": 2194207,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 100.14052311550233
+        },
+        {
+          "wall_seconds": 0.4349344999936875,
+          "cpu_seconds": 0.4375,
+          "process_peak_rss_bytes": 100954112,
+          "io_read_bytes": 2194207,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 100.58985893424176
+        },
+        {
+          "wall_seconds": 0.4485067999921739,
+          "cpu_seconds": 0.453125,
+          "process_peak_rss_bytes": 100954112,
+          "io_read_bytes": 2194207,
+          "io_write_bytes": 0,
+          "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 101.02968338671937
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.14187500000116415,
+          "process_io_delta": {
+            "io_read_bytes": 3248428,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 1.0168703999952413
+        },
+        {
+          "init_seconds": 0.15145610002218746,
+          "process_io_delta": {
+            "io_read_bytes": 3248428,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.9127941000042483
+        },
+        {
+          "init_seconds": 0.15267109998967499,
+          "process_io_delta": {
+            "io_read_bytes": 3248428,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.9069453999982215
+        },
+        {
+          "init_seconds": 0.15324049998889677,
+          "process_io_delta": {
+            "io_read_bytes": 9831049,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 2.197779599984642
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 0.43833299999823794,
+          "cpu_seconds": 0.4375,
+          "process_peak_rss_bytes": 99606528,
+          "io_read_bytes": 2331433,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 0.4349344999936875,
+          "cpu_seconds": 0.4375,
+          "process_peak_rss_bytes": 100954112,
+          "io_read_bytes": 2194207,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "locator-geo": {
+      "data": {
+        "rows": 250,
+        "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+      },
+      "iterations": [
+        {
+          "wall_seconds": 0.5172196000057738,
+          "cpu_seconds": 0.5,
+          "process_peak_rss_bytes": 109981696,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 96.67073714809307
+        },
+        {
+          "wall_seconds": 0.49317440000595525,
+          "cpu_seconds": 0.5,
+          "process_peak_rss_bytes": 109887488,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 101.38401344310701
+        },
+        {
+          "wall_seconds": 0.49171030000434257,
+          "cpu_seconds": 0.484375,
+          "process_peak_rss_bytes": 109723648,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 98.50820696571176
+        },
+        {
+          "wall_seconds": 0.506319700012682,
+          "cpu_seconds": 0.5,
+          "process_peak_rss_bytes": 109985792,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 98.75183604103816
+        },
+        {
+          "wall_seconds": 0.5129309000039939,
+          "cpu_seconds": 0.484375,
+          "process_peak_rss_bytes": 110235648,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 94.43279786735961
+        },
+        {
+          "wall_seconds": 0.510787299979711,
+          "cpu_seconds": 0.515625,
+          "process_peak_rss_bytes": 110235648,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 100.94710655892995
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 1.5332731000089552,
+          "process_io_delta": {
+            "io_read_bytes": 14982660,
+            "io_write_bytes": 260
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 2.5269464000011794
+        },
+        {
+          "init_seconds": 1.3265171000093687,
+          "process_io_delta": {
+            "io_read_bytes": 14982660,
+            "io_write_bytes": 260
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 2.3198825000145007
+        },
+        {
+          "init_seconds": 1.3626061000104528,
+          "process_io_delta": {
+            "io_read_bytes": 14982660,
+            "io_write_bytes": 260
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 2.3266640000219923
+        },
+        {
+          "init_seconds": 1.4921548000129405,
+          "process_io_delta": {
+            "io_read_bytes": 17243319,
+            "io_write_bytes": 260
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [
+            "urllib3 IPv6 loopback capability probe blocked before socket creation"
+          ],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 4.022261199977947
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 0.49317440000595525,
+          "cpu_seconds": 0.5,
+          "process_peak_rss_bytes": 109887488,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 0.510787299979711,
+          "cpu_seconds": 0.5,
+          "process_peak_rss_bytes": 110235648,
+          "io_read_bytes": 753553,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "arrow-geo": {
+      "data": {
+        "rows": 250,
+        "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+      },
+      "iterations": [
+        {
+          "wall_seconds": 0.18539319999399595,
+          "cpu_seconds": 0.234375,
+          "process_peak_rss_bytes": 58781696,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 126.42049439115908
+        },
+        {
+          "wall_seconds": 0.17061549998470582,
+          "cpu_seconds": 0.234375,
+          "process_peak_rss_bytes": 59060224,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 137.37028583042553
+        },
+        {
+          "wall_seconds": 0.18296929998905398,
+          "cpu_seconds": 0.25,
+          "process_peak_rss_bytes": 58896384,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 136.63494368451762
+        },
+        {
+          "wall_seconds": 0.17564080000738613,
+          "cpu_seconds": 0.25,
+          "process_peak_rss_bytes": 59973632,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 142.33594927231422
+        },
+        {
+          "wall_seconds": 0.16968369999085553,
+          "cpu_seconds": 0.203125,
+          "process_peak_rss_bytes": 60035072,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 119.708021460486
+        },
+        {
+          "wall_seconds": 0.1707715999800712,
+          "cpu_seconds": 0.234375,
+          "process_peak_rss_bytes": 61140992,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 137.24471752173736
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.18399749998934567,
+          "process_io_delta": {
+            "io_read_bytes": 2122990,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.683692400023574
+        },
+        {
+          "init_seconds": 0.17935510000097565,
+          "process_io_delta": {
+            "io_read_bytes": 2122990,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.6677981000102591
+        },
+        {
+          "init_seconds": 0.19370520001393743,
+          "process_io_delta": {
+            "io_read_bytes": 2122990,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.6834703000204172
+        },
+        {
+          "init_seconds": 0.1837840999942273,
+          "process_io_delta": {
+            "io_read_bytes": 5861887,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 1.2168644000194035
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 0.18296929998905398,
+          "cpu_seconds": 0.234375,
+          "process_peak_rss_bytes": 58896384,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 0.1707715999800712,
+          "cpu_seconds": 0.234375,
+          "process_peak_rss_bytes": 60035072,
+          "io_read_bytes": 1246299,
+          "io_write_bytes": 0
+        }
+      }
+    },
+    "duck-geo": {
+      "data": {
+        "rows": 250,
+        "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+      },
+      "iterations": [
+        {
+          "wall_seconds": 0.17761590000009164,
+          "cpu_seconds": 0.1875,
+          "process_peak_rss_bytes": 67280896,
+          "io_read_bytes": 699044,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 105.56487341499452
+        },
+        {
+          "wall_seconds": 0.1365174999809824,
+          "cpu_seconds": 0.140625,
+          "process_peak_rss_bytes": 67403776,
+          "io_read_bytes": 699044,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 103.00877178353676
+        },
+        {
+          "wall_seconds": 0.14539679998415522,
+          "cpu_seconds": 0.15625,
+          "process_peak_rss_bytes": 67178496,
+          "io_read_bytes": 699044,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "cold",
+          "cpu_percent_of_one_core": 107.4645384334645
+        },
+        {
+          "wall_seconds": 0.13315939999301918,
+          "cpu_seconds": 0.140625,
+          "process_peak_rss_bytes": 67702784,
+          "io_read_bytes": 82686,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 105.60651370265427
+        },
+        {
+          "wall_seconds": 0.13686240001698025,
+          "cpu_seconds": 0.140625,
+          "process_peak_rss_bytes": 68202496,
+          "io_read_bytes": 82686,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 102.74918456972327
+        },
+        {
+          "wall_seconds": 0.13609500002348796,
+          "cpu_seconds": 0.125,
+          "process_peak_rss_bytes": 68382720,
+          "io_read_bytes": 82686,
+          "io_write_bytes": 0,
+          "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+          "temperature": "warm",
+          "cpu_percent_of_one_core": 91.84760643552436
+        }
+      ],
+      "processes": [
+        {
+          "init_seconds": 0.19294800001080148,
+          "process_io_delta": {
+            "io_read_bytes": 1616039,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.707600800000364
+        },
+        {
+          "init_seconds": 0.14723919998505153,
+          "process_io_delta": {
+            "io_read_bytes": 1616039,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.5926122999808285
+        },
+        {
+          "init_seconds": 0.16369090002262965,
+          "process_io_delta": {
+            "io_read_bytes": 1616039,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "cold",
+          "startup_to_exit_seconds": 0.6446078000008129
+        },
+        {
+          "init_seconds": 0.15447139999014325,
+          "process_io_delta": {
+            "io_read_bytes": 1864097,
+            "io_write_bytes": 0
+          },
+          "data": null,
+          "forbidden_audit_events": [],
+          "denied_local_probes": [],
+          "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+          "temperature": "warm",
+          "startup_to_exit_seconds": 1.0621778999920934
+        }
+      ],
+      "median": {
+        "cold": {
+          "wall_seconds": 0.14539679998415522,
+          "cpu_seconds": 0.15625,
+          "process_peak_rss_bytes": 67280896,
+          "io_read_bytes": 699044,
+          "io_write_bytes": 0
+        },
+        "warm": {
+          "wall_seconds": 0.13609500002348796,
+          "cpu_seconds": 0.140625,
+          "process_peak_rss_bytes": 68202496,
+          "io_read_bytes": 82686,
+          "io_write_bytes": 0
+        }
+      }
+    }
+  },
+  "count_oracle": {
+    "input": 100000,
+    "eligible": 53336,
+    "winners": 13334,
+    "joined": 11408,
+    "observation_copies": 13334
+  },
+  "real_business_quality": "NOT RUN",
+  "network_observation": "Python audit hooks and locked local-only DuckDB; native packet capture NOT RUN",
+  "temperature": "cold = fresh Python; warm = three runs after one warmup in one Python; OS cache not cleared",
+  "io_counters": "Windows GetProcessIoCounters logical process I/O, not physical disk counters",
+  "package_audit": {
+    "distributions": [
+      {
+        "name": "duckdb",
+        "version": "1.5.6",
+        "requires_python": ">=3.10.0",
+        "required": [],
+        "extras_excluded": [
+          "ipython; extra == \"all\"",
+          "fsspec; extra == \"all\"",
+          "numpy; extra == \"all\"",
+          "pandas; extra == \"all\"",
+          "pyarrow; extra == \"all\"",
+          "adbc-driver-manager; extra == \"all\""
+        ],
+        "licenses": [
+          {
+            "path": "duckdb-1.5.6.dist-info/licenses/LICENSE",
+            "sha256": "c8dd1b346eacc9c7334e2b8881b2a795d6b942c71e05e25c209696e3c7483931",
+            "label": "MIT",
+            "copyright": [
+              "Copyright 2018-2026 Stichting DuckDB Foundation"
+            ]
+          },
+          {
+            "path": "duckdb/experimental/spark/LICENSE",
+            "sha256": "bc219cdc6410cc929715f4622ce2424af890049b071f34d68dec1955554bf332",
+            "label": "Apache-2.0",
+            "copyright": [
+              "copyright notice that is included in or attached to the work",
+              "copyright license to reproduce, prepare Derivative Works of,",
+              "Copyright [yyyy] [name of copyright owner]"
+            ]
+          }
+        ],
+        "record_checked": 56,
+        "mismatches": [],
+        "actual_wheel_sha256": "ebcbd09cd8578ab1093393e9b16289cda0e8f1791ac595bf00eb5bad75c3cf00",
+        "wheel_source": "OSS-01.2-R2 local wheelhouse, cross-checked against tracked historic wheel-hashes.json"
+      },
+      {
+        "name": "pyarrow",
+        "version": "23.0.1",
+        "requires_python": ">=3.10",
+        "required": [],
+        "extras_excluded": [],
+        "licenses": [
+          {
+            "path": "pyarrow-23.0.1.dist-info/licenses/LICENSE.txt",
+            "sha256": "1149fe68558c3e9841aa055e3bdeb42f0c5693cc9ba4ff370b82d6bbac04ae9e",
+            "label": "Apache-2.0 and bundled third-party notices",
+            "copyright": [
+              "copyright notice that is included in or attached to the work",
+              "copyright license to reproduce, prepare Derivative Works of,",
+              "Copyright [yyyy] [name of copyright owner]",
+              "copyright (c) Google inc and (c) The Chromium Authors and licensed under the",
+              "Copyright (c) 2013 The Chromium Authors. All rights reserved.",
+              "copyright notice, this list of conditions and the following disclaimer",
+              "Copyright: 2013 Daniel Lemire",
+              "Copyright 2015 The TensorFlow Authors. All Rights Reserved."
+            ]
+          },
+          {
+            "path": "pyarrow-23.0.1.dist-info/licenses/NOTICE.txt",
+            "sha256": "2ccca1e730e671f55b8028facf2261a6f74b561a4d96a2ccd743be19c5619236",
+            "label": "Apache Arrow NOTICE",
+            "copyright": [
+              "Copyright 2016-2026 The Apache Software Foundation",
+              "Copyright 2016 The Apache Software Foundation",
+              "Copyright 2013-2019 The Apache Software Foundation"
+            ]
+          }
+        ],
+        "record_checked": 757,
+        "mismatches": [],
+        "actual_wheel_sha256": "3a4c85ef66c134161987c17b147d6bffdca4566f9a4c1d81a0a01cdf08414ea5",
+        "wheel_source": "OSS-01.2-R2 local wheelhouse, cross-checked against tracked historic wheel-hashes.json"
+      }
+    ],
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "arch": "AMD64",
+    "logical_cpus": 8,
+    "upstream_wheels_used": [
+      "duckdb-1.5.6-cp314-cp314-win_amd64.whl",
+      "pyarrow-23.0.1-cp314-cp314-win_amd64.whl"
+    ]
+  },
+  "target_packages": {
+    "trafilatura": {
+      "version": "2.4.0",
+      "pyPI_wheel": "trafilatura-2.4.0-py3-none-any.whl",
+      "published_sha256": "49dec72fb60d8bc0bb393a8b447706b511593fe88cfb1fd10d47e35ea2e2bf77",
+      "actual_wheel_sha256": null,
+      "status": "BLOCKED",
+      "reason": "Exact approved offline wheel not found"
+    },
+    "duckdb": {
+      "version": "2.0.1",
+      "pyPI_wheel": "duckdb-2.0.1-cp312-abi3-win_amd64.whl",
+      "published_sha256": "67a7dab509897ec1f1d46283783edb8fdc005f02fde6e263fb77a8a3bf7f1b85",
+      "actual_wheel_sha256": null,
+      "status": "BLOCKED",
+      "reason": "Exact approved offline wheel not found"
+    }
+  },
+  "grades": {
+    "trafilatura": {
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "conditions": [
+        "Exact offline dependency closure",
+        "Extraction and compatibility comparison not run"
+      ],
+      "license_review": "Upstream Apache-2.0 reviewed. Exact wheel, NOTICE and transitive assets not verified."
+    },
+    "duckdb": {
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "conditions": [
+        "Only 1.5.6 isolated data-plane evidence",
+        "2.0.1 wheel and production security closure not verified"
+      ],
+      "license_review": "1.5.6 core MIT and bundled Spark Apache-2.0 verified at Python artifact level. Native closure pending."
+    }
+  },
+  "attempts": [
+    {
+      "status": "PARTIAL",
+      "stage": "First suite",
+      "stopped_at": "html",
+      "exit": 1,
+      "observation": "urllib3 import-time loopback capability socket construction was blocked before creation and then classified."
+    },
+    {
+      "status": "PARTIAL",
+      "stage": "Second suite",
+      "stopped_at": "duck-csv",
+      "exit": 1,
+      "observation": "Reading the extension inventory after disabling external files was denied. Moved inventory to initialization in an empty task-local extension directory."
+    },
+    {
+      "status": "PARTIAL",
+      "stage": "Third suite",
+      "stopped_at": "locator-geo",
+      "exit": 1,
+      "observation": "SQLAlchemy platform introspection uses local gethostname. Allowed that local query while all outbound audited operations remained blocked."
+    },
+    {
+      "status": "PASS",
+      "stage": "Final synthetic suite",
+      "exit": 0
+    }
+  ],
+  "existing_regressions": {
+    "status": "PASS",
+    "count": 56,
+    "seconds": 78.51,
+    "network_guard": "Python audited outbound operations denied",
+    "files": [
+      "tests/test_oss_01_4_offline_html.py",
+      "tests/test_oss_01_3_entity_matching.py",
+      "tests/test_sg_overture.py"
+    ]
+  },
+  "scope": {
+    "git_base": "4604c45b82fb800ba9c04229a2041204da3b0ae1",
+    "branch": "main",
+    "package_downloads": 0,
+    "real_source_requests": 0,
+    "production_budget_changes": 0,
+    "production_dependencies_changed": 0
+  },
+  "protected_file_comparison": [
+    {
+      "path": "data/leads.sqlite3",
+      "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "bytes": 679936,
+      "sha256_after": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+      "status": "PASS"
+    },
+    {
+      "path": "data/osm_leads.sqlite3",
+      "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "bytes": 65536,
+      "sha256_after": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+      "status": "PASS"
+    },
+    {
+      "path": "data/acra_tasks.sqlite3",
+      "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "bytes": 376832,
+      "sha256_after": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+      "status": "PASS"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283",
+      "bytes": 1141,
+      "sha256_after": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283",
+      "status": "PASS"
+    },
+    {
+      "path": "config/windows_dev.json",
+      "sha256": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203",
+      "bytes": 331,
+      "sha256_after": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/acceptance/oss/evidence/oss_01_5_06_live_r21/acceptance.json",
+      "sha256": "641d62805bc35e7b85d0d0bab942e647659b93b5ab9396c947a35dca617b7561",
+      "bytes": 11825,
+      "sha256_after": "641d62805bc35e7b85d0d0bab942e647659b93b5ab9396c947a35dca617b7561",
+      "status": "PASS"
+    }
+  ],
+  "rollback": {
+    "status": "PASS",
+    "venvs_removed": [
+      "duckdb",
+      "trafilatura"
+    ],
+    "archived_r21_evidence_readable": true,
+    "live_managed_store_reopened": false,
+    "original_html_replay_equivalent": true
+  },
+  "archive_and_coverage": {
+    "status": "PASS",
+    "commands": [
+      "scripts/feature_coverage.py --inventory",
+      "scripts/check-feature-coverage.ps1 -Render",
+      "scripts/check-feature-coverage.ps1"
+    ],
+    "coverage_test_count": 21,
+    "render_test_seconds": 10.56,
+    "read_only_test_seconds": 10.19,
+    "report_count": 164,
+    "requirements_document_count": 441,
+    "feature_states_unchanged": 166,
+    "generated_drift_errors": [],
+    "business_acceptance": false
+  }
+}
