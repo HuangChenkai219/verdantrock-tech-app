@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "single_file_only": true,
+  "byte_cap": 2097152,
+  "row_cap": 10000,
+  "checked": [
+    "manifest structure and exact official URL shape (no request)",
+    "source digest and bytes",
+    "regional bbox",
+    "file count fixed to one",
+    "schema",
+    "whole-file physical row/decode upper bounds",
+    "ordered physical row ranges"
+  ],
+  "negative_checks": [
+    "changed bytes",
+    "wrong region",
+    "byte cap",
+    "scan cap",
+    "decode cap",
+    "non-synthetic",
+    "whole file exceeds budget even when Arrow can prune",
+    "record cap",
+    "invalid and NaN bbox"
+  ],
+  "actual_historical_input": {
+    "rows": 8000,
+    "planned_groups": 250,
+    "total_row_groups": 500,
+    "bytes": 753553,
+    "emitted_ordinal_ranges": 250,
+    "admitted_ordinal_count": 4000,
+    "sha256": "6fa66f1f9be1e19ba7192871b6b3a5c59a01575e3729cfdc050e36718458de79"
+  },
+  "result": {
+    "rows": 250,
+    "sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1",
+    "matches_history": true
+  },
+  "provider_consumer_full_model_dump_matches": true,
+  "provenance_authority": "Trusted synthetic test caller selects the digest-pinned fixture. Locator confirms admitted scope and integrity, not an independent data right.",
+  "scaled_integration_status": "NOT RUN; registry observations exceed regional Locator schema, bytes and row scope"
+}

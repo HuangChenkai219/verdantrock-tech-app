@@ -1,0 +1,46 @@
+{
+  "status": "PASS within the offline synthetic scope",
+  "verified_actual_connection_flags": [
+    "allow_unsigned_extensions=false",
+    "autoload_known_extensions=false",
+    "autoinstall_known_extensions=false",
+    "enable_external_access=false",
+    "lock_configuration=true",
+    "external_file_cache_spill=false"
+  ],
+  "actual_negative_probes": [
+    "unlisted local Parquet",
+    "glob matching unlisted local Parquet",
+    "loopback HTTP URL SQL rejected by permission gate",
+    "SET enable_external_access=true rejected by configuration lock",
+    "snapshot rename rejected by Windows sharing mode",
+    "snapshot writable open rejected by Windows sharing mode"
+  ],
+  "actual_positive_probes": [
+    "listed snapshot Parquet returned 4 test rows",
+    "cache_local_files is true and cache spill false"
+  ],
+  "empty_extension_directory_after_test": true,
+  "secure_sql_accepts_caller_supplied_query": false,
+  "snapshot_path_assembled_by_adapter": true,
+  "python_socket_and_sqlite_audit": true,
+  "os_packet_capture": false,
+  "test_results": {
+    "tests": 8,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 4.573,
+    "cases": [
+      "test_experiment_defaults_to_arrow_without_importing_duckdb",
+      "test_opt_in_preserves_order_boundaries_null_empty_and_repeated_ids",
+      "test_locator_denials_never_open_candidate",
+      "test_invalid_bbox_and_record_budget_preserve_locator_rejections",
+      "test_candidate_error_falls_back_once_with_identical_records",
+      "test_duckdb_never_attempts_a_physical_file_larger_than_the_scan_budget",
+      "test_locked_snapshot_and_sql_allowlist_deny_external_files",
+      "test_experimental_records_round_trip_existing_offline_provider"
+    ]
+  },
+  "p0_02_comparator_restriction": "The same PyArrow 23.0.1 wheel from P0-02 was used only with unencrypted synthetic fixtures. Prior CVE-2026-92287 evidence and restrictions are unchanged."
+}

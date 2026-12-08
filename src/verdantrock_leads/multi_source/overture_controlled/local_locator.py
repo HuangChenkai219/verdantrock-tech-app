@@ -5,6 +5,7 @@ No caller file path, URL reader, remote filesystem, glob or auto-download exists
 Official Parquet bbox statistics prune row groups, followed by exact row checks.
 Reading documentation or synthetic evidence does not admit real Overture data.
 """
+from dataclasses import dataclass
 from hashlib import sha256
 import math
 import re
@@ -62,15 +63,7 @@ class VerifiedRegionalParquet(SafeModel):
         return self
 
 
-def select_local_records(asset: VerifiedRegionalParquet, raw: bytes, *, bbox,
-                         max_bytes=2097152, max_records=100, max_scanned=1000,
-                         max_decoded_bytes=4194304):
-    """Return atomic bounded results from bytes admitted by a trusted host.
-
-    The host must bind this manifest to independent source/license admission.
-    A matching digest establishes integrity, never provenance or business rights.
-    Real caller-provided manifests are not exposed by the offline fixture runner.
-    """
+def _open_verified(asset, raw, bbox, max_bytes, max_records, max_scanned):
     asset = VerifiedRegionalParquet.model_validate(asset.model_dump())
     w, s, e, n = _bbox(bbox)
     aw, ass, ae, an = asset.region_bbox
@@ -86,14 +79,77 @@ def select_local_records(asset: VerifiedRegionalParquet, raw: bytes, *, bbox,
         file = pq.ParquetFile(pa.BufferReader(raw), pre_buffer=False)
         if not {'id', 'bbox', 'names'} <= set(file.schema_arrow.names):
             raise LocatorError('schema_incompatible')
+    except (pa.ArrowException, KeyError, TypeError, OverflowError):
+        raise LocatorError('schema_incompatible') from None
+    return asset, (w, s, e, n), file
+
+
+def _decoded_upper(group):
+    # Fail before decode for oversized columns, accounting repeated values.
+    return sum((group.column(i).num_values + 1) * (group.column(i).total_uncompressed_size + 128) + 4096
+               for i in range(group.num_columns))
+
+
+@dataclass(frozen=True)
+class _AuthorizedScan:
+    raw: bytes
+    sha256: str
+    bbox: tuple[float, float, float, float]
+    ranges: tuple[tuple[int, int], ...]
+    max_records: int
+
+
+def _authorize_experimental_scan(asset, raw, *, bbox, max_bytes, max_records, max_scanned, max_decoded_bytes):
+    """Bind the one admitted asset to exact inclusive physical row ranges."""
+    asset, bbox, file = _open_verified(asset, raw, bbox, max_bytes, max_records, max_scanned)
+    if not asset.synthetic:
+        raise LocatorError('experiment_requires_synthetic')
+    schema = file.schema_arrow
+    positions = schema.field('bbox').type
+    fields = {'xmin', 'ymin', 'xmax', 'ymax'}
+    if (schema.field('id').type != pa.string() or
+            schema.field('names').type != pa.struct([('primary', pa.string())]) or
+            not pa.types.is_struct(positions) or len(positions) != len(fields) or
+            {f.name for f in positions} != fields or any(f.type != pa.float64() for f in positions)):
+        raise LocatorError('experimental_schema')
+    # SQL constrains returned ordinals; it does not guarantee physical row-group pruning.
+    if file.metadata.num_rows > max_scanned:
+        raise LocatorError('scan_limit')
+    selected = set(groups_in_bbox(file.metadata, bbox))
+    ranges, offset, upper = [], 0, 0
+    for index in range(file.metadata.num_row_groups):
+        group = file.metadata.row_group(index)
+        end = offset + group.num_rows
+        upper += _decoded_upper(group)
+        if upper > max_decoded_bytes:
+            raise LocatorError('decode_limit')
+        if index in selected and end > offset:
+            if ranges and ranges[-1][1] == offset - 1:
+                ranges[-1] = (ranges[-1][0], end - 1)
+            else:
+                ranges.append((offset, end - 1))
+        offset = end
+    return _AuthorizedScan(raw, asset.sha256, bbox, tuple(ranges), max_records)
+
+
+def select_local_records(asset: VerifiedRegionalParquet, raw: bytes, *, bbox,
+                         max_bytes=2097152, max_records=100, max_scanned=1000,
+                         max_decoded_bytes=4194304):
+    """Return atomic bounded results from bytes admitted by a trusted host.
+
+    The host must bind this manifest to independent source/license admission.
+    A matching digest establishes integrity, never provenance or business rights.
+    Real caller-provided manifests are not exposed by the offline fixture runner.
+    """
+    asset, bbox, file = _open_verified(asset, raw, bbox, max_bytes, max_records, max_scanned)
+    w, s, e, n = bbox
+    try:
         rows, groups, scanned, decoded = [], [], 0, 0
         for index in groups_in_bbox(file.metadata, bbox):
             group = file.metadata.row_group(index)
             if scanned + group.num_rows > max_scanned:
                 raise LocatorError('scan_limit')
-            # Fail before decode for oversized columns, accounting repeated values.
-            upper = sum((group.column(i).num_values + 1) * (group.column(i).total_uncompressed_size + 128) + 4096
-                        for i in range(group.num_columns))
+            upper = _decoded_upper(group)
             if decoded + upper > max_decoded_bytes:
                 raise LocatorError('decode_limit')
             groups.append(index)

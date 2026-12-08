@@ -1144,6 +1144,28 @@
         "docs/acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/evidence/oss_p0_02/duckdb_benchmark.json"
       ]
+    },
+    {
+      "task": "OSS-P0-03",
+      "evaluated_on": "2026-12-08",
+      "project": "duckdb/duckdb",
+      "version": "2.0.1",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "status": "PARTIAL (synthetic Locator integration)",
+      "integration_authorized": false,
+      "conditions": [
+        "Use the default Arrow path. Keep the explicit synthetic experiment behind Locator's whole-file bounds.",
+        "Integrated 500000-row benefit gate was not run within the regional contract."
+      ],
+      "license_review": {
+        "status": "PARTIAL",
+        "detail": "Same wheel identity and licensing evidence as OSS-P0-02. Final deployment review pending."
+      },
+      "evidence": [
+        "docs/acceptance/oss/OSS-P0-03_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/evidence/oss_p0_03/duckdb_integration_benchmark.json"
+      ]
     }
   ]
 }
