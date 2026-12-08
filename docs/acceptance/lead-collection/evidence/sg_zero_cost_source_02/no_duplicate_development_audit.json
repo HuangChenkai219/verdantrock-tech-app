@@ -1,0 +1,56 @@
+{
+  "task_id": "SG-ZERO-COST-SOURCE-02",
+  "decision": "REUSE_AND_EXTEND_MINIMALLY",
+  "new_production_files": [],
+  "new_dependencies": [],
+  "new_providers": [],
+  "checks": [
+    {
+      "area": "CSV",
+      "reuse": [
+        "csv.DictReader",
+        "lead_collection/acra_csv.py（有界收件参考）",
+        "b2b_sources/acra/pinned_csv.py（固定 ACRA 契约）"
+      ],
+      "decision": "试验使用标准库；未来 BCA / GeBIZ 只加产品映射及现有接线"
+    },
+    {
+      "area": "BCA",
+      "reuse": [
+        "lead_collection/sg_bca.py::validate_response",
+        "lead_collection/bca_history.py::project_directory_history"
+      ],
+      "decision": "复用四字段验证与现有回读门禁；不同产品分别核权"
+    },
+    {
+      "area": "GeBIZ",
+      "reuse": [
+        "lead_collection/cross_source.py::_name_parts",
+        "enrichment/industry.py::assess_business"
+      ],
+      "decision": "名称与行业只出候选；现有地图 pair 维持原能力范围"
+    },
+    {
+      "area": "入库与复核",
+      "reuse": [
+        "RightsGrant",
+        "field_allowed",
+        "BusinessIngress",
+        "EvidenceManager",
+        "既有复核接口"
+      ],
+      "decision": "本轮仅验证拒绝及可复用性；产品复核和清理未接线"
+    },
+    {
+      "area": "部署与资源",
+      "reuse": [
+        "Country Source Router",
+        "Worker",
+        "Scheduler",
+        "UsageLedger",
+        "Windows DEV_LOCAL"
+      ],
+      "decision": "保持原执行体系；未新建注册器、队列、事实表或导出入口"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "task_id": "SG-ZERO-COST-SOURCE-02",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "baseline_head": "f48c4772ee5ae318bf26874d4641ae2d1c5352fc",
+  "environment": {
+    "platform": "Windows AMD64",
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "launcher": ".venv/Scripts/python.exe -B",
+    "input": "local synthetic fixtures and existing isolated regression"
+  },
+  "test_inputs": {
+    "tests/test_sg_zero_cost_source_02.py": "d32af9f8657819b0b895ac9cc66c9147c89e320cf8a4ce91e1913d2ecb22df3b",
+    "tests/fixtures/sg_zero_cost_source_02/bca_synthetic.csv": "ca84c18cce79ccce8ce12fbd2df6a661085c593dd601f61c333e3e906eb5a357",
+    "tests/fixtures/sg_zero_cost_source_02/gebiz_synthetic.csv": "2257fb9d15f2682598470aee928dcde22f9c3a3c5903a92b522cce7422be5c9b"
+  },
+  "regression_first_attempt": {
+    "tests": 127,
+    "errors": 6,
+    "failures": 37,
+    "skipped": 0,
+    "passed": 84,
+    "seconds": 79.767,
+    "audit_denials": {
+      "sqlite3.connect_outside_scratch": 43
+    },
+    "pytest_exit": 1,
+    "targets": [
+      "tests/test_sg_bca.py",
+      "tests/test_sg_bca_worker.py",
+      "tests/test_sg_bca_native_review.py",
+      "tests/test_acra_identity_query.py",
+      "tests/test_oss_01_3_entity_matching.py",
+      "tests/test_d6_providers.py",
+      "tests/test_d10_osm.py",
+      "tests/test_d7_ingress.py::test_distinct_lawyers_shared_address_and_same_entity_multiple_places",
+      "tests/test_d19_csv.py::test_parser_invalid_and_conflicts",
+      "tests/test_d19_csv.py::test_review_seal_revoke_and_original_receipt",
+      "tests/test_d9_cross_source.py",
+      "tests/test_oss_01_5_5_fusion.py",
+      "tests/test_fusion_relationships.py::test_native_relationship_receipts_and_reference_only_journal",
+      "tests/test_formal_leads.py::test_conflicting_identity_unapproved_dataset_and_owner_mismatch_are_rejected",
+      "tests/test_formal_leads.py::test_revocation_expiry_and_material_change_remove_destination_access",
+      "tests/test_fusion_website_projection.py::test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity",
+      "tests/test_fusion_website_projection.py::test_revocation_and_short_field_retention_hide_previous_claims"
+    ],
+    "audit_owned_d19_temp_dirs": null,
+    "pytest_arguments": [
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      ".pytest-tmp/sg-zero-cost-source-02/regression-tmp",
+      "--junitxml",
+      ".pytest-tmp/sg-zero-cost-source-02/regression.xml",
+      "tests/test_sg_bca.py",
+      "tests/test_sg_bca_worker.py",
+      "tests/test_sg_bca_native_review.py",
+      "tests/test_acra_identity_query.py",
+      "tests/test_oss_01_3_entity_matching.py",
+      "tests/test_d6_providers.py",
+      "tests/test_d10_osm.py",
+      "tests/test_d7_ingress.py::test_distinct_lawyers_shared_address_and_same_entity_multiple_places",
+      "tests/test_d19_csv.py::test_parser_invalid_and_conflicts",
+      "tests/test_d19_csv.py::test_review_seal_revoke_and_original_receipt",
+      "tests/test_d9_cross_source.py",
+      "tests/test_oss_01_5_5_fusion.py",
+      "tests/test_fusion_relationships.py::test_native_relationship_receipts_and_reference_only_journal",
+      "tests/test_formal_leads.py::test_conflicting_identity_unapproved_dataset_and_owner_mismatch_are_rejected",
+      "tests/test_formal_leads.py::test_revocation_expiry_and_material_change_remove_destination_access",
+      "tests/test_fusion_website_projection.py::test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity",
+      "tests/test_fusion_website_projection.py::test_revocation_and_short_field_retention_hide_previous_claims"
+    ]
+  },
+  "first_attempt_cause": "Audit hook did not decode local Windows SQLite file URIs or allow the old D19 test owned temporary seen.sqlite3. The same regression scope was independently rerun after correcting the hook.",
+  "fixture_tests": {
+    "tests": 16,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 16,
+    "seconds": 6.698,
+    "audit_denials": {},
+    "pytest_exit": 0,
+    "targets": [
+      "tests/test_sg_zero_cost_source_02.py"
+    ],
+    "audit_owned_d19_temp_dirs": null,
+    "pytest_arguments": [
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      ".pytest-tmp/sg-zero-cost-source-02/new-tmp",
+      "--junitxml",
+      ".pytest-tmp/sg-zero-cost-source-02/new.xml",
+      "tests/test_sg_zero_cost_source_02.py"
+    ]
+  },
+  "regression_retest": {
+    "tests": 127,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 127,
+    "seconds": 113.268,
+    "audit_denials": {},
+    "pytest_exit": 0,
+    "targets": [
+      "tests/test_sg_bca.py",
+      "tests/test_sg_bca_worker.py",
+      "tests/test_sg_bca_native_review.py",
+      "tests/test_acra_identity_query.py",
+      "tests/test_oss_01_3_entity_matching.py",
+      "tests/test_d6_providers.py",
+      "tests/test_d10_osm.py",
+      "tests/test_d7_ingress.py::test_distinct_lawyers_shared_address_and_same_entity_multiple_places",
+      "tests/test_d19_csv.py::test_parser_invalid_and_conflicts",
+      "tests/test_d19_csv.py::test_review_seal_revoke_and_original_receipt",
+      "tests/test_d9_cross_source.py",
+      "tests/test_oss_01_5_5_fusion.py",
+      "tests/test_fusion_relationships.py::test_native_relationship_receipts_and_reference_only_journal",
+      "tests/test_formal_leads.py::test_conflicting_identity_unapproved_dataset_and_owner_mismatch_are_rejected",
+      "tests/test_formal_leads.py::test_revocation_expiry_and_material_change_remove_destination_access",
+      "tests/test_fusion_website_projection.py::test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity",
+      "tests/test_fusion_website_projection.py::test_revocation_and_short_field_retention_hide_previous_claims"
+    ],
+    "audit_owned_d19_temp_dirs": 9,
+    "pytest_arguments": [
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      ".pytest-tmp/sg-zero-cost-source-02/regression-tmp",
+      "--junitxml",
+      ".pytest-tmp/sg-zero-cost-source-02/regression.xml",
+      "tests/test_sg_bca.py",
+      "tests/test_sg_bca_worker.py",
+      "tests/test_sg_bca_native_review.py",
+      "tests/test_acra_identity_query.py",
+      "tests/test_oss_01_3_entity_matching.py",
+      "tests/test_d6_providers.py",
+      "tests/test_d10_osm.py",
+      "tests/test_d7_ingress.py::test_distinct_lawyers_shared_address_and_same_entity_multiple_places",
+      "tests/test_d19_csv.py::test_parser_invalid_and_conflicts",
+      "tests/test_d19_csv.py::test_review_seal_revoke_and_original_receipt",
+      "tests/test_d9_cross_source.py",
+      "tests/test_oss_01_5_5_fusion.py",
+      "tests/test_fusion_relationships.py::test_native_relationship_receipts_and_reference_only_journal",
+      "tests/test_formal_leads.py::test_conflicting_identity_unapproved_dataset_and_owner_mismatch_are_rejected",
+      "tests/test_formal_leads.py::test_revocation_expiry_and_material_change_remove_destination_access",
+      "tests/test_fusion_website_projection.py::test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity",
+      "tests/test_fusion_website_projection.py::test_revocation_and_short_field_retention_hide_previous_claims"
+    ]
+  },
+  "guard": {
+    "network": "Python socket audit hook denies connect, sendto and DNS resolution events",
+    "sqlite": "Audit hook permits in-memory DB, dedicated scratch paths and only a D19 seen.sqlite3 in a test-created directory; parses local Windows file URIs",
+    "retest_runner_sha256": "eba63a6ddd468f45bd5232a5e8d26c8177c16e2894a2f981d74563b2c78a9152"
+  },
+  "test_groups": {
+    "A": "PASS",
+    "B": "PASS_SYNTHETIC",
+    "C": "PASS_SYNTHETIC; NOT RUN product review queue",
+    "D": "PASS_EXISTING_AND_FIXTURE; NOT RUN live linkage",
+    "E": "PASS_EXISTING_CONTROLS; NOT RUN new product retention and revocation"
+  },
+  "real_source_access": "NOT RUN",
+  "product_activation": "NOT RUN",
+  "representative_real_lead_quality": "NOT RUN",
+  "protection_check": {
+    "tracked_and_database_paths_hash_matched": 2299,
+    "production_databases": {
+      "data/acra_tasks.sqlite3": {
+        "size": 376832,
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+        "equal": true
+      },
+      "data/leads.sqlite3": {
+        "size": 679936,
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+        "equal": true
+      },
+      "data/osm_leads.sqlite3": {
+        "size": 65536,
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+        "equal": true
+      }
+    },
+    "preexisting_untracked_paths_preserved": 468,
+    "unchanged_feature_records_except_task_requirements": 166
+  },
+  "evidence_check": {
+    "csv_rows": {
+      "existing_source_capability_matrix.csv": 14,
+      "existing_module_reuse_matrix.csv": 16,
+      "source_product_rights_scope.csv": 14
+    },
+    "task_evidence_files": 7
+  },
+  "archive_and_coverage": {
+    "canonical_path": "PASS",
+    "archive_location": "PASS",
+    "task_documents": "PASS",
+    "feature_coverage_pytest_render": "21 passed",
+    "feature_coverage_pytest_check": "21 passed",
+    "feature_coverage_render_exit": 0,
+    "feature_coverage_check_exit": 0,
+    "bookkeeping": {
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 166,
+      "controls": 2035,
+      "api_operations": 247,
+      "source_files": 817,
+      "requirement_documents": 449,
+      "errors": []
+    }
+  }
+}

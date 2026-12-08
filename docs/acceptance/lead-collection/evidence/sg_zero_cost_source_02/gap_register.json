@@ -1,0 +1,56 @@
+{
+  "task_id": "SG-ZERO-COST-SOURCE-02",
+  "gaps": [
+    {
+      "id": "G01",
+      "source": "BCA 静态 CSV",
+      "current": "IMPLEMENTED_PARTIAL",
+      "existing": "四列验证、精确 UEN、历史证据投影",
+      "missing": "静态产品权利、固定文件清单和审阅接线",
+      "test": "PASS（固定合成四列映射）；NOT RUN（真实下载及接线）",
+      "next": "只实施有界输入映射与现有证据通道接线"
+    },
+    {
+      "id": "G02",
+      "source": "MOF GeBIZ",
+      "current": "RESEARCH_ONLY",
+      "existing": "CSV 解析、现有名称归一化和行业候选",
+      "missing": "七列正式映射、输出具名来源版本和文件权利",
+      "test": "PASS（合成七列）；NOT RUN（真实格式）",
+      "next": "完成文件产品授权后，复用现有基础设施"
+    },
+    {
+      "id": "G03",
+      "source": "MOF GeBIZ",
+      "current": "RESEARCH_ONLY",
+      "existing": "现有人工确认、隔离证据、去向审查",
+      "missing": "GeBIZ 专用来源处理、人工复核结果接线、真实来源活动证明",
+      "test": "PASS（候选及门禁）；NOT RUN（GeBIZ 队列）",
+      "next": "借用现有复核动作，独立身份锚点后才允许关联"
+    },
+    {
+      "id": "G04",
+      "source": "BCA 静态、GeBIZ",
+      "current": "RIGHTS_BLOCKED",
+      "missing": "产品级字段、原文留存、过期、撤回和清理回执",
+      "test": "PASS（通用与现有来源回归）；NOT RUN（两新产品生命周期）",
+      "next": "分别记录产品权利、期限及撤回/清理验证"
+    },
+    {
+      "id": "G05",
+      "source": "GLEIF、SAC/签发机构、SCI、BCA 实时目录",
+      "current": "RESEARCH_ONLY",
+      "missing": "后续范围、适用字段、操作权限；SAC/SCI 样本及场所证据",
+      "test": "NOT RUN",
+      "next": "维持现有状态，单独复核"
+    },
+    {
+      "id": "G06",
+      "source": "ACRA / OSM / Overture",
+      "current": "REUSE",
+      "missing": "尚无本轮授权证明可新增来源访问",
+      "test": "NOT RUN（真实采集）",
+      "next": "保留已有路径与历史权利范围"
+    }
+  ]
+}
