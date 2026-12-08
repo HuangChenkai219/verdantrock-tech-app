@@ -1,0 +1,98 @@
+{
+  "version": "design.v1",
+  "implementation_status": "NOT RUN",
+  "scope": "SG only, physical RMC production evidence. Existing authorized ACRA dataset first; cross-source and destination rights must be explicit.",
+  "entity_chain": [
+    "issuer_accreditation_scope",
+    "certificate_version",
+    "certificate_plant_scope",
+    "site",
+    "time_bounded_operating_entity",
+    "acra_legal_entity",
+    "master_data_candidate"
+  ],
+  "keys": {
+    "certificate": [
+      "issuer_legal_id",
+      "certificate_number_raw",
+      "revision_or_file_version"
+    ],
+    "scope": [
+      "certificate_key",
+      "stable_issuer_plant_id_or_reviewed_site_key",
+      "scope_version"
+    ],
+    "registry": [
+      "SG",
+      "singapore_uen",
+      "uen",
+      "validated_uen"
+    ],
+    "operation": [
+      "site_key",
+      "operator_legal_entity_id",
+      "valid_from",
+      "confirmed_at"
+    ]
+  },
+  "retain_only_if_licensed": [
+    "original fields or approved hash/reference (separate from original retention)",
+    "raw and normalized identifier/roles",
+    "issuer and accreditation scope/version",
+    "source date and observed timestamp",
+    "method and matching ruleset",
+    "source rights revision and authorized destination",
+    "evidence group and reference hashes",
+    "conflicts and alternatives",
+    "manual reviewer, resolution and audit"
+  ],
+  "rules": [
+    {
+      "id": "M0",
+      "condition": "Known permission for both sources and exact association purpose; valid revisions and auditor authority",
+      "action": "Proceed to candidate evaluation",
+      "otherwise": "BLOCKED; no join, move, storage or export"
+    },
+    {
+      "id": "M1",
+      "condition": "Official cert or authorized issuer attestation gives UEN explicitly for holder or operator; string valid and unique under SG/UEN and exact existing authorized ACRA match; role/dispute separately supported",
+      "action": "Highest priority reviewed candidate; attach evidence, confirm identity separately from current operation; no formal auto merge"
+    },
+    {
+      "id": "M2",
+      "condition": "Only legal producer name, exact normalized ACRA name and independently corroborated operator/role at same plant and time",
+      "action": "Manual review; independent legal identifier evidence, authoritative alias, permit or operator attestation required. Name normalization preserves raw suffixes, role and spelling"
+    },
+    {
+      "id": "M3",
+      "condition": "Names differ (brand, former name, subsidiary, spelling, suffix, vendor billing), UEN conflict or ambiguous",
+      "action": "CONFLICT/PENDING_REVIEW; obtain authority for effective aliases and provenance; never merge by fuzzy score or address; unresolved role or UEN is UNKNOWN"
+    },
+    {
+      "id": "M4",
+      "condition": "Address/coordinates, project/mixer labels or only map evidence",
+      "action": "Candidate generation only. Normalize lot, postal code, unit and site scope, preserve raw strings. Same address with different equipment or multiple operators is retained as a one-to-many hypothesis"
+    },
+    {
+      "id": "M5",
+      "condition": "One issuer certificate covers multiple plants, one company has several plants, or overlaps with another version",
+      "action": "Keep separate plant and certificate-plant observations with effective windows. Merge revisions as history only after stable same identity evidence; do not collapse distinct sites or operators"
+    },
+    {
+      "id": "M6",
+      "condition": "Holder, site owner, actual operator, group or contractor are distinct",
+      "action": "Model each role and effective date; a holder UEN may confirm holder only. If operator not independently established leave UNKNOWN"
+    },
+    {
+      "id": "M7",
+      "condition": "Stale PDF, conditional scope, missing or revoked status, duplicate upstream or closed site",
+      "action": "Keep certificate, scope, accreditation and operation statuses independent. Do not derive valid/operating from these, keep review-only; conflicting or revoked evidence cannot pass"
+    },
+    {
+      "id": "M8",
+      "condition": "All verified and licensed by purpose",
+      "action": "Produce isolated evidence linkage for this trial only. Formal lead, master-data write and CRM decisions remain explicit future Owner/RBAC actions"
+    }
+  ],
+  "confidence": "Exact identifier, corroborated role, advisory and conflict are traceable methods, not numeric probabilities. Distinguish UNKNOWN, CONFLICT, and NOT_EVALUATED (rights)."
+}

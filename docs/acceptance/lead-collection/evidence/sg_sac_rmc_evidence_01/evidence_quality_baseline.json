@@ -1,0 +1,140 @@
+{
+  "verdict": "PARTIAL",
+  "evidence_role": "Independent issuer certification can substantiate dated plant and product scope where permitted; operational control and legal identity require corroboration.",
+  "live_site_admission": "BLOCKED",
+  "live_verification": "NOT RUN",
+  "source_requests": {
+    "product_queries": 0,
+    "acra": 0,
+    "bca": 0,
+    "osm": 0,
+    "overture": 0,
+    "google": 0,
+    "emails": 0
+  },
+  "retained_site_rows": 0,
+  "retained_certificate_files": 0,
+  "observations": {
+    "issuer_directory_schemas_reviewed": 2,
+    "issued_documents_structure_reviewed": 2,
+    "current_singapore_full_certificate": "SAMPLE_NOT_FOUND",
+    "instances_independently_checked": 0,
+    "licensed_comparable_samples": "NOT RUN",
+    "national_site_population": "UNKNOWN",
+    "eligible_population_size": null,
+    "authoritative_live_current_state": "UNKNOWN"
+  },
+  "metrics": [
+    {
+      "id": "authenticity",
+      "definition": "有有效匹配认可范围和签发方按时点确认的证书数 / 进入核验证书数",
+      "limitations": "发证机构/地域/标准/签发和当前状态各自核对；UNKNOWN 分报",
+      "source_ids": [
+        "CAST_PD",
+        "GIC_PD",
+        "AIC_PD",
+        "CT05",
+        "SACINET"
+      ],
+      "numerator": null,
+      "denominator": null,
+      "status": "NOT RUN"
+    },
+    {
+      "id": "plant_proof",
+      "definition": "有明确厂址和项目范围及获准独立生产证明的站点数 / 已审唯一站点数",
+      "limitations": "证书对应生产设施，条件、移动、停产、境外或站内多机不自动合并",
+      "source_ids": [
+        "CT05",
+        "CT06",
+        "CAST_DIR",
+        "SOC_DIR"
+      ],
+      "numerator": null,
+      "denominator": null,
+      "status": "NOT RUN"
+    },
+    {
+      "id": "identity",
+      "definition": "可审阅确认的有效运营法人和 UEN / 有权完成运营身份审核的站点；另列所有入组 UNKNOWN",
+      "limitations": "厂址与法人地址、证书持有人与运营主体分开，交叉验证需双方权利",
+      "source_ids": [
+        "ACRA_ID",
+        "CT05",
+        "CT06"
+      ],
+      "numerator": null,
+      "denominator": null,
+      "status": "NOT RUN"
+    },
+    {
+      "id": "freshness",
+      "definition": "有当期签发方确认及独立运营核验的站点数 / 已审站点数；签发/到期/最后核验/刷新滞后分开",
+      "limitations": "无每站更新率或总体刷新承诺；报告 status effective 和 source snapshot",
+      "source_ids": [
+        "CT05",
+        "CT06",
+        "CAST_DIR",
+        "SOC_DIR",
+        "SOC_PROCESS"
+      ],
+      "numerator": null,
+      "denominator": null,
+      "status": "NOT RUN"
+    },
+    {
+      "id": "rights",
+      "definition": "满足本机用途、字段、关联、留存和清除的证据数 / 拟入样数；CRM、导出独立",
+      "limitations": "全量未知或禁止按原因报告；无单证测试结果",
+      "source_ids": [
+        "CAST_TERMS",
+        "SAC_TERMS"
+      ],
+      "numerator": null,
+      "denominator": null,
+      "status": "NOT RUN"
+    },
+    {
+      "id": "independence",
+      "definition": "已通过不同原始发布/查验链的证据关系数 / 已审关系",
+      "limitations": "PDF 重刊、OSM 上游进入 Overture、行业登记引用原证均同组，冲突单列",
+      "source_ids": [
+        "CT05",
+        "SAC_SCHEME",
+        "BCA_REG"
+      ],
+      "numerator": null,
+      "denominator": null,
+      "status": "NOT RUN"
+    }
+  ],
+  "coverage": "无独立完整、同时间同范围且有权使用的真实站点总体，不计算准确率或全国覆盖、召回。认可是机构计数；证书、产站和法律实体及合格线索各计一次各自粒度。",
+  "documentation_validation": {
+    "archive": "PASS",
+    "task_document_locations": "PASS",
+    "coverage": {
+      "render": {
+        "passed": 21,
+        "coverage_bookkeeping": "PASS"
+      },
+      "check": {
+        "passed": 21,
+        "coverage_bookkeeping": "PASS"
+      }
+    },
+    "counts": {
+      "features": 166,
+      "controls": 2035,
+      "api_operations": 247,
+      "source_files": 817,
+      "requirement_documents": 446
+    },
+    "integrity": {
+      "protected_hashes_equal": 308,
+      "preexisting_untracked_preserved": 468,
+      "features_compared": 166,
+      "only_requirement_references_added": 7,
+      "final_report_internal_links": 22
+    }
+  }
+}

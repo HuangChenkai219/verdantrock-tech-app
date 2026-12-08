@@ -1,0 +1,57 @@
+{
+  "status": "BLOCKED",
+  "execution": "NOT RUN",
+  "proposed_provider_id": "SG_RMC_CERTIFICATION",
+  "allowance_granted": false,
+  "preferred_issuer": "CAST (direct licensed delivery only, no directory download for commercial use)",
+  "alternate": "Guardian Independent Certification after proof of fit and signed rights; then approved producer project/site operating evidence and BCA plot/registration corroboration.",
+  "scope": {
+    "country": "SG",
+    "industry": "ready-mixed concrete physical batching plants",
+    "geography": "all qualifying SG sites in frozen issuer extract only; not national population",
+    "max_unique_sites": 20,
+    "max_source_files": 1,
+    "max_issuer_count": 1,
+    "max_product_api_calls": 0,
+    "max_network_company_lookup_calls": 0,
+    "company_uploads": 0,
+    "commercial_contacting": 0,
+    "auto_append_crm": 0,
+    "proposed_max_retention_days": 14,
+    "permitted_actual_duration": "min of 14 days, rights agreement, Owner approval and local rules; no current duration authorized",
+    "budget": "proposed plan authorizes zero spend now; free status or quoted terms confirmed, if paid use separate Owner-approved hard cap before execution"
+  },
+  "gates": [
+    "Obtain normal written issuer permission for one official dated, integrity-checkable extract with up to 20 SG RMC sites; minimum fields, delivery to China local, internal benchmarking, two approved reviewers, association with authorized existing ACRA, agreed expiry and cleanup. Rights assessed and then Owner grant independently approved. Exclude full recipes, scan signatures and personal contact fields.",
+    "Confirm a current SAC scope revision, geography, programme and any suspension; independently confirm each certificate's dated status and record closure/operating period. Where a manual query is separately approved, define exact query identifiers, purpose and limits. Baseline plan uses issuer file metadata and authorized local evidence only.",
+    "Pin permitted file type (prefer flat CSV on one delivery), version, issuer, origin receipt/signature or verified SHA256, approved field list and byte cap before opening, row cap, duplicate handling, status vocab, certificate and site date boundaries; schema, sizes, bad country/excess rows/unknown purpose/expiry deny closed. No extra files or product queries to fill gaps.",
+    "Select from issuer-approved population with documented scope/time and sample methodology; keep exceptions, negative/ambiguous cases, avoid choosing only clean rows. Independent two-person blinded review as practical, third reviewer resolves disputes, record counts of null/unknown as well as positive. UEN references come only from purpose-permitted local ACRA and verified operator facts.",
+    "Compare current ACRA-only identity + licensed historical map/BCA with B issuer plant-scope evidence at same window. Archive only permitted aggregates and references. Recover per-source without rewriting business data; delete expiry-limited raw, projections, associations, reviewer copies and exports if applicable, preserve minimal allowed non-reversible audit receipts. End without formal leads/CRM."
+  ],
+  "required_fields": [
+    "issuer legal ID and accreditation schedule revision",
+    "document/certificate ID and version",
+    "producer legal name and explicit role",
+    "plant label/ID and physical address/country",
+    "RMC scope and certificate type",
+    "issued and expiry dates",
+    "current status, as-of and observation date",
+    "issuer-backed operator evidence reference; operator/UEN if provided and separately licensed"
+  ],
+  "gate_outcomes": {
+    "pass": "Only site-reference rows with independent issuer status, in-scope site and product evidence, confirmed operator and permitted exact UEN link (or approved adjudicated equivalent evidence), no unresolved conflicts. Any rights failure blocks batch. Report accepted/checked counts; no representativeness claim.",
+    "partial": "Lawful observations lack current operating fact or UEN; preserve UNKNOWN and report separately. Conditional certificates remain a distinct tier.",
+    "rollback": "No formal write or CRM. Withdraw/freeze the evidence, revoke access and clear licensed-expiry copies. Continue with existing approved ACRA/OSM/Overture/BCA only."
+  },
+  "licence_questions": [
+    "download/direct delivery",
+    "local analysis/storage/expiry",
+    "internal commercial lead verification",
+    "employee roles and audit",
+    "ACRA linking, derivative evidence",
+    "master/CRM/export explicitly out of this pilot",
+    "SG to CN delivery",
+    "updates, renewal and cleanup terms including deletion on end"
+  ],
+  "future_adapter": "File or paper-supported manual attestation first; no API assumption. Default research/disabled. New exact types and gates require a distinct implementation task."
+}
