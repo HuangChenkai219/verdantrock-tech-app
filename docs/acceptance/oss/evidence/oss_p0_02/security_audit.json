@@ -1,0 +1,1041 @@
+{
+  "task": "OSS-P0-02",
+  "date_cn": "2026-12-08",
+  "osv_pypi": {
+    "source": "https://api.osv.dev/v1/querybatch",
+    "count": 16,
+    "results": [
+      {
+        "name": "certifi",
+        "version": "2026.11.20",
+        "wheel": "certifi-2026.11.20-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "charset-normalizer",
+        "version": "3.5.3",
+        "wheel": "charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl",
+        "ids": []
+      },
+      {
+        "name": "courlan",
+        "version": "1.5.0",
+        "wheel": "courlan-1.5.0-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "dateparser",
+        "version": "1.5.1",
+        "wheel": "dateparser-1.5.1-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "duckdb",
+        "version": "1.5.6",
+        "wheel": "duckdb-1.5.6-cp314-cp314-win_amd64.whl",
+        "ids": []
+      },
+      {
+        "name": "duckdb",
+        "version": "2.0.1",
+        "wheel": "duckdb-2.0.1-cp312-abi3-win_amd64.whl",
+        "ids": []
+      },
+      {
+        "name": "htmldate",
+        "version": "1.11.0",
+        "wheel": "htmldate-1.11.0-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "lxml",
+        "version": "6.2.1",
+        "wheel": "lxml-6.2.1-cp314-cp314-win_amd64.whl",
+        "ids": []
+      },
+      {
+        "name": "pyarrow",
+        "version": "23.0.1",
+        "wheel": "pyarrow-23.0.1-cp314-cp314-win_amd64.whl",
+        "ids": []
+      },
+      {
+        "name": "python-dateutil",
+        "version": "4.0.0",
+        "wheel": "python_dateutil-4.0.0-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "pytz",
+        "version": "2026.6",
+        "wheel": "pytz-2026.6-py2.py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "regex",
+        "version": "2026.12.6",
+        "wheel": "regex-2026.12.6-cp314-cp314-win_amd64.whl",
+        "ids": []
+      },
+      {
+        "name": "trafilatura",
+        "version": "2.4.0",
+        "wheel": "trafilatura-2.4.0-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "tzdata",
+        "version": "2026.6",
+        "wheel": "tzdata-2026.6-py2.py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "tzlocal",
+        "version": "5.4.5",
+        "wheel": "tzlocal-5.4.5-py3-none-any.whl",
+        "ids": []
+      },
+      {
+        "name": "urllib3",
+        "version": "2.8.0",
+        "wheel": "urllib3-2.8.0-py3-none-any.whl",
+        "ids": []
+      }
+    ],
+    "advisories": {}
+  },
+  "osv_native": [
+    {
+      "name": "libxml2",
+      "version": "2.11.9",
+      "ecosystem": "OSS-Fuzz",
+      "ids": [
+        "OSV-2021-777"
+      ]
+    },
+    {
+      "name": "libxslt",
+      "version": "1.1.45",
+      "ecosystem": "OSS-Fuzz",
+      "ids": []
+    }
+  ],
+  "osv_native_details": [
+    {
+      "id": "OSV-2021-777",
+      "summary": "Heap-use-after-free in xmlAddNextSibling",
+      "published": "2021-05-20T00:00:30.166614Z",
+      "modified": "2026-10-19T14:29:28.053903Z",
+      "affected": [
+        {
+          "package": {
+            "name": "libxml2",
+            "ecosystem": "OSS-Fuzz",
+            "purl": "pkg:generic/libxml2"
+          },
+          "ranges": [
+            {
+              "type": "GIT",
+              "repo": "https://gitlab.gnome.org/GNOME/libxml2.git",
+              "events": [
+                {
+                  "introduced": "6c128fd58a0e4641c23a345d413672494622db1b"
+                }
+              ]
+            }
+          ],
+          "versions": [
+            "CVE-2021-3541",
+            "v2.9.11",
+            "v2.9.12",
+            "v2.9.13",
+            "v2.9.14",
+            "v2.10.0",
+            "v2.10.1",
+            "v2.10.2",
+            "v2.10.3",
+            "v2.10.4",
+            "v2.11.0",
+            "v2.11.1",
+            "v2.11.2",
+            "v2.11.3",
+            "v2.11.4",
+            "v2.11.5",
+            "v2.11.6",
+            "v2.12.0",
+            "v2.12.1",
+            "v2.12.2",
+            "v2.12.3",
+            "v2.12.4",
+            "v2.12.5",
+            "v2.11.7",
+            "v2.12.6",
+            "v2.11.8",
+            "v2.12.7",
+            "v2.12.8",
+            "v2.13.0",
+            "v2.13.1",
+            "v2.13.2",
+            "v2.13.3",
+            "v2.11.9",
+            "v2.12.9",
+            "v2.13.4",
+            "v2.13.5",
+            "v2.13.6",
+            "v2.12.10",
+            "v2.13.7",
+            "v2.14.0",
+            "v2.14.1",
+            "v2.13.8",
+            "v2.14.2",
+            "v2.14.3",
+            "v2.14.4",
+            "v2.14.5",
+            "v2.13.9",
+            "v2.14.6",
+            "v2.15.0",
+            "v2.15.1",
+            "v2.15.2",
+            "v2.15.3",
+            "v2.15.4"
+          ],
+          "ecosystem_specific": {
+            "severity": "HIGH"
+          },
+          "database_specific": {
+            "source": "https://github.com/google/oss-fuzz-vulns/blob/main/vulns/libxml2/OSV-2021-777.yaml"
+          }
+        }
+      ]
+    }
+  ],
+  "native_windows_pe_imports": [
+    {
+      "package": "duckdb",
+      "version": "2.0.1",
+      "path": "_duckdb.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python3.dll",
+        "WS2_32.dll",
+        "RstrtMgr.DLL",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow.dll",
+      "machine": "0x8664",
+      "imports": [
+        "ADVAPI32.dll",
+        "IPHLPAPI.DLL",
+        "USERENV.dll",
+        "VERSION.dll",
+        "WININET.dll",
+        "WINHTTP.dll",
+        "Secur32.dll",
+        "ncrypt.dll",
+        "KERNEL32.dll",
+        "CRYPT32.dll",
+        "SHELL32.dll",
+        "ole32.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "dbghelp.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "WS2_32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_acero.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_compute.dll",
+        "arrow.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_compute.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow.dll",
+        "KERNEL32.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "dbghelp.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_dataset.dll",
+      "machine": "0x8664",
+      "imports": [
+        "parquet.dll",
+        "arrow_acero.dll",
+        "arrow_compute.dll",
+        "arrow.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_flight.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow.dll",
+        "ADVAPI32.dll",
+        "IPHLPAPI.DLL",
+        "WSOCK32.dll",
+        "CRYPT32.dll",
+        "KERNEL32.dll",
+        "USER32.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "bcrypt.dll",
+        "dbghelp.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "WS2_32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_python.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_compute.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "KERNEL32.dll",
+        "api-ms-win-crt-math-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_python_flight.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow_flight.dll",
+        "python314.dll",
+        "arrow.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_python_parquet_encryption.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "parquet.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/arrow_substrait.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_dataset.dll",
+        "arrow_acero.dll",
+        "arrow.dll",
+        "KERNEL32.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "dbghelp.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/lib.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/parquet.dll",
+      "machine": "0x8664",
+      "imports": [
+        "arrow.dll",
+        "CRYPT32.dll",
+        "WS2_32.dll",
+        "KERNEL32.dll",
+        "USER32.dll",
+        "ADVAPI32.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_acero.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow_acero.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_compute.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow_compute.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_csv.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_dataset.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow_dataset.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_dataset_orc.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_dataset.dll",
+        "python314.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_dataset_parquet.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow_dataset.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_dataset_parquet_encryption.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_dataset.dll",
+        "parquet.dll",
+        "python314.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_feather.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_flight.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python_flight.dll",
+        "arrow_python.dll",
+        "python314.dll",
+        "arrow_flight.dll",
+        "arrow.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_fs.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_gcsfs.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_hdfs.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_json.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_orc.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_parquet.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "parquet.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_parquet_encryption.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python_parquet_encryption.dll",
+        "arrow_python.dll",
+        "parquet.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_pyarrow_cpp_tests.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_s3fs.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow/_substrait.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "arrow_python.dll",
+        "arrow_substrait.dll",
+        "arrow_acero.dll",
+        "arrow.dll",
+        "python314.dll",
+        "msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+        "VCRUNTIME140_1.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "pyarrow",
+      "version": "23.0.1",
+      "path": "pyarrow.libs/msvcp140-2a7008da6f9aae43c7a434835dcaf31e.dll",
+      "machine": "0x8664",
+      "imports": [
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "duckdb",
+      "version": "1.5.6",
+      "path": "_duckdb.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "WS2_32.dll",
+        "RstrtMgr.DLL",
+        "KERNEL32.dll"
+      ]
+    },
+    {
+      "package": "charset-normalizer",
+      "version": "3.5.3",
+      "path": "charset_normalizer/cd.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "charset-normalizer",
+      "version": "3.5.3",
+      "path": "charset_normalizer/md.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/_elementpath.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/builder.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/etree.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "WS2_32.dll",
+        "python314.dll",
+        "ADVAPI32.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/objectify.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "WS2_32.dll",
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/sax.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/html/_difflib.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "lxml",
+      "version": "6.2.1",
+      "path": "lxml/html/diff.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "package": "regex",
+      "version": "2026.12.6",
+      "path": "regex/_regex.cp314-win_amd64.pyd",
+      "machine": "0x8664",
+      "imports": [
+        "python314.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    }
+  ],
+  "native_process_modules": {
+    "lxml": {
+      "version": "6.2.1",
+      "libxml2": "2.11.9",
+      "libxslt": "1.1.45"
+    }
+  },
+  "blocking_findings": [
+    {
+      "component": "Trafilatura 2.4.0 runtime",
+      "library": "libxml2",
+      "version": "2.11.9",
+      "severity": "HIGH",
+      "advisory_id": "OSV-2021-777",
+      "patch_verification": "UNVERIFIED",
+      "disposition": "BLOCK INTEGRATION"
+    }
+  ],
+  "comparator_findings": [
+    {
+      "component": "PyArrow 23.0.1",
+      "id": "CVE-2026-92287",
+      "basis": "../../OSS-01.2-R2_SECURITY_SUPPLY_CHAIN_REPORT.md",
+      "disposition": "Historical risk not cleared by empty OSV query. Only unencrypted synthetic input used."
+    }
+  ],
+  "deck": {
+    "trafilatura": "BLOCKED",
+    "duckdb": "PASS within isolation scope"
+  },
+  "duckdb_actual_sql_configuration": {
+    "version": "2.0.1",
+    "settings": {
+      "autoload_known_extensions": false,
+      "autoinstall_known_extensions": false,
+      "enable_external_access": false,
+      "lock_configuration": true,
+      "allow_unsigned_extensions": false,
+      "extension_directory": "empty-extensions",
+      "threads": 1,
+      "memory_limit": "122.0 MiB",
+      "max_temp_directory_size": "0 bytes"
+    },
+    "unlock_denied": "InvalidInputException",
+    "nonallowlisted_local_csv_denied": true,
+    "allowed_parquet_rows": 100000,
+    "extension_directory_empty": true,
+    "forbidden_extensions_absent_at_connection_setup": true,
+    "extension_repository_introspection_denied": true,
+    "python_audit_events": [],
+    "diagnostic_attempts": [
+      "Initial all-names assertion against duckdb_settings() failed; corrected to current_setting().",
+      "Initial extension inventory after locking was denied; recorded as a negative test. The inherited guard checks loaded extensions before applying the configuration lock."
+    ]
+  },
+  "limits": [
+    "OSV coverage and package identifiers are incomplete.",
+    "No full native static SBOM or patch reachability claim.",
+    "PE import audit is not equivalent to a full static SBOM.",
+    "Python audit plus DuckDB file/config denial; no OS packet capture."
+  ]
+}

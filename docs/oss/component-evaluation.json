@@ -1099,5 +1099,51 @@
       "upstream_latest_version": "NOT REFRESHED in this planning task; see labelled historical snapshot",
       "new_runtime_tests": "NOT RUN"
     }
+  ],
+  "followup_evaluations": [
+    {
+      "task": "OSS-P0-02",
+      "evaluated_on": "2026-12-08",
+      "project": "adbar/trafilatura",
+      "version": "2.4.0",
+      "technical_grade": "B",
+      "adoption_grade": "C",
+      "status": "BLOCKED",
+      "integration_authorized": false,
+      "conditions": [
+        "Synthetic body quality thresholds passed; real business score NOT RUN.",
+        "The loaded libxml2 2.11.9 matches OSV-2021-777 HIGH; get verified patch or applicability evidence before integration."
+      ],
+      "license_review": {
+        "status": "PARTIAL",
+        "detail": "Actual Apache-2.0 wheel and transitive license files checked; deployment and native closure follow-up pending."
+      },
+      "evidence": [
+        "docs/acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/evidence/oss_p0_02/security_audit.json"
+      ]
+    },
+    {
+      "task": "OSS-P0-02",
+      "evaluated_on": "2026-12-08",
+      "project": "duckdb/duckdb",
+      "version": "2.0.1",
+      "technical_grade": "B",
+      "adoption_grade": "B",
+      "status": "PASS (offline synthetic)",
+      "integration_authorized": false,
+      "conditions": [
+        "Scoped evaluation after Locator's trust checks; keep PyArrow fallback and existing identity, source and budget controls.",
+        "Use the exact Windows wheel and bounded local scans; reassess native build and release obligations before deployment."
+      ],
+      "license_review": {
+        "status": "PARTIAL",
+        "detail": "Actual core MIT, bundled Apache Spark terms and PE dependencies reviewed; final static native inventory pending."
+      },
+      "evidence": [
+        "docs/acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md",
+        "docs/acceptance/oss/evidence/oss_p0_02/duckdb_benchmark.json"
+      ]
+    }
   ]
 }

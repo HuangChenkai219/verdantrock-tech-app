@@ -1,0 +1,190 @@
+{
+  "task": "OSS-P0-02",
+  "status": "PARTIAL",
+  "archived_at_cn": "2026-12-08T12:48:42+08:00",
+  "git_baseline": {
+    "branch": "main",
+    "head": "170cecbb8470e12168b1d90be4021fe8e878111e",
+    "local_tracking_origin_main": "4604c45b82fb800ba9c04229a2041204da3b0ae1",
+    "initial_index_empty": true,
+    "remote_push": false
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.14.5",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "compiler": "MSC v.1944 64 bit (AMD64)",
+    "network": "Acquisition only to three approved hosts; offline engine runs."
+  },
+  "commands": [
+    ".venv/Scripts/python.exe -B -X utf8 tests/oss_p0/p0_02_supply.py <scratch> trafilatura|duckdb|reference|osv (four invocations)",
+    ".venv/Scripts/python.exe -B -m venv <scratch>/<trafilatura|duckdb|reference>",
+    "<isolated-python> -I -B -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir --only-binary :all: --require-hashes --find-links <wheelhouse> -r <lock>",
+    "<isolated-python> -I -B -m pip --isolated --disable-pip-version-check check",
+    ".venv/Scripts/python.exe -B -X utf8 tests/oss_p0/p0_02.py <scratch> prepare --size <100000|500000>",
+    ".venv/Scripts/python.exe -B -X utf8 tests/oss_p0/p0_02.py <scratch> html",
+    ".venv/Scripts/python.exe -B -X utf8 tests/oss_p0/p0_02.py <scratch> data --size <100000|500000>",
+    ".venv/Scripts/python.exe -B - -p no:cacheprovider -q tests/test_oss_01_4_offline_html.py tests/test_oss_01_3_entity_matching.py tests/test_sg_overture.py --basetemp <scratch>/regression --junitxml <scratch>/regression.xml (stdin audit hook calls pytest.main)",
+    ".venv/Scripts/python.exe -B -X utf8 tests/oss_p0/p0_02.py <scratch> worker --engine html --size 100000"
+  ],
+  "regression": {
+    "status": "PASS",
+    "files": [
+      "tests/test_oss_01_4_offline_html.py",
+      "tests/test_oss_01_3_entity_matching.py",
+      "tests/test_sg_overture.py"
+    ],
+    "counts": {
+      "tests": 56,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "reported_wall_seconds": 129.8,
+    "python_network_audit": true
+  },
+  "protected_scope": [
+    "no production source, .venv, dependency lock or config writes",
+    "no SQLite connection to existing database",
+    "no true data/enterprise/provider access",
+    "no production API/Worker/Scheduler startup",
+    "no business ingestion or budget usage"
+  ],
+  "rollback": {
+    "protected_before": {
+      "data/leads.sqlite3": {
+        "bytes": 679936,
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761"
+      },
+      "data/osm_leads.sqlite3": {
+        "bytes": 65536,
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96"
+      },
+      "data/acra_tasks.sqlite3": {
+        "bytes": 376832,
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d"
+      },
+      "pyproject.toml": {
+        "bytes": 1141,
+        "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283"
+      },
+      "config/windows_dev.json": {
+        "bytes": 331,
+        "sha256": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203"
+      },
+      "docs/acceptance/oss/OSS-P0-01_ACCEPTANCE_REPORT.md": {
+        "bytes": 23024,
+        "sha256": "07bf634fc3a4ec1c7c39b02956f78a9b0613f1d986ee94381f568fbb46c13051"
+      },
+      "docs/acceptance/oss/evidence/oss_p0_01/OSS-P0-01_BENCHMARK_RESULTS.json": {
+        "bytes": 78373,
+        "sha256": "c5bad5a472319e3131cde5e4462c01d9cc0ee13f521a6a3171c38f502c0efe6e"
+      },
+      "tests/oss_p0/benchmark.py": {
+        "bytes": 26779,
+        "sha256": "6d04e176168ce35d0d764b8ca9265608434a108f867f547e39eb13fb1e83523e"
+      },
+      "tests/oss_p0/fixtures.py": {
+        "bytes": 7368,
+        "sha256": "398905130964d05343203bfa968d196ab77a8ca010f7330ec19af0dca01a67b7"
+      }
+    },
+    "protected_after": {
+      "data/leads.sqlite3": {
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+        "bytes": 679936
+      },
+      "data/osm_leads.sqlite3": {
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+        "bytes": 65536
+      },
+      "data/acra_tasks.sqlite3": {
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+        "bytes": 376832
+      },
+      "pyproject.toml": {
+        "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283",
+        "bytes": 1141
+      },
+      "config/windows_dev.json": {
+        "sha256": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203",
+        "bytes": 331
+      },
+      "docs/acceptance/oss/OSS-P0-01_ACCEPTANCE_REPORT.md": {
+        "sha256": "07bf634fc3a4ec1c7c39b02956f78a9b0613f1d986ee94381f568fbb46c13051",
+        "bytes": 23024
+      },
+      "docs/acceptance/oss/evidence/oss_p0_01/OSS-P0-01_BENCHMARK_RESULTS.json": {
+        "sha256": "c5bad5a472319e3131cde5e4462c01d9cc0ee13f521a6a3171c38f502c0efe6e",
+        "bytes": 78373
+      },
+      "tests/oss_p0/benchmark.py": {
+        "sha256": "6d04e176168ce35d0d764b8ca9265608434a108f867f547e39eb13fb1e83523e",
+        "bytes": 26779
+      },
+      "tests/oss_p0/fixtures.py": {
+        "sha256": "398905130964d05343203bfa968d196ab77a8ca010f7330ec19af0dca01a67b7",
+        "bytes": 7368
+      }
+    },
+    "unchanged": true,
+    "new_sqlite_sidecars": [],
+    "matching_p0_01": true,
+    "matching_p0_02": true,
+    "original_html_output_sha256": "2340d005e2890d21576967cf0d245c8066d188445b040da9725e45f98434bc47",
+    "removed": {
+      "trafilatura": true,
+      "duckdb": true,
+      "reference": true,
+      "batch-100000": true,
+      "batch-500000": true,
+      "regression": true
+    },
+    "wheelhouse_retained": true
+  },
+  "attempts": [
+    "Initial ordinary-sandbox Python SSL DLL import failed; permitted host process retried with TLS verification intact.",
+    "DuckDB settings-list and extension-read diagnostics corrected; final config and permission checks passed."
+  ],
+  "repeat_parameters": {
+    "cold_processes": 3,
+    "warm_passes": 3,
+    "warm_unmeasured_iterations": 1,
+    "system_cache_flushed": false,
+    "duckdb_threads": 1,
+    "timeout_seconds": 100,
+    "max_temp_spill": "0B",
+    "io": "Windows per-process logical counters; not physical disk telemetry.",
+    "startup": "Process start to exit includes run and diagnostic overhead; engine initialization time recorded per process."
+  },
+  "archive_and_coverage": {
+    "status": "PASS",
+    "commands": [
+      ".venv/Scripts/python.exe -B scripts/feature_coverage.py --inventory",
+      "./scripts/check-feature-coverage.ps1 -Render",
+      "./scripts/check-feature-coverage.ps1"
+    ],
+    "archive_path": "docs/acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md",
+    "index_entry": true,
+    "inventory_exit": 0,
+    "render_exit": 0,
+    "check_exit": 0,
+    "pytest_render_passed": 21,
+    "pytest_check_passed": 21,
+    "coverage_gate_readback": {
+      "bookkeeping_passed": true,
+      "business_acceptance": false,
+      "features": 166,
+      "controls": 2035,
+      "api_operations": 247,
+      "source_files": 816,
+      "requirement_documents": 442,
+      "errors": []
+    },
+    "feature_business_records_unchanged": 166,
+    "coverage_task_scratch_removed": true,
+    "protected_after_final_gates_unchanged": true,
+    "existing_worktree_governance_updates_remain_unstaged": true
+  }
+}

@@ -1,0 +1,3042 @@
+{
+  "task": "OSS-P0-02",
+  "status": "PASS",
+  "input_class": "synthetic",
+  "technical_grade": "B",
+  "adoption_grade": "B",
+  "license_review": "Actual bundled core/Spark license documents and native import inventory reviewed; future build-specific native component audit pending.",
+  "conditions": [
+    "Locator trusted input, jurisdiction and budgets remain upstream.",
+    "Keep PyArrow baseline and business match/winner semantics; scoped internal evaluation only."
+  ],
+  "candidate_sql_guard": {
+    "version": "2.0.1",
+    "settings": {
+      "autoload_known_extensions": false,
+      "autoinstall_known_extensions": false,
+      "enable_external_access": false,
+      "lock_configuration": true,
+      "allow_unsigned_extensions": false,
+      "extension_directory": "empty-extensions",
+      "threads": 1,
+      "memory_limit": "122.0 MiB",
+      "max_temp_directory_size": "0 bytes"
+    },
+    "unlock_denied": "InvalidInputException",
+    "nonallowlisted_local_csv_denied": true,
+    "allowed_parquet_rows": 100000,
+    "extension_directory_empty": true,
+    "forbidden_extensions_absent_at_connection_setup": true,
+    "extension_repository_introspection_denied": true,
+    "python_audit_events": [],
+    "diagnostic_attempts": [
+      "Initial all-names assertion against duckdb_settings() failed; corrected to current_setting().",
+      "Initial extension inventory after locking was denied; recorded as a negative test. The inherited guard checks loaded extensions before applying the configuration lock."
+    ]
+  },
+  "batch_100000": {
+    "results": {
+      "arrow-csv": {
+        "data": {
+          "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+          "counts": {
+            "input": 100000,
+            "eligible": 53336,
+            "winners": 13334,
+            "joined": 11408,
+            "observation_copies": 13334
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 785,
+            "phone": 2667,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 1906,
+            "production": 3334,
+            "received_state": 0
+          },
+          "empty_production": 3333,
+          "unknown_production": 3333,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 2.614795300003607,
+            "cpu_seconds": 2.5625,
+            "io_read_bytes": 15881417,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 2.282601499988232,
+            "cpu_seconds": 2.25,
+            "io_read_bytes": 15405531,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 180973568,
+          "cold_startup_to_exit_seconds": 3.279587500001071
+        },
+        "processes": [
+          {
+            "init_seconds": 0.831787200004328,
+            "process_io_delta": {
+              "io_read_bytes": 33829370,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.9537621999916155
+          },
+          {
+            "init_seconds": 0.1542704000021331,
+            "process_io_delta": {
+              "io_read_bytes": 16333306,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.270317199989222
+          },
+          {
+            "init_seconds": 0.1434636999911163,
+            "process_io_delta": {
+              "io_read_bytes": 16333306,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.279587500001071
+          },
+          {
+            "init_seconds": 0.1309735999966506,
+            "process_io_delta": {
+              "io_read_bytes": 62549899,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 9.913168300001416
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 3.2471523999993224,
+            "cpu_seconds": 3.078125,
+            "process_peak_rss_bytes": 176553984,
+            "io_read_bytes": 17409225,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 2.454674899985548,
+            "cpu_seconds": 2.46875,
+            "process_peak_rss_bytes": 178761728,
+            "io_read_bytes": 15881417,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 2.614795300003607,
+            "cpu_seconds": 2.5625,
+            "process_peak_rss_bytes": 179195904,
+            "io_read_bytes": 15881417,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 2.0886236999940593,
+            "cpu_seconds": 2.0625,
+            "process_peak_rss_bytes": 180473856,
+            "io_read_bytes": 15405531,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 2.282601499988232,
+            "cpu_seconds": 2.25,
+            "process_peak_rss_bytes": 180973568,
+            "io_read_bytes": 15405531,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 2.686462499987101,
+            "cpu_seconds": 2.6875,
+            "process_peak_rss_bytes": 180973568,
+            "io_read_bytes": 15405531,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck156-csv": {
+        "data": {
+          "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+          "counts": {
+            "input": 100000,
+            "eligible": 53336,
+            "winners": 13334,
+            "joined": 11408,
+            "observation_copies": 13334
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 785,
+            "phone": 2667,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 1906,
+            "production": 3334,
+            "received_state": 0
+          },
+          "empty_production": 3333,
+          "unknown_production": 3333,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 1.6350552999938373,
+            "cpu_seconds": 1.59375,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 1.7680924000160303,
+            "cpu_seconds": 1.6875,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 113385472,
+          "cold_startup_to_exit_seconds": 2.7147572999820113
+        },
+        "processes": [
+          {
+            "init_seconds": 0.3507586999912746,
+            "process_io_delta": {
+              "io_read_bytes": 30847759,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.7147572999820113
+          },
+          {
+            "init_seconds": 0.29593319998821244,
+            "process_io_delta": {
+              "io_read_bytes": 30847759,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.7776202999812085
+          },
+          {
+            "init_seconds": 0.2922027000167873,
+            "process_io_delta": {
+              "io_read_bytes": 30847759,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.4732573999790475
+          },
+          {
+            "init_seconds": 0.25974109998787753,
+            "process_io_delta": {
+              "io_read_bytes": 120639997,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 7.3761666000064
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 1.677689999982249,
+            "cpu_seconds": 1.671875,
+            "process_peak_rss_bytes": 112230400,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.6350552999938373,
+            "cpu_seconds": 1.59375,
+            "process_peak_rss_bytes": 111755264,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.4890352000074927,
+            "cpu_seconds": 1.5,
+            "process_peak_rss_bytes": 111632384,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.819089399999939,
+            "cpu_seconds": 1.796875,
+            "process_peak_rss_bytes": 112508928,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 1.7680924000160303,
+            "cpu_seconds": 1.6875,
+            "process_peak_rss_bytes": 112508928,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 1.5057319999905303,
+            "cpu_seconds": 1.46875,
+            "process_peak_rss_bytes": 113385472,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck201-csv": {
+        "data": {
+          "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+          "counts": {
+            "input": 100000,
+            "eligible": 53336,
+            "winners": 13334,
+            "joined": 11408,
+            "observation_copies": 13334
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 785,
+            "phone": 2667,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 1906,
+            "production": 3334,
+            "received_state": 0
+          },
+          "empty_production": 3333,
+          "unknown_production": 3333,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 1.2508791000000201,
+            "cpu_seconds": 1.21875,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 1.3487617999780923,
+            "cpu_seconds": 1.3125,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 101888000,
+          "cold_startup_to_exit_seconds": 2.0474970000213943
+        },
+        "processes": [
+          {
+            "init_seconds": 0.5776478000043426,
+            "process_io_delta": {
+              "io_read_bytes": 31484599,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.7531256999936886
+          },
+          {
+            "init_seconds": 0.3175570000021253,
+            "process_io_delta": {
+              "io_read_bytes": 31484599,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.0474970000213943
+          },
+          {
+            "init_seconds": 0.3132173999911174,
+            "process_io_delta": {
+              "io_read_bytes": 31484599,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.006101499981014
+          },
+          {
+            "init_seconds": 0.34434779998264275,
+            "process_io_delta": {
+              "io_read_bytes": 121276837,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 6.240636700007599
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 1.552141299995128,
+            "cpu_seconds": 1.46875,
+            "process_peak_rss_bytes": 99917824,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.2508791000000201,
+            "cpu_seconds": 1.21875,
+            "process_peak_rss_bytes": 100048896,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.2401303999940865,
+            "cpu_seconds": 1.203125,
+            "process_peak_rss_bytes": 99471360,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.3013210000062827,
+            "cpu_seconds": 1.25,
+            "process_peak_rss_bytes": 100065280,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 1.3487617999780923,
+            "cpu_seconds": 1.3125,
+            "process_peak_rss_bytes": 100278272,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 1.4496765999938361,
+            "cpu_seconds": 1.40625,
+            "process_peak_rss_bytes": 101888000,
+            "io_read_bytes": 29930746,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "arrow-parquet": {
+        "data": {
+          "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+          "counts": {
+            "input": 100000,
+            "eligible": 53336,
+            "winners": 13334,
+            "joined": 11408,
+            "observation_copies": 13334
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 785,
+            "phone": 2667,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 1906,
+            "production": 3334,
+            "received_state": 0
+          },
+          "empty_production": 3333,
+          "unknown_production": 3333,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 2.7326415999850724,
+            "cpu_seconds": 2.640625,
+            "io_read_bytes": 2506235,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 2.503887400001986,
+            "cpu_seconds": 2.65625,
+            "io_read_bytes": 1990406,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 219320320,
+          "cold_startup_to_exit_seconds": 3.416861000005156
+        },
+        "processes": [
+          {
+            "init_seconds": 0.15142239999840967,
+            "process_io_delta": {
+              "io_read_bytes": 16953132,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.76680509999278
+          },
+          {
+            "init_seconds": 0.13484159999643452,
+            "process_io_delta": {
+              "io_read_bytes": 2958124,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.1803156999812927
+          },
+          {
+            "init_seconds": 0.14604929997585714,
+            "process_io_delta": {
+              "io_read_bytes": 2958124,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.416861000005156
+          },
+          {
+            "init_seconds": 0.14267390000168234,
+            "process_io_delta": {
+              "io_read_bytes": 8929342,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 11.981995699985418
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 3.0163997000199743,
+            "cpu_seconds": 2.5625,
+            "process_peak_rss_bytes": 188518400,
+            "io_read_bytes": 16501243,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 2.5289933000167366,
+            "cpu_seconds": 2.640625,
+            "process_peak_rss_bytes": 189902848,
+            "io_read_bytes": 2506235,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 2.7326415999850724,
+            "cpu_seconds": 2.90625,
+            "process_peak_rss_bytes": 188928000,
+            "io_read_bytes": 2506235,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.447028299997328,
+            "cpu_seconds": 3.453125,
+            "process_peak_rss_bytes": 208883712,
+            "io_read_bytes": 1990406,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 2.503887400001986,
+            "cpu_seconds": 2.65625,
+            "process_peak_rss_bytes": 215642112,
+            "io_read_bytes": 1990406,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 2.350666199985426,
+            "cpu_seconds": 2.390625,
+            "process_peak_rss_bytes": 219320320,
+            "io_read_bytes": 1990406,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck156-parquet": {
+        "data": {
+          "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+          "counts": {
+            "input": 100000,
+            "eligible": 53336,
+            "winners": 13334,
+            "joined": 11408,
+            "observation_copies": 13334
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 785,
+            "phone": 2667,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 1906,
+            "production": 3334,
+            "received_state": 0
+          },
+          "empty_production": 3333,
+          "unknown_production": 3333,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 0.700662299990654,
+            "cpu_seconds": 0.703125,
+            "io_read_bytes": 2331433,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 0.7437577999953646,
+            "cpu_seconds": 0.734375,
+            "io_read_bytes": 2194207,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 100765696,
+          "cold_startup_to_exit_seconds": 1.5476799000171013
+        },
+        "processes": [
+          {
+            "init_seconds": 0.28276209998875856,
+            "process_io_delta": {
+              "io_read_bytes": 3248446,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.5476799000171013
+          },
+          {
+            "init_seconds": 0.2557321999920532,
+            "process_io_delta": {
+              "io_read_bytes": 3248446,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.4796412999858148
+          },
+          {
+            "init_seconds": 0.29938169999513775,
+            "process_io_delta": {
+              "io_read_bytes": 3248446,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.6202602999983355
+          },
+          {
+            "init_seconds": 0.27358740000636317,
+            "process_io_delta": {
+              "io_read_bytes": 9831067,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 3.9554766999790445
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 0.6838967000076082,
+            "cpu_seconds": 0.671875,
+            "process_peak_rss_bytes": 98721792,
+            "io_read_bytes": 2331433,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.700662299990654,
+            "cpu_seconds": 0.703125,
+            "process_peak_rss_bytes": 98775040,
+            "io_read_bytes": 2331433,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.7797262000094634,
+            "cpu_seconds": 0.75,
+            "process_peak_rss_bytes": 98426880,
+            "io_read_bytes": 2331433,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.7005344000062905,
+            "cpu_seconds": 0.6875,
+            "process_peak_rss_bytes": 99213312,
+            "io_read_bytes": 2194207,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.7437577999953646,
+            "cpu_seconds": 0.734375,
+            "process_peak_rss_bytes": 99368960,
+            "io_read_bytes": 2194207,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.8985777999914717,
+            "cpu_seconds": 0.828125,
+            "process_peak_rss_bytes": 100765696,
+            "io_read_bytes": 2194207,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck201-parquet": {
+        "data": {
+          "data_sha256": "4fbda9437be29434207291d30430060a238e9cf37e0eb47b4f7b6b306cfcc05a",
+          "counts": {
+            "input": 100000,
+            "eligible": 53336,
+            "winners": 13334,
+            "joined": 11408,
+            "observation_copies": 13334
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 785,
+            "phone": 2667,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 1906,
+            "production": 3334,
+            "received_state": 0
+          },
+          "empty_production": 3333,
+          "unknown_production": 3333,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 0.781933599995682,
+            "cpu_seconds": 0.78125,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 0.6982858999981545,
+            "cpu_seconds": 0.703125,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 98918400,
+          "cold_startup_to_exit_seconds": 1.8253327000129502
+        },
+        "processes": [
+          {
+            "init_seconds": 0.43523309999727644,
+            "process_io_delta": {
+              "io_read_bytes": 4401396,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.8253327000129502
+          },
+          {
+            "init_seconds": 0.4015075000061188,
+            "process_io_delta": {
+              "io_read_bytes": 4401396,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.7797335000068415
+          },
+          {
+            "init_seconds": 0.519982700003311,
+            "process_io_delta": {
+              "io_read_bytes": 4401396,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 2.0223854999931064
+          },
+          {
+            "init_seconds": 0.4546422999992501,
+            "process_io_delta": {
+              "io_read_bytes": 12944025,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 4.048118300008355
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 0.7388515000056941,
+            "cpu_seconds": 0.734375,
+            "process_peak_rss_bytes": 98181120,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.781933599995682,
+            "cpu_seconds": 0.78125,
+            "process_peak_rss_bytes": 98131968,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.8433691000100225,
+            "cpu_seconds": 0.84375,
+            "process_peak_rss_bytes": 97923072,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.6982858999981545,
+            "cpu_seconds": 0.703125,
+            "process_peak_rss_bytes": 98574336,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.7381775000249036,
+            "cpu_seconds": 0.703125,
+            "process_peak_rss_bytes": 98574336,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.6844448999909218,
+            "cpu_seconds": 0.6875,
+            "process_peak_rss_bytes": 98918400,
+            "io_read_bytes": 2847543,
+            "io_write_bytes": 0,
+            "output_sha256": "e3fbbdf0fbd43869a1b23eb504d97743b14cc4fe3ffff1a607c5c6d76267316e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "arrow-geo": {
+        "data": {
+          "rows": 250,
+          "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 0.30780669997329824,
+            "cpu_seconds": 0.421875,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 0.36953909997828305,
+            "cpu_seconds": 0.484375,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 59699200,
+          "cold_startup_to_exit_seconds": 1.1726655999955256
+        },
+        "processes": [
+          {
+            "init_seconds": 0.3101454999996349,
+            "process_io_delta": {
+              "io_read_bytes": 2123026,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.1726655999955256
+          },
+          {
+            "init_seconds": 0.3310803000058513,
+            "process_io_delta": {
+              "io_read_bytes": 2123026,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.2105680999811739
+          },
+          {
+            "init_seconds": 0.2961307000077795,
+            "process_io_delta": {
+              "io_read_bytes": 2123026,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.118687400012277
+          },
+          {
+            "init_seconds": 0.29928690000087954,
+            "process_io_delta": {
+              "io_read_bytes": 5861923,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 2.583777199994074
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 0.31885480001801625,
+            "cpu_seconds": 0.421875,
+            "process_peak_rss_bytes": 58388480,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.30780669997329824,
+            "cpu_seconds": 0.421875,
+            "process_peak_rss_bytes": 57901056,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.2886380999989342,
+            "cpu_seconds": 0.375,
+            "process_peak_rss_bytes": 58052608,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.5694620000140276,
+            "cpu_seconds": 0.625,
+            "process_peak_rss_bytes": 59449344,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.36953909997828305,
+            "cpu_seconds": 0.484375,
+            "process_peak_rss_bytes": 59695104,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.34198349999496713,
+            "cpu_seconds": 0.453125,
+            "process_peak_rss_bytes": 59699200,
+            "io_read_bytes": 1246299,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck156-geo": {
+        "data": {
+          "rows": 250,
+          "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 0.23967319997609593,
+            "cpu_seconds": 0.234375,
+            "io_read_bytes": 699044,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 0.3678694999834988,
+            "cpu_seconds": 0.359375,
+            "io_read_bytes": 82686,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 67887104,
+          "cold_startup_to_exit_seconds": 1.0251611999992747
+        },
+        "processes": [
+          {
+            "init_seconds": 0.23340640001697466,
+            "process_io_delta": {
+              "io_read_bytes": 1616057,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 0.9507290000037756
+          },
+          {
+            "init_seconds": 0.2744134000095073,
+            "process_io_delta": {
+              "io_read_bytes": 1616057,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.0251611999992747
+          },
+          {
+            "init_seconds": 0.2834932999976445,
+            "process_io_delta": {
+              "io_read_bytes": 1616057,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.0660505999985617
+          },
+          {
+            "init_seconds": 0.3456802000000607,
+            "process_io_delta": {
+              "io_read_bytes": 1864115,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 2.4857675000093877
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 0.21984860001248308,
+            "cpu_seconds": 0.21875,
+            "process_peak_rss_bytes": 66478080,
+            "io_read_bytes": 699044,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.23967319997609593,
+            "cpu_seconds": 0.234375,
+            "process_peak_rss_bytes": 66445312,
+            "io_read_bytes": 699044,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.2811736000003293,
+            "cpu_seconds": 0.28125,
+            "process_peak_rss_bytes": 66543616,
+            "io_read_bytes": 699044,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.4371697000169661,
+            "cpu_seconds": 0.4375,
+            "process_peak_rss_bytes": 67047424,
+            "io_read_bytes": 82686,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.3678694999834988,
+            "cpu_seconds": 0.359375,
+            "process_peak_rss_bytes": 67604480,
+            "io_read_bytes": 82686,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.3279021000198554,
+            "cpu_seconds": 0.328125,
+            "process_peak_rss_bytes": 67887104,
+            "io_read_bytes": 82686,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck201-geo": {
+        "data": {
+          "rows": 250,
+          "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 0.2009752000158187,
+            "cpu_seconds": 0.1875,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 0.2002628000045661,
+            "cpu_seconds": 0.203125,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 60116992,
+          "cold_startup_to_exit_seconds": 1.3278005000029225
+        },
+        "processes": [
+          {
+            "init_seconds": 0.5769621999934316,
+            "process_io_delta": {
+              "io_read_bytes": 2141587,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.5143220000027213
+          },
+          {
+            "init_seconds": 0.47785719999228604,
+            "process_io_delta": {
+              "io_read_bytes": 2141587,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.2874153000011574
+          },
+          {
+            "init_seconds": 0.4424550000112504,
+            "process_io_delta": {
+              "io_read_bytes": 2141587,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 1.3278005000029225
+          },
+          {
+            "init_seconds": 0.4798544999794103,
+            "process_io_delta": {
+              "io_read_bytes": 3904789,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 1.9630657999950927
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 0.2009752000158187,
+            "cpu_seconds": 0.1875,
+            "process_peak_rss_bytes": 59621376,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.19835210000746883,
+            "cpu_seconds": 0.1875,
+            "process_peak_rss_bytes": 59740160,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.20302689998061396,
+            "cpu_seconds": 0.21875,
+            "process_peak_rss_bytes": 59584512,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.2002628000045661,
+            "cpu_seconds": 0.21875,
+            "process_peak_rss_bytes": 60100608,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.20855320000555366,
+            "cpu_seconds": 0.203125,
+            "process_peak_rss_bytes": 60116992,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.1944235000119079,
+            "cpu_seconds": 0.203125,
+            "process_peak_rss_bytes": 60116992,
+            "io_read_bytes": 587734,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "locator-geo": {
+        "data": {
+          "rows": 250,
+          "data_sha256": "55956749f854d7b2b499accc2c8db1880c17b89fe0059e3eb837b2bfee3984c1"
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 0.9662813000031747,
+            "cpu_seconds": 0.96875,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 0.828878700005589,
+            "cpu_seconds": 0.78125,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 109395968,
+          "cold_startup_to_exit_seconds": 4.616447599983076
+        },
+        "processes": [
+          {
+            "init_seconds": 2.867770900018513,
+            "process_io_delta": {
+              "io_read_bytes": 14982660,
+              "io_write_bytes": 260
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [
+              "urllib3 IPv6 loopback capability probe blocked before socket creation"
+            ],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.616447599983076
+          },
+          {
+            "init_seconds": 2.225258499995107,
+            "process_io_delta": {
+              "io_read_bytes": 14982660,
+              "io_write_bytes": 260
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [
+              "urllib3 IPv6 loopback capability probe blocked before socket creation"
+            ],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.9441394000023138
+          },
+          {
+            "init_seconds": 2.7468074999924283,
+            "process_io_delta": {
+              "io_read_bytes": 14982660,
+              "io_write_bytes": 260
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [
+              "urllib3 IPv6 loopback capability probe blocked before socket creation"
+            ],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.670680899987929
+          },
+          {
+            "init_seconds": 2.244281699997373,
+            "process_io_delta": {
+              "io_read_bytes": 17243319,
+              "io_write_bytes": 260
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [
+              "urllib3 IPv6 loopback capability probe blocked before socket creation"
+            ],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 6.184661800012691
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 0.9342315000249073,
+            "cpu_seconds": 0.921875,
+            "process_peak_rss_bytes": 109027328,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.9662813000031747,
+            "cpu_seconds": 0.96875,
+            "process_peak_rss_bytes": 108621824,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 1.02244120000978,
+            "cpu_seconds": 1.0,
+            "process_peak_rss_bytes": 108597248,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 0.7542632000113372,
+            "cpu_seconds": 0.71875,
+            "process_peak_rss_bytes": 109232128,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.8316348999796901,
+            "cpu_seconds": 0.828125,
+            "process_peak_rss_bytes": 109375488,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 0.828878700005589,
+            "cpu_seconds": 0.78125,
+            "process_peak_rss_bytes": 109395968,
+            "io_read_bytes": 753553,
+            "io_write_bytes": 0,
+            "output_sha256": "1c954accab3f250b3aafe7763aa778c0ffe0d8f528aa9ad795c8a14ea8e44a7e",
+            "temperature": "warm"
+          }
+        ]
+      }
+    },
+    "errors": {},
+    "outcome": {
+      "count_oracle": {
+        "input": 100000,
+        "eligible": 53336,
+        "winners": 13334,
+        "joined": 11408,
+        "observation_copies": 13334
+      },
+      "samples": 100000,
+      "duckdb_memory_config": "128MB",
+      "zero_spill": true,
+      "max_seconds": 100,
+      "inputs": [
+        {
+          "name": "directory.csv",
+          "bytes": 880316,
+          "sha256": "c122606eaa544e42507ee84f77181069479809d115501ec3434ba68a1e916aeb"
+        },
+        {
+          "name": "directory.parquet",
+          "bytes": 176862,
+          "sha256": "93e7faf99e2cb7460cb99b333c52a9872d5df939effa315ccdf64d2d6731ddb1"
+        },
+        {
+          "name": "history.parquet",
+          "bytes": 753553,
+          "sha256": "6fa66f1f9be1e19ba7192871b6b3a5c59a01575e3729cfdc050e36718458de79"
+        },
+        {
+          "name": "not-allowlisted.csv",
+          "bytes": 16,
+          "sha256": "c6bcd2bb30108c4e8e84b35aed4010cd5a090f5a5240d6e1cbc08bbdc4a7e7dd"
+        },
+        {
+          "name": "observation.csv",
+          "bytes": 14525215,
+          "sha256": "d5d8ef9525976812b43919afa718c43d7ec0c8c0b297b6ab0d3dac598b756846"
+        },
+        {
+          "name": "observation.parquet",
+          "bytes": 1587482,
+          "sha256": "378a5299ae1a8333c2488780ab4e51d8f167c0215a5f46548731257d76a7a35d"
+        }
+      ],
+      "checks": {
+        "arrow-csv": true,
+        "duck156-csv": true,
+        "duck201-csv": true,
+        "arrow-parquet": true,
+        "duck156-parquet": true,
+        "duck201-parquet": true,
+        "arrow-geo": true,
+        "duck156-geo": true,
+        "duck201-geo": true,
+        "locator-geo": true
+      }
+    }
+  },
+  "batch_500000": {
+    "results": {
+      "arrow-parquet": {
+        "data": {
+          "data_sha256": "1ef891610331dbe07e9c0fa451833253a0853f741dff94d62652fcdec308f243",
+          "counts": {
+            "input": 500000,
+            "eligible": 266668,
+            "winners": 66667,
+            "joined": 57041,
+            "observation_copies": 66667
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 3922,
+            "phone": 13333,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 9524,
+            "production": 16667,
+            "received_state": 0
+          },
+          "empty_production": 16667,
+          "unknown_production": 16666,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 12.531782200007001,
+            "cpu_seconds": 13.3125,
+            "io_read_bytes": 9741841,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 12.342020800017053,
+            "cpu_seconds": 13.015625,
+            "io_read_bytes": 9226012,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 827514880,
+          "cold_startup_to_exit_seconds": 13.172261699975934
+        },
+        "processes": [
+          {
+            "init_seconds": 0.12268880000920035,
+            "process_io_delta": {
+              "io_read_bytes": 10193730,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 13.172261699975934
+          },
+          {
+            "init_seconds": 0.1583978999988176,
+            "process_io_delta": {
+              "io_read_bytes": 10193730,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 14.364652100019157
+          },
+          {
+            "init_seconds": 0.125363400002243,
+            "process_io_delta": {
+              "io_read_bytes": 10193730,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 12.389742800005479
+          },
+          {
+            "init_seconds": 0.16284859998268075,
+            "process_io_delta": {
+              "io_read_bytes": 37871766,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 56.03453649999574
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 12.531782200007001,
+            "cpu_seconds": 13.3125,
+            "process_peak_rss_bytes": 702607360,
+            "io_read_bytes": 9741841,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 13.592416100000264,
+            "cpu_seconds": 14.34375,
+            "process_peak_rss_bytes": 701030400,
+            "io_read_bytes": 9741841,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 11.68339280001237,
+            "cpu_seconds": 12.484375,
+            "process_peak_rss_bytes": 702156800,
+            "io_read_bytes": 9741841,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 11.44297020000522,
+            "cpu_seconds": 12.09375,
+            "process_peak_rss_bytes": 773718016,
+            "io_read_bytes": 9226012,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 18.241748900007224,
+            "cpu_seconds": 17.171875,
+            "process_peak_rss_bytes": 803545088,
+            "io_read_bytes": 9226012,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 12.342020800017053,
+            "cpu_seconds": 13.015625,
+            "process_peak_rss_bytes": 827514880,
+            "io_read_bytes": 9226012,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck156-parquet": {
+        "data": {
+          "data_sha256": "1ef891610331dbe07e9c0fa451833253a0853f741dff94d62652fcdec308f243",
+          "counts": {
+            "input": 500000,
+            "eligible": 266668,
+            "winners": 66667,
+            "joined": 57041,
+            "observation_copies": 66667
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 3922,
+            "phone": 13333,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 9524,
+            "production": 16667,
+            "received_state": 0
+          },
+          "empty_production": 16667,
+          "unknown_production": 16666,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 3.53321030002553,
+            "cpu_seconds": 3.484375,
+            "io_read_bytes": 11641755,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 3.6773755000031088,
+            "cpu_seconds": 3.65625,
+            "io_read_bytes": 10966535,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 291811328,
+          "cold_startup_to_exit_seconds": 4.405892899987521
+        },
+        "processes": [
+          {
+            "init_seconds": 0.2805050000024494,
+            "process_io_delta": {
+              "io_read_bytes": 12558768,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.461117200000444
+          },
+          {
+            "init_seconds": 0.3003766000038013,
+            "process_io_delta": {
+              "io_read_bytes": 12558768,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.405892899987521
+          },
+          {
+            "init_seconds": 0.24108379997778684,
+            "process_io_delta": {
+              "io_read_bytes": 12558768,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 3.80806229999871
+          },
+          {
+            "init_seconds": 0.2465070000034757,
+            "process_io_delta": {
+              "io_read_bytes": 45458373,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 15.293624300014926
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 3.565711500006728,
+            "cpu_seconds": 3.5,
+            "process_peak_rss_bytes": 284450816,
+            "io_read_bytes": 11641755,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.53321030002553,
+            "cpu_seconds": 3.484375,
+            "process_peak_rss_bytes": 285724672,
+            "io_read_bytes": 11641755,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.0632769000076223,
+            "cpu_seconds": 3.0625,
+            "process_peak_rss_bytes": 284172288,
+            "io_read_bytes": 11641755,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.6773755000031088,
+            "cpu_seconds": 3.65625,
+            "process_peak_rss_bytes": 285323264,
+            "io_read_bytes": 10966535,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 3.5404418999969494,
+            "cpu_seconds": 3.5,
+            "process_peak_rss_bytes": 290598912,
+            "io_read_bytes": 10966535,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 3.874371299985796,
+            "cpu_seconds": 3.8125,
+            "process_peak_rss_bytes": 291811328,
+            "io_read_bytes": 10966535,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          }
+        ]
+      },
+      "duck201-parquet": {
+        "data": {
+          "data_sha256": "1ef891610331dbe07e9c0fa451833253a0853f741dff94d62652fcdec308f243",
+          "counts": {
+            "input": 500000,
+            "eligible": 266668,
+            "winners": 66667,
+            "joined": 57041,
+            "observation_copies": 66667
+          },
+          "nulls": {
+            "ordinal": 0,
+            "observation_id": 0,
+            "entity_id": 0,
+            "company_name": 0,
+            "country": 0,
+            "region": 0,
+            "authority": 0,
+            "registration_id": 3922,
+            "phone": 13333,
+            "source_record_id": 0,
+            "source_version": 0,
+            "observed_at": 0,
+            "staff_size": 9524,
+            "production": 16667,
+            "received_state": 0
+          },
+          "empty_production": 16667,
+          "unknown_production": 16666,
+          "synthetic_sentinels": {
+            "entity-000000": {
+              "ordinal": 4,
+              "observation_id": "obs-000000-3",
+              "entity_id": "entity-000000",
+              "company_name": "合成材料 000",
+              "country": "SG",
+              "region": "",
+              "authority": "registry-a",
+              "registration_id": null,
+              "phone": null,
+              "source_record_id": "000000000",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": null,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": null
+            },
+            "entity-000001": {
+              "ordinal": 9,
+              "observation_id": "obs-000001-3",
+              "entity_id": "entity-000001",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000000",
+              "phone": "+6560000000",
+              "source_record_id": "000000001",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 1,
+              "production": "",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-1"
+            },
+            "entity-000003": {
+              "ordinal": 19,
+              "observation_id": "obs-000003-3",
+              "entity_id": "entity-000003",
+              "company_name": "合成材料 003",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000003",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 3,
+              "production": "evidenced",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-3"
+            },
+            "entity-000004": {
+              "ordinal": 24,
+              "observation_id": "obs-000004-3",
+              "entity_id": "entity-000004",
+              "company_name": "合成材料 004",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000001",
+              "phone": "+6560000000",
+              "source_record_id": "000000004",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 4,
+              "production": null,
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-4"
+            },
+            "entity-000006": {
+              "ordinal": 34,
+              "observation_id": "obs-000006-3",
+              "entity_id": "entity-000006",
+              "company_name": "合成材料 006",
+              "country": "SG",
+              "region": "WEST",
+              "authority": "registry-a",
+              "registration_id": "0000000002",
+              "phone": "+6560000000",
+              "source_record_id": "000000006",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 6,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-6"
+            },
+            "entity-000058": {
+              "ordinal": 294,
+              "observation_id": "obs-000058-3",
+              "entity_id": "entity-000058",
+              "company_name": "合成材料 001",
+              "country": "MY",
+              "region": "WEST",
+              "authority": "registry-b",
+              "registration_id": "0000000019",
+              "phone": "+6560000000",
+              "source_record_id": "000000058",
+              "source_version": "fixture-2",
+              "observed_at": "2026-01-03 08:00:00",
+              "staff_size": 8,
+              "production": "UNKNOWN",
+              "received_state": "active",
+              "directory_ref": "approved-fixture-r1-58"
+            }
+          }
+        },
+        "summary": {
+          "cold": {
+            "wall_seconds": 3.445940600009635,
+            "cpu_seconds": 3.4375,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0
+          },
+          "warm": {
+            "wall_seconds": 3.621120899973903,
+            "cpu_seconds": 3.625,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0
+          },
+          "peak_rss_bytes": 254066688,
+          "cold_startup_to_exit_seconds": 4.4784121999982744
+        },
+        "processes": [
+          {
+            "init_seconds": 0.4229733000101987,
+            "process_io_delta": {
+              "io_read_bytes": 15552825,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.4784121999982744
+          },
+          {
+            "init_seconds": 0.41304269997635856,
+            "process_io_delta": {
+              "io_read_bytes": 15527891,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.705077700025868
+          },
+          {
+            "init_seconds": 0.3615795999940019,
+            "process_io_delta": {
+              "io_read_bytes": 15552825,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "cold",
+            "startup_to_exit_seconds": 4.321077200002037
+          },
+          {
+            "init_seconds": 0.37471479998202994,
+            "process_io_delta": {
+              "io_read_bytes": 57549741,
+              "io_write_bytes": 0
+            },
+            "forbidden_audit_events": [],
+            "denied_local_probes": [],
+            "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+            "temperature": "warm",
+            "startup_to_exit_seconds": 15.334889799996745
+          }
+        ],
+        "iterations": [
+          {
+            "wall_seconds": 3.4204318999836687,
+            "cpu_seconds": 3.421875,
+            "process_peak_rss_bytes": 252399616,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.704206000023987,
+            "cpu_seconds": 3.71875,
+            "process_peak_rss_bytes": 252088320,
+            "io_read_bytes": 13974038,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.445940600009635,
+            "cpu_seconds": 3.4375,
+            "process_peak_rss_bytes": 251924480,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "cold"
+          },
+          {
+            "wall_seconds": 3.621120899973903,
+            "cpu_seconds": 3.625,
+            "process_peak_rss_bytes": 253247488,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 4.046219399984693,
+            "cpu_seconds": 3.96875,
+            "process_peak_rss_bytes": 254066688,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          },
+          {
+            "wall_seconds": 3.380822800012538,
+            "cpu_seconds": 3.3125,
+            "process_peak_rss_bytes": 254066688,
+            "io_read_bytes": 13998972,
+            "io_write_bytes": 0,
+            "output_sha256": "b818a4fbde0593df13d730926291e23758416cd49ca45cc70287967bd9667860",
+            "temperature": "warm"
+          }
+        ]
+      }
+    },
+    "errors": {},
+    "outcome": {
+      "count_oracle": {
+        "input": 500000,
+        "eligible": 266668,
+        "winners": 66667,
+        "joined": 57041,
+        "observation_copies": 66667
+      },
+      "samples": 500000,
+      "duckdb_memory_config": "384MB",
+      "zero_spill": true,
+      "max_seconds": 100,
+      "inputs": [
+        {
+          "name": "directory.csv",
+          "bytes": 4439716,
+          "sha256": "7b2be6494cc4ca6c1c3d0dc09060f58f11c1768cecd650ec2489283e7f93c82f"
+        },
+        {
+          "name": "directory.parquet",
+          "bytes": 875895,
+          "sha256": "f87d1748f2c56ad6f660e1df968a72a3ec924ba0e6cb4215e76ae8ac8956c0bf"
+        },
+        {
+          "name": "history.parquet",
+          "bytes": 753553,
+          "sha256": "6fa66f1f9be1e19ba7192871b6b3a5c59a01575e3729cfdc050e36718458de79"
+        },
+        {
+          "name": "not-allowlisted.csv",
+          "bytes": 14,
+          "sha256": "39dbcf3c2ca98da254b25f0415714732d0fe74483e59dfbc84818e2f9b8d318b"
+        },
+        {
+          "name": "observation.csv",
+          "bytes": 73069895,
+          "sha256": "ad2faa161af67ca691cfd4f412ed1bfac1e2f1f94f3d4d8be7123464081a9be0"
+        },
+        {
+          "name": "observation.parquet",
+          "bytes": 7932867,
+          "sha256": "4b559c880785547c92805372e32d6bf63b95120a3191d9517cabb3c01a5699f1"
+        }
+      ],
+      "checks": {
+        "arrow-parquet": true,
+        "duck156-parquet": true,
+        "duck201-parquet": true
+      }
+    }
+  },
+  "batch_1000000": "NOT RUN"
+}
