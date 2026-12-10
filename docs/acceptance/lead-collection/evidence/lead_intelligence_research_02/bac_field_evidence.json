@@ -1,0 +1,66 @@
+{
+  "status": "NOT RUN",
+  "candidate": "GLiNER v0.2.30 + knowledgator/gliner-relex-large-v0.5",
+  "reference_truth_status": "Provided by task; not independently verified for this run",
+  "reference_only": [
+    "https://sunwayspunpile.com.my/",
+    "https://sunwayspunpile.com.my/contact/"
+  ],
+  "extraction_input": [
+    "https://bac.com.sg/spun-pile-catalogues/"
+  ],
+  "expected_reference": [
+    {
+      "field": "legal_entity_country",
+      "expected": "SG",
+      "owner": "BA Contracts Pte Ltd"
+    },
+    {
+      "field": "product_role",
+      "expected": "distributor",
+      "owner": "BA Contracts Pte Ltd"
+    },
+    {
+      "field": "manufacturer",
+      "expected": "Sunway Spun Pile",
+      "owner": "catalogue product"
+    },
+    {
+      "field": "factory_name",
+      "expected": "Batang Kali",
+      "owner": "manufacturer facility"
+    },
+    {
+      "field": "factory_location",
+      "expected": "Selangor, Malaysia",
+      "owner": "Batang Kali facility"
+    },
+    {
+      "field": "product",
+      "expected": "PHC spun pile",
+      "owner": "catalogue product"
+    },
+    {
+      "field": "contact_ownership",
+      "expected": "BA Contracts only",
+      "owner": "Singapore office"
+    },
+    {
+      "field": "grade_100",
+      "expected": "development status; commercial production not attested",
+      "owner": "catalogue claim"
+    }
+  ],
+  "observations_A": null,
+  "observations_B": null,
+  "evidence_location": null,
+  "field_observation_contract": [
+    "field",
+    "value",
+    "subject or facility",
+    "evidence locator/real source span",
+    "baseline_present",
+    "candidate_increment"
+  ],
+  "rule": "Countries absent from frozen input remain UNKNOWN even when an independent source has the answer."
+}

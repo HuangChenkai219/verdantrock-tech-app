@@ -1,0 +1,47 @@
+{
+  "status": "BLOCKED",
+  "case": "BA Contracts catalogue",
+  "baseline_denominator": 36,
+  "denominator_source": "task instruction; excluded from existing blind study",
+  "aggregate_changes": false,
+  "paths": {
+    "A": {
+      "runner": "existing enrichment parser/classifier/identity/evidence/review",
+      "status": "NOT RUN",
+      "output": null
+    },
+    "B": {
+      "runner": "GLiNER v0.2.30 + knowledgator/gliner-relex-large-v0.5",
+      "status": "NOT RUN",
+      "output": null
+    }
+  },
+  "metrics": {
+    "credible_added_fields": {
+      "A": null,
+      "B": null,
+      "delta": null,
+      "status": "NOT RUN"
+    },
+    "role_and_location_errors": {
+      "A": null,
+      "B": null,
+      "delta": null,
+      "status": "NOT RUN"
+    },
+    "human_review_seconds": {
+      "A": null,
+      "B": null,
+      "delta": null,
+      "status": "NOT RUN"
+    }
+  },
+  "adoption": "BLOCKED",
+  "reason": "Conditional Owner approval was received. Rights to retain and analyze the catalogue remain unverified, so no authorized frozen input exists. Candidate runtime/model/security closure is unverified.",
+  "gates": [
+    "Do not assign a group or ownership relation on a supply relation.",
+    "Key role/location/contact attribution error rejects adoption from this case.",
+    "UNKNOWN is incomplete, distinct from an error and from zero.",
+    "Retain existing path if no credible field or measured review improvement."
+  ]
+}

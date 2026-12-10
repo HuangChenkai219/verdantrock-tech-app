@@ -1,0 +1,122 @@
+{
+  "baseline_head": "f3179af3cf98bdd205fdd9e06c28b68de936d607",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "targets": [
+    "tests/test_oss_01_4_offline_html.py",
+    "tests/test_enrichment_service.py",
+    "tests/test_fusion_website_projection.py",
+    "tests/test_fusion_relationships.py"
+  ],
+  "test_scope": "existing synthetic fixture regressions, no BA input",
+  "pytest_exit": 1,
+  "stats": {
+    "tests": 62,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 60
+  },
+  "guard_denials": {
+    "sqlite3.out_of_scope": 1,
+    "socket.connect": 1
+  },
+  "candidate_packages_in_current_dev_environment": {
+    "docling": null,
+    "crawl4ai": null,
+    "gliner": null,
+    "aleph": null
+  },
+  "synthetic_probes": [
+    {
+      "id": "one_distributor_and_named_third_party",
+      "synthetic_input": "<title>Example Distributor</title><p>We are a distributor. Independent Precast Ltd manufactures prestressed concrete piles at Site Q.</p>",
+      "parsed_status": "parsed",
+      "page_role": "distributor",
+      "factory_status": "unknown",
+      "factory_location": "unknown",
+      "human_verified": false,
+      "parsed_contact_observations": 0,
+      "scope": "parser plus industry rules only; not authorized projection"
+    },
+    {
+      "id": "quoted_first_person_manufacturer",
+      "synthetic_input": "<title>Example Distributor</title><p>We are a distributor.</p><blockquote>Independent Precast Ltd says: We manufacture precast concrete and we operate a factory.</blockquote>",
+      "parsed_status": "parsed",
+      "page_role": "manufacturer",
+      "factory_status": "published_claim",
+      "factory_location": "unknown",
+      "human_verified": false,
+      "parsed_contact_observations": 0,
+      "scope": "parser plus industry rules only; not authorized projection"
+    },
+    {
+      "id": "multiple_contacts_same_page",
+      "synthetic_input": "<title>Example Distributor</title><p>Example Distributor: sales@synthetic.example.com</p><p>Independent Precast Ltd: export@synthetic.example.com</p>",
+      "parsed_status": "parsed",
+      "page_role": "distributor",
+      "factory_status": "unknown",
+      "factory_location": "unknown",
+      "human_verified": false,
+      "parsed_contact_observations": 2,
+      "scope": "parser plus industry rules only; not authorized projection"
+    }
+  ],
+  "strict_isolated_retest": {
+    "pytest_exit": 0,
+    "stats": {
+      "tests": 60,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 60
+    },
+    "guard_denials": {},
+    "pytest_k": "not test_enrichment_cli_list_and_status_use_existing_config and not test_http_requires_owner_cas_and_recoverable_operation",
+    "excluded": {
+      "test_enrichment_cli_list_and_status_use_existing_config": "Existing CLI test points OSM at its default formal database (attempted read-only; blocked before connection).",
+      "test_http_requires_owner_cas_and_recoverable_operation": "Starlette TestClient startup on Windows uses localhost socketpair; excluded to keep strict socket guard."
+    }
+  },
+  "goal_rules": {
+    "repository": "AGENTS.md",
+    "obsidian_note": "项目开发与数据质量规则.md",
+    "verified_note_sha256": "2b49293abae41043f6bf9fa07223c51f35b25469555939ff12de862680ed3d0b",
+    "historical_text_byte_preserved": true
+  },
+  "candidate_release_metadata": {
+    "status": "RESEARCH_ONLY",
+    "checked_on": "2026-12-11",
+    "gliner": {
+      "wheel": "gliner-0.2.30-py3-none-any.whl",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/gliner/0.2.30/"
+    },
+    "torch": {
+      "wheel": "torch-2.14.1-cp314-cp314-win_amd64.whl",
+      "size_public_mb": 124.1,
+      "published_sha256": "d02a4c48a2ca5fb7654e36e71f710f74494d83f1f10aaff8e059dd554adca956",
+      "source": "https://pypi.org/project/torch/2.14.1/"
+    },
+    "sentencepiece": {
+      "wheel": "sentencepiece-0.2.3-cp314-cp314-win_amd64.whl",
+      "source": "https://pypi.org/project/sentencepiece/0.2.3/"
+    },
+    "weights": {
+      "model": "knowledgator/gliner-relex-large-v0.5",
+      "license_claim": "Apache-2.0",
+      "source": "https://huggingface.co/knowledgator/gliner-relex-large-v0.5"
+    },
+    "base_model": {
+      "model": "microsoft/deberta-v3-large",
+      "license_claim": "MIT",
+      "source": "https://huggingface.co/microsoft/deberta-v3-large"
+    },
+    "not_run": [
+      "pinned dependency resolution",
+      "package and model retrieval",
+      "exact closure SBOM and advisory check",
+      "Windows CPU isolated execution",
+      "no-remote model load assertion"
+    ]
+  }
+}
