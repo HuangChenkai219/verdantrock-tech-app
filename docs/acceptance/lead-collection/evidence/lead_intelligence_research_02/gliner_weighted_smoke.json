@@ -1,0 +1,419 @@
+{
+  "task": "LEAD-INTELLIGENCE-RESEARCH-02",
+  "checked_on": "2026-12-11",
+  "checkpoint_origin": "https://huggingface.co/knowledgator/gliner-relex-large-v0.5/tree/9c4171ae1e690fc29b87f33579e50bcd65faf2cc",
+  "checkpoint": {
+    "revision": "9c4171ae1e690fc29b87f33579e50bcd65faf2cc",
+    "files": [
+      {
+        "path": "gliner_config.json",
+        "bytes": 3646,
+        "sha256": "5824934855ad20122c67e10bf0e09cd3777d92be76789eea834c2801891b61b3",
+        "origin_hash_match": true
+      },
+      {
+        "path": "model.safetensors",
+        "bytes": 1871094680,
+        "sha256": "30172fe0d9178185eea4b7af54332f40bc9f0d9c181295ab3edf39d212fa73dd",
+        "origin_hash_match": true
+      },
+      {
+        "path": "special_tokens_map.json",
+        "bytes": 970,
+        "sha256": "b2f1b2f15f29a6b6d9d6ea4eca1675d2c231a71477f151d48f79cc83a625ba21",
+        "origin_hash_match": true
+      },
+      {
+        "path": "spm.model",
+        "bytes": 2464616,
+        "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+        "origin_hash_match": true
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 8649416,
+        "sha256": "d9f64f3126faa24e3ef6bdc47e7120eef528a49cd8b447bdd6865bcf2043cd65",
+        "origin_hash_match": true
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 1837,
+        "sha256": "ee20eaa4db6f56045339841383f83e98cb79f1672a93bb76a9735243ca65d0fa",
+        "origin_hash_match": true
+      }
+    ],
+    "seconds": 45.06,
+    "data_input": "public OSS model only"
+  },
+  "transfer": {
+    "first_attempt": "BLOCKED_REDIRECT_HOST",
+    "verified_public_origin_host": "us.aws.cdn.hf.co",
+    "second_attempt": "CONTIGUOUS_TIMEOUT",
+    "recovery": "Verified HTTP 206 and reassembled by exact range, then verified complete SHA-256",
+    "range_count": 56,
+    "range_elapsed_seconds": 322.24
+  },
+  "float32": "NOT RUN: availability 2.765 GiB below the 2.993 GiB low-memory budget immediately before import",
+  "initial_bfloat16": {
+    "status": "FAIL",
+    "strict_checkpoint": true,
+    "model_revision": "9c4171ae1e690fc29b87f33579e50bcd65faf2cc",
+    "input_kind": "invented sentences, independent of BA and 36-case baseline",
+    "load_parameters": {
+      "local_files_only": true,
+      "map_location": "cpu",
+      "strict": true,
+      "dtype": "bf16",
+      "low_cpu_mem_usage": true,
+      "compile_torch_model": false
+    },
+    "entity_types": [
+      "company",
+      "manufacturing facility",
+      "country",
+      "industrial product"
+    ],
+    "relation_types": [
+      "distributes",
+      "manufactures",
+      "operates",
+      "located in"
+    ],
+    "thresholds": {
+      "entity": 0.5,
+      "adjacency": 0.5,
+      "relation": 0.8
+    },
+    "cases": [],
+    "guard_denials": {},
+    "checkpoint_tensor_count": 424,
+    "load_seconds": 6.479,
+    "loaded_class": "UniEncoderSpanRelexGLiNER",
+    "parameter_dtypes": [
+      "torch.bfloat16"
+    ],
+    "failure": {
+      "type": "RuntimeError",
+      "message": "expected m1 and m2 to have the same dtype, but got: float != struct c10::BFloat16"
+    },
+    "start_available_gib": 2.822,
+    "preflight_reserved_gib": 2.121,
+    "min_observed_available_gib": 0.825
+  },
+  "bfloat16_autocast_retest": {
+    "status": "PASS",
+    "strict_checkpoint": true,
+    "model_revision": "9c4171ae1e690fc29b87f33579e50bcd65faf2cc",
+    "input_kind": "invented sentences, independent of BA and 36-case baseline",
+    "load_parameters": {
+      "local_files_only": true,
+      "map_location": "cpu",
+      "strict": true,
+      "dtype": "bf16",
+      "low_cpu_mem_usage": true,
+      "compile_torch_model": false
+    },
+    "cpu_autocast": true,
+    "entity_types": [
+      "company",
+      "manufacturing facility",
+      "country",
+      "industrial product"
+    ],
+    "relation_types": [
+      "distributes",
+      "manufactures",
+      "operates",
+      "located in"
+    ],
+    "thresholds": {
+      "entity": 0.5,
+      "adjacency": 0.5,
+      "relation": 0.8
+    },
+    "cases": [
+      {
+        "text": "Nimble Ledger Supply distributes precast piles. Bracken Casting manufactures precast piles at the fictional Willow Forge factory in Canada.",
+        "input_sha256": "a95b716fd58606213c16d2d21155dc17e3d71a79465d658892004e4f616c5823",
+        "entities": [
+          {
+            "start": 0,
+            "end": 20,
+            "text": "Nimble Ledger Supply",
+            "label": "company",
+            "score": 1.0
+          },
+          {
+            "start": 33,
+            "end": 46,
+            "text": "precast piles",
+            "label": "industrial product",
+            "score": 1.0
+          },
+          {
+            "start": 48,
+            "end": 63,
+            "text": "Bracken Casting",
+            "label": "company",
+            "score": 1.0
+          },
+          {
+            "start": 108,
+            "end": 128,
+            "text": "Willow Forge factory",
+            "label": "manufacturing facility",
+            "score": 0.96875
+          },
+          {
+            "start": 108,
+            "end": 120,
+            "text": "Willow Forge",
+            "label": "manufacturing facility",
+            "score": 0.69921875
+          },
+          {
+            "start": 132,
+            "end": 138,
+            "text": "Canada",
+            "label": "country",
+            "score": 1.0
+          }
+        ],
+        "relations": [
+          {
+            "head": {
+              "start": 0,
+              "end": 20,
+              "text": "Nimble Ledger Supply",
+              "type": "company",
+              "entity_idx": 0
+            },
+            "tail": {
+              "start": 33,
+              "end": 46,
+              "text": "precast piles",
+              "type": "industrial product",
+              "entity_idx": 1
+            },
+            "relation": "distributes",
+            "score": 0.984375
+          },
+          {
+            "head": {
+              "start": 48,
+              "end": 63,
+              "text": "Bracken Casting",
+              "type": "company",
+              "entity_idx": 2
+            },
+            "tail": {
+              "start": 33,
+              "end": 46,
+              "text": "precast piles",
+              "type": "industrial product",
+              "entity_idx": 1
+            },
+            "relation": "manufactures",
+            "score": 0.890625
+          },
+          {
+            "head": {
+              "start": 48,
+              "end": 63,
+              "text": "Bracken Casting",
+              "type": "company",
+              "entity_idx": 2
+            },
+            "tail": {
+              "start": 108,
+              "end": 120,
+              "text": "Willow Forge",
+              "type": "manufacturing facility",
+              "entity_idx": 4
+            },
+            "relation": "operates",
+            "score": 0.93359375
+          },
+          {
+            "head": {
+              "start": 48,
+              "end": 63,
+              "text": "Bracken Casting",
+              "type": "company",
+              "entity_idx": 2
+            },
+            "tail": {
+              "start": 108,
+              "end": 128,
+              "text": "Willow Forge factory",
+              "type": "manufacturing facility",
+              "entity_idx": 3
+            },
+            "relation": "operates",
+            "score": 0.94921875
+          },
+          {
+            "head": {
+              "start": 108,
+              "end": 120,
+              "text": "Willow Forge",
+              "type": "manufacturing facility",
+              "entity_idx": 4
+            },
+            "tail": {
+              "start": 132,
+              "end": 138,
+              "text": "Canada",
+              "type": "country",
+              "entity_idx": 5
+            },
+            "relation": "located in",
+            "score": 0.94921875
+          },
+          {
+            "head": {
+              "start": 108,
+              "end": 128,
+              "text": "Willow Forge factory",
+              "type": "manufacturing facility",
+              "entity_idx": 3
+            },
+            "tail": {
+              "start": 132,
+              "end": 138,
+              "text": "Canada",
+              "type": "country",
+              "entity_idx": 5
+            },
+            "relation": "located in",
+            "score": 0.97265625
+          }
+        ],
+        "runtime_seconds": 23.479
+      },
+      {
+        "text": "Orchid Pipe Sales sells pipe piles in Singapore. The supplier, Vale Precast, operates its Fern Bay factory in Malaysia.",
+        "input_sha256": "5f3bfe20042eb4c7f786f9bf4f8f58a2eae52ce0b374dc3193346284cc911519",
+        "entities": [
+          {
+            "start": 0,
+            "end": 17,
+            "text": "Orchid Pipe Sales",
+            "label": "company",
+            "score": 1.0
+          },
+          {
+            "start": 24,
+            "end": 34,
+            "text": "pipe piles",
+            "label": "industrial product",
+            "score": 0.99609375
+          },
+          {
+            "start": 38,
+            "end": 47,
+            "text": "Singapore",
+            "label": "country",
+            "score": 0.98828125
+          },
+          {
+            "start": 63,
+            "end": 75,
+            "text": "Vale Precast",
+            "label": "company",
+            "score": 1.0
+          },
+          {
+            "start": 90,
+            "end": 106,
+            "text": "Fern Bay factory",
+            "label": "manufacturing facility",
+            "score": 0.9921875
+          },
+          {
+            "start": 110,
+            "end": 118,
+            "text": "Malaysia",
+            "label": "country",
+            "score": 1.0
+          }
+        ],
+        "relations": [
+          {
+            "head": {
+              "start": 0,
+              "end": 17,
+              "text": "Orchid Pipe Sales",
+              "type": "company",
+              "entity_idx": 0
+            },
+            "tail": {
+              "start": 24,
+              "end": 34,
+              "text": "pipe piles",
+              "type": "industrial product",
+              "entity_idx": 1
+            },
+            "relation": "distributes",
+            "score": 0.9921875
+          },
+          {
+            "head": {
+              "start": 63,
+              "end": 75,
+              "text": "Vale Precast",
+              "type": "company",
+              "entity_idx": 3
+            },
+            "tail": {
+              "start": 90,
+              "end": 106,
+              "text": "Fern Bay factory",
+              "type": "manufacturing facility",
+              "entity_idx": 4
+            },
+            "relation": "operates",
+            "score": 0.94921875
+          },
+          {
+            "head": {
+              "start": 90,
+              "end": 106,
+              "text": "Fern Bay factory",
+              "type": "manufacturing facility",
+              "entity_idx": 4
+            },
+            "tail": {
+              "start": 110,
+              "end": 118,
+              "text": "Malaysia",
+              "type": "country",
+              "entity_idx": 5
+            },
+            "relation": "located in",
+            "score": 0.93359375
+          }
+        ],
+        "runtime_seconds": 16.745
+      }
+    ],
+    "guard_denials": {},
+    "checkpoint_tensor_count": 424,
+    "load_seconds": 4.057,
+    "loaded_class": "UniEncoderSpanRelexGLiNER",
+    "parameter_dtypes": [
+      "torch.bfloat16"
+    ],
+    "start_available_gib": 3.939,
+    "preflight_reserved_gib": 2.121,
+    "min_observed_available_gib": 0.987
+  },
+  "notes": [
+    "Runtime and exact character offsets verified for invented sentences only.",
+    "Case 1 produced two sets of edges for the long and short names of the same named facility.",
+    "CPU runtime is not human review time.",
+    "No BA catalogue bytes, real source requests, or CRM access."
+  ],
+  "business_comparison": "NOT RUN",
+  "official_database_digests_unchanged": 3
+}
