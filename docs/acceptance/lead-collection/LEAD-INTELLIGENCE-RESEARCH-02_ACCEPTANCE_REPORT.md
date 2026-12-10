@@ -39,11 +39,17 @@
 
 其他已研究工具按原结论。通用模板、全量爬虫和新的数据库引擎无法确定真实运营主体。完整可复用工作流应由**现有有权发现与下载 → 现有正文与 JSON-LD → 局部实体／关系候选 → 现有证据与复核**组成。候选只带段落、主体和客体跨度，保留 URL、冻结摘要和定位。无法还原到原字节或实体不明确时保留 UNKNOWN。禁止模型自行找站、拉文件、查询法定登记、创建关联或提交 CRM。
 
-GLiNER 本体有通用 Python wheel，torch 2.14.1 与 sentencepiece 0.2.3 均公布了 CPython 3.14 Windows x64 wheel。公开模型配置指向 DeBERTa V3 Large，基座模型卡声明 MIT。上述为公开制品元数据，精确版本解析、模型和依赖的安全闭包及离线推理仍待实测。 [GLiNER 制品](https://pypi.org/project/gliner/0.2.30/) · [torch 制品](https://pypi.org/project/torch/2.14.1/) · [sentencepiece 制品](https://pypi.org/project/sentencepiece/0.2.3/) · [模型配置](https://huggingface.co/knowledgator/gliner-relex-large-v0.5/blob/main/gliner_config.json) · [基座模型卡](https://huggingface.co/microsoft/deberta-v3-large)
+GLiNER 本体有通用 Python wheel，torch 2.14.1 与 sentencepiece 0.2.3 均公布了 CPython 3.14 Windows x64 wheel。公开模型配置指向 DeBERTa V3 Large，基座模型卡声明 MIT。以下 Windows 续检记录后续取得的本机证据。 [GLiNER 制品](https://pypi.org/project/gliner/0.2.30/) · [torch 制品](https://pypi.org/project/torch/2.14.1/) · [sentencepiece 制品](https://pypi.org/project/sentencepiece/0.2.3/) · [模型配置](https://huggingface.co/knowledgator/gliner-relex-large-v0.5/blob/main/gliner_config.json) · [基座模型卡](https://huggingface.co/microsoft/deberta-v3-large)
+
+### Windows 隔离续检
+
+- **依赖和二进制兼容性 PASS（隔离预检）。** Windows x64 CPython 3.14.5 使用 `uv` 只解析 wheel，41 个固定依赖与 PyPI 制品摘要匹配。独立环境按哈希安装全部 41 项，`uv pip check --offline` 通过。OSV 对这 41 个版本未返回告警。39 个已装分发包留有许可证文件摘要；sentencepiece 与 tokenizers 补查上游版本许可证，嵌入式原生依赖的分发审查待做。 [sentencepiece 许可](https://github.com/google/sentencepiece/blob/v0.2.3/LICENSE) · [tokenizers 许可](https://github.com/huggingface/tokenizers/blob/v0.23.3/LICENSE)
+- **离线导入、CPU 张量和固定配置分派 PASS。** 首次检查误在 GLiNER 工厂类上查推理方法。修正后，用经过 Git blob 摘要验证的公开配置，确认它分派到 `UniEncoderSpanRelexGLiNER`，并核对关系参数与 `local_files_only`。测试进程的网络、子进程及 SQLite 拦截计数均为零。PyTorch 导入提示 Python 3.14 的 TorchScript 限制，当前检查使用常规 CPU 运算。
+- **权重及推理 NOT RUN。** 已锁定模型修订 `9c4171ae1e690fc29b87f33579e50bcd65faf2cc` 及 1.87 GB 权重的发布摘要。第一次资源预检只有 2.12 GiB 空闲物理内存，复核为 2.81 GiB。在当前主机上暂缓下载和载入，模型峰值内存未测。独立环境保留在忽略目录，正式环境未装 GLiNER、torch 或 transformers。BA 权利、A/B 三项指标与采用结论仍保持原状态。 [候选依赖、测试及许可证机器证据](evidence/lead_intelligence_research_02/gliner_candidate_preflight.json)
 
 ## BA Contracts 独立补测
 
-**BLOCKED。** 在仓库、已知本地授权／诊断／夹具目录和对应 Obsidian 项目范围未找到适用的获权快照。负责人随后批准有条件的单页获取、必要附件和验收后最多 7 个自然日的隔离留存。站方 robots.txt 返回 HTTP 200，所查代理及路径没有禁止规则。公开条款和版权线索尚不能确认可复制目录至本机并用于所述离线分析，附件许可也未取得。负责人批准尚不足以关闭该站方权利条件。没有下载指定目录或附件正文，输入 SHA256、时间、格式及大小为空。A、B 均未运行。候选的 Windows 依赖、模型和隔离运行准入同样待完成。 [robots.txt](https://bac.com.sg/robots.txt) · [输入清单及权利预检](evidence/lead_intelligence_research_02/bac_input_manifest.json)
+**BLOCKED。** 在仓库、已知本地授权／诊断／夹具目录和对应 Obsidian 项目范围未找到适用的获权快照。负责人随后批准有条件的单页获取、必要附件和验收后最多 7 个自然日的隔离留存。站方 robots.txt 返回 HTTP 200，所查代理及路径没有禁止规则。公开条款和版权线索尚不能确认可复制目录至本机并用于所述离线分析，附件许可也未取得。负责人批准尚不足以关闭该站方权利条件。没有下载指定目录或附件正文，输入 SHA256、时间、格式及大小为空。A、B 均未运行。候选模型权重及离线推理亦未验证。 [robots.txt](https://bac.com.sg/robots.txt) · [输入清单及权利预检](evidence/lead_intelligence_research_02/bac_input_manifest.json)
 
 | 指定指标 | A 现有流程 | B GLiNER-relex | 实际改善 |
 | --- | --- | --- | --- |
@@ -60,7 +66,7 @@ GLiNER 本体有通用 Python wheel，torch 2.14.1 与 sentencepiece 0.2.3 均�
 - **REUSE**：继续使用原合法来源、官网权限、现有解析、联系校验、身份、去重、关系及复核。缺少官网或独立生产证据优先补合法来源。
 - **EXTEND_MINIMALLY**：优先验证同页多主体的字段引用及待审归属，明确厂址、运营法人、对外联系及设备四种证据各自的主体。未来只接现有 Enrichment Evidence 和关系复核。
 - **ADOPT_OSS**：暂无已具业务采用证据的工具。GLiNER-relex 是唯一对照候选，Docling 为将来附件条件候选。
-- **BLOCKED**：BA 授权/输入与候选安全闭包。没有生产配置、依赖或业务代码改动，正式线索和 CRM 写入均未执行。
+- **BLOCKED**：BA 站方权利／固定输入及候选权重推理。依赖、导入和配置分派已经隔离验证。没有生产配置、依赖或业务代码改动，正式线索和 CRM 写入均未执行。
 - **NO_ACTION**：不新增情报平台、爬虫、通用解析器、预算和主档，不改 PyArrow 默认。
 
 Goal 使用及验收规则已追加到[仓库 AGENTS.md](../../../AGENTS.md#goal-模式的使用与验收)和 Obsidian 现有《项目开发与数据质量规则》，双向入口已写入并核对，原笔记内容按字节保留。首次 Python 写入受 iCloud 文件层拒绝，以 Windows 原生追加命令完成并读回。登记使用原 `ENRICH-DISCOVER`、`ENRICH-PERMIT`、`ENRICH-EXTRACT`、`ENRICH-FIELD-REVIEW`、`LEAD-EVIDENCE`、`LEAD-FUSION`、`SOURCE-COMPARE` 和 `QUALITY-PROFILE`，只加研究追溯。 [功能及归档核验](../../coverage/check-result.json)
