@@ -15,7 +15,7 @@
     "unit": "以 (统一企业 ID/UEN、证明角色、物理站点 ID，时间窗) 为核验单元，企业和合格线索独立去重。",
     "target_size": 36,
     "plan": "每组 12，尽量 6 个有独立生产证据的正例、4 个反例、2 个边界。取样框先由授权独立证据冻结，证据不足分层保留 UNKNOWN，不以预测命中补足，最终报告实际分母。仅样本内准确率，全国无可信总体不估覆盖/召回。",
-    "review": "两名有相应权限的审阅人员独立盲判，冲突提交现有 Single Owner 或获派评审角色复核，不假定第二位管理员。保留数据版本、证据摘要和反证。",
+    "review": "现有 Single Owner 一人核对来源；在查看系统结果前独立取证并冻结可追溯真值。自动化校验为审计辅助，人工审核人数为一。",
     "groups": [
       {
         "type": "RMC",
@@ -565,20 +565,114 @@
     "复用 Provider/RightsGrant、已验 CSV 定界解析和 ResponseFingerprint；先实现获权 BCA 四字段/GeBIZ 七字段规范与拒绝回执的离线验证，不启新 Provider。",
     "复用 Country Source Router 计划、Worker/UsageLedger 审计和版本门禁，匹配先走现有原始 UEN 确认与候选关联。",
     "证据指纹、运营角色、厂址多对多、产线证据和 ODbL 分库。对非法输入、版本变化、关联冲突、撤权与到期做隔离负向验证。",
-    "产出盲测报告、有效样本分母与成本，批准后再安排真实采集和正式准入。"
+    "产出单人受控证据审查报告、实际分母与成本，归档待批准、待补证和未运行事项；真实试点继续受原门禁约束。"
   ],
   "rollback": "拒绝或撤权时不写正式业务；停止批次、注销派生关联与缓存并按许可清理原件；获准且脱敏的审计摘要保留。",
   "original_plan_path": "docs/acceptance/lead-collection/evidence/lead_zero_cost_strategy_01/sg_pilot_plan.json",
   "original_plan_sha256": "0404e307ef988c4046254120d4f6e8a0b8553c0f56b82f22650633262ede1b2e",
   "original_blind_36_excluded": true,
   "reviewer_availability": {
-    "status": "BLOCKED",
-    "detail": "No verified independent second person has accepted these purpose-bound review duties. Existing role counts do not prove independence and access."
+    "status": "NOT_APPLICABLE",
+    "scope": "第二位独立人工审核人",
+    "detail": "公司自项目开始只有一位真实 Single Owner。现有负责人是唯一人工审核人；机制确认不授予真实试点执行权。"
   },
   "review_flow": [
-    "Owner 验权后从独立真值总体冻结观察日和分层抽样名单；不足分层保留实际分母",
-    "只交换随机单元 ID；两位获权人员互盲且看不到模型、A/B 候选来源和另一个人标签，独立填单位／设施／主体／时效／来源权限",
-    "由原有获授权裁决角色复核冲突；冻结后揭盲对比 A/B；单位重复、未知、待确权、名单不足分别记录，不补假数据",
-    "若未具两位独立获权审查者或无独立真值，真实双盲不运行"
-  ]
+    "建立本轮评估批次，沿用既定 36 个编号、分层和企业类别，冻结核验标准、指标分母、观察日及获权范围。保持预设占位；样本不足保留实际分母。",
+    "在查看系统预测、排序、候选或任何 A/B 结果之前，Single Owner 从获权的原始来源独立建立参照记录。分别记录企业身份、UEN、企业角色、实际工厂及其运营方、设备、产品、生产状态和获权联系渠道。",
+    "为每个可引用字段记录来源 URL、名称、证据日期、获准原文摘录、文件 SHA256，及对应主体、事实与时间、权利范围和反证。对重要事实尽量用不同上游的独立来源交叉验证；转载不计为另一条独立来源。无权留存原文时不复制，记许可限制及允许留存的最小引用。",
+    "由 Single Owner 记录真值版本、冻结时间、评估批次及真值清单 SHA256。确认冻结早于首次读取系统结果；已看过预测且无法证明先冻的单元不进入主对照分母。权限、到期或摘要漂移时暂停并重验。",
+    "冻结后才开启同版本同窗口的 A/B 输出对照。原指标与分母沿用，另列净新增可信字段、错误归属、企业识别准确率、工厂识别准确率、获权联系方式有效性、Owner 分阶段复核时间。自动化只检查字段、顺序、摘要、权限和统计。",
+    "证据不足标记 UNKNOWN，证据冲突标记 CONFLICT。只有身份明确、事实充分且有效、权限覆盖目的时才标记 VERIFIED。保留已知反证及基线版本；发现独立新证据时追加修订和差异，主对照仍引用原冻结版本，另报复核结果及排除理由。"
+  ],
+  "single_owner_review": {
+    "name": "Single Owner Controlled Evidence Review",
+    "human_reviewer_count": 1,
+    "reviewer_role": "existing_single_owner",
+    "governance_status": "APPROVED",
+    "execution": "NOT RUN",
+    "authority_granted": false,
+    "phase_order": [
+      "scope_frozen",
+      "independent_evidence_logged",
+      "truth_frozen",
+      "system_outputs_opened",
+      "comparison_recorded"
+    ],
+    "pre_prediction_exposure": "未冻结前屏蔽模型预测、候选排名和 A/B 输出；无法证明未暴露的单元单独登记，不进入主对照。",
+    "field_evidence_required": [
+      "source_url",
+      "source_name",
+      "evidence_date",
+      "authorized_original_excerpt",
+      "file_sha256"
+    ],
+    "field_scope": [
+      "enterprise_identity",
+      "uen",
+      "enterprise_role",
+      "production_site",
+      "site_operator",
+      "equipment",
+      "products",
+      "production_status",
+      "authorized_contact"
+    ],
+    "field_evidence_context": [
+      "unit_id",
+      "field_name",
+      "subject_and_site",
+      "effective_time_window",
+      "rights_reference",
+      "observation_time",
+      "counterevidence",
+      "independence_basis"
+    ],
+    "excerpt_limit": "仅保存来源许可覆盖的获准片段。无摘录保留权时不得复制，记录允许的最小引用与缺口，按原证据标准决定结果。",
+    "cross_check": "尽可能用不同上游的独立来源交叉验证重要事实。登记身份、地址、实际设施和现场运营分别证实；不以搜索结果、转载或同源字段堆数量。缺少独立证据时记录局限并按当前门槛判定。",
+    "freeze_checkpoint": {
+      "required_metadata": [
+        "batch_id",
+        "frozen_at",
+        "truth_version",
+        "truth_manifest_sha256",
+        "reviewer_role",
+        "first_system_output_opened_at"
+      ],
+      "rule": "frozen_at 必须早于 first_system_output_opened_at，重新核验摘要与权限；主对照以该冻结版本为准；到期后仅保留来源许可和审计范围允许的摘要。"
+    },
+    "requested_comparison_outputs": [
+      {
+        "name": "incremental_trusted_fields",
+        "rule": "同一法人/场所和评估窗口下，经真值支持且获权的 B 相对 A 净增字段数；同时列出丢失与未核实。"
+      },
+      {
+        "name": "misattribution",
+        "rule": "单列企业角色、生产场所运营方、设备、产品或联系渠道错归的实际分子和已裁决分母。"
+      },
+      {
+        "name": "entity_accuracy",
+        "rule": "沿用 measurement.metrics 对已裁决并有身份判断的实体计数。"
+      },
+      {
+        "name": "plant_accuracy",
+        "rule": "沿用 measurement.metrics 对预测为工厂且已裁决的站点计数。"
+      },
+      {
+        "name": "valid_common_contact_share",
+        "rule": "沿用 measurement.metrics，核对渠道归属、时效与权限；不做主动触达。"
+      },
+      {
+        "name": "owner_review_time",
+        "rule": "分别记录独立取证、冻结核对、系统对照、冲突补证的实际人员分钟数和实际单位数；程序运行时间另列。"
+      }
+    ],
+    "state_rules": {
+      "OBSERVED": "获权观察，仅作证据或候选。",
+      "UNKNOWN": "相关证据缺失、不充分或无法合法取得，独立登记缺口。",
+      "CONFLICT": "存在未解的相抵证据，保留不同出处，不强行裁决。",
+      "VERIFIED": "身份明确、证据充分、事实在观察时点有效且具备来源和用途权限时才可使用。"
+    },
+    "bias_and_reporting": "正式报告明确只有一位人类审核人。列出抽样及来源偏差、同一人两阶段的记忆和裁决偏差；原始证据、反证、冻结摘要、自动审计和分母记录用于降低风险。不得报告双人盲审、评审间一致性或把自动校验计为第二位人工审核。",
+    "after_freeze_changes": "新证据附原因、时间、来源和新版本摘要，另报差异或敏感性。禁止用系统输出重写初始真值、事后移除争议单位或用未知值补分母。"
+  }
 }

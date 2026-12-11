@@ -5,6 +5,7 @@
 - 相关任务先核对既有功能、源码及验收。复用已验收能力，只补真实缺口，优先评估成熟开源平台、工作流及最小可复用模块。替换须验证功能、兼容性、质量和回退后再清理旧代码。 [开源选型与复用](docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md#1-使用场景与优先级)
 - 执行 **Zero-Cost-First（零采购成本优先）**。默认采用获权免费来源和本机处理，以同范围、同样本及同口径的获权真实对照验证重大覆盖或质量缺口，再由 Single Owner 审查付费补充。来源许可、隐私、存储、导出和跨境治理继续作为硬门槛。 [数据治理与质量评价](docs/architecture/DATA_GOVERNANCE.md#41-多来源质量评价的证据与使用权限)
 - 使用现有 Provider Quality Profile 和字段证据。合成验证只支持技术结论。保留 Windows DEV_LOCAL、统一后台、Provider、Country Source Router、Worker、Scheduler、UsageLedger 和数据审计。 [质量档案契约](docs/architecture/CONTRACTS.md#12-provider-quality-profile) · [演进和验收门槛](docs/acceptance/platform/architecture/EVOLUTION_PLAN.md#全球线索采集的长期演进目标)
+- 绿磐科技自项目开始始终只有一位真实负责人和管理员，由同一位 Single Owner 按原权限负责审批和证据验收。配置和验收流程按一名真实审核人设计，禁止创建或借用身份凑齐第二位审核人。涉及真实质量评估时，先从获权原始来源独立取证并冻结真值，再对照系统输出。以可追溯证据、自动化校验和版本审计控制偏差，报告明确记录实际审核人数及局限。 [单人证据审查规则](docs/architecture/DATA_GOVERNANCE.md#42-single-owner-单人证据审查)
 
 # 项目总基线与任务读取顺序
 

@@ -1,14 +1,13 @@
 {
   "task": "SG-ZERO-COST-SOURCE-01",
   "stage": "APPROVAL_READY",
-  "stage_scope": "材料可提交审阅；任何执行权、收件、地点与关联权和盲测人员须按下列条件独立确认",
+  "stage_scope": "材料可提交审阅；审核机制已确认，实际执行权、收件、地点与关联权须按下列条件核对。",
   "real_execution": "NOT RUN",
   "authorizes_execution": false,
   "owner_approval": null,
   "subject_scope": "仅 SG 企业与 SG 实际生产场所。处理及存储境内中国本机；非获权人员不可见。法人、场所、运营方和采购事件独立",
   "source_versions": "source_versions.json",
   "source_rights_matrix": "source_rights_matrix.json",
-  "blind_plan": "pilot_36_sample_plan.json",
   "cost_estimate": "cost_estimate.json",
   "decisions": [
     {
@@ -53,13 +52,26 @@
     },
     {
       "id": "blind_second_reviewer",
-      "status": "BLOCKED",
-      "condition": "当前记录有两条已启用 SG admin 账号，但未验证两个独立自然人、试点字段权限、分工或参与承诺。由现有 Single Owner 核实两位有权人员，不能自行新增管理员"
+      "status": "NOT_APPLICABLE",
+      "condition": "负责人确认公司自项目开始始终只有一位真实 Single Owner，无第二位真实管理员或符合本试点权限的独立人工审核人。账号数量和自动化检查不构成第二位审核人，不新增或借用审核身份。"
+    },
+    {
+      "id": "single_owner_review",
+      "status": "PENDING_OWNER_APPROVAL",
+      "governance_status": "APPROVED",
+      "mechanism": "Single Owner Controlled Evidence Review",
+      "human_reviewer_count": 1,
+      "conditions": [
+        "仅由现有 Single Owner 审核。来源、字段、用途、留存及关联权核对通过前不启动真实取证。",
+        "冻结原 36 个新单元的编号、类别和标准；初次查看系统输出前独立取证并冻结真值、复核字段的引用及 SHA256。",
+        "冻结后按同一观察口径对照系统结果。证据不足或冲突分别保留 UNKNOWN、CONFLICT，质量完成前不放行。"
+      ],
+      "execution_plan": "pilot_36_sample_plan.json#single_owner_review"
     },
     {
       "id": "verified_quality",
       "status": "BLOCKED",
-      "condition": "等待双盲、独立真值、双方来源权利、按规则裁决。否则保留 UNKNOWN/CONFLICT；无 CRM"
+      "condition": "只有在获权真实试点中完成冻结真值、同口径对照和 Single Owner 的证据裁定后才重新检查。证据不足保持 UNKNOWN、冲突保持 CONFLICT；不授权 CRM 或正式线索。"
     },
     {
       "id": "crm_export_cross_border",
@@ -145,5 +157,6 @@
     "拒绝、权限失效或资源超限立即停止；不重试、不绕过映射、无业务写入；留存仅按获准审计需求记录错误代码、产品 ID、时间与无业务原文的摘要",
     "在现有隔离路径撤下源相关投影/候选关系，清理仅由本试点产生的原件、派生、缓存和临时库；保护依原用途保存的其他材料",
     "逐文件核验逻辑不可读与清理回执；清理不了的残留隔离并上报，不以逻辑撤回冒充物理擦除"
-  ]
+  ],
+  "review_plan": "pilot_36_sample_plan.json"
 }

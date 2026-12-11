@@ -126,6 +126,14 @@ Provider Quality Profile 的技术选型证据应尽可能采用真实、有授�
 
 来源样本及派生Profile也受许可约束，只保留允许统计和证据引用。Google标识计数不能变成“新增合法企业”指标；没有跨源匹配权利不执行该指标。主档选值由字段证据、许可与人工审核决定，Provider质量排名或常设执行成功不能自动批准生产事实、联系方式或销售资格。
 
+### 4.2 Single Owner 单人证据审查
+
+公司自项目开始始终只有一位真实 Single Owner。由该负责人按现有权限完成审批及人工证据验收，相关流程不以第二位管理员或第二位人工审核人为前置。账面账号和程序检查不计为另一位人工审核人。
+
+真实质量对照先冻结样本编号、类别、核验标准和观察窗口。Single Owner 在查看系统结果之前从获权原始来源独立取证，按字段保留出处、证据时间、获准原文、摘要和权限，重要事实尽可能以独立上游交叉核实，同时记录反证和冲突。真值版本、摘要和冻结时间先记录，再开启同口径系统结果进行对照。发现样本提前暴露时单列，不纳入主对照；新证据以可审计修订补录。证据不足保留 `UNKNOWN`，证据冲突保留 `CONFLICT`，身份、充分证据、时效和权限齐备才记 `VERIFIED`。
+
+验收记录真实审核人数、抽样与证据来源局限，以及同一人先后取证和裁决的潜在偏差。自动化用于校验冻结顺序、摘要、授权边界及统计。实际权限、字段、留存和业务去向仍由原有门禁决定。 [新加坡试点流程与验收](../acceptance/lead-collection/SG-ZERO-COST-SOURCE-01-SINGLE-OWNER_ACCEPTANCE_REPORT.md)
+
 ## 5. SQLite → PostgreSQL 迁移策略
 
 当前阶段三库不变。未来先抽Repository、UnitOfWork、BudgetStore和TaskStore端口，保留SQLite实现；业务模块不直接依赖sqlite3或PRAGMA。PostgreSQL不是替换URL即可：现有make_engine拒绝非SQLite，ACRA侧库原生SQL、布尔/时间/JSON/upsert/锁和多套迁移均须检查。

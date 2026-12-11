@@ -275,6 +275,8 @@ SQL、直接导入他模块 ORM 或形成循环依赖。
 
 **全球线索采集的技术选型。** 在原线索质量门槛下执行 Zero-Cost-First，优先成熟开源、免费获权的政府和行业数据以及公司可控的本机处理。用授权代表性样本核验身份、生产和运营、覆盖、联系方式及单条合格线索综合成本。免费方案经实测仍有重大覆盖或质量缺口时，才将付费补充交 Single Owner 评估。工具许可与数据使用权分别核查。沿用 Windows DEV_LOCAL、统一后台、Provider 契约、Country Source Router、Worker、UsageLedger、预算控制和数据审计。整套迁云不作为采集建设的交付项。 [现行治理原则](AGENTS.md#线索质量优先的技术治理原则) · [开源与来源选型规则](docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md)
 
+**真实质量审核。** 自项目开始，绿磐科技由唯一真实 Single Owner 审批和验收。真实试点先独立取证、冻结真值，再比较系统输出。实际审核人数和单人误差在结果中披露，自动检查仅辅助证据审计。 [数据治理规则](docs/architecture/DATA_GOVERNANCE.md#42-single-owner-单人证据审查) · [SG 试点审核机制修订](docs/acceptance/lead-collection/SG-ZERO-COST-SOURCE-01-SINGLE-OWNER_ACCEPTANCE_REPORT.md)
+
 ### 7.1 现有重点来源
 
 | 来源                 | 主要用途                 | 当前边界                                                                        |
