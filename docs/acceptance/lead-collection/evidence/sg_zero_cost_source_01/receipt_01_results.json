@@ -309,5 +309,136 @@
       ]
     },
     "first_run_failure": "Windows SQLite test owner backup failed with 'unable to open database file' for a 256-character path. Independent synthetic backup failed at 256 and passed at 229; only the test scratch root was shortened."
+  },
+  "retained_projection_follow_up": {
+    "owner_check": {
+      "date": "2026-12-11",
+      "timezone": "Asia/Shanghai",
+      "actor": "Single Owner",
+      "source": "本聊天对官方文件可用性问题的答复",
+      "official_asset_or_authorized_copy_available": false,
+      "official_handoff_reference_available": false,
+      "bca_status": "BLOCKED",
+      "gebiz_status": "NOT RUN",
+      "approved_local_work": [
+        "ACRA retained R21 projection verification",
+        "OSM independent retained projection verification",
+        "Overture existing retained places verification"
+      ],
+      "forbids": [
+        "BCA full 12-column CSV",
+        "alternate channels bypassing the BCA field limit",
+        "redownload of retained ACRA/OSM/Overture material",
+        "historical sample changes",
+        "formal leads or CRM changes"
+      ]
+    },
+    "current_source_execution_status": {
+      "BCA": "BLOCKED",
+      "GEBIZ": "NOT RUN",
+      "ACRA_RETAINED_STRUCTURE": "PASS",
+      "OSM_RETAINED_STRUCTURE": "PASS",
+      "OVERTURE_RETAINED_STRUCTURE": "PASS",
+      "NEW_FILE_RETENTION_AND_DELETION": "NOT RUN",
+      "LIVE_TRUTH_AND_QUALITY": "NOT RUN"
+    },
+    "retained_structure": {
+      "verified_at_utc": "2026-12-11T08:32:50.681457+00:00",
+      "results": {
+        "ACRA": {
+          "method": "Four existing in-date observations per pinned shard by immutable case ID, with native applied RightsRegistry checks. This is a deterministic format probe.",
+          "per_shard": {
+            "B": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "E": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "J": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "K": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "M": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "N": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "O": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            },
+            "P": {
+              "rows_seen": 4,
+              "results": {
+                "checked": 4
+              }
+            }
+          },
+          "rows_examined": 32,
+          "canonical_shape_and_fingerprint_passed": 32
+        },
+        "OSM": {
+          "in_date_separate_packages": 2,
+          "rows_examined": 3,
+          "canonical_receipt_field_and_bbox_passed": 3,
+          "results": {
+            "rows_examined": 3,
+            "checked": 3
+          }
+        },
+        "OVERTURE": {
+          "original_group_receipts": 10,
+          "rows_examined": 5,
+          "bridge_and_original_group_fingerprint_bbox_passed": 5,
+          "results": {
+            "rows_examined": 5,
+            "checked": 5
+          }
+        }
+      },
+      "protection": {
+        "files_byte_equal": 13,
+        "network_or_forbidden_sqlite_attempts": 0,
+        "local_worker_processes_started": 0,
+        "logical_cpu_limit": 1,
+        "working_set_hard_limit_bytes": 268435456,
+        "peak_rss_bytes": 145334272,
+        "new_map_or_csv_bytes": 0,
+        "persisted_projection_rows": 0,
+        "company_values_emitted": false
+      }
+    },
+    "synthetic_gate_probes": {
+      "passed": 7,
+      "cross_product_acra_receipt_rejections": 2,
+      "business_evidence_ingress_rejections": 2,
+      "rights_grant_unknown_source_fields_rejections": 2,
+      "standing_execution_purpose_rejections": 1,
+      "network_or_sqlite_access_attempts": 0,
+      "source_data_used": false
+    }
   }
 }
