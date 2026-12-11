@@ -1,0 +1,547 @@
+{
+  "task_id": "LEAD-ENTITY-ATTRIBUTION-01",
+  "status": "PASS",
+  "scope": "offline synthetic HTML and transport-injected enrichment service",
+  "start_head": "63cae6001bc729dcdd0384df847e565371cb103a",
+  "branch": "main",
+  "git_push": false,
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "host": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "release": "11"
+  },
+  "real_business_quality": "NOT RUN",
+  "windows_native_runtime": "NOT RUN",
+  "ba_contracts": "BLOCKED (previous rights determination retained)",
+  "original_blind_samples": {
+    "count": 36,
+    "changed": false,
+    "retested": false
+  },
+  "excluded_cli_case": {
+    "name": "test_enrichment_cli_list_and_status_use_existing_config",
+    "count": 1,
+    "status": "NOT RUN",
+    "reason": "Default CLI read-only connection would use the formal local OSM SQLite database."
+  },
+  "comparison": {
+    "same_fixture_code": true,
+    "before_confirmed_failures": [
+      {
+        "test": "test_publisher_role_and_exact_evidence_exclude_quoted_manufacturer",
+        "type": "failure",
+        "first_line": "AssertionError: assert {'manufacturer'} == {'distributor'}"
+      },
+      {
+        "test": "test_publisher_does_not_inherit_third_party_phones_or_org_fields",
+        "type": "failure",
+        "first_line": "AssertionError: assert {'+6561112222', '+6563334444'} == {'+6561112222'}"
+      }
+    ],
+    "after_tests_passed": 106
+  },
+  "runs": {
+    "red": {
+      "collection": {
+        "tests": 6,
+        "errors": 4,
+        "failures": 2,
+        "skipped": 0
+      },
+      "seconds": 29.535,
+      "issues": [
+        {
+          "test": "test_publisher_role_and_exact_evidence_exclude_quoted_manufacturer",
+          "type": "error",
+          "first_line": "failed on setup with \"sqlalchemy.exc.IntegrityError: (raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)"
+        },
+        {
+          "test": "test_publisher_does_not_inherit_third_party_phones_or_org_fields",
+          "type": "error",
+          "first_line": "failed on setup with \"sqlalchemy.exc.IntegrityError: (raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)"
+        },
+        {
+          "test": "test_quote_has_manufacturer_operator_and_facility_location_candidates",
+          "type": "failure",
+          "first_line": "ModuleNotFoundError: No module named 'verdantrock_leads.enrichment.attribution'"
+        },
+        {
+          "test": "test_distinct_addresses_contacts_and_equipment_roles",
+          "type": "failure",
+          "first_line": "ModuleNotFoundError: No module named 'verdantrock_leads.enrichment.attribution'"
+        },
+        {
+          "test": "test_table_rows_and_product_nodes_never_share_another_product_manufacturer",
+          "type": "error",
+          "first_line": "failed on setup with \"sqlalchemy.exc.IntegrityError: (raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)"
+        },
+        {
+          "test": "test_conflicts_unattributed_quote_and_aliases_remain_for_review",
+          "type": "error",
+          "first_line": "failed on setup with \"sqlalchemy.exc.IntegrityError: (raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)"
+        }
+      ],
+      "guard_observations": {
+        "targets": [
+          "tests/test_enrichment_attribution.py"
+        ],
+        "denied": [],
+        "exit": 1,
+        "selection": []
+      },
+      "pytest_args": [
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        ".pytest-tmp/lead-entity-attribution-01/red",
+        "--junitxml",
+        ".pytest-tmp/lead-entity-attribution-01/red.xml",
+        "tests/test_enrichment_attribution.py"
+      ]
+    },
+    "red-integration": {
+      "collection": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      },
+      "seconds": 7.947,
+      "issues": [
+        {
+          "test": "test_publisher_role_and_exact_evidence_exclude_quoted_manufacturer",
+          "type": "failure",
+          "first_line": "AssertionError: assert {'manufacturer'} == {'distributor'}"
+        },
+        {
+          "test": "test_publisher_does_not_inherit_third_party_phones_or_org_fields",
+          "type": "failure",
+          "first_line": "AssertionError: assert {'+6561112222', '+6563334444'} == {'+6561112222'}"
+        }
+      ],
+      "guard_observations": {
+        "targets": [
+          "tests/test_enrichment_attribution.py"
+        ],
+        "denied": [],
+        "exit": 1,
+        "selection": [
+          "-k",
+          "publisher_role or publisher_does_not"
+        ]
+      },
+      "pytest_args": [
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        ".pytest-tmp/lead-entity-attribution-01/red-integration",
+        "--junitxml",
+        ".pytest-tmp/lead-entity-attribution-01/red-integration.xml",
+        "-k",
+        "publisher_role or publisher_does_not",
+        "tests/test_enrichment_attribution.py"
+      ]
+    },
+    "green": {
+      "collection": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      },
+      "seconds": 6.918,
+      "issues": [
+        {
+          "test": "test_publisher_does_not_inherit_third_party_phones_or_org_fields",
+          "type": "failure",
+          "first_line": "AssertionError: assert set() == {'Alder Town'}"
+        },
+        {
+          "test": "test_conflicts_unattributed_quote_and_aliases_remain_for_review",
+          "type": "failure",
+          "first_line": "assert not True"
+        }
+      ],
+      "guard_observations": {
+        "targets": [
+          "tests/test_enrichment_attribution.py"
+        ],
+        "denied": [],
+        "exit": 1,
+        "selection": []
+      },
+      "pytest_args": [
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        ".pytest-tmp/lead-entity-attribution-01/green",
+        "--junitxml",
+        ".pytest-tmp/lead-entity-attribution-01/green.xml",
+        "tests/test_enrichment_attribution.py"
+      ]
+    },
+    "regression": {
+      "collection": {
+        "tests": 102,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "seconds": 58.686,
+      "issues": [],
+      "guard_observations": {
+        "targets": [
+          "tests/test_enrichment_attribution.py",
+          "tests/test_oss_01_4_offline_html.py",
+          "tests/test_enrichment_service.py",
+          "tests/test_enrichment_web.py",
+          "tests/test_fusion_website_projection.py",
+          "tests/test_fusion_relationships.py",
+          "tests/test_oss_01_3_entity_matching.py"
+        ],
+        "denied": [],
+        "exit": 0,
+        "selection": [
+          "-k",
+          "not test_enrichment_cli_list_and_status_use_existing_config"
+        ]
+      },
+      "pytest_args": [
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        ".pytest-tmp/lead-entity-attribution-01/regression",
+        "--junitxml",
+        ".pytest-tmp/lead-entity-attribution-01/regression.xml",
+        "-k",
+        "not test_enrichment_cli_list_and_status_use_existing_config",
+        "tests/test_enrichment_attribution.py",
+        "tests/test_oss_01_4_offline_html.py",
+        "tests/test_enrichment_service.py",
+        "tests/test_enrichment_web.py",
+        "tests/test_fusion_website_projection.py",
+        "tests/test_fusion_relationships.py",
+        "tests/test_oss_01_3_entity_matching.py"
+      ]
+    },
+    "regression-final": {
+      "collection": {
+        "tests": 106,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "seconds": 65.933,
+      "issues": [],
+      "guard_observations": {
+        "targets": [
+          "tests/test_enrichment_attribution.py",
+          "tests/test_oss_01_4_offline_html.py",
+          "tests/test_enrichment_service.py",
+          "tests/test_enrichment_web.py",
+          "tests/test_fusion_website_projection.py",
+          "tests/test_fusion_relationships.py",
+          "tests/test_oss_01_3_entity_matching.py"
+        ],
+        "denied": [],
+        "exit": 0,
+        "selection": [
+          "-k",
+          "not test_enrichment_cli_list_and_status_use_existing_config"
+        ]
+      },
+      "pytest_args": [
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        ".pytest-tmp/lead-entity-attribution-01/regression-final",
+        "--junitxml",
+        ".pytest-tmp/lead-entity-attribution-01/regression-final.xml",
+        "-k",
+        "not test_enrichment_cli_list_and_status_use_existing_config",
+        "tests/test_enrichment_attribution.py",
+        "tests/test_oss_01_4_offline_html.py",
+        "tests/test_enrichment_service.py",
+        "tests/test_enrichment_web.py",
+        "tests/test_fusion_website_projection.py",
+        "tests/test_fusion_relationships.py",
+        "tests/test_oss_01_3_entity_matching.py"
+      ]
+    },
+    "regression-release": {
+      "collection": {
+        "tests": 106,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "seconds": 64.306,
+      "issues": [],
+      "guard_observations": {
+        "targets": [
+          "tests/test_enrichment_attribution.py",
+          "tests/test_oss_01_4_offline_html.py",
+          "tests/test_enrichment_service.py",
+          "tests/test_enrichment_web.py",
+          "tests/test_fusion_website_projection.py",
+          "tests/test_fusion_relationships.py",
+          "tests/test_oss_01_3_entity_matching.py"
+        ],
+        "denied": [],
+        "exit": 0,
+        "selection": [
+          "-k",
+          "not test_enrichment_cli_list_and_status_use_existing_config"
+        ]
+      },
+      "pytest_args": [
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        ".pytest-tmp/lead-entity-attribution-01/regression-release",
+        "--junitxml",
+        ".pytest-tmp/lead-entity-attribution-01/regression-release.xml",
+        "-k",
+        "not test_enrichment_cli_list_and_status_use_existing_config",
+        "tests/test_enrichment_attribution.py",
+        "tests/test_oss_01_4_offline_html.py",
+        "tests/test_enrichment_service.py",
+        "tests/test_enrichment_web.py",
+        "tests/test_fusion_website_projection.py",
+        "tests/test_fusion_relationships.py",
+        "tests/test_oss_01_3_entity_matching.py"
+      ],
+      "attribution_cases": [
+        {
+          "name": "test_publisher_role_and_exact_evidence_exclude_quoted_manufacturer",
+          "seconds": 0.48
+        },
+        {
+          "name": "test_publisher_does_not_inherit_third_party_phones_or_org_fields",
+          "seconds": 0.348
+        },
+        {
+          "name": "test_quote_has_manufacturer_operator_and_facility_location_candidates",
+          "seconds": 0.002
+        },
+        {
+          "name": "test_distinct_addresses_contacts_and_equipment_roles",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_table_rows_and_product_nodes_never_share_another_product_manufacturer",
+          "seconds": 0.395
+        },
+        {
+          "name": "test_conflicts_unattributed_quote_and_aliases_remain_for_review",
+          "seconds": 0.344
+        },
+        {
+          "name": "test_inline_quotation_and_passive_product_remain_with_the_named_manufacturer",
+          "seconds": 0.392
+        },
+        {
+          "name": "test_unresolved_structured_actor_and_merged_table_cells_do_not_project_products",
+          "seconds": 0.381
+        },
+        {
+          "name": "test_regular_publisher_does_not_need_an_extra_review_queue",
+          "seconds": 0.563
+        },
+        {
+          "name": "test_same_domain_link_in_third_party_contact_block_does_not_bind_to_publisher",
+          "seconds": 0.352
+        }
+      ]
+    }
+  },
+  "isolation": {
+    "python_executable": ".venv/Scripts/python.exe",
+    "pytest_invocation": "pytest.main(pytest_args) after sys.addaudithook(guard)",
+    "audit_guard_source": "events=[]\ndef guard(event,args):\n    if event in {'socket.connect','socket.getaddrinfo','socket.gethostbyname','socket.gethostbyname_ex','socket.sendto'}:\n        # Windows asyncio's in-process FastAPI test transport creates a local socketpair.\n        if event=='socket.connect' and isinstance(args[1],tuple) and args[1][0] in ('127.0.0.1','::1'):\n            return\n        events.append(event)\n        raise RuntimeError('nonlocal network denied')\n    if event=='sqlite3.connect' and str(args[0])!=':memory:':\n        raw=str(args[0])\n        if raw.startswith('file:'):\n            uri=urlsplit(raw)\n            raw=unquote(uri.path[1:]) if not uri.netloc and re.match(r'^/[A-Za-z]:/',uri.path) else ''\n        if not raw or not Path(raw).resolve().is_relative_to(root):\n            events.append('sqlite.outside_test_root')\n            raise RuntimeError('production SQLite connection denied')\nsys.addaudithook(guard)\n",
+    "external_sites_accessed": false,
+    "worker_or_scheduler_started": false,
+    "production_db_opened_for_queries": false,
+    "production_writes": false,
+    "received_data": "only constructed fixtures and injected in-process responses"
+  },
+  "protected_files": {
+    "data/leads.sqlite3": {
+      "before": {
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+        "size": 679936
+      },
+      "after": {
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761",
+        "size": 679936
+      },
+      "unchanged": true
+    },
+    "data/osm_leads.sqlite3": {
+      "before": {
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+        "size": 65536
+      },
+      "after": {
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96",
+        "size": 65536
+      },
+      "unchanged": true
+    },
+    "data/acra_tasks.sqlite3": {
+      "before": {
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+        "size": 376832
+      },
+      "after": {
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d",
+        "size": 376832
+      },
+      "unchanged": true
+    },
+    "pyproject.toml": {
+      "before": {
+        "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283",
+        "size": 1141
+      },
+      "after": {
+        "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283",
+        "size": 1141
+      },
+      "unchanged": true
+    },
+    "docs/acceptance/lead-collection/evidence/lead_intelligence_research_02/bac_comparison_results.json": {
+      "before": {
+        "sha256": "8cf87a1e6f454c7b0b7d04e53c08a7d47adce54cb9598649406c5466fa24a131",
+        "size": 1642
+      },
+      "after": {
+        "sha256": "8cf87a1e6f454c7b0b7d04e53c08a7d47adce54cb9598649406c5466fa24a131",
+        "size": 1642
+      },
+      "unchanged": true
+    }
+  },
+  "deliverable_hashes": {
+    "src/verdantrock_leads/enrichment/attribution.py": {
+      "sha256": "21086d2557af8827b2ded5f61b7ae1719d4a2d70d119626079493df5ad7fd8e7",
+      "size": 15455
+    },
+    "src/verdantrock_leads/enrichment/offline_html.py": {
+      "sha256": "3d1a7a79bf4a257554cdf5260fd514ef3060bb58b83f894d0c2183b7dcb02810",
+      "size": 20773
+    },
+    "src/verdantrock_leads/enrichment/resolver.py": {
+      "sha256": "64b0bc050a5260d31cddcba102ed1cda4eb5d087dc4722473ca28736320326f3",
+      "size": 2543
+    },
+    "src/verdantrock_leads/enrichment/service.py": {
+      "sha256": "e909e59d27eabde0fdf671cc7688f8cf6381c8e21a02af8c9b723b0e7a4cec11",
+      "size": 33356
+    },
+    "tests/test_enrichment_attribution.py": {
+      "sha256": "34facea596bb525035d420adf90fc0e41fe043d97f7d3dadc7d1e43408857c51",
+      "size": 11778
+    },
+    "docs/acceptance/lead-collection/LEAD-ENTITY-ATTRIBUTION-01_ACCEPTANCE_REPORT.md": {
+      "sha256": "e9b1108ed3987c665c6afce2451bd6ad866ae814fd3f37df08c38c86ca9cf2b8",
+      "size": 7783
+    }
+  },
+  "obsidian": [
+    {
+      "note": "项目开发与数据质量规则.md",
+      "prefix_preserved": true,
+      "before_bytes": 17797,
+      "after_bytes": 18697,
+      "sha256": "392ca86b2dce0332888a6c473acc4abd8f7d3d951fa6d91f4e9cba69525fbc6f",
+      "link_verified": true
+    },
+    {
+      "note": "当前开发交接与运行检查点.md",
+      "prefix_preserved": true,
+      "before_bytes": 19151,
+      "after_bytes": 19894,
+      "sha256": "fb3f50e2ab9a99c42870d3680d009332eb33debd67357b4f647933493e13b63f",
+      "link_verified": true
+    }
+  ],
+  "report_local_link_targets": [
+    "../../../AGENTS.md",
+    "../../architecture/ARCHITECTURE_BASELINE.md",
+    "../../architecture/CONTRACTS.md",
+    "../../architecture/DATA_GOVERNANCE.md",
+    "LEAD-INTELLIGENCE-RESEARCH-02_ACCEPTANCE_REPORT.md",
+    "evidence/lead_entity_attribution_01/verification.json",
+    "../../../tests/test_enrichment_attribution.py",
+    "../../HANDOVER.md",
+    "../INDEX.md"
+  ],
+  "coverage_checks": [
+    {
+      "command": "./scripts/check-feature-coverage.ps1 -Render",
+      "exit": 0,
+      "feature_coverage_tests_passed": 21,
+      "seconds": 13.73,
+      "archive_scope_passed": true,
+      "task_documents_scope_passed": true,
+      "feature_coverage": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 166,
+        "controls": 2035,
+        "api_operations": 247,
+        "source_files": 818,
+        "requirement_documents": 452,
+        "errors": []
+      }
+    },
+    {
+      "command": "./scripts/check-feature-coverage.ps1",
+      "exit": 0,
+      "feature_coverage_tests_passed": 21,
+      "seconds": 13.32,
+      "archive_scope_passed": true,
+      "task_documents_scope_passed": true,
+      "feature_coverage": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 166,
+        "controls": 2035,
+        "api_operations": 247,
+        "source_files": 818,
+        "requirement_documents": 452,
+        "errors": []
+      }
+    }
+  ],
+  "shared_workspace_files_updated": [
+    "docs/HANDOVER.md",
+    "docs/acceptance/INDEX.md",
+    "docs/acceptance/catalog.json",
+    "docs/acceptance/platform/generated/FEATURE_MATRIX.md",
+    "docs/acceptance/platform/generated/REQUIREMENTS_INDEX.md",
+    "docs/coverage/CONTROL_MATRIX.csv",
+    "docs/coverage/FEATURE_MATRIX.csv",
+    "docs/coverage/SOURCE_MAP.json",
+    "docs/coverage/check-result.json",
+    "docs/coverage/features.json",
+    "docs/coverage/inventory.json"
+  ],
+  "decisions": [
+    "Candidate relations extracted from third parties remain transient in this phase.",
+    "Existing single-publisher product catalogue compatibility is limited to reviewable evidence, with owned product context and no detected competing subjects; it does not confirm a relationship.",
+    "The commit deliberately excludes the shared workspace documents so earlier pending edits stay unstaged."
+  ],
+  "git_precheck": {
+    "initial": "Staged whitespace check detected a trailing blank line in the new report. Removed only that line and regenerated the affected document signature.",
+    "release": "Exact intended files reviewed at commit."
+  }
+}

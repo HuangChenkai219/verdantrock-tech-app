@@ -1,5 +1,7 @@
 """Parse supplied HTML bytes into unpublished claims. No fetch or persistence entry point."""
 
+from __future__ import annotations
+
 import codecs
 from dataclasses import dataclass
 from hashlib import sha256
@@ -28,6 +30,34 @@ _META = {'description': 'description', 'og:description': 'description', 'og:site
 _ORG = {'name': 'company_name', 'legalName': 'legal_name', 'url': 'website', 'description': 'description'}
 _ADDRESS = {'streetAddress': 'address', 'addressLocality': 'city',
             'addressRegion': 'region', 'addressCountry': 'country_code'}
+_BLOCKS = frozenset({'p', 'div', 'li', 'address', 'br', 'section', 'article', 'h1', 'h2',
+                     'h3', 'h4', 'h5', 'h6', 'figcaption', 'tr', 'td', 'th', 'q', 'blockquote'})
+
+
+@dataclass(frozen=True)
+class TextBlock:
+    text: str
+    locator: str
+    heading: bool = False
+    quoted: bool = False
+    introduction: tuple[str, str] | None = None
+    contact_links: tuple[tuple[str, str], ...] = ()
+    container: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class TableRow:
+    cells: tuple[str, ...]
+    locator: str
+    header: bool
+    table: int
+
+
+@dataclass(frozen=True)
+class StructuredProduct:
+    observation: Observation
+    actors: tuple[tuple[str, str, str | None], ...]
+    has_actor_reference: bool
 
 
 @dataclass(frozen=True)
@@ -41,11 +71,12 @@ class Observation:
     content_sha256: str
     method: str
     locator: str
+    ruleset: str = RULESET
 
     def proposal_notes(self) -> str:
         return json.dumps(dict(claim='unverified_page_observation', page_id=self.page_id,
                                content_sha256=self.content_sha256, method=self.method, locator=self.locator,
-                               ruleset=RULESET, component_version=COMPONENT_VERSION), ensure_ascii=False)
+                               ruleset=self.ruleset, component_version=COMPONENT_VERSION), ensure_ascii=False)
 
 
 @dataclass(frozen=True)
@@ -55,6 +86,11 @@ class OfflineResult:
     issues: tuple[str, ...]
     observations: tuple[Observation, ...] = ()
     encoding: str | None = None
+    blocks: tuple[TextBlock, ...] = ()
+    rows: tuple[TableRow, ...] = ()
+    products: tuple[StructuredProduct, ...] = ()
+    content_sha256: str = ''
+    page_id: str = ''
 
     def field_status(self, field: str) -> str:
         distinct = {item.value for item in self.observations if item.field == field}
@@ -103,6 +139,91 @@ class _OfflineParser(_Parser):
         self.title_pos = None
         self.link_pos = None
         self.link_locations = []
+        self.blocks = []
+        self.rows = []
+        self.products = []
+        self.block_text = []
+        self.block_links = []
+        self.block_pos = ''
+        self.heading = False
+        self.quotes = []
+        self.captions = 0
+        self.table_counter = 0
+        self.tables = []
+        self.invalid_tables = set()
+        self.sections = []
+        self.section_counter = 0
+        self.row = None
+        self.cell = None
+
+    def _flush_block(self):
+        text = ' '.join(''.join(self.block_text).split())
+        if self.cell is not None:
+            self.cell.append(text)
+        elif (text or self.block_links) and len(text) <= 2048 and len(self.blocks) < 500:
+            self.blocks.append(TextBlock(text, self.block_pos, self.heading, bool(self.quotes or self.captions),
+                                         self.quotes[-1] if self.quotes else None,
+                                         tuple(self.block_links), tuple(section[1] for section in self.sections)))
+        elif text or self.block_links:
+            self.issues.add('attribution_block_limit')
+        self.block_text.clear()
+        self.block_links.clear()
+        self.block_pos = ''
+
+    def _block_start(self, tag, attrs):
+        if tag in _BLOCKS or tag == 'table':
+            self._flush_block()
+        if tag in {'q', 'blockquote'}:
+            previous = self.blocks[-1] if self.blocks and not self.quotes else None
+            if previous and previous.container != tuple(section[1] for section in self.sections):
+                previous = None
+            self.quotes.append((previous.text, previous.locator) if previous else None)
+        if tag == 'figcaption':
+            self.captions += 1
+        if tag in {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}:
+            self.heading = True
+        if tag == 'table':
+            self.table_counter += 1
+            if self.tables:
+                self.invalid_tables.update((*self.tables, self.table_counter))
+            self.tables.append(self.table_counter)
+        if tag in {'section', 'article'}:
+            self.section_counter += 1
+            self.sections.append((tag, self.section_counter))
+        if tag == 'tr' and self.tables:
+            self.row = ([], self._position('table row'), [])
+        if tag in {'td', 'th'} and self.row is not None:
+            if any(key in {'colspan', 'rowspan'} and value.strip() not in {'', '1'} for key, value in attrs.items()):
+                self.invalid_tables.add(self.tables[-1])
+            self.cell = []
+            self.row[2].append(tag == 'th')
+
+    def _block_end(self, tag):
+        if tag in _BLOCKS or tag == 'table':
+            self._flush_block()
+        if tag in {'q', 'blockquote'} and self.quotes:
+            self.quotes.pop()
+        if tag == 'figcaption' and self.captions:
+            self.captions -= 1
+        if tag in {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}:
+            self.heading = False
+        if self.sections and tag == self.sections[-1][0]:
+            self.sections.pop()
+        if tag in {'td', 'th'} and self.row is not None and self.cell is not None:
+            self.row[0].append(' '.join(part for part in self.cell if part))
+            self.cell = None
+        if tag == 'tr' and self.row is not None and self.tables:
+            values, location, headers = self.row
+            if len(self.rows) < 100 and values and len(values) == len(headers) and all(len(value) <= 300 for value in values):
+                self.rows.append(TableRow(tuple(values), location, all(headers), self.tables[-1]))
+            else:
+                self.issues.add('attribution_table_limit')
+            self.row = None
+            self.cell = None
+        if tag == 'table' and self.tables:
+            self.tables.pop()
+            self.row = None
+            self.cell = None
 
     def _position(self, selector):
         line, col = self.getpos()
@@ -140,6 +261,8 @@ class _OfflineParser(_Parser):
         if self.ignored:
             return
         fields = {k: v or '' for k, v in attrs}
+        if not self.hidden and not self.in_title:
+            self._block_start(tag, fields)
         if tag == 'meta':
             kind = (fields.get('property') or fields.get('name') or '').lower()
             if kind in _META:
@@ -154,6 +277,8 @@ class _OfflineParser(_Parser):
         super().handle_starttag(tag, list(fields.items()))
         if len(self.page.contact_links) > count:
             self.link_locations.append(self.link_pos)
+            self.block_links.extend((link, self.link_pos) for link in self.page.contact_links[count:])
+            self.block_pos = self.block_pos or self.link_pos
         if tag == 'script' and self.jsonld:
             self.script_count += 1
             if self.script_count > 20 or fields.get('src'):
@@ -165,6 +290,9 @@ class _OfflineParser(_Parser):
     def handle_data(self, data):
         if not self.ignored:
             super().handle_data(data)
+            if not self.hidden and not self.in_title and (data.strip() or self.block_text):
+                self.block_pos = self.block_pos or self._position('visible text')
+                self.block_text.append(data)
 
     def handle_endtag(self, tag):
         if self.ignored:
@@ -180,6 +308,10 @@ class _OfflineParser(_Parser):
         super().handle_endtag(tag)
         if len(self.page.contact_links) > count:
             self.link_locations.append(self.link_pos or self._position('a[href]'))
+            self.block_links.extend((link, self.link_locations[-1]) for link in self.page.contact_links[count:])
+            self.block_pos = self.block_pos or self.link_pos or self._position('a[href]')
+        if not self.hidden and not self.in_title:
+            self._block_end(tag)
 
     def _structured(self, raw):
         if len(raw) > MAX_JSONLD_CHARS:
@@ -221,7 +353,21 @@ class _OfflineParser(_Parser):
                         return
                     self._organization(node, self.jsonld_root + ' $' + path)
                 if kinds & {'Product', 'Service'}:
-                    self._record('products', node.get('name'), 'jsonld', f'{self.jsonld_root} ${path}/name')
+                    if self._record('products', node.get('name'), 'jsonld', f'{self.jsonld_root} ${path}/name'):
+                        actors = []
+                        offers = node.get('offers')
+                        seller = offers.get('seller') if isinstance(offers, dict) else None
+                        refs = {'manufactures': node.get('manufacturer'), 'supplies': node.get('provider') or seller}
+                        for relation, actor in refs.items():
+                            if isinstance(actor, dict) and 'Person' not in _types(actor):
+                                name = actor.get('legalName') or actor.get('name')
+                                address = actor.get('address')
+                                jurisdiction = address.get('addressCountry') if isinstance(address, dict) else None
+                                if isinstance(name, str) and name.strip():
+                                    actors.append((relation, ' '.join(name.split())[:300],
+                                                   jurisdiction if isinstance(jurisdiction, str) else None))
+                        self.products.append(StructuredProduct(self.observations[-1], tuple(actors),
+                                                               any(value is not None for value in refs.values())))
                 pending.extend((node[key], f'{path}/{key}', depth + 1) for key in reversed(_DESCEND) if key in node)
 
     def _organization(self, node, path):
@@ -262,6 +408,7 @@ class _OfflineParser(_Parser):
 
     def finish(self):
         self.close()
+        self._flush_block()
         if self.jsonld:
             self.issues.add('jsonld_incomplete')
         self.page.title = re.sub(r'\s+', ' ', ' '.join(self.titles)).strip()[:500]
@@ -319,4 +466,6 @@ def parse_offline_html(url: str, body: bytes, *, country: str, page_id: str = ''
     parser.feed(text)
     parser.finish()
     status = 'partial' if parser.issues else 'parsed'
-    return OfflineResult(parser.page, status, tuple(sorted(parser.issues)), tuple(parser.observations), codec)
+    return OfflineResult(parser.page, status, tuple(sorted(parser.issues)), tuple(parser.observations), codec,
+                         tuple(parser.blocks), tuple(row for row in parser.rows if row.table not in parser.invalid_tables),
+                         tuple(parser.products), parser.digest, page_id)

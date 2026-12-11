@@ -16,7 +16,8 @@ from .models import WebsitePermission,EnrichmentRun,FieldEvidence,FieldAction,Pr
 from .evidence import EvidenceManager
 from .extractor import parse_page
 from .offline_html import OfflineResult, Observation, parse_offline_html
-from .contacts import extract_contacts, valid_email
+from .attribution import RULESET as ATTRIBUTION_RULESET, attribute_page
+from .contacts import valid_email
 from .resolver import assess_identity
 from .industry import assess_business
 from .http import validate_url,SafeWebsiteClient,WebError
@@ -287,12 +288,16 @@ class EnrichmentService:
         self.session.flush();return metrics
 
     def _extract(self,c,w,pages,content,metrics,*,fields=None):
-        if fields is None:
-            metrics['business']=assess_business(' '.join(p.text for p in pages),self.industry_config)
         contacts={field:{} for field in ('phone','email')}
+        page_roles = []
+        manufacturer_text = []
+        publisher_operates = False
+        host = website_domain(w.website_url)
         proposals=[]
         def add(field,value,url,confidence=0.85,*,observation=None):
             if (fields is not None and field not in fields) or not isinstance(value,str) or not value.strip():return
+            if field == 'products' and re.search(r'@|https?://|\+\d[\d .()-]{6,}\d', value, re.I):
+                return
             try:
                 p=Proposal(company_id=c.internal_id,field_name=field,field_value=value[:1000],source_provider='official_website',
                     source_url=url,license_status='permitted',rights_basis=w.rights_basis,permission_id=w.id,
@@ -304,6 +309,11 @@ class EnrichmentService:
                 metrics.setdefault('invalid_fields',[]).append(field)
         if not self.owner_website_source:
             add('website',w.website_url,w.website_url,0.95 if w.identity_status=='human_confirmed' else 0.9)
+
+        def observe(field, value, claim):
+            return Observation(field, value, claim.source_url, claim.page_id, claim.content_sha256,
+                               claim.method, claim.locator, ATTRIBUTION_RULESET)
+
         for index, (page, (body, encoding)) in enumerate(zip(pages, content, strict=True), 1):
             page_id = f'page-{index}'
             parsed = parse_offline_html(page.url, body, country=c.country_code, page_id=page_id, encoding=encoding)
@@ -313,11 +323,26 @@ class EnrichmentService:
                 'content_sha256': (parsed.observations[0].content_sha256 if parsed.observations else sha256(body).hexdigest()),
             }
             metrics['html_parsing'].append(page_summary)
+            # ASCII has identical byte interpretation under the legacy decode. Keep the
+            # original diagnostic, but do not infer subjects from lossy non-ASCII fallback.
+            if parsed.status == 'rejected' and body.isascii() and 'encoding_not_supported' in parsed.issues:
+                parsed = parse_offline_html(page.url, body, country=c.country_code, page_id=page_id)
+            attributions = attribute_page(parsed, c.company_name, c.country_code)
+            owned = [claim for claim in attributions.claims
+                     if claim.status == 'observed' and claim.subject == c.company_name]
+            page_summary['attribution'] = {
+                'publisher_claims': len(owned),
+                'other_or_unknown_claims': len(attributions.claims) - len(owned),
+                'possible_duplicate_facilities': len(attributions.possible_duplicates),
+                'mixed_subjects': attributions.mixed_subjects,
+            }
             if self.owner_website_source and fields is None:
                 page_summary['url'] = page.url
                 page_summary['observed_methods'] = sorted({item.method for item in parsed.observations})
-                page_summary['public_descriptions'] = [dict(value=item.value, evidence=json.loads(item.proposal_notes()))
-                                                       for item in parsed.observations if item.field == 'description']
+                page_summary['public_descriptions'] = [
+                    dict(value=item.value, evidence=json.loads(item.proposal_notes()))
+                    for item in parsed.observations
+                    if item.field == 'description' and not attributions.mixed_subjects]
             if self.owner_website_source:
                 if page.url == w.website_url:
                     observation = Observation('website', page.url, page.url, page_id, page_summary['content_sha256'],
@@ -327,70 +352,96 @@ class EnrichmentService:
                     if (item.field == 'company_name' and item.method == 'html_meta'
                             and normalize_match_text(item.value) == normalize_match_text(c.company_name)):
                         add('company_name', item.value, page.url, observation=item)
-                if fields is not None and 'description' in fields:
+                if fields is not None and 'description' in fields and not attributions.mixed_subjects:
                     metrics.setdefault('technical_observations', []).extend(
                         dict(field='description', source=page.url, value_sha256=sha256(item.value.encode()).hexdigest(),
                              method=item.method, content_sha256=item.content_sha256)
                         for item in parsed.observations if item.field == 'description' and item.value.strip())
-            structured = {(item.field, item.value): item for item in parsed.observations if item.method == 'jsonld'}
             corroborated_names = _corroborated_names(parsed, c)
             for observation in corroborated_names:
                 add('company_name', observation.value, page.url, observation=observation)
-            page_business=assess_business(page.text,self.industry_config)
-            def add_business(field, value):
-                observation = Observation(field, value, page.url, page_id, page_summary['content_sha256'],
-                                          'industry_rules', 'visible page text') if fields is not None else None
-                add(field, value, page.url, observation=observation)
-
-            product_claims = [item for item in parsed.observations if item.field == 'products'] if fields is not None else []
-            for claim in product_claims:
-                add('products', claim.value, page.url, observation=claim)
-            if page_business['role']!='unknown':add_business('business_role',page_business['role'])
-            if page_business['industry_candidates']:
-                if not product_claims and page_business['product_candidates']:
-                    add_business('products', ', '.join(page_business['product_candidates']))
-                if page_business['industry_status']=='machine_supported' and len(page_business['industry_candidates'])==1:
-                    add_business('industry_category', page_business['industry_candidates'][0])
-            if page_business['factory_status']=='published_claim':
-                add_business('factory_evidence', 'Published first-party facility operation claim; precise facility identity/location unknown')
-            if fields is None:
-                for field,values in extract_contacts(page,website_domain(w.website_url),c.country_code).items():
-                    if field not in contacts:continue
-                    for value in values:
-                        if value not in contacts[field]:contacts[field][value]=page.url;add(field,value,page.url,0.9)
-            elif fields & contacts.keys() and corroborated_names:
-                host = website_domain(w.website_url)
-                organizations = {item.locator.rsplit('/', 1)[0] for item in corroborated_names}
+            organizations = {item.locator.rsplit('/', 1)[0] for item in corroborated_names}
+            names = {item.locator.rsplit('/', 1)[0] for item in parsed.observations
+                     if item.method == 'jsonld' and item.field in {'legal_name', 'company_name'}
+                     and normalize_match_text(item.value) == normalize_match_text(c.company_name)}
+            if any(item.field == 'country_code' and item.value != c.country_code and
+                   item.locator.removesuffix('/address/addressCountry') in names for item in parsed.observations):
+                organizations.clear()
+            role_claims = [claim for claim in owned if claim.relation == 'role']
+            page_roles.extend(role_claims)
+            products = [claim for claim in owned if claim.relation in {'manufactures', 'distributes', 'supplies'}]
+            # Keep the legacy single-publisher catalogue display only if the owned text
+            # explicitly describes a product and the page offers no competing subjects.
+            catalogue = [p.observation for p in parsed.products if not p.has_actor_reference
+                         and products and not attributions.mixed_subjects and fields is not None]
+            for item in catalogue:
+                add('products', item.value, page.url, observation=item)
+            for claim in products:
+                industry = assess_business(claim.object, self.industry_config)
+                categories = industry['product_candidates']
+                if claim.relation == 'manufactures':
+                    manufacturer_text.append(f'We manufacture {claim.object}.')
+                    if len(categories) == 1:
+                        field = 'industry_category'
+                        add(field, categories[0], page.url, observation=observe(field, categories[0], claim))
+                if not catalogue or claim.method != 'website_attribution':
+                    value = ', '.join(categories) if categories and claim.method == 'website_attribution' else claim.object
+                    add('products', value, page.url, observation=observe('products', value, claim))
+            disputed_facilities = {normalize_match_text(claim.subject) for claim in attributions.claims
+                                   if claim.status == 'conflict'}
+            for claim in owned:
+                if claim.relation in {'operates', 'owns_facility'} and normalize_match_text(claim.object) not in disputed_facilities:
+                    publisher_operates = publisher_operates or claim.relation == 'operates'
+                    value = 'Published first-party facility claim; facility identity requires independent review'
+                    add('factory_evidence', value, page.url, observation=observe('factory_evidence', value, claim))
+            if fields is None and not attributions.mixed_subjects:
                 for item in parsed.observations:
-                    # Retain only company contact claims from structured organization data.
-                    # General page phone and address lists may belong to named individuals.
-                    if (item.field not in fields or item.field not in contacts or item.method != 'jsonld'
-                            or item.value in contacts[item.field]):
-                        continue
+                    if item.method == 'jsonld' and item.field in {'legal_name', 'company_name'} and (
+                            normalize_match_text(item.value) == normalize_match_text(c.company_name)):
+                        add('company_name', item.value, page.url, observation=item)
+
+            page_contacts = {'phone': 0, 'email': 0}
+
+            def record_contact(item):
+                if page_contacts[item.field] >= 5 or item.value in contacts[item.field]:
+                    return
+                if item.field == 'email' and (not host or not valid_email(item.value, host)):
+                    return
+                if fields is not None and (item.field not in fields or
+                        (item.field == 'phone' and (c.country_code != 'SG' or not re.fullmatch(r'\+656[0-9]{7}', item.value)))):
+                    return
+                contacts[item.field][item.value] = item.source_url
+                page_contacts[item.field] += 1
+                add(item.field, item.value, item.source_url, 0.9, observation=item)
+
+            if fields is None:
+                for claim in owned:
+                    if claim.relation in contacts:
+                        record_contact(observe(claim.relation, claim.object, claim))
+            for item in parsed.observations:
+                if item.field in contacts and item.method == 'jsonld':
                     organization = re.sub(r'/(?:contactPoint(?:/\d+)?/)?(?:telephone|email)$', '', item.locator)
-                    if organization not in organizations:
+                    if organization in organizations:
+                        record_contact(item)
+                elif item.method == 'jsonld' and item.field in {'country_code', 'region', 'city', 'address'}:
+                    if item.locator.split('/address/', 1)[0].removesuffix('/address') not in organizations:
                         continue
-                    if item.field == 'email' and (not host or not valid_email(item.value, host)):
-                        continue
-                    if item.field == 'phone' and (c.country_code != 'SG' or not re.fullmatch(r'\+656[0-9]{7}', item.value)):
-                        continue
-                    contacts[item.field][item.value] = page.url
-                    add(item.field, item.value, page.url, 0.9, observation=item)
-            for org in page.organizations:
-                name = org.get('legalName') or org.get('name')
-                if isinstance(name, str):
-                    observation = structured.get(('legal_name' if org.get('legalName') else 'company_name', name))
-                    add('company_name', name, page.url, observation=observation)
-                address=org.get('address')
-                if isinstance(address,dict):
-                    for field,key in (('country_code','addressCountry'),('region','addressRegion'),('city','addressLocality')):
-                        value=address.get(key)
-                        if field=='country_code' and value!=c.country_code:continue
-                        observation = structured.get((field, value)) if isinstance(value, str) else None
-                        add(field,value,page.url,observation=observation)
-                    # Address belongs to a website organization/HQ, not automatically to a candidate plant.
-                    if fields is None and isinstance(address.get('streetAddress'),str):
-                        metrics['unassigned_address_requires_review']=True
+                    if item.field == 'address':
+                        if fields is None:
+                            metrics['unassigned_address_requires_review'] = True
+                    else:
+                        add(item.field, item.value, page.url, observation=item)
+        roles = {claim.object for claim in page_roles}
+        if len(roles) == 1:
+            for claim in page_roles:
+                add('business_role', claim.object, claim.source_url,
+                    observation=observe('business_role', claim.object, claim))
+        if fields is None:
+            business = assess_business(' '.join(manufacturer_text), self.industry_config)
+            business['role'] = next(iter(roles)) if len(roles) == 1 else 'unknown'
+            if publisher_operates:
+                business['factory_status'] = 'published_claim'
+            metrics['business'] = business
         metrics['phone_count']=len(contacts['phone']);metrics['email_count']=len(contacts['email'])
         unique={p.evidence_id:p for p in proposals};metrics['field_count']=len(unique)
         metrics['conflicts']=sum(p.verification_status=='conflict' for p in unique.values())

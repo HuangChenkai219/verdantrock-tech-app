@@ -5,14 +5,18 @@ from .extractor import Page
 
 
 def assess_identity(name: str,country: str,pages: list[Page],*,address=None,phone=None) -> dict:
-    normalized=normalize_name(name);orgs=[o for p in pages for o in p.organizations]
+    normalized=normalize_name(name)
+    all_orgs=[o for p in pages for o in p.organizations]
+    orgs=[o for o in all_orgs
+          if isinstance(claim := o.get('legalName') or o.get('name'), str)
+          and normalized and normalize_name(claim)==normalized]
     explicit_countries={a.get('addressCountry') for o in orgs if isinstance((a:=o.get('address')),dict) and isinstance(a.get('addressCountry'),str)}
     country_alias={'Malaysia':'MY','malaysia':'MY','United States':'US','Singapore':'SG'}
     countries={country_alias.get(c,c.upper()) for c in explicit_countries}
     if countries and country not in countries:return {'status':'country_conflict','confidence':0.0,'signals':['structured_country_conflict'],'entity_action':'identity_unresolved'}
     names=[o.get('legalName') or o.get('name') for o in orgs]+[p.title for p in pages]
     score=max((ratio(normalized,normalize_name(n)) for n in names if isinstance(n,str)),default=0)
-    combined=normalize_match_text(' '.join(p.text for p in pages))
+    combined=normalize_match_text(' '.join(p.text for p in pages)) if len(orgs)==len(all_orgs) else ''
     signals=[]
     if score>=90:signals.append('organization_name_match')
     if address and len(normalize_match_text(address))>=8 and normalize_match_text(address) in combined:signals.append('existing_address_match')
