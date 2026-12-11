@@ -1,0 +1,531 @@
+{
+  "task": "SG-ZERO-COST-SOURCE-01",
+  "offline_status": "PASS",
+  "execution": "NOT RUN",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows AMD64",
+  "baseline_head": "8c975e08563566ea1cca2be83e52034feecbec00",
+  "branch": "dev/lead-collection",
+  "rounds": {
+    "current": {
+      "tests": 104,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passes": 103,
+      "seconds": 149.053,
+      "exit": 1,
+      "denied_audit_events": [],
+      "failures_by_name": [
+        "test_execution_preview_reuses_only_cn_rights_and_never_authorizes"
+      ]
+    },
+    "release": {
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passes": 104,
+      "seconds": 139.364,
+      "exit": 0,
+      "denied_audit_events": [],
+      "failures_by_name": []
+    },
+    "final": {
+      "tests": 106,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passes": 106,
+      "seconds": 143.289,
+      "exit": 0,
+      "denied_audit_events": [],
+      "failures_by_name": []
+    }
+  },
+  "initial_failure_cause": "test wrapper launched from its ignored scratch directory had not put the repo root on sys.path; test_acra_c_rights_revisions imports scripts. Fixed harness only.",
+  "all_final_tests": {
+    "tests.test_sg_zero_cost_source_01": {
+      "count": 18,
+      "case_names": [
+        "test_existing_bca_validator_rejects_open_ended_input[byte_limit]",
+        "test_existing_bca_validator_rejects_open_ended_input[row_limit]",
+        "test_bca_rejection_receipt_contains_no_unapproved_csv_values",
+        "test_official_minimal_header_and_content_fingerprints_are_separate[bca_synthetic.csv-fields0]",
+        "test_official_minimal_header_and_content_fingerprints_are_separate[gebiz_synthetic.csv-fields1]",
+        "test_gebiz_catalogue_date_status_and_missing_uen_are_compatible_offline",
+        "test_synthetic_one_file_version_and_resource_envelope[bca_synthetic.csv-headers0-2]",
+        "test_synthetic_one_file_version_and_resource_envelope[gebiz_synthetic.csv-headers1-3]",
+        "test_generic_rights_cannot_be_used_as_approval_for_product_fields[workhead]",
+        "test_generic_rights_cannot_be_used_as_approval_for_product_fields[grade]",
+        "test_generic_rights_cannot_be_used_as_approval_for_product_fields[expiry_date]",
+        "test_generic_rights_cannot_be_used_as_approval_for_product_fields[award_date]",
+        "test_generic_rights_cannot_be_used_as_approval_for_product_fields[tender_detail_status]",
+        "test_existing_field_gate_rejects_unlicensed_purpose_or_field[change0-enrichment]",
+        "test_existing_field_gate_rejects_unlicensed_purpose_or_field[change1-crm]",
+        "test_existing_field_gate_rejects_unlicensed_purpose_or_field[change2-csv]",
+        "test_existing_field_gate_rejects_unlicensed_purpose_or_field[change3-enrichment]",
+        "test_existing_field_gate_rejects_unlicensed_purpose_or_field[change4-enrichment]"
+      ]
+    },
+    "tests.test_sg_zero_cost_source_02": {
+      "count": 16,
+      "case_names": [
+        "test_bca_fixes_only_the_four_field_projection_and_preserves_an_old_expiry",
+        "test_bca_rows_reject_scope_or_shape[uen_no-203099998B-bca_response_scope]",
+        "test_bca_rows_reject_scope_or_shape[workhead-sy01b-bca_record_format]",
+        "test_bca_rows_reject_scope_or_shape[grade--bca_record_format]",
+        "test_bca_rows_reject_scope_or_shape[expiry_date-31/02/2026-bca_record_format]",
+        "test_bca_rows_reject_scope_or_shape[tel_no-SYNTHETIC-FORBIDDEN-bca_row_scope]",
+        "test_bca_rows_reject_scope_or_shape[postal_code-SYNTHETIC-FORBIDDEN-bca_row_scope]",
+        "test_bca_missing_duplicate_and_wrong_product_reject",
+        "test_gebiz_csv_keeps_seven_fields_and_unknowns_without_numeric_coercion",
+        "test_gebiz_name_and_text_are_reusable_candidate_clues",
+        "test_acra_pinned_contract_refuses_other_csv_products[bca_synthetic.csv]",
+        "test_acra_pinned_contract_refuses_other_csv_products[gebiz_synthetic.csv]",
+        "test_new_products_cannot_use_router_or_acra_ingress[sg_bca]",
+        "test_new_products_cannot_use_router_or_acra_ingress[sg_gebiz]",
+        "test_changed_fixture_fingerprint_is_detectable_without_http_or_version_assumption",
+        "test_gebiz_fixture_cannot_gain_crm_or_formal_enrichment_from_other_rights"
+      ]
+    },
+    "tests.test_sg_bca": {
+      "count": 18,
+      "case_names": [
+        "test_query_is_fixed_to_one_dataset_one_uen_and_four_fields",
+        "test_retains_multiple_workheads_and_open_ended_scope_as_directory_evidence",
+        "test_zero_records_accepts_openapi_empty_descriptors_without_inventing_records",
+        "test_empty_page_with_four_opaque_descriptors_does_not_claim_projected_columns[None]",
+        "test_empty_page_with_four_opaque_descriptors_does_not_claim_projected_columns[0]",
+        "test_projected_descriptors_may_omit_system_row_number_but_rows_remain_strict",
+        "test_actual_four_empty_projected_descriptors_require_exact_nonempty_rows",
+        "test_unapproved_or_malformed_business_response_is_rejected[changed0]",
+        "test_unapproved_or_malformed_business_response_is_rejected[changed1]",
+        "test_unapproved_or_malformed_business_response_is_rejected[changed2]",
+        "test_unapproved_or_malformed_business_response_is_rejected[changed3]",
+        "test_unapproved_or_malformed_business_response_is_rejected[changed4]",
+        "test_projection_diagnostics_distinguish_shapes_without_retaining_provider_names_or_values[descriptor_id-bca_descriptor_id_invalid]",
+        "test_projection_diagnostics_distinguish_shapes_without_retaining_provider_names_or_values[descriptor_duplicate-bca_descriptor_duplicate]",
+        "test_projection_diagnostics_distinguish_shapes_without_retaining_provider_names_or_values[descriptor_scope-bca_descriptor_scope]",
+        "test_projection_diagnostics_distinguish_shapes_without_retaining_provider_names_or_values[row_scope-bca_row_scope]",
+        "test_projection_diagnostics_distinguish_shapes_without_retaining_provider_names_or_values[row_system_id-bca_row_system_id]",
+        "test_fails_closed_on_invalid_envelope_and_duplicate_rows"
+      ]
+    },
+    "tests.test_sg_bca_worker": {
+      "count": 5,
+      "case_names": [
+        "test_directed_bca_worker_matches_receives_and_accounts_once[success-completed-ok]",
+        "test_directed_bca_worker_matches_receives_and_accounts_once[bad_scope-failed-format_error]",
+        "test_directed_bca_worker_matches_receives_and_accounts_once[bad_fields-failed-format_error]",
+        "test_directed_bca_worker_matches_receives_and_accounts_once[timeout-needs_reconciliation-UNKNOWN]",
+        "test_no_real_stage_accepts_a_callable_or_fixture_transport"
+      ]
+    },
+    "tests.test_sg_bca_native_review": {
+      "count": 5,
+      "case_names": [
+        "test_candidate_preview_requires_current_review_and_receipts",
+        "test_native_lookup_requires_owner_then_reads_back_without_redispatch[matched]",
+        "test_native_lookup_requires_owner_then_reads_back_without_redispatch[zero]",
+        "test_native_lookup_requires_owner_then_reads_back_without_redispatch[timeout]",
+        "test_native_lookup_requires_owner_then_reads_back_without_redispatch[rights_lost]"
+      ]
+    },
+    "tests.test_sg_overture": {
+      "count": 36,
+      "case_names": [
+        "test_native_review_scope_accepts_pinned_release_and_keeps_exact_license_reference",
+        "test_overture_remaining_plan_reports_complete_group_forecast_across_utc_budget",
+        "test_full_asset_requires_the_new_signed_profile_and_complete_group_commits",
+        "test_finite_group_plan_binds_scope_quota_expiry_and_runs_exact_group",
+        "test_signed_resume_transport_allows_slow_body_and_uses_explicit_idle_timeout",
+        "test_sealed_resume_skips_committed_group_and_replaces_exact_unknown_range",
+        "test_all_group_plan_and_committed_prefix_survive_later_group_failure",
+        "test_budget_resume_reuses_completed_groups_without_retransmission",
+        "test_group_budget_distinguishes_deadline_from_request_limit",
+        "test_reconciliation_accepts_incomplete_second_group_only_with_durable_first_receipt",
+        "test_nested_dictionary_projection_can_decode_without_expanding_unselected_pages[False]",
+        "test_nested_dictionary_projection_can_decode_without_expanding_unselected_pages[True]",
+        "test_select_sg_industry_and_licensed_points_reuses_existing_transaction",
+        "test_rights_bound_to_exact_artifact_before_any_read",
+        "test_hash_conflicts_and_resource_limits_leave_store_empty",
+        "test_stac_index_returns_only_places_fragment_overlapping_sg",
+        "test_nested_ranges_prune_foreign_group_and_never_fetch_contact_pages",
+        "test_formal_worker_records_actual_range_before_persisting_isolated_projection[False]",
+        "test_formal_worker_records_actual_range_before_persisting_isolated_projection[True]",
+        "test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_values[False]",
+        "test_reviewed_footer_only_allows_projection_without_excluded_chunks_or_values[True]",
+        "test_formal_worker_distinguishes_schema_rejections_without_reading_rows[invalid_thrift-parquet_footer_decode-failed]",
+        "test_formal_worker_distinguishes_schema_rejections_without_reading_rows[missing_field-parquet_required_columns-failed]",
+        "test_formal_worker_distinguishes_schema_rejections_without_reading_rows[invalid_geo-geoparquet_metadata-failed]",
+        "test_formal_worker_distinguishes_schema_rejections_without_reading_rows[unreviewed_metadata-parquet_unreviewed_metadata-blocked]",
+        "test_formal_worker_distinguishes_schema_rejections_without_reading_rows[excluded_statistics-parquet_excluded_statistics-blocked]",
+        "test_formal_worker_keeps_only_allowlisted_transport_limit_details[row_group_too_large-resource_limit-row_group_too_large]",
+        "test_formal_worker_keeps_only_allowlisted_transport_limit_details[scan_limit-resource_limit-scan_limit]",
+        "test_formal_worker_keeps_only_allowlisted_transport_limit_details[byte_limit-resource_limit-byte_limit]",
+        "test_formal_worker_keeps_only_allowlisted_transport_limit_details[only_for_fixture-response_format-response_format]",
+        "test_formal_worker_rejects_ignored_range_before_body_read",
+        "test_formal_worker_preserves_unknown_and_distinguishes_range_timeout[body_deadline]",
+        "test_formal_worker_preserves_unknown_and_distinguishes_range_timeout[transport]",
+        "test_overdue_footer_can_be_reviewed_only_before_any_decode_or_commit[body_timeout]",
+        "test_overdue_footer_can_be_reviewed_only_before_any_decode_or_commit[connection_reset]",
+        "test_formal_worker_rechecks_map_permission_before_claim_and_reservation"
+      ]
+    },
+    "tests.test_acra_c_rights_revisions": {
+      "count": 8,
+      "case_names": [
+        "test_revision_requires_approval_audits_and_cannot_be_overwritten",
+        "test_review_revisions_are_independent_of_session_and_revoke_closes_access",
+        "test_reviewer_must_still_be_verified_and_rights_expire",
+        "test_retention_deadlines_are_per_artifact_and_bound_to_rights",
+        "test_native_confirmation_default_and_sync_overlap_gate",
+        "test_execution_preview_reuses_only_cn_rights_and_never_authorizes",
+        "test_live_candidate_content_reads_require_its_own_current_revision",
+        "test_worker_layered_retention_outlasts_raw_evidence"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "check": "BCA 四字段",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_bca_fixes_only_the_four_field_projection_and_preserves_an_old_expiry",
+      "scope": "合成 CSV 转现有四字段验证，保留过期历史"
+    },
+    {
+      "check": "GeBIZ 七字段",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_gebiz_catalogue_date_status_and_missing_uen_are_compatible_offline",
+      "scope": "目录形状合成样本，业务路径仍关闭"
+    },
+    {
+      "check": "版本与字段变化",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_synthetic_one_file_version_and_resource_envelope",
+      "scope": "固定测试封套及已部署来源版本门禁；不授予静态接收"
+    },
+    {
+      "check": "缺失与格式",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_bca_rows_reject_scope_or_shape",
+      "scope": "空值、越界字段、日期；GeBIZ 标准读保留未知"
+    },
+    {
+      "check": "无 UEN",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_gebiz_fixture_cannot_gain_crm_or_formal_enrichment_from_other_rights",
+      "scope": "名称仅候选"
+    },
+    {
+      "check": "重复候选",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_bca_missing_duplicate_and_wrong_product_reject",
+      "scope": "拒绝完全重复；不同事件保持，原身份规则不自动并"
+    },
+    {
+      "check": "摘要及回执",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_official_minimal_header_and_content_fingerprints_are_separate",
+      "scope": "独立测试摘要，完整／不完整区别"
+    },
+    {
+      "check": "文件、行数和字节",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_synthetic_one_file_version_and_resource_envelope",
+      "scope": "合成封套；BCA 现有验证器另有字节和行上限"
+    },
+    {
+      "check": "过期",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_reviewer_must_still_be_verified_and_rights_expire",
+      "scope": "现有权利注册表隔离失效门禁；GeBIZ 新路径未获权"
+    },
+    {
+      "check": "撤回",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_review_revisions_are_independent_of_session_and_revoke_closes_access",
+      "scope": "现有 ACRA 原机制可撤销；新产品实际清理 NOT RUN"
+    },
+    {
+      "check": "字段授权",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_existing_field_gate_rejects_unlicensed_purpose_or_field",
+      "scope": "原 RightsGrant 不接受产品特有字段且现有目的地拒绝"
+    },
+    {
+      "check": "用途授权",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_new_products_cannot_use_router_or_acra_ingress",
+      "scope": "原 Router 及正式接线失败关闭"
+    },
+    {
+      "check": "拒绝及审计",
+      "status": "PASS (synthetic or existing gate)",
+      "case": "test_bca_rejection_receipt_contains_no_unapproved_csv_values",
+      "scope": "稳定错误码和脱敏结构；复用既有 BCA Worker 的模拟网络回执与账本测试"
+    }
+  ],
+  "fixture_sha256": {
+    "tests/test_sg_zero_cost_source_01.py": {
+      "bytes": 8281,
+      "sha256": "d329990b6368685ebbe2fd2b3e3ffaaa3faa8d89bc35b4c21630f4172a82befc"
+    },
+    "tests/test_sg_zero_cost_source_02.py": {
+      "bytes": 9372,
+      "sha256": "d32af9f8657819b0b895ac9cc66c9147c89e320cf8a4ce91e1913d2ecb22df3b"
+    },
+    "tests/fixtures/sg_zero_cost_source_02/bca_synthetic.csv": {
+      "bytes": 106,
+      "sha256": "ca84c18cce79ccce8ce12fbd2df6a661085c593dd601f61c333e3e906eb5a357"
+    },
+    "tests/fixtures/sg_zero_cost_source_02/gebiz_synthetic.csv": {
+      "bytes": 449,
+      "sha256": "2257fb9d15f2682598470aee928dcde22f9c3a3c5903a92b522cce7422be5c9b"
+    }
+  },
+  "guard": "sys.addaudithook restricted no external networking and sqlite3.connect to the test root; explicit localhost socketpairs permit in-process test clients",
+  "guard_wrapper_source": "import json\nimport os\nfrom pathlib import Path\nimport re\nimport sys\nfrom urllib.parse import unquote, urlsplit\n\nimport pytest\n\nsys.path.insert(0, str(Path.cwd()))\nroot = Path('.pytest-tmp/sg-zero-cost-source-01').resolve()\ndenied = []\n\ndef guard(event, args):\n    if event in {'socket.connect', 'socket.getaddrinfo', 'socket.gethostbyname', 'socket.gethostbyname_ex', 'socket.sendto'}:\n        if event == 'socket.connect' and isinstance(args[1], tuple) and args[1][0] in ('127.0.0.1', '::1'):\n            return\n        denied.append(event)\n        raise RuntimeError('non-local socket/DNS denied')\n    if event == 'sqlite3.connect' and str(args[0]) != ':memory:':\n        path = str(args[0])\n        if path.startswith('file:'):\n            p = urlsplit(path)\n            path = unquote(p.path[1:]) if not p.netloc and re.match(r'^/[A-Za-z]:/', p.path) else ''\n        if not path or not Path(path).resolve().is_relative_to(root):\n            denied.append('sqlite.outside_test_root')\n            raise RuntimeError('SQLite outside the isolated test root denied')\n\nsys.addaudithook(guard)\ntests = [\n    'tests/test_sg_zero_cost_source_01.py',\n    'tests/test_sg_zero_cost_source_02.py',\n    'tests/test_sg_bca.py',\n    'tests/test_sg_bca_worker.py',\n    'tests/test_sg_bca_native_review.py',\n    'tests/test_sg_overture.py',\n    'tests/test_acra_c_rights_revisions.py',\n]\nmode=sys.argv[1] if len(sys.argv)>1 else 'current'\nargs=['-q','-p','no:cacheprovider','--basetemp',str(root/mode),'--junitxml',str(root/(mode+'.xml')),*tests]\ncode = pytest.main(args)\n(root/(mode+'-run.json')).write_text(json.dumps(dict(exit=int(code),args=args,denied=denied),indent=2),'utf-8')\nsys.exit(code or bool(denied))\n\n",
+  "designated_asset_download_or_real_source_calls": 0,
+  "protected_files": {
+    "data/acra_tasks.sqlite3": {
+      "before": {
+        "bytes": 376832,
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d"
+      },
+      "after": {
+        "bytes": 376832,
+        "sha256": "5ea3e76008cd7399d4ff5bc7f1e06052deeb0426b2ae97ee805b4ce74c4dc31d"
+      },
+      "unchanged": true
+    },
+    "data/leads.sqlite3": {
+      "before": {
+        "bytes": 679936,
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761"
+      },
+      "after": {
+        "bytes": 679936,
+        "sha256": "984db1c81c28136dc70505e80285a6268c31caa7f4af3a388513b7b8d05bc761"
+      },
+      "unchanged": true
+    },
+    "data/osm_leads.sqlite3": {
+      "before": {
+        "bytes": 65536,
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96"
+      },
+      "after": {
+        "bytes": 65536,
+        "sha256": "e68dc8a611762ea39466be955399c414fb4dfcef00878bbb637319a4cef7ab96"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/acra-c-pilot-candidates.sqlite3": {
+      "before": {
+        "bytes": 417792,
+        "sha256": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042"
+      },
+      "after": {
+        "bytes": 417792,
+        "sha256": "7a1c04196d73630734d44ca62e318d286492c8dcc962170b903511f92582a042"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/acra-c-pilot-protocol.sqlite3": {
+      "before": {
+        "bytes": 172032,
+        "sha256": "8470215902b9fd43eba20cd254e4033fac51ad3a87956f35b89ec28e6dac30dd"
+      },
+      "after": {
+        "bytes": 172032,
+        "sha256": "8470215902b9fd43eba20cd254e4033fac51ad3a87956f35b89ec28e6dac30dd"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/crm.sqlite3": {
+      "before": {
+        "bytes": 49152,
+        "sha256": "e01aed4fc14a3e8c936926fc182e8c8578da85c767dd36e52371e49af244d53e"
+      },
+      "after": {
+        "bytes": 49152,
+        "sha256": "e01aed4fc14a3e8c936926fc182e8c8578da85c767dd36e52371e49af244d53e"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/leads.sqlite3": {
+      "before": {
+        "bytes": 442368,
+        "sha256": "ee164840f2995a51b68becae5d6892bdd13ec525b315eb67457124cba97922dd"
+      },
+      "after": {
+        "bytes": 442368,
+        "sha256": "ee164840f2995a51b68becae5d6892bdd13ec525b315eb67457124cba97922dd"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/management.sqlite3": {
+      "before": {
+        "bytes": 4866048,
+        "sha256": "ec98ea5f59570fba94a3ff0b32ec0d784086beece534df8e0f4fa887b6ca3157"
+      },
+      "after": {
+        "bytes": 4866048,
+        "sha256": "ec98ea5f59570fba94a3ff0b32ec0d784086beece534df8e0f4fa887b6ca3157"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/material.sqlite3": {
+      "before": {
+        "bytes": 53248,
+        "sha256": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977"
+      },
+      "after": {
+        "bytes": 53248,
+        "sha256": "ea67c9c503c0417652124c91896782ee8442aed931834f779ce32786d40a7977"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/osm_leads.sqlite3": {
+      "before": {
+        "bytes": 77824,
+        "sha256": "a8ccef6f95376a7cf78aa17510e21a82465e959f557aca8c73385ea9aeeb3471"
+      },
+      "after": {
+        "bytes": 77824,
+        "sha256": "a8ccef6f95376a7cf78aa17510e21a82465e959f557aca8c73385ea9aeeb3471"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/worker.sqlite3": {
+      "before": {
+        "bytes": 1343488,
+        "sha256": "1480fa98a81910cca61c94db67090a39dacbe0b2b09475029cb40c46dc724410"
+      },
+      "after": {
+        "bytes": 1343488,
+        "sha256": "1480fa98a81910cca61c94db67090a39dacbe0b2b09475029cb40c46dc724410"
+      },
+      "unchanged": true
+    },
+    "DEV_LOCAL/windows-dev-local.json": {
+      "before": {
+        "bytes": 89,
+        "sha256": "d5301c5760fe91f61f0419b1d637cb478af3d6cbe5a4f80a1812df4e50d0836e"
+      },
+      "after": {
+        "bytes": 89,
+        "sha256": "d5301c5760fe91f61f0419b1d637cb478af3d6cbe5a4f80a1812df4e50d0836e"
+      },
+      "unchanged": true
+    },
+    "pyproject.toml": {
+      "before": {
+        "bytes": 1141,
+        "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283"
+      },
+      "after": {
+        "bytes": 1141,
+        "sha256": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283"
+      },
+      "unchanged": true
+    },
+    "config/windows_dev.json": {
+      "before": {
+        "bytes": 331,
+        "sha256": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203"
+      },
+      "after": {
+        "bytes": 331,
+        "sha256": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203"
+      },
+      "unchanged": true
+    },
+    "docs/acceptance/lead-collection/evidence/lead_zero_cost_strategy_01/sg_pilot_plan.json": {
+      "before": {
+        "bytes": 6423,
+        "sha256": "0404e307ef988c4046254120d4f6e8a0b8553c0f56b82f22650633262ede1b2e"
+      },
+      "after": {
+        "bytes": 6423,
+        "sha256": "0404e307ef988c4046254120d4f6e8a0b8553c0f56b82f22650633262ede1b2e"
+      },
+      "unchanged": true
+    }
+  },
+  "historical_evidence_against_HEAD": {
+    "docs/acceptance/lead-collection/LEAD-INTELLIGENCE-RESEARCH-02_ACCEPTANCE_REPORT.md": {
+      "bytes": 17555,
+      "sha256": "8f57ee912af929f4d6363aef0bd283f04ce833ec231d00a838bdecb90f64cd97"
+    },
+    "docs/acceptance/lead-collection/LEAD-ENTITY-ATTRIBUTION-01_ACCEPTANCE_REPORT.md": {
+      "bytes": 7783,
+      "sha256": "e9b1108ed3987c665c6afce2451bd6ad866ae814fd3f37df08c38c86ca9cf2b8"
+    },
+    "docs/acceptance/lead-collection/evidence/lead_intelligence_research_02/bac_comparison_results.json": {
+      "bytes": 1642,
+      "sha256": "8cf87a1e6f454c7b0b7d04e53c08a7d47adce54cb9598649406c5466fa24a131"
+    },
+    "docs/acceptance/lead-collection/evidence/lead_zero_cost_strategy_01/sg_pilot_plan.json": {
+      "bytes": 6423,
+      "sha256": "0404e307ef988c4046254120d4f6e8a0b8553c0f56b82f22650633262ede1b2e"
+    }
+  },
+  "business_scope_blocks": {
+    "BCA_static_real": "BLOCKED",
+    "GEBIZ_runtime_review": "BLOCKED",
+    "static_latest_bytes_sha256_and_duplicate_census": "NOT RUN",
+    "new_source_lifecycle_cleanup": "NOT RUN",
+    "real_trial": "NOT RUN",
+    "windows_application_runtime": "NOT RUN"
+  },
+  "status_limit": "Static intake/approved entity linking and product-level expiry cleanup are distinct from synthetic compatibility. Existing provider binding and audit are inherited only within their original source scope.",
+  "archive_and_coverage": {
+    "report_location_passed": true,
+    "task_documents_check_passed": true,
+    "feature_coverage_regression_tests_passed": 21,
+    "final_render_and_check": {
+      "render": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 166,
+        "controls": 2035,
+        "api_operations": 247,
+        "source_files": 818,
+        "requirement_documents": 455,
+        "errors": []
+      },
+      "check": {
+        "bookkeeping_passed": true,
+        "business_acceptance": false,
+        "features": 166,
+        "controls": 2035,
+        "api_operations": 247,
+        "source_files": 818,
+        "requirement_documents": 455,
+        "errors": []
+      }
+    }
+  },
+  "obsidian": [
+    {
+      "note": "00-项目管理/项目开发与数据质量规则 2",
+      "preserved_prefix": true,
+      "backlink": true,
+      "before_bytes": 20993,
+      "after_bytes": 21727,
+      "sha256": "82f031ec1f91c612a8250ce882d25494fa7275e0038e16a2d6603a68df2f323c"
+    },
+    {
+      "note": "05-版本与部署/当前开发交接与运行检查点",
+      "preserved_prefix": true,
+      "backlink": true,
+      "before_bytes": 22966,
+      "after_bytes": 23701,
+      "sha256": "60f9c37ae0001ae41ffc7a86292593aa07872a2f4288608349b6f627a62f7ec0"
+    }
+  ],
+  "git_scope": "task files only: new test module, preparation report, six JSON artifacts; the pre-existing shared catalogue and handover edits with the new traces remain unstaged"
+}

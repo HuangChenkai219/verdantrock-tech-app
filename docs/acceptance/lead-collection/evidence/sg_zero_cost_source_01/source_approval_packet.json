@@ -1,0 +1,149 @@
+{
+  "task": "SG-ZERO-COST-SOURCE-01",
+  "stage": "APPROVAL_READY",
+  "stage_scope": "材料可提交审阅；任何执行权、收件、地点与关联权和盲测人员须按下列条件独立确认",
+  "real_execution": "NOT RUN",
+  "authorizes_execution": false,
+  "owner_approval": null,
+  "subject_scope": "仅 SG 企业与 SG 实际生产场所。处理及存储境内中国本机；非获权人员不可见。法人、场所、运营方和采购事件独立",
+  "source_versions": "source_versions.json",
+  "source_rights_matrix": "source_rights_matrix.json",
+  "blind_plan": "pilot_36_sample_plan.json",
+  "cost_estimate": "cost_estimate.json",
+  "decisions": [
+    {
+      "id": "ACRA",
+      "status": "PENDING_OWNER_APPROVAL",
+      "condition": "仅 R21 的 B/E/J/K/M/N/O/P 已保留及逐件获权投影；不启用历史专项请求；逐快照复核字段、有效时点和关联权"
+    },
+    {
+      "id": "BCA",
+      "status": "PENDING_OWNER_APPROVAL",
+      "condition": "候选资源的公开许可已核；仅一份，优先获权四列文件。完整目录多出电话号码、地址等，只有接收并短暂隔离非投影列也获授权时才能接收完整 CSV。否则继续 BLOCKED"
+    },
+    {
+      "id": "GEBIZ",
+      "status": "PENDING_OWNER_APPROVAL",
+      "condition": "正确年度候选的一份官方文件；冻结实际 CSV SHA、筛查自由文本、无 UEN 的供应商仅人审排队"
+    },
+    {
+      "id": "OSM",
+      "status": "PENDING_OWNER_APPROVAL",
+      "condition": "两项原包只用在期分库投影；已结束的 PBF 执行许可不是新文件权；由 Owner 核对选用投影分区和匹配用途"
+    },
+    {
+      "id": "OVERTURE",
+      "status": "PENDING_OWNER_APPROVAL",
+      "condition": "仅原版本 10 个行组保留地点，核实字段来源及现行 binding；不追加续抓"
+    },
+    {
+      "id": "file_checkpoint",
+      "status": "BLOCKED",
+      "condition": "Owner 审阅候选版本、用途、有限接收和绑定条件。获准接收后，先核实际 SHA256 和字节，再在获准的隔离结构检查中核对行数及字段并冻结批次。超范围或无法完成现有授权绑定时拒绝，不进入真实候选处理。"
+    },
+    {
+      "id": "live_sources",
+      "status": "BLOCKED",
+      "condition": "无新 ACRA、BCA、GeBIZ、OSM、Overture API 请求、网页抓取或地图下载。唯一可能的后续网络动作是分别批准的两个官方 CSV 文件传送；本轮零"
+    },
+    {
+      "id": "local_product_integration",
+      "status": "BLOCKED",
+      "condition": "BCA 静态收件与 GeBIZ 专用复核仍无授予的运行接线。只有 Owner 签发产品级字段/范围、双方关联权及可审计本机路径后验证静态收件与撤回清理"
+    },
+    {
+      "id": "blind_second_reviewer",
+      "status": "BLOCKED",
+      "condition": "当前记录有两条已启用 SG admin 账号，但未验证两个独立自然人、试点字段权限、分工或参与承诺。由现有 Single Owner 核实两位有权人员，不能自行新增管理员"
+    },
+    {
+      "id": "verified_quality",
+      "status": "BLOCKED",
+      "condition": "等待双盲、独立真值、双方来源权利、按规则裁决。否则保留 UNKNOWN/CONFLICT；无 CRM"
+    },
+    {
+      "id": "crm_export_cross_border",
+      "status": "BLOCKED",
+      "condition": "未授权 CRM、正式线索、导出、任何向本机以外传输、备份和云同步"
+    },
+    {
+      "id": "purchase",
+      "status": "NOT_APPLICABLE",
+      "condition": "本试点零采购、零商业 API 或付费订阅"
+    }
+  ],
+  "limits_proposed": {
+    "ACRA": {
+      "new_files": 0,
+      "raw_bytes": 0,
+      "projected_rows_cap": 36,
+      "local_output_mib_cap": 1,
+      "est_minutes": [
+        10,
+        25
+      ]
+    },
+    "BCA": {
+      "new_files": 1,
+      "max_file_bytes": 3145728,
+      "max_input_rows": 25000,
+      "local_output_mib_cap": 4,
+      "est_minutes": [
+        30,
+        60
+      ]
+    },
+    "GEBIZ": {
+      "new_files": 1,
+      "max_file_bytes": 4718592,
+      "max_input_rows": 20000,
+      "local_output_mib_cap": 5,
+      "est_minutes": [
+        35,
+        75
+      ]
+    },
+    "OSM": {
+      "new_files": 0,
+      "raw_bytes": 0,
+      "projected_rows_cap": 36,
+      "local_output_mib_cap": 1,
+      "est_minutes": [
+        10,
+        25
+      ]
+    },
+    "OVERTURE": {
+      "new_files": 0,
+      "raw_bytes": 0,
+      "projected_rows_cap": 36,
+      "local_output_mib_cap": 1,
+      "est_minutes": [
+        10,
+        25
+      ]
+    },
+    "global": {
+      "max_new_csv_files": 2,
+      "max_total_ingress_bytes": 7864320,
+      "max_csv_rows_scanned": 45000,
+      "max_pilot_approved_units": 36,
+      "max_grid_storage_mib": 24,
+      "worker_processes_max": 1,
+      "cpu_logical_threads_max": 1,
+      "process_peak_rss_mib_max": 256,
+      "api_requests": 0,
+      "map_downloads": 0,
+      "auto_website_requests": 0,
+      "tool_purchase_sgd": 0,
+      "formal_writes": 0,
+      "max_retention_days": 14
+    }
+  },
+  "limit_basis": "原计划唯一硬数量至多两份 CSV（各一份）；清晰区分现有上限和本次提交 Owner 的保守上限。从原范围下限、逐文件预算、对应批准与到期限制中取更严格者；标称大小不是实际字节",
+  "rollback": [
+    "拒绝、权限失效或资源超限立即停止；不重试、不绕过映射、无业务写入；留存仅按获准审计需求记录错误代码、产品 ID、时间与无业务原文的摘要",
+    "在现有隔离路径撤下源相关投影/候选关系，清理仅由本试点产生的原件、派生、缓存和临时库；保护依原用途保存的其他材料",
+    "逐文件核验逻辑不可读与清理回执；清理不了的残留隔离并上报，不以逻辑撤回冒充物理擦除"
+  ]
+}
