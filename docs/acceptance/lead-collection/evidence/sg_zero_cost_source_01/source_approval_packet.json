@@ -158,5 +158,110 @@
     "在现有隔离路径撤下源相关投影/候选关系，清理仅由本试点产生的原件、派生、缓存和临时库；保护依原用途保存的其他材料",
     "逐文件核验逻辑不可读与清理回执；清理不了的残留隔离并上报，不以逻辑撤回冒充物理擦除"
   ],
-  "review_plan": "pilot_36_sample_plan.json"
+  "review_plan": "pilot_36_sample_plan.json",
+  "limited_file_receipt_approval": {
+    "change_id": "SG-ZERO-COST-SOURCE-01-RECEIPT-01",
+    "approval_date": "2026-12-11",
+    "approval_timezone": "Asia/Shanghai",
+    "approving_actor": "现有 Single Owner（项目负责人）",
+    "source_of_decision": "本任务指令第二节和第五至第六节，负责人在 Codex 会话明确批准",
+    "status": "APPROVED_LIMITED_RECEIPT",
+    "narrow_scope": "仅当原 RightsGrant、精确数据产品／版本／字段／用途、入站权限和隔离清理能力通过检查后，接收与核验本次指定官方静态文件；现行禁令优先于早期候选方案。",
+    "received_processing_purpose": "local_file_structure_validation",
+    "geographic_scope": {
+      "source": "SG",
+      "processing": "CN",
+      "storage": "CN",
+      "local_only": true
+    },
+    "bca": {
+      "allowed_headers": [
+        "Uen No",
+        "Workhead",
+        "Grade",
+        "Expiry Date"
+      ],
+      "max_files": 1,
+      "max_bytes": 3145728,
+      "max_rows": 25000,
+      "source_delivered_projection_required": true,
+      "full_directory_receipt": false,
+      "prior_targeted_api_replay": false
+    },
+    "gebiz": {
+      "dataset_id": "d_acde1106003906a75c3fa052592f2fcb",
+      "official_update_date": "2026-04-26",
+      "allowed_headers": [
+        "Tender No",
+        "Tender Description",
+        "Agency",
+        "Award Date",
+        "Tender Detail Status",
+        "Supplier Name",
+        "Awarded Amt"
+      ],
+      "max_files": 1,
+      "max_bytes": 4718592,
+      "max_rows": 20000,
+      "amount_purpose": "format_only",
+      "free_text_precondition": "Only material with permission to receive may enter quarantine. Inspect received text for personal data or third-party rights; fail closed and do not retain unapproved content.",
+      "supplier_name_without_uen": "human_review_only_if_subsequently_authorized"
+    },
+    "historical_scope": {
+      "ACRA": {
+        "shards": [
+          "B",
+          "E",
+          "J",
+          "K",
+          "M",
+          "N",
+          "O",
+          "P"
+        ],
+        "max_projection_rows": 36
+      },
+      "OSM": {
+        "existing_packages": 2,
+        "max_projection_rows": 36,
+        "keep_odbl_partition_and_attribution": true
+      },
+      "OVERTURE": {
+        "release": "2026-11-18.0",
+        "existing_row_groups": 10
+      },
+      "no_new_file_or_api": true,
+      "original_scope_and_earlier_expiry_remain_applicable": true
+    },
+    "hard_limits": {
+      "max_total_new_csv_files": 2,
+      "max_total_ingress_bytes": 7864320,
+      "max_total_scanned_rows": 45000,
+      "max_isolated_storage_bytes": 25165824,
+      "max_worker_processes": 1,
+      "max_cpu_logical_threads": 1,
+      "max_peak_rss_bytes": 268435456,
+      "max_retention_days": 14,
+      "retention_intersection": "minimum of original rights, source terms, and receipt time plus 14 days",
+      "api_requests": 0,
+      "automatic_website_requests": 0,
+      "new_map_downloads": 0,
+      "purchase_sgd": 0
+    },
+    "does_not_grant": [
+      "third_party_data_rights",
+      "cross_source_association",
+      "36_unit_live_pilot",
+      "formal_leads",
+      "crm",
+      "business_export",
+      "external_transfer",
+      "cloud_sync",
+      "remote_backup",
+      "paid_api",
+      "subscription",
+      "unapproved_personal_or_third_party_content_retention"
+    ],
+    "result_evidence": "receipt_01_results.json"
+  }
 }

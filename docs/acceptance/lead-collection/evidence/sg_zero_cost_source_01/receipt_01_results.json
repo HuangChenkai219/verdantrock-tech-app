@@ -1,0 +1,313 @@
+{
+  "task": "SG-ZERO-COST-SOURCE-01-RECEIPT-01",
+  "timezone": "Asia/Shanghai",
+  "stage_status": "BLOCKED",
+  "owner_consent_status": "APPROVED_LIMITED_RECEIPT",
+  "owner_consent_reference": "source_approval_packet.json#limited_file_receipt_approval",
+  "official_catalogue_checks": {
+    "BCA": {
+      "status": "PASS",
+      "dataset": "d_dcda79be4aded5f9e769b8e23ff69b47",
+      "release_metadata_date": "2026-01-12",
+      "candidate_name": "ListingofRegisteredContractors.csv",
+      "catalogue_column_count": 12,
+      "display_size": "2.9 MB",
+      "display_row_count": "24K",
+      "receivable_static_url_verified": false,
+      "blockers": [
+        "NO_VERIFIED_OFFICIAL_FOUR_COLUMN_STATIC_FILE",
+        "FULL_TWELVE_COLUMN_INPUT_PROHIBITED",
+        "DOCUMENTED_SERVER_PROJECTION_REQUIRES_API"
+      ]
+    },
+    "GEBIZ": {
+      "status": "PASS",
+      "dataset": "d_acde1106003906a75c3fa052592f2fcb",
+      "release_metadata_date": "2026-04-26",
+      "candidate_name": "GovernmentProcurementviaGeBIZ.csv",
+      "catalogue_column_count": 7,
+      "display_size": "4.2 MB",
+      "display_row_count": "18.5K",
+      "source_country": "SG",
+      "receivable_static_url_verified": false,
+      "blockers": [
+        "NO_VERIFIED_OFFICIAL_STATIC_HANDOFF_UNDER_NO_API_LIMIT",
+        "EXACT_ASSET_FIELD_PURPOSE_RIGHTSGRANT_NOT_VERIFIED",
+        "NEW_PRODUCT_ISOLATION_EXPIRY_AND_CONTENT_RIGHTS_NOT_VERIFIED"
+      ]
+    },
+    "references": [
+      {
+        "url": "https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view",
+        "scope": "BCA official product catalogue"
+      },
+      {
+        "url": "https://data.gov.sg/collections/460/datasets/d_acde1106003906a75c3fa052592f2fcb/view",
+        "scope": "MOF annual procurement catalogue"
+      },
+      {
+        "url": "https://guide.data.gov.sg/developer-guide/dataset-apis/download-dataset",
+        "scope": "Dataset generation, column projection and download link issuance use documented APIs"
+      },
+      {
+        "url": "https://data.gov.sg/open-data-licence",
+        "scope": "Open licence scope and personal or unlicensed third-party exclusion"
+      }
+    ],
+    "matching_candidate_files_found_in_project_data_and_acceptance": 0
+  },
+  "real_files": [
+    {
+      "source": "BCA",
+      "receipt_status": "BLOCKED",
+      "actual_version_binding": null,
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "actual_rows": null,
+      "received_at": null,
+      "rights_expiry": null,
+      "storage_path": null,
+      "exact_header": "NOT RUN",
+      "encoding_and_delimiter": "NOT RUN",
+      "duplicates_missing_and_rejection": "NOT RUN",
+      "types_and_format": "NOT RUN",
+      "privacy_and_third_party_screen": "NOT RUN",
+      "expiry_and_physical_deletion": "NOT RUN"
+    },
+    {
+      "source": "GEBIZ",
+      "receipt_status": "BLOCKED",
+      "actual_version_binding": null,
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "actual_rows": null,
+      "received_at": null,
+      "rights_expiry": null,
+      "storage_path": null,
+      "exact_header": "NOT RUN",
+      "encoding_and_delimiter": "NOT RUN",
+      "duplicates_missing_and_rejection": "NOT RUN",
+      "types_and_format": "NOT RUN",
+      "privacy_and_third_party_screen": "NOT RUN",
+      "expiry_and_physical_deletion": "NOT RUN"
+    }
+  ],
+  "historical_authority_audit": {
+    "checked_at_utc": "2026-12-11T08:09:39.724143+00:00",
+    "acra": {
+      "shards": [
+        {
+          "shard": "B",
+          "snapshot_id": "d12173db-ec5c-591a-9ad2-07e0d4b8e4d7",
+          "csv_sha256": "9ab5fed94ede09d431ee3fc75361688af636597fda870bb8f8f50017ff6204c3",
+          "candidate_count": 574,
+          "retention": {
+            "candidate": "2027-01-04T17:12:16.819618+00:00",
+            "csv": "2026-12-08T17:12:16.819618+00:00"
+          }
+        },
+        {
+          "shard": "E",
+          "snapshot_id": "dab0cabe-7c5b-5593-9396-8e9cb639de16",
+          "csv_sha256": "c296338e062979af68307b4a89a28d16592392c25c638e62bd98181fdc3ea7f7",
+          "candidate_count": 534,
+          "retention": {
+            "candidate": "2027-01-05T04:41:59.978903+00:00",
+            "csv": "2026-12-09T04:41:59.978903+00:00"
+          }
+        },
+        {
+          "shard": "J",
+          "snapshot_id": "24f1f668-ef20-56ae-a482-cab925c12562",
+          "csv_sha256": "c962fa1ae5ce4ef692188dc99abb2e0acdb9bb8e0e63a5c5021aa93b1aee97e6",
+          "candidate_count": 583,
+          "retention": {
+            "candidate": "2027-01-05T05:19:59.242070+00:00",
+            "csv": "2026-12-09T05:19:59.242070+00:00"
+          }
+        },
+        {
+          "shard": "K",
+          "snapshot_id": "cc6f3893-5edb-5566-b8b8-ca71866d8475",
+          "csv_sha256": "f2ccb0c4c7ae084ad62ad4c34a40c56a53cb3d49ca3fb63856786fab9ed50084",
+          "candidate_count": 579,
+          "retention": {
+            "candidate": "2027-01-06T04:30:02.272193+00:00",
+            "csv": "2026-12-10T04:30:02.272193+00:00"
+          }
+        },
+        {
+          "shard": "M",
+          "snapshot_id": "aea40381-b326-5c6c-9932-3c74481f22fd",
+          "csv_sha256": "a9301908b44431d3ec0e30a6da66f12a802d2ff2359c7c4dd1955341c1a36b79",
+          "candidate_count": 819,
+          "retention": {
+            "candidate": "2027-01-06T04:48:10.553660+00:00",
+            "csv": "2026-12-10T04:48:10.553660+00:00"
+          }
+        },
+        {
+          "shard": "N",
+          "snapshot_id": "8529f81f-7a8c-5a1f-8f61-523595a3cceb",
+          "csv_sha256": "caee284f7bb5918bcb2b02bdf94e5f16dde7bcdba2b26a6734f790e93bfab2eb",
+          "candidate_count": 376,
+          "retention": {
+            "candidate": "2027-01-06T04:50:43.229687+00:00",
+            "csv": "2026-12-10T04:50:43.229687+00:00"
+          }
+        },
+        {
+          "shard": "O",
+          "snapshot_id": "48ca8674-9c78-5abc-920e-08e86ecb68d5",
+          "csv_sha256": "6b2f44c1df3367ed1c1028beb2793aefe330e360d0fdd60ce48fe31524b5bd46",
+          "candidate_count": 195,
+          "retention": {
+            "candidate": "2027-01-06T04:52:50.494485+00:00",
+            "csv": "2026-12-10T04:52:50.494485+00:00"
+          }
+        },
+        {
+          "shard": "P",
+          "snapshot_id": "de8a61cd-87f6-5465-9ba8-cdb4ccbb96a7",
+          "csv_sha256": "243c2e5fd416166b1e9aa515be8c644c85452989dde8746815d2bc536476db7a",
+          "candidate_count": 535,
+          "retention": {
+            "candidate": "2027-01-06T04:56:23.405831+00:00",
+            "csv": "2026-12-10T04:56:23.405831+00:00"
+          }
+        }
+      ],
+      "projection_receipts_with_in_date_original_right": 8,
+      "historical_candidate_count": 4195,
+      "candidate_rows_opened": 0,
+      "cross_source_association": "BLOCKED"
+    },
+    "bca": {
+      "historical_observation_count": 2,
+      "historical_product_catalogue_id_same": true,
+      "historical_descriptor_projection_verified": false,
+      "historical_lookup_right": "EXPIRED",
+      "static_product_right": "NOT VERIFIED",
+      "historical_observation_values_opened": 0
+    },
+    "gebiz": {
+      "dedicated_rights_registry_matches": 0,
+      "static_product_right": "NOT VERIFIED"
+    },
+    "osm": {
+      "existing_packages": [
+        {
+          "historical_package_sha256": "0351098215d73cc5175dcc16887f7fe890005519e3fff9163dd734f5d17fc266",
+          "retention_expires_utc": "2026-12-29T15:39:53.594084Z"
+        },
+        {
+          "historical_package_sha256": "78d1449b9696badaff003fc21d1858c8b2889908ed9148617e7417e9276f6e8d",
+          "retention_expires_utc": "2026-12-29T17:05:26.646543Z"
+        }
+      ],
+      "original_pbf_execution": "EXPIRED",
+      "attribution_checked": true,
+      "projection_rows_opened": 0
+    },
+    "overture": {
+      "release": "2026-11-18.0",
+      "row_groups_verified": 10,
+      "footer_sha256": "cf7ebdf127b2d2c7790ec5f08e082387cff5c842ecfa9fc6292b5cb3437c0be7",
+      "original_map_grant_expires_utc": "2027-01-03T13:06:06.098246+00:00",
+      "permitted_original_scope": [
+        "map_display",
+        "geometry",
+        "bounded_association"
+      ],
+      "projection_rows_opened": 0,
+      "persisted_source_metadata": {
+        "matching_version_records": 5,
+        "records_without_required_provenance": 0,
+        "upstream_metadata_entries": 10,
+        "all_in_approved_source_list": true,
+        "license": "CDLA-Permissive-2.0",
+        "attribution_detail": "receipt, license and source-metadata linkage checked; individual business fields not assigned to specific upstreams"
+      }
+    },
+    "protection": {
+      "ordinary_sqlite_files_or_config_and_history_checked": 29,
+      "provider_usage_rows_read_only": 512,
+      "local_files_byte_equal_before_after": true,
+      "inputs": "Only receipt, rights, registry and schema/count metadata selected; business records not projected.",
+      "same_protected_bytes_after_offline_regression": true
+    }
+  },
+  "actual_actions": {
+    "new_csv": 0,
+    "new_csv_bytes": 0,
+    "new_csv_rows_scanned": 0,
+    "real_api_calls": 0,
+    "new_map_downloads": 0,
+    "automated_source_website_requests": 0,
+    "production_writes": 0,
+    "outbound_business_data_transfers": 0,
+    "business_exports": 0,
+    "acquisition_cost_sgd": 0,
+    "new_products_enabled": false
+  },
+  "separate_verdicts": {
+    "historical_metadata_review": "PASS",
+    "live_quality_pilot": "NOT RUN",
+    "frozen_truth_36": "NOT RUN",
+    "new_static_product_cleanup": "NOT RUN",
+    "no_new_payload_eligible_for_cleanup": true
+  },
+  "obsidian": {
+    "method": "existing Obsidian CLI",
+    "nine_project_notes_read": true,
+    "updated_existing_notes": [
+      "项目开发与数据质量规则 2",
+      "绿磐科技软件总体规划与开发路线",
+      "当前开发交接与运行检查点"
+    ],
+    "historical_prefix_and_links_verified": true
+  },
+  "offline_compatibility": {
+    "status": "PASS",
+    "guard": "Reused SG-ZERO-COST-SOURCE-01 sys.addaudithook harness; local test client socketpairs only; SQLite restricted to assigned test root",
+    "first": {
+      "tests": 106,
+      "errors": 6,
+      "failures": 0,
+      "skipped": 0,
+      "passes": 100,
+      "seconds": 154.728,
+      "exit": 1,
+      "denied_audit_events": [],
+      "tests_used": [
+        "tests/test_sg_zero_cost_source_01.py",
+        "tests/test_sg_zero_cost_source_02.py",
+        "tests/test_sg_bca.py",
+        "tests/test_sg_bca_worker.py",
+        "tests/test_sg_bca_native_review.py",
+        "tests/test_sg_overture.py",
+        "tests/test_acra_c_rights_revisions.py"
+      ]
+    },
+    "retest": {
+      "tests": 106,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passes": 106,
+      "seconds": 140.841,
+      "exit": 0,
+      "denied_audit_events": [],
+      "tests_used": [
+        "tests/test_sg_zero_cost_source_01.py",
+        "tests/test_sg_zero_cost_source_02.py",
+        "tests/test_sg_bca.py",
+        "tests/test_sg_bca_worker.py",
+        "tests/test_sg_bca_native_review.py",
+        "tests/test_sg_overture.py",
+        "tests/test_acra_c_rights_revisions.py"
+      ]
+    },
+    "first_run_failure": "Windows SQLite test owner backup failed with 'unable to open database file' for a 256-character path. Independent synthetic backup failed at 256 and passed at 229; only the test scratch root was shortened."
+  }
+}
